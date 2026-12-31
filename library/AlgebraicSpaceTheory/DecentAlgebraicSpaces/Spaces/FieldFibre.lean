@@ -2,42 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FieldFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The fibre of a morphism of algebraic spaces over a field-valued point
 
-Let `f : X ⟶ Y` be a morphism of presheaves on the big fppf site of `S` and let `p` be a
-field-valued point of `Y` in the sense of Tag 03BU, so `p` is a section of `Y` over the
-spectrum of a field `k` in the site. There are two fibres attached to this data: the
-*set-theoretic fibre* `f^{-1}({y}) ⊂ |X|` over the point `y = p.class` represented by `p`,
-and the *field fibre* `X_k = X ×_Y Spec(k)`, an object of the same category as `X` and `Y`.
-
-The comparison map `|X_k| → |X|` has image exactly the set-theoretic fibre. Hence
-`f^{-1}({y})` is finite when `|X_k|` is, which is condition (4) ⟹ condition (1) of Tag 0ACK.
+Let `f : X ⟶ Y` be a morphism of presheaves on the big fppf site of `S` and `p` a field-valued point
+of `Y`, a section of `Y` over the spectrum of a field `k`. The *set-theoretic fibre* is the subset
+`f^{-1}({y}) ⊂ |X|` over the point `y` that `p` represents; the *field fibre* is
+`X_k = X ×_Y Spec(k)`. The map `|X_k| → |X|` has the set-theoretic fibre as its image.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.setFibre` is the set-theoretic fibre `f^{-1}({y}) ⊂ |X|` over the
-  point represented by a field-valued point of `Y`.
-* `AlgebraicGeometry.Space.fieldFibre` is the field fibre `X ×_Y Spec(k)`.
-* `AlgebraicGeometry.Space.FieldValuedPoint.tautological` is the field-valued point of
-  `Spec(k)`, viewed as a representable presheaf, given by the identity section.
+* `AlgebraicGeometry.Space.setFibre`: the set-theoretic fibre
+* `AlgebraicGeometry.Space.fieldFibre`: the field fibre
+* `AlgebraicGeometry.Space.FieldValuedPoint.tautological`: the point of `Spec(k)` given by the
+  identity
 
 ## Main results
 
-* `AlgebraicGeometry.Space.subsingleton_points_yoneda_siteObject`: the point set of the
-  spectrum of a field, viewed as a representable presheaf on the site, is a subsingleton —
-  every field-valued point of it is equivalent to the tautological one.
-* `AlgebraicGeometry.Space.range_pointsMap_fst_fieldFibre`: the image of `|X_k| → |X|` is
-  exactly the set-theoretic fibre.
-* `AlgebraicGeometry.Space.finite_setFibre_of_finite_fieldFibre` is Tag 0ACK, condition (4)
-  implies condition (1): if `|X_k|` is finite then so is `f^{-1}({y})`.
+* `AlgebraicGeometry.Space.subsingleton_points_yoneda_siteObject`: `|Spec(k)|` has at most one point
+* `AlgebraicGeometry.Space.range_pointsMap_fst_fieldFibre`: the image of `|X_k| → |X|` is the
+  set-theoretic fibre
+* `AlgebraicGeometry.Space.finite_setFibre_of_finite_fieldFibre`: if `|X_k|` is finite, so is
+  `f^{-1}({y})`
 
 ## References
 
@@ -73,9 +66,8 @@ noncomputable abbrev fieldFibre (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y) :
 
 /-! ### The point set of the spectrum of a field -/
 
-/-- The tautological field-valued point of `Spec(k)` viewed as a representable presheaf,
-where `k` is the field of definition of a field-valued point `p`: it has the same field,
-containment witness and structure morphism as `p`, and the identity as its section. -/
+/-- The tautological field-valued point of `Spec(k)`, viewed as a representable presheaf, where `k`
+is the field of a field-valued point `p`: its section is the identity. -/
 noncomputable def FieldValuedPoint.tautological (p : FieldValuedPoint B S hS Y) :
     FieldValuedPoint B S hS (yoneda.obj p.siteObject) where
   carrier := p.carrier
@@ -98,9 +90,8 @@ theorem FieldValuedPoint.class_eq_class_tautological (p : FieldValuedPoint B S h
   class_eq_class_of_hasCommonExtension B S hS _
     ⟨r, dominates_refl B S hS _ r, dominates_tautological B S hS p r⟩
 
-/-- The point set of the spectrum of a field, viewed as a representable presheaf on the site,
-is a subsingleton: it is the single point represented by
-`AlgebraicGeometry.Space.FieldValuedPoint.tautological`. -/
+/-- The point set of the spectrum of a field, viewed as a representable presheaf on the site, has at
+most one point. -/
 theorem subsingleton_points_yoneda_siteObject (p : FieldValuedPoint B S hS Y) :
     Subsingleton (points B S hS (yoneda.obj p.siteObject)) := by
   refine ⟨fun a b ↦ ?_⟩
@@ -109,8 +100,7 @@ theorem subsingleton_points_yoneda_siteObject (p : FieldValuedPoint B S hS Y) :
   exact (FieldValuedPoint.class_eq_class_tautological B S hS p a).trans
     (FieldValuedPoint.class_eq_class_tautological B S hS p b).symm
 
-/-- The tautological field-valued point of `Spec(k)` is carried to `p` itself by the section
-`p`, read as a morphism `Spec(k) ⟶ Y` of presheaves. -/
+/-- The morphism `Spec(k) ⟶ Y` given by `p` carries the tautological point of `Spec(k)` to `p`. -/
 theorem FieldValuedPoint.map_tautological (p : FieldValuedPoint B S hS Y) :
     map B S hS (yoneda.obj p.siteObject) (yonedaEquiv.symm p.value)
       (tautological B S hS p) = p := by
@@ -118,15 +108,15 @@ theorem FieldValuedPoint.map_tautological (p : FieldValuedPoint B S hS Y) :
   rw [yonedaEquiv_apply] at hv
   cases p with | _ K hK tb v => exact congrArg _ hv
 
-/-- The morphism `Spec(k) ⟶ Y` given by a field-valued point `p` sends the unique point of
-`|Spec(k)|` to the point represented by `p`. -/
+/-- The morphism `Spec(k) ⟶ Y` given by `p` sends the tautological point of `|Spec(k)|` to the point
+represented by `p`. -/
 theorem FieldValuedPoint.pointsMap_class_tautological (p : FieldValuedPoint B S hS Y) :
     pointsMap B S hS (yoneda.obj p.siteObject) (yonedaEquiv.symm p.value)
       ((tautological B S hS p).class B S hS _) = p.class B S hS Y := by
   rw [pointsMap_class, map_tautological]
 
-/-- Any point of `|Spec(k)|` is sent to the point represented by `p` by the morphism
-`Spec(k) ⟶ Y` given by `p`. -/
+/-- The morphism `Spec(k) ⟶ Y` given by `p` sends every point of `|Spec(k)|` to the point
+represented by `p`. -/
 theorem FieldValuedPoint.pointsMap_eq_class (p : FieldValuedPoint B S hS Y)
     (z : points B S hS (yoneda.obj p.siteObject)) :
     pointsMap B S hS (yoneda.obj p.siteObject) (yonedaEquiv.symm p.value) z =
@@ -135,8 +125,8 @@ theorem FieldValuedPoint.pointsMap_eq_class (p : FieldValuedPoint B S hS Y)
     ((tautological B S hS p).class B S hS _)]
   exact pointsMap_class_tautological B S hS p
 
-/-- Every point of the representable presheaf on the site object of a field-valued point `p` is
-sent by the section of `p` to the point represented by `p`. -/
+/-- The morphism `Spec(k) ⟶ Y` given by `p` sends the class of every field-valued point of `Spec(k)`
+to the point represented by `p`. -/
 theorem FieldValuedPoint.pointsMap_class_eq_class (p : FieldValuedPoint B S hS Y)
     (q : FieldValuedPoint B S hS (yoneda.obj p.siteObject)) :
     pointsMap B S hS (yoneda.obj p.siteObject) (yonedaEquiv.symm p.value)
@@ -145,26 +135,29 @@ theorem FieldValuedPoint.pointsMap_class_eq_class (p : FieldValuedPoint B S hS Y
 
 /-! ### The comparison map from the field fibre -/
 
-/-- For a morphism `f : X ⟶ Y` of presheaves and a field-valued point `p` of `Y` with field of
-definition `k`, the projection `X_k = X ×_Y Spec(k) ⟶ X` has image on points exactly
-`f^{-1}({y})`, where `y` is the point represented by `p`. -/
-theorem range_pointsMap_fst_fieldFibre (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y) :
-    Set.range (pointsMap B S hS (fieldFibre B S hS f p)
-        (pullback.fst f (yonedaEquiv.symm p.value))) =
-      setFibre B S hS f p := by
+/-- Let `W` be the base change of `f : X ⟶ Y` along the morphism `Spec(k) ⟶ Y` given by a
+field-valued point `p`. The image of `|W| → |X|` is the set-theoretic fibre of `f` over the point
+represented by `p`. -/
+theorem range_pointsMap_of_isPullback {f : X ⟶ Y} {p : FieldValuedPoint B S hS Y}
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {i : W ⟶ X} {g : W ⟶ yoneda.obj p.siteObject}
+    (sq : IsPullback i g f (yonedaEquiv.symm p.value)) :
+    Set.range (pointsMap B S hS W i) = setFibre B S hS f p := by
   have hp := FieldValuedPoint.pointsMap_eq_class B S hS p
   ext x
   refine ⟨?_, fun hx ↦ ?_⟩
   · rintro ⟨w, rfl⟩
-    change pointsMap B S hS X f _ = _
-    rw [pointsMap_apply_comm B S hS (pullback.condition (f := f)
-      (g := yonedaEquiv.symm p.value)) w]
-    exact hp _
-  · obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS
-      (IsPullback.of_hasPullback f (yonedaEquiv.symm p.value)) x
-      ((FieldValuedPoint.tautological B S hS p).class B S hS _)
-      (hx.trans (hp _).symm)
+    exact (pointsMap_apply_comm B S hS sq.w w).trans (hp _)
+  · obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS sq x
+      ((FieldValuedPoint.tautological B S hS p).class B S hS _) (hx.trans (hp _).symm)
     exact ⟨w, hw⟩
+
+/-- The image of `|X_k| → |X|`, for the field fibre `X_k` of `f : X ⟶ Y` over a field-valued point
+`p`, is the set-theoretic fibre over the point represented by `p`. -/
+theorem range_pointsMap_fst_fieldFibre (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y) :
+    Set.range (pointsMap B S hS (fieldFibre B S hS f p)
+        (pullback.fst f (yonedaEquiv.symm p.value))) =
+      setFibre B S hS f p :=
+  range_pointsMap_of_isPullback B S hS (IsPullback.of_hasPullback f (yonedaEquiv.symm p.value))
 
 /-- If the point set of the field fibre `X_k` of a morphism `f : X ⟶ Y` of algebraic spaces is
 finite, then the set-theoretic fibre `f^{-1}({y}) ⊂ |X|` is finite. -/

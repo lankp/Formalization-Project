@@ -103,7 +103,7 @@ include N' in
 /-- If the $E_i$ are compact, so are the $Lq^*E_i$ and the $Lq^*E_i\otimes N$. -/
 private theorem isCompactObject_pullbackTwistFamily (hE : ∀ i, IsCompactObject.{u} (E i))
     (i : ι ⊕ ι) : IsCompactObject.{u} (pullbackTwistFamily q E N i) := by
-  let := commShift_quasiCoherentDerivedPullback q (isQuasicoherent_homology_derivedPullback' q)
+  let := commShiftQuasiCoherentDerivedPullback q (isQuasicoherent_homology_derivedPullback' q)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
   have := isTriangulated_quasiCoherentDerivedPullback' q
     (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
@@ -119,7 +119,7 @@ private theorem isWeakTriangulatedGenerator_pullbackTwistFamily
     (hE : (ObjectProperty.ofObj E).IsWeakTriangulatedGenerator)
     (h : ∀ K, IsZero ((Rp q).obj K) → IsZero ((Rp q).obj (K ⊗ N')) → IsZero K) :
     (ObjectProperty.ofObj (pullbackTwistFamily q E N)).IsWeakTriangulatedGenerator := by
-  let := commShift_quasiCoherentDerivedPullback q (isQuasicoherent_homology_derivedPullback' q)
+  let := commShiftQuasiCoherentDerivedPullback q (isQuasicoherent_homology_derivedPullback' q)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
   have := isTriangulated_quasiCoherentDerivedPullback' q
     (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
@@ -198,7 +198,7 @@ theorem isEquivalence_comp_quasiCoherentDerivedPullback [QuasiSeparatedSpace X]
     (Lp p₁ ⋙ Rp p₂).IsEquivalence := by
   let := BraidedCategory.exactPairing_swap N' N
   let := BraidedCategory.exactPairing_swap M' M
-  let := commShift_quasiCoherentDerivedPullback p₁ (isQuasicoherent_homology_derivedPullback' p₁)
+  let := commShiftQuasiCoherentDerivedPullback p₁ (isQuasicoherent_homology_derivedPullback' p₁)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs p₁)
   have := isTriangulated_quasiCoherentDerivedPullback' p₁
     (isQuasicoherent_homology_derivedPushforward_of_qcqs p₁)

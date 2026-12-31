@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/CotangentLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,50 +14,18 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Derivations of a localization
 
-A derivation of a ring `S` with values in a module over a localization `S'` of `S` extends
-uniquely to a derivation of `S'`. This file proves that, in the form of a bijection
-`Derivation R S' N ≃ Derivation R S N`, and records the uniqueness half separately in the
-weakest form in which it is used: an additive map of `S'` satisfying the Leibniz rule and
-vanishing on the image of `S` vanishes.
-
-This is the algebraic input to the affine computation of the sheaf of relative differentials of
-a morphism of schemes, [Stacks Project, Tag 01UM]: a derivation of the sections of `𝒪_X` over an
-affine open `W` spreads out over the basic opens of `W` because the sections over a basic open
-are a localization, and it does so uniquely. See the implementation notes of
-`SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafAffine`.
+A derivation of a ring `S` with values in a module over a localization `S'` of `S` extends uniquely
+to `S'`.
 
 ## Main definitions
 
-* `DCAG.Smooth.derivationLocalizationLift` is the extension of a derivation of `S` to the
-  localization `S'`, and `DCAG.Smooth.derivationLocalizationEquiv` packages it as a bijection
-  between derivations of `S'` and derivations of `S` with values in an `S'`-module.
+* `DCAG.Smooth.derivationLocalizationLift`: the extension.
 
 ## Main results
 
-* `DCAG.Smooth.eq_zero_of_leibniz_of_apply_algebraMap_eq_zero`: an additive map `S' →+ N`
-  satisfying the Leibniz rule and vanishing on the image of `S` is zero. This is the uniqueness
-  statement, in the form that applies to the sectionwise differential of a sheaf derivation,
-  which is not packaged as a `Derivation` over a base ring.
-* `DCAG.Smooth.derivation_ext_of_isLocalization` is the same statement for two derivations of
-  `S'` agreeing on the image of `S`.
-* `DCAG.Smooth.derivationLocalizationLift_apply` says that the extension restricts to the
-  given derivation along `S → S'`.
-
-## Implementation notes
-
-Surjectivity of the restriction map is obtained from the universal property of Kähler
-differentials together with `KaehlerDifferential.isLocalizedModule_map`, which says that
-`Ω[S'⁄R]` is the localization of `Ω[S⁄R]`; the extension is therefore
-`IsLocalizedModule.lift`, read back as a derivation. Injectivity is proved directly from the
-Leibniz rule: for `y : S'` there are `x : S` and `s : p` with `y * s = x`, so
-`s • d y = d x = 0`, and `s` acts invertibly on an `S'`-module.
-
-The scalar tower `R → S' → N` is not assumed: it follows from the towers `R → S → S'` and
-`S → S' → N`, and is produced by `DCAG.Smooth.isScalarTower_of_isLocalization`.
-
-## References
-
-* [Stacks Project, Tag 01UM](https://stacks.math.columbia.edu/tag/01UM)
+* `DCAG.Smooth.eq_zero_of_leibniz_of_apply_algebraMap_eq_zero`: a map on `S'` that satisfies the
+  Leibniz rule and vanishes on `S` is zero.
+* `DCAG.Smooth.derivationLocalizationLift_apply`: the value of the extension on `S`.
 -/
 
 @[expose] public section
@@ -70,8 +39,8 @@ section Primitive
 variable {S N : Type*} (S' : Type*) [CommRing S] [CommRing S'] [AddCommGroup N] [Algebra S S']
   [Module S N] [Module S' N] [IsScalarTower S S' N]
 
-/-- An element of a submonoid `p` of `S` acts on an `S'`-module as a unit, when `S'` is the
-localization of `S` at `p`. -/
+/-- For the localization `S'` of `S` at `p`, an element of `p` acts invertibly on every `S'`-module.
+-/
 theorem isUnit_algebraMap_moduleEnd (p : Submonoid S) [IsLocalization p S'] (x : p) :
     IsUnit (algebraMap S (Module.End S N) (x : S)) := by
   have h : (algebraMap S (Module.End S N)) (x : S)
@@ -79,20 +48,15 @@ theorem isUnit_algebraMap_moduleEnd (p : Submonoid S) [IsLocalization p S'] (x :
   rw [h]
   exact (IsLocalization.map_units S' x).map (Algebra.lsmul S S N : S' →ₐ[S] Module.End S N)
 
-/-- An element of a submonoid `p` of `S` acts injectively on an `S'`-module, when `S'` is the
-localization of `S` at `p`. -/
+/-- For the localization `S'` of `S` at `p`, an element of `p` acts injectively on every
+`S'`-module. -/
 theorem smul_injective_of_isLocalization (p : Submonoid S) [IsLocalization p S'] (x : p) :
     Function.Injective fun n : N ↦ (x : S) • n := by
   have h := (Module.End.isUnit_iff _).mp (isUnit_algebraMap_moduleEnd S' (N := N) p x)
   exact fun n₁ n₂ hn ↦ h.1 (by simpa [Module.algebraMap_end_apply] using hn)
 
-/-- **A derivation of a localization is determined by its restriction to the base.** A map from
-`S'` to an `S'`-module which satisfies the Leibniz rule and vanishes on the image of `S`
-vanishes identically.
-
-Additivity is not needed, and the map is not required to be bundled: this is the form of
-uniqueness used on the sections of a sheaf of modules, where the relevant map is a difference
-of two sectionwise differentials rather than a `Derivation` over a base ring. -/
+/-- A map from a localization `S'` of `S` to an `S'`-module that satisfies the Leibniz rule and
+vanishes on `S` is zero. Additivity is not assumed. -/
 theorem eq_zero_of_leibniz_of_apply_algebraMap_eq_zero (p : Submonoid S) [IsLocalization p S']
     (d : S' → N) (hmul : ∀ x y : S', d (x * y) = x • d y + y • d x)
     (h : ∀ b : S, d (algebraMap S S' b) = 0) (y : S') : d y = 0 := by
@@ -111,30 +75,21 @@ variable {R S N : Type*} (S' : Type*) [CommRing R] [CommRing S] [CommRing S'] [A
   [Algebra R S] [Algebra S S'] [Algebra R S'] [IsScalarTower R S S']
   [Module S N] [Module S' N] [IsScalarTower S S' N] [Module R N] [IsScalarTower R S N]
 
-/-- The scalar tower `R → S' → N` attached to the towers `R → S → S'` and `S → S' → N`, for `S'`
-a localization of `S`. -/
-theorem isScalarTower_of_isLocalization (p : Submonoid S) [IsLocalization p S'] :
-    IsScalarTower R S' N :=
-  IsScalarTower.of_algebraMap_smul fun r n ↦ by
-    rw [IsScalarTower.algebraMap_apply R S S', IsScalarTower.algebraMap_smul,
-      IsScalarTower.algebraMap_smul]
-
-/-- **The extension of a derivation to a localization.** For `S'` a localization of `S` and `N`
-an `S'`-module, an `R`-derivation of `S` with values in `N` extends to an `R`-derivation of
-`S'`. -/
+/-- The extension to a localization `S'` of an `R`-derivation of `S` with values in an `S'`-module.
+-/
 noncomputable def derivationLocalizationLift (p : Submonoid S) [IsLocalization p S']
     (δ : Derivation R S N) : Derivation R S' N :=
-  have := isScalarTower_of_isLocalization (R := R) (N := N) S' p
+  have := IsScalarTower.to₁₃₄ R S S' N
   KaehlerDifferential.linearMapEquivDerivation R S'
     ((IsLocalizedModule.lift p (KaehlerDifferential.map R R S S')
       δ.liftKaehlerDifferential (isUnit_algebraMap_moduleEnd S' p)).extendScalarsOfIsLocalization
         p S')
 
-/-- The extension of a derivation to a localization restricts to the given derivation. -/
+/-- The extension of a derivation to a localization of `S` agrees with it on `S`. -/
 theorem derivationLocalizationLift_apply (p : Submonoid S) [IsLocalization p S']
     (δ : Derivation R S N) (b : S) :
     derivationLocalizationLift S' p δ (algebraMap S S' b) = δ b := by
-  have := isScalarTower_of_isLocalization (R := R) (N := N) S' p
+  have := IsScalarTower.to₁₃₄ R S S' N
   have h : (IsLocalizedModule.lift p (KaehlerDifferential.map R R S S')
         δ.liftKaehlerDifferential (isUnit_algebraMap_moduleEnd S' (N := N) p))
           (KaehlerDifferential.map R R S S' (KaehlerDifferential.D R S b)) = δ b := by

@@ -15,7 +15,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKerne
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.GraphStalk.Equiv.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.TransformOfPoint
 import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.InvertibleHomologySingle
-import SchemeTheory.AlgebraicCurves.GenusOne.StalkOrder
+import SchemeTheory.PropertiesOfSchemes.SectionProduct.StalkGenerator
 
 /-!
 # Kernels supported on the graph of an open immersion
@@ -166,7 +166,7 @@ is $\mathbf{R}(\operatorname{id}, \phi)_*\mathcal{L}[m]$ for an invertible sheaf
 then the stalk of $E$ at $\gamma(u)$ is $\mathcal{O}_{U,u}[m]$, with scalars restricted along the
 homomorphism of local rings. -/
 theorem nonempty_derivedStalk_graphMap_iso
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((derivedStalkFunctor (graphMap w u)).obj E ≅
@@ -178,7 +178,7 @@ theorem nonempty_derivedStalk_graphMap_iso
   obtain ⟨j⟩ := nonempty_derivedStalk_iso_single_shift (φ.graphSection f₂ w)
     (baseChangeInclusion f₁ f₂ i) u e
   have : DCAG.Ample.IsInvertibleModule U L := hL
-  obtain ⟨g, hg, hg'⟩ := DCAG.StalkOrder.exists_generator L u
+  obtain ⟨g, hg, hg'⟩ := AlgebraicGeometry.Scheme.Modules.exists_generator_stalk L u
   let g₀ : (modulesStalkFunctor U u).obj L := g
   have hg₀ (r : U.presheaf.stalk u) (h : r • g₀ = 0) : r = 0 := hg' r h
   let e' : U.presheaf.stalk u ≃ₗ[U.presheaf.stalk u]
@@ -193,7 +193,7 @@ omit [IsOpenImmersion φ] in
 /-- If moreover the local ring of $U$ at $u$ is a field, then the stalk of $E$ at $\gamma(u)$ is
 $\kappa(\gamma(u))[m]$. -/
 theorem nonempty_derivedStalk_graphMap_iso_residueField (hu : IsField (U.presheaf.stalk u))
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((derivedStalkFunctor (graphMap w u)).obj E ≅
@@ -224,7 +224,7 @@ omit [IsOpenImmersion φ] in
 /-- The stalk at $\gamma(u)$ of a kernel supported on a graph has cohomology only in
 degree $-m$. -/
 theorem isZero_homology_derivedStalk_graphMap
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) {n : ℤ}
     (hn : n ≠ -m) :
@@ -238,7 +238,7 @@ omit [IsOpenImmersion φ] in
 /-- If the local ring of $U$ at $u$ is a field, then $H^{-m}$ of the stalk of $E$ at $\gamma(u)$ is
 isomorphic to $\kappa(\gamma(u))$: it has dimension one, and the maximal ideal acts as zero. -/
 theorem nonempty_homology_derivedStalk_graphMap_linearEquiv (hu : IsField (U.presheaf.stalk u))
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧)) :
     Nonempty ((DerivedCategory.homologyFunctor
@@ -254,7 +254,7 @@ omit [IsOpenImmersion φ] in
 /-- If the local ring of $U$ at $u$ is a field, the maximal ideal of $\gamma(u)$ acts as zero on
 $H^{-m}$ of the stalk of $E$ at $\gamma(u)$. -/
 theorem smul_homology_derivedStalk_graphMap_eq_zero (hu : IsField (U.presheaf.stalk u))
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧))
     {a : (pullback f₁ f₂).presheaf.stalk (graphMap w u)} (ha : a ∈ IsLocalRing.maximalIdeal _)
@@ -274,7 +274,7 @@ $E \otimes^{\mathbf{L}} \mathbf{L}p_2^*\mathcal{M}_2$ is on $H^{-m}$ of the stal
 product of the identity of $H^{-m}(E_v)$ with a unique isomorphism $\psi$ of the stalks of
 $\mathcal{M}_1$ and $\mathcal{M}_2$, linear along the isomorphism of the local rings. -/
 theorem existsUnique_addEquiv_graphMap [IsLocallyNoetherian (pullback f₁ f₂)]
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (((DerivedCategory.singleFunctor _ 0).obj L)⟦m⟧))
     {M₁ : Y₁.Modules} {M₂ : Y₂.Modules}

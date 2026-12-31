@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DGCategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,46 +14,14 @@ public import Preliminaries.DifferentialGradedAlgebra.DGCategory
 /-!
 # The differential graded category of differential graded modules
 
-For a differential graded algebra `(A, d)` over a commutative ring `R`, the right differential
-graded `A`-modules are the objects of a differential graded category: a homogeneous morphism of
-degree `n` from `L` to `M` is a right `A`-linear map raising degrees by `n`, the differential of
-such a morphism is the graded commutator `d_M ∘ f - (-1)^n (f ∘ d_L)` with the differentials of
-the two modules, and composition is composition of maps. The category of complexes and the
-homotopy category of this differential graded category are the category and the homotopy
-category of differential graded modules.
+The right differential graded modules over a differential graded algebra `(A, d)` are the objects of
+a differential graded category. A morphism of degree `n` from `L` to `M` is a right `A`-linear map
+`f` that raises degrees by `n`, and its differential is `d_M ∘ f - (-1)^n (f ∘ d_L)`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.homogeneousMapSubmodule` and
-  `DifferentialGradedModule.HomogeneousMap`: the `R`-module of homogeneous right `A`-linear maps
-  of a fixed degree.
-* `DifferentialGradedModule.homogeneousMapDifferential`,
-  `DifferentialGradedModule.homogeneousMapComp` and
-  `DifferentialGradedModule.homogeneousMapId`: the differential, composition and identities of
-  homogeneous maps.
-* `DifferentialGradedModule.dgCategory`: the resulting `DGCategory`.
-* `DifferentialGradedModule.DGCategoryData`: a differential graded category together with the
-  identification of its objects with differential graded modules and of its homogeneous
-  morphisms with homogeneous maps, and the formulas these identifications satisfy.
-* `DifferentialGradedModule.dgCategoryData`: the construction of that data.
-
-## Main results
-
-The formulas for the differential, the composition and the identity of the differential graded
-category are `DifferentialGradedModule.dgCategory_d_val`,
-`DifferentialGradedModule.dgCategory_comp_val` and
-`DifferentialGradedModule.dgCategory_id_val`, and are also fields of `DGCategoryData`.
-
-## Implementation notes
-
-The model of a differential graded category is `DGCategory`. The construction is stated through
-`DGCategoryData`, using an equivalence on objects and linear equivalences on homogeneous
-morphisms, so that the canonical formulas for the differential, the identity and the composition
-are part of the statement while no universe-dependent transport of morphisms is needed.
-Right-linearity of a homogeneous map carries no sign; the sign appears only in the differential
-of the Hom module, where it is `DifferentialGraded.gradedSign`. Both the `DGCategory` and the
-data are implicitly reducible, so clients can synthesize the additive-group and module instances
-on homogeneous morphisms directly.
+* `DifferentialGradedModule.HomogeneousMap`: the homogeneous right `A`-linear maps of a degree
+* `DifferentialGradedModule.dgCategory`: the differential graded category
 
 ## References
 
@@ -74,11 +42,11 @@ public def homogeneousMapSubmodule (L M : DifferentialGradedModule.{u, v, w} A)
     (n : ℤ) : Submodule R (L.M →ₗ[R] M.M) where
   carrier := { f | (∀ i x, x ∈ L.grading i → f x ∈ M.grading (i + n)) ∧
     (∀ (a : A.A) (x : L.M), f (MulOpposite.op a • x) = MulOpposite.op a • f x) }
-  zero_mem' := ⟨fun i _ _ => (M.grading (i + n)).zero_mem, fun _ _ => by simp⟩
+  zero_mem' := ⟨fun i _ _ ↦ (M.grading (i + n)).zero_mem, fun _ _ ↦ by simp⟩
   add_mem' {f g} hf hg :=
-    ⟨fun i x hx => (M.grading (i + n)).add_mem (hf.1 i x hx) (hg.1 i x hx),
-      fun a x => by simp [hf.2 a x, hg.2 a x, smul_add]⟩
-  smul_mem' r f hf := ⟨fun i x hx => (M.grading (i + n)).smul_mem r (hf.1 i x hx), fun a x => by
+    ⟨fun i x hx ↦ (M.grading (i + n)).add_mem (hf.1 i x hx) (hg.1 i x hx),
+      fun a x ↦ by simp [hf.2 a x, hg.2 a x, smul_add]⟩
+  smul_mem' r f hf := ⟨fun i x hx ↦ (M.grading (i + n)).smul_mem r (hf.1 i x hx), fun a x ↦ by
     change r • f (MulOpposite.op a • x) = MulOpposite.op a • (r • f x)
     rw [hf.2 a x, smul_comm]⟩
 
@@ -96,36 +64,28 @@ and is right `A`-linear. -/
 public abbrev HomogeneousMap (L M : DifferentialGradedModule.{u, v, w} A) (n : ℤ) :=
   homogeneousMapSubmodule A L M n
 
-/-- Data identifying a differential graded category with differential graded `A`-modules and
-their homogeneous right-linear maps. -/
-public structure DGCategoryData where
-  category : DGCategory.{w, max (max u v) (w + 1), u} R
-  objects : category.Obj ≃ DifferentialGradedModule.{u, v, w} A
-  hom : ∀ (X Y : category.Obj) (n : ℤ),
-    category.Hom X Y n ≃ₗ[R] HomogeneousMap A (objects X) (objects Y) n
-  differential : ∀ (X Y : category.Obj) (n : ℤ) (f : category.Hom X Y n),
-    ((hom X Y (n + 1)) (category.d f)).1 =
-      (objects Y).d ∘ₗ ((hom X Y n) f).1 -
-        ((-1 : R) ^ n.natAbs) • (((hom X Y n) f).1 ∘ₗ (objects X).d)
-  composition : ∀ (X Y Z : category.Obj) (m n k : ℤ) (h : m + n = k)
-      (g : category.Hom Y Z m) (f : category.Hom X Y n),
-    ((hom X Z k) (category.comp h g f)).1 =
-      ((hom Y Z m) g).1 ∘ₗ ((hom X Y n) f).1
-  identity : ∀ X : category.Obj,
-    ((hom X X 0) (category.id X)).1 = LinearMap.id
+variable {A} in
+/-- Homogeneous maps are equal if they agree on homogeneous elements. -/
+theorem homogeneousMap_ext {L M : DifferentialGradedModule.{u, v, w} A} {n : ℤ}
+    {f g : HomogeneousMap A L M n} (h : ∀ (p : ℤ) (x : L.grading p), f.1 x = g.1 x) : f = g := by
+  refine Subtype.ext (LinearMap.ext fun x ↦ ?_)
+  induction x using DirectSum.Decomposition.inductionOn L.grading with
+  | zero => rw [map_zero, map_zero]
+  | homogeneous x => exact h _ x
+  | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 /-- The differential `d_M ∘ f - (-1)^n (f ∘ d_L)` of a homogeneous map `f` of degree `n`, a
 homogeneous map of degree `n + 1`. -/
 @[stacks 09LC "hom differential"]
 public def homogeneousMapDifferential {L M : DifferentialGradedModule.{u, v, w} A} {n : ℤ}
     (f : HomogeneousMap A L M n) : HomogeneousMap A L M (n + 1) :=
-  ⟨M.d ∘ₗ f.1 - DifferentialGraded.gradedSign R n • (f.1 ∘ₗ L.d), fun i x hx => by
+  ⟨M.d ∘ₗ f.1 - DifferentialGraded.gradedSign R n • (f.1 ∘ₗ L.d), fun i x hx ↦ by
       simp only [LinearMap.sub_apply, LinearMap.comp_apply]
       refine (M.grading (i + (n + 1))).sub_mem ?_ ((M.grading (i + (n + 1))).smul_mem _ ?_)
       · simpa only [add_assoc] using M.d_mem (i + n) (f.1 x) (f.2.1 i x hx)
       · change f.1 (L.d x) ∈ M.grading (i + (n + 1))
         simpa only [add_assoc, add_comm 1 n] using f.2.1 (i + 1) (L.d x) (L.d_mem i x hx),
-    fun a x => by
+    fun a x ↦ by
       induction x using DirectSum.Decomposition.inductionOn L.grading with
       | zero => simp
       | @homogeneous i x =>
@@ -148,16 +108,16 @@ public def homogeneousMapComp {L M N : DifferentialGradedModule.{u, v, w} A}
     {m n k : ℤ} (h : m + n = k)
     (g : HomogeneousMap A M N m) (f : HomogeneousMap A L M n) :
     HomogeneousMap A L N k :=
-  ⟨g.1 ∘ₗ f.1, fun i x hx => by
+  ⟨g.1 ∘ₗ f.1, fun i x hx ↦ by
       simpa only [LinearMap.comp_apply, ← h, add_assoc, add_left_comm, add_comm] using
         g.2.1 (i + n) (f.1 x) (f.2.1 i x hx),
-    fun a x => by simp only [LinearMap.comp_apply, f.2.2 a, g.2.2 a]⟩
+    fun a x ↦ by simp only [LinearMap.comp_apply, f.2.2 a, g.2.2 a]⟩
 
 /-- The identity of a differential graded module, a homogeneous map of degree `0`. -/
 public def homogeneousMapId (L : DifferentialGradedModule.{u, v, w} A) :
     HomogeneousMap A L L 0 :=
-  ⟨LinearMap.id, fun _ _ hx => by simpa only [add_zero, LinearMap.id_apply] using hx,
-    fun _ _ => rfl⟩
+  ⟨LinearMap.id, fun _ _ hx ↦ by simpa only [add_zero, LinearMap.id_apply] using hx,
+    fun _ _ ↦ rfl⟩
 
 /-- The underlying linear map of `homogeneousMapDifferential A f` is
 `d_M ∘ f - (-1)^n (f ∘ d_L)`. -/
@@ -176,12 +136,39 @@ public def homogeneousMapId (L : DifferentialGradedModule.{u, v, w} A) :
 @[simp] public theorem homogeneousMapId_val (L : DifferentialGradedModule.{u, v, w} A) :
     (homogeneousMapId A L).1 = LinearMap.id := rfl
 
-/-- The differential graded category of right differential graded `A`-modules: its homogeneous
-morphisms of degree `n` are the homogeneous right `A`-linear maps of degree `n`, with
-differential `homogeneousMapDifferential`, composition `homogeneousMapComp` and identities
-`homogeneousMapId`. -/
-@[implicit_reducible,
-  stacks 09LC "composition"]
+/-- The differential of homogeneous maps has square zero. -/
+private theorem homogeneousMapDifferential_differential {L M : DifferentialGradedModule.{u, v, w} A}
+    {n : ℤ} (f : HomogeneousMap A L M n) :
+    homogeneousMapDifferential A (homogeneousMapDifferential A f) = 0 := by
+  ext x
+  have hdM := LinearMap.congr_fun M.d_comp_d (f.1 x)
+  have hdL := LinearMap.congr_fun L.d_comp_d x
+  simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hdM hdL
+  change M.d (M.d (f.1 x) - DifferentialGraded.gradedSign R n • f.1 (L.d x)) -
+    DifferentialGraded.gradedSign R (n + 1) • (M.d (f.1 (L.d x)) -
+      DifferentialGraded.gradedSign R n • f.1 (L.d (L.d x))) = 0
+  rw [map_sub, map_smul, hdM, hdL, map_zero, smul_zero, DifferentialGraded.gradedSign_succ,
+    neg_smul]
+  abel
+
+/-- The Leibniz rule for the composition of homogeneous maps. -/
+private theorem homogeneousMapDifferential_comp {L M N : DifferentialGradedModule.{u, v, w} A}
+    {m n k : ℤ} (h : m + n = k) (g : HomogeneousMap A M N m) (f : HomogeneousMap A L M n) :
+    homogeneousMapDifferential A (homogeneousMapComp A h g f) =
+      homogeneousMapComp A (by lia) (homogeneousMapDifferential A g) f +
+        (-1 : R) ^ m.natAbs •
+          homogeneousMapComp A (by lia) g (homogeneousMapDifferential A f) := by
+  ext
+  simp only [homogeneousMapDifferential, homogeneousMapComp, LinearMap.sub_apply,
+    LinearMap.comp_apply, LinearMap.smul_apply, SetLike.mk_smul_mk, AddMemClass.mk_add_mk,
+    LinearMap.add_apply, map_sub, map_smul, smul_sub, smul_smul]
+  rw [← h, DifferentialGraded.gradedSign_add,
+    show (-1 : R) ^ m.natAbs = DifferentialGraded.gradedSign R m from rfl]
+  abel
+
+/-- The differential graded category of right differential graded `A`-modules. A morphism of degree
+`n` is a homogeneous right `A`-linear map of degree `n`. -/
+@[implicit_reducible, stacks 09LC "differential_graded_category_of_differential_graded_modules"]
 public def dgCategory : DGCategory.{w, max (max u v) (w + 1), u} R where
   Obj := DifferentialGradedModule.{u, v, w} A
   Hom L M n := HomogeneousMap A L M n
@@ -198,56 +185,18 @@ public def dgCategory : DGCategory.{w, max (max u v) (w + 1), u} R where
     ext
     simp only [homogeneousMapDifferential, SetLike.val_smul, LinearMap.sub_apply,
       LinearMap.comp_apply, LinearMap.smul_apply, map_smul, smul_smul, mul_comm, smul_sub]
-  d_d := by
-    intro L M n f
-    ext x
-    simp only [homogeneousMapDifferential, LinearMap.sub_apply, LinearMap.comp_apply,
-      LinearMap.smul_apply, map_sub, map_smul, smul_sub, smul_smul, ZeroMemClass.coe_zero,
-      LinearMap.zero_apply]
-    have hdM := LinearMap.congr_fun M.d_comp_d (f.1 x)
-    have hdL := LinearMap.congr_fun L.d_comp_d x
-    simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hdM hdL
-    rw [hdM, hdL, map_zero, smul_zero, DifferentialGraded.gradedSign_succ]
-    simp only [neg_smul]
-    abel
+  d_d f := by exact homogeneousMapDifferential_differential A f
   comp := homogeneousMapComp A
-  comp_add_left := by
-    intros
-    ext
-    simp [homogeneousMapComp, LinearMap.comp_apply]
-  comp_add_right := by
-    intros
-    ext
-    simp [homogeneousMapComp, LinearMap.comp_apply]
-  comp_smul_left := by
-    intros
-    ext
-    simp [homogeneousMapComp, LinearMap.comp_apply]
-  comp_smul_right := by
-    intros
-    ext
-    simp [homogeneousMapComp, LinearMap.comp_apply]
-  leibniz := by
-    intro L M N m n k h g f
-    ext
-    simp only [homogeneousMapDifferential, homogeneousMapComp, LinearMap.sub_apply,
-      LinearMap.comp_apply, LinearMap.smul_apply, SetLike.mk_smul_mk, AddMemClass.mk_add_mk,
-      LinearMap.add_apply, map_sub, map_smul, smul_sub, smul_smul]
-    rw [← h, DifferentialGraded.gradedSign_add,
-      show (-1 : R) ^ m.natAbs = DifferentialGraded.gradedSign R m from rfl]
-    abel
-  assoc := by
-    intros
-    rfl
+  comp_add_left _ _ _ _ := by ext; simp [homogeneousMapComp]
+  comp_add_right _ _ _ _ := by ext; simp [homogeneousMapComp]
+  comp_smul_left _ _ _ _ := by ext; simp [homogeneousMapComp]
+  comp_smul_right _ _ _ _ := by ext; simp [homogeneousMapComp]
+  leibniz h g f := by exact homogeneousMapDifferential_comp A h g f
+  assoc _ _ _ _ _ _ _ := rfl
   id := homogeneousMapId A
-  id_comp := by
-    intros
-    rfl
-  comp_id := by
-    intros
-    rfl
-  d_id := by
-    intros
+  id_comp _ := rfl
+  comp_id _ := rfl
+  d_id _ := by
     ext
     simp [homogeneousMapDifferential, homogeneousMapId, DifferentialGraded.gradedSign_zero]
 
@@ -266,39 +215,5 @@ public def dgCategory : DGCategory.{w, max (max u v) (w + 1), u} R where
 /-- The identity of `dgCategory A` is the identity linear map. -/
 @[simp] public theorem dgCategory_id_val (L : DifferentialGradedModule.{u, v, w} A) :
     ((dgCategory A).id L).1 = LinearMap.id := rfl
-
-/-- The differential graded category of right differential graded modules over `A`. -/
-@[stacks 09LC "differential_graded_category_of_differential_graded_modules"]
-public noncomputable def dgCategoryData :
-    DGCategoryData A where
-  category := dgCategory A
-  objects := Equiv.refl _
-  hom := fun _ _ _ => LinearEquiv.refl _ _
-  differential := by intros; rfl
-  composition := by intros; rfl
-  identity := by intro X; rfl
-
-attribute [implicit_reducible] dgCategoryData
-
-/-- The differential of `(dgCategoryData A).category` on underlying linear maps is
-`d_M ∘ f - (-1)^n (f ∘ d_L)`. -/
-@[simp] public theorem dgCategoryData_d_val
-    {L M : DifferentialGradedModule.{u, v, w} A} {n : ℤ}
-    (f : (dgCategoryData A).category.Hom L M n) :
-    ((dgCategoryData A).category.d f).1 =
-      M.d ∘ₗ f.1 - DifferentialGraded.gradedSign R n • (f.1 ∘ₗ L.d) := rfl
-
-/-- Composition in `(dgCategoryData A).category` is composition of underlying linear maps. -/
-@[simp] public theorem dgCategoryData_comp_val
-    {L M N : DifferentialGradedModule.{u, v, w} A}
-    {m n k : ℤ} (h : m + n = k)
-    (g : (dgCategoryData A).category.Hom M N m)
-    (f : (dgCategoryData A).category.Hom L M n) :
-    ((dgCategoryData A).category.comp h g f).1 = g.1 ∘ₗ f.1 := rfl
-
-/-- The identity of `(dgCategoryData A).category` is the identity linear map. -/
-@[simp] public theorem dgCategoryData_id_val
-    (L : DifferentialGradedModule.{u, v, w} A) :
-    ((dgCategoryData A).category.id L).1 = LinearMap.id := rfl
 
 end DifferentialGradedModule

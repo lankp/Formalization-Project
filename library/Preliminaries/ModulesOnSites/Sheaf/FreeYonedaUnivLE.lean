@@ -2,66 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreeYonedaUnivLE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SeparatorUnivLE
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-import all Mathlib.Logic.Small.Defs
 
 /-!
-# The free module on a representable corepresents sections, at independent universes
+# The free presheaf of modules on a representable presheaf
 
-Let `C` be a site, `R` a sheaf of rings on it and `v` a module universe.  The functor
-`M ↦ M(U)` on sheaves of `R`-modules is corepresented by the sheafification of the free
-presheaf of modules on the representable at `U`, the object usually written `O_U`.  This file
-supplies that corepresentation with the universes of the site, of its homs, of the rings and
-of the modules **mutually independent**.
-
-`library/Preliminaries/ModulesOnSites/ExtensionByZeroGenerators.lean` already has it
-(`SheafOfModules.sheafifiedFreeYonedaEquiv`), but only for `[SmallCategory.{u} C]` with the
-ring and module universes both equal to `u`, as forced by `ExtensionByZero.lean`.  The
-obstruction is `PresheafOfModules.free`, whose target universe is the ring universe: the free
-module on `F.obj X` has sections `F.obj X →₀ R.obj X`, which live in `max t r`.  The
-replacement is `PresheafOfModules.freeObjShrink` of
-`library/Preliminaries/ModulesOnSites/Sheaf/SeparatorUnivLE.lean`, whose sections are
-shrunk into `v`; that file constructs the descent map out of it and uses it to produce a
-separator, but states no bijection and no functoriality, which is what is added here.
+The universes of the site, of the rings and of the modules are independent.
 
 ## Main definitions
 
-* `PresheafOfModules.freeGenShrink`: the tautological generating section of
-  `freeObjShrink R F` attached to a section of `F`.
-* `PresheafOfModules.fromFreeYonedaShrink`: the map `O_U ⟶ M` of presheaves of modules
-  attached to a section of `M` over `U`.
-
-## Main results
-
-* `PresheafOfModules.freeObjShrink_hom_ext`: two maps out of `freeObjShrink R F` agreeing on
-  every generating section are equal.
-* `PresheafOfModules.freeYonedaShrinkEquiv`: `Hom(O_U, M) ≃ M(U)` for presheaves of modules.
-
-## Implementation notes
-
-`Shrink` is declared `@[no_expose]` in Mathlib, so its body is opaque across modules even
-with `import all`.  The consequence is specific: a goal mentioning an
-element of `(freeObjShrink R F).obj X` is not type-correct at the `implicit` transparency
-level that `rw` checks its motive at, so every rewrite against a lemma phrased in the raw
-type `Shrink (F.obj X →₀ R.obj X)` is refused.  Elaboration and `exact` are unaffected, since
-they work at default transparency.  Each proof below therefore does its rewriting inside a
-hypothesis stated at the raw type and closes with `exact`, or transports along `congrArg`;
-no transparency option is involved, and none is needed.
-
-The two local-bijectivity instances for the identity of the ring presheaf already exist at
-`library/Preliminaries/ModulesOnSites/ExtensionByZeroGenerators.lean:197` and `:200`, but
-under `[SmallCategory.{u} C]` with the ring universe equal to the module universe, so they do
-not fire here; they are restated under distinct names rather than duplicated under the same
-one.
-
-The smallness hypotheses are the ones the constructions actually use —
-`Small.{v} (R.obj X)` and `LocallySmall.{v} C` — rather than `UnivLE`, matching the
-convention of `SeparatorUnivLE.lean`; `UnivLE.{r, v}` and `UnivLE.{w, v}` supply them.
+* `PresheafOfModules.freeYonedaShrinkEquiv`: the morphisms from the free presheaf of modules on the
+  arrows into `U` to `M` are the sections of `M` over `U`.
 -/
 
 @[expose] public section
@@ -115,7 +71,7 @@ lemma map_freeGenShrink {X Y : Cᵒᵖ} (f : X ⟶ Y) (i : F.obj X) :
   rw [AddEquiv.apply_symm_apply, Finsupp.mapDomainMapRange_single, map_one] at h
   exact h
 
-/-- **The generating sections determine a map out of `freeObjShrink R F`.** -/
+/-- The generating sections determine a map out of `freeObjShrink R F`. -/
 lemma freeObjShrink_hom_ext {M : PresheafOfModules.{v} R}
     {α β : (freeObjShrink R F : PresheafOfModules.{v} R) ⟶ M}
     (h : ∀ (X : Cᵒᵖ) (i : F.obj X),
@@ -148,9 +104,7 @@ lemma restrictₛₗ_natural {M : PresheafOfModules.{v} R} {U : C} (x : M.obj (o
     ∀ ⦃Y Z : Cᵒᵖ⦄ (f : Y ⟶ Z) (g : (yoneda.obj U).obj Y),
       M.restrictₛₗ ((yoneda.obj U).map f g).op x = M.map f (M.restrictₛₗ g.op x) := by
   intro Y Z f g
-  change M.map ((f.unop ≫ g).op) x = M.map f (M.map g.op x)
-  rw [← M.map_comp_apply]
-  rfl
+  exact M.map_comp_apply g.op f x
 
 /-- The map of presheaves of modules out of the free presheaf on the representable at `U`
 determined by a section of `M` over `U`: the one carrying the tautological generator to it. -/
@@ -174,9 +128,8 @@ lemma map_freeGenShrink_id {U : C} {Y : Cᵒᵖ} (g : Y.unop ⟶ U) :
   rw [map_freeGenShrink]
   exact congrArg (freeGenShrink R (yoneda.obj U)) (Category.comp_id g)
 
-/-- **Sections over `U` are corepresented by the free presheaf of modules on the representable
-at `U`**, with the universes of the site, of its homs, of the rings and of the modules
-independent. -/
+/-- The morphisms from the free presheaf of modules on the arrows into `U` to `M` are the sections
+of `M` over `U`. -/
 noncomputable def freeYonedaShrinkEquiv {M : PresheafOfModules.{v} R} {U : C} :
     ((freeObjShrink R (yoneda.obj U) : PresheafOfModules.{v} R) ⟶ M) ≃ M.obj (op U) where
   toFun α := α.app (op U) (freeGenShrink R (yoneda.obj U) (𝟙 U))
@@ -189,9 +142,7 @@ noncomputable def freeYonedaShrinkEquiv {M : PresheafOfModules.{v} R} {U : C} :
     change (fromFreeYonedaShrink R x).app (op U)
       (freeGenShrink R (yoneda.obj U) (𝟙 U)) = x
     rw [fromFreeYonedaShrink_gen]
-    change M.map (𝟙 (op U)) x = x
-    rw [M.map_id]
-    rfl
+    exact ConcreteCategory.congr_hom (M.map_id (op U)) x
 
 /-- Reading off the generating section is natural in the target: both sides are the same
 evaluation. -/
@@ -200,20 +151,6 @@ lemma freeYonedaShrinkEquiv_comp {M N : PresheafOfModules.{v} R} {U : C}
     freeYonedaShrinkEquiv R (α ≫ φ) = φ.app (op U) (freeYonedaShrinkEquiv R α) := rfl
 
 end Yoneda
-
-/-- The identity of a presheaf of rings is locally injective.  Restated here because
-`SheafOfModules.isLocallyInjective_id` is under `[SmallCategory.{u} C]` with the ring universe
-equal to the module universe. -/
-instance isLocallyInjective_idRing {J : GrothendieckTopology C} :
-    Presheaf.IsLocallyInjective J (𝟙 R) :=
-  Presheaf.isLocallyInjective_of_injective J _ (fun _ _ _ h ↦ h)
-
-/-- The identity of a presheaf of rings is locally surjective.  Restated here because
-`SheafOfModules.isLocallySurjective_id` is under `[SmallCategory.{u} C]` with the ring universe
-equal to the module universe. -/
-instance isLocallySurjective_idRing {J : GrothendieckTopology C} :
-    Presheaf.IsLocallySurjective J (𝟙 R) :=
-  Presheaf.isLocallySurjective_of_surjective J _ (fun _ x ↦ ⟨x, rfl⟩)
 
 end PresheafOfModules
 

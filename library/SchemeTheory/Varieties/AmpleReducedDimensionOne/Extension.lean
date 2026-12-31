@@ -2,108 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleReducedDimensionOne/Extension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; proofs; names of modules.
 -/
 module
 
-public import SchemeTheory.Varieties.AmpleReducedDimensionOne.Assembly
-public import SchemeTheory.Varieties.SectionExtension.NilpotentRestrict
-public import SchemeTheory.LimitsOfSchemes.AffineClosedUnion.Global
-public import SchemeTheory.Varieties.AffineClosedUnion.ReducedCover
-public import SchemeTheory.PropertiesOfSchemes.AmpleTransport.Basic
+public import Preliminaries.CommutativeAlgebra.Ideal.Annihilator.FlatBaseChange
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.Finiteness.PushforwardFinite
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.MorphismWeaklyAssociated.Pushforward
+public import SchemeTheory.Divisors.RegularSectionExistence
+public import SchemeTheory.Divisors.SchemeTheoreticSupport.Basic
 public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
+public import SchemeTheory.PropertiesOfSchemes.AmpleReducedDimensionOne.Criterion
+public import SchemeTheory.PropertiesOfSchemes.PrincipalOpens.Sections
+public import SchemeTheory.Varieties.AmpleReducedDimensionOne.Gluing
+public import SchemeTheory.Varieties.SectionExtension.NilpotentRestrict
 
 /-!
-# The last paragraph of the proof of Tag 09NX, and the ample sheaf
+# Ample invertible sheaves on reduced schemes of dimension one
 
-This file carries out the step the proof of
-[Stacks, Tag 09NX](https://stacks.math.columbia.edu/tag/09NX) takes after the invertible sheaf `M`
-and the global section `t` of
-`DCAG.AlgebraicGeometry.F3b.AmpleReducedDimensionOne.Assembly` are in hand, and then
-concludes.
+Every Noetherian, reduced and separated scheme of dimension at most one has an ample invertible
+sheaf.
 
-Let `x` be a point outside the overlap `T` of the irreducible components.  Then `x` lies on a
-single component `Z₁`, and the union `Z` of the remaining components misses `x`.  The pullback
-`i^*M` to `Z₁` is ample, so items (3) and (4) of
-[Tag 01Q3](https://stacks.math.columbia.edu/tag/01Q3) give an exponent `m ≥ 1` and a global
-section `s` of `(i^*M)^{⊗ m}` whose nonvanishing locus is affine, contains `x` and misses `Z`.
-A power `s^N` then restricts to zero on the scheme-theoretic intersection `Z₁ ∩ Z`, and the
-twisted square of
-`DCAG.AlgebraicGeometry.F3b.AffineClosedUnion.ReducedCover` extends it to a global section
-`c` of `M^{⊗ mN}` on `X` vanishing on `Z`.  Its nonvanishing locus is contained in `Z₁`, has
-affine preimage there, and therefore is affine.
+## Main definitions
+
+The elided prefix is `DCAG.AmpleReducedDimensionOne`.
+
+* `otherComponents`: the union of the irreducible components other than a given one.
 
 ## Main results
 
-* `DCAG.AmpleReducedDimensionOne.otherComponents`: the union of the irreducible components
-  other than a given one, as a closed set, with
-  `otherComponents_sup_componentCloseds` the statement that the two closed sets cover `X` and
-  `notMem_otherComponents` the statement that a point off `T` on `C` misses them.
-* `DCAG.AmpleReducedDimensionOne.exists_component_section`: **items (3) and (4) of Tag 01Q3 on
-  the single component through `x`**, with the containment restated as a disjointness from the
-  scheme-theoretic intersection.
-* `DCAG.AmpleReducedDimensionOne.unit_app_eq_zero_of_hom`: a morphism of sheaves of modules
-  carries a section killed by the unit of `g^* ⊣ g_*` to a section killed by it.
-* `DCAG.AmpleReducedDimensionOne.unitRestrict_app_eq_zero_of_unit_app_eq_zero`: **the
-  hypothesis of the twisted square, discharged** from the vanishing of
-  `AlgebraicGeometry.Scheme.Modules.exists_unit_app_eval_sectionPow'_eq_zero`.
-* `DCAG.AmpleReducedDimensionOne.notMem_nonvanishingLocus_of_unit_app_top_eq_zero`: a global
-  section killed by the unit of `j^* ⊣ j_*` vanishes everywhere on the image of `j`.
-* `DCAG.AmpleReducedDimensionOne.preimage_nonvanishingOpen_eq_of_unit_app_top_eq`: the
-  nonvanishing locus of the extended section pulls back to that of the section it extends.
-* `DCAG.AmpleReducedDimensionOne.exists_sections_of_notMem_componentOverlap`: **step 7 of the
-  proof**, which is exactly the hypothesis
-  `DCAG.AmpleReducedDimensionOne.isAmple_of_forall_notMem_componentOverlap` asks for.
-* `DCAG.AmpleReducedDimensionOne.exists_isAmple_of_isReduced_of_topologicalKrullDim_le_one`:
-  **Tag 09NX.**
-
-## Implementation notes
-
-**The pullback-tensor-power comparison is available and is what makes step 7 possible.** Ampleness
-on the component produces a section of `(i^*M)^{⊗ m}`, while the twisted square consumes a
-section of `i^*(M^{⊗ m})`; `AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso` identifies
-the two.  The module docstring of
-`DCAG.AlgebraicGeometry.F3b.SectionExtension.NilpotentRestrict` says this comparison is
-not available in this development, and that is not so: it is in `AmplePullback/Basic.lean` for a
-natural-number exponent and in `TwistedSheaf/PushforwardTwist.lean` for an integer one.  What
-that file's own route genuinely avoids is a *multiplicativity* of restriction, which is a
-different statement.
-
-**Crossing the comparison needs one naturality square and nothing else.**
-`unit_app_eq_zero_of_hom` is that square, stated for an arbitrary morphism of sheaves of modules
-so that the tensor-power spellings never enter it.  Both `rw` forms of the two steps that use it
-fail with *"the target expression is not type-correct under the `implicit` transparency level"* —
-the `AlgebraicGeometry.Scheme.Modules` versus
-  `structureSheafRing` seam — and the
-cure throughout this file is to compose the equations in term mode with
-`Eq.trans` and `congrArg`, where no motive is formed.
-
-**An invertibility instance for a pullback cannot be supplied inside a proof when the statement
-mentions it.** `AlgebraicGeometry.Scheme.Modules.IsAmple` takes the invertibility as an instance
-argument, so `IsAmple Z ((Scheme.Modules.pullback i).obj M)` does not elaborate without it in
-scope, even with a `have` of exactly the right spelling in the body: the failure is reported
-at the statement.  The statements below therefore carry the binder, as
-`AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso` does, and the final theorem discharges
-it with a `haveI` inside its tactic proof, where it is available before the statements of the
-lemmas it applies are elaborated.
-
-**The components are compact, and not by a Noetherianness instance.**
-`AlgebraicGeometry.IsNoetherian (componentScheme X C)` is not found by instance search;
-`compactSpace_of_quasiCompact` gets the compactness that
-`AlgebraicGeometry.Scheme.Modules.exists_unit_app_eval_sectionPow'_eq_zero` needs from
-quasi-compactness of the closed immersion instead.
+* `exists_sections_of_closeds_sup_eq_top`: let closed subsets `A` and `B` cover a reduced
+  quasi-compact scheme. A section of a power of an invertible sheaf on `B`, whose nonvanishing locus
+  is affine and misses `A`, has a power that extends with the same nonvanishing locus.
+* `exists_isAmple_of_isReduced_of_topologicalKrullDim_le_one`: the ample invertible sheaf.
 
 ## References
 
-* [Stacks Project, Tag 09NX](https://stacks.math.columbia.edu/tag/09NX)
-* [Stacks Project, Tag 01Q3](https://stacks.math.columbia.edu/tag/01Q3)
-* [Stacks Project, Tag 09NL](https://stacks.math.columbia.edu/tag/09NL)
+* [Stacks, Tag 09NX]
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Opposite
-open DCAG.Topology.Irreducible
 open DCAG.SheafOfModules DCAG.SheafOfModules.Invertible
 open RingedSpaceModuleAdjunction
 open AlgebraicGeometry.Scheme.IdealSheafData (vanishingIdeal)
@@ -112,180 +56,10 @@ universe u
 
 namespace DCAG.AmpleReducedDimensionOne
 
-/-! ### The union of the other components -/
+/-! ### Restriction of sections -/
 
-variable (X : Scheme.{u}) [AlgebraicGeometry.IsNoetherian X]
-
-/-- An irreducible component of `X`, as a closed set.  This is the closed set whose vanishing
-ideal sheaf cuts out `DCAG.AmpleReducedDimensionOne.componentScheme`.
-
-It is an `abbrev`, and that is load-bearing: as a `def` it hides the closed set from instance
-search, and `IsClosedImmersion (componentIntersectionι X C)` is then not found even though the
-instance is generic in the two ideal sheaves, because the codomain of that morphism is spelled
-`componentScheme X C` while its body produces `(vanishingIdeal (componentCloseds X C)).subscheme`.
-With the closed set spelled out on both sides the instance is found as a
-`def`, and with the codomain spelled through `componentScheme` it is found only as an `abbrev`. -/
-abbrev componentCloseds (C : irreducibleComponents (X : Type u)) : Closeds (X : Type u) :=
-  ⟨C.1, isClosed_of_mem_irreducibleComponents C.1 C.2⟩
-
-/-- The union of the irreducible components other than `C` is closed: a Noetherian space has
-finitely many irreducible components, and each is closed. -/
-theorem isClosed_iUnion_ne (C : irreducibleComponents (X : Type u)) :
-    IsClosed (⋃ D : {D : irreducibleComponents (X : Type u) // D ≠ C}, (D.1.1 : Set X)) :=
-  have : Finite (irreducibleComponents (X : Type u)) :=
-    TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
-  isClosed_iUnion_of_finite fun D => isClosed_of_mem_irreducibleComponents D.1.1 D.1.2
-
-/-- The union of the irreducible components other than `C`, as a closed set.  This is the `Z` of
-the last paragraph of the proof of Tag 09NX. -/
-def otherComponents (C : irreducibleComponents (X : Type u)) : Closeds (X : Type u) :=
-  ⟨_, isClosed_iUnion_ne X C⟩
-
-/-- The open complement of the union of the other components. -/
-def otherComponentsCompl (C : irreducibleComponents (X : Type u)) : X.Opens :=
-  ⟨((otherComponents X C : Set X))ᶜ, (otherComponents X C).isClosed.isOpen_compl⟩
-
-/-- A point lies in the union of the components other than `C` if and only if it lies on some
-irreducible component `D ≠ C`. -/
-theorem mem_otherComponents_iff {C : irreducibleComponents (X : Type u)} (x : X) :
-    x ∈ (otherComponents X C : Set X) ↔
-      ∃ D : irreducibleComponents (X : Type u), D ≠ C ∧ x ∈ (D : Set X) := by
-  constructor
-  · intro hmem
-    obtain ⟨D, hD⟩ := Set.mem_iUnion.mp hmem
-    exact ⟨D.1, D.2, hD⟩
-  · rintro ⟨D, hD, hx⟩
-    exact Set.mem_iUnion.mpr ⟨⟨D, hD⟩, hx⟩
-
-/-- **A component and the union of the others cover `X`**, which is the hypothesis the twisted
-square of Tag 09NW asks for.  Every point lies on some irreducible component. -/
-theorem otherComponents_sup_componentCloseds (C : irreducibleComponents (X : Type u)) :
-    otherComponents X C ⊔ componentCloseds X C = ⊤ := by
-  refine Closeds.ext (Set.eq_univ_of_forall fun x => ?_)
-  rw [Closeds.coe_sup]
-  obtain ⟨D, z, hz⟩ := exists_componentι_eq X x
-  by_cases h : D = C
-  · subst h
-    exact Or.inr (hz ▸ (range_componentι X D).le ⟨z, rfl⟩)
-  · exact Or.inl ((mem_otherComponents_iff X x).mpr
-      ⟨D, h, hz ▸ (range_componentι X D).le ⟨z, rfl⟩⟩)
-
-/-- **A point off the overlap lying on `C` misses every other component.**  It lies on exactly
-one component, so lying on a second one is impossible. -/
-theorem notMem_otherComponents {C : irreducibleComponents (X : Type u)} {x : X}
-    (hx : x ∉ componentOverlap X) (hxC : x ∈ (C : Set X)) :
-    x ∈ otherComponentsCompl X C := by
-  intro hmem
-  obtain ⟨D, hDC, hxD⟩ := (mem_otherComponents_iff X x).mp hmem
-  exact hDC ((existsUnique_mem_of_notMem_componentOverlap X hx).unique hxD hxC)
-
-/-- **The complement of the other components lies in the one component.**  This is what turns the
-containment of a nonvanishing locus in that complement into the hypothesis of the one-piece
-affineness criterion. -/
-theorem otherComponentsCompl_subset_range (C : irreducibleComponents (X : Type u)) :
-    ((otherComponentsCompl X C : Set X)) ⊆ Set.range (componentι X C).base := by
-  intro x hx
-  rw [range_componentι]
-  have h : x ∈ ((otherComponents X C : Set X) ∪ (componentCloseds X C : Set X)) := by
-    rw [← Closeds.coe_sup, otherComponents_sup_componentCloseds]; trivial
-  exact h.resolve_left hx
-
-/-- **The source of a quasi-compact morphism into a compact scheme is compact.**  This is how the
-components get the `CompactSpace` instance that
-`AlgebraicGeometry.Scheme.Modules.exists_unit_app_eval_sectionPow'_eq_zero` asks for. -/
-theorem compactSpace_of_quasiCompact {Z : Scheme.{u}} (f : Z ⟶ X) [QuasiCompact f] :
-    CompactSpace Z := by
-  have h := f.isCompact_preimage (U := (⊤ : X.Opens)) (by simpa using isCompact_univ)
-  rw [show (f ⁻¹ᵁ (⊤ : X.Opens)) = ⊤ from rfl] at h
-  exact isCompact_univ_iff.mp (by simpa using h)
-
-/-! ### The scheme-theoretic intersection with the other components -/
-
-/-- The inclusion of the scheme-theoretic intersection of a component with the union of the other
-components into that component.  This is the `g` of the twisted square. -/
-abbrev componentIntersectionι (C : irreducibleComponents (X : Type u)) :
-    (vanishingIdeal (otherComponents X C) ⊔ vanishingIdeal (componentCloseds X C)).subscheme ⟶
-      componentScheme X C :=
-  Scheme.IdealSheafData.inclusion le_sup_right
-
-/-- **The intersection lies inside the other components.**  Its inclusion into `X` factors
-through them because the vanishing ideal of the other components is below the ideal cutting the
-intersection out, and `support` is antitone. -/
-theorem mem_otherComponents_of_componentIntersection (C : irreducibleComponents (X : Type u))
-    (z : (vanishingIdeal (otherComponents X C) ⊔
-      vanishingIdeal (componentCloseds X C)).subscheme) :
-    (componentι X C) ((componentIntersectionι X C) z) ∈ (otherComponents X C : Set X) := by
-  have h := Scheme.IdealSheafData.inclusion_subschemeι
-    (le_sup_right : vanishingIdeal (componentCloseds X C) ≤
-      vanishingIdeal (otherComponents X C) ⊔ vanishingIdeal (componentCloseds X C))
-  have hz : (componentι X C) ((componentIntersectionι X C) z)
-      = (vanishingIdeal (otherComponents X C) ⊔
-          vanishingIdeal (componentCloseds X C)).subschemeι z :=
-    congrArg (fun φ : _ ⟶ X => φ z) h
-  rw [hz]
-  have hsub : (vanishingIdeal (otherComponents X C) ⊔
-      vanishingIdeal (componentCloseds X C)).support ≤
-        (vanishingIdeal (otherComponents X C)).support :=
-    Scheme.IdealSheafData.support_antitone le_sup_left
-  have hmem : ((vanishingIdeal (otherComponents X C) ⊔
-      vanishingIdeal (componentCloseds X C)).subschemeι) z ∈
-      ((vanishingIdeal (otherComponents X C) ⊔
-        vanishingIdeal (componentCloseds X C)).support : Set X) := by
-    rw [← Scheme.IdealSheafData.range_subschemeι]; exact ⟨z, rfl⟩
-  have h2 := hsub hmem
-  rwa [DCAG.AffineClosedUnion.support_vanishingIdeal] at h2
-
-/-! ### The section on the component -/
-
-variable (M : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
-    (structureSheafRing X.toRingedSpace).property M]
-
-omit [AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
-  (structureSheafRing X.toRingedSpace).property M] in
-/-- **Items (3) and (4) of Tag 01Q3 on the single component through `x`.**  The pullback of `M`
-to the component is ample, so some positive power of it carries a global section whose
-nonvanishing locus is affine, contains the chosen point of the component and is disjoint from the
-scheme-theoretic intersection with the other components.
-
-The last clause is the containment `Z_1 \ Z` of the source, restated as the hypothesis the
-nilpotence step needs: that the nonvanishing locus misses the *image* of the intersection. -/
-theorem exists_component_section (C : irreducibleComponents (X : Type u))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (componentScheme X C).toRingedSpace.presheaf
-      (structureSheafRing (componentScheme X C).toRingedSpace).property
-      ((Scheme.Modules.pullback (componentι X C)).obj M)]
-    (hample : AlgebraicGeometry.Scheme.Modules.IsAmple (componentScheme X C)
-      ((Scheme.Modules.pullback (componentι X C)).obj M))
-    (x' : componentScheme X C)
-    (hx' : (componentι X C) x' ∈ otherComponentsCompl X C) :
-    ∃ m : ℕ, 1 ≤ m ∧ ∃ s : (tensorPowerModule'
-        ((Scheme.Modules.pullback (componentι X C)).obj M) ((m : ℕ) : ℤ)).sections,
-      x' ∈ nonvanishingOpen (X := (componentScheme X C).toRingedSpace)
-          (tensorPowerModule'
-            ((Scheme.Modules.pullback (componentι X C)).obj M) ((m : ℕ) : ℤ)) s ∧
-        (∀ z, (componentIntersectionι X C) z ∉
-          nonvanishingLocus (X := (componentScheme X C).toRingedSpace)
-            (tensorPowerModule'
-              ((Scheme.Modules.pullback (componentι X C)).obj M) ((m : ℕ) : ℤ)) s) ∧
-          IsAffineOpen (nonvanishingOpen (X := (componentScheme X C).toRingedSpace)
-            (tensorPowerModule'
-              ((Scheme.Modules.pullback (componentι X C)).obj M) ((m : ℕ) : ℤ)) s) := by
-  obtain ⟨m, hm, s, hxs, hle, haff⟩ :=
-    exists_sections_mem_nonvanishingOpen_le_of_isAmple
-      ((Scheme.Modules.pullback (componentι X C)).obj M) hample
-      (componentι X C ⁻¹ᵁ otherComponentsCompl X C) x' hx'
-  exact ⟨m, hm, s, hxs,
-    fun z hz => (hle hz) (mem_otherComponents_of_componentIntersection X C z), haff⟩
-
-end DCAG.AmpleReducedDimensionOne
-
-/-! ### Crossing the pullback-tensor-power comparison -/
-
-namespace DCAG.AmpleReducedDimensionOne
-
-/-- **A morphism of sheaves of modules carries a section killed by the unit of `g^* ⊣ g_*` to a
-section killed by it.**  This is naturality of the unit in the module argument, read on sections;
-it is stated for an arbitrary morphism so that no tensor-power spelling occurs in it. -/
+/-- A morphism of sheaves of modules maps a section that vanishes on `W` to a section that vanishes
+on `W`. -/
 theorem unit_app_eq_zero_of_hom {Z W : Scheme.{u}} (g : W ⟶ Z) {A B : Z.Modules} (φ : A ⟶ B)
     (V : Z.Opens) (y : Γ(A, V))
     (h : ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app A).app V y = 0) :
@@ -297,7 +71,7 @@ theorem unit_app_eq_zero_of_hom {Z W : Scheme.{u}} (g : W ⟶ Z) {A B : Z.Module
       = AlgebraicGeometry.Scheme.Modules.Hom.app
         ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app A ≫
           (Scheme.Modules.pullback g ⋙ Scheme.Modules.pushforward g).map φ) V y :=
-    congrArg (fun ψ : A ⟶ _ => AlgebraicGeometry.Scheme.Modules.Hom.app ψ V y) hnat
+    congrArg (fun ψ : A ⟶ _ ↦ AlgebraicGeometry.Scheme.Modules.Hom.app ψ V y) hnat
   refine h1.trans ?_
   rw [AlgebraicGeometry.Scheme.Modules.Hom.comp_app]
   change AlgebraicGeometry.Scheme.Modules.Hom.app
@@ -306,51 +80,16 @@ theorem unit_app_eq_zero_of_hom {Z W : Scheme.{u}} (g : W ⟶ Z) {A B : Z.Module
         ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app A) V y) = 0
   rw [h, map_zero]
 
-section Crossing
+section Pullback
 
-variable {Y Z W : Scheme.{u}} (g : W ⟶ Z) (i : Z ⟶ Y) (N : Y.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
+variable {Y Z : Scheme.{u}} (i : Z ⟶ Y) (N : Y.Modules)
+  [DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
     (structureSheafRing Y.toRingedSpace).property N]
-  [AlgebraicGeometry.SheafOfModules.IsInvertible Z.toRingedSpace.presheaf
+  [DCAG.SheafOfModules.IsInvertible Z.toRingedSpace.presheaf
     (structureSheafRing Z.toRingedSpace).property ((Scheme.Modules.pullback i).obj N)]
 
-/-- **The hypothesis of the twisted square, discharged.**  The canonical restriction leg of
-`DCAG.AlgebraicGeometry.F3b.AffineClosedUnion.TwistedRestrict` kills the section of
-`i^*(N^{⊗ k})` obtained from a section of `(i^*N)^{⊗ k}` that the unit of `g^* ⊣ g_*` kills.
-
-Only naturality of the unit at the comparison isomorphism is used; the composite with the
-pullback-composition comparison is linear and so carries `0` to `0`. -/
-theorem unitRestrict_app_eq_zero_of_unit_app_eq_zero (k : ℕ)
-    (σ : (tensorPowerModule' ((Scheme.Modules.pullback i).obj N) ((k : ℕ) : ℤ)).sections)
-    (hvan : ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
-        (tensorPowerModule' ((Scheme.Modules.pullback i).obj N) ((k : ℕ) : ℤ))).app ⊤
-          (σ.eval (op ⊤)) = 0) :
-    (DCAG.AffineClosedUnion.unitRestrict g i
-        (AlgebraicGeometry.Scheme.Modules.tensorPowerModules N ((k : ℕ) : ℤ))).app ⊤
-      ((_root_.SheafOfModules.sectionsMap
-        (AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso i N k).inv σ).eval
-          (op ⊤)) = 0 := by
-  have key : DCAG.RingedSpace.pullbackUnit g.toLRSHom.toShHom
-      ((DCAG.RingedSpace.pullbackFunctor i.toLRSHom.toShHom).obj
-        (AlgebraicGeometry.Scheme.Modules.tensorPowerModules N ((k : ℕ) : ℤ)))
-      ((opensMap i.toLRSHom.toShHom).op.obj (op (⊤ : Y.Opens)))
-      ((_root_.SheafOfModules.sectionsMap
-        (AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso i N k).inv σ).eval (op ⊤)) = 0 :=
-    unit_app_eq_zero_of_hom g
-      (AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso i N k).inv ⊤
-      (σ.eval (op ⊤)) hvan
-  refine Eq.trans (DCAG.AffineClosedUnion.unitRestrict_app_apply g i
-    (AlgebraicGeometry.Scheme.Modules.tensorPowerModules N ((k : ℕ) : ℤ)) (op ⊤) _) ?_
-  exact Eq.trans (congrArg (fun z => PresheafOfModules.Hom.app
-    (DCAG.AffineClosedUnion.pullbackCompHom g i
-      (AlgebraicGeometry.Scheme.Modules.tensorPowerModules N ((k : ℕ) : ℤ))).val
-    ((opensMap g.toLRSHom.toShHom).op.obj
-      ((opensMap i.toLRSHom.toShHom).op.obj (op (⊤ : Y.Opens)))) z) key) (map_zero _)
-
-/-- **The preimage of the nonvanishing locus of the extended section is the nonvanishing locus of
-the section it extends.**  Tag 0H78 identifies the preimage with the nonvanishing locus of the
-pulled-back section, the twisted square says what that section is, and the comparison
-isomorphism does not move a nonvanishing locus. -/
+/-- If a section `c` of `N ^ k` restricts to a section `σ` of `(i^* N) ^ k`, then the preimage of
+the nonvanishing locus of `c` is the nonvanishing locus of `σ`. -/
 theorem preimage_nonvanishingOpen_eq_of_unit_app_top_eq (k : ℕ)
     (σ : (tensorPowerModule' ((Scheme.Modules.pullback i).obj N) ((k : ℕ) : ℤ)).sections)
     (c : Γ(AlgebraicGeometry.Scheme.Modules.tensorPowerModules N ((k : ℕ) : ℤ), ⊤))
@@ -367,17 +106,15 @@ theorem preimage_nonvanishingOpen_eq_of_unit_app_top_eq (k : ℕ)
     (AlgebraicGeometry.Scheme.Modules.tensorPowerModules N ((k : ℕ) : ℤ)) (sectionsOfTop _ c) _ σ
     (AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso i N k) ?_
   refine (congrArg _ ((congrArg _ (sectionsOfTop_eval_top _ c)).trans hc)).trans ?_
-  exact congrArg (fun φ => (ConcreteCategory.hom (φ.val.app (op ⊤))) (σ.eval (op ⊤)))
+  exact congrArg (fun φ ↦ (ConcreteCategory.hom (φ.val.app (op ⊤))) (σ.eval (op ⊤)))
     (AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso i N k).inv_hom_id
 
-end Crossing
+end Pullback
 
-/-- **A global section killed by the unit of `j^* ⊣ j_*` vanishes everywhere on the image of
-`j`.**  Tag 0H78 turns the preimage of its nonvanishing locus into the nonvanishing locus of its
-restriction, and that restriction is the zero section. -/
+/-- The nonvanishing locus of a section that vanishes on `Z` misses the image of `Z`. -/
 theorem notMem_nonvanishingLocus_of_unit_app_top_eq_zero {Y Z : Scheme.{u}} (j : Z ⟶ Y)
     (N : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N]
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N]
     (c : Γ(N, ⊤))
     (hc : ((Scheme.Modules.pullbackPushforwardAdjunction j).unit.app N).app ⊤ c = 0) (z : Z) :
     j z ∉ nonvanishingLocus (X := Y.toRingedSpace) N (sectionsOfTop N c) := by
@@ -392,143 +129,154 @@ theorem notMem_nonvanishingLocus_of_unit_app_top_eq_zero {Y Z : Scheme.{u}} (j :
   rw [heq] at hz
   exact Set.eq_empty_iff_forall_notMem.mp (nonvanishingLocus_sectionsOfTop_zero _) z hz
 
-end DCAG.AmpleReducedDimensionOne
+/-! ### Extension from a closed subset -/
 
-/-! ### Step 7 of the proof, and the ample sheaf -/
+section Closeds
 
-namespace DCAG.AmpleReducedDimensionOne
+variable {X : Scheme.{u}} {A B : Closeds X}
 
-variable (X : Scheme.{u}) [AlgebraicGeometry.IsNoetherian X] (M : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+/-- The scheme-theoretic intersection of the reduced subschemes `A` and `B` maps to `A`. -/
+theorem subschemeι_inclusion_mem (z : (vanishingIdeal A ⊔ vanishingIdeal B).subscheme) :
+    (vanishingIdeal B).subschemeι (Scheme.IdealSheafData.inclusion le_sup_right z) ∈ A := by
+  have h := congrArg (fun φ : _ ⟶ X ↦ φ z) (Scheme.IdealSheafData.inclusion_subschemeι
+    (le_sup_right : vanishingIdeal B ≤ vanishingIdeal A ⊔ vanishingIdeal B))
+  have hz := (Scheme.IdealSheafData.range_subschemeι _).le ⟨z, h.symm⟩
+  exact (DCAG.AffineClosedUnion.support_vanishingIdeal A).le
+    (Scheme.IdealSheafData.support_antitone le_sup_left hz)
+
+variable (M : X.Modules)
+  [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property M]
 
-/-- **Step 7 of the proof of Tag 09NX.**  For a point `x` off the overlap `T`, lying on the
-component `C`, with `i^*M` ample on `C`, there are an exponent `n ≥ 1` and a global section of
-`M^{⊗ n}` whose nonvanishing locus is affine and contains `x`.
+local notation "Mpow[" n "]" => AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((n : ℕ) : ℤ)
 
-This is exactly the hypothesis `hrest` of
-`DCAG.AmpleReducedDimensionOne.isAmple_of_forall_notMem_componentOverlap`, one component at a
-time.  The section is produced on the component by items (3) and (4) of Tag 01Q3, raised to a
-power so that it restricts to zero on the intersection with the other components, and extended
-to `X` by the twisted square; its nonvanishing locus lies in `C`, where its preimage is the
-affine nonvanishing locus of the section it extends, so the one-piece case of Tag 09NL makes it
-affine. -/
-theorem exists_sections_of_notMem_componentOverlap [AlgebraicGeometry.IsReduced X]
-    (C : irreducibleComponents (X : Type u))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (componentScheme X C).toRingedSpace.presheaf
+/-- A section of an invertible sheaf that vanishes on the reduced subscheme `A` has its nonvanishing
+locus outside `A`. -/
+theorem notMem_nonvanishingLocus_of_mem (N : X.Modules)
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (c : Γ(N, ⊤))
+    (hc : ((Scheme.Modules.pullbackPushforwardAdjunction
+      (vanishingIdeal A).subschemeι).unit.app N).app ⊤ c = 0) {x : X} (hx : x ∈ A) :
+    x ∉ nonvanishingLocus (X := X.toRingedSpace) N (sectionsOfTop N c) := by
+  obtain ⟨z, rfl⟩ : x ∈ Set.range (vanishingIdeal A).subschemeι := by
+    rwa [Scheme.IdealSheafData.range_subschemeι, DCAG.AffineClosedUnion.support_vanishingIdeal]
+  exact notMem_nonvanishingLocus_of_unit_app_top_eq_zero _ N c hc z
+
+/-- Let closed subsets `A` and `B` cover a reduced quasi-compact scheme, and let `M` be an
+invertible sheaf. A section of a power of `M` on the reduced subscheme `B`, whose nonvanishing locus
+is affine and misses `A`, has a power that extends to a section with the same affine nonvanishing
+locus. -/
+theorem exists_sections_of_closeds_sup_eq_top [IsReduced X] [CompactSpace X] (hAB : A ⊔ B = ⊤)
+    [DCAG.SheafOfModules.IsInvertible
+      (vanishingIdeal B).subscheme.toRingedSpace.presheaf
+      (structureSheafRing (vanishingIdeal B).subscheme.toRingedSpace).property
+      ((Scheme.Modules.pullback (vanishingIdeal B).subschemeι).obj M)] {m : ℕ}
+    (s : (tensorPowerModule' ((Scheme.Modules.pullback (vanishingIdeal B).subschemeι).obj M)
+      ((m : ℕ) : ℤ)).sections)
+    (hs : IsAffineOpen (nonvanishingOpen (X := (vanishingIdeal B).subscheme.toRingedSpace) _ s))
+    (hA : ∀ z, (vanishingIdeal B).subschemeι z ∈ A →
+      z ∉ nonvanishingLocus (X := (vanishingIdeal B).subscheme.toRingedSpace) _ s) :
+    ∃ N : ℕ, 1 ≤ N ∧ ∃ t : (Mpow[m * N]).sections,
+      IsAffineOpen (nonvanishingOpen (X := X.toRingedSpace) (Mpow[m * N]) t) ∧
+        (vanishingIdeal B).subschemeι ⁻¹ᵁ
+            nonvanishingOpen (X := X.toRingedSpace) (Mpow[m * N]) t =
+          nonvanishingOpen (X := (vanishingIdeal B).subscheme.toRingedSpace) _ s := by
+  let i := (vanishingIdeal B).subschemeι
+  have : CompactSpace (vanishingIdeal B).subscheme := QuasiCompact.compactSpace_of_compactSpace i
+  obtain ⟨N, hN, hvan⟩ := AlgebraicGeometry.Scheme.Modules.exists_unit_app_eval_sectionPow'_eq_zero
+    ((Scheme.Modules.pullback i).obj M) (Scheme.IdealSheafData.inclusion
+      (le_sup_right : vanishingIdeal B ≤ vanishingIdeal A ⊔ vanishingIdeal B)) s
+    fun z ↦ hA _ (subschemeι_inclusion_mem z)
+  obtain ⟨c, hc, -⟩ := DCAG.AffineClosedUnion.existsUnique_unit_app_eq_of_closeds_sup_eq_top
+    (Mpow[m * N]) hAB ⊤ _ (unit_app_eq_zero_of_hom _
+      (AlgebraicGeometry.Scheme.Modules.pullbackTensorPowerIso i M (m * N)).inv ⊤ _ (hvan ⊤))
+  have hpre := (preimage_nonvanishingOpen_eq_of_unit_app_top_eq i M (m * N) _ c hc.2).trans
+    (Opens.ext (V := nonvanishingOpen (X := (vanishingIdeal B).subscheme.toRingedSpace) _ s)
+      (nonvanishingLocus_sectionPow' ((Scheme.Modules.pullback i).obj M) s N hN))
+  refine ⟨N, hN, sectionsOfTop _ c, ?_, hpre⟩
+  refine isAffineOpen_of_isAffineOpen_preimage_of_subset_range i _ (fun x hx ↦ ?_) (hpre ▸ hs)
+  rw [Scheme.IdealSheafData.range_subschemeι, DCAG.AffineClosedUnion.support_vanishingIdeal]
+  exact (hAB.ge (Set.mem_univ x)).resolve_left fun h ↦
+    notMem_nonvanishingLocus_of_mem (Mpow[m * N]) c hc.1 h hx
+
+end Closeds
+
+/-! ### The ample sheaf -/
+
+variable (X : Scheme.{u}) [AlgebraicGeometry.IsNoetherian X]
+
+/-- The union of the irreducible components other than `C`. -/
+def otherComponents (C : irreducibleComponents X) : Closeds X where
+  carrier := ⋃ D : {D : irreducibleComponents X // D ≠ C}, D.1.1
+  isClosed' :=
+    have : Finite (irreducibleComponents X) :=
+      NoetherianSpace.finite_irreducibleComponents.to_subtype
+    isClosed_iUnion_of_finite fun D ↦ isClosed_of_mem_irreducibleComponents D.1.1 D.1.2
+
+/-- An irreducible component and the union of the others cover the scheme. -/
+theorem otherComponents_sup_componentCloseds (C : irreducibleComponents X) :
+    otherComponents X C ⊔ componentCloseds X C = ⊤ := by
+  refine Closeds.ext (Set.eq_univ_of_forall fun x ↦ ?_)
+  have hx := irreducibleComponent_mem_irreducibleComponents x
+  by_cases h : (⟨_, hx⟩ : irreducibleComponents X) = C
+  · exact Or.inr (h ▸ mem_irreducibleComponent)
+  · exact Or.inl (Set.mem_iUnion.2 ⟨⟨_, h⟩, mem_irreducibleComponent⟩)
+
+/-- Let `M` be an invertible sheaf on a reduced Noetherian scheme whose restriction to the
+irreducible component `C` is ample. Then every point of `C` that is on no other component has an
+affine neighborhood that is the nonvanishing locus of a section of a positive power of `M`. -/
+theorem exists_sections_of_notMem_componentOverlap (M : X.Modules)
+    [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+      (structureSheafRing X.toRingedSpace).property M]
+    [AlgebraicGeometry.IsReduced X] (C : irreducibleComponents X)
+    [DCAG.SheafOfModules.IsInvertible (componentScheme X C).toRingedSpace.presheaf
       (structureSheafRing (componentScheme X C).toRingedSpace).property
       ((Scheme.Modules.pullback (componentι X C)).obj M)]
     (hample : AlgebraicGeometry.Scheme.Modules.IsAmple (componentScheme X C)
       ((Scheme.Modules.pullback (componentι X C)).obj M))
     {x : X} (hx : x ∉ componentOverlap X) (hxC : x ∈ (C : Set X)) :
     ∃ n : ℕ, 1 ≤ n ∧
-      ∃ s : (tensorPower X.toRingedSpace.presheaf
+      ∃ s : (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property M (n : ℤ)).sections,
         x ∈ nonvanishingOpen (X := X.toRingedSpace)
-            (tensorPower X.toRingedSpace.presheaf
+            (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property M (n : ℤ)) s ∧
           IsAffineOpen (nonvanishingOpen (X := X.toRingedSpace)
-            (tensorPower X.toRingedSpace.presheaf
+            (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property M (n : ℤ)) s) := by
-  obtain ⟨x', hx'⟩ := (range_componentι X C).ge hxC
-  have hx'mem : (componentι X C) x' ∈ otherComponentsCompl X C :=
-    hx' ▸ notMem_otherComponents X hx hxC
-  obtain ⟨m, hm, s, hxs, hmiss, haff⟩ := exists_component_section X M C hample x' hx'mem
-  have : CompactSpace (componentScheme X C) := compactSpace_of_quasiCompact X (componentι X C)
-  have hci : IsClosedImmersion (componentIntersectionι X C) := inferInstance
-  have hqc : QuasiCompact (componentIntersectionι X C) := inferInstance
-  obtain ⟨N, hN, hvan⟩ :=
-    AlgebraicGeometry.Scheme.Modules.exists_unit_app_eval_sectionPow'_eq_zero
-      ((Scheme.Modules.pullback (componentι X C)).obj M) (componentIntersectionι X C) s hmiss
-  have hb := unitRestrict_app_eq_zero_of_unit_app_eq_zero (componentIntersectionι X C)
-    (componentι X C) M (m * N)
-    (sectionPow' ((Scheme.Modules.pullback (componentι X C)).obj M) s N) (hvan ⊤)
-  obtain ⟨c, hc, -⟩ :=
-    DCAG.AffineClosedUnion.existsUnique_unit_app_eq_zero_of_closeds_sup_eq_top
-      (AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((m * N : ℕ) : ℤ))
-      (otherComponents X C) (componentCloseds X C)
-      (otherComponents_sup_componentCloseds X C) ⊤ _ hb
-  have hpre : componentι X C ⁻¹ᵁ nonvanishingOpen (X := X.toRingedSpace)
-        (AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((m * N : ℕ) : ℤ))
-        (sectionsOfTop _ c)
-      = nonvanishingOpen (X := (componentScheme X C).toRingedSpace)
-          (tensorPowerModule' ((Scheme.Modules.pullback (componentι X C)).obj M)
-            ((m * N : ℕ) : ℤ))
-          (sectionPow' ((Scheme.Modules.pullback (componentι X C)).obj M) s N) :=
-    preimage_nonvanishingOpen_eq_of_unit_app_top_eq (componentι X C) M (m * N) _ c hc.2
-  have hpreS : componentι X C ⁻¹ᵁ nonvanishingOpen (X := X.toRingedSpace)
-        (AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((m * N : ℕ) : ℤ))
-        (sectionsOfTop _ c)
-      = nonvanishingOpen (X := (componentScheme X C).toRingedSpace)
-          (tensorPowerModule' ((Scheme.Modules.pullback (componentι X C)).obj M)
-            ((m : ℕ) : ℤ)) s :=
-    hpre.trans (TopologicalSpace.Opens.ext
-      (nonvanishingLocus_sectionPow' ((Scheme.Modules.pullback (componentι X C)).obj M) s N hN))
-  have hsub : ((nonvanishingOpen (X := X.toRingedSpace)
-        (AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((m * N : ℕ) : ℤ))
-        (sectionsOfTop _ c) : Set X)) ⊆ Set.range (componentι X C).base := by
-    refine fun y hy => otherComponentsCompl_subset_range X C (fun hyo => ?_)
-    have hrange : y ∈ Set.range
-        (vanishingIdeal (otherComponents X C)).subschemeι.base := by
-      rw [Scheme.IdealSheafData.range_subschemeι,
-        DCAG.AffineClosedUnion.support_vanishingIdeal]
-      exact hyo
-    obtain ⟨z, hz⟩ := hrange
-    exact notMem_nonvanishingLocus_of_unit_app_top_eq_zero
-      (vanishingIdeal (otherComponents X C)).subschemeι
-      (AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((m * N : ℕ) : ℤ)) c hc.1 z
-      (hz ▸ hy)
-  refine ⟨m * N, le_trans (by norm_num) (Nat.mul_le_mul hm hN), sectionsOfTop _ c, ?_, ?_⟩
-  · have hmem : x' ∈ componentι X C ⁻¹ᵁ nonvanishingOpen (X := X.toRingedSpace)
-        (AlgebraicGeometry.Scheme.Modules.tensorPowerModules M ((m * N : ℕ) : ℤ))
-        (sectionsOfTop _ c) := hpreS.ge hxs
-    exact hx' ▸ hmem
-  · refine isAffineOpen_of_isAffineOpen_preimage_of_subset_range (componentι X C) _ hsub ?_
-    rw [hpreS]
-    exact haff
+  obtain ⟨y, rfl⟩ := (range_componentι X C).ge hxC
+  let W : X.Opens := ⟨(otherComponents X C : Set X)ᶜ, (otherComponents X C).isClosed.isOpen_compl⟩
+  have hyW : y ∈ componentι X C ⁻¹ᵁ W := fun h ↦ by
+    obtain ⟨⟨D, hD⟩, hy⟩ := Set.mem_iUnion.1 h
+    exact hD ((existsUnique_mem_of_notMem_componentOverlap X hx).unique hy hxC)
+  obtain ⟨m, hm, s, hys, hle, haff⟩ :=
+    exists_sections_mem_nonvanishingOpen_le_of_isAmple _ hample _ y hyW
+  obtain ⟨N, hN, t, ht, hpre⟩ := exists_sections_of_closeds_sup_eq_top M
+    (otherComponents_sup_componentCloseds X C) s haff fun z hz h ↦ hle h hz
+  exact ⟨m * N, Nat.mul_pos hm hN, t, hpre.ge hys, ht⟩
 
-/-- **[Stacks, Tag 09NX].**  A Noetherian, reduced, separated scheme of topological Krull
-dimension at most one carries an ample invertible sheaf.
-
-The sheaf is the `M` glued from the components by Tag 09NE: its distinguished global section `t`
-serves every point of the overlap `T`, at exponent one, and
-`DCAG.AmpleReducedDimensionOne.exists_sections_of_notMem_componentOverlap` serves every point
-off `T`.
-
-The hypothesis is `≤ 1` rather than `= 1`, so this applies to schemes of dimension zero as well
-and is stronger than the source's statement.
-
-The name carries `isReduced` because
-`DCAG.ComponentIntersection.exists_isAmple_of_topologicalKrullDim_le_one` already exists and is a
-*different*
-theorem — Tag 09ND for an **integral** scheme, which is the first step of this proof rather than
-its conclusion. Two declarations with that name-tail, one of them in a namespace called
-`DCAG.ComponentIntersection`, would be a twin-constant hazard, so the hypothesis
-that distinguishes them is in the name. -/
+/-- **[Stacks, Tag 09NX]** A Noetherian, reduced and separated scheme of dimension at most one has
+an ample invertible sheaf. -/
 @[stacks 09NX]
 theorem exists_isAmple_of_isReduced_of_topologicalKrullDim_le_one (Y : Scheme.{u})
     [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsReduced Y] [Y.IsSeparated]
     (hdim : topologicalKrullDim (Y : Type u) ≤ 1) :
     ∃ (M : Y.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M),
+      (_ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M),
       AlgebraicGeometry.Scheme.Modules.IsAmple Y M := by
-  obtain ⟨M, hM, t, htaff, hT, hcomp⟩ :=
-    exists_isAffineOpen_nonvanishingOpen_componentOverlap_subset Y hdim
-  have := hM
-  refine ⟨M, hM, isAmple_of_forall_notMem_componentOverlap Y M t htaff hT fun x hx => ?_⟩
-  obtain ⟨C, hxC, -⟩ := existsUnique_mem_of_notMem_componentOverlap Y hx
-  obtain ⟨L, hL, s, e, hample, -⟩ := hcomp C
-  have := hL
-  have hinvp : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (componentScheme Y C).toRingedSpace.presheaf
+  obtain ⟨M, hM, t, ht, hT, hC⟩ :=
+    exists_isAffineOpen_nonvanishingOpen_isAmple_components Y hdim
+  have : DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
+    (structureSheafRing Y.toRingedSpace).property M := hM
+  refine ⟨M, hM, isAmple_of_isAffineOpen_nonvanishingOpen_of_forall_notMem M t ht fun x hx ↦ ?_⟩
+  have hx' : x ∉ componentOverlap Y := fun h ↦ hx (hT h)
+  obtain ⟨C, hxC, -⟩ := existsUnique_mem_of_notMem_componentOverlap Y hx'
+  obtain ⟨L, hL, e, hample⟩ := hC C
+  have : DCAG.SheafOfModules.IsInvertible (componentScheme Y C).toRingedSpace.presheaf
       (structureSheafRing (componentScheme Y C).toRingedSpace).property
       ((Scheme.Modules.pullback (componentι Y C)).obj M) :=
     AlgebraicGeometry.SheafOfModules.isInvertible_pullback (componentι Y C) M
   exact exists_sections_of_notMem_componentOverlap Y M C
     (AlgebraicGeometry.Scheme.Modules.isAmple_of_iso
-      (show L ≅ (Scheme.Modules.pullback (componentι Y C)).obj M from e.symm) hample)
-    hx hxC
+      (show L ≅ (Scheme.Modules.pullback (componentι Y C)).obj M from e.symm) hample) hx' hxC
 
 end DCAG.AmpleReducedDimensionOne
-
-end

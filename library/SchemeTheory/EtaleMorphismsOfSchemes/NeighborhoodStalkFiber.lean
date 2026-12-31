@@ -2,48 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/NeighborhoodStalkFiber.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.Stalk
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
 public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
 public import SchemeTheory.MorphismsOfSchemes.Limits.DescendingMorphisms.EtaleUnramified
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
 
 /-!
-# The unique point over `x` in a base change to the local ring of an étale neighbourhood
+# The point over `x` in the base change to the local ring of an étale neighbourhood
 
-Let `f : X ⟶ S` be a morphism of schemes, `x` a point of `X` and `U` an *elementary* étale
-neighbourhood of `(S, f x)`. Write `b : Spec 𝒪_{U, u} ⟶ S` for the composite of
-`Scheme.fromSpecStalk` at the distinguished point `u` of `U` with the structure morphism of `U`.
-Then `X ×_S Spec 𝒪_{U, u}` has exactly one point lying over `x`.
-
-This is the uniqueness assertion built into the statements of the Stacks Project's "after an
-elementary étale neighbourhood" propositions — Tags 05I5, 05ID, 05KY, 05KZ and 05MF all speak of
-*the unique point* of `X ×_S Spec 𝒪_{S', s'}` mapping to `x`.
+Let `f : X ⟶ S` be a morphism of schemes, `x` a point of `X` and `U` an elementary étale
+neighbourhood of `(S, f x)` with distinguished point `u`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.eq_of_specializes`: a locally quasi-finite morphism identifies
-  any two points of its source which are related by a specialization and have the same image.
-* `AlgebraicGeometry.Scheme.Hom.isIso_residueFieldMap_of_surjectiveOnStalks`: a morphism which is
-  surjective on stalks induces isomorphisms on residue fields.
-* `AlgebraicGeometry.Scheme.eq_of_fromSpecStalk_eq`: for an étale `g : U ⟶ S`, a point of
-  `Spec 𝒪_{U, p}` whose image in `S` is `g p` is the point lying over `p`.
-* `AlgebraicGeometry.EtaleNeighborhood.exists_preimage_fst_eq_singleton` and
-  `AlgebraicGeometry.EtaleNeighborhood.preimage_fst_eq_singleton_of_apply_eq`: the fibre of
-  `pullback.fst f b` over `x` is a singleton, in existence and in uniqueness form.
-
-## Implementation notes
-
-The distinguished point of `Spec 𝒪_{U, u}` is handled through the hypothesis
-`U.scheme.fromSpecStalk U.point y = U.point` on a *variable* `y` rather than by writing
-`IsLocalRing.closedPoint` into the statements. The term `IsLocalRing.closedPoint R` for
-`R : CommRingCat` inhabits `↥(Spec R)` only up to unfolding `Spec`, so goals mentioning it are
-not type-correct at `implicit` transparency and `rw` refuses to build a motive for them;
-quantifying over `y` keeps every intermediate goal well-typed with no transparency option.
+* `AlgebraicGeometry.Scheme.Hom.eq_of_specializes`: let `f` be locally quasi-finite; if `x₁`
+  specializes to `x₂` and `f x₁ = f x₂`, then `x₁ = x₂`.
+* `AlgebraicGeometry.Scheme.Hom.isIso_residueFieldMap_of_surjectiveOnStalks`: a morphism that is
+  surjective on stalks induces isomorphisms of residue fields.
+* `AlgebraicGeometry.Scheme.eq_of_fromSpecStalk_eq`: let `g : U ⟶ S` be étale and `p` a point of
+  `U`; the only point of `Spec 𝒪_{U, p}` over `g p` is the one over `p`.
+* `AlgebraicGeometry.EtaleNeighborhood.exists_fromSpecStalk_eq_point`: the scheme `Spec 𝒪_{U, u}`
+  has a point over the distinguished point `u` of an étale neighbourhood `U`.
+* `AlgebraicGeometry.EtaleNeighborhood.exists_preimage_fst_eq_singleton`: for an elementary étale
+  neighbourhood `U` of `(S, f x)` the fibre of `X ×_S Spec 𝒪_{U, u} ⟶ X` over `x` is a singleton.
+* `AlgebraicGeometry.EtaleNeighborhood.preimage_fst_eq_singleton_of_apply_eq`: for an elementary
+  étale neighbourhood `U` of `(S, f x)`, a point of `X ×_S Spec 𝒪_{U, u}` over `x` is the only one.
 
 ## References
 
@@ -62,14 +56,13 @@ namespace AlgebraicGeometry
 -- Makes `Unramified`, and the properties it implies, available from `Etale` by instance search.
 attribute [instance] unramified_of_etale
 
-/-- Two points of the source of a locally quasi-finite morphism which are related by a
-specialization and lie over the same point of the target are equal. -/
+/-- Let `f` be locally quasi-finite. If `x₁` specializes to `x₂` and `f x₁ = f x₂`, then
+`x₁ = x₂`. -/
 theorem Scheme.Hom.eq_of_specializes {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyQuasiFinite f]
     {x₁ x₂ : X} (h : x₁ ⤳ x₂) (he : f x₁ = f x₂) : x₁ = x₂ :=
   (f.isDiscrete_preimage_singleton (f x₂)).eq_of_specializes h he rfl
 
-/-- A morphism which is surjective on stalks induces an isomorphism on residue fields at every
-point. -/
+/-- A morphism that is surjective on stalks induces isomorphisms of residue fields. -/
 theorem Scheme.Hom.isIso_residueFieldMap_of_surjectiveOnStalks {X Y : Scheme.{u}} (f : X ⟶ Y)
     [SurjectiveOnStalks f] (x : X) : IsIso (f.residueFieldMap x) := by
   have hsurj : Function.Surjective (f.residueFieldMap x).hom := by
@@ -81,8 +74,8 @@ theorem Scheme.Hom.isIso_residueFieldMap_of_surjectiveOnStalks {X Y : Scheme.{u}
   exact (ConcreteCategory.isIso_iff_bijective _).mpr
     ⟨(f.residueFieldMap x).hom.injective, hsurj⟩
 
-/-- For an étale morphism `g : U ⟶ S` and a point `p` of `U`, a point of `Spec 𝒪_{U, p}` whose
-image in `S` is `g p` is the point lying over `p`. -/
+/-- Let `g : U ⟶ S` be étale and `p` a point of `U`. The only point of `Spec 𝒪_{U, p}` over `g p` is
+the one over `p`. -/
 theorem Scheme.eq_of_fromSpecStalk_eq {U S : Scheme.{u}} (g : U ⟶ S) [Etale g] (p : U)
     {y z : ↥(Spec (U.presheaf.stalk p))} (hz : U.fromSpecStalk p z = p)
     (h : g (U.fromSpecStalk p y) = g p) : y = z := by
@@ -95,8 +88,8 @@ namespace EtaleNeighborhood
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
 
-/-- `Spec 𝒪_{U, u}` has a point lying over the distinguished point `u` of an étale
-neighbourhood `U`, namely the closed point. -/
+/-- The scheme `Spec 𝒪_{U, u}` has a point over the distinguished point `u` of an étale
+neighbourhood `U`. -/
 theorem exists_fromSpecStalk_eq_point (U : EtaleNeighborhood S (f x)) :
     ∃ y : ↥(Spec (U.scheme.presheaf.stalk U.point)),
       U.scheme.fromSpecStalk U.point y = U.point :=
@@ -112,15 +105,14 @@ private theorem fromSpecStalk_toBase_apply :
     (U.scheme.fromSpecStalk U.point ≫ U.toBase) y = f x := by
   rw [Scheme.Hom.comp_apply, hy, U.map_point]
 
-/-- Conversely, the point of `Spec 𝒪_{U, u}` lying over the distinguished point of `U` is the
-only one mapping to `f x`. -/
+/-- The point of `Spec 𝒪_{U, u}` over `u` is the only one over `f x`. -/
 private theorem eq_of_fromSpecStalk_toBase_eq
     {z : ↥(Spec (U.scheme.presheaf.stalk U.point))}
     (h : (U.scheme.fromSpecStalk U.point ≫ U.toBase) z = f x) : z = y :=
   Scheme.eq_of_fromSpecStalk_eq U.toBase U.point hy (by rwa [U.map_point])
 
-/-- For an elementary neighbourhood, `Spec 𝒪_{U, u} ⟶ S` induces an isomorphism of residue
-fields at the point lying over the distinguished point of `U`. -/
+/-- For an elementary neighbourhood, `Spec 𝒪_{U, u} ⟶ S` induces an isomorphism of residue fields at
+the point lying over the distinguished point of `U`. -/
 private theorem isIso_fromSpecStalk_toBase_residueFieldMap (hU : U.IsElementary) :
     IsIso ((U.scheme.fromSpecStalk U.point ≫ U.toBase).residueFieldMap y) := by
   have h1 : IsIso (U.toBase.residueFieldMap (U.scheme.fromSpecStalk U.point y)) :=
@@ -130,8 +122,8 @@ private theorem isIso_fromSpecStalk_toBase_residueFieldMap (hU : U.IsElementary)
   exact IsIso.comp_isIso' h1 h2
 
 open Scheme.Pullback in
-/-- **The unique point over `x`.** If `U` is an elementary étale neighbourhood of `(S, f x)`,
-then `X ×_S Spec 𝒪_{U, u}` has exactly one point lying over `x`. -/
+/-- If `U` is an elementary étale neighbourhood of `(S, f x)`, then `X ×_S Spec 𝒪_{U, u}` has
+exactly one point lying over `x`. -/
 private theorem preimage_fst_eq_singleton_aux (hU : U.IsElementary) :
     ∃ v : ↑(pullback f (U.scheme.fromSpecStalk U.point ≫ U.toBase)),
       pullback.fst f (U.scheme.fromSpecStalk U.point ≫ U.toBase) ⁻¹' {x} = {v} := by
@@ -160,7 +152,7 @@ private theorem preimage_fst_eq_singleton_aux (hU : U.IsElementary) :
         (f := f) (g := U.scheme.fromSpecStalk U.point ≫ U.toBase)) t)
     rw [Triplet.ofPoint_y, ← hcond, ht]
   obtain ⟨t, ht, -⟩ := T.exists_preimage
-  refine ⟨t, Set.eq_singleton_iff_unique_mem.mpr ⟨ht, fun t' ht' => ?_⟩⟩
+  refine ⟨t, Set.eq_singleton_iff_unique_mem.mpr ⟨ht, fun t' ht' ↦ ?_⟩⟩
   have hsub2 : Subsingleton ↑(Spec (Triplet.ofPoint t).tensor) := by rwa [hofPoint t ht]
   have hsub3 : Subsingleton ↑(Spec (carrierEquiv t).fst.tensor) := hsub2
   exact carrierEquiv.injective (carrierEquiv_eq_iff.mpr
@@ -170,17 +162,16 @@ omit hy
 
 variable (U)
 
-/-- **The unique point over `x`, existence form.** For an elementary étale neighbourhood `U` of
-`(S, f x)` the fibre of `X ×_S Spec 𝒪_{U, u} ⟶ X` over `x` is a singleton. -/
+/-- For an elementary étale neighbourhood `U` of `(S, f x)` the fibre of `X ×_S Spec 𝒪_{U, u} ⟶ X`
+over `x` is a singleton. -/
 theorem exists_preimage_fst_eq_singleton (hU : U.IsElementary) :
     ∃ v : ↑(pullback f (U.scheme.fromSpecStalk U.point ≫ U.toBase)),
       pullback.fst f (U.scheme.fromSpecStalk U.point ≫ U.toBase) ⁻¹' {x} = {v} := by
   obtain ⟨y, hy⟩ := exists_fromSpecStalk_eq_point f x U
   exact preimage_fst_eq_singleton_aux f x hy hU
 
-/-- **The unique point over `x`, uniqueness form.** For an elementary étale neighbourhood `U` of
-`(S, f x)`, any point of `X ×_S Spec 𝒪_{U, u}` lying over `x` already exhausts the fibre
-over `x`. -/
+/-- For an elementary étale neighbourhood `U` of `(S, f x)`, a point of `X ×_S Spec 𝒪_{U, u}` over
+`x` is the only one. -/
 theorem preimage_fst_eq_singleton_of_apply_eq (hU : U.IsElementary)
     {v : ↑(pullback f (U.scheme.fromSpecStalk U.point ≫ U.toBase))}
     (hv : pullback.fst f (U.scheme.fromSpecStalk U.point ≫ U.toBase) v = x) :
@@ -193,5 +184,3 @@ theorem preimage_fst_eq_singleton_of_apply_eq (hU : U.IsElementary)
 end EtaleNeighborhood
 
 end AlgebraicGeometry
-
-end

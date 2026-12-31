@@ -83,8 +83,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -155,9 +153,7 @@ theorem isEquivalenceOn_transformOver_of_iso {K K' : D B S hS (pullback g₁ g�
     (h : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver g₁ g₂ K)) :
     IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver g₁ g₂ K') :=
   Openness.isEquivalenceOn_conj (𝟭 _) (𝟭 _)
-    (Functor.isoWhiskerLeft (pull (pullback.fst g₁ g₂))
-        (Functor.isoWhiskerRight ((tensor (pullback g₁ g₂)).flip.mapIso e.symm)
-          (push (pullback.snd g₁ g₂))) ≪≫ (Functor.rightUnitor _).symm ≪≫
+    (transformOverMapIso g₁ g₂ e.symm ≪≫ (Functor.rightUnitor _).symm ≪≫
       (Functor.leftUnitor _).symm)
     (fun _ hX ↦ hX) (fun X hX ↦ ⟨X, hX, ⟨Iso.refl _⟩⟩) (fun _ hY ↦ hY)
     (fun Y' hY' ↦ ⟨Y', hY', ⟨Iso.refl _⟩⟩) h
@@ -342,7 +338,9 @@ theorem isEquivalenceOn_transformOver_diagIdeal
   obtain ⟨x, C, e, hx, hs, hd⟩ :=
     exists_isSphericalFibre_and_upperTimes_iso_of_isEllipticFibration f hf p
   obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f x.hom hf.isProper hfl
-  refine ⟨x, hx, isEquivalenceOn_transformOver_of_iso _ _ κ.symm ?_⟩
+  refine ⟨x, hx, ?_⟩
+  rw [fibreTransform_eq]
+  refine isEquivalenceOn_transformOver_of_iso _ _ κ.symm ?_
   rw [diagIdeal_eq]
   exact isEquivalenceOn_transformOver_shift _ _ (diagCone (pullback.snd f x.hom)) (-1)
     (isEquivalenceOn_transform_diagCone_pullback_snd f hf.isProper hfl x e hs hd)

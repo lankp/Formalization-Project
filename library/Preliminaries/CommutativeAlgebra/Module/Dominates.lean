@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/Dominates.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
@@ -64,18 +68,14 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 @[expose] public section
 
-@[expose] public section
-
 universe u v w w' t
 
 namespace LinearMap
 
-/-- **Stacks 059B.** Let `f : M → N` and `g : M → M'` be maps of `R`-modules with common source.
-We say `g` *dominates* `f` if for every `R`-module `Q` we have
-`Ker(f ⊗_R id_Q) ⊆ Ker(g ⊗_R id_Q)` as submodules of `M ⊗_R Q`. -/
-@[stacks 059B "Domination is spelled out as containment of the kernels of the two maps
-  tensored with the identity of the test module."]
-public def Dominates {R : Type u} [CommSemiring R] {M : Type v} {N : Type w} {M' : Type w'}
+/-- **Stacks 059B.** A linear map `g : M → M'` *dominates* `f : M → N` if
+`Ker (f ⊗ Q) ⊆ Ker (g ⊗ Q)` for every module `Q`. -/
+@[stacks 059B]
+def Dominates {R : Type u} [CommSemiring R] {M : Type v} {N : Type w} {M' : Type w'}
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid M']
     [Module R M'] (g : M →ₗ[R] M') (f : M →ₗ[R] N) : Prop :=
   ∀ (Q : Type u) [AddCommMonoid Q] [Module R Q],
@@ -87,8 +87,6 @@ namespace DCAG.Modules.Domination
 
 open TensorProduct LinearMap
 
-section Helpers
-
 variable {R : Type u} [CommRing R]
 
 /-- Tensoring with a map on the left and tensoring with a map on the right commute. -/
@@ -98,7 +96,7 @@ private lemma rTensor_lTensor_apply {M M' N N' : Type*} [AddCommMonoid M] [Modul
     f.rTensor N' (u.lTensor M x) = u.lTensor M' (f.rTensor N x) := by
   rw [← comp_apply, rTensor_comp_lTensor, ← comp_apply, lTensor_comp_rTensor]
 
-/-- The containment `Ker(f ⊗ id) ⊆ Ker(g ⊗ id)` does not distinguish isomorphic test modules. -/
+/-- The condition `Ker (f ⊗ Q) ⊆ Ker (g ⊗ Q)` depends only on the isomorphism class of `Q`. -/
 private lemma ker_rTensor_le_of_linearEquiv {M N M' Q Q' : Type*} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [AddCommGroup M'] [Module R M'] [AddCommGroup Q] [Module R Q]
     [AddCommGroup Q'] [Module R Q'] (g : M →ₗ[R] M') (f : M →ₗ[R] N) (φ : Q ≃ₗ[R] Q')
@@ -111,10 +109,8 @@ private lemma ker_rTensor_le_of_linearEquiv {M N M' Q Q' : Type*} [AddCommGroup 
   rw [rTensor_lTensor_apply] at hgx
   exact (map_eq_zero_iff _ (LinearEquiv.lTensor M' φ).injective).mp hgx
 
-/-- **The colimit step.** An element of `M ⊗ Q` killed by `f ⊗ id_Q` comes from an element of
-`M ⊗ Q₁`, for a finitely generated submodule `Q₁ ≤ Q`, which is already killed by `f ⊗ id_{Q₁}`:
-`M ⊗ Q` is the direct limit of the `M ⊗ Q'` over the finitely generated submodules `Q'` of `Q`, so
-both the element and the vanishing of its image are witnessed at a finite stage. -/
+/-- An element of `M ⊗ Q` killed by `f ⊗ Q` comes from an element of `M ⊗ Q₁` killed by `f ⊗ Q₁`,
+for a finitely generated submodule `Q₁` of `Q`. -/
 private lemma exists_fg_lTensor_subtype_eq_of_rTensor_eq_zero {M N Q : Type*} [AddCommGroup M]
     [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup Q] [Module R Q] (f : M →ₗ[R] N)
     {x : M ⊗[R] Q} (hx : f.rTensor Q x = 0) :
@@ -123,7 +119,6 @@ private lemma exists_fg_lTensor_subtype_eq_of_rTensor_eq_zero {M N Q : Type*} [A
   obtain ⟨Q₀, hQ₀, hmem⟩ :=
     TensorProduct.exists_finite_submodule_right_of_setFinite {x} (Set.finite_singleton x)
   obtain ⟨x₀, hx₀⟩ := hmem rfl
-  -- the obstruction `(f ⊗ id)(x₀)` dies in `N ⊗ Q`, hence in `N ⊗ Q₁` for a larger `Q₁`
   obtain ⟨Q₁, hQ₁, hle, heq⟩ := (Module.Finite.iff_fg.mp hQ₀).exists_rTensor_fg_inclusion_eq
     (M := N) (x := TensorProduct.comm R N Q₀ (f.rTensor Q₀ x₀)) (y := 0)
     (by rw [rTensor_comm, ← rTensor_lTensor_apply, hx₀, hx, map_zero, map_zero])
@@ -132,9 +127,8 @@ private lemma exists_fg_lTensor_subtype_eq_of_rTensor_eq_zero {M N Q : Type*} [A
   · rw [← lTensor_comp_apply, Submodule.subtype_comp_inclusion, hx₀]
   · rw [rTensor_lTensor_apply, (map_eq_zero_iff _ (TensorProduct.comm R N Q₁).injective).mp heq]
 
-/-- **Finitely many relations suffice.** An element of `N ⊗ P` coming from `N ⊗ L`, for a submodule
-`L ≤ P`, already dies in `N ⊗ P/K` for a *finitely generated* `K ≤ L`: only the finitely many
-elements of `L` occurring in a representation of the element as a sum of tensors are needed. -/
+/-- The image in `N ⊗ P` of an element of `N ⊗ L`, for a submodule `L` of `P`, vanishes in
+`N ⊗ P ⧸ K` for a finitely generated submodule `K` of `L`. -/
 private lemma exists_fg_le_lTensor_mkQ_eq_zero {N P : Type*} [AddCommGroup N] [Module R N]
     [AddCommGroup P] [Module R P] {L : Submodule R P} (z : N ⊗[R] L) :
     ∃ K ≤ L, K.FG ∧ K.mkQ.lTensor N (L.subtype.lTensor N z) = 0 := by
@@ -151,12 +145,8 @@ private lemma exists_fg_le_lTensor_mkQ_eq_zero {N P : Type*} [AddCommGroup N] [M
     exact Finset.sum_eq_zero fun p hp ↦ by
       simp [(Submodule.Quotient.mk_eq_zero _).mpr (hmem p hp)]
 
-/-- **The presentation step.** An element of `M ⊗ A` killed by `f ⊗ id_A`, for a finitely generated
-test module `A`, is the image of an element of `M ⊗ A'` killed by `f ⊗ id_{A'}`, for some finitely
-presented `A'` mapping to `A`: a presentation `Rⁿ ↠ A` lifts the element to `M ⊗ Rⁿ`, where right
-exactness of the tensor product writes its obstruction as coming from `N ⊗ Ker(Rⁿ → A)`, and
-dividing `Rⁿ` by the finitely many relations that obstruction needs leaves a finitely presented
-`A'` in which it has died. -/
+/-- For a finite module `A`, an element of `M ⊗ A` killed by `f ⊗ A` is the image of an element of
+`M ⊗ A'` killed by `f ⊗ A'`, for a finitely presented module `A'` and a map `A' → A`. -/
 private lemma exists_finitePresentation_lTensor_eq_of_rTensor_eq_zero {M N A : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup A] [Module R A]
     [Module.Finite R A] (f : M →ₗ[R] N) {x : M ⊗[R] A} (hx : f.rTensor A x = 0) :
@@ -176,8 +166,8 @@ private lemma exists_finitePresentation_lTensor_eq_of_rTensor_eq_zero {M N A : T
   · rw [← lTensor_comp_apply, K.liftQ_mkQ π hKle, hy]
   · rw [rTensor_lTensor_apply, hKzero]
 
-/-- **The descent step.** The containment of kernels holds at every test module, in any universe,
-as soon as it holds at every finitely presented test module in the universe of `R`. -/
+/-- If `Ker (f ⊗ A) ⊆ Ker (g ⊗ A)` for every finitely presented module `A` in the universe of `R`,
+then this holds for every module, in any universe. -/
 private lemma ker_rTensor_le_of_forall_finitePresentation_type {M : Type v} {N : Type w}
     {M' : Type w'} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup M']
     [Module R M'] (g : M →ₗ[R] M') (f : M →ₗ[R] N)
@@ -193,10 +183,8 @@ private lemma ker_rTensor_le_of_forall_finitePresentation_type {M : Type v} {N :
   rw [mem_ker, rTensor_lTensor_apply, rTensor_lTensor_apply, mem_ker.mp (h A hy), map_zero,
     map_zero]
 
-/-- **The content of 059C.** If the containment of kernels holds for every finitely presented test
-module, it holds for every test module: an element of `Ker(f ⊗ id_Q)` comes from an element of
-`Ker(f ⊗ id_{A})` for a finitely presented `A` mapping to `Q`, which the hypothesis places in
-`Ker(g ⊗ id_{A})`, and the element is the image of that one. -/
+/-- If `Ker (f ⊗ A) ⊆ Ker (g ⊗ A)` for every finitely presented module `A` in the universe of `M`,
+then this holds for every module, in any universe. -/
 private lemma ker_rTensor_le_of_forall_finitePresentation [Small.{v} R] {M : Type v} {N : Type w}
     {M' : Type w'} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup M']
     [Module R M'] (g : M →ₗ[R] M') (f : M →ₗ[R] N)
@@ -210,54 +198,30 @@ private lemma ker_rTensor_le_of_forall_finitePresentation [Small.{v} R] {M : Typ
     Module.FinitePresentation.of_equiv (Shrink.linearEquiv R A).symm
   exact ker_rTensor_le_of_linearEquiv g f (Shrink.linearEquiv R A).symm (h (Shrink.{v} A))
 
-/-- **Domination is not a condition on one universe of test modules.** `LinearMap.Dominates`
-confines its test modules to `Type u`, that of the ring, a `Prop` being unable to quantify over
-all universes at once; the containment of kernels it asserts there holds at a test module in an
-arbitrary universe. The same descent as above: an element of `Ker(f ⊗ id_Q)` comes from an element
-of `Ker(f ⊗ id_A)` for a finitely presented `A` mapping to `Q`, and that `A` is produced in the
-universe of `R`, so domination applies to it with no smallness hypothesis and no `Shrink` step. -/
-public theorem _root_.LinearMap.Dominates.ker_rTensor_le {M : Type v} {N : Type w} {M' : Type w'}
+/-- If `g` dominates `f`, then `Ker (f ⊗ Q) ⊆ Ker (g ⊗ Q)` for every module `Q` in any universe. -/
+theorem _root_.LinearMap.Dominates.ker_rTensor_le {M : Type v} {N : Type w} {M' : Type w'}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup M'] [Module R M']
     {g : M →ₗ[R] M'} {f : M →ₗ[R] N} (hdom : g.Dominates f) (Q : Type t) [AddCommGroup Q]
     [Module R Q] :
     ker (f.rTensor Q) ≤ ker (g.rTensor Q) :=
   ker_rTensor_le_of_forall_finitePresentation_type g f (fun A _ _ _ ↦ hdom A) Q
 
-end Helpers
-
-/-- **Stacks 059C.** Let `f : M → N` and `g : M → M'` be maps of `R`-modules. Then `g` dominates
-`f`, that is `Ker(f ⊗_R id_Q) ⊆ Ker(g ⊗_R id_Q)` for every `R`-module `Q`, if and only if
-`Ker(f ⊗_R id_Q) ⊆ Ker(g ⊗_R id_Q)` for every finitely presented `R`-module `Q`. -/
-@[stacks 059C "Domination is the project's `LinearMap.Dominates`; the containment of kernels is
-  the containment of the kernels of the maps tensored with the identity of the test module."]
-public theorem _root_.LinearMap.dominates_iff_forall_finitePresentation {R : Type u} [CommRing R]
-    [Small.{v} R] {M : Type v} {N : Type w} {M' : Type w'} [AddCommGroup M] [Module R M]
+/-- **Stacks 059C.** A map `g : M → M'` dominates `f : M → N` if and only if
+`Ker (f ⊗ Q) ⊆ Ker (g ⊗ Q)` for every finitely presented module `Q`. -/
+@[stacks 059C]
+theorem _root_.LinearMap.dominates_iff_forall_finitePresentation [Small.{v} R] {M : Type v}
+    {N : Type w} {M' : Type w'} [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] [AddCommGroup M'] [Module R M'] (g : M →ₗ[R] M')
     (f : M →ₗ[R] N) :
     g.Dominates f ↔
       ∀ (Q : Type v) [AddCommGroup Q] [Module R Q] [Module.FinitePresentation R Q],
         LinearMap.ker (f.rTensor Q) ≤ LinearMap.ker (g.rTensor Q) := by
   refine ⟨fun hdom Q _ _ _ ↦ ?_, fun h Q _ _ ↦ ?_⟩
-  · -- A finitely presented test module `Q : Type v` is `u`-small, so `Shrink.{u} Q` is a test
-    -- module in the universe `LinearMap.Dominates` quantifies over.
-    have : Small.{u} Q := Module.Finite.small.{u} R Q
+  · have : Small.{u} Q := Module.Finite.small.{u} R Q
     exact ker_rTensor_le_of_linearEquiv g f (Shrink.linearEquiv R Q).symm (hdom (Shrink.{u} Q))
   · let _ : AddCommGroup Q := Module.addCommMonoidToAddCommGroup R
     exact ker_rTensor_le_of_forall_finitePresentation g f h Q
 
 end DCAG.Modules.Domination
-
-@[expose] public section
-
-end
-
-end
-end
-
-@[expose] public section
-
-universe u
-
-variable {R : Type u} [CommRing R]
 
 end

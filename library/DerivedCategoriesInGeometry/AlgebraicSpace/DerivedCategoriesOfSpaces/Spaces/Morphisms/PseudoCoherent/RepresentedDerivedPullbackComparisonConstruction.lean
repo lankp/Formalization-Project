@@ -2,48 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RepresentedDerivedPullbackComparisonConstruction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZeroBaseChangeComparison
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductPullback
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductSheaf
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.CoveringAlgebraic
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ProperCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartSquares
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatOpenOnPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationCancellation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ValuativeCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSchemeStructureSharp
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrictProduct
+public import SchemeTheory.Descent.EtaleLocal.Properties
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZero.DerivedBaseChange
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativeDescentHomDescentZariski
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedDerivedPullback
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedDerivedPullbackComparisonFac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
 public import Preliminaries.Categories.Localization.ExactDerivedComparison
 
 /-!
-# The comparison of the derived pullbacks of the Zariski and the small étale sites
+# The derived pullbacks of the Zariski and the small étale sites
 
-For a morphism `g : T' ⟶ T` of the big fppf site, with underlying morphism of schemes `r` and
-represented morphism of algebraic spaces `h_g`, the associated-module functor `ε^*` of Stacks
-03DU (4) intertwines the derived pullbacks: `L(h_g)^* ∘ ε_T^* ≅ ε_{T'}^* ∘ Lr^*`
-(`AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso`), induced by the underived
-identification `h_g^* ∘ ε_T^* ≅ ε_{T'}^* ∘ r^*` of Stacks 03LC (1).
-
-These identifications are compatible with the composition isomorphisms of Stacks 0D6D on the
-small étale sites and of Stacks 0D5S on the Zariski sites, as soon as the underived
-identifications are compatible with the underived compositors on the homotopy categories, the
-proposition `AlgebraicGeometry.Space.RepresentedHomotopyPullbackCoherence`. Given it, they form
-the datum `AlgebraicGeometry.Space.RepresentedDerivedPullbackComparison` for every
-pseudofunctoriality datum whose identifications are characterized on complexes in the canonical
-way, in particular for `AlgebraicGeometry.Space.DerivedPullbackComposition.canonical`.
+Let `r : T' ⟶ T` be a morphism of schemes and `ε` the morphisms from the small étale to the Zariski
+sites. The derived pullback along `r` commutes with `ε^*`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso`:
-  `ε_T^* ⋙ L(h_g)^* ≅ Lr^* ⋙ ε_{T'}^*`.
+* `AlgebraicGeometry.Space.representedAssociatedModulePullbackModulesIso`: the pullbacks of modules
+  commute with `ε^*`.
+* `AlgebraicGeometry.Space.representedDerivedPullbackComparisonIso`: the derived pullbacks commute
+  with `ε^*`.
 
 ## References
 
 * [Stacks Project, Tag 0DKV](https://stacks.math.columbia.edu/tag/0DKV)
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 * [Stacks Project, Tag 03LC](https://stacks.math.columbia.edu/tag/03LC)
-* [Stacks Project, Tag 0G7E](https://stacks.math.columbia.edu/tag/0G7E)
-* [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
+* [Stacks Project, Tag 06YF](https://stacks.math.columbia.edu/tag/06YF)
 -/
 
 @[expose] public noncomputable section
@@ -54,16 +60,13 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
-attribute [local instance 6000] preadditive_smallEtaleModules_model
+attribute [local instance 6000] preadditiveSmallEtaleModules
 
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
@@ -72,34 +75,32 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The functors on modules -/
 
-/-- `ε^* : Mod(𝒪_T) ⥤ Mod(𝒪_{h_T})`, the functor
-`AlgebraicGeometry.Space.representedAssociatedModule`. -/
+/-- The functor `ε^*` from the modules on a scheme to those on its small étale site. -/
 abbrev zariskiRepresentedAssociatedModule (T : BigFppfOver B S hS) :
     SheafOfModules.{u} (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace) ⥤
       SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
         ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩) :=
   representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
 
-/-- `AlgebraicGeometry.Space.zariskiRepresentedAssociatedModule` is additive. -/
+/-- The functor `ε^*` is additive. -/
 instance additive_zariskiRepresentedAssociatedModule (T : BigFppfOver B S hS) :
     (zariskiRepresentedAssociatedModule B S hS T).Additive :=
   additive_representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T)
 
-/-- The inverse image of modules along the morphism of ringed spaces underlying a morphism of the
-big fppf site. -/
+/-- The pullback of modules on schemes along a morphism of the site. -/
 abbrev zariskiModulePullback {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     SheafOfModules.{u} (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace) ⥤
       SheafOfModules.{u}
         (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T').toRingedSpace) :=
   RingedSpaceModuleAdjunction.modulePullback ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom
 
-/-- `AlgebraicGeometry.Space.zariskiModulePullback` is additive. -/
+/-- The pullback of modules on schemes is additive. -/
 instance additive_zariskiModulePullback {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     (zariskiModulePullback B S hS g).Additive :=
   RingedSpaceModuleAdjunction.modulePullback_additive _
 
-/-- The pullback of modules along the morphism of small étale ringed topoi of a represented
-morphism. -/
+/-- The pullback of modules along the morphism of small étale ringed topoi of a morphism of schemes.
+-/
 abbrev representedPullbackModules {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
         ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩) ⥤
@@ -107,14 +108,14 @@ abbrev representedPullbackModules {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
         ⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩) :=
   (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS g)).toModulesHom.pullbackModules
 
-/-- `AlgebraicGeometry.Space.representedPullbackModules` is additive. -/
+/-- The pullback of modules on small étale ringed topoi is additive. -/
 instance additive_representedPullbackModules {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     (representedPullbackModules B S hS g).Additive :=
   pullbackModules_smallEtaleRingedToposHom_additive B S hS (representedSpaceMap B S hS g)
 
 /-! ### The functor `ε^*` on homotopy categories -/
 
-/-- `ε^*` on the unbounded homotopy categories, degreewise. -/
+/-- The functor `ε^*` on homotopy categories of complexes. -/
 abbrev representedAssociatedModuleHomotopy (T : BigFppfOver B S hS) :
     HomotopyCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace))
@@ -123,7 +124,7 @@ abbrev representedAssociatedModuleHomotopy (T : BigFppfOver B S hS) :
         ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)) (ComplexShape.up ℤ) :=
   (zariskiRepresentedAssociatedModule B S hS T).mapHomotopyCategory (ComplexShape.up ℤ)
 
-/-- `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})` is induced by `ε^*` on homotopy categories. -/
+/-- The functor `ε^*` on derived categories is given by `ε^*` on complexes. -/
 def zariskiEtaleDerivedFactors (T : BigFppfOver B S hS) :
     DerivedCategory.Qh ⋙ zariskiEtaleDerived B S hS T ≅
       representedAssociatedModuleHomotopy B S hS T ⋙ DerivedCategory.Qh :=
@@ -134,7 +135,8 @@ def zariskiEtaleDerivedFactors (T : BigFppfOver B S hS) :
 
 variable {B S hS}
 
-/-- **`h_g^* ∘ ε_T^* ≅ ε_{T'}^* ∘ r^*` on modules** (Stacks 03LC (1)). -/
+/-- For a morphism of schemes, the functor `ε^*` followed by the pullback on small étale sites is
+the pullback on schemes followed by `ε^*`. -/
 def representedAssociatedModulePullbackModulesIso {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     zariskiRepresentedAssociatedModule B S hS T ⋙ representedPullbackModules B S hS g ≅
       zariskiModulePullback B S hS g ⋙ zariskiRepresentedAssociatedModule B S hS T' :=
@@ -145,8 +147,8 @@ def representedAssociatedModulePullbackModulesIso {T' T : BigFppfOver B S hS} (g
       (DCAG.ProjectiveBundleQuotients.pullbackIso ((BigFppfOver.toScheme B S hS).map g))
       (representedAssociatedModule B S hS T' (isAlgebraicSpace_yoneda B S hS T'))
 
-/-- `AlgebraicGeometry.Space.representedAssociatedModulePullbackModulesIso` on the unbounded
-homotopy categories. -/
+/-- The isomorphism `representedAssociatedModulePullbackModulesIso` on homotopy categories of
+complexes. -/
 def representedAssociatedModulePullbackHomotopyIso {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     representedAssociatedModuleHomotopy B S hS T ⋙
         smallEtaleModulePullbackMapHomotopy (representedSpaceMap B S hS g) ≅
@@ -160,8 +162,7 @@ def representedAssociatedModulePullbackHomotopyIso {T' T : BigFppfOver B S hS} (
 /-! ### The resolving class -/
 
 variable (B S hS) in
-/-- The K-flat complexes with flat terms of `𝒪_T`-modules on the Zariski site, as a property of
-objects of the unbounded homotopy category. -/
+/-- The K-flat complexes with flat terms of modules on a scheme. -/
 def zariskiKFlatFlatComplexes (T : BigFppfOver B S hS) :
     ObjectProperty (HomotopyCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace))
@@ -171,7 +172,7 @@ def zariskiKFlatFlatComplexes (T : BigFppfOver B S hS) :
     ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
       (O := ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace.sheaf) (M.as.X i)
 
-/-- K-flat complexes with flat terms resolve every complex (Stacks 06YF). -/
+/-- Every complex of modules on a scheme has a resolution by a K-flat complex with flat terms. -/
 theorem zariskiKFlatFlatComplexes_resolves (T : BigFppfOver B S hS)
     (M : HomotopyCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace))
@@ -188,8 +189,8 @@ theorem zariskiKFlatFlatComplexes_resolves (T : BigFppfOver B S hS)
     (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s,
     (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hs⟩
 
-/-- Degreewise pullback along `r` inverts the quasi-isomorphisms between K-flat complexes with
-flat terms. -/
+/-- The pullback of a quasi-isomorphism of K-flat complexes with flat terms is a quasi-isomorphism.
+-/
 theorem zariskiKFlatFlatComplexes_inverts {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     {M N : HomotopyCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace))
@@ -200,8 +201,8 @@ theorem zariskiKFlatFlatComplexes_inverts {T' T : BigFppfOver B S hS} (g : T' �
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackInvertsQuasiIso_isKFlat
     ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom s hs hM.1 hN.1
 
-/-- The comparison of `L(h_g)^*` with degreewise pullback is invertible at `ε^*` of a K-flat
-complex with flat terms. -/
+/-- Let `K` be a K-flat complex with flat terms on a scheme. The derived pullback of `ε^* K` is its
+pullback. -/
 theorem isIso_smallEtaleDerivedModulePullbackComparison_representedAssociatedModuleHomotopy
     {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     (M : HomotopyCategory (SheafOfModules.{u}
@@ -224,7 +225,8 @@ theorem isIso_smallEtaleDerivedModulePullbackComparison_representedAssociatedMod
     (DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackInvertsQuasiIso_isKFlat
       (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS g))) _ hK
 
-/-- `Lr^* ⋙ ε_{T'}^*` is a left derived functor of degreewise pullback followed by `ε_{T'}^*`. -/
+/-- The derived pullback on schemes followed by `ε^*` is a left derived functor of the pullback of
+complexes followed by `ε^*`. -/
 theorem isLeftDerivedFunctor_derivedPullback_comp_zariskiEtaleDerived
     {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
@@ -245,7 +247,8 @@ theorem isLeftDerivedFunctor_derivedPullback_comp_zariskiEtaleDerived
 
 /-! ### The derived identification -/
 
-/-- **`ε_T^* ⋙ L(h_g)^* ⟶ Lr^* ⋙ ε_{T'}^*`**, induced by the underived identification. -/
+/-- The map from `ε^*` followed by the derived pullback on small étale sites to the derived pullback
+on schemes followed by `ε^*`. -/
 def representedDerivedPullbackComparisonHom {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     zariskiEtaleDerived B S hS T ⋙
         smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g) ⟶
@@ -260,7 +263,7 @@ def representedDerivedPullbackComparisonHom {T' T : BigFppfOver B S hS} (g : T' 
     (representedAssociatedModulePullbackHomotopyIso g)
     (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
 
-/-- `AlgebraicGeometry.Space.representedDerivedPullbackComparisonHom` is invertible. -/
+/-- The map `representedDerivedPullbackComparisonHom` is an isomorphism. -/
 theorem isIso_representedDerivedPullbackComparisonHom {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     IsIso (representedDerivedPullbackComparisonHom g) :=
   have := isLeftDerivedFunctor_derivedPullback_comp_zariskiEtaleDerived g
@@ -268,8 +271,8 @@ theorem isIso_representedDerivedPullbackComparisonHom {T' T : BigFppfOver B S hS
     (zariskiKFlatFlatComplexes_resolves T) (zariskiKFlatFlatComplexes_inverts g)
     (isIso_smallEtaleDerivedModulePullbackComparison_representedAssociatedModuleHomotopy g)
 
-/-- **`ε^*` intertwines the derived pullbacks**: `ε_T^* ⋙ L(h_g)^* ≅ Lr^* ⋙ ε_{T'}^*` for a
-morphism `g : T' ⟶ T` of the big fppf site with underlying morphism of schemes `r`. -/
+/-- For a morphism of schemes, the functor `ε^*` followed by the derived pullback on small étale
+sites is the derived pullback on schemes followed by `ε^*`. -/
 def representedDerivedPullbackComparisonIso {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     zariskiEtaleDerived B S hS T ⋙
         smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g) ≅

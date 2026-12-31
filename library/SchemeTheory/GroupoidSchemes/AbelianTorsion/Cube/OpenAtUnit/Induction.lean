@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/Induction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,11 +11,9 @@ public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.LiftSt
 /-!
 # The thickening induction
 
-Over a Noetherian base `R` with a maximal ideal `𝔪`, the lifting step
-`DCAG.CubeOpenAtUnit.surjective_quoDrop_app_top` applies at every exponent: `𝔪ⁿ⁺¹ / 𝔪ⁿ⁺²` has a
-basis over `R / 𝔪` lifted to elements of `𝔪ⁿ⁺¹` (`DCAG.CubeOpenAtUnit.exists_basis_pow`). Hence
-every global section of `ℱ / 𝔪ℱ` lifts to every `ℱ / 𝔪ⁿ⁺¹ℱ`, as soon as the face conditions hold.
-This is step 1(a) of the cube proof in abstract form.
+Let `R` be a Noetherian ring with a maximal ideal `𝔪`, `X` a scheme over `R` and `ℱ` a
+quasi-coherent module with `R`-flat sections over affine opens. Under conditions on a family of
+faces of `(X, ℱ)`, every global section of `ℱ / 𝔪ℱ` lifts to every `ℱ / 𝔪ⁿ⁺¹ℱ`.
 
 ## Main results
 
@@ -44,8 +42,8 @@ theorem exists_shorter {d : ℕ} (r : Fin (d + 1) → R) (j : Fin (d + 1))
     (hspan : m ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ m ^ (n + 2))
     (hr : ∀ k, r k ∈ m ^ (n + 1)) (a : Fin (d + 1) → R)
     (ha : ∑ k, a k * r k ∈ m ^ (n + 2)) (hj : a j ∉ m) :
-    m ^ (n + 1) ≤ Ideal.span (Set.range (fun i : Fin d => r (j.succAbove i))) ⊔ m ^ (n + 2) := by
-  set r' := fun i : Fin d => r (j.succAbove i)
+    m ^ (n + 1) ≤ Ideal.span (Set.range (fun i : Fin d ↦ r (j.succAbove i))) ⊔ m ^ (n + 2) := by
+  set r' := fun i : Fin d ↦ r (j.succAbove i)
   refine hspan.trans (sup_le ?_ le_sup_right)
   rw [Ideal.span_le]
   rintro _ ⟨k, rfl⟩
@@ -54,11 +52,11 @@ theorem exists_shorter {d : ℕ} (r : Fin (d + 1) → R) (j : Fin (d + 1))
     set T := ∑ i : Fin d, a (k.succAbove i) * r (k.succAbove i)
     have hsum : ∑ l, a l * r l = a k * r k + T := Fin.sum_univ_succAbove _ k
     have hT : b * T ∈ Ideal.span (Set.range r') :=
-      Ideal.mul_mem_left _ _ (Submodule.sum_mem _ fun i _ =>
+      Ideal.mul_mem_left _ _ (Submodule.sum_mem _ fun i _ ↦
         Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩))
     have hrest : b * (a k * r k + T) + c * r k ∈ m ^ (n + 2) := by
       refine Ideal.add_mem _ (Ideal.mul_mem_left _ _ (hsum ▸ ha)) ?_
-      rw [show n + 2 = 1 + (n + 1) by omega, pow_add, pow_one]
+      rw [show n + 2 = 1 + (n + 1) by lia, pow_add, pow_one]
       exact Ideal.mul_mem_mul hc (hr k)
     have hid : r k = -(b * T) + (b * (a k * r k + T) + c * r k) := by
       linear_combination (-(r k)) * hbc
@@ -66,40 +64,36 @@ theorem exists_shorter {d : ℕ} (r : Fin (d + 1) → R) (j : Fin (d + 1))
     exact Submodule.add_mem_sup ((Ideal.neg_mem_iff _).2 hT) hrest
   · exact Ideal.mem_sup_left (Ideal.subset_span ⟨i, rfl⟩)
 
-/-- **A basis of `𝔪ⁿ⁺¹ / 𝔪ⁿ⁺²`, lifted to `𝔪ⁿ⁺¹`.** For `R` Noetherian there are
+/-- A basis of `𝔪ⁿ⁺¹ / 𝔪ⁿ⁺²`, lifted to `𝔪ⁿ⁺¹`. For `R` Noetherian there are
 `r₁, …, r_d ∈ 𝔪ⁿ⁺¹` spanning `𝔪ⁿ⁺¹` modulo `𝔪ⁿ⁺²` such that `∑ aₖ rₖ ∈ 𝔪ⁿ⁺²` forces every
-`aₖ ∈ 𝔪`: take a spanning family of minimal length. -/
+`aₖ ∈ 𝔪`. -/
 theorem exists_basis_pow [IsNoetherianRing R] :
     ∃ (d : ℕ) (r : Fin d → R), (∀ k, r k ∈ m ^ (n + 1)) ∧
       m ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ m ^ (n + 2) ∧
       ∀ a : Fin d → R, ∑ k, a k * r k ∈ m ^ (n + 2) → ∀ k, a k ∈ m := by
   classical
-  let P : ℕ → Prop := fun d => ∃ r : Fin d → R, (∀ k, r k ∈ m ^ (n + 1)) ∧
+  let P : ℕ → Prop := fun d ↦ ∃ r : Fin d → R, (∀ k, r k ∈ m ^ (n + 1)) ∧
     m ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ m ^ (n + 2)
   have hP : ∃ d, P d := by
     obtain ⟨s, hs⟩ := (IsNoetherian.noetherian (m ^ (n + 1)) : (m ^ (n + 1)).FG)
-    refine ⟨s.card, fun k => (s.equivFin.symm k : R), fun k => ?_, ?_⟩
+    refine ⟨s.card, fun k ↦ (s.equivFin.symm k : R), fun k ↦ ?_, ?_⟩
     · rw [← hs]
       exact Ideal.subset_span (s.equivFin.symm k).2
-    · have hrange : Set.range (fun k => (s.equivFin.symm k : R)) = (s : Set R) := by
+    · have hrange : Set.range (fun k ↦ (s.equivFin.symm k : R)) = (s : Set R) := by
         ext x
-        exact ⟨fun ⟨k, hk⟩ => hk ▸ (s.equivFin.symm k).2, fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
+        exact ⟨fun ⟨k, hk⟩ ↦ hk ▸ (s.equivFin.symm k).2, fun hx ↦ ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
       rw [hrange, Ideal.span, hs]
       exact le_sup_left
   obtain ⟨r, hr, hspan⟩ := Nat.find_spec hP
   refine ⟨Nat.find hP, r, hr, hspan, ?_⟩
-  have hmin : ∀ d' < Nat.find hP, ¬ P d' := fun d' h => Nat.find_min hP h
+  have hmin : ∀ d' < Nat.find hP, ¬ P d' := fun d' h ↦ Nat.find_min hP h
   generalize Nat.find hP = d at r hr hspan hmin
   intro a ha j
   by_contra hj
   obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := Nat.exists_eq_succ_of_ne_zero (Fin.pos j).ne'
-  exact hmin d' (Nat.lt_succ_self d') ⟨_, fun i => hr _, exists_shorter m n r j hspan hr a ha hj⟩
+  exact hmin d' (Nat.lt_succ_self d') ⟨_, fun i ↦ hr _, exists_shorter m n r j hspan hr a ha hj⟩
 
 end Basis
-
-/-- The category of sheaves of modules on a scheme has finite biproducts. -/
-local instance hasFiniteBiproducts_modules'' (X : Scheme.{u}) : HasFiniteBiproducts X.Modules :=
-  HasFiniteBiproducts.of_hasFiniteProducts
 
 variable {R : Type u} [CommRing R] [IsNoetherianRing R] {X : Scheme.{u}} (g : X ⟶ Spec (.of R))
   (m : Ideal R) [m.IsMaximal] (G : X.Modules) [G.IsQuasicoherent]
@@ -122,7 +116,7 @@ theorem quoDrop_quoDropOne (n : ℕ) :
   refine (cancel_epi (quoπ g m G (n + 2))).1 ?_
   rw [quoπ_quoDrop_assoc, idealPowerQuotientDrop_π, idealPowerQuotientDrop_π]
 
-/-- **Every section of `ℱ / 𝔪ℱ` lifts to every `ℱ / 𝔪ⁿ⁺¹ℱ`**, under the hypotheses of
+/-- Every section of `ℱ / 𝔪ℱ` lifts to every `ℱ / 𝔪ⁿ⁺¹ℱ`, under the hypotheses of
 `DCAG.CubeOpenAtUnit.surjective_quoDrop_app_top` at every exponent. -/
 theorem exists_lift_of_faces
     (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.1).Flat ∧

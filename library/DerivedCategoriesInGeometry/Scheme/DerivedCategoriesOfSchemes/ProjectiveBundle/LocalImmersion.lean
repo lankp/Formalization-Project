@@ -39,7 +39,8 @@ def twistingSheafNegOneTensorIso (A : Type u) [CommRing A] (n : ℕ) :
       ProjectiveSpectrum.Proj.twistingSheaf (polyGrading A n) 1 :
       (AlgebraicGeometry.Proj (polyGrading A n)).Modules) ≅ 𝟙_ _ :=
   @asIso _ _ _ _ _ (DCAG.AlgebraicGeometry.ProjRepresentsF1.isIso_twistMultiplicationMap_of_adjoin
-    (polyGrading A n) (DCAG.ProjectiveSpace.SerreVanishing.adjoin_one_polyGrading A n) (-1) 1) ≪≫
+    (polyGrading A n) (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin (n + 1)) A)
+    (-1) 1) ≪≫
   DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit (polyGrading A n)
 
 variable {X : Scheme.{u}} {G Q : X.Modules} [G.IsQuasicoherent] [Q.IsQuasicoherent] (n : ℕ)
@@ -61,7 +62,7 @@ private theorem exists_isPullback_restrict_free {V : X.Opens} (hV : IsAffineOpen
   obtain ⟨hF⟩ := DCAG.ProjectiveBundleFibre.nonempty_iso_pullback_of_restrict_free G _ U hU.some
     V.ι (by rwa [V.range_ι])
   let F := SheafOfModules.free (R := V.toScheme.ringCatSheaf) (ULift.{u} (Fin (n + 1)))
-  have : F.IsQuasicoherent := DCAG.AlgebraicGeometry.AffineQcohEquivalence.isQuasicoherent_free _
+  have : F.IsQuasicoherent := inferInstance
   obtain ⟨pr, hpr, ⟨τ⟩⟩ := DCAG.HodgeWeil.exists_isPullback_freeProjectiveBundle Γ(X, V)
     hV.isoSpec.hom n
   have : IsIso pr := hpr.isIso_fst_of_isIso

@@ -2,37 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/OpenLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.TwoAffineCech.Fibre
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
 public import Preliminaries.MoreOnAlgebra.TwoTermComplex.Model
 public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.FibreDims
+public import SchemeTheory.ConstructionsOfSchemes.TwoAffineCech.Fibre
 
 /-!
-# Cohomology and base change over a Noetherian affine base, for two-affine coverings
+# The cohomology of the fibres of a scheme covered by two affine opens
 
-Let `A` be a Noetherian ring, `f : X ⟶ Spec A` proper and separated, `U` a covering of `X` by two
-affine opens, and `F` a coherent `𝒪_X`-module flat over `A`. For a point `p` of `Spec A` write
-`X_p` for the fibre, the base change along `Spec κ(p) ⟶ Spec A`, and `F_p` for the pullback of `F`.
-Then the two-term Čech differential of `F` has a finite projective model, so:
-
-* the locus of `p` with `H¹(X_p, F_p) = 0` and `dim H⁰(X_p, F_p) = r` is open;
-* the fibre Euler characteristic `p ↦ dim H⁰(X_p, F_p) - dim H¹(X_p, F_p)` is locally constant.
-
-This is the two-term case of [Stacks, Tag 0BDJ] and [Stacks, Tag 0BDK] for `Rf_*F`, proved
-directly on the Čech complex; no `@[stacks]` attribute is attached because the tags are stated
-for perfect complexes.
+Let `A` be a Noetherian ring, `f : X ⟶ Spec A` a proper morphism, `X` covered by two affine opens,
+and `F` a coherent `𝒪_X`-module flat over `A`. For a point `p` of `Spec A` let `X_p` be the fibre
+and `F_p` the pullback of `F`.
 
 ## Main definitions
 
-* `DCAG.TwoAffineCech.fibre`, `fibreProj`, `fibreMap`: the canonical fibre of `X` over a point.
+* `DCAG.TwoAffineCech.fibre`, `DCAG.TwoAffineCech.fibreMap`, `DCAG.TwoAffineCech.fibreProj`: the
+  fibre over a point and its projections.
 
 ## Main results
 
-* `DCAG.TwoAffineCech.isOpen_setOf_fibre_cohomology`.
-* `DCAG.TwoAffineCech.isLocallyConstant_fibre_euler`.
+* `DCAG.TwoAffineCech.isOpen_setOf_fibreCohomology`: the points with `H¹(X_p, F_p) = 0` and `dim
+  H⁰(X_p, F_p) = r` form an open set.
+* `DCAG.TwoAffineCech.isLocallyConstant_fibreCohomology_euler`: the function `p ↦ dim H⁰(X_p, F_p) -
+  dim H¹(X_p, F_p)` is locally constant.
+
+## References
+
+* [Stacks Project, Tag 0BDJ](https://stacks.math.columbia.edu/tag/0BDJ)
+* [Stacks Project, Tag 0BDK](https://stacks.math.columbia.edu/tag/0BDK)
 -/
 
 @[expose] public noncomputable section
@@ -46,27 +48,27 @@ namespace DCAG.TwoAffineCech
 
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
 
-/-- The residue map at a point of the spectrum. -/
+/-- The map from `A` to the residue field of a prime. -/
 abbrev residueMap (p : PrimeSpectrum A) : A →+* p.asIdeal.ResidueField :=
   algebraMap A p.asIdeal.ResidueField
 
-/-- The algebra structure induced by the residue map is the canonical one. -/
+/-- The algebra structure of the residue map is the canonical one. -/
 theorem toAlgebra_residueMap (p : PrimeSpectrum A) :
     (residueMap p).toAlgebra = (inferInstance : Algebra A p.asIdeal.ResidueField) :=
-  Algebra.algebra_ext _ _ fun _ => rfl
+  Algebra.algebra_ext _ _ fun _ ↦ rfl
 
 /-- The fibre of `X` over a point of `Spec A`. -/
 abbrev fibre (p : PrimeSpectrum A) : Scheme.{u} :=
   pullback f (Spec.map (CommRingCat.ofHom (residueMap p)))
 
-/-- The projection of the fibre onto `X`. -/
+/-- The projection of the fibre to `X`. -/
 abbrev fibreMap (p : PrimeSpectrum A) : fibre f p ⟶ X := pullback.fst _ _
 
-/-- The structure morphism of the fibre to `Spec κ(p)`. -/
+/-- The projection of the fibre to `Spec κ(p)`. -/
 abbrev fibreProj (p : PrimeSpectrum A) : fibre f p ⟶ Spec (.of p.asIdeal.ResidueField) :=
   pullback.snd _ _
 
-/-- The fibre of `X` over `p` is the pullback of `f` along `Spec κ(p) ⟶ Spec A`. -/
+/-- The fibre over `p` is the pullback of `f` along `Spec κ(p) ⟶ Spec A`. -/
 theorem isPullback_fibre (p : PrimeSpectrum A) :
     IsPullback (fibreMap f p) (fibreProj f p) f (Spec.map (CommRingCat.ofHom (residueMap p))) :=
   IsPullback.of_hasPullback _ _
@@ -74,9 +76,8 @@ theorem isPullback_fibre (p : PrimeSpectrum A) :
 variable (U : Cover.{u} → X.Opens) (F : X.Modules) [IsSeparated f] [F.IsQuasicoherent]
   (hU : (⊤ : X.Opens) = ⨆ i, U i) (hUaff : ∀ i, IsAffineOpen (U i))
 
-/-- `H¹` of the fibre is the cokernel of the fibre of the Čech differential, for the canonical
-algebra structure on the residue field. -/
-private def cohomologyOverFieldOneEquiv' (hU : (⊤ : X.Opens) = ⨆ i, U i)
+/-- `H¹` of the fibre is the cokernel of the Čech differential tensored with `κ(p)`. -/
+private def fibreCohomologyOneEquiv (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (hUaff : ∀ i, IsAffineOpen (U i)) (p : PrimeSpectrum A) :
     cohomologyOverField p.asIdeal.ResidueField (fibreProj f p)
         ((Scheme.Modules.pullback (fibreMap f p)).obj F) 1 ≃ₗ[p.asIdeal.ResidueField]
@@ -88,17 +89,19 @@ private def cohomologyOverFieldOneEquiv' (hU : (⊤ : X.Opens) = ⨆ i, U i)
   exact e
 
 include hU hUaff in
-/-- `H¹` of the fibre vanishes exactly when the fibre of the Čech differential is onto. -/
+/-- `H¹` of the fibre vanishes if and only if the Čech differential tensored with `κ(p)` is
+surjective. -/
 theorem isZero_cohomologyOverField_one_iff (p : PrimeSpectrum A) :
     IsZero (cohomologyOverField p.asIdeal.ResidueField (fibreProj f p)
         ((Scheme.Modules.pullback (fibreMap f p)).obj F) 1) ↔
       Function.Surjective ((cechD f U F).baseChange p.asIdeal.ResidueField) := by
   rw [ModuleCat.isZero_iff_subsingleton,
-    (cohomologyOverFieldOneEquiv' f U F hU hUaff p).toEquiv.subsingleton_congr,
+    (fibreCohomologyOneEquiv f U F hU hUaff p).toEquiv.subsingleton_congr,
     Submodule.Quotient.subsingleton_iff, LinearMap.range_eq_top]
 
 include hU hUaff in
-/-- `dim H⁰` of the fibre is the dimension of the kernel of the fibre of the Čech differential. -/
+/-- The dimension of `H⁰` of the fibre is that of the kernel of the Čech differential tensored with
+`κ(p)`. -/
 theorem finrank_cohomologyOverField_zero_eq (p : PrimeSpectrum A) :
     Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
         (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 0) =
@@ -110,20 +113,20 @@ theorem finrank_cohomologyOverField_zero_eq (p : PrimeSpectrum A) :
   exact e.finrank_eq
 
 include hU hUaff in
-/-- `dim H¹` of the fibre is the dimension of the cokernel of the fibre of the Čech
-differential. -/
+/-- The dimension of `H¹` of the fibre is that of the cokernel of the Čech differential tensored
+with `κ(p)`. -/
 theorem finrank_cohomologyOverField_one_eq (p : PrimeSpectrum A) :
     Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
         (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 1) =
       Module.finrank p.asIdeal.ResidueField
         (p.asIdeal.ResidueField ⊗[A] (DCAG.Cech.alternatingCechModuleComplex f U F).X 1 ⧸
           LinearMap.range ((cechD f U F).baseChange p.asIdeal.ResidueField)) := by
-  exact (cohomologyOverFieldOneEquiv' f U F hU hUaff p).finrank_eq
+  exact (fibreCohomologyOneEquiv f U F hU hUaff p).finrank_eq
 
 omit [IsSeparated f] in
 include hU hUaff in
-/-- Over a Noetherian base, for `f` proper and `F` coherent and flat, the two-term Čech
-differential has a finite projective model. -/
+/-- If `A` is Noetherian, `f` proper and `F` coherent and flat over `A`, the Čech differential of
+two affine opens has a finite projective model. -/
 theorem hasFiniteProjectiveModel [IsNoetherianRing A] [IsProper f] [F.IsCoherent]
     (hflat : IsFlatOver f.toLRSHom.toShHom F) :
     DCAG.TwoTermComplex.HasFiniteProjectiveModel (cechD f U F) :=
@@ -134,8 +137,8 @@ theorem hasFiniteProjectiveModel [IsNoetherianRing A] [IsProper f] [F.IsCoherent
 
 omit [IsSeparated f] in
 include hU hUaff in
-/-- **The locus of points whose fibre has vanishing `H¹` and `r`-dimensional `H⁰` is open**,
-over a Noetherian affine base. -/
+/-- The points `p` with `H¹(X_p, F_p) = 0` and `dim H⁰(X_p, F_p) = r` form an open set, for the
+fibre along the residue map. -/
 theorem isOpen_setOf_fibre_cohomology [IsNoetherianRing A] [IsProper f] [F.IsCoherent]
     (hflat : IsFlatOver f.toLRSHom.toShHom F) (r : ℕ) :
     IsOpen {p : PrimeSpectrum A |
@@ -163,22 +166,23 @@ theorem isOpen_setOf_fibre_cohomology [IsNoetherianRing A] [IsProper f] [F.IsCoh
 
 omit [IsSeparated f] in
 include hU hUaff in
-/-- **The fibre Euler characteristic is locally constant**, over a Noetherian affine base. -/
+/-- The function `p ↦ dim H⁰(X_p, F_p) - dim H¹(X_p, F_p)` is locally constant, for the fibre along
+the residue map. -/
 theorem isLocallyConstant_fibre_euler [IsNoetherianRing A] [IsProper f] [F.IsCoherent]
     (hflat : IsFlatOver f.toLRSHom.toShHom F) :
-    IsLocallyConstant fun p : PrimeSpectrum A =>
+    IsLocallyConstant fun p : PrimeSpectrum A ↦
       (Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
           (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 0) : ℤ) -
         Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
           (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 1) := by
   have := flat_X f U F hUaff hflat 1
   have h := (hasFiniteProjectiveModel f U F hU hUaff hflat).isLocallyConstant_fibreEuler
-  have : (fun p : PrimeSpectrum A =>
+  have : (fun p : PrimeSpectrum A ↦
       (Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
           (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 0) : ℤ) -
         Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
           (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 1)) =
-      fun p => (Module.finrank p.asIdeal.ResidueField
+      fun p ↦ (Module.finrank p.asIdeal.ResidueField
           (LinearMap.ker ((cechD f U F).baseChange p.asIdeal.ResidueField)) : ℤ) -
         Module.finrank p.asIdeal.ResidueField
           (p.asIdeal.ResidueField ⊗[A] (DCAG.Cech.alternatingCechModuleComplex f U F).X 1 ⧸
@@ -191,12 +195,10 @@ theorem isLocallyConstant_fibre_euler [IsNoetherianRing A] [IsProper f] [F.IsCoh
 
 /-! ### The canonical fibres -/
 
-/-- A prime of `A`, read as a point of the scheme `Spec A`. -/
+/-- A prime of `A` as a point of the scheme `Spec A`. -/
 abbrev specPoint (p : PrimeSpectrum A) : Spec (.of A) := p
 
-/-- The morphism `Spec κ(p) ⟶ Spec A` induced by the residue map is the identification of
-`Spec κ(p)` with the spectrum of the residue field of the scheme `Spec A` at `p`, followed by the
-canonical morphism from that spectrum to `Spec A`. -/
+/-- The morphism `Spec κ(p) ⟶ Spec A` of the residue map is that of the scheme `Spec A` at `p`. -/
 theorem specMap_residueMap (p : PrimeSpectrum A) :
     Spec.map (CommRingCat.ofHom (residueMap p)) =
       Spec.map (Scheme.Spec.residueFieldIso (.of A) (specPoint p)).hom ≫
@@ -205,7 +207,7 @@ theorem specMap_residueMap (p : PrimeSpectrum A) :
   rw [← h, ← Category.assoc, ← Spec.map_comp, Iso.inv_hom_id, Spec.map_id, Category.id_comp]
 
 omit [IsSeparated f] in
-/-- The fibre over a prime, built with the residue map, computes the canonical fibre cohomology. -/
+/-- The cohomology of the fibre along the residue map has the dimension of `fibreCohomology`. -/
 theorem finrank_fibre_eq_fibreCohomology [IsProper f] (p : PrimeSpectrum A) (n : ℕ) :
     Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
         (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) n) =
@@ -218,8 +220,8 @@ theorem finrank_fibre_eq_fibreCohomology [IsProper f] (p : PrimeSpectrum A) (n :
 
 omit [IsSeparated f] in
 include hU hUaff in
-/-- **The canonical fibre locus with vanishing `H¹` and `r`-dimensional `H⁰` is open**, over a
-Noetherian affine base. -/
+/-- If `A` is Noetherian, `f` proper and `F` coherent and flat over `A`, the points `p` with
+`H¹(X_p, F_p) = 0` and `dim H⁰(X_p, F_p) = r` form an open set. -/
 theorem isOpen_setOf_fibreCohomology [IsNoetherianRing A] [IsProper f] [F.IsCoherent]
     (hflat : IsFlatOver f.toLRSHom.toShHom F) (r : ℕ) :
     IsOpen {x : Spec (.of A) |
@@ -242,11 +244,11 @@ theorem isOpen_setOf_fibreCohomology [IsNoetherianRing A] [IsProper f] [F.IsCohe
     ext p
     simp only [Set.mem_ofPred_eq]
     rw [← finrank_fibre_eq_fibreCohomology f F p 1, ← finrank_fibre_eq_fibreCohomology f F p 0]
-    refine and_congr_left fun _ => ?_
+    refine and_congr_left fun _ ↦ ?_
     have hfd := hM.finiteDimensional_coker_fibre p
     have : FiniteDimensional p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
         (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 1) :=
-      Module.Finite.equiv (cohomologyOverFieldOneEquiv' f U F hU hUaff p).symm
+      Module.Finite.equiv (fibreCohomologyOneEquiv f U F hU hUaff p).symm
     rw [ModuleCat.isZero_iff_subsingleton, Module.finrank_zero_iff]
   have h := isOpen_setOf_fibre_cohomology f U F hU hUaff hflat r
   rw [← key] at h
@@ -254,22 +256,22 @@ theorem isOpen_setOf_fibreCohomology [IsNoetherianRing A] [IsProper f] [F.IsCohe
 
 omit [IsSeparated f] in
 include hU hUaff in
-/-- **The canonical fibre Euler characteristic is locally constant**, over a Noetherian affine
-base. -/
+/-- If `A` is Noetherian, `f` proper and `F` coherent and flat over `A`, the function `p ↦ dim
+H⁰(X_p, F_p) - dim H¹(X_p, F_p)` is locally constant. -/
 theorem isLocallyConstant_fibreCohomology_euler [IsNoetherianRing A] [IsProper f] [F.IsCoherent]
     (hflat : IsFlatOver f.toLRSHom.toShHom F) :
-    IsLocallyConstant fun x : Spec (.of A) =>
+    IsLocallyConstant fun x : Spec (.of A) ↦
       (Module.finrank ((Spec (.of A)).residueField x)
           (DCAG.FibreCohomology.fibreCohomology f F x 0) : ℤ) -
         Module.finrank ((Spec (.of A)).residueField x)
           (DCAG.FibreCohomology.fibreCohomology f F x 1) := by
   have h := isLocallyConstant_fibre_euler f U F hU hUaff hflat
-  have key : (fun p : PrimeSpectrum A =>
+  have key : (fun p : PrimeSpectrum A ↦
       (Module.finrank ((Spec (.of A)).residueField (specPoint p))
           (DCAG.FibreCohomology.fibreCohomology f F (specPoint p) 0) : ℤ) -
         Module.finrank ((Spec (.of A)).residueField (specPoint p))
           (DCAG.FibreCohomology.fibreCohomology f F (specPoint p) 1)) =
-      fun p : PrimeSpectrum A =>
+      fun p : PrimeSpectrum A ↦
       (Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField
           (fibreProj f p) ((Scheme.Modules.pullback (fibreMap f p)).obj F) 0) : ℤ) -
         Module.finrank p.asIdeal.ResidueField (cohomologyOverField p.asIdeal.ResidueField

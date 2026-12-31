@@ -53,9 +53,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- Let `F` restrict to an equivalence `P → Q` and map `P'` into `Q'`.  If `P ⊆ P'`, then
 `Q ⊆ Q'`. -/
 theorem le_of_isEquivalenceOn {C D : Type*} [Category* C] [Category* D] {P P' : ObjectProperty C}
@@ -89,8 +86,9 @@ theorem isRelPerfOver_and_dbCoh_baseChangeKernel
     BaseChange.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
       f₁ f₂ t hS' hT hf₁ hf₂
   have hT₁ := hc₁ hfl₂ E hE.dqc h₁
-  exact ⟨⟨hT₁, hc₂ hfl₁ E hE.dqc h₂⟩, RelativelyPerfect.dbqc_of_isRelativelyPerfect _ hT₁,
-    isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) E hE.isPseudoCoherent⟩
+  exact ⟨⟨hT₁, hc₂ hfl₁ E hE.dqc h₂⟩, dbCoh_iff.2 ⟨
+    RelativelyPerfect.dbqc_of_isRelativelyPerfect _ hT₁,
+    isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) E hE.isPseudoCoherent⟩⟩
 
 /-- In the situation of `isRelPerfOver_and_dbCoh_baseChangeKernel`, if `t : T ⟶ S'` is quasi-affine,
 then the transform of the derived pullback of `E` restricts to equivalences on `D_qc`, on `Dᵇ_coh`

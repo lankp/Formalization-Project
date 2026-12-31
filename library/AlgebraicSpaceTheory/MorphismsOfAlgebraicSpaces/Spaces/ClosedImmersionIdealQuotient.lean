@@ -2,95 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionIdealQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAbelian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerModule
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoherentAdicSystem
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModuleEssentialImage
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModuleUnitEpi
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardEssentialSurjectivity
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# The quotient `𝓕/𝓘𝓕` of a module by the ideal of a closed subspace
+# The quotient of a module by the ideal of a closed subspace
 
-Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, let `𝓘 = ker(i♯) ⊆ 𝒪_X` be the quasi-coherent ideal cutting out `Z`, and let `𝓕`
-be an arbitrary `𝒪_X`-module.  [Stacks, Tag 04CJ], part (1) says that the unit
-`η_𝓕 : 𝓕 ⟶ i_*i^*𝓕` of the adjunction of Stacks 03LU induces an isomorphism
-
-`𝓕/𝓘𝓕 ≅ i_*i^*𝓕`.
-
-This file proves it, unconditionally.
-
-The product `𝓘𝓕` is `DCAG.Sites.idealSmul` of the ideal with all of `𝓕`: the smallest
-submodule of `𝓕` with local membership whose sections over every étale chart contain every
-product of a section of `𝓘` with a section of `𝓕`.  The quotient `𝓕/𝓘𝓕` is the cokernel of its
-inclusion, and the isomorphism below is the one `CategoryTheory.Limits.cokernel.desc` produces
-from `η_𝓕`, so the displayed equation `cokernel.π ≫ e.hom = η_𝓕` holds by construction: the
-isomorphism *is* the one induced by the adjunction, which is what the source asserts and what
-makes the statement more than an abstract comparison of two quotients.
+Let $i \colon Z \to X$ be a morphism of algebraic spaces, let `I` be the kernel of its structure
+map, and let `F` be an $\mathcal{O}_X$-module.  If `i` is a closed immersion, then the unit of the
+adjunction of $i^*$ and $i_*$ gives an isomorphism from $F/IF$ to $i_*i^*F$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.kerIdealSmul`: the submodule `𝓘𝓕 ⊆ 𝓕`.
-* `AlgebraicGeometry.Space.kerIdealSmulQuotient`: the quotient `𝓕/𝓘𝓕`.
-* `AlgebraicGeometry.Space.kerIdealSmulQuotientUnitMap`: the map `𝓕/𝓘𝓕 ⟶ i_*i^*𝓕` induced by the
-  unit of the adjunction of Stacks 03LU.
-* `AlgebraicGeometry.Space.kerIdealSmulQuotientUnitIso`: **Stacks 04CJ, part (1)** — that map is
-  an isomorphism.
+* `AlgebraicGeometry.Space.kerIdealSmul`: the submodule $IF$ of `F`.
+* `AlgebraicGeometry.Space.kerIdealSmulQuotient`: the quotient $F/IF$.
+* `AlgebraicGeometry.Space.kerIdealSmulQuotientUnitIso`: the isomorphism from $F/IF$ to $i_*i^*F$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit`: `𝓘𝓕` is
-  contained in the kernel of the unit, which is what lets the unit factor through the quotient.
-* `AlgebraicGeometry.Space.annihilatedByKerIdeal_kerIdealSmulQuotient`: `𝓘` annihilates `𝓕/𝓘𝓕`.
-* `AlgebraicGeometry.Space.isIso_kerIdealSmulQuotientUnitMap`: **Stacks 04CJ, part (1)**, in the
-  form of invertibility of the induced map.
-
-## The proof
-
-Both halves use the unconditional essential-image clause
-`AlgebraicGeometry.Space.essImage_modulePushforward_iff`: an `𝒪_X`-module is a direct image along
-`i` exactly when `𝓘` annihilates it.
-
-*Surjectivity.*  The unit is an epimorphism at every module, which is
-`AlgebraicGeometry.Space.epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated` with its
-hypothesis discharged by that clause.  The induced map is a right factor of the unit through the
-epimorphism `cokernel.π`, hence an epimorphism itself.
-
-*Injectivity.*  `𝓘` annihilates `𝓕/𝓘𝓕`: a section of the quotient over a chart is, over a
-covering sieve, the image of a section `t` of `𝓕`, and there `a · t` is a section of `𝓘𝓕` and so
-dies in the quotient; a sheaf is separated, so the product was already zero.  Hence the unit at
-`𝓕/𝓘𝓕` is invertible, and naturality of the unit at `cokernel.π` writes it as the induced map
-followed by `i_*i^*(cokernel.π)`.  A left factor of a monomorphism is a monomorphism.
-
-A monomorphism which is an epimorphism in an abelian category is an isomorphism.
-
-## Implementation notes
-
-The ideal is `SheafOfModules.kerIdeal` of the structure map `i♯`, the same spelling as in
-`AlgebraicGeometry.Space.AnnihilatedByKerIdeal`, so the annihilation statements below apply to it
-with no comparison; `AlgebraicGeometry.Space.kernelIdealSheaf` and
-`AlgebraicGeometry.Space.definingIdealSheaf` have the same sections.
-
-The product is `DCAG.Sites.idealSmul 𝓘 ⊤` rather than a new definition; it is the `n = 1` case
-of `AlgebraicGeometry.Space.idealPowSubmodule`, by
-`AlgebraicGeometry.Space.idealPowSubmodule_one`.
-
-The modules are those of `AlgebraicGeometry.Space.Modules`, whose sections live in the universe
-`u` of the schemes; that is the universe at which
-`AlgebraicGeometry.Space.modulePullbackAdjunction` and the abelian structure of the category are
-available.
+* `AlgebraicGeometry.Space.annihilatedByKerIdeal_kerIdealSmulQuotient`: `I` annihilates $F/IF$.
+* `AlgebraicGeometry.Space.isIso_kerIdealSmulQuotientUnitMap`: the map from $F/IF$ to $i_*i^*F$ is
+  an isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 04CJ](https://stacks.math.columbia.edu/tag/04CJ)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
-* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
 @[expose] public noncomputable section
@@ -104,17 +62,13 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS}
 
-/-- **The submodule `𝓘𝓕 ⊆ 𝓕`** cut out by the ideal `𝓘 = ker(i♯)` of a morphism `i : Z ⟶ X` of
-algebraic spaces: the smallest submodule with local membership whose sections over an étale chart
-contain every product of a section of `𝓘` with a section of `𝓕`.
-
-This is `DCAG.Sites.idealSmul` at the kernel ideal of the structure map, equivalently the
-`n = 1` case of `AlgebraicGeometry.Space.idealPowSubmodule`. -/
+/-- The submodule $IF$ of an $\mathcal{O}_X$-module `F`, for the kernel `I` of the structure map of
+a morphism `i : Z ⟶ X`. -/
 abbrev kerIdealSmul (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) : F.Submodule :=
   idealPowSubmodule (SheafOfModules.kerIdeal (structureSharp B S hS i)) 1 F
 
-/-- A product of a section of the ideal `𝓘 = ker(i♯)` with a section of `𝓕` over the same étale
-chart is a section of `𝓘𝓕` there. -/
+/-- The product of a section of `I` and a section of `F` over the same étale chart is a section of
+$IF$. -/
 theorem smul_mem_kerIdealSmul (i : Z ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
     {U : (SmallEtale B S hS X.1)ᵒᵖ} {a : (structureRingSheaf B S hS X).obj.obj U}
     (ha : a ∈ (SheafOfModules.kerIdeal (structureSharp B S hS i)).obj U) (m : F.val.obj U) :
@@ -124,17 +78,12 @@ theorem smul_mem_kerIdealSmul (i : Z ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
   smul_mem_idealPowSubmodule _
     ((DCAG.Sites.idealPow_one (SheafOfModules.kerIdeal (structureSharp B S hS i))).ge U ha) m
 
-/-- **`𝓘𝓕` is contained in the kernel of the unit `η_𝓕 : 𝓕 ⟶ i_*i^*𝓕`.**
-
-The ideal annihilates every direct image
-(`AlgebraicGeometry.Space.annihilatedByKerIdeal_modulePushforward`), so the unit carries a
-product `a · m` with `a` a section of `𝓘` to `a · η_𝓕(m) = 0`; the kernel of a morphism is a
-submodule with local membership, and `𝓘𝓕` is the smallest one containing those products. -/
+/-- The submodule $IF$ is contained in the kernel of the unit from `F` to $i_*i^*F$. -/
 theorem idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit (i : Z ⟶ X)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmul B S hS i F ≤
       SheafOfModules.Submodule.ker ((modulePullbackAdjunction B S hS i).unit.app F) := by
-  refine idealPowSubmodule_le _ 1 fun U a ha m => ?_
+  refine idealPowSubmodule_le _ 1 fun U a ha m ↦ ?_
   have ha' : a ∈ (SheafOfModules.kerIdeal (structureSharp B S hS i)).obj U :=
     (DCAG.Sites.idealPow_one (SheafOfModules.kerIdeal (structureSharp B S hS i))).le U ha
   change ((modulePullbackAdjunction B S hS i).unit.app F).val.app U (a • m) = 0
@@ -142,14 +91,13 @@ theorem idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit (i : Z ⟶ X)
   exact annihilatedByKerIdeal_modulePushforward B S hS i ((modulePullback B S hS i).obj F) U a ha'
     _
 
-/-- **The quotient `𝓕/𝓘𝓕`** of an `𝒪_X`-module by the ideal cutting out a closed subspace: the
-cokernel of the inclusion of `AlgebraicGeometry.Space.kerIdealSmul`. -/
+/-- The quotient $F/IF$ of an $\mathcal{O}_X$-module by the kernel `I` of the structure map of a
+morphism `i : Z ⟶ X`. -/
 abbrev kerIdealSmulQuotient (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
     Modules.{u, u} B S hS X.1 X.2 :=
   cokernel (kerIdealSmul B S hS i F).ι
 
-/-- **The map `𝓕/𝓘𝓕 ⟶ i_*i^*𝓕` induced by the unit** of the adjunction of Stacks 03LU.  It
-exists because the unit kills `𝓘𝓕`. -/
+/-- The map from $F/IF$ to $i_*i^*F$ that the unit induces. -/
 def kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmulQuotient B S hS i F ⟶
       (modulePushforward B S hS i).obj ((modulePullback B S hS i).obj F) :=
@@ -158,8 +106,7 @@ def kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2
       ((modulePullbackAdjunction B S hS i).unit.app F)).2
       (idealSmul_kerIdeal_le_ker_modulePullbackAdjunction_unit B S hS i F))
 
-/-- **The induced map is the one that comes from the adjunction**: composing the projection onto
-the quotient with it gives back the unit. -/
+/-- The projection to $F/IF$ followed by the induced map is the unit. -/
 @[reassoc (attr := simp)]
 theorem cokernel_π_comp_kerIdealSmulQuotientUnitMap (i : Z ⟶ X)
     (F : Modules.{u, u} B S hS X.1 X.2) :
@@ -167,15 +114,7 @@ theorem cokernel_π_comp_kerIdealSmulQuotientUnitMap (i : Z ⟶ X)
       (modulePullbackAdjunction B S hS i).unit.app F :=
   cokernel.π_desc _ _ _
 
-/-- **The ideal cutting out the closed subspace annihilates the quotient `𝓕/𝓘𝓕`.**
-
-A section of the quotient over an étale chart is, after restriction along the arrows of a
-covering sieve, the image of a section `t` of `𝓕`
-(`DCAG.SheafOfModules.EpiMono.exists_covering_of_epi`, the projection being an epimorphism).
-There the product with a section `a` of `𝓘` is the image of `a · t`, which is a section of `𝓘𝓕`
-and therefore dies in the quotient
-(`AlgebraicGeometry.Space.cokernel_π_app_eq_zero_iff`).  A sheaf is separated, so the product was
-already zero over the chart itself. -/
+/-- The ideal `I` annihilates $F/IF$. -/
 theorem annihilatedByKerIdeal_kerIdealSmulQuotient (i : Z ⟶ X)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     AnnihilatedByKerIdeal B S hS i (kerIdealSmulQuotient B S hS i F) := by
@@ -183,7 +122,7 @@ theorem annihilatedByKerIdeal_kerIdealSmulQuotient (i : Z ⟶ X)
   obtain ⟨T, hT, hsec⟩ :=
     DCAG.SheafOfModules.EpiMono.exists_covering_of_epi
       (cokernel.π (kerIdealSmul B S hS i F).ι) (V := U.unop) m
-  refine DCAG.eq_of_isSeparated _ hT fun W g hg => ?_
+  refine DCAG.eq_of_isSeparated _ hT fun W g hg ↦ ?_
   obtain ⟨t, ht⟩ := hsec g hg
   change ↑(F.val.obj (op W)) at t
   have hm : (kerIdealSmulQuotient B S hS i F).val.map g.op m =
@@ -199,22 +138,14 @@ theorem annihilatedByKerIdeal_kerIdealSmulQuotient (i : Z ⟶ X)
     (smul_mem_kerIdealSmul B S hS i
       ((SheafOfModules.kerIdeal (structureSharp B S hS i)).map_mem g.op ha) t)
 
-/-- **Stacks 04CJ, part (1)**, as invertibility of the induced map: for a closed immersion
-`i : Z ⟶ X` of algebraic spaces and any `𝒪_X`-module `𝓕`, the map `𝓕/𝓘𝓕 ⟶ i_*i^*𝓕` induced by
-the unit of the adjunction of Stacks 03LU is an isomorphism.
-
-It is an epimorphism because the unit is
-(`AlgebraicGeometry.Space.epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated`, whose
-hypothesis is `AlgebraicGeometry.Space.essImage_modulePushforward_iff`), and a
-monomorphism because the unit at `𝓕/𝓘𝓕` is invertible — that quotient being annihilated by `𝓘`
-— and naturality exhibits the induced map as a left factor of it. -/
+/-- For a closed immersion the map from $F/IF$ to $i_*i^*F$ is an isomorphism. -/
 theorem isIso_kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     IsIso (kerIdealSmulQuotientUnitMap B S hS i F) := by
   have hunit : ∀ G : Modules.{u, u} B S hS X.1 X.2,
       Epi ((modulePullbackAdjunction B S hS i).unit.app G) :=
     epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated B S hS i hi
-      fun M hM => essImage_modulePushforward_of_annihilatedByKerIdeal B S hS i hi M hM
+      fun M hM ↦ essImage_modulePushforward_of_annihilatedByKerIdeal B S hS i hi M hM
   have hepi : Epi (kerIdealSmulQuotientUnitMap B S hS i F) := by
     have h : Epi (cokernel.π (kerIdealSmul B S hS i F).ι ≫
         kerIdealSmulQuotientUnitMap B S hS i F) := by
@@ -240,14 +171,10 @@ theorem isIso_kerIdealSmulQuotientUnitMap (i : Z ⟶ X) (hi : IsClosedImmersion 
     mono_of_mono_fac hfac
   exact isIso_of_mono_of_epi _
 
-/-- **Stacks 04CJ, part (1).**  Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over
-`S` and let `𝓘 = ker(i♯) ⊆ 𝒪_X` be the ideal cutting out `Z`.  For every `𝒪_X`-module `𝓕` the
-unit `𝓕 ⟶ i_*i^*𝓕` of the adjunction of Stacks 03LU induces an isomorphism `𝓕/𝓘𝓕 ≅ i_*i^*𝓕`.
-
-The isomorphism is the one the adjunction gives: `cokernel.π ≫ e.hom` is the unit, by
-`AlgebraicGeometry.Space.cokernel_π_comp_kerIdealSmulQuotientUnitMap`. -/
+/-- For a closed immersion `i : Z ⟶ X` with ideal `I` and an $\mathcal{O}_X$-module `F`, the
+isomorphism from $F/IF$ to $i_*i^*F$ that the unit induces. -/
 @[stacks 04CJ "part (1): the unit identifies the quotient by the defining ideal with the direct \
-image of the inverse image"]
+  image of the inverse image"]
 def kerIdealSmulQuotientUnitIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     kerIdealSmulQuotient B S hS i F ≅
@@ -255,9 +182,7 @@ def kerIdealSmulQuotientUnitIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.h
   have := isIso_kerIdealSmulQuotientUnitMap B S hS i hi F
   asIso (kerIdealSmulQuotientUnitMap B S hS i F)
 
-/-- **Stacks 04CJ, part (1)**, the normalisation of the isomorphism: it is induced by the unit of
-the adjunction of Stacks 03LU, that is, composing the projection `𝓕 ⟶ 𝓕/𝓘𝓕` with it gives the
-unit. -/
+/-- The projection to $F/IF$ followed by the isomorphism to $i_*i^*F$ is the unit. -/
 @[stacks 04CJ "part (1): the isomorphism is the one induced by the unit of the adjunction"]
 theorem cokernel_π_comp_kerIdealSmulQuotientUnitIso_hom (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.1 X.2) :

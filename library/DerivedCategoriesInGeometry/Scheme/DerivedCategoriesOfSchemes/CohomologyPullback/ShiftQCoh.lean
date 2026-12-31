@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPullback.Shift
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologySheaf
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
@@ -89,7 +90,7 @@ variable {X Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpa
 image. -/
 @[expose, instance_reducible]
 noncomputable def commShiftPullbackQCoh : (pullbackQCoh f).CommShift ℤ :=
-  commShift_quasiCoherentDerivedPullback f (isQuasicoherent_homology_derivedPullback' f)
+  commShiftQuasiCoherentDerivedPullback f (isQuasicoherent_homology_derivedPullback' f)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
 
 attribute [local instance] commShiftDerivedPullback commShiftPullbackQCoh

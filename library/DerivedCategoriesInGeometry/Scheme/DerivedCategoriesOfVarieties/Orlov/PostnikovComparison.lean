@@ -2,53 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/PostnikovComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ResolutionPostnikov
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedDevissage
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBaseChange.Conservative
-public import Preliminaries.CohomologyOfSheaves.TorAmplitudeStalkwise
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.ClosedSupportPerfect
-public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.TorFormula.CoherentTorSheaves
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.PerfectFibreBands
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.ResidueFieldSkyscraperCoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.FullyFaithfulNegativeExt
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PointSheaf
-public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
-public import Preliminaries.SheavesOfModules.ProperMapping.CoherenceClosure
-public import SchemeTheory.CohomologyOfSchemes.Coherence
-public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
-public import Preliminaries.SheavesOfModules.StalkAcyclic
-public import Preliminaries.Topology.Dimension.DimensionLEOne
-public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeFiniteFree
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxHomVanishing
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaClosedEmbeddingUnconditional
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ResolutionPostnikov
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.SpecFieldPerfectSums
-public import Preliminaries.DerivedCategories.SequentialPostnikovComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.DiagonalResolution
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackPseudoCoherent
+public import Preliminaries.DerivedCategories.SequentialPostnikovComparison
+public import Preliminaries.DerivedCategories.SequentialPostnikovSystems
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
+public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
 
 /-!
-# Comparing the transforms of the two Postnikov systems of [Stacks, Section 0G07]
+# Lemmas for the comparison of Postnikov systems
 
-Let `k` be a field, `X` and `Y` proper smooth `k`-schemes, `F : D_perf(𝒪_X) ⥤ D_perf(𝒪_Y)` a
-`k`-linear exact fully faithful functor, `⋯ → ℰ₁ ⊠ 𝒢₁ → ℰ₀ ⊠ 𝒢₀ → 𝒪_Δ` a resolution of the
-diagonal, and `𝓕` a coherent `𝒪_X`-module supported at a closed point. Write
-`Ψ'(N) = R pr_{2,*}(L pr_1^*𝓕 ⊗^𝐋 N)` on `D(𝒪_{X ×_k X})` and `Ψ(N)` for the same transform on
-`D(𝒪_{X ×_k Y})`. The source computes
+## Main results
 
-`F(Ψ'(ℰᵢ ⊠ 𝒢ᵢ)) = F(Γ(X, 𝓕 ⊗ ℰᵢ) ⊗_k 𝒢ᵢ) = Γ(X, 𝓕 ⊗ ℰᵢ) ⊗_k F(𝒢ᵢ) = Ψ(ℰᵢ ⊠ F(𝒢ᵢ))`,
-
-compatibly with the differentials, and concludes by uniqueness of Postnikov systems that the
-systems `n ↦ F(Ψ'(Mₙ[n]))` and `n ↦ Ψ(Kₙ[n])` are isomorphic. This file carries that out:
-the identifications are `AlgebraicGeometry.boxTransformMap` on both sides and
-`AlgebraicGeometry.twistApply_comm` in the middle, with `V = Rf_*(𝓕 ⊗ ℰᵢ)` a finite sum of copies
-of `𝒪_{Spec k}[0]` because `𝓕 ⊗ ℰᵢ` is supported at a point.
+* `CategoryTheory.Triangulated.SequentialPostnikovSystem.prop_obj`: the objects of a sequential
+  Postnikov system lie in every triangulated subcategory that contains its terms.
+* `AlgebraicGeometry.hom_shift_obj_eq_zero_of_fullyFaithful`: a fully faithful exact functor has no
+  negative `Ext` between the images of an object in degrees `≤ 0` and one in degrees `≥ 0`.
 
 ## References
 
@@ -86,18 +67,18 @@ theorem _root_.CategoryTheory.Triangulated.SequentialPostnikovSystem.prop_obj {D
       (S.le_shift (-1 : ℤ) _ ih) (hX (n + 1))
     exact hS e.symm hZ
 
-/-- **A fully faithful exact functor has no negative `Ext` between the images of heart objects**,
+/-- A fully faithful exact functor has no negative `Ext` between the images of heart objects,
 read in the ambient derived category. -/
 theorem hom_shift_obj_eq_zero_of_fullyFaithful {X Y : Scheme.{u}}
     (F : PerfectDerivedCategory X ⥤ PerfectDerivedCategory Y) (hFF : F.FullyFaithful)
     [F.CommShift ℤ] [F.IsTriangulated] (X₁ X₂ : PerfectDerivedCategory X) (h₁ : X₁.obj.IsLE 0)
     (h₂ : X₂.obj.IsGE 0) (s : ℤ) (hs : 0 < s) (c : (F.obj X₁).obj⟦s⟧ ⟶ (F.obj X₂).obj) :
     c = 0 := by
-  let e := ((ObjectProperty.ι (fun K : DerivedCategory Y.Modules =>
+  let e := ((ObjectProperty.ι (fun K : DerivedCategory Y.Modules ↦
     IsPerfect (X := Y.toRingedSpace) K)).commShiftIso s).app (F.obj X₁)
   have h0 := map_shift_hom_eq_zero_of_fullyFaithful F hFF X₁ X₂ h₁ h₂ s hs
     (ObjectProperty.homMk (e.hom ≫ c))
-  have h1 : e.hom ≫ c = 0 := congrArg (fun x => x.hom) h0
+  have h1 : e.hom ≫ c = 0 := congrArg (fun x ↦ x.hom) h0
   rwa [Preadditive.IsIso.comp_left_eq_zero] at h1
 
 section Comparison

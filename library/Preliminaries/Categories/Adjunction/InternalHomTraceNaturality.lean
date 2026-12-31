@@ -2,27 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/InternalHomTraceNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Categories.Adjunction.InternalHomTrace
 
 /-!
-# Naturality of the trace map in its source variable
+# Naturality of the trace map in its source
 
-In the setting of `library/Preliminaries/Categories/Adjunction/InternalHomTrace.lean` (an adjunction
-`F ⊣ G`, tensor bifunctors compared along `F`, internal Hom bifunctors with `- ⊗ P ⊣ H(P, -)`),
-suppose the hom-set bijections of `- ⊗ P ⊣ H(P, -)` are dinatural in `P`: the transpose of
-`θ ≫ H(u, M)` is `A ⊗ u` followed by the transpose of `θ`. Then the evaluation morphisms
-`H(P, M) ⊗ P ⟶ M` are dinatural in `P`, and the trace map `G H_C(L, A) ⟶ H_D(G L, K)` of
-[Stacks, Tag 0E57] is natural in `L`.
+Let `F ⊣ G` be an adjunction between categories with tensor products and internal Homs that are
+compared along `F`, and let the bijections of `- ⊗ P ⊣ H(P, -)` be natural in `P`. Then the
+evaluation `H(P, M) ⊗ P ⟶ M` is dinatural in `P`, and the trace map `G H_C(L, A) ⟶ H_D(G L, K)` is
+natural in `L`.
 
 ## Main results
 
-* `CategoryTheory.InternalHomTrace.counit_dinaturality`: dinaturality of the evaluation.
-* `CategoryTheory.InternalHomTrace.pushforwardTrace_naturality_source`: naturality of the trace
-  map in `L`.
+* `CategoryTheory.InternalHomTrace.counit_dinaturality`: the evaluation is dinatural
+* `CategoryTheory.InternalHomTrace.pushforwardTrace_naturality_source`: the trace map is natural in
+  `L`
 
 ## References
 
@@ -44,10 +43,9 @@ variable {C D : Type*} [Category C] [Category D]
   (adjC : ∀ P : C, TC.flip.obj P ⊣ HC.obj (op P))
   (adjD : ∀ P : D, TD.flip.obj P ⊣ HD.obj (op P))
 
-/-- **The evaluation morphisms are dinatural in the internal Hom source.** If the hom-set
-bijections of `- ⊗ P ⊣ H(P, -)` are dinatural in `P`, then for `u : P' ⟶ P` the two morphisms
-`H(P, M) ⊗ P' ⟶ M` obtained from `H(u, M) ⊗ P'` and `H(P, M) ⊗ u` followed by evaluation
-agree. -/
+/-- Suppose that the bijections of `- ⊗ P ⊣ H(P, -)` are natural in `P`. For `u : P' ⟶ P`, the two
+morphisms `H(P, M) ⊗ P' ⟶ M` given by `H(u, M) ⊗ P'` and by `H(P, M) ⊗ u`, each followed by the
+evaluation, are equal. -/
 theorem counit_dinaturality
     (hdin : ∀ {P' P : C} (u : P' ⟶ P) {A M : C} (θ : A ⟶ (HC.obj (op P)).obj M),
       ((adjC P').homEquiv A M).symm (θ ≫ (HC.map u.op).app M) =
@@ -77,10 +75,9 @@ theorem adjunctionCupProduct_naturality_right (N : C) {L L' : C} (y : L ⟶ L') 
   simpa using adjunctionCupProduct_natural adj (Functor.uncurry.obj TD) (Functor.uncurry.obj TC) α
     (𝟙 N) y
 
-/-- **The trace map is natural in its source.** If the hom-set bijections of both families
-`- ⊗ P ⊣ H(P, -)` are dinatural in `P`, then for `u : L' ⟶ L` the trace maps
-`G H_C(L, A) ⟶ H_D(G L, K)` and `G H_C(L', A) ⟶ H_D(G L', K)` are intertwined by `G H_C(u, A)`
-and `H_D(G u, K)`. -/
+/-- Suppose that the bijections of both families `- ⊗ P ⊣ H(P, -)` are natural in `P`. For
+`u : L' ⟶ L`, the trace maps `G H_C(L, A) ⟶ H_D(G L, K)` and `G H_C(L', A) ⟶ H_D(G L', K)` are
+compatible with `G H_C(u, A)` and `H_D(G u, K)`. -/
 theorem pushforwardTrace_naturality_source
     (hdinC : ∀ {P' P : C} (u : P' ⟶ P) {A M : C} (θ : A ⟶ (HC.obj (op P)).obj M),
       ((adjC P').homEquiv A M).symm (θ ≫ (HC.map u.op).app M) =

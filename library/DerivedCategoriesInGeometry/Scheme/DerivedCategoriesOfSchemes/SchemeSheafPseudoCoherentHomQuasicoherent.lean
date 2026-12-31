@@ -2,87 +2,79 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/SchemeSheafPseudoCoherentHomQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.Simplicial.ExtChangeOfUniverse
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineSheafPseudoCoherentHomQuasicoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkComposition
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.AffineDerivedPresentation
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeRestriction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeAffineTransport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBridge
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeIsoModel
-public import Preliminaries.CohomologyOfSheaves.RestrictFunctorAlongIso
-public import Preliminaries.CohomologyOfSheaves.RestrictTarget
-public import Preliminaries.CohomologyOnSites.Adequate.AdequateModules.DerivedRestriction
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeOpenComplexModel
+public import Preliminaries.CohomologyOfSheaves.AffineCrossing
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExactAlongAnIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import Preliminaries.CohomologyOnSites.Cech.DegreeZeroAndSheafCondition
+public import Preliminaries.CohomologyOnSites.Cech.FirstVanishingAndSections
+public import Preliminaries.CohomologyOnSites.Cech.IntegralComplexIsAResolution
+public import Preliminaries.CohomologyOnSites.Cech.VanishingOnCofinalCoverings
+public import Preliminaries.CohomologyOnSites.ChangeOfTopology.RestrictionAlongAFunctorOfSites
+public import Preliminaries.CohomologyOnSites.ChangeOfTopology.WeakSerreAcrossTopologies
+public import Preliminaries.CommutativeAlgebra.CohomologyPresheaf.SiteSectionsComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.MorphismsGeneral
+public import Preliminaries.ModulesOnSites.RingedToposSmallModel
+public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteModules
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardAlongDenseSubsite
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEpiFullyFaithful
+public import Preliminaries.MoreOnAlgebra.CompositeCollapse
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoiRing
+public import Preliminaries.SitesAndSheaves.Topos.ToposMorphismComp
+public import SchemeTheory.CohomologyOfSchemes.AmpleH1Vanishing.SectionsEpi
+public import SchemeTheory.Descent.AssociatedModule.UnitQuasicoherent
 public import SchemeTheory.Descent.QuasiCoherent.Zariski
+public import SchemeTheory.EtaleCohomology.CechComparison.AssociatedModuleOnCoarserTopologies
+public import SchemeTheory.EtaleCohomology.Descent.Module.AmitsurAcyclic
+public import SchemeTheory.EtaleCohomology.EtaleZariskiCohomology
+public import SchemeTheory.EtaleCohomology.HenselianRings.StrictHenselizationComponentLift
+public import SchemeTheory.EtaleCohomology.StrictlyHenselianVanishing
+public import SchemeTheory.LimitsOfSchemes.General.Approximation
+public import SchemeTheory.LimitsOfSchemes.GenericPoints
+public import SchemeTheory.LimitsOfSchemes.ProperFinitePresentationLimit
+public import SchemeTheory.LimitsOfSchemes.ProperImageSystemModels
+public import SchemeTheory.MorphismsOfSchemes.Dominant.GenericPoints
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.FinitePresentationOpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.ProperComplementExtension
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.ProEtaleCohomology.ProEtale.Site.GeometricPointStalk
+public import SchemeTheory.Schemes.Valuative.Specialization
+public import SchemeTheory.TopologiesOnSchemes.AffineRefinement
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleBaseChangeNaturality
+public import SchemeTheory.TopologiesOnSchemes.CartesianModulesOnAffineSite
+public import SchemeTheory.TopologiesOnSchemes.Fppf.ContainingSet
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Equivalence
+public import SchemeTheory.TopologiesOnSchemes.Ph.ProperImmersion
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Coproduct
+public import SchemeTheory.TopologiesOnSchemes.StandardCoveringSingletonReduction
+public import SchemeTheory.TopologiesOnSchemes.Vtopology.CoveringExistence
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Part (1) of Tag 0A6H on an arbitrary scheme
+# Derived internal Hom from a pseudo-coherent object on a scheme
 
-Part (1) of [Stacks, Tag 0A6H] says that for `E` a pseudo-coherent object of `D(𝒪_X)` and `F` an
-object of `D⁺_QCoh(𝒪_X)` the derived internal Hom `R𝓗om_{𝒪_X}(E, F)` has quasi-coherent
-cohomology sheaves. The affine statement
-`derivedCategoryBPlus_affineDerivedSheafHom_of_isPseudoCoherent_of_derivedCategoryBPlus`
-proves this on the spectrum of a ring; this file proves it on an arbitrary scheme.
-
-Both quasi-coherence of a module and the hypotheses on `E` and `F` are local, so the statement is
-proved by restricting to a cover. Two restrictions are used.
-
-* To an affine open `U ⊆ X`, along `U.ι`. The derived internal Hom commutes with it by
-  [Stacks, Tag 08DL] in the form `DCAG.SheafOfModules.derivedSheafHomSchemeRestrictionIso`,
-  pseudo-coherence travels along it by [Stacks, Tag 08CC], and `D⁺_QCoh` is preserved because
-  restriction is exact and carries quasi-coherent modules to quasi-coherent modules.
-* From an affine scheme `W` to `Spec Γ(W, ⊤)`, along `W.isoSpec.inv`. The derived internal Hom
-  commutes with it by `DCAG.SheafOfModules.derivedSheafHomSchemeIsoIso` and pseudo-coherence
-  travels along it by
-  `AlgebraicGeometry.Scheme.Modules.isPseudoCoherent_restrictFunctor_mapDerivedCategory_of_isIso`.
-
-In each case quasi-coherence of the cohomology sheaves is carried back down the restriction by
-`DCAG.Descent.isQuasicoherent_of_restrictFunctor_zariski`, the locality of quasi-coherence of
-[Stacks, Tag 01BE]: the images of the restrictions used cover the scheme — the affine opens
-because they form a basis, and an isomorphism because its range is everything.
+Let `Y` be a scheme, `E` a pseudo-coherent object of `D(𝒪_Y)` and `F` an object of `D⁺_QCoh(𝒪_Y)`.
+Then `Rℋom(E, F)` has quasi-coherent cohomology. The question is local, so the affine case suffices.
 
 ## Main results
 
-* `AlgebraicGeometry.isBoundedBelow_restrictFunctor_mapDerivedCategory` and
-  `AlgebraicGeometry.derivedCategoryBPlus_restrictFunctor_mapDerivedCategory`: restriction along
-  an open immersion of schemes preserves cohomological boundedness below, and carries
-  `D⁺_QCoh` into `D⁺_QCoh`.
-* `AlgebraicGeometry.derivedCategoryB_derivedSheafHom_of_isPseudoCoherent_of_isAffine`: part (1)
-  of [Stacks, Tag 0A6H] on an affine scheme.
-* `AlgebraicGeometry.derivedCategoryB_derivedSheafHom_of_isPseudoCoherent`: **part (1) of
-  [Stacks, Tag 0A6H] on an arbitrary scheme.**
-
-## Implementation notes
-
-**What the conclusion is.** `R𝓗om_{𝒪_X}(E, F)` is placed in `D_QCoh(𝒪_X)`: every cohomology
-sheaf is quasi-coherent. A uniform lower bound on the degrees in which it has cohomology is not
-claimed, and does not follow by this argument — each affine open of the cover supplies a bound
-of its own, and on a scheme that is not quasi-compact there is no reason for the family of
-bounds to be bounded. On the spectrum of a ring the bound is available, as the first component
-of `derivedCategoryBPlus_affineDerivedSheafHom_of_isPseudoCoherent_of_derivedCategoryBPlus`.
-
-The *local* lower bound, which is what part (1) of the tag asserts alongside quasi-coherence, is
-the other half of the clause. It is proved as
-`AlgebraicGeometry.isLocallyBoundedBelow_derivedSheafHom_of_isPseudoCoherent`, in the file
-`DerivedTilde/SchemeSheafPseudoCoherentHomLocallyBounded.lean` of this directory; the two
-declarations together are the covering set of part (1) on an arbitrary scheme.
-
-**Why the derived model is pinned with priority.** The affine input is stated at
-`CategoryTheory.HasDerivedCategory.standard`, and the import closure reaches
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, whose `HasDerivedCategory`
-instances
-are *global*; the local attribute below therefore carries priority `10000`, as
-`Scheme/DerivedCategoriesOfSchemes/AffineDerivedEquivalenceStandard.lean` requires of
-its importers.
-
-**The exactness of restriction to a slice site is named rather than synthesized.** The two
-`PreservesFiniteLimits`/`PreservesFiniteColimits` instance arguments of
-`derivedSheafHomSchemeRestrictionIso` are supplied from
-`DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits` and its colimit
-companion; they are theorems rather than instances in this development, so synthesis does not
-find them.
+* `AlgebraicGeometry.derivedCategoryB_derivedSheafHom_of_isPseudoCoherent`
 
 ## References
 
@@ -104,21 +96,18 @@ namespace AlgebraicGeometry
 
 open DCAG.SheafOfModules
 
-/-- Restriction along an open immersion of schemes preserves cohomological boundedness below:
-it is exact, so it commutes with taking cohomology, and it carries a zero object to a zero
-object. -/
+/-- Restriction along an open immersion maps bounded below objects to bounded below objects. -/
 theorem isBoundedBelow_restrictFunctor_mapDerivedCategory {X Y : Scheme.{u}} (g : X ⟶ Y)
     [IsOpenImmersion g] (K : DerivedCategory (StructureSheafModules Y.sheaf))
     (hK : DerivedCategoryB.IsBoundedBelow K) :
     DerivedCategoryB.IsBoundedBelow
       ((Scheme.Modules.restrictFunctor g).mapDerivedCategory.obj K) := by
   obtain ⟨n₀, hn₀⟩ := hK
-  exact ⟨n₀, fun m hm => ((Scheme.Modules.restrictFunctor g).map_isZero (hn₀ m hm)).of_iso
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor g) m).app K)⟩
+  exact ⟨n₀, fun m hm ↦ ((Scheme.Modules.restrictFunctor g).map_isZero (hn₀ m hm)).of_iso
+    ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor g) m).app
+      K)⟩
 
-/-- Restriction along an open immersion of schemes carries `D⁺_QCoh` into `D⁺_QCoh`: it
-preserves boundedness below, and the restriction of a quasi-coherent module is
-quasi-coherent. -/
+/-- Restriction along an open immersion maps `D⁺_QCoh` to `D⁺_QCoh`. -/
 theorem derivedCategoryBPlus_restrictFunctor_mapDerivedCategory {X Y : Scheme.{u}} (g : X ⟶ Y)
     [IsOpenImmersion g] (K : DerivedCategory (StructureSheafModules Y.sheaf))
     (hK : DerivedCategoryB.derivedCategoryBPlus
@@ -128,15 +117,8 @@ theorem derivedCategoryBPlus_restrictFunctor_mapDerivedCategory {X Y : Scheme.{u
   ⟨isBoundedBelow_restrictFunctor_mapDerivedCategory g K hK.1,
     isQuasicoherent_homology_restrictFunctor_mapDerivedCategory g hK.2⟩
 
-/-- **Part (1) of [Stacks, Tag 0A6H] on an affine scheme.** For `E` a pseudo-coherent object of
-`D(𝒪_W)` on an affine scheme `W` and `F` an object of `D⁺_QCoh(𝒪_W)`, the derived internal Hom
-`R𝓗om_{𝒪_W}(E, F)` has quasi-coherent cohomology sheaves.
-
-Everything is transported along the isomorphism `W.isoSpec.inv : Spec Γ(W, ⊤) ⟶ W`, over which
-the statement is the one proved for the spectrum of a ring:
-pseudo-coherence of `E` travels along it, `F` stays in `D⁺_QCoh`, the derived internal Hom
-commutes with it, and quasi-coherence of the cohomology sheaves comes back down because the
-range of an isomorphism is the whole scheme. -/
+/-- On an affine scheme `W`, `Rℋom(E, F)` has quasi-coherent cohomology for `E` pseudo-coherent and
+`F` in `D⁺_QCoh(𝒪_W)`. -/
 theorem derivedCategoryB_derivedSheafHom_of_isPseudoCoherent_of_isAffine (W : Scheme.{u})
     [IsAffine W] (E F : DerivedCategory (StructureSheafModules W.sheaf))
     (hE : RingedSpace.IsPseudoCoherent (X := W.toRingedSpace) E)
@@ -146,32 +128,25 @@ theorem derivedCategoryB_derivedSheafHom_of_isPseudoCoherent_of_isAffine (W : Sc
       (((DCAG.SheafOfModules.derivedSheafHom W.sheaf).obj (op E)).obj F) := by
   have h := derivedCategoryBPlus_affineDerivedSheafHom_of_isPseudoCoherent_of_derivedCategoryBPlus
     Γ(W, ⊤) _
-    (Scheme.Modules.isPseudoCoherent_restrictFunctor_mapDerivedCategory_of_isIso
-      W.isoSpec.inv E hE) _
+    ((AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback
+      (W.isoSpec.inv).toLRSHom.toShHom E hE).of_iso
+        ((AlgebraicGeometry.Scheme.Modules.derivedRestrictIsoDerivedPullback W.isoSpec.inv).app
+          E).symm) _
     (derivedCategoryBPlus_restrictFunctor_mapDerivedCategory W.isoSpec.inv F hF)
   intro n
   refine DCAG.Descent.isQuasicoherent_of_restrictFunctor_zariski
-    (fun _ : PUnit.{u + 1} => W.isoSpec.inv)
-    (by simpa using Scheme.Hom.opensRange_of_isIso W.isoSpec.inv) _ fun _ => ?_
+    (fun _ : PUnit.{u + 1} ↦ W.isoSpec.inv)
+    (by simpa using Scheme.Hom.opensRange_of_isIso W.isoSpec.inv) _ fun _ ↦ ?_
   refine (SheafOfModules.isQuasicoherent (Spec Γ(W, ⊤)).ringCatSheaf).prop_of_iso
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso
+    ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso
       (Scheme.Modules.restrictFunctor W.isoSpec.inv) n).app _) ?_
   exact (SheafOfModules.isQuasicoherent (Spec Γ(W, ⊤)).ringCatSheaf).prop_of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso
       (DCAG.SheafOfModules.derivedSheafHomSchemeIsoIso W.isoSpec.inv E F)).symm (h.2 n)
 
-/-- **Stacks Project, Tag 0A6H, part (1).** Let `Y` be a scheme, let `E` be a pseudo-coherent
-object of `D(𝒪_Y)` and let `F` be an object of `D⁺_QCoh(𝒪_Y)`. Then the derived internal Hom
-`R𝓗om_{𝒪_Y}(E, F)` lies in `D_QCoh(𝒪_Y)`: all of its cohomology sheaves are quasi-coherent.
-
-The affine opens of `Y` cover it, so by the locality of quasi-coherence it is enough to see that
-each cohomology sheaf restricts to a quasi-coherent module on every affine open `U`. Restriction
-along `U.ι` commutes with the derived internal Hom by [Stacks, Tag 08DL], keeps `E`
-pseudo-coherent by [Stacks, Tag 08CC] and keeps `F` in `D⁺_QCoh`, so the restriction is the
-derived internal Hom of the restrictions on the affine scheme `U`, where
-`derivedCategoryB_derivedSheafHom_of_isPseudoCoherent_of_isAffine` applies. -/
-@[stacks 0A6H "part (1) on an arbitrary scheme: the derived internal Hom out of a \
-pseudo-coherent object into an object of D⁺_QCoh has quasi-coherent cohomology sheaves"]
+/-- On a scheme `Y`, `Rℋom(E, F)` has quasi-coherent cohomology for `E` pseudo-coherent and `F` in
+`D⁺_QCoh(𝒪_Y)`. -/
+@[stacks 0A6H "part (1)"]
 theorem derivedCategoryB_derivedSheafHom_of_isPseudoCoherent (Y : Scheme.{u})
     (E F : DerivedCategory (StructureSheafModules Y.sheaf))
     (hE : RingedSpace.IsPseudoCoherent (X := Y.toRingedSpace) E)
@@ -181,8 +156,8 @@ theorem derivedCategoryB_derivedSheafHom_of_isPseudoCoherent (Y : Scheme.{u})
       (((DCAG.SheafOfModules.derivedSheafHom Y.sheaf).obj (op E)).obj F) := by
   intro n
   refine DCAG.Descent.isQuasicoherent_of_restrictFunctor_zariski
-    (fun U : Y.affineOpens => (U : Y.Opens).ι)
-    (by simpa only [Scheme.Opens.opensRange_ι] using iSup_affineOpens_eq_top Y) _ fun U => ?_
+    (fun U : Y.affineOpens ↦ (U : Y.Opens).ι)
+    (by simpa only [Scheme.Opens.opensRange_ι] using iSup_affineOpens_eq_top Y) _ fun U ↦ ?_
   have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
     (R := Y.ringCatSheaf) (U : Y.Opens)
   have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
@@ -196,7 +171,7 @@ theorem derivedCategoryB_derivedSheafHom_of_isPseudoCoherent (Y : Scheme.{u})
       ((RingedSpace.derivedRestrictModulesIsoRestrictFunctor Y (U : Y.Opens)).app E))
     (derivedCategoryBPlus_restrictFunctor_mapDerivedCategory (U : Y.Opens).ι F hF)
   refine (SheafOfModules.isQuasicoherent (U : Y.Opens).toScheme.ringCatSheaf).prop_of_iso
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso
+    ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso
       (Scheme.Modules.restrictFunctor (U : Y.Opens).ι) n).app _) ?_
   exact (SheafOfModules.isQuasicoherent (U : Y.Opens).toScheme.ringCatSheaf).prop_of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso

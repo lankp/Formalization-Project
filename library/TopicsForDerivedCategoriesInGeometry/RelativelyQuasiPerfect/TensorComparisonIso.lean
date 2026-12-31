@@ -49,8 +49,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -81,9 +79,9 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
     (E : (AlgebraicSpace.Dqc Y).FullSubcategory) (hE : RelativelyPerfect.IsQuasiPerfect f E.obj) :
     (∀ G : (AlgebraicSpace.Dqc X).FullSubcategory,
       IsIso (tensorComparisonQcNatTrans f
-        ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs
+        ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs
           hYqc f.hom,
-          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
+          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
             f.hom⟩
         adjY E G)) ∧
     ∀ {G G' : (AlgebraicSpace.Dqc X).FullSubcategory} (g : G ⟶ G')
@@ -91,27 +89,27 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
       letI := monoidalDqc X
       letI := monoidalDqc Y
       (qcHom adjY E).map ((Duality.upperTimes f
-          ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+          ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
             hXqs hYqc f.hom,
-            isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+            isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2
               hYqs f.hom⟩).map
             g) ▷ (AlgebraicSpace.pullQc f).obj K ≫
           tensorComparisonQc f
-            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
               hXqs hYqc f.hom,
-              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2
                 hYqs f.hom⟩
             adjY E G' K =
         tensorComparisonQc f
-            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
               hXqs hYqc f.hom,
-              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2
                 hYqs f.hom⟩
             adjY E G K ≫
           (qcHom adjY E).map ((Duality.upperTimes f
-            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+            ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
               hXqs hYqc f.hom,
-              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2
+              isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2
                 hYqs
                 f.hom⟩).map (g ▷ K)) :=
   ⟨fun G ↦ isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom f _ hXqc adjY adjX E

@@ -45,8 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -61,12 +59,12 @@ transported to `totalRightDerived (modulePushforward f)` along AxiomMath's
 `derivedModulePushforwardIsoTotalRightDerived`. -/
 theorem derivedCategoryBMinus_totalRightDerived_modulePushforward {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : IsNoetherian B S hS B.contains_terminal Y.1)
+    (hY : IsNoetherian B S hS Y.1)
     (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (hE : derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2) E) :
     derivedCategoryBMinus (isCoherent.{u, u} B S hS Y.1 Y.2)
       ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) := by
-  obtain ⟨⟨a, ha⟩, hc⟩ := derivedCategoryBMinus_derivedModulePushforward B.contains_terminal f hf hY
+  obtain ⟨⟨a, ha⟩, hc⟩ := derivedCategoryBMinus_derivedModulePushforward f hf hY
     E hE
   let e := (derivedModulePushforwardIsoTotalRightDerived B S hS f).app E
   exact ⟨⟨a, fun i hi ↦ (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
@@ -81,14 +79,14 @@ theorem isPseudoCoherent_push_of_isProper
     (hE : AlgebraicSpace.IsPseudoCoherent Y E) : AlgebraicSpace.IsPseudoCoherent X
       ((push f).obj E) := by
   have hY : IsNoetherianSpace Y := isNoetherianSpace_of_isProperHom f hX hf
-  have hc := (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY ⟨E, hEq⟩).1 hE
+  have hc := (Space.isPseudoCoherent_iff_isCoherent_homology Y hY ⟨E, hEq⟩).1 hE
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
   have hR := derivedCategoryBMinus_totalRightDerived_modulePushforward f hf hX E ⟨hc.1, hc.2⟩
   have hRq : Dqc X ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
     fun i ↦ (hR.2 i).toIsQuasicoherentOnSite
   have hRpc : AlgebraicSpace.IsPseudoCoherent X
       ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
-    (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal X hX ⟨_, hRq⟩).2
+    (Space.isPseudoCoherent_iff_isCoherent_homology X hX ⟨_, hRq⟩).2
       ⟨hR.1, hR.2⟩
   exact isPseudoCoherent_of_iso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm hRpc

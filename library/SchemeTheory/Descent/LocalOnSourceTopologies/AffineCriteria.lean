@@ -2,41 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalOnSourceTopologies/AffineCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import SchemeTheory.Descent.Morphisms.SyntomicScheme
 
 /-!
-# Affine criteria for source locality in the fpqc, fppf and smooth topologies
+# Affine criteria for source locality in the fppf and smooth topologies
 
-A property of morphisms of schemes is local on the source for the fpqc (respectively fppf,
-respectively smooth) topology as soon as it is Zariski local on the source and on the target, is
-preserved by precomposition with flat morphisms (respectively with flat morphisms locally of
-finite presentation, respectively with smooth morphisms), and descends along a surjective flat
-morphism (respectively a surjective flat morphism locally of finite presentation, respectively a
-surjective smooth morphism) of affine schemes.
-
-The syntomic and étale cases are `AlgebraicGeometry.isLocalAtSource_syntomic_of_affine_descent`
-and `AlgebraicGeometry.isLocalAtSource_etale_of_affine_descent`.
+Let `P` be a property of morphisms of schemes that is Zariski local on source and target, and stable
+under precomposition with flat morphisms locally of finite presentation (with smooth morphisms).
+Then `P` is local on the source for the fppf (smooth) topology if it descends along surjective such
+morphisms of affine schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.jointlySurjective_precoverage`: a covering family for the
-  precoverage attached to a morphism property is jointly surjective.
-* `AlgebraicGeometry.affine_descent_of_quasiCompactCover`: a property Zariski local on the
-  source, which descends along surjective `Q`-morphisms of affine schemes, can be checked on a
-  quasi-compact `Q`-covering of an affine scheme.
-* `AlgebraicGeometry.isLocalAtSource_fppf_of_affine_descent`: the affine criterion for fppf
-  locality on the source.
-* `AlgebraicGeometry.isLocalAtSource_smooth_of_affine_descent`: the affine criterion for smooth
-  locality on the source.
+* `AlgebraicGeometry.affine_descent_of_quasiCompactCover`: descent of `P` along a quasi-compact
+  covering of an affine scheme.
+* `AlgebraicGeometry.isLocalAtSource_fppf_of_affine_descent`: the criterion for the fppf topology.
+* `AlgebraicGeometry.isLocalAtSource_smooth_of_affine_descent`: the criterion for the smooth
+  topology.
 
 ## References
 

@@ -59,6 +59,11 @@ def conormalCycle (a : P.Ring) :
         (B := P.Ring)).toRingHom (diagonalModule k P.Ring) 2) :=
   ExtendScalars.mk (extensionTensorMap P) 1 (barOne k P.Ring 1 (a ⊗ₜ[k] 1))
 
+/-- The element `conormalCycle P a` is `1` tensored with `barOne k A 1 (a ⊗ 1)`. -/
+lemma conormalCycle_eq (a : P.Ring) :
+    conormalCycle P a = ExtendScalars.mk (extensionTensorMap P) 1 (barOne k P.Ring 1 (a ⊗ₜ[k] 1)) :=
+  rfl
+
 /-- The differential of $1 \otimes a \otimes 1$ is $\bar a \otimes 1 - 1 \otimes \bar a$. -/
 lemma d_conormalCycle (a : P.Ring) :
     (extendScalars.{u, u, u} (extensionTensorMap P)).map
@@ -183,10 +188,21 @@ complex. -/
 def conormalCycleKer (i : P.ker) : LinearMap.ker ((diagonalBaseChangeBarComplex P).d 1 0).hom :=
   ⟨conormalCycle P i, d_conormalCycle_eq_zero P i (RingHom.mem_ker.1 i.2)⟩
 
+/-- The element underlying the cycle `conormalCycleKer P i` is `conormalCycle P i`. -/
+@[simp]
+lemma coe_conormalCycleKer (i : P.ker) : (conormalCycleKer P i).1 = conormalCycle P i :=
+  rfl
+
 /-- For `i` in the kernel of `A → R`, the homology class of the cycle $1 \otimes i \otimes 1$. -/
 def conormalHomologyClass (i : P.ker) : (diagonalBaseChangeBarComplex P).homology 1 :=
   (diagonalBaseChangeBarComplex P).moduleCatHomologyClass 2 1 0 (by simp) (by simp)
     (conormalCycleKer P i)
+
+/-- `conormalHomologyClass P i` is the homology class of `conormalCycleKer P i`. -/
+lemma conormalHomologyClass_eq (i : P.ker) :
+    conormalHomologyClass P i = (diagonalBaseChangeBarComplex P).moduleCatHomologyClass 2 1 0
+      (by simp) (by simp) (conormalCycleKer P i) :=
+  rfl
 
 /-- The homology class of the cycle `1 ⊗ i ⊗ 1` is additive in the element `i` of the kernel `I`. -/
 lemma conormalHomologyClass_add (i i' : P.ker) :

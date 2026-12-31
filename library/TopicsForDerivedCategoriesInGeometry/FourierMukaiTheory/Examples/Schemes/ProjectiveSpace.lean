@@ -3,13 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteSchemeCoverChartSquares
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.FiniteSupport
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Perfect.SquareZeroQuotient
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
-import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundle.FlatAndRelativeDimension
+import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundle.Flat
 import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
 import SchemeTheory.ConstructionsOfSchemes.TwistInvertibleOverBase.Basic
 import SchemeTheory.Schemes.ResidueField
@@ -99,7 +106,7 @@ theorem projectiveSpaceOver_properties (k : Type u) [Field k] (n : ℕ) :
       have := isWeakSerreClass_coherentModules X
       exact ObjectProperty.prop_of_iso (P := fun M : X.Modules ↦ M.IsCoherent)
         ((DerivedCategory.singleFunctorCompHomologyFunctorIso X.Modules 0).app _).symm
-        DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit
+        (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)
     · exact AlgebraicGeometry.SheafOfModules.isCoherent_of_isZero
         (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ h.symm)
   · rw [show Scheme.Modules.derivedSupp E = Set.univ from
@@ -110,8 +117,6 @@ theorem projectiveSpaceOver_properties (k : Type u) [Field k] (n : ℕ) :
 section Spaces
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- A nonempty proper scheme over a field has a closed point `y`, and `Spec κ(y) ⟶ Y` is a closed
 immersion. -/

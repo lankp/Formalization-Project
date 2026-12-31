@@ -2,64 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DifferentialGradedResolutionForget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DifferentialGradedResolutionCompact
 public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorRegularRight
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # Forgetting the action is derived tensoring with the resolving bimodule
+/-!
+# The forgetful functor as a derived tensor product
 
-Let `(E, d)` be a differential graded algebra over a commutative ring `R`. The algebra `E`,
-viewed as a differential graded `(E, R)`-bimodule through the structure homomorphism
-`R → E` — `Dualizing.resolvingBimodule` — computes the forgetful functor
-`D(E, d) ⥤ D(R)`: derived tensoring with it, read in the derived category of `R`-modules
-through `DifferentialGradedModule.degreeZeroDerivedEquivalence`, is the underlying-complex
-functor. This is the tensor half of Stacks 0BYX for the structure homomorphism of `E`, and it
-is the input the proof of Stacks 0BZE needs in order to turn the adjunction of Tag 09LT into
-the adjunction of the forgetful functor.
+Let `(E, d)` be a differential graded algebra over a commutative ring `R`. The forgetful functor
+`D(E, d) ⥤ D(R)` is the derived tensor product with `E`, as a differential graded `(E, R)`-bimodule.
 
 ## Main definitions
 
-* `DifferentialGradedModule.degreeZeroComponentForgetNatIso`: over the base ring the complex of
-  homogeneous components of a differential graded module is its underlying complex of
-  `R`-modules, naturally in the module.
-* `Dualizing.homotopyRestrictBaseForgetIso` and `Dualizing.derivedRestrictBaseForgetIso`:
-  restriction of scalars along `R → E`, read in the derived category of `R`-modules, is the
-  forgetful functor, first on the homotopy category and then on the derived category.
-
-## Main results
-
-* `Dualizing.derivedTensorResolvingBimoduleForgetIso`: **the tensor half of Stacks 0BYX for the
-  structure homomorphism of `E`** — derived tensoring with the resolving bimodule is the
-  forgetful functor `D(E, d) ⥤ D(R)`.
-
-## Implementation notes
-
-The identification is assembled from two halves. Over `R` itself, tensoring with the resolving
-bimodule is restriction of scalars along the structure homomorphism — that is
-`DifferentialGraded.Bimodule.derivedTensorRegularRightIso`, since the resolving bimodule *is*
-the regular `(E, R)`-bimodule of the structure homomorphism. Restriction of scalars along
-`R → E` then reads as the underlying complex of `R`-modules, because a differential graded
-module over `R` placed in degree zero has the same two underlying complexes: the complex of its
-homogeneous components and the complex of `R`-modules it is made of. That is
-`DifferentialGradedModule.degreeZeroComponentForgetIso`, whose naturality is the identity in
-every degree.
-
-Both identifications are isomorphisms of functors out of `D(E, d)`, which is a localization of
-`K(E, d)` at the quasi-isomorphisms, so each is lifted from the homotopy category by
-`CategoryTheory.Localization.liftNatIso`; on the homotopy category, in turn, both sides are
-quotient lifts, so the comparison is lifted once more by
-`CategoryTheory.Quotient.natIsoLift`.
+* `Dualizing.derivedRestrictBaseForgetIso`: restriction of scalars along `R → E` is the forgetful
+  functor
+* `Dualizing.derivedTensorResolvingBimoduleForgetIso`: the derived tensor product with `E` is the
+  forgetful functor
 
 ## References
 
-* [Stacks Project, Tag 0BYX](https://stacks.math.columbia.edu/tag/0BYX), restriction of scalars
-  as tensoring with the regular bimodule.
-* [Stacks Project, Tag 0BZB](https://stacks.math.columbia.edu/tag/0BZB), the situation, and
-  [Tag 0BZE](https://stacks.math.columbia.edu/tag/0BZE), where this identification is used.
+* [Stacks Project, Tag 0BYX](https://stacks.math.columbia.edu/tag/0BYX)
+* [Stacks Project, Tag 0BZE](https://stacks.math.columbia.edu/tag/0BZE)
 -/
 
 @[expose] public noncomputable section
@@ -74,10 +44,8 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R]
 
-/-- **Over the base ring the two underlying complexes agree, naturally.** The complex of
-homogeneous components of a differential graded module over `R` placed in degree zero is its
-underlying complex of `R`-modules, and the identification is natural in the module: in every
-degree it is the identity map. -/
+/-- For a differential graded module over `R` in degree zero the complex of its homogeneous
+components is the underlying complex, naturally in the module. -/
 def degreeZeroComponentForgetNatIso :
     degreeZeroComponentFunctor R R ≅
       forgetToCochainComplex (DifferentialGradedAlgebra.degreeZero R R) :=
@@ -105,12 +73,10 @@ def degreeZeroForgetBaseIso (E : DifferentialGradedAlgebra.{u, u} R) :
   Functor.isoWhiskerLeft (restrictScalarsFunctor (baseHom E))
     (Functor.isoWhiskerRight degreeZeroComponentForgetNatIso DerivedCategory.Q)
 
-/-- **Restriction of scalars along `R → E` is the underlying complex, on homotopy categories.**
-Both sides are lifts through the homotopy quotient of `K(E, d)`, so the comparison is checked on
-differential graded modules, where it is the identity in every degree. -/
+/-- Restriction of scalars along `R → E`, on the homotopy category, is the forgetful functor. -/
 def homotopyRestrictBaseForgetIso (E : DifferentialGradedAlgebra.{u, u} R) :
     restrictScalarsHomotopyFunctor (baseHom E) ⋙
-        ((quasiIsomorphisms' (baseAlgebra R)).Q ⋙
+        ((quasiIsomorphisms (baseAlgebra R)).Q ⋙
           (degreeZeroDerivedEquivalence (R := R) (A := R)).functor) ≅
       forgetHomotopyToDerivedCategory E :=
   CategoryTheory.Quotient.natIsoLift _
@@ -123,16 +89,14 @@ def homotopyRestrictBaseForgetIso (E : DifferentialGradedAlgebra.{u, u} R) :
       degreeZeroForgetBaseIso E ≪≫
       (forgetHomotopyToDerivedCategoryIso E).symm)
 
-/-- **Restriction of scalars along `R → E` is the forgetful functor.** Derived restriction of
-scalars along the structure homomorphism, read in the derived category of `R`-modules through
-the degree-zero equivalence, is the underlying-complex functor `D(E, d) ⥤ D(R)`. -/
+/-- Restriction of scalars along `R → E` is the forgetful functor `D(E, d) ⥤ D(R)`. -/
 def derivedRestrictBaseForgetIso (E : DifferentialGradedAlgebra.{u, u} R) :
     derivedRestriction (baseHom E) ⋙
         (degreeZeroDerivedEquivalence (R := R) (A := R)).functor ≅ derivedForget E :=
-  Localization.liftNatIso (quasiIsomorphisms' E).Q (quasiIsomorphisms' E)
-    ((quasiIsomorphisms' E).Q ⋙ (derivedRestriction (baseHom E) ⋙
+  Localization.liftNatIso (quasiIsomorphisms E).Q (quasiIsomorphisms E)
+    ((quasiIsomorphisms E).Q ⋙ (derivedRestriction (baseHom E) ⋙
       (degreeZeroDerivedEquivalence (R := R) (A := R)).functor))
-    ((quasiIsomorphisms' E).Q ⋙ derivedForget E)
+    ((quasiIsomorphisms E).Q ⋙ derivedForget E)
     (derivedRestriction (baseHom E) ⋙
       (degreeZeroDerivedEquivalence (R := R) (A := R)).functor) (derivedForget E)
     ((Functor.associator _ _ _).symm ≪≫
@@ -142,10 +106,8 @@ def derivedRestrictBaseForgetIso (E : DifferentialGradedAlgebra.{u, u} R) :
       homotopyRestrictBaseForgetIso E ≪≫
       (derivedForgetFactorization E).symm)
 
-/-- **The tensor half of Stacks 0BYX for the structure homomorphism of `E`.** Derived tensoring
-with the resolving bimodule `E`, read in the derived category of `R`-modules through the
-degree-zero equivalence, is the forgetful functor `D(E, d) ⥤ D(R)`: forgetting the `E`-action is
-restriction of scalars along `R → E`, which is tensoring with the regular `(E, R)`-bimodule. -/
+/-- The derived tensor product with the `(E, R)`-bimodule `E` is the forgetful functor
+`D(E, d) ⥤ D(R)`. -/
 @[stacks 0BYX "forgetting the action is derived tensoring with the regular (E, R)-bimodule"]
 def derivedTensorResolvingBimoduleForgetIso (E : DifferentialGradedAlgebra.{u, u} R) :
     Bimodule.derivedTensorFunctor (resolvingBimodule E) ⋙

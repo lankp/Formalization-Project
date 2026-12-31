@@ -2,70 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/TateResolvingBimodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.TateDifferentialGradedResolution
-public import Mathlib.Algebra.DirectSum.Finsupp
-public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedHomLeftOrthogonal
 public import Preliminaries.DifferentialGradedAlgebra.Module.ExhaustiveCellFiltration
 
 /-!
-# The resolving bimodule of a free nonnegatively graded resolution computes derived Hom
+# Tate resolutions compute derived Hom
 
-Let `(E, d)` be a differential graded `R`-algebra and let `E` be its resolving differential
-graded `(E, R)`-bimodule, whose underlying right module over `R` placed in degree zero is the
-complex `E^•`. Hypothesis (2) of [Stacks, Tag 0BZ0] for that bimodule — that the internal hom
-`Hom^•_R(E^•, R)` computes `R Hom(E^•, R)`, recorded as `Dualizing.ComputesDerivedHom` — holds as
-soon as `E^•` is orthogonal on the left to the acyclic complexes, by Tag 0BYW.
-
-That orthogonality holds when `E^•` is bounded above and free in every degree, which is the case
-for the algebra underlying a Tate resolution: it is graded by `ℕ` placed in nonpositive
-cohomological degrees, and each homogeneous piece is free over `R`. A choice of basis in each
-degree exhibits `E^•` as an unbounded triangular cell complex over `R` placed in degree zero, and
-`DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellCoords` applies.
+Let `E` be a differential graded `R`-algebra in degrees `≤ 0` with free homogeneous pieces, for
+instance a Tate resolution. Then `Hom(E, R)` is `RHom(E, R)`.
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.gradeCoords`: the coordinates of an element of a nonnegatively
-  graded module with free homogeneous pieces, against a chosen basis in each degree.
+* `DividedPowers.TateResolution.gradeCoords`: the coordinates of a graded module with free
+  homogeneous pieces.
 
 ## Main results
 
-* `Dualizing.leftOrthogonal_acyclic_resolvingBimodule`: coordinates on `E^•` of the shape an
-  unbounded triangular cell decomposition asks for make `E^•` orthogonal on the left to the
-  acyclic modules.
-* `Dualizing.computesDerivedHom_of_leftOrthogonal`: **Tag 0BYW for the resolving bimodule**,
-  that this orthogonality gives `Dualizing.ComputesDerivedHom`.
-* `DividedPowers.TateResolution.computesDerivedHom_resolvingBimodule_regraded`: the resolving
-  bimodule of a nonnegatively graded algebra with free homogeneous pieces, read cohomologically,
-  computes derived Hom.
-* `DividedPowers.TateResolution.Resolution.computesDerivedHom_resolvingBimodule`: the same for a
-  Tate resolution, whose homogeneous pieces are free by its `free` field.
-
-## Implementation notes
-
-The hypotheses of `Dualizing.leftOrthogonal_acyclic_resolvingBimodule` are phrased in terms of
-`E` and the chosen coordinates alone, not in terms of the bimodule's underlying module: the
-underlying module is a restriction of scalars of the regular module, so a statement about its
-right action or its grading has to be converted before it can be proved, and doing that once
-inside the proof keeps it out of every statement.
-
-A shift of `R` placed in degree zero is `R` itself placed in the corresponding degree, and the
-differential of `R` placed in degree zero is zero, so the two conditions that
-`DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellCoords` imposes on the
-differential both reduce to the vanishing of coordinates: the differential of an element
-supported in homological degrees `< k` is supported in homological degrees `< k - 1`.
+* `Dualizing.leftOrthogonal_acyclic_resolvingBimodule`: homotopy classes of maps from `E` to acyclic
+  modules are zero.
+* `Dualizing.computesDerivedHom_of_leftOrthogonal`: then `Hom(E, R)` is `RHom(E, R)`.
+* `DividedPowers.TateResolution.Resolution.computesDerivedHom_resolvingBimodule`: this holds for
+  Tate resolutions.
 
 ## References
 
-* [Stacks Project, Tag 0BYW](https://stacks.math.columbia.edu/tag/0BYW), that ordinary Hom out
-  of a module with property (P) computes derived Hom.
-* [Stacks Project, Tag 09KK](https://stacks.math.columbia.edu/tag/09KK), property (P).
-* [Stacks Project, Tag 0BZ0](https://stacks.math.columbia.edu/tag/0BZ0), of whose hypothesis (2)
-  `Dualizing.ComputesDerivedHom` is the statement.
+* [Stacks Project, Tag 0BYW](https://stacks.math.columbia.edu/tag/0BYW)
+* [Stacks Project, Tag 0BZ0](https://stacks.math.columbia.edu/tag/0BZ0)
+* [Stacks Project, Tag 0BZE](https://stacks.math.columbia.edu/tag/0BZE)
 -/
 
 @[expose] public noncomputable section
@@ -75,15 +44,14 @@ open scoped DirectSum
 
 universe u
 
-/-! ### Orthogonality of the resolving bimodule from coordinates -/
+/-! ### Orthogonality to the acyclic modules -/
 
 namespace Dualizing
 
 variable {R : Type u} [CommRing R]
 
-/-- **The right action of a scalar is the action of the base ring.** On a differential graded
-module the right action of the image of `r : R` in the algebra is the `R`-module structure, which
-is the compatibility that `DifferentialGradedModule` records as a scalar tower. -/
+/-- The right action of the image of `r : R` on a differential graded module is the action of `r`.
+-/
 theorem op_smul_eq_smul {A : DifferentialGradedAlgebra.{u, u} R}
     (M : DifferentialGradedModule A) {a : A.A} {r : R} (ha : a = algebraMap R A.A r) (x : M.M) :
     MulOpposite.op a • x = r • x := by
@@ -93,79 +61,58 @@ theorem op_smul_eq_smul {A : DifferentialGradedAlgebra.{u, u} R}
 
 variable (E : DifferentialGradedAlgebra.{u, u} R)
 
-/-- **Coordinates make the resolving bimodule orthogonal on the left to the acyclic modules.**
-Suppose the algebra `E` has, in each homological degree `m` — that is, in cohomological degree
-`-m` — a basis indexed by `I m`, in such a way that an element is homogeneous of cohomological
-degree `n` exactly when its coordinates vanish outside homological degree `-n`, and that the
-differential of an element supported in homological degrees `< k` is supported in homological
-degrees `< k - 1`. Then `E^•`, the underlying right module over `R` placed in degree zero, is
-orthogonal on the left to the acyclic modules.
+/-- An element of `R` in degree zero is homogeneous of degree `n ≠ 0` if and only if it is zero. -/
+private theorem mem_degreeZeroGrading_iff {n : ℤ} {x : R} :
+    x ∈ DifferentialGradedAlgebra.degreeZeroGrading R R n ↔ (n ≠ 0 → x = 0) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [DifferentialGradedAlgebra.degreeZeroGrading_zero]
+  · simp [DifferentialGradedAlgebra.degreeZeroGrading_eq_bot R R hn, hn]
 
-This is `DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellCoords` for the
-coordinates given: a shift of `R` placed in degree zero is again `R` placed in a single degree,
-and its differential vanishes, so the two triangularity conditions there both say that the
-coordinates of a differential vanish in high degrees. -/
+/-- Let `E` have coordinates over `R` in degrees `-m` for `m ≥ 0`, such that the differential of an
+element supported in degrees `m < k` is supported in degrees `m < k - 1`. Then `E` is left
+orthogonal to the acyclic modules. -/
 theorem leftOrthogonal_acyclic_resolvingBimodule {I : ℕ → Type u}
     (coords : E.A ≃ₗ[R] ⨁ (m : ℕ), (⨁ (_ : I m), R))
     (hgrading : ∀ (n : ℤ) (x : E.A), x ∈ E.grading n ↔ ∀ m : ℕ, n + (m : ℤ) ≠ 0 → coords x m = 0)
     (hd : ∀ (k : ℕ) (x : E.A), (∀ m : ℕ, k ≤ m → coords x m = 0) →
       ∀ m : ℕ, k ≤ m + 1 → coords (E.d x) m = 0) :
-    (acyclic' (baseAlgebra R)).leftOrthogonal
+    (acyclic (baseAlgebra R)).leftOrthogonal
       ((toHomotopyCategory (baseAlgebra R)).obj (resolvingBimodule E).rightModule) := by
   refine leftOrthogonal_acyclic_of_exhaustiveCellCoords (A := baseAlgebra R)
-    (M := (resolvingBimodule E).rightModule) (I := I) (fun m _ => (m : ℤ)) coords ?_ ?_ ?_ ?_
+    (M := (resolvingBimodule E).rightModule) (I := I) (fun m _ ↦ (m : ℤ)) coords ?_ ?_ ?_ ?_
   · intro a x m
     have key : ∀ (y : E.A) (b : R), coords (b • y) m = MulOpposite.op b • coords y m := by
       intro y b
       rw [map_smul]
-      refine DirectSum.ext fun i => ?_
+      refine DirectSum.ext fun i ↦ ?_
       change b • (((coords y) m) i) = ((coords y) m) i * b
       rw [smul_eq_mul, mul_comm]
     rw [op_smul_eq_smul (resolvingBimodule E).rightModule (a := a) (r := a) rfl x]
     exact key x a
   · intro n x
-    refine (hgrading n x).trans ?_
-    refine ⟨fun h m i => ?_, fun h m hn => ?_⟩
-    · by_cases hn : n + (m : ℤ) = 0
-      · rw [hn]
-        change ((coords x) m) i ∈ DifferentialGradedAlgebra.degreeZeroGrading R R 0
-        rw [DifferentialGradedAlgebra.degreeZeroGrading_zero]
-        exact Submodule.mem_top
-      · change ((coords x) m) i ∈ DifferentialGradedAlgebra.degreeZeroGrading R R (n + (m : ℤ))
-        rw [DifferentialGradedAlgebra.degreeZeroGrading_eq_bot R R hn, Submodule.mem_bot, h m hn]
-        rfl
-    · refine DirectSum.ext fun i => ?_
-      have hi : ((coords x) m) i ∈
-          DifferentialGradedAlgebra.degreeZeroGrading R R (n + (m : ℤ)) := h m i
-      rw [DifferentialGradedAlgebra.degreeZeroGrading_eq_bot R R hn, Submodule.mem_bot] at hi
-      rw [hi]
-      rfl
-  · exact fun k x hx m hm => hd k x hx m (by omega)
+    exact (hgrading n x).trans (forall_congr' fun m ↦
+      ⟨fun h i ↦ mem_degreeZeroGrading_iff.mpr fun hn ↦ congrArg (fun y ↦ y i) (h hn),
+        fun h hn ↦ DirectSum.ext fun i ↦ mem_degreeZeroGrading_iff.mp (h i) hn⟩)
+  · exact fun k x hx m hm ↦ hd k x hx m (by lia)
   · intro k x hx i
     exact show ((coords (E.d x)) k) i = ((-1 : ℤ) ^ (k : ℤ).natAbs) • (0 : R) by
-      rw [hd (k + 1) x hx k (by omega), DirectSum.zero_apply, smul_zero]
+      rw [hd (k + 1) x hx k (by lia), DirectSum.zero_apply, smul_zero]
 
-/-- **Tag 0BYW for the resolving bimodule.** If `E^•` is orthogonal on the left to the acyclic
-modules then the internal hom `Hom^•_R(E^•, R)` computes `R Hom(E^•, R)`, which is hypothesis (2)
-of [Stacks, Tag 0BZ0] for the resolving bimodule.
-
-Orthogonality on the left makes the localization bijective on the morphisms out of `E^•`
-(`DifferentialGradedModule.bijective_q_map_of_leftOrthogonal`), which is the hypothesis of
-`DifferentialGradedModule.DerivedHomData.isIso_comparison_of_bijective_q_map`. -/
+/-- If `E` is left orthogonal to the acyclic modules, then `Hom(E, R)` is `RHom(E, R)`. -/
 theorem computesDerivedHom_of_leftOrthogonal
-    (h : (acyclic' (baseAlgebra R)).leftOrthogonal
+    (h : (acyclic (baseAlgebra R)).leftOrthogonal
       ((toHomotopyCategory (baseAlgebra R)).obj (resolvingBimodule E).rightModule)) :
     ComputesDerivedHom (resolvingBimodule E) := by
   have := DerivedHomData.isIso_comparison_of_bijective_q_map E (baseAlgebra R)
     (resolvingBimodule E).rightModule (resolvingBimodule E).leftAction
     (derivedHomData E (baseAlgebra R) (resolvingBimodule E).rightModule
       (resolvingBimodule E).leftAction)
-    (fun P => bijective_q_map_of_leftOrthogonal h P)
+    (fun P ↦ bijective_q_map_of_leftOrthogonal h P)
   exact NatIso.isIso_app_of_isIso _ _
 
 end Dualizing
 
-/-! ### Coordinates on a nonnegatively graded module with free homogeneous pieces -/
+/-! ### Coordinates -/
 
 namespace DividedPowers.TateResolution
 
@@ -175,13 +122,13 @@ variable {R : Type u} [CommRing R] {A : Type u} [AddCommGroup A] [Module R A]
   (𝒜 : ℕ → Submodule R A) [DirectSum.Decomposition 𝒜]
 
 omit [DirectSum.Decomposition 𝒜] in
-/-- An element is homogeneous of degree `p` exactly when all its other components vanish. -/
+/-- An element is homogeneous of degree `p` if and only if its other components are zero. -/
 theorem mem_grade_iff_forall_decompose_eq_zero [DirectSum.Decomposition 𝒜] (x : A) (p : ℕ) :
     x ∈ 𝒜 p ↔ ∀ m : ℕ, m ≠ p → ((DirectSum.decompose 𝒜 x m : 𝒜 m) : A) = 0 := by
-  refine ⟨fun hx m hm => DirectSum.decompose_of_mem_ne 𝒜 hx (Ne.symm hm), fun h => ?_⟩
+  refine ⟨fun hx m hm ↦ DirectSum.decompose_of_mem_ne 𝒜 hx (Ne.symm hm), fun h ↦ ?_⟩
   have hdec : DirectSum.decompose 𝒜 x =
-      DirectSum.of (fun i => 𝒜 i) p (DirectSum.decompose 𝒜 x p) := by
-    refine DirectSum.ext fun m => ?_
+      DirectSum.of (fun i ↦ 𝒜 i) p (DirectSum.decompose 𝒜 x p) := by
+    refine DirectSum.ext fun m ↦ ?_
     rcases eq_or_ne m p with rfl | hm
     · rw [DirectSum.of_eq_same]
     · rw [DirectSum.of_eq_of_ne _ _ _ hm]
@@ -191,71 +138,67 @@ theorem mem_grade_iff_forall_decompose_eq_zero [DirectSum.Decomposition 𝒜] (x
   rw [hx]
   exact (DirectSum.decompose 𝒜 x p).2
 
-/-- An element vanishes exactly when all its homogeneous components do. -/
+/-- An element is zero if and only if its components are zero. -/
 theorem eq_zero_iff_forall_decompose_eq_zero (x : A) :
     x = 0 ↔ ∀ m : ℕ, ((DirectSum.decompose 𝒜 x m : 𝒜 m) : A) = 0 := by
-  refine ⟨?_, fun h => ?_⟩
+  refine ⟨?_, fun h ↦ ?_⟩
   · rintro rfl m
     simp
   · classical
     rw [← DirectSum.sum_support_decompose 𝒜 x]
-    exact Finset.sum_eq_zero fun m _ => h m
+    exact Finset.sum_eq_zero fun m _ ↦ h m
 
 variable [∀ n, Module.Free R (𝒜 n)]
 
-/-- The index set of the chosen basis of the homogeneous piece of degree `n`. -/
+/-- The index set of a basis of the homogeneous piece of degree `n`. It is reducible so that the
+instances of `Module.Free.ChooseBasisIndex` apply. -/
 abbrev gradeBasisIndex (n : ℕ) : Type u := Module.Free.ChooseBasisIndex R (𝒜 n)
 
-/-- The homogeneous piece of degree `n`, in the coordinates of its chosen basis. -/
+/-- The coordinates of the homogeneous piece of degree `n`. -/
 def gradeCoordEquiv (n : ℕ) : 𝒜 n ≃ₗ[R] (⨁ (_ : gradeBasisIndex 𝒜 n), R) :=
   letI := Classical.decEq (gradeBasisIndex 𝒜 n)
   (Module.Free.chooseBasis R (𝒜 n)).repr.trans
     (finsuppLEquivDirectSum R R (gradeBasisIndex 𝒜 n))
 
-/-- **The graded coordinates of a nonnegatively graded module with free homogeneous pieces.**
-Decompose into homogeneous pieces, then take the coordinates of each piece against its chosen
-basis. -/
+/-- The coordinates of a graded module with free homogeneous pieces. -/
 def gradeCoords : A ≃ₗ[R] ⨁ (m : ℕ), (⨁ (_ : gradeBasisIndex 𝒜 m), R) :=
   (DirectSum.decomposeLinearEquiv 𝒜).trans
     (DFinsupp.mapRange.linearEquiv (gradeCoordEquiv 𝒜))
 
-/-- The coordinate block of degree `m` of `x` is the coordinate vector of the degree-`m`
-homogeneous component of `x`. -/
+/-- The coordinates of degree `m` of `x` are those of the component of degree `m`. -/
 theorem gradeCoords_apply (x : A) (m : ℕ) :
     gradeCoords 𝒜 x m = gradeCoordEquiv 𝒜 m (DirectSum.decompose 𝒜 x m) := rfl
 
-/-- A coordinate block vanishes exactly when the corresponding homogeneous component does. -/
+/-- The coordinates of degree `m` are zero if and only if the component of degree `m` is zero. -/
 theorem gradeCoords_eq_zero_iff (x : A) (m : ℕ) :
     gradeCoords 𝒜 x m = 0 ↔ ((DirectSum.decompose 𝒜 x m : 𝒜 m) : A) = 0 := by
   rw [gradeCoords_apply, LinearEquiv.map_eq_zero_iff, Submodule.coe_eq_zero]
 
 end Coords
 
-/-! ### The cohomological grading, read in coordinates -/
+/-! ### The cohomological grading -/
 
 section Cohomological
 
 variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
   (𝒜 : ℕ → Submodule R A) [DirectSum.Decomposition 𝒜]
 
-/-- **Membership in a cohomological degree, read on the homogeneous components.** An element is
-homogeneous of cohomological degree `n` exactly when its component of homological degree `m`
-vanishes whenever `n + m ≠ 0`; in positive cohomological degree that forces the element to
-vanish. -/
+/-- An element has cohomological degree `n` if and only if its components of homological degree
+`m ≠ -n` are zero. -/
 theorem mem_cohomologicalGrade_iff_forall_decompose_eq_zero (n : ℤ) (x : A) :
     x ∈ cohomologicalGrade 𝒜 n ↔
       ∀ m : ℕ, n + (m : ℤ) ≠ 0 → ((DirectSum.decompose 𝒜 x m : 𝒜 m) : A) = 0 := by
   rcases lt_or_ge 0 n with hn | hn
   · rw [cohomologicalGrade_of_pos 𝒜 hn, Submodule.mem_bot,
       eq_zero_iff_forall_decompose_eq_zero 𝒜 x]
-    exact ⟨fun h m _ => h m, fun h m => h m (by omega)⟩
-  · obtain ⟨p, rfl⟩ : ∃ p : ℕ, n = -(p : ℤ) := ⟨(-n).toNat, by omega⟩
+    exact ⟨fun h m _ ↦ h m, fun h m ↦ h m (by lia)⟩
+  · obtain ⟨p, rfl⟩ : ∃ p : ℕ, n = -(p : ℤ) := ⟨(-n).toNat, by lia⟩
     rw [cohomologicalGrade_neg_natCast, mem_grade_iff_forall_decompose_eq_zero 𝒜 x p]
-    exact ⟨fun h m hm => h m (by omega), fun h m hm => h m (by omega)⟩
+    exact ⟨fun h m hm ↦ h m (by lia), fun h m hm ↦ h m (by lia)⟩
 
 end Cohomological
 
-/-! ### The differential lowers the degree -/
+/-! ### The differential -/
 
 section Differential
 
@@ -263,8 +206,7 @@ variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
   (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] (d : A →ₗ[R] A)
   [IsDifferentialGradedAlgebra 𝒜 d]
 
-/-- The differential of a homogeneous element of degree `j` has no component in any degree
-`≥ j`: it is homogeneous of degree `j - 1`, and it vanishes when `j = 0`. -/
+/-- The differential of an element of degree `j` has no component of degree `m ≥ j`. -/
 theorem decompose_d_eq_zero_of_mem {j m : ℕ} {x : A} (hx : x ∈ 𝒜 j) (hjm : j ≤ m) :
     ((DirectSum.decompose 𝒜 (d x) m : 𝒜 m) : A) = 0 := by
   cases j with
@@ -273,19 +215,20 @@ theorem decompose_d_eq_zero_of_mem {j m : ℕ} {x : A} (hx : x ∈ 𝒜 j) (hjm 
       simp
   | succ n =>
       exact DirectSum.decompose_of_mem_ne 𝒜
-        (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) hx) (by omega)
+        (IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) hx) (by lia)
 
-/-- The homogeneous component of a given degree, as an additive map. -/
+/-- The homogeneous component of degree `m` as an additive map. -/
 private def gradeComponent (m : ℕ) : A →+ A :=
   ((𝒜 m).subtype.toAddMonoidHom).comp
-    ((DFinsupp.evalAddMonoidHom (β := fun i => 𝒜 i) m).comp
+    ((DFinsupp.evalAddMonoidHom (β := fun i ↦ 𝒜 i) m).comp
       (DirectSum.decomposeAddEquiv 𝒜).toAddMonoidHom)
 
+/-- The value of `gradeComponent` is the homogeneous component. -/
 private theorem gradeComponent_apply (m : ℕ) (x : A) :
     gradeComponent 𝒜 m x = ((DirectSum.decompose 𝒜 x m : 𝒜 m) : A) := rfl
 
-/-- **The differential of an element supported in degrees below `k` is supported in degrees
-below `k - 1`.** -/
+/-- The differential of an element supported in degrees below `k` is supported in degrees below
+`k - 1`. -/
 theorem decompose_d_eq_zero {k : ℕ} {x : A}
     (hx : ∀ m : ℕ, k ≤ m → ((DirectSum.decompose 𝒜 x m : 𝒜 m) : A) = 0)
     {m : ℕ} (hm : k ≤ m + 1) : ((DirectSum.decompose 𝒜 (d x) m : 𝒜 m) : A) = 0 := by
@@ -294,16 +237,16 @@ theorem decompose_d_eq_zero {k : ℕ} {x : A}
       d ((DirectSum.decompose 𝒜 x j : 𝒜 j) : A) := by
     rw [← map_sum, DirectSum.sum_support_decompose 𝒜 x]
   rw [← gradeComponent_apply 𝒜 m, hdx, map_sum]
-  refine Finset.sum_eq_zero fun j hj => ?_
+  refine Finset.sum_eq_zero fun j hj ↦ ?_
   have hjk : j < k := by
     by_contra hc
-    exact (DFinsupp.mem_support_iff.mp hj) (Subtype.ext (hx j (by omega)))
+    exact (DFinsupp.mem_support_iff.mp hj) (Subtype.ext (hx j (by lia)))
   rw [gradeComponent_apply]
-  exact decompose_d_eq_zero_of_mem 𝒜 d (DirectSum.decompose 𝒜 x j).2 (by omega)
+  exact decompose_d_eq_zero_of_mem 𝒜 d (DirectSum.decompose 𝒜 x j).2 (by lia)
 
 end Differential
 
-/-! ### The resolving bimodule of a free nonnegatively graded algebra -/
+/-! ### Graded algebras with free homogeneous pieces -/
 
 section Regraded
 
@@ -311,10 +254,7 @@ variable {R : Type u} [CommRing R] {A : Type u} [Ring A] [Algebra R A]
   (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜] [∀ n, Module.Free R (𝒜 n)] (d : A →ₗ[R] A)
   [IsDifferentialGradedAlgebra 𝒜 d]
 
-/-- **The resolving bimodule of a free nonnegatively graded algebra computes derived Hom.** The
-graded coordinates of `DividedPowers.TateResolution.gradeCoords` exhibit the algebra, read
-cohomologically, as an unbounded triangular cell complex over `R` placed in degree zero, so it is
-orthogonal on the left to the acyclic modules and Tag 0BYW applies. -/
+/-- A graded algebra in degrees `≤ 0` with free homogeneous pieces computes derived Hom. -/
 theorem computesDerivedHom_resolvingBimodule_regraded :
     Dualizing.ComputesDerivedHom
       (Dualizing.resolvingBimodule (regradedDifferentialGradedAlgebra 𝒜 d)) := by
@@ -322,14 +262,14 @@ theorem computesDerivedHom_resolvingBimodule_regraded :
     (Dualizing.leftOrthogonal_acyclic_resolvingBimodule _ (gradeCoords 𝒜) ?_ ?_)
   · intro n x
     exact (mem_cohomologicalGrade_iff_forall_decompose_eq_zero 𝒜 n x).trans
-      (forall₂_congr fun m _ => (gradeCoords_eq_zero_iff 𝒜 x m).symm)
+      (forall₂_congr fun m _ ↦ (gradeCoords_eq_zero_iff 𝒜 x m).symm)
   · intro k x hx m hm
     exact (gradeCoords_eq_zero_iff 𝒜 _ m).mpr (decompose_d_eq_zero 𝒜 d (k := k)
-      (fun j hj => (gradeCoords_eq_zero_iff 𝒜 x j).mp (hx j hj)) hm)
+      (fun j hj ↦ (gradeCoords_eq_zero_iff 𝒜 x j).mp (hx j hj)) hm)
 
 end Regraded
 
-/-! ### A Tate resolution -/
+/-! ### Tate resolutions -/
 
 namespace Resolution
 
@@ -339,8 +279,7 @@ section General
 
 variable {σ : Type u} {φ : MvPolynomial σ R →ₐ[R] S} (T : Resolution R S σ φ)
 
-/-- **The resolving bimodule of a Tate resolution computes derived Hom.** The homogeneous pieces
-of a Tate resolution are free over the base ring, which is its `free` field. -/
+/-- A Tate resolution computes derived Hom. -/
 theorem computesDerivedHom_resolvingBimodule :
     Dualizing.ComputesDerivedHom (Dualizing.resolvingBimodule T.regradedAlgebra) :=
   let : Ring T.A := T.ring

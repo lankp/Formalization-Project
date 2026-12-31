@@ -2,41 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometric/BirationalIsomorphismLocusDVR.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Mathlib.RingTheory.DiscreteValuationRing.TFAE
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Varieties.Geometric.BirationalIsomorphismLocus
 public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
 
 /-!
-# The isomorphism locus at a codimension-one point with a discrete valuation local ring
+# Birational morphisms are isomorphisms near points with a discrete valuation ring as local ring
 
-Let `f : Y ⟶ X` be a proper birational morphism of schemes with `X` Noetherian and `Y` reduced,
-and let `U ⊆ X` be the maximal open over which `f` is an isomorphism.  [Stacks, Tag 0BFP] lists
-four kinds of point that `U` contains; item (2) is a point `x` of codimension one on `X` whose
-local ring `𝒪_{X,x}` is a discrete valuation ring, and that is what is proved here.
+Let `f : Y ⟶ X` be a proper birational morphism with `X` Noetherian and `Y` reduced, and let `x` be
+a point of `X` whose local ring is a discrete valuation ring.  Then `f` is an isomorphism over a
+neighbourhood of `x`.
 
 ## Main results
 
-* `AlgebraicGeometry.residueField_isAlgebraic_of_isBirational`: a birational morphism induces an
-  algebraic extension of residue fields at every generic point of its source.
+* `AlgebraicGeometry.residueField_isAlgebraic_of_isBirational`: at a generic point of the source, a
+  birational morphism induces an algebraic extension of residue fields.
 * `AlgebraicGeometry.finite_preimage_singleton_of_isBirational_of_ringKrullDim_stalk_le_one`: a
-  proper birational morphism has a finite fibre over every point whose local ring is Noetherian
-  of dimension at most one.
-* `AlgebraicGeometry.exists_isIso_restrict_of_isDiscreteValuationRing`: such a morphism, with
-  reduced source, is an isomorphism over a neighbourhood of a point whose local ring is a
-  discrete valuation ring.
-
-## Implementation notes
-
-The source's hypothesis "`x` is of codimension one on `X`" is `dim 𝒪_{X,x} = 1`, which a discrete
-valuation ring satisfies (`IsDiscreteValuationRing.ringKrullDim_eq_one`), so it is not carried as
-a separate hypothesis.  `[IsDomain _]` appears because Mathlib's `IsDiscreteValuationRing` takes
-it as an instance parameter.  "The maximal open where `f` is an isomorphism" is spelled
-`IsGreatest { V : X.Opens | IsIso (f ∣_ V) } U`.
+  proper birational morphism has finite fibres over the points whose local ring is Noetherian of
+  dimension at most one.
+* `AlgebraicGeometry.exists_isIso_restrict_of_isDiscreteValuationRing`: `f` is an isomorphism over a
+  neighbourhood of `x`.
 
 ## References
 
@@ -52,11 +45,9 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-! ### Codimension-one points whose local ring is a discrete valuation ring -/
-
-/-- At a generic point of an irreducible component of its source, a birational morphism induces
-an algebraic — indeed surjective — extension of residue fields. -/
-public theorem residueField_isAlgebraic_of_isBirational
+/-- At a generic point of an irreducible component of its source, a birational morphism induces an
+algebraic extension of residue fields. -/
+theorem residueField_isAlgebraic_of_isBirational
     {X Y : Scheme.{u}} (f : Y ⟶ X) (hf : IsBirational f) (η : Y)
     (hη : η ∈ genericPoints Y) :
     letI := (f.residueFieldMap η).hom.toAlgebra
@@ -70,9 +61,9 @@ public theorem residueField_isAlgebraic_of_isBirational
   obtain ⟨w, rfl⟩ := (asIso (f.residueFieldMap η)).commRingCatIsoToRingEquiv.surjective z
   exact ⟨w, rfl⟩
 
-/-- **A proper birational morphism has a finite fibre over every point whose local ring is
-Noetherian of dimension at most one.** -/
-public theorem finite_preimage_singleton_of_isBirational_of_ringKrullDim_stalk_le_one
+/-- A proper birational morphism has a finite fibre over every point whose local ring is Noetherian
+of dimension at most one. -/
+theorem finite_preimage_singleton_of_isBirational_of_ringKrullDim_stalk_le_one
     {X Y : Scheme.{u}} (f : Y ⟶ X) [IsProper f] (hf : IsBirational f) (x : X)
     [IsNoetherianRing (X.presheaf.stalk x)]
     (hdim : ringKrullDim (X.presheaf.stalk x) ≤ 1) :
@@ -82,12 +73,13 @@ public theorem finite_preimage_singleton_of_isBirational_of_ringKrullDim_stalk_l
   rintro ⟨y, rfl⟩
   rw [← (f.fiberHomeo (f y)).symm.isOpen_image, Set.image_singleton]
   exact Scheme.Hom.quasiFiniteAt_iff_isOpen_singleton_asFiber.mp
-    (quasiFiniteAt_of_target_stalk_dimension_le_one f (f y) inferInstance hdim
+    (quasiFiniteAt_of_ringKrullDim_stalk_le_one f (f y) inferInstance hdim
       (Or.inl (residueField_isAlgebraic_of_isBirational f hf)) y rfl).2
 
-/-- **A proper birational morphism with reduced source is an isomorphism over a neighbourhood of
-every point whose local ring is a discrete valuation ring.** -/
-public theorem exists_isIso_restrict_of_isDiscreteValuationRing
+/-- **Stacks Project, Tag 0BFP (2).** A proper birational morphism from a reduced scheme to a
+Noetherian scheme is an isomorphism over a neighbourhood of every point whose local ring is a
+discrete valuation ring. -/
+theorem exists_isIso_restrict_of_isDiscreteValuationRing
     {X Y : Scheme.{u}} [IsNoetherian X] (f : Y ⟶ X) [IsProper f] [IsReduced Y]
     (hf : IsBirational f) (x : X) [IsDomain (X.presheaf.stalk x)]
     [IsDiscreteValuationRing (X.presheaf.stalk x)] :

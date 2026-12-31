@@ -3,6 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PerfectAtPoint
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
@@ -56,7 +63,6 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
-open AlgebraicGeometry.BigFppfOver (terminalObj)
 open DCAG.AlgebraicSpace DCAG.WeakApproximability
 open DCAG.WeakApproximability (GluingSetup)
 
@@ -142,8 +148,6 @@ theorem hasGluingSetupModel_of_recollement (R : Recollement DZ D DU)
 end Abstract
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X U : AlgebraicSpaces B S hS}
@@ -187,7 +191,7 @@ theorem exists_recollement_openPointsSubspace (hX : IsNoetherianSpace X) (hV : I
         ιZ X Set.univ ⋙ pull (openPointsSubspaceHom B S hS _ V hV)) := by
   have hU := Openness.isNoetherianSpace_openPointsSubspace V hV hX
   have hjqc : IsQuasiCompact B S hS (openPointsSubspaceHom B S hS _ V hV).hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU.1 _
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hX.2.1 hU.1 _
   obtain ⟨R, -, hR, -⟩ := exists_recollement_dqcZ_of_isOpenImmersion hX.1 hX.2.1
     (openPointsSubspaceHom B S hS _ V hV) (Openness.isOpenImmersion_openPointsSubspaceHom V hV) hjqc
       Set.univ
@@ -249,9 +253,9 @@ theorem hasGluingSetupModel_openPointsSubspace (hX : IsNoetherianSpace X) (hV : 
 /-- The algebraic space `Spec ℤ` is Noetherian. -/
 theorem isNoetherianSpace_specInt (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
     IsNoetherianSpace
-      (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)) :=
+      (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) :=
   have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B _ hS).obj (terminalObj B _ hS)) :=
+      ((BigFppfOver.toScheme B _ hS).obj (baseObject B _ hS)) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of ℤ)))
   isNoetherian_yoneda_of_isNoetherian _
 
@@ -262,10 +266,10 @@ is neither empty nor everything: the generic point lies in it, and the prime `(2
 `Spec ℤ[1/2]`. -/
 theorem exists_isOpen_nonempty_compl_nonempty_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
-    ∃ V : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS))),
+    ∃ V : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS))),
       IsOpen V ∧ V.Nonempty ∧ Vᶜ.Nonempty := by
-  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
-    schemePointsHomeomorph B _ hS (terminalObj B _ hS)
+  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
+    schemePointsHomeomorph B _ hS (baseObject B _ hS)
   have h2 : (Ideal.span {(2 : ℤ)}).IsPrime :=
     (Ideal.span_singleton_prime two_ne_zero).2 Int.prime_two
   refine ⟨e ⁻¹' PrimeSpectrum.basicOpen (2 : ℤ),
@@ -276,14 +280,14 @@ theorem exists_isOpen_nonempty_compl_nonempty_specInt (B : BigFppfSite.{0})
 
 /-- The algebraic space `Spec ℤ`, as a definition that instance search does not unfold. -/
 def intSpace (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) : AlgebraicSpaces B _ hS :=
-  AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)
+  AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)
 
 /-- Let `T` be the closed subset of the algebraic space `X = Spec ℤ` where `2` vanishes; it is not
 everything.  The category `D_{qc,T}(X)` is not zero, weakly approximable and coherent. -/
 theorem exists_not_isZero_and_isWeaklyApproximable_and_isCoherent_dqcZ (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
     let X := intSpace B hS
-    let e : Pts X ≃ₜ PrimeSpectrum ℤ := schemePointsHomeomorph B _ hS (terminalObj B _ hS)
+    let e : Pts X ≃ₜ PrimeSpectrum ℤ := schemePointsHomeomorph B _ hS (baseObject B _ hS)
     let T := e ⁻¹' PrimeSpectrum.zeroLocus {2}
     T ≠ Set.univ ∧ (∃ E : DqcZ X T, ¬ IsZero E) ∧ IsWeaklyApproximable.{0} (DqcZ X T) ∧
       IsCoherent.{0} (DqcZ X T) := by

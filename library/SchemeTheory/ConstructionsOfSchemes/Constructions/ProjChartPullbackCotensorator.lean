@@ -2,87 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjChartPullbackCotensorator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartSectionPullbackMul
+public import Preliminaries.Categories.Monoidal.TensorPow
 public import Preliminaries.SheavesOfModules.TensorPowerAssoc.SheafOfModules
 public import Preliminaries.SheavesOfModules.TensorSheafSpellingIso.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartSectionPullbackMul
 public import SchemeTheory.PropertiesOfSchemes.SectionRingProjTheta.PowerCompareAgreement
-public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
-# The cotensorator of an inverse image, and multiplicativity of the pullback of sections
+# The cotensorator of an inverse image
 
-Let `j : Y' ⟶ Y` be a morphism of schemes and `L` an invertible `𝒪_Y`-module. Stacks Tag 01CD
-says that `j^*` carries a tensor product to a tensor product. This file reads that comparison as a
-**cotensorator**
-
-  `δ_{A,B} : j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B`
-
-for the monoidal structure in which `CategoryTheory.MonoidalCategory.tensorPow` and
-`DCAG.GradedSections.mulMap` are written, proves it natural in both variables, and computes the
-successor step of the comparison of the tensor powers
-`DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullbackNatTensorPowIso` in terms of it. That
-discharges the hypotheses of
-`DCAG.AlgebraicGeometry.ProjChartSectionPullback.pullSection_mulSections_of_succ`, so
-
-  `pullSection j L (n + m) (s · t) = pullSection j L n s · pullSection j L m t`
-
-holds in every pair of degrees, with no hypothesis.
+Let `j : Y' ⟶ Y` be a morphism of schemes. The comparison `δ_{A,B} : j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B`
+([Stacks, Tag 01CD]) is natural in both variables. For an invertible `𝒪_Y`-module `L` it gives the
+successor step of the comparison `(j^*L) ^⊗ n ≅ j^*(L ^⊗ n)`, so the pullback of global sections of
+the powers of `L` is multiplicative.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackCotensorator`: the cotensorator
-  `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B`, built from Stacks Tag 01CD by the comparison
-  `DCAG.AmplePullbackPart1.tensorIsoTensorModules` of the monoidal tensor product with the tensor
-  product sheaf of Stacks Tag 01CA on each side.
+* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackCotensorator`: The cotensorator
+  `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B` for the monoidal structure of the tensor powers
+  `DCAG.TensorPowers.natTensorPow`, from the isomorphism of [Stacks, Tag 01CD].
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackCotensorator_tensorHom`, and its
-  two whiskered forms `..._whiskerRight` and `..._whiskerLeft`: **the cotensorator is natural in
-  both variables.** This is the naturality of Stacks Tag 01CD, conjugated by the naturality of the
-  comparison of the two spellings of the tensor product.
-* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackPowIso_succ`: **the successor
-  step**, `c (k + 1) = δ_{L ^⊗ k, L} ≫ (c k ▷ j^*L)`, where `c` is the comparison
-  `j^*(L ^⊗ n) ⟶ (j^*L) ^⊗ n` of Stacks Tag 01CD iterated. The content is that the multiplication
-  of the tensor powers of Stacks Tag 01CU in bidegree `(k, 1)` is the identification of the first
-  power with `L`, which is
-  `AlgebraicGeometry.SheafOfModules.tensorPowAddIso_one_right_natCast`.
-* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackNatTensorPowIso_inv_succ`: that
-  step for `DCAG.AlgebraicGeometry.ProjChartRatioPullback.pullbackNatTensorPowIso`.
-* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullSection_mulSections`: **pulling back
-  a product of global sections of tensor powers is the product of the pullbacks**, in every pair of
-  degrees.
-
-## Implementation notes
-
-**Which monoidal structure.** Every `⊗`, `▷`, `◁` and `⊗ₘ` below is read in
-`DCAG.SheafInternalHom.schemeMonoidalCategory`, the structure obtained by localizing the
-sectionwise monoidal structure on presheaves of modules along sheafification; this is the structure
-`CategoryTheory.MonoidalCategory.tensorPow` and `DCAG.GradedSections.mulMap` are written in. Its
-tensor product is *not* the tensor product sheaf of Stacks Tag 01CA on the nose — not even up to
-definitional equality, the localized tensor product having no reduction to a sheafification — and
-Stacks Tag 01CD is available for the tensor product sheaf. The two are compared by
-`DCAG.AmplePullbackPart1.tensorIsoTensorModules`, whose naturality against the functorial action
-of the tensor product sheaf is `DCAG.TensorSheafSpellingIso.monoidalTensorIso_naturality`.
-The equality `DCAG.SheafOfModules.Invertible.tensorIso_eq_tensorObjIso` identifies the existing
-comparison with that canonical comparison, whose naturality makes the conjugation possible.
-
-**Spelling, and why four objects are named again.** Four kinds of term have a type that is not
-type-correct at the transparency the rewriting tactics check their motives at, each because an
-argument of type `AlgebraicGeometry.Scheme.Modules` stands where a sheaf of modules over a
-differently-spelled sheaf of rings is expected: the functorial action of the tensor product sheaf,
-the comparison of Stacks Tag 01CD (stated over
-`RingedSpaceModuleAdjunction.modulePullback` rather than
-`AlgebraicGeometry.Scheme.Modules.pullback`), the multiplication of the tensor powers, and the
-comparison of the powers. Each is therefore given a name again at the spelling needed here —
-`tensorModulesMap`, `pullbackTensorModules`, `natTensorPowSuccIso`, `pullbackPowIso` — whose type
-is semireducible and so survives the motive check. Every one of them is its original by `rfl`.
-`tensorModulesMap` is the same morphism as `DCAG.Algebraization.tensorModulesMap`, which is not
-used here only because it sits in a module whose import closure is an order of magnitude larger.
+* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackCotensorator_tensorHom`, and its two
+  whiskered forms `..._whiskerRight` and `..._whiskerLeft`: the cotensorator is natural in both
+  variables.
+* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackPowIso_succ`: The comparison of the
+  powers in degree `k + 1` is the cotensorator at `(L ^⊗ k, L)` followed by the comparison in degree
+  `k` tensored with `j^*L`.
+* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullbackNatTensorPowIso_inv_succ`: The
+  inverse of the comparison of the powers in degree `k + 1` is the cotensorator at `(L ^⊗ k, L)`
+  followed by that in degree `k` tensored with `j^*L`.
+* `DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator.pullSection_mulSections`: The pullback of a
+  product of global sections of tensor powers is the product of the pullbacks.
 
 ## References
 
@@ -121,14 +78,10 @@ attribute [local implicit_reducible] tensorPow
   PresheafOfModules.toPresheaf PresheafOfModulesOfCommRing.Monoidal.tensorObj
   TopCat.Sheaf TopCat.Presheaf.IsSheaf AlgebraicGeometry.SheafedSpace.sheaf
 
-/-! ### The tensor product sheaf, and Stacks Tag 01CD, named again -/
+/-! ### The tensor product sheaf -/
 
-/-- **The tensor product of two morphisms of `𝒪_Z`-modules**, read off the two legs of the
-bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` and typed over
-`DCAG.RelativeVeryAmple.tensorModules`, as `DCAG.RelativeVeryAmple.tensorModulesMapIso` is.
-The legs are composed in the order of `Functor.uncurry`'s action on a pair; the product category
-itself is not used, its unification with `Z.Modules × Z.Modules` exhausting the heartbeat
-budget. -/
+/-- The tensor product of two morphisms of `𝒪_Z`-modules, on `DCAG.RelativeVeryAmple.tensorModules`.
+-/
 def tensorModulesMap (Z : Scheme.{u}) {A A' B B' : Z.Modules} (a : A ⟶ A') (b : B ⟶ B') :
     tensorModules Z A B ⟶ tensorModules Z A' B' :=
   ((DCAG.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
@@ -140,20 +93,15 @@ def tensorModulesMap (Z : Scheme.{u}) {A A' B B' : Z.Modules} (a : A ⟶ A') (b 
 
 variable {Y Y' : Scheme.{u}} (j : Y' ⟶ Y)
 
-/-- **Stacks Tag 01CD** at the `AlgebraicGeometry.Scheme.Modules.pullback` spelling of the inverse
-image: `j^*(A ⊗ B) ≅ j^*A ⊗ j^*B` for the tensor product sheaf of Stacks Tag 01CA. This is
-`DCAG.RelativeVeryAmple.pullbackTensorModulesIso`, which records
-`RingedSpaceModuleAdjunction.modulePullback` in its type instead. -/
+/-- The isomorphism `j^*(A ⊗ B) ≅ j^*A ⊗ j^*B` ([Stacks, Tag 01CD]). -/
 def pullbackTensorModules (A B : Y.Modules) :
     (Scheme.Modules.pullback j).obj (tensorModules Y A B) ≅
       tensorModules Y' ((Scheme.Modules.pullback j).obj A)
         ((Scheme.Modules.pullback j).obj B) :=
   pullbackTensorModulesIso j A B
 
-/-- **The comparison of the monoidal tensor product with the tensor product sheaf is natural in
-both variables.** The existing equality with the canonical comparison reduces this to
-`DCAG.TensorSheafSpellingIso.monoidalTensorIso_naturality`, with `tensorModulesMap` on the
-right. -/
+/-- The comparison of the monoidal tensor product with the tensor product sheaf is natural in both
+variables. -/
 private theorem tensorIsoTensorModules_naturality (Z : Scheme.{u}) {A A' B B' : Z.Modules}
     (f : A ⟶ A') (g : B ⟶ B') :
     (f ⊗ₘ g) ≫ (tensorIsoTensorModules Z A' B').hom
@@ -173,8 +121,7 @@ private theorem tensorIsoTensorModules_inv_naturality (Z : Scheme.{u}) {A A' B B
   rw [Iso.inv_comp_eq, ← Category.assoc, ← tensorIsoTensorModules_naturality, Category.assoc,
     Iso.hom_inv_id, Category.comp_id]
 
-/-- **Stacks Tag 01CD is natural in both module arguments**: its comparison is a morphism of
-bifunctors, so this is one component of `CategoryTheory.NatTrans.naturality`. -/
+/-- The isomorphism `j^*(A ⊗ B) ≅ j^*A ⊗ j^*B` is natural in both modules. -/
 theorem pullbackTensorModules_naturality {A A' B B' : Y.Modules} (a : A ⟶ A') (b : B ⟶ B') :
     (Scheme.Modules.pullback j).map (tensorModulesMap Y a b) ≫ (pullbackTensorModules j A' B').hom
       = (pullbackTensorModules j A B).hom ≫
@@ -185,11 +132,8 @@ theorem pullbackTensorModules_naturality {A A' B B' : Y.Modules} (a : A ⟶ A') 
 
 /-! ### The cotensorator -/
 
-/-- **The cotensorator of the inverse image**, `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B`, for the monoidal
-structure the tensor powers `CategoryTheory.MonoidalCategory.tensorPow` are read in: the comparison
-of Stacks Tag 01CD, conjugated by `DCAG.AmplePullbackPart1.tensorIsoTensorModules` on the source and
-on the target. It is an isomorphism, Tag 01CD's comparison being one, but only the morphism is
-needed below. -/
+/-- The cotensorator `j^*(A ⊗ B) ⟶ j^*A ⊗ j^*B` for the monoidal structure of the tensor powers
+`CategoryTheory.MonoidalCategory.tensorPow`, from the isomorphism of [Stacks, Tag 01CD]. -/
 def pullbackCotensorator (A B : Y.Modules) :
     (Scheme.Modules.pullback j).obj (A ⊗ B) ⟶
       (Scheme.Modules.pullback j).obj A ⊗ (Scheme.Modules.pullback j).obj B :=
@@ -198,8 +142,7 @@ def pullbackCotensorator (A B : Y.Modules) :
       (tensorIsoTensorModules Y' ((Scheme.Modules.pullback j).obj A)
         ((Scheme.Modules.pullback j).obj B)).inv
 
-/-- The cotensorator, written out. Stated so that the three factors can be recognised inside a
-longer composite without unfolding a definition in the goal. -/
+/-- The cotensorator as a composite of three morphisms. -/
 theorem pullbackCotensorator_eq (A B : Y.Modules) :
     pullbackCotensorator j A B
       = (Scheme.Modules.pullback j).map (tensorIsoTensorModules Y A B).hom ≫
@@ -207,8 +150,7 @@ theorem pullbackCotensorator_eq (A B : Y.Modules) :
           (tensorIsoTensorModules Y' ((Scheme.Modules.pullback j).obj A)
             ((Scheme.Modules.pullback j).obj B)).inv := rfl
 
-/-- **The cotensorator is natural in both variables.** The naturality of Stacks Tag 01CD, with the
-naturality of the comparison of the two spellings of the tensor product used once on each side. -/
+/-- The cotensorator is natural in both variables. -/
 theorem pullbackCotensorator_tensorHom {A A' B B' : Y.Modules} (a : A ⟶ A') (b : B ⟶ B') :
     (Scheme.Modules.pullback j).map (a ⊗ₘ b) ≫ pullbackCotensorator j A' B'
       = pullbackCotensorator j A B ≫
@@ -217,9 +159,7 @@ theorem pullbackCotensorator_tensorHom {A A' B B' : Y.Modules} (a : A ⟶ A') (b
   rw [← Functor.map_comp_assoc, tensorIsoTensorModules_naturality, Functor.map_comp_assoc,
     reassoc_of% (pullbackTensorModules_naturality j a b), ← tensorIsoTensorModules_inv_naturality]
 
-/-- **Naturality of the cotensorator in the first variable**, in whiskered form. This is the
-hypothesis `hδ` of
-`DCAG.AlgebraicGeometry.ProjChartSectionPullback.pullSection_mulSections_of_succ`. -/
+/-- The cotensorator is natural in the first variable. -/
 theorem pullbackCotensorator_whiskerRight {A A' : Y.Modules} (h : A ⟶ A') (B : Y.Modules) :
     (Scheme.Modules.pullback j).map (h ▷ B) ≫ pullbackCotensorator j A' B
       = pullbackCotensorator j A B ≫
@@ -227,9 +167,7 @@ theorem pullbackCotensorator_whiskerRight {A A' : Y.Modules} (h : A ⟶ A') (B :
   rw [← MonoidalCategory.tensorHom_id, ← MonoidalCategory.tensorHom_id,
     ← (Scheme.Modules.pullback j).map_id B, pullbackCotensorator_tensorHom]
 
-/-- **Naturality of the cotensorator in the second variable**, in whiskered form. This is what
-moves the identification of the first tensor power with `L` out of the successor step of the
-comparison of the powers. -/
+/-- The cotensorator is natural in the second variable. -/
 theorem pullbackCotensorator_whiskerLeft (A : Y.Modules) {B B' : Y.Modules} (k : B ⟶ B') :
     (Scheme.Modules.pullback j).map (A ◁ k) ≫ pullbackCotensorator j A B'
       = pullbackCotensorator j A B ≫
@@ -241,24 +179,20 @@ theorem pullbackCotensorator_whiskerLeft (A : Y.Modules) {B B' : Y.Modules} (k :
 
 variable (L : Y.Modules) [IsInvertibleModule Y L]
 
-/-- **The multiplication of the tensor powers of Stacks Tag 01CU in bidegree `(k, 1)`**, typed over
-`CategoryTheory.MonoidalCategory.tensorPow` and `DCAG.RelativeVeryAmple.tensorModules`. This is
-`DCAG.Ample.tensorPowModuleAddIso`; the target is the `(k+1)`-st power on the nose, the powers
-being an iterated tensor product in nonnegative degree. -/
+/-- The multiplication `L ^⊗ k ⊗ L ^⊗ 1 ≅ L ^⊗ (k + 1)` of the tensor powers, for
+`DCAG.RelativeVeryAmple.tensorModules`. -/
 def natTensorPowSuccIso (Z : Scheme.{u}) (M : Z.Modules) [IsInvertibleModule Z M] (k : ℕ) :
     tensorModules Z (tensorPow M k) (tensorPowModule Z M 1) ≅ tensorPow M (k + 1) :=
   tensorPowModuleAddIso Z M (k : ℤ) 1
 
-/-- **The normalisation of the multiplication in bidegree `(k, 1)`**: it is the identification
-`DCAG.Ample.tensorPowModuleOneIso` of the first power with `M`, whiskered into the `k`-th power,
-read through the comparison of the two spellings of the tensor product. This is
-`AlgebraicGeometry.SheafOfModules.tensorPowAddIso_one_right_natCast`. -/
+/-- The multiplication in bidegree `(k, 1)` is the isomorphism `DCAG.Ample.tensorPowModuleOneIso` of
+the first power with `M`, tensored with the `k`-th power. -/
 private theorem tensorPowModuleAddIso_one (Z : Scheme.{u}) (M : Z.Modules)
     [IsInvertibleModule Z M] (k : ℕ) :
     tensorPowModuleAddIso Z M (k : ℤ) 1
       = (tensorIsoTensorModules Z (tensorPow M k) (tensorPowModule Z M 1)).symm ≪≫
         whiskerLeftIso (tensorPow M k) (tensorPowModuleOneIso Z M) :=
-  congrArg (fun z => (tensorIsoTensorModules Z (tensorPow M k)
+  congrArg (fun z ↦ (tensorIsoTensorModules Z (tensorPow M k)
       (tensorPowModule Z M 1)).symm ≪≫ z)
     (AlgebraicGeometry.SheafOfModules.tensorPowAddIso_one_right_natCast Z.presheaf
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf Z) M k)
@@ -279,10 +213,8 @@ theorem natTensorPowSuccIso_inv (Z : Scheme.{u}) (M : Z.Modules) [IsInvertibleMo
         (tensorIsoTensorModules Z (tensorPow M k) (tensorPowModule Z M 1)).hom :=
   congrArg Iso.inv (tensorPowModuleAddIso_one Z M k)
 
-/-- **The comparison `j^*(L ^⊗ n) ≅ (j^*L) ^⊗ n`** at the
-`AlgebraicGeometry.Scheme.Modules.pullback` spelling of the inverse image and the
-`CategoryTheory.MonoidalCategory.tensorPow` spelling of the powers. This is Stacks Tag 01CD
-iterated, `DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. -/
+/-- The comparison `j^*(L ^⊗ n) ≅ (j^*L) ^⊗ n` for the powers
+`CategoryTheory.MonoidalCategory.tensorPow`. -/
 def pullbackPowIso (n : ℕ) :
     (Scheme.Modules.pullback j).obj (tensorPow L n) ≅
       tensorPow ((Scheme.Modules.pullback j).obj L) n :=
@@ -295,15 +227,7 @@ theorem pullbackPowIso_hom (n : ℕ) :
     (pullbackPowIso j L n).hom = (pullbackNatTensorPowIso j L n).inv :=
   (pullbackNatTensorPowIso_inv j L n).symm
 
-/-- **The recursion defining the comparison of the powers, written out literally**: every
-reindexing of the exponent and every spelling the recursion itself uses is kept, so that the only
-definitional step here is the unfolding of the recursion.
-
-Separating this from the removal of the two reindexings is what makes the successor step
-affordable. A reindexing is an `CategoryTheory.eqToIso`, and reducing one asks whether
-`((k + 1 : ℕ) : ℤ)` and `(k : ℤ) + 1` are the same integer; asked once, on its own, that is
-immediate, but asked inside the whole composite — where the unifier meets it again for every
-occurrence — it exhausts the heartbeat budget of a single declaration. -/
+/-- The recursion for the comparison of the powers, with all transports of the exponent. -/
 private theorem pullbackPowIso_hom_succ_literal (k : ℕ) :
     (pullbackPowIso j L (k + 1)).hom
       = (Scheme.Modules.pullback j).map
@@ -320,12 +244,7 @@ private theorem pullbackPowIso_hom_succ_literal (k : ℕ) :
                   ((Scheme.Modules.pullback j).obj L)
                   (show (k : ℤ) + 1 = ((k + 1 : ℕ) : ℤ) by push_cast; ring)).hom := rfl
 
-/-- The recursion defining the comparison of the powers, with the transports between the two
-spellings of the degree `k + 1` removed: they are identities, their two ends being the same
-object. The two cancellations are named as hypotheses and the second is applied as a term rather
-than rewritten, the composite it sits in being read in the tensor-product-sheaf spelling of the
-category rather than in `AlgebraicGeometry.Scheme.Modules`, so that a rewrite finds no
-occurrence. -/
+/-- The recursion for the comparison of the powers, without the transports of the degree `k + 1`. -/
 private theorem pullbackPowIso_hom_succ_aux (k : ℕ) :
     (pullbackPowIso j L (k + 1)).hom
       = (Scheme.Modules.pullback j).map (natTensorPowSuccIso Y L k).inv ≫
@@ -347,20 +266,14 @@ private theorem pullbackPowIso_hom_succ_aux (k : ℕ) :
     Category.comp_id _
   refine (pullbackPowIso_hom_succ_literal j L k).trans ?_
   rw [hhead]
-  exact congrArg (fun z => (Scheme.Modules.pullback j).map (natTensorPowSuccIso Y L k).inv ≫
+  exact congrArg (fun z ↦ (Scheme.Modules.pullback j).map (natTensorPowSuccIso Y L k).inv ≫
       (pullbackTensorModules j (tensorPow L k) (tensorPowModule Y L 1)).hom ≫
         tensorModulesMap Y' (pullbackPowIso j L k).hom
             ((Scheme.Modules.pullback j).map (tensorPowModuleOneIso Y L).hom ≫
               (tensorPowModuleOneIso Y' ((Scheme.Modules.pullback j).obj L)).inv) ≫ z) htail
 
-/-- **The successor step of the comparison of the tensor powers is the cotensorator.** The
-comparison in degree `k + 1` is the cotensorator at `(L ^⊗ k, L)` followed by the comparison in
-degree `k` whiskered by `j^*L`.
-
-The recursion defining the comparison splits the power as `L ^⊗ k ⊗ L ^⊗ 1` by the multiplication
-of Stacks Tag 01CU; by `natTensorPowSuccIso_hom` that multiplication is the identification of
-`L ^⊗ 1` with `L`, so naturality of the cotensorator in the second variable moves it to the front,
-where it cancels against the copy appearing in the recursion. -/
+/-- The comparison of the powers in degree `k + 1` is the cotensorator at `(L ^⊗ k, L)` followed by
+the comparison in degree `k` tensored with `j^*L`. -/
 theorem pullbackPowIso_succ (k : ℕ) :
     (pullbackPowIso j L (k + 1)).hom
       = pullbackCotensorator j (tensorPow L k) L ≫
@@ -379,9 +292,8 @@ theorem pullbackPowIso_succ (k : ℕ) :
     Category.assoc, Iso.inv_hom_id, Category.comp_id, ← Functor.map_comp, Iso.inv_hom_id,
     CategoryTheory.Functor.map_id]
 
-/-- **The successor step, for the comparison through which the pullback of a section is read.**
-This is the hypothesis `hsucc` of
-`DCAG.AlgebraicGeometry.ProjChartSectionPullback.pullSection_mulSections_of_succ`. -/
+/-- The inverse of the comparison of the powers in degree `k + 1` is the cotensorator at `(L ^⊗ k,
+L)` followed by that in degree `k` tensored with `j^*L`. -/
 theorem pullbackNatTensorPowIso_inv_succ (k : ℕ) :
     (pullbackNatTensorPowIso j L (k + 1)).inv
       = pullbackCotensorator j (tensorPow L k) L ≫
@@ -390,20 +302,16 @@ theorem pullbackNatTensorPowIso_inv_succ (k : ℕ) :
 
 /-! ### Multiplicativity of the pullback of sections, unconditionally -/
 
-/-- **Pulling back a product of global sections of tensor powers is the product of the
-pullbacks**, in every pair of degrees and with no hypothesis. This is what makes the inverse image
-of a datum of graded sections a datum of graded sections again, its multiplicativity clause being
-exactly this. -/
+/-- The pullback of a product of global sections of tensor powers is the product of the pullbacks.
+-/
 theorem pullSection_mulSections {n m : ℕ} (s : Γ(tensorPow L n, ⊤))
     (t : Γ(tensorPow L m, ⊤)) :
     pullSection j L (n + m) (mulSections L s t)
       = mulSections ((Scheme.Modules.pullback j).obj L) (pullSection j L n s)
           (pullSection j L m t) :=
   DCAG.AlgebraicGeometry.ProjChartSectionPullback.pullSection_mulSections_of_succ
-    j L (fun A => pullbackCotensorator j A L)
-    (fun h => pullbackCotensorator_whiskerRight j h L)
+    j L (fun A ↦ pullbackCotensorator j A L)
+    (fun h ↦ pullbackCotensorator_whiskerRight j h L)
     (pullbackNatTensorPowIso_inv_succ j L) s t
 
 end DCAG.AlgebraicGeometry.ProjChartPullbackCotensorator
-
-end

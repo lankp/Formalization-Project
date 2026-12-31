@@ -6,7 +6,11 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Divisor
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
 public import SchemeTheory.Divisors.DivisorSheaf.Operations
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormInvertible.TensorPowerGenerator
 import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Basic
 import Preliminaries.DerivedCategories.SingleHomology
 import SchemeTheory.Divisors.DivisorSheaf.RationalSection

@@ -5,6 +5,16 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Qcqs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.ThetaPasting
 
@@ -143,7 +153,7 @@ theorem thetaLeftMate_eq_theta_qc (sq : CommSq p' q' q p) :
     (mateEquiv (adjQc q') (adjQc q)).symm (rhoQc sq).hom =
       mateEquiv (adjQc p) (adjQc p') (lamQc sq).hom := by
   rw [rhoQc_eq, lamQc_eq]
-  exact dqcPullPushData.thetaLeftMate_eq_theta sq
+  exact (dqcPullPushData.thetaLeftMate_eq_theta sq).trans (dqcPullPushData.theta_eq_mateEquiv sq)
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces with invertible `θ_□`, the `^*`-`^×` base change
@@ -169,6 +179,7 @@ theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
   have h : IsIso (dqcPullPushData.theta sq) := by
     rw [← thetaQc_eq]
     infer_instance
+  simp only [xiQc_eq, betaQc_eq]
   exact ⟨dqcPullPushData.isIso_xi sq _ _, dqcPullPushData.betaLeftMate_eq_beta sq _ _⟩
 
 end Square

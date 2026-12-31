@@ -2,78 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedMonoidalStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Geometry.RingedSpace.Basic
 public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
+public import Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 
 /-!
-# Symmetric monoidal derived category of a ringed space
+# The derived category of a ringed space is symmetric monoidal
 
-For a ringed space `(X, O_X)` the unbounded derived category `D(O_X)` is symmetric monoidal.
-Its tensor product is the derived tensor product, its unit is the structure sheaf in degree
-zero, and its associativity and commutativity constraints are those of complexes, read on
-K-flat representatives through the comparison isomorphism.
+Let `(X, O_X)` be a ringed space. The derived category `D(O_X)` is symmetric monoidal with the
+derived tensor product and the structure sheaf in degree zero as unit. On K-flat complexes its
+constraints are those of complexes. For a monoidal abelian category `A` with K-flat resolutions, the
+K-flat complexes form a monoidal subcategory of the complexes, and the functor from it to `D(A)` is
+braided monoidal.
 
 ## Main definitions
 
-* `CategoryTheory.ObjectProperty.liftCoreMonoidal`: a monoidal functor whose image lies in a
-  full monoidal subcategory is monoidal as a functor into that subcategory.
-* `DCAG.Cohomology.MonoidalDerived.SymmetricMonoidalDerivedCategory` records a symmetric
-  monoidal structure on `D(O_X)`, the comparison identifying its tensor product with the total
-  tensor product of K-flat complexes, the identification of its unit, and the compatibility of
-  that comparison with the associator and the braiding.
-* `DCAG.Cohomology.MonoidalDerived.derivedCategoryMonoidalCategory` and
-  `DCAG.Cohomology.MonoidalDerived.derivedCategorySymmetricCategory` expose the monoidal and
-  symmetric structures separately from the bundled statement.
+* `CategoryTheory.ObjectProperty.liftCoreMonoidal`: a monoidal functor with values in a full
+  monoidal subcategory is monoidal as a functor to the subcategory.
+* `DCAG.Cohomology.MonoidalDerived.SymmetricMonoidalDerivedCategory`: a symmetric monoidal structure
+  on the derived category with these properties.
+* `DCAG.Cohomology.MonoidalDerived.symmetricMonoidalDerivedCategory`: the structure on `D(O_X)`.
+* `DCAG.Cohomology.MonoidalDerived.derivedCategoryMonoidalCategory`: its monoidal structure.
 
 ## Main results
 
-* `DCAG.Cohomology.MonoidalDerived.symmetricMonoidalDerivedCategory` constructs this
-  structure for every ringed space.
-* `CochainComplex.KFlatMonoidal.braiding_derivedTensorIso` and
-  `CochainComplex.KFlatMonoidal.associator_derivedTensorIso`: for a monoidal abelian category
-  with K-flat resolutions, the comparison isomorphism of the localized monoidal structure on
-  `D(A)` carries the associator and the braiding of `Comp(A)` to those of `D(A)`.
-* `CochainComplex.KFlatMonoidal.rightUnitor_derivedTensorIso` and
-  `CochainComplex.KFlatMonoidal.leftUnitor_derivedTensorIso`: that comparison, together with
-  `CochainComplex.KFlatMonoidal.derivedUnitIso`, carries the two unitors of `Comp(A)` to those
-  of `D(A)`.  Both rest on `CochainComplex.KFlatMonoidal.epsilon_kFlatQRestriction`, which
-  identifies the unit constraint of the restriction of `DerivedCategory.Q` with
-  `derivedUnitIso` just as `mu_kFlatQRestriction` identifies its tensorator with
-  `derivedTensorIso`.
-
-## Implementation notes
-
-The monoidal and symmetric structures, the comparison and the unit isomorphism are Tag 0FPT at
-the ringed site of opens of `X`, instantiated exactly as Tag 0FP8 instantiates Tag 0FPQ in
-`library/Preliminaries/CohomologyOfSheaves/InternalHom/MonoidalStructure.lean`.  What is new is
-the clause "with the usual associativity and commutativity constraints", which Tag 0FPT does
-not record: there the constraints hold by construction but are not stated as equations, so
-nothing could be cited for them.
-
-They are supplied here by exhibiting the comparison as the tensorator of a braided monoidal
-functor.  The K-flat complexes are a full monoidal subcategory of `Comp(A)` -- they contain the
-unit and are closed under the tensor product, which `CochainComplex.KFlatMonoidal` proves from
-the right unitor and the associator -- and `CochainComplex.KFlatMonoidal.toKFlatObjects` sends
-them to the K-flat objects of `K(A)`.  That functor is braided monoidal, its tensorator being
-the comparison of the first localization, and its composite with `kFlatQ` is therefore a
-braided monoidal functor from the K-flat complexes to `D(A)`.  Transporting along
-`CochainComplex.KFlatMonoidal.derivedQIso` turns it into a braided monoidal structure on the
-restriction of `DerivedCategory.Q` whose tensorator is `derivedTensorIso`.  The two clauses are
-then the associativity axiom and the braiding axiom of that functor, so no coherence diagram is
-verified here either.
-
-K-flatness of a tensor product is not a hypothesis of the associativity clause:
-`CochainComplex.KFlatMonoidal.kFlat_tensor` supplies it.
-
-Two naming points.  `CochainComplex.KFlatMonoidal` already contains a `KFlat` for complexes of
-modules over a ring, so K-flatness for a bifunctor is spelled out in full here.  The generic
-half of the file is stated in `CochainComplex.KFlatMonoidal`, the namespace of the construction
-it extends, rather than in the ringed space namespace, since it uses nothing about sheaves of
-modules.
+* `CochainComplex.KFlatMonoidal.associator_derivedTensorIso`,
+  `CochainComplex.KFlatMonoidal.braiding_derivedTensorIso`,
+  `CochainComplex.KFlatMonoidal.rightUnitor_derivedTensorIso`,
+  `CochainComplex.KFlatMonoidal.leftUnitor_derivedTensorIso`: the constraints of `D(A)` on K-flat
+  complexes.
 
 ## References
 
@@ -162,8 +130,7 @@ instance kFlatComplexes_tensorLE :
       (kFlatComplexes (curriedTensor A)) (kFlatComplexes (curriedTensor A)) where
   prop_tensor _ _ hX hY := kFlat_tensor A hX hY
 
-/-- The K-flat complexes are a monoidal object property, hence a full monoidal subcategory of
-`Comp(A)`. -/
+/-- The K-flat complexes form a monoidal subcategory of the complexes. -/
 instance kFlatComplexes_isMonoidal : (kFlatComplexes (curriedTensor A)).IsMonoidal where
 
 section
@@ -193,7 +160,7 @@ def toKFlatObjects :
       (kFlatObjects (curriedTensor A)).FullSubcategory :=
   (kFlatObjects (curriedTensor A)).lift
     ((kFlatComplexes (curriedTensor A)).ι ⋙
-      HomotopyCategory.quotient A (ComplexShape.up ℤ)) (fun X => X.property)
+      HomotopyCategory.quotient A (ComplexShape.up ℤ)) (fun X ↦ X.property)
 
 /-- `toKFlatObjects` is monoidal, with the structure of the quotient functor `Comp(A) ⥤ K(A)`. -/
 instance toKFlatObjectsMonoidal : (toKFlatObjects A).Monoidal :=
@@ -212,23 +179,19 @@ localization. -/
   have h1 : (Functor.LaxMonoidal.μ (toKFlatObjects A) K L).hom =
       Functor.LaxMonoidal.μ ((kFlatComplexes (curriedTensor A)).ι ⋙
         HomotopyCategory.quotient A (ComplexShape.up ℤ)) K L := rfl
-  rw [h1, Functor.LaxMonoidal.comp_μ, ObjectProperty.ι_μ,
-    CategoryTheory.Functor.map_id, Category.comp_id]
-  rfl
+  exact h1.trans ((Functor.LaxMonoidal.comp_μ _ _ _ _).trans ((whisker_eq _
+    ((congrArg _ (ObjectProperty.ι_μ _ _ _)).trans (CategoryTheory.Functor.map_id _ _))).trans
+      (Category.comp_id _)))
 
-/-- The unit constraint of `toKFlatObjects` is the identity.  The unit of `K(A)` is the image
-of the unit of `Comp(A)` -- the first localization is taken at `Iso.refl (homotopyUnit A)` --
-and both inclusions of a full monoidal subcategory are strictly unital, so nothing is left to
-compare.  This is the unit counterpart of `mu_toKFlatObjects_hom` and is proved the same
-way. -/
+/-- The unit constraint of `toKFlatObjects` is the identity. -/
 @[simp] lemma epsilon_toKFlatObjects_hom :
     (Functor.LaxMonoidal.ε (toKFlatObjects A)).hom = 𝟙 _ := by
   have h1 : (Functor.LaxMonoidal.ε (toKFlatObjects A)).hom =
       Functor.LaxMonoidal.ε ((kFlatComplexes (curriedTensor A)).ι ⋙
         HomotopyCategory.quotient A (ComplexShape.up ℤ)) := rfl
-  rw [h1, Functor.LaxMonoidal.comp_ε, ObjectProperty.ι_ε,
-    CategoryTheory.Functor.map_id, Category.comp_id]
-  rfl
+  exact h1.trans ((Functor.LaxMonoidal.comp_ε _ _).trans ((whisker_eq _
+    ((congrArg _ (ObjectProperty.ι_ε _)).trans (CategoryTheory.Functor.map_id _ _))).trans
+      (Category.comp_id _)))
 
 /-- `epsilon_toKFlatObjects_hom` read in the full subcategory of K-flat objects. -/
 @[simp] lemma epsilon_toKFlatObjects :
@@ -255,8 +218,8 @@ def kFlatQRestriction :
 /-- The two routes from a K-flat complex to `D(A)` agree: passing through the homotopy
 category is `derivedQIso`, naturally in the complex. -/
 def kFlatToDerivedFunctorIso : kFlatToDerivedFunctor A ≅ kFlatQRestriction A :=
-  NatIso.ofComponents (fun K => derivedQIso A K.obj)
-    (fun _ => (DerivedCategory.quotientCompQhIso A).hom.naturality _)
+  NatIso.ofComponents (fun K ↦ derivedQIso A K.obj)
+    (fun _ ↦ (DerivedCategory.quotientCompQhIso A).hom.naturality _)
 
 /-- The localization of the K-flat objects of `K(A)` at the quasi-isomorphisms is monoidal. -/
 @[instance_reducible]
@@ -305,8 +268,7 @@ def kFlatToDerivedLaxBraided :
   letI := kFlatQLaxBraided A hres
   inferInstanceAs (toKFlatObjects A ⋙ kFlatQ (curriedTensor A)).LaxBraided
 
-/-- **`DerivedCategory.Q` is monoidal on the K-flat complexes**, by transport of the composite
-of the two localizations along `kFlatToDerivedFunctorIso`. -/
+/-- The functor `DerivedCategory.Q` is monoidal on the K-flat complexes. -/
 @[instance_reducible]
 def kFlatQRestrictionMonoidal :
     letI := derivedMonoidal A hres
@@ -315,9 +277,7 @@ def kFlatQRestrictionMonoidal :
   letI := kFlatToDerivedMonoidal A hres
   Functor.Monoidal.transport (kFlatToDerivedFunctorIso A)
 
-/-- **`DerivedCategory.Q` is braided on the K-flat complexes.**  A transported monoidal
-structure makes the transporting isomorphism monoidal, which is what carries the braiding
-across. -/
+/-- The functor `DerivedCategory.Q` is braided on the K-flat complexes. -/
 @[instance_reducible]
 def kFlatQRestrictionLaxBraided :
     letI := derivedMonoidal A hres
@@ -329,24 +289,12 @@ def kFlatQRestrictionLaxBraided :
   letI := kFlatToDerivedMonoidal A hres
   letI := kFlatToDerivedLaxBraided A hres
   letI := Functor.Monoidal.transport (kFlatToDerivedFunctorIso A)
-  letI : NatTrans.IsMonoidal (kFlatToDerivedFunctorIso A).hom := by
-    constructor
-    · rfl
-    · intro K L
-      rw [Functor.Monoidal.transport_μ (kFlatToDerivedFunctorIso A)]
-      simp
-      rfl
+  letI : NatTrans.IsMonoidal (kFlatToDerivedFunctorIso A).hom :=
+    Functor.Monoidal.natTransIsMonoidal_of_transport _
   Functor.LaxBraided.ofNatIso (kFlatToDerivedFunctorIso A)
 
-/-- The tensorator of the restriction of `DerivedCategory.Q` to the K-flat complexes is the
-comparison isomorphism `derivedTensorIso`.  Both are the comparison of the second localization
-followed by the image of the comparison of the first; the two spellings differ only by the
-tensorator of the inclusion of the K-flat complexes, which is an identity.
-
-Everything here is in term mode on purpose.  A K-flat object of `K(A)` is written
-`⟨Q(K), hK⟩` with `hK` a K-flatness proof for the complex `K`, and that is type-correct only
-after unfolding `HomotopyCategory.quotient`, which `rw` and `simp` will not do when they build
-a motive; so no rewriting tactic can act on these goals at all. -/
+/-- The tensor constraint of `DerivedCategory.Q` on the K-flat complexes is the comparison
+isomorphism `derivedTensorIso`. -/
 lemma mu_kFlatQRestriction {K L : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K)
     (hL : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) L) :
@@ -362,7 +310,7 @@ lemma mu_kFlatQRestriction {K L : CochainComplex A ℤ}
         (Functor.LaxMonoidal.μ (toKFlatObjects A) ⟨K, hK⟩ ⟨L, hL⟩).hom =
       DerivedCategory.Qh.map (homotopyMu A K L).hom :=
     congrArg _ (mu_toKFlatObjects_hom A ⟨K, hK⟩ ⟨L, hL⟩)
-  exact (congrArg (fun m =>
+  exact (congrArg (fun m ↦
       ((derivedQIso A K).inv ⊗ₘ (derivedQIso A L).inv) ≫
         (Functor.LaxMonoidal.μ (kFlatQ (curriedTensor A))
               ⟨(HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K, hK⟩
@@ -385,17 +333,7 @@ lemma epsilon_kFlatToDerivedFunctor :
   rw [epsilon_toKFlatObjects]
   exact (congrArg _ (CategoryTheory.Functor.map_id _ _)).trans (Category.comp_id _)
 
-/-- **The unit constraint of the restriction of `DerivedCategory.Q` to the K-flat complexes is
-`derivedUnitIso`.**  This is the unit counterpart of `mu_kFlatQRestriction`: the monoidal
-structure on the restriction is transported along `kFlatToDerivedFunctorIso`, so its unit is
-the unit of the composite of the two localizations followed by that isomorphism at the unit
-complex; the former is an identity by `epsilon_kFlatToDerivedFunctor` and the latter is
-`derivedUnitIso` by construction.
-
-Term mode, for the reason given on `mu_kFlatQRestriction`: the goals mention the unit of the
-full subcategory of K-flat complexes, which is type-correct only after unfolding
-`HomotopyCategory.quotient` and `DerivedCategory.quotientCompQhIso`, and no rewriting tactic
-will unfold those while building a motive. -/
+/-- The unit constraint of `DerivedCategory.Q` on the K-flat complexes is `derivedUnitIso`. -/
 lemma epsilon_kFlatQRestriction :
     letI := derivedMonoidal A hres
     letI := kFlatQRestrictionMonoidal A hres
@@ -407,10 +345,8 @@ lemma epsilon_kFlatQRestriction :
     epsilon_kFlatToDerivedFunctor A hres]
   exact Category.id_comp _
 
-/-- **The right unit constraint of `D(A)` is the one of `Comp(A)`**: the comparison
-isomorphism on K-flat complexes and the unit isomorphism carry the right unitor of `Comp(A)`
-to the right unitor of `D(A)`.  This is the right unitality axiom of `kFlatQRestriction`,
-whose unit and tensorator are `derivedUnitIso` and `derivedTensorIso`. -/
+/-- On K-flat complexes, the comparison isomorphism sends the right unitor of complexes to that of
+`D(A)`. -/
 theorem rightUnitor_derivedTensorIso {K : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K) :
     letI := derivedMonoidal A hres
@@ -424,9 +360,8 @@ theorem rightUnitor_derivedTensorIso {K : CochainComplex A ℤ}
     ← mu_kFlatQRestriction A hres hK (kFlat_tensorUnit A)]
   exact Functor.LaxMonoidal.right_unitality (kFlatQRestriction A) ⟨K, hK⟩
 
-/-- **The left unit constraint of `D(A)` is the one of `Comp(A)`.**  The mirror of
-`rightUnitor_derivedTensorIso`, and the left unitality axiom of the same functor; it needs no
-braiding, the two unitality axioms being independent fields of a lax monoidal functor. -/
+/-- On K-flat complexes, the comparison isomorphism sends the left unitor of complexes to that of
+`D(A)`. -/
 theorem leftUnitor_derivedTensorIso {K : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K) :
     letI := derivedMonoidal A hres
@@ -440,9 +375,8 @@ theorem leftUnitor_derivedTensorIso {K : CochainComplex A ℤ}
     ← mu_kFlatQRestriction A hres (kFlat_tensorUnit A) hK]
   exact Functor.LaxMonoidal.left_unitality (kFlatQRestriction A) ⟨K, hK⟩
 
-/-- **The commutativity constraint of `D(A)` is the one of `Comp(A)`**: the comparison
-isomorphism on K-flat complexes carries the braiding of `Comp(A)` to the braiding of `D(A)`.
-For complexes of modules the former is the Koszul symmetry. -/
+/-- On K-flat complexes, the comparison isomorphism sends the braiding of complexes to that of
+`D(A)`. -/
 theorem braiding_derivedTensorIso {K L : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K)
     (hL : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) L) :
@@ -460,8 +394,7 @@ theorem braiding_derivedTensorIso {K L : CochainComplex A ℤ}
   rw [← mu_kFlatQRestriction A hres hK hL, ← mu_kFlatQRestriction A hres hL hK]
   exact Functor.LaxBraided.braided (F := kFlatQRestriction A) ⟨K, hK⟩ ⟨L, hL⟩
 
-/-- **The associativity constraint of `D(A)` is the one of `Comp(A)`**: the comparison
-isomorphism on K-flat complexes carries the associator of `Comp(A)` to the associator of
+/-- On K-flat complexes, the comparison isomorphism sends the associator of complexes to that of
 `D(A)`. -/
 theorem associator_derivedTensorIso {K L N : CochainComplex A ℤ}
     (hK : _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K)
@@ -505,31 +438,27 @@ variable [HasSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 variable [HasDerivedCategory.{d} (Mod R)]
 
-/- The monoidal structures on `Mod(O)` and `Comp(Mod(O))` with both site universes pinned at
-the single universe `u` of the site, of
-`library/Preliminaries/CohomologyOnSites/Monoidal/DerivedCategory.lean`, back in scope.  This
-is the configuration of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Monoidal/DerivedTensorConstraints.lean`. -/
 attribute [local instance] DCAG.SheafOfModules.DerivedMonoidal.monoidalCategoryMod
   DCAG.SheafOfModules.DerivedMonoidal.symmetricCategoryMod
   DCAG.SheafOfModules.DerivedMonoidal.monoidalPreadditiveMod
   DCAG.SheafOfModules.DerivedMonoidal.monoidalClosedMod
-  DCAG.SheafOfModules.DerivedMonoidal.hasTensorMod
   DCAG.SheafOfModules.DerivedMonoidal.monoidalComplexes
 
 /-! ### The two constraint clauses -/
 
-/-- The commutativity constraint of `D(Mod(O))` is the one of complexes: on K-flat complexes
-the comparison carries the Koszul symmetry of Tag 0FNG to the braiding of `D(Mod(O))`. -/
-abbrev BraidingComparison [Monoidal R] [Symmetric R] (cmp : Comparison R) : Prop :=
+/-- On K-flat complexes, the comparison sends the Koszul symmetry to the braiding of `D(Mod(O))`. It
+is reducible since it only abbreviates an equation. -/
+abbrev BraidingComparison [MonoidalCategory (DerivedModules R)]
+    [SymmetricCategory (DerivedModules R)] (cmp : Comparison R) : Prop :=
   ∀ (K L : Complexes R) (hK : KFlat R K) (hL : KFlat R L),
     (cmp K L hK hL).hom ≫ (DerivedCategory.Q (C := Mod R)).map (β_ K L).hom =
       (β_ ((DerivedCategory.Q (C := Mod R)).obj K)
           ((DerivedCategory.Q (C := Mod R)).obj L)).hom ≫ (cmp L K hL hK).hom
 
-/-- The associativity constraint of `D(Mod(O))` is the one of complexes: on K-flat complexes
-the comparison carries the associator of total tensor products to that of `D(Mod(O))`. -/
-abbrev AssociatorComparison [Monoidal R] (cmp : Comparison R) : Prop :=
+/-- On K-flat complexes, the comparison sends the associator of total tensor products to that of
+`D(Mod(O))`. It is reducible since it only abbreviates an equation. -/
+abbrev AssociatorComparison [MonoidalCategory (DerivedModules R)]
+    (cmp : Comparison R) : Prop :=
   ∀ (K L N : Complexes R) (hK : KFlat R K) (hL : KFlat R L) (hN : KFlat R N),
     ((cmp K L hK hL).hom ▷ (DerivedCategory.Q (C := Mod R)).obj N) ≫
         (cmp (K ⊗ L) N
@@ -543,15 +472,14 @@ abbrev AssociatorComparison [Monoidal R] (cmp : Comparison R) : Prop :=
 
 /-! ### The statement -/
 
-/-- A symmetric monoidal structure on the derived category of modules on a ringed site, whose
-tensor product is the derived tensor product -- on K-flat complexes the total tensor product --
-whose unit is the structure sheaf in degree zero, and whose associativity and commutativity
-constraints are those of complexes. -/
+/-- A symmetric monoidal structure on the derived category of modules on a ringed site whose tensor
+product is the derived tensor product, whose unit is the structure sheaf in degree zero, and whose
+associativity and commutativity constraints are those of complexes. -/
 public structure SymmetricMonoidalDerivedCategory where
   /-- The monoidal structure on `D(Mod(O))`. -/
-  monoidal : Monoidal R
+  monoidal : MonoidalCategory (DerivedModules R)
   /-- The symmetric braiding on `D(Mod(O))`. -/
-  symmetric : Symmetric R
+  symmetric : SymmetricCategory (DerivedModules R)
   /-- The isomorphism between the tensor product in `D(Mod(O))` of the images of two K-flat
   complexes and the image of their total tensor product. -/
   comparison : Comparison R
@@ -565,10 +493,8 @@ public structure SymmetricMonoidalDerivedCategory where
 
 /-! ### The construction -/
 
-/-- **The derived category of modules on a ringed site is a symmetric monoidal category**, with
-tensor product the derived tensor product, unit the structure sheaf in degree zero, and the
-usual associativity and commutativity constraints.  The first four clauses are Tag 0FPT; the
-last two are what this file adds. -/
+/-- The derived category of modules on a ringed site is symmetric monoidal with the derived tensor
+product. -/
 def symmetricMonoidalDerivedSite : SymmetricMonoidalDerivedCategory R where
   monoidal := (symmetricMonoidalDerived R).monoidal
   symmetric := (symmetricMonoidalDerived R).symmetric
@@ -584,10 +510,8 @@ def symmetricMonoidalDerivedSite : SymmetricMonoidalDerivedCategory R where
 /-! ### The ringed space -/
 
 open AlgebraicGeometry in
-/-- **The derived category of modules on a ringed space is a symmetric monoidal category**, with
-tensor product the derived tensor product, unit the structure sheaf in degree zero, and the
-usual associativity and commutativity constraints.  This is the ringed site statement at the
-site of opens of `X`, exactly as Tag 0FP8 is Tag 0FPQ there. -/
+/-- The derived category of modules on a ringed space is symmetric monoidal with the derived tensor
+product. -/
 @[stacks 0FPB]
 public def symmetricMonoidalDerivedCategory (X : RingedSpace.{u, u})
     [HasDerivedCategory.{d} (Mod X.sheaf)] :

@@ -2,51 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleSubmoduleGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcompSlice
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 
 /-!
-# Restricting and glueing submodules along étale morphisms of algebraic spaces
+# Restriction and glueing of submodules along étale morphisms
 
-Let `X` be an algebraic space over a scheme `S` and `M` an `𝒪_X`-module.  A *submodule* of `M`
-is a `SheafOfModules.Submodule`: a family of submodules of the modules of sections, stable under
-restriction, whose membership condition is local.  This file does two things with them.
-
-* Along an étale morphism `g : Y ⟶ X` a submodule `N ⊆ M` restricts to a submodule
-  `N|_Y ⊆ M|_Y` of the étale pullback, with the same sections over every chart: the sections of
-  `M|_Y` over a chart `V` of `Y` *are* the sections of `M` over the composite chart `g ∘ V`.
-* Given a family of étale morphisms `gᵢ : Yᵢ ⟶ X` and submodules `Nᵢ ⊆ M|_{Yᵢ}`, the *glued*
-  submodule consists of the sections of `M` whose restriction along every chart morphism
-  `gᵢ ∘ V ⟶ T` lies in `Nᵢ`.  It restricts to each `Nᵢ` as soon as the family is compatible on
-  the chart morphisms between the members, in the sense of
-  `AlgebraicGeometry.Space.EtaleSubmoduleFamily.Compatible`.
+Let `X` be an algebraic space over `S` and let `M` be an `𝒪_X`-module. A submodule `N ⊆ M` has a
+restriction `N|_Y ⊆ M|_Y` along an étale morphism `Y ⟶ X`. Conversely, submodules `Nᵢ ⊆ M|_{Yᵢ}` for
+étale morphisms `Yᵢ ⟶ X` that are compatible are the restrictions of one submodule of `M`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.etaleSubmoduleRestrict`: the restriction `N|_Y`.
-* `AlgebraicGeometry.Space.etaleSubmoduleGlue`: the glued submodule of a family.
+* `AlgebraicGeometry.Space.etaleSubmoduleRestrict`: the restriction of a submodule.
+* `AlgebraicGeometry.Space.etaleSubmoduleAlong`: the restriction along a morphism over `X`.
+* `AlgebraicGeometry.Space.EtaleSubmoduleFamily.Compatible`: compatible families of submodules.
+* `AlgebraicGeometry.Space.etaleSubmoduleGlue`: the glued submodule.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleSubmoduleRestrict_etaleSubmoduleGlue`: a compatible family is the
-  family of restrictions of its glued submodule.
-
-## Implementation notes
-
-The restriction is sheaf-local because postcomposition with `g` is continuous: a sieve on a chart
-`V` of `Y` all of whose members restrict a section into `N` is the pullback of the sieve on
-`g ∘ V` of the chart morphisms doing so, and the pushforward of the former is contained in the
-latter.  The glued submodule is sheaf-local because postcomposition is moreover cocontinuous,
-`AlgebraicGeometry.Space.SmallEtale.smallEtalePostcomp_cover_lift`.
-
-No covering condition is needed for either statement; it enters only when properties of the
-glued submodule are deduced from properties of its restrictions.
+* `AlgebraicGeometry.Space.etaleSubmoduleRestrict_etaleSubmoduleGlue`: the glued submodule of a
+  compatible family restricts to its members.
 -/
 
 @[expose] public noncomputable section
@@ -64,17 +45,16 @@ section Restrict
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
   {M : Modules.{u, u} B S hS X.1 X.2}
 
-/-- **The restriction of a submodule along an étale morphism.**  For an étale `g : Y ⟶ X` and a
-submodule `N` of an `𝒪_X`-module `M`, the submodule of the étale pullback `M|_Y` whose sections
-over a chart `V` of `Y` are the sections of `N` over the composite chart `g ∘ V`. -/
+/-- The restriction of a submodule `N ⊆ M` along an étale morphism `g : Y ⟶ X`. Its sections over a
+chart `V` of `Y` are those of `N` over `V` as a chart of `X`. -/
 def etaleSubmoduleRestrict (N : M.Submodule) :
     ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule where
   obj V :=
     { carrier := {x | x ∈ N.obj (op ((smallEtalePostcomp B S hS g hg).obj V.unop))}
       zero_mem' := Submodule.zero_mem _
-      add_mem' := fun h₁ h₂ => Submodule.add_mem _ h₁ h₂
-      smul_mem' := fun c _ h => Submodule.smul_mem _ c h }
-  map {V V'} f := fun _ hx => N.map_mem ((smallEtalePostcomp B S hS g hg).map f.unop).op hx
+      add_mem' := fun h₁ h₂ ↦ Submodule.add_mem _ h₁ h₂
+      smul_mem' := fun c _ h ↦ Submodule.smul_mem _ c h }
+  map {V V'} f := fun _ hx ↦ N.map_mem ((smallEtalePostcomp B S hS g hg).map f.unop).op hx
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine N.isSheaf (X := op ((smallEtalePostcomp B S hS g hg).obj V)) s ?_
@@ -88,18 +68,16 @@ def etaleSubmoduleRestrict (N : M.Submodule) :
     rw [op_comp]
     exact e ▸ h'
 
-/-- A section of `M|_Y` over a chart `V` lies in `N|_Y` if and only if it lies in `N` over the
-chart `g ∘ V`. -/
+/-- A section of `M|_Y` over `V` lies in `N|_Y` if and only if it lies in `N` over `V` as a chart of
+`X`. -/
 @[simp]
 theorem mem_etaleSubmoduleRestrict_obj (N : M.Submodule) (V : SmallEtale B S hS Y.1)
     (s : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V))) :
     s ∈ (etaleSubmoduleRestrict B S hS g hg N).obj (op V) ↔
       s ∈ N.obj (op ((smallEtalePostcomp B S hS g hg).obj V)) := Iff.rfl
 
-/-- **The restriction of a submodule of `M|_Z` along a morphism `k : Y ⟶ Z` over `X`.**  For
-étale `k : Y ⟶ Z` and `h : Z ⟶ X` and a submodule `N` of `M|_Z`, the submodule of `M|_Y`, for the
-composite `k ≫ h`, whose sections over a chart `V` of `Y` are the sections of `N` over the chart
-`k ∘ V` of `Z`. -/
+/-- Let `k : Y ⟶ Z` and `h : Z ⟶ X` be étale and let `N` be a submodule of `M|_Z`. This is the
+restriction of `N` to `Y`, as a submodule of the restriction of `M` along `k ≫ h`. -/
 def etaleSubmoduleAlong {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale B S hS k.hom)
     (h : Z ⟶ X) (hh : IsEtale B S hS h.hom) (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS h hh).obj M).Submodule) :
@@ -107,9 +85,9 @@ def etaleSubmoduleAlong {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale
   obj V :=
     { carrier := {x | x ∈ N.obj (op ((ringedSitePostcomp B S hS k hk).obj V.unop))}
       zero_mem' := Submodule.zero_mem _
-      add_mem' := fun h₁ h₂ => Submodule.add_mem _ h₁ h₂
-      smul_mem' := fun c _ h => Submodule.smul_mem _ c h }
-  map {V V'} f := fun _ hx => N.map_mem ((smallEtalePostcomp B S hS k hk).map f.unop).op hx
+      add_mem' := fun h₁ h₂ ↦ Submodule.add_mem _ h₁ h₂
+      smul_mem' := fun c _ h ↦ Submodule.smul_mem _ c h }
+  map {V V'} f := fun _ hx ↦ N.map_mem ((smallEtalePostcomp B S hS k hk).map f.unop).op hx
   isSheaf := by
     rintro ⟨V⟩ s hs
     refine N.isSheaf (X := op ((smallEtalePostcomp B S hS k hk).obj V)) s ?_
@@ -121,25 +99,26 @@ def etaleSubmoduleAlong {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale
       ((ringedSitePostcomp B S hS k hk).map g).op w'.op s
     exact (congrArg (· ∈ N.obj (op W)) e).mpr h'
 
-/-- **The restriction of a submodule is the étale pullback of the submodule**, as sheaves of
-modules: both have the sections of the submodule over the composite charts. -/
+/-- The sheaf of modules of the restriction of a submodule is the étale restriction of that of the
+submodule. -/
 def etaleSubmoduleRestrictIso (N : M.Submodule) :
     (etaleSubmoduleRestrict B S hS g hg N).toSheafOfModules ≅
       (etaleModulePullback.{u, u} B S hS g hg).obj N.toSheafOfModules :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
-    (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext x; rfl))
+    (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro A A' a; ext x; rfl))
 
-/-- **The restriction of a submodule along `k` is the étale pullback of the submodule.** -/
+/-- The sheaf of modules of `etaleSubmoduleAlong` is the étale restriction of that of the
+submodule. -/
 def etaleSubmoduleAlongIso {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale B S hS k.hom)
     (h : Z ⟶ X) (hh : IsEtale B S hS h.hom) (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS h hh).obj M).Submodule) :
     (etaleSubmoduleAlong B S hS k hk h hh hkh N).toSheafOfModules ≅
       (etaleModulePullback.{u, u} B S hS k hk).obj N.toSheafOfModules :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
-    (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext x; rfl))
+    (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro A A' a; ext x; rfl))
 
-/-- A submodule of the étale pullback along a composite, read as a submodule of the iterated
-étale pullback: the two have the same sections. -/
+/-- A submodule of the étale restriction along `k ≫ h`, as a submodule of the iterated étale
+restriction. -/
 def etaleSubmoduleCompToIter {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale B S hS k.hom)
     (h : Z ⟶ X) (hh : IsEtale B S hS h.hom) (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS (k ≫ h) hkh).obj M).Submodule) :
@@ -149,13 +128,12 @@ def etaleSubmoduleCompToIter {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : Is
   map f := N.map f
   isSheaf := by
     rintro ⟨V⟩ s hs
-    refine N.isSheaf (X := op V) s ?_
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_ hs
+    refine N.isSheaf (X := op V) s ((SmallEtale.topology B S hS Y.1).superset_covering ?_ hs)
     intro W w hw
     exact hw
 
-/-- A submodule of the iterated étale pullback, read as a submodule of the étale pullback along
-the composite. -/
+/-- A submodule of the iterated étale restriction, as a submodule of the étale restriction along
+`k ≫ h`. -/
 def etaleSubmoduleIterToComp {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : IsEtale B S hS k.hom)
     (h : Z ⟶ X) (hh : IsEtale B S hS h.hom) (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS k hk).obj
@@ -165,12 +143,11 @@ def etaleSubmoduleIterToComp {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) (hk : Is
   map f := N.map f
   isSheaf := by
     rintro ⟨V⟩ s hs
-    refine N.isSheaf (X := op V) s ?_
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_ hs
+    refine N.isSheaf (X := op V) s ((SmallEtale.topology B S hS Y.1).superset_covering ?_ hs)
     intro W w hw
     exact hw
 
-/-- Transport of a submodule of an étale pullback along an equality of étale morphisms. -/
+/-- The transport of a submodule of an étale restriction along an equality of étale morphisms. -/
 def etaleSubmoduleCongr {a b : Y ⟶ X} (hab : a = b) (ha : IsEtale B S hS a.hom)
     (hb : IsEtale B S hS b.hom)
     (N : ((etaleModulePullback.{u, u} B S hS a ha).obj M).Submodule) :
@@ -178,18 +155,16 @@ def etaleSubmoduleCongr {a b : Y ⟶ X} (hab : a = b) (ha : IsEtale B S hS a.hom
   subst hab
   exact N
 
-/-- The submodule read through `AlgebraicGeometry.Space.etaleSubmoduleCompToIter` is the same
-sheaf of modules. -/
+/-- The functor `etaleSubmoduleCompToIter` does not change the sheaf of modules of a submodule. -/
 def etaleSubmoduleCompToIterIso {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z)
     (hk : IsEtale B S hS k.hom) (h : Z ⟶ X) (hh : IsEtale B S hS h.hom)
     (hkh : IsEtale B S hS (k ≫ h).hom)
     (N : ((etaleModulePullback.{u, u} B S hS (k ≫ h) hkh).obj M).Submodule) :
     (etaleSubmoduleCompToIter B S hS k hk h hh hkh N).toSheafOfModules ≅ N.toSheafOfModules :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
-    (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext x; rfl))
+    (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro A A' a; ext x; rfl))
 
-/-- The submodule read through `AlgebraicGeometry.Space.etaleSubmoduleIterToComp` is the same
-sheaf of modules. -/
+/-- The functor `etaleSubmoduleIterToComp` does not change the sheaf of modules of a submodule. -/
 def etaleSubmoduleIterToCompIso {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z)
     (hk : IsEtale B S hS k.hom) (h : Z ⟶ X) (hh : IsEtale B S hS h.hom)
     (hkh : IsEtale B S hS (k ≫ h).hom)
@@ -197,17 +172,16 @@ def etaleSubmoduleIterToCompIso {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z)
       ((etaleModulePullback.{u, u} B S hS h hh).obj M)).Submodule) :
     (etaleSubmoduleIterToComp B S hS k hk h hh hkh N).toSheafOfModules ≅ N.toSheafOfModules :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
-    (PresheafOfModules.isoMk (fun _ => Iso.refl _) (by intro A A' a; ext x; rfl))
+    (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro A A' a; ext x; rfl))
 
-/-- Restricting a submodule `K ⊆ M` along `h` and then along `k` gives its restriction along
-`k ≫ h`. -/
+/-- The restriction of `K ⊆ M` along `h` and then along `k` is that along `k ≫ h`. -/
 theorem etaleSubmoduleAlong_restrict {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z)
     (hk : IsEtale B S hS k.hom) (h : Z ⟶ X) (hh : IsEtale B S hS h.hom)
     (hkh : IsEtale B S hS (k ≫ h).hom) (K : M.Submodule) :
     etaleSubmoduleAlong B S hS k hk h hh hkh (etaleSubmoduleRestrict B S hS h hh K) =
       etaleSubmoduleRestrict B S hS (k ≫ h) hkh K := rfl
 
-/-- Transport along an equality of étale morphisms preserves quasi-coherence of a submodule. -/
+/-- The transport of a submodule along an equality of étale morphisms preserves quasi-coherence. -/
 theorem isQuasicoherentOnSite_etaleSubmoduleCongr_iff {a b : Y ⟶ X} (hab : a = b)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (N : ((etaleModulePullback.{u, u} B S hS a ha).obj M).Submodule) :
@@ -216,7 +190,7 @@ theorem isQuasicoherentOnSite_etaleSubmoduleCongr_iff {a b : Y ⟶ X} (hab : a =
   subst hab
   exact Iff.rfl
 
-/-- Transport along an equality of étale morphisms preserves finite type of a submodule. -/
+/-- The transport of a submodule along an equality of étale morphisms preserves finite type. -/
 theorem isFiniteType_etaleSubmoduleCongr_iff {a b : Y ⟶ X} (hab : a = b)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (N : ((etaleModulePullback.{u, u} B S hS a ha).obj M).Submodule) :
@@ -225,8 +199,7 @@ theorem isFiniteType_etaleSubmoduleCongr_iff {a b : Y ⟶ X} (hab : a = b)
   subst hab
   exact Iff.rfl
 
-/-- Transporting the restriction of `K ⊆ M` along `a` by an equality `a = b` gives the
-restriction of `K` along `b`. -/
+/-- The transport along `a = b` of the restriction of `K` along `a` is the restriction along `b`. -/
 theorem etaleSubmoduleCongr_restrict {a b : Y ⟶ X} (hab : a = b)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (K : M.Submodule) :
     etaleSubmoduleCongr B S hS hab ha hb (etaleSubmoduleRestrict B S hS a ha K) =
@@ -236,13 +209,6 @@ theorem etaleSubmoduleCongr_restrict {a b : Y ⟶ X} (hab : a = b)
 
 end Restrict
 
-/-- Restriction along an identity is the identity, on sections of an `𝒪_X`-module. -/
-theorem moduleMap_id_apply {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ) (s : M.val.obj V) :
-    M.val.map (𝟙 V) s = s := by
-  simp only [PresheafOfModules.map_id]
-  rfl
-
 section Glue
 
 variable {X : AlgebraicSpaces B S hS} {ι : Type*} (Y : ι → AlgebraicSpaces B S hS)
@@ -250,9 +216,9 @@ variable {X : AlgebraicSpaces B S hS} {ι : Type*} (Y : ι → AlgebraicSpaces B
   {M : Modules.{u, u} B S hS X.1 X.2}
   (N : ∀ i, ((etaleModulePullback.{u, u} B S hS (g i) (hg i)).obj M).Submodule)
 
-/-- **A family of submodules of the restrictions of `M` is compatible** if the restriction along
-every morphism of charts of `X` from a chart of one member to a chart of another carries the
-submodule of the target member into the submodule of the source member. -/
+/-- Let `gᵢ : Yᵢ ⟶ X` be étale and let `Nᵢ` be submodules of `M|_{Yᵢ}`. The family is compatible if
+the restriction of sections of `M` along every morphism over `X` from a chart of `Yᵢ` to a chart of
+`Yⱼ` maps `Nⱼ` into `Nᵢ`. -/
 def EtaleSubmoduleFamily.Compatible : Prop :=
   ∀ (i j : ι) (V : (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C)
     (V' : (smallEtaleRingedSite B S hS (Y j).1 (Y j).2).C)
@@ -261,24 +227,20 @@ def EtaleSubmoduleFamily.Compatible : Prop :=
     (t : M.val.obj (op ((ringedSitePostcomp B S hS (g j) (hg j)).obj V'))),
     t ∈ (N j).obj (op V') → M.val.map φ.op t ∈ (N i).obj (op V)
 
-/-- **The glued submodule of a family.**  The sections of `M` over a chart `T` of `X` whose
-restriction along every chart morphism `gᵢ ∘ V ⟶ T` from a chart of a member lies in the
-submodule of that member. -/
+/-- The glued submodule of a family `Nᵢ ⊆ M|_{Yᵢ}`: the sections of `M` over a chart `T` whose
+restriction along every morphism to `T` from a chart of some `Yᵢ` lies in `Nᵢ`. -/
 def etaleSubmoduleGlue : M.Submodule where
   obj T :=
     { carrier := {s | ∀ (i : ι) (V : (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).C)
         (φ : (ringedSitePostcomp B S hS (g i) (hg i)).obj V ⟶ T.unop),
           M.val.map φ.op s ∈ (N i).obj (op V)}
-      add_mem' := fun {a b} ha hb i V φ => by
-        change M.val.map φ.op (a + b) ∈ _
-        rw [show M.val.map φ.op (a + b) = M.val.map φ.op a + M.val.map φ.op b from
-          map_add (M.val.map φ.op).hom a b]
-        exact Submodule.add_mem _ (ha i V φ) (hb i V φ)
-      zero_mem' := fun i V φ => by
-        change M.val.map φ.op 0 ∈ _
-        rw [show M.val.map φ.op 0 = 0 from map_zero (M.val.map φ.op).hom]
-        exact Submodule.zero_mem _
-      smul_mem' := fun r a ha i V φ =>
+      add_mem' := fun {a b} ha hb i V φ ↦
+        (congrArg (· ∈ (N i).obj (op V)) (map_add (M.val.map φ.op).hom a b)).mpr
+          (Submodule.add_mem _ (ha i V φ) (hb i V φ))
+      zero_mem' := fun i V φ ↦
+        (congrArg (· ∈ (N i).obj (op V)) (map_zero (M.val.map φ.op).hom)).mpr
+          (Submodule.zero_mem _)
+      smul_mem' := fun r a ha i V φ ↦
         (PresheafOfModules.map_smul M.val φ.op r a) ▸ Submodule.smul_mem _ _ (ha i V φ) }
   map {T T'} f s hs i V φ :=
     (PresheafOfModules.map_comp_apply M.val f φ.op s) ▸ hs i V (φ ≫ f.unop)
@@ -298,13 +260,13 @@ def etaleSubmoduleGlue : M.Submodule where
     rw [← e]
     exact h
 
-/-- **A compatible family is the family of restrictions of its glued submodule.** -/
+/-- The restriction of the glued submodule of a compatible family to `Yₖ` is `Nₖ`. -/
 theorem etaleSubmoduleRestrict_etaleSubmoduleGlue
     (hN : EtaleSubmoduleFamily.Compatible B S hS Y g hg N) (k : ι) :
     etaleSubmoduleRestrict B S hS (g k) (hg k) (etaleSubmoduleGlue B S hS Y g hg N) = N k := by
-  refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V => ?_)
+  refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V ↦ ?_)
   ext s
-  refine ⟨fun hs => ?_, fun hs i V' φ => hN i k V' V.unop φ s hs⟩
+  refine ⟨fun hs ↦ ?_, fun hs i V' φ ↦ hN i k V' V.unop φ s hs⟩
   have h := hs k V.unop (𝟙 _)
   simp only [op_id, PresheafOfModules.map_id] at h
   exact h

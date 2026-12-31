@@ -9,7 +9,6 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.StalkProduct.Defs
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FibreTensorStalkInstance
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
 import Preliminaries.CommutativeAlgebra.LinearAlgebra.TensorProduct.RankOne
 
 /-!

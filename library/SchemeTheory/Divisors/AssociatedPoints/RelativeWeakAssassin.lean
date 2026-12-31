@@ -2,41 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/RelativeWeakAssassin.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The relative weak assassin
 
-For a morphism of schemes `f : X ⟶ S` and an `𝒪_X`-module `F`, the *relative weak assassin*
-`WeakAss_{X/S}(F)` is the union over the points of `S` of the images in `X` of the weakly
-associated points of the restriction of `F` to the scheme-theoretic fibre. For a morphism
-locally of finite type it coincides with the relative assassin `Ass_{X/S}(F)`.
+For a morphism of schemes `f : X ⟶ S` and an `𝒪_X`-module `F`, the relative weak assassin is the
+union of the weakly associated points of the restrictions of `F` to the fibres.
 
 ## Main definitions
 
-* `AlgebraicGeometry.relativeWeaklyAssociatedPoints` is the relative weak assassin.
+* `AlgebraicGeometry.relativeWeaklyAssociatedPoints`: the relative weak assassin.
 
 ## Main results
 
-* `AlgebraicGeometry.relativeWeaklyAssociatedPoints_eq_relativeAssassin`: for a morphism
-  locally of finite type the relative weak assassin is the relative assassin
-  `DCAG.Divisors.relativeAssassin`.
-
-## Implementation notes
-
-The set lives in the total space: the weakly associated points of each fibre are carried into
-`X` by the canonical fibre inclusion `AlgebraicGeometry.Scheme.Hom.fiberι`, exactly as for
-`DCAG.Divisors.relativeAssassin`. Quasi-coherence is not needed to form the set, so the
-definition applies to every sheaf of modules; and the fibres of a morphism locally of finite
-type are locally Noetherian, where weakly associated and associated points agree for every
-module, so the source's quasi-coherence hypothesis is unnecessary in the comparison too.
+* `AlgebraicGeometry.relativeWeaklyAssociatedPoints_eq_relativeAssassin`: for `f` locally of finite
+  type it is the relative assassin.
 
 ## References
 
@@ -52,16 +38,16 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 05AV.** The relative weak assassin of an `𝒪_X`-module `F` along
-`f : X ⟶ S`, viewed as a set of points of `X`. -/
+/-- The relative weak assassin of an `𝒪_X`-module `F` along `f : X ⟶ S`, viewed as a set of points
+of `X`. -/
 @[stacks 05AV]
 noncomputable abbrev relativeWeaklyAssociatedPoints {X S : Scheme.{u}} (f : X ⟶ S)
     (F : X.Modules) : Set X :=
   ⋃ s : S, (f.fiberι s) ''
     (DCAG.Divisors.weaklyAssociatedPoints ((Scheme.Modules.pullback (f.fiberι s)).obj F))
 
-/-- **Stacks Project, Tag 05F2.** For a morphism locally of finite type the relative weak
-assassin of a module is its relative assassin. -/
+/-- For a morphism locally of finite type the relative weak assassin of a module is its relative
+assassin. -/
 @[stacks 05F2]
 theorem relativeWeaklyAssociatedPoints_eq_relativeAssassin {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (F : X.Modules) :

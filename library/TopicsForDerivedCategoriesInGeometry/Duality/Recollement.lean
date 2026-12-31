@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DualityRightAdjoint
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.NonVacuity
 public import TopicsForDerivedCategoriesInGeometry.Duality.Defs
@@ -76,7 +87,8 @@ theorem exists_of_isEquivalence (R : Recollement DZ D DU) (F : DZ ⥤ DZ') (G : 
   have : eF.inverse.IsTriangulated := eF.toAdjunction.isTriangulated_rightAdjoint
   have : eG.inverse.IsTriangulated := eG.toAdjunction.isTriangulated_rightAdjoint
   have : e₀.inverse.IsTriangulated := e₀.toAdjunction.isTriangulated_rightAdjoint
-  exact ⟨Recollement.transport eF eG e₀ R, ⟨Iso.refl _⟩, ⟨Iso.refl _⟩, ⟨Iso.refl _⟩⟩
+  exact ⟨Recollement.transport eF eG e₀ R, ⟨eqToIso (R.transport_iLower eF eG e₀)⟩,
+    ⟨eqToIso (R.transport_iStar eF eG e₀)⟩, ⟨eqToIso (R.transport_jShriek eF eG e₀)⟩⟩
 
 end DCAG.WeakApproximability.Recollement
 
@@ -89,8 +101,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

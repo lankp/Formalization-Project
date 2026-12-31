@@ -2,10 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/BoundedBelowCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedGlobalSectionsAtModel
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DetectingBoundedBelow
 import Preliminaries.Tags.StacksAttribute
@@ -21,33 +36,22 @@ public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
 public import Preliminaries.CohomologyOnSites.DerivedTensor.InterfaceUnitNaturality
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
 public import Preliminaries.ModulesOnSites.Flat
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedGlobalSectionsCohomology
 
 /-!
-# Detecting boundedness below with a perfect generator on an algebraic space
-
-Let `X` be a quasi-compact and quasi-separated algebraic space, `G` a perfect object of `D(𝒪_X)`
-generating `D_QCoh(𝒪_X)` and `E` an object of `D_QCoh(𝒪_X)`. Then `E` is bounded below if and
-only if `Hom(G[-i], E) = 0` for `i ≪ 0`, if and only if `Ext^i(G, E) = 0` for `i ≪ 0`, if and only
-if `RHom_X(G, E)` is bounded below, if and only if `H^i(X, G^∨ ⊗^L E) = 0` for `i ≪ 0`, if and only
-if `RΓ(X, G^∨ ⊗^L E)` is bounded below, if and only if these hold for every perfect `P` in place of
-`G` together with the vanishing of `H^i(X, P ⊗^L E)` for `i ≪ 0` (Stacks 0GFI).
+# Extensions of a perfect complex and cohomology
 
 ## Main results
 
-* `AlgebraicGeometry.Space.subsingleton_hom_shift_iff_isZero_homology_tensorDual`:
-  `Ext^i(P, E) = H^i(X, P^∨ ⊗^L E)` for perfect `P`, as a vanishing statement.
-
-## Implementation notes
-
-`Ext^i_X(G, E)` is `Hom_{D(𝒪_X)}(G, E[i])`. `RΓ(X, -)` and `RHom_X(G, -) = RΓ(X, R𝓗om(G, -))`
-are read in `D(Γ(X, 𝒪_X))`; their membership in `D⁺(ℤ)` is the vanishing of their cohomology in
-all sufficiently negative degrees, which does not depend on the ring of scalars. Generation of
-`D_QCoh(𝒪_X)` by `G` is the condition that an object of `D_QCoh(𝒪_X)` receiving only zero morphisms
-from the shifts of `G` is zero.
+* `AlgebraicGeometry.Space.subsingleton_hom_shift_iff_isZero_homology_tensorDual`: for `P` perfect,
+  `Ext^i(P, E)` vanishes if and only if `H^i(X, P^∨ ⊗ E)` does.
+* `AlgebraicGeometry.Space.isZero_homology_globalDerivedHom_iff`: the cohomology of `RHom(P, E)` in
+  degree `i` vanishes if and only if `Ext^i(P, E)` does.
 
 ## References
 
 * [Stacks Project, Tag 0GFI](https://stacks.math.columbia.edu/tag/0GFI)
+* [Stacks Project, Tag 0B6E](https://stacks.math.columbia.edu/tag/0B6E)
 -/
 
 -- This file uses the locally small derived-category models below, which are not
@@ -60,8 +64,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -72,7 +74,7 @@ attribute [local instance 20000] ModuleCat.hasDerivedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **`Ext^i(P, E) = H^i(X, P^∨ ⊗^L E)` for a perfect `P`, as a vanishing statement.** -/
+/-- For `P` perfect, `Ext^i(P, E) = 0` if and only if `H^i(X, P^∨ ⊗ E) = 0`. -/
 theorem subsingleton_hom_shift_iff_isZero_homology_tensorDual (X : AlgebraicSpaces B S hS)
     (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
@@ -90,7 +92,7 @@ theorem subsingleton_hom_shift_iff_isZero_homology_tensorDual (X : AlgebraicSpac
     (Iso.homCongr (Iso.refl _) φ).subsingleton_congr).trans ?_
   exact subsingleton_iff_forall_eq _
 
-/-- `H^i(RHom_X(P, E)) = 0` exactly when `Ext^i(P, E) = 0` (Stacks 0B6E). -/
+/-- The cohomology of `RHom(P, E)` in degree `i` vanishes if and only if `Ext^i(P, E) = 0`. -/
 theorem isZero_homology_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
     (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj

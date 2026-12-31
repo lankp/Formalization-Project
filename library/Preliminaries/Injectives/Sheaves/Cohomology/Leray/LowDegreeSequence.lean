@@ -2,21 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Leray/LowDegreeSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
-public import Preliminaries.Injectives.Sheaf.AbelianSheavesOnSpace
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Preliminaries.DerivedCategories.RightDerivedEdge
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.CohomologyOfSheaves.Leray.AbelianSheafSpectralSequence
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Preliminaries.DerivedCategories.RightDerivedCoEdge
-public import Preliminaries.DerivedCategories.RightDerivedDeltaOne
 public import Preliminaries.CohomologyOfSheaves.Locality.AbelianCohomologySheafOnSections
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.DerivedCategories.RightDerivedDeltaOne
+public import Preliminaries.Injectives.Sheaf.AbelianSheavesOnSpace
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The low-degree Leray sequence of abelian sheaves
@@ -59,7 +56,8 @@ universe u v
 
 namespace DCAG.Cohomology.LerayLowDegree
 
-/-- Abelian sheaves in any universe containing that of the space admit sheafification. -/
+/-- Presheaves of abelian groups on a topological space have a sheafification, in every universe
+that contains that of the space. -/
 theorem abelianSheafHasSheafify (X : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u v} := by
   let : PreservesLimits (forget AddCommGrpCat.{max u v}) :=
@@ -70,48 +68,47 @@ theorem abelianSheafHasSheafify (X : TopCat.{u}) :
 
 attribute [local instance] abelianSheafHasSheafify
 
-/-- **Abelian sheaves have enough injectives** ([Stacks, Tag 01DG]), in any coefficient universe
-containing that of the space.  The site `Opens X` is `u`-small, hence essentially small in the
-larger universe, and `AddCommGrpCat` is a Grothendieck abelian category there, so the sheaf
-category is Grothendieck abelian and therefore has enough injectives. -/
-@[stacks 01DG "enough injectives",
-  sga "4 II 6.9" "site of opens of a space",
+/-- The category of abelian sheaves on a topological space has enough injectives, in every
+universe that contains that of the space. -/
+@[sga "4 II 6.9" "site of opens of a space",
   sga "4 V 0.1.1" "sheaves on a space"]
 instance abelianSheafEnoughInjectives (X : TopCat.{u}) :
     EnoughInjectives (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :=
   DCAG.Injectives.abelianSheaf_enoughInjectives.{u, v} X
 
-/-- Sections of an abelian sheaf on an open subset. -/
+/-- The sections of abelian sheaves over an open subset. -/
 abbrev abelianSections (X : TopCat.{u}) (U : Opens X) :=
   (sheafSections (Opens.grothendieckTopology X) AddCommGrpCat.{v}).obj (op U)
 
-/-- Taking sections is additive. -/
+/-- Sections over an open subset are an additive functor. -/
 instance abelianSections_additive (X : TopCat.{u}) (U : Opens X) :
     (abelianSections.{u, v} X U).Additive := by
   change (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj _).Additive
   infer_instance
 
-/-- The ordinary direct image of abelian sheaves. -/
+/-- The direct image of abelian sheaves. -/
 abbrev abelianPushforward {X Y : TopCat.{u}} (f : X ⟶ Y) :=
   (Opens.map f).sheafPushforwardContinuous AddCommGrpCat.{v}
     (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)
 
-/-- Direct image of abelian sheaves is additive. -/
+/-- The direct image of abelian sheaves is additive. -/
 instance abelianPushforward_additive {X Y : TopCat.{u}} (f : X ⟶ Y) :
     (abelianPushforward.{u, v} f).Additive where
   map_add := by intros; rfl
 
-/-- Abelian-sheaf cohomology on an open subset, computed by injective resolutions. -/
+/-- The cohomology of abelian sheaves over an open subset, as the right derived functor of the
+sections. -/
 abbrev abelianCohomology (X : TopCat.{u}) (U : Opens X) (n : ℕ) :=
   (abelianSections.{u, max u v} X U).rightDerived n
 
-/-- Restriction on cohomology is induced by ordinary restriction of sections. -/
+/-- The restriction of cohomology classes to a smaller open subset. -/
 def abelianCohomologyRestriction (X : TopCat.{u}) {U V : Opens X} (h : U ≤ V) (n : ℕ) :
     abelianCohomology.{u, v} X V n ⟶ abelianCohomology.{u, v} X U n :=
   ((sheafSections (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}).map
     (homOfLE h).op).rightDerived n
 
-/-- Sections of the cycles map canonically to cycles of the sections complex. -/
+/-- The morphism from the global sections of the `n`-cycles of a complex of sheaves to the
+`n`-cycles of the complex of global sections. -/
 def abelianSectionsCycles (Y : TopCat.{u})
     (K : CochainComplex (Sheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{max u v}) ℕ)
     (n : ℕ) :
@@ -123,15 +120,15 @@ def abelianSectionsCycles (Y : TopCat.{u})
         (abelianSections Y ⊤).map (K.d n (n + 1)) = 0
       rw [← CategoryTheory.Functor.map_comp, K.iCycles_d, CategoryTheory.Functor.map_zero])
 
-/-- The natural exact sequence `0 → H¹(Y, f_*F) → H¹(X, F) → Γ(Y, R¹f_*F)`.
-The comparison formulas specify the actual Leray maps, and the local vanishing
-criterion makes its exactness applicable to locally trivial cohomology classes. -/
+/-- The exact sequence `0 ⟶ H¹(Y, f_* F) ⟶ H¹(X, F) ⟶ Γ(Y, R¹ f_* F)`, natural in the abelian
+sheaf `F`, with its description by injective resolutions and the condition for a class to map to
+zero. -/
 structure AbelianLerayLowDegreeData {X Y : TopCat.{u}} (f : X ⟶ Y) where
-  /-- The canonical comparison from cohomology of the direct image. -/
+  /-- The map `Hⁿ(Y, f_* F) ⟶ Hⁿ(X, F)`. -/
   edgeMap (n : ℕ) :
     abelianPushforward.{u, max u v} f ⋙ abelianCohomology.{u, v} Y ⊤ n ⟶
       abelianCohomology.{u, v} X ⊤ n
-  /-- Any augmentation-preserving comparison of resolutions computes the edge map. -/
+  /-- Every morphism of resolutions over the augmentations computes it. -/
   edgeMap_eq (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) (n : ℕ)
       (I : InjectiveResolution F)
       (J : InjectiveResolution ((abelianPushforward f).obj F))
@@ -142,13 +139,13 @@ structure AbelianLerayLowDegreeData {X Y : TopCat.{u}} (f : X ⟶ Y) where
       HomologicalComplex.homologyMap
         (((abelianSections Y ⊤).mapHomologicalComplex (.up ℕ)).map φ) n ≫
           (I.isoRightDerivedObj (abelianSections X ⊤) n).inv
-  /-- The first edge map is injective in degree one. -/
+  /-- It is injective for `n = 1`. -/
   edgeMap_injective (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :
     Function.Injective ((edgeMap 1).app F)
-  /-- The second edge map sends a cohomology class to its section of `R¹f_*F`. -/
+  /-- The map `H¹(X, F) ⟶ Γ(Y, R¹ f_* F)`. -/
   secondEdgeMap : abelianCohomology.{u, v} X ⊤ 1 ⟶
     (abelianPushforward.{u, max u v} f).rightDerived 1 ⋙ abelianSections Y ⊤
-  /-- On cycles, the second edge map is the quotient to the cohomology sheaf. -/
+  /-- On cycles it is the projection to the cohomology sheaf. -/
   secondEdgeMap_eq (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v})
       (I : InjectiveResolution F) :
     let K := ((abelianPushforward f).mapHomologicalComplex (.up ℕ)).obj I.cocomplex
@@ -157,14 +154,14 @@ structure AbelianLerayLowDegreeData {X Y : TopCat.{u}} (f : X ⟶ Y) where
         (I.isoRightDerivedObj (abelianSections X ⊤) 1).inv ≫ secondEdgeMap.app F =
       (abelianSections Y ⊤).map (K.homologyπ 1) ≫
         (abelianSections Y ⊤).map (I.isoRightDerivedObj (abelianPushforward f) 1).inv
-  /-- Consecutive edge maps compose to zero. -/
+  /-- The composition of the two maps is zero. -/
   edgeMap_secondEdgeMap (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :
     (edgeMap 1).app F ≫ secondEdgeMap.app F = 0
-  /-- Exactness at first cohomology on the source. -/
+  /-- The sequence is exact at `H¹(X, F)`. -/
   exact (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :
     (ShortComplex.mk ((edgeMap 1).app F) (secondEdgeMap.app F)
       (edgeMap_secondEdgeMap F)).Exact
-  /-- A class maps to zero precisely when it vanishes locally over the target. -/
+  /-- A class maps to zero if and only if it is zero locally on `Y`. -/
   secondEdgeMap_eq_zero_iff
       (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v})
       (ξ : (abelianCohomology.{u, v} X ⊤ 1).obj F) :
@@ -179,21 +176,16 @@ variable {X Y : TopCat.{u}} (f : X ⟶ Y)
 
 variable [(abelianPushforward.{u, max u v} f).PreservesInjectiveObjects]
 
-/-- **The first Leray edge map** `Hⁿ(Y, f_* F) ⟶ Hⁿ(X, F)` for abelian sheaves, natural in `F`:
-the `edgeMap` field of `AbelianLerayLowDegreeData`.  It is the edge morphism of the composite
-`Γ(Y, -) ∘ f_* = Γ(X, -)` of right derived functors, which requires no exactness hypothesis on
-`f_*`, only that `f_*` preserves injective objects. -/
+/-- The edge map `Hⁿ(Y, f_* F) ⟶ Hⁿ(X, F)`, natural in `F`, if `f_*` preserves injective objects. -/
 def abelianEdgeMap (n : ℕ) :
     abelianPushforward.{u, max u v} f ⋙ abelianCohomology.{u, v} Y ⊤ n ⟶
       abelianCohomology.{u, v} X ⊤ n :=
   RightDerivedEdge.edge (abelianPushforward.{u, max u v} f)
     (abelianSections.{u, max u v} Y ⊤) n
 
-/-- **Any augmentation-preserving comparison of resolutions computes the first Leray edge map**:
-the `edgeMap_eq` field of `AbelianLerayLowDegreeData`.  Given an injective resolution `I` of `F`
-on `X`, an injective resolution `J` of `f_* F` on `Y`, and any map of complexes
-`φ : J ⟶ f_* I` extending `f_*` applied to the augmentation of `I`, the edge map in degree `n` is
-the map induced by `φ` on the `n`-th cohomology of global sections. -/
+/-- Let `I` and `J` be injective resolutions of `F` and `f_* F`, and `φ : J ⟶ f_* I` a morphism
+over the augmentations. The edge map `Hⁿ(Y, f_* F) ⟶ Hⁿ(X, F)` is the map that `φ` induces on the
+cohomology of the global sections. -/
 theorem abelianEdgeMap_eq
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) (n : ℕ)
     (I : InjectiveResolution F)
@@ -211,34 +203,13 @@ theorem abelianEdgeMap_eq
 
 end EdgeMap
 
-/-- **The direct image of abelian sheaves preserves injective objects** when the coefficient
-universe is that of the space, which is the case the construction of the Leray edge map needs as
-an input.  This is `DCAG.Cohomology.Leray.pushforward_preservesInjectiveObjects`; it is
-recorded here in the `abelianPushforward` spelling. -/
+/-- The direct image of abelian sheaves preserves injective objects, for coefficients in the
+universe of the space. -/
 instance abelianPushforward_preservesInjectiveObjects {X Y : TopCat.{u}} (f : X ⟶ Y) :
     (abelianPushforward.{u, u} f).PreservesInjectiveObjects :=
   Leray.pushforward_preservesInjectiveObjects f
 
-end DCAG.Cohomology.LerayLowDegree
-
-end
-
--- ===== merged from DCAG.Ch20.Sec13.Tag01F2LowDegree2 =====
-
-@[expose] public noncomputable section
-
-open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-
-universe u v
-
-namespace DCAG.Cohomology.LerayLowDegree
-
-attribute [local instance] abelianSheafHasSheafify
-
-/-- **Taking sections of an abelian sheaf over an open subset is left exact.**  Sections are the
-inclusion of sheaves into presheaves followed by evaluation at the open subset; the inclusion
-preserves limits because limits of sheaves are computed in presheaves, and evaluation preserves
-limits because limits of presheaves are computed pointwise. -/
+/-- Sections over an open subset are a left exact functor. -/
 instance abelianSections_preservesFiniteLimits (X : TopCat.{u}) (U : Opens X) :
     PreservesFiniteLimits (abelianSections.{u, v} X U) := by
   change PreservesFiniteLimits (sheafToPresheaf _ _ ⋙ (evaluation _ _).obj _)
@@ -248,21 +219,15 @@ section SecondEdgeMap
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
 
-/-- **The second Leray edge map** `Hⁿ(X, F) ⟶ Γ(Y, Rⁿ f_* F)` for abelian sheaves, natural in
-`F`: the `secondEdgeMap` field of `AbelianLerayLowDegreeData`.  It is the co-edge morphism of the
-composite `Γ(Y, -) ∘ f_* = Γ(X, -)` of right derived functors, which requires only that
-`Γ(Y, -)` be left exact. -/
+/-- The edge map `Hⁿ(X, F) ⟶ Γ(Y, Rⁿ f_* F)`, natural in `F`. -/
 def abelianSecondEdgeMap (n : ℕ) :
     abelianCohomology.{u, v} X ⊤ n ⟶
       (abelianPushforward.{u, max u v} f).rightDerived n ⋙ abelianSections.{u, max u v} Y ⊤ :=
   RightDerivedCoEdge.secondEdge (abelianPushforward.{u, max u v} f)
     (abelianSections.{u, max u v} Y ⊤) n
 
-/-- **On sections of the cycles, the second Leray edge map is `Γ(Y, -)` applied to the projection
-onto the cohomology sheaf**: the `secondEdgeMap_eq` field of `AbelianLerayLowDegreeData`.  Given
-an injective resolution `I` of `F` on `X`, the complex `K = f_* I` computes the higher direct
-images, and `Γ(Y, K)` computes the cohomology of `X`; the second edge map is the map these two
-descriptions of a class induce on `Γ(Y, Hⁿ K)`. -/
+/-- Let `I` be an injective resolution of `F`. On the global sections of the `n`-cycles of
+`f_* I`, the edge map `Hⁿ(X, F) ⟶ Γ(Y, Rⁿ f_* F)` is the projection to the cohomology sheaf. -/
 theorem abelianSecondEdgeMap_eq (n : ℕ)
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v})
     (I : InjectiveResolution F) :
@@ -284,10 +249,7 @@ section BothEdgeMaps
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
   [(abelianPushforward.{u, max u v} f).PreservesInjectiveObjects]
 
-/-- **The first Leray edge map `H¹(Y, f_* F) ⟶ H¹(X, F)` is injective**: the `edgeMap_injective`
-field of `AbelianLerayLowDegreeData`.  This is the general monomorphy of the degree-one edge
-morphism of a composite of right derived functors with a left exact inner functor; `f_*` is left
-exact because it is a right adjoint. -/
+/-- The edge map `H¹(Y, f_* F) ⟶ H¹(X, F)` is injective. -/
 @[sga "3 XXIV 8.5" "injectivity of H¹(S"]
 theorem abelianEdgeMap_injective
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :
@@ -296,10 +258,7 @@ theorem abelianEdgeMap_injective
     (RightDerivedCoEdge.mono_edge_app_one (abelianPushforward.{u, max u v} f)
       (abelianSections.{u, max u v} Y ⊤) F)
 
-/-- **The two Leray edge maps compose to zero**: the `edgeMap_secondEdgeMap` field of
-`AbelianLerayLowDegreeData`.  A class in `H¹(X, F)` pulled back from `H¹(Y, f_* F)` induces the
-zero section of `R¹ f_* F`, because both maps are computed from one injective resolution of `F`
-and the comparison of resolutions factors through the vanishing `H¹` of a resolution. -/
+/-- The composition `H¹(Y, f_* F) ⟶ H¹(X, F) ⟶ Γ(Y, R¹ f_* F)` is zero. -/
 theorem abelianEdgeMap_comp_abelianSecondEdgeMap
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :
     (abelianEdgeMap.{u, v} f 1).app F ≫ (abelianSecondEdgeMap.{u, v} f 1).app F = 0 :=
@@ -308,25 +267,7 @@ theorem abelianEdgeMap_comp_abelianSecondEdgeMap
 
 end BothEdgeMaps
 
-end DCAG.Cohomology.LerayLowDegree
-
-end
-
--- ===== merged from DCAG.Ch20.Sec13.Tag01F2LowDegree3 =====
-
-@[expose] public noncomputable section
-
-open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-
-universe u v
-
-namespace DCAG.Cohomology.LerayLowDegree
-
-attribute [local instance] abelianSheafHasSheafify
-
-/-- **The direct image of abelian sheaves is left exact**, at any coefficient universe containing
-that of the space: it is a right adjoint.  Unlike the preservation of injective objects, this needs
-no universe restriction. -/
+/-- The direct image of abelian sheaves is left exact. -/
 @[sga "4 IV 3.1.2" "special case"]
 instance abelianPushforward_preservesFiniteLimits {X Y : TopCat.{u}} (f : X ⟶ Y) :
     PreservesFiniteLimits (abelianPushforward.{u, max u v} f) := by
@@ -339,12 +280,7 @@ section Exactness
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
   [(abelianPushforward.{u, max u v} f).PreservesInjectiveObjects]
 
-/-- **Exactness of the low-degree Leray sequence at `H¹(X, F)`**: the `exact` field of
-`AbelianLerayLowDegreeData`.  A class of `H¹(X, F)` inducing the zero section of `R¹ f_* F` comes
-from `H¹(Y, f_* F)`.  This is the instance `P = f_*`, `Q = Γ(Y, -)` of the general exactness of the
-five-term sequence of a composite of right derived functors; `f_*` is left exact because it is a
-right adjoint, and `Γ(Y, -)` is left exact because sections are an inclusion followed by an
-evaluation. -/
+/-- The sequence `H¹(Y, f_* F) ⟶ H¹(X, F) ⟶ Γ(Y, R¹ f_* F)` is exact. -/
 @[sga "3 XXIV 8.5" "exactness at H¹(S',G')"]
 theorem abelianExact (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v}) :
     (ShortComplex.mk ((abelianEdgeMap.{u, v} f 1).app F)
@@ -355,32 +291,12 @@ theorem abelianExact (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{ma
 
 end Exactness
 
-end DCAG.Cohomology.LerayLowDegree
-
-end
-
--- ===== merged from DCAG.Ch20.Sec13.Tag01F2LowDegree4 =====
-
-@[expose] public noncomputable section
-
-open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open DCAG.Cohomology.RightDerivedCoEdge DCAG.Cohomology.AbelianHigherDirectImage
-
-universe u v
-
-namespace DCAG.Cohomology.LerayLowDegree
-
-attribute [local instance] abelianSheafHasSheafify
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
 
-/-- **A first cohomology class induces the zero section of `R¹ f_* F` exactly when it vanishes
-over the inverse image of a neighbourhood of every point of `Y`**: the
-`secondEdgeMap_eq_zero_iff` field of `AbelianLerayLowDegreeData`.  Through an injective
-resolution `I` of `F` and the complex `K = f_* I`, the second edge map becomes the canonical
-comparison `H¹(Γ(Y, K)) ⟶ Γ(Y, H¹ K)` and restriction to `f⁻¹V` becomes restriction of sections
-of `K` from `Y` to `V`; the criterion is then the local description of the cohomology sheaf
-`H¹ K`. -/
+/-- A class of `H¹(X, F)` maps to zero in `Γ(Y, R¹ f_* F)` if and only if every point of `Y` has
+an open neighbourhood `V` such that the class is zero on `f⁻¹(V)`. -/
 theorem abelianSecondEdgeMap_app_eq_zero_iff
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u v})
     (ξ : (abelianCohomology.{u, v} X ⊤ 1).obj F) :
@@ -419,13 +335,8 @@ theorem abelianSecondEdgeMap_app_eq_zero_iff
   · obtain ⟨V, hyV, hz⟩ := h y
     exact ⟨V, le_top, hyV, (hC V le_top).mp hz⟩
 
-/-- **The low-degree Leray data for abelian sheaves**, assembled from the two edge maps, their
-characterisations through an arbitrary injective resolution, the injectivity of the first edge
-map, the exactness between them, and the local vanishing criterion.  The only input that is not
-available at the full coefficient generality `AddCommGrpCat.{max u v}` is that `f_*` preserves
-injective objects, which is carried here as an instance argument; it holds unconditionally when
-the coefficient universe is that of the space
-(`DCAG.Cohomology.LerayLowDegree.abelianPushforward_preservesInjectiveObjects`). -/
+/-- The low-degree Leray sequence of a continuous map, if the direct image preserves injective
+objects. -/
 @[sga "3 XXIV 8.5" "special case"]
 def abelianLerayLowDegreeData
     [(abelianPushforward.{u, max u v} f).PreservesInjectiveObjects] :
@@ -440,5 +351,3 @@ def abelianLerayLowDegreeData
   secondEdgeMap_eq_zero_iff F ξ := abelianSecondEdgeMap_app_eq_zero_iff.{u, v} f F ξ
 
 end DCAG.Cohomology.LerayLowDegree
-
-end

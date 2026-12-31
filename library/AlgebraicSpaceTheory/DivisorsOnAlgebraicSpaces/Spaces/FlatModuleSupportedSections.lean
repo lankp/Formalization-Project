@@ -2,100 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatModuleSupportedSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartZariskiStalkOrdinary
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatAtPointBaseChange
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformLocalGenerators
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformUniversalProperty
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FlatLocusGeometricPoint
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EffectiveCartierChartPairs
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModule
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartZariskiStalkGermVanishing
-public import Mathlib.Algebra.Module.Torsion.PrimaryComponent
-public import Mathlib.RingTheory.Regular.IsSMulRegular
-public import Preliminaries.Tags.StacksAttribute
-import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformLocalGenerators
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FlatModuleLocusOpen
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleAtGeometricPointEquiv
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleBaseChange
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartZariskiStalkGerm
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+import Preliminaries.CommutativeAlgebra.Flat.ClosedSubset.DirectedColimit
+import Preliminaries.MoreOnAlgebra.Flat.ClosedSubset.FlatAlongZeroLocus
+import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
 # Sections of a flat module supported on the inverse image of a Cartier divisor
 
-Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S` of a big fppf site and let
-`D ⊆ X` be a closed subspace whose inverse images are effective Cartier divisors on the étale
-scheme charts of `X`.  If a quasi-coherent `𝒪_Y`-module `G` is flat over `X` at every geometric
-point of `Y` lying over `|D|`, then `G` has no nonzero local section supported on `|f^{-1}D|`.
-
-Applied to the projection `X ×_A A' ⟶ A'` of a blowup `b : A' ⟶ A` of `A` in `Z` and to the
-pullback `pr_X^*F` of a quasi-coherent `𝒪_X`-module `F`, this is the vanishing of the submodule
-of supported sections that **Stacks 0865, part (2)** needs, and it is what makes
-`AlgebraicGeometry.Space.isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`
-carry the source's hypotheses and nothing else.
-
-This is the module counterpart of the structure-sheaf statement
-`AlgebraicGeometry.Space.hasNoSectionsSupportedIn_preimage_of_isFlatAt` of
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/FlatAtPointBaseChange.lean`, which
-is what part (1) of
-Stacks 0865 needs, and it is proved by the same route.
+Let `f : Y ⟶ X` be a morphism of algebraic spaces and `D ⊆ X` a closed subspace whose inverse images
+on the étale charts of `X` are effective Cartier divisors.  A quasi-coherent `𝒪_Y`-module that is
+flat over `X` at the geometric points over `D` has no sections supported on `f⁻¹(D)`.  For the
+projection `X ×_A A' ⟶ A'` of a blowup `A' ⟶ A` and the pullback of a module on `X`, this is Stacks
+0865, part (2).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint`:
-  the vanishing of the sections of `G` supported on `|f^{-1}D|`.
-* `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_modulePullback_strictTransform`: the
-  pullback `pr_X^*F` is flat over `A'` above the exceptional divisor of a blowup.
-* `supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometricPoint` (in the
-  namespace `AlgebraicGeometry.Space`): the vanishing at the blowup, for the pullback of a
-  quasi-coherent module to the ambient base change — the input of Stacks 0865, part (2).
-
-## Implementation notes
-
-**The route is native to algebraic spaces**, as it is for part (1).  The source proves
-Stacks 0865 by reducing to the case of schemes, Stacks 080F, by étale localization, Stacks 0863
-parts (2) and (3); what replaces that here is the chart-level computation of the supported
-sections as an ideal-power torsion, Stacks 0859 (2) in the form
-`AlgebraicGeometry.Space.mem_supportedSectionsSubmodule_iff_mem_primaryComponent`, which is
-available for the module `G` because `G` is quasi-coherent — the hypothesis the source carries
-on `F` — and killing that torsion is then commutative algebra in one local ring of one chart
-scheme.
-
-Where part (1) reads flatness of a morphism at a point of a chart scheme and kills the torsion
-in the Zariski stalk of the structure sheaf, this reads flatness of `G` over `X` at a geometric
-point, condition (2) of Stacks 05VU, and kills the torsion in the Zariski stalk
-`AlgebraicGeometry.Space.chartZariskiModuleStalk` of the restriction of `G` to the chart.  The
-two are matched by
-`AlgebraicGeometry.Space.flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint` below,
-which composes the chart criterion of Stacks 05VU,
-`AlgebraicGeometry.Space.isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint`, with the
-reading of condition (1) on the Zariski stalk,
-`AlgebraicGeometry.Space.isFlatOverAtOnChartDiagram_iff_flat_chartZariskiModuleStalk`.
-
-A germ of `G` on the chart is `AlgebraicGeometry.Space.chartZariskiSectionGermOfVanishing`, and
-what turns the vanishing of a germ back into a statement about the section is
-`AlgebraicGeometry.Space.exists_restrict_eq_zero_of_chartZariskiSectionGermOfVanishing_eq_zero`:
-the section dies on a Zariski open of the chart, which is again an object of the small étale
-site, so it exhibits the point as a zero image and no separation argument over the whole chart
-is needed.
-
-Most imports are not `public`, for the reason recorded in
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/FlatAtPointBaseChange.lean`:
-re-exporting the flat-locus
-and regular-section theories would put `AlgebraicGeometry.IsRegular` of
-`library/SchemeTheory/PropertiesOfSchemes/Regular.lean` into the scope of the modules above
-this one, where `IsRegular` means the predicate on a ring element.
+* `AlgebraicGeometry.Space.hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint`: there
+  are no sections supported on `f⁻¹(D)`. *
+  `supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometricPoint`:
+  the case of a blowup.
 
 ## References
 
 * [Stacks Project, Tag 0859](https://stacks.math.columbia.edu/tag/0859)
 * [Stacks Project, Tag 0862](https://stacks.math.columbia.edu/tag/0862)
 * [Stacks Project, Tag 0865](https://stacks.math.columbia.edu/tag/0865)
-* [Stacks Project, Tag 05VP](https://stacks.math.columbia.edu/tag/05VP)
 * [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 * [Stacks Project, Tag 05VW](https://stacks.math.columbia.edu/tag/05VW)
-* [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
 -/
 
 @[expose] public noncomputable section
@@ -110,24 +65,10 @@ attribute [local instance] pointTopology
 
 /-! ### Ideal-power torsion of a module at a principal ideal -/
 
-/-- Membership in the primary component of a principal ideal, for a module: being annihilated
-by a power of the generator. -/
-private theorem mem_primaryComponent_span_singleton_smul_iff {R : Type*} [CommRing R]
-    {M : Type*} [AddCommGroup M] [Module R M] (a : R) (s : M) :
-    s ∈ Ideal.primaryComponent M (Ideal.span {a}) ↔ ∃ n : ℕ, a ^ n • s = 0 := by
-  simp only [Ideal.primaryComponent_mem, Ideal.span_singleton_pow,
-    Submodule.torsionBySet_ideal_span_singleton_eq, Submodule.mem_torsionBy_iff]
-
-/-- **An element of a module killed by a power of the pullback of a nonzerodivisor vanishes,
-if the module is flat where that pullback is not invertible.**  Let `h : V₀ ⟶ U₀` be a morphism
-of schemes with `U₀` affine, let `a` be a nonzerodivisor on `U₀` and let `M` be a module over
-the local ring of `V₀` at a point `y`.  An element of `M` annihilated by a power of the germ of
-the pullback of `a` is zero: if that germ is a unit this is immediate, and otherwise flatness of
-`M` over the local ring of `U₀` carries the nonzerodivisor `a` across.
-
-This is the module form of
-`AlgebraicGeometry.Space.germ_eq_zero_of_pow_mul_eq_zero_of_isFlatAt`, whose structure-sheaf
-case is what part (1) of Stacks 0865 uses. -/
+/-- Let `h : V₀ ⟶ U₀` be a morphism to an affine scheme, `a` a nonzerodivisor on `U₀`, and `M` a
+module over the local ring of `V₀` at `y`.  If the germ of the pullback of `a` at `y` is a unit or
+`M` is flat over the local ring of `U₀` at `h y`, then an element of `M` annihilated by a power of
+that germ is zero. -/
 private theorem eq_zero_of_pow_smul_eq_zero_of_flat {V₀ U₀ : Scheme.{u}} [IsAffine U₀]
     (h : V₀ ⟶ U₀) {a : Γ(U₀, ⊤)} (ha : IsSMulRegular Γ(U₀, ⊤) a) (y : V₀)
     (M : Type*) [AddCommGroup M] [Module ↥(V₀.presheaf.stalk y) M] (z : M) (n : ℕ)
@@ -147,14 +88,13 @@ private theorem eq_zero_of_pow_smul_eq_zero_of_flat {V₀ U₀ : Scheme.{u}} [Is
     have hregR : IsSMulRegular (U₀.presheaf.stalk (h.base y)) aR :=
       isSMulRegular_germ_of_isAffineOpen U₀ (isAffineOpen_top U₀) ha ⟨h.base y, trivial⟩
     have hnzd : ∀ {R : Type u} [CommRing R] {c : R},
-        IsSMulRegular R c → c ∈ nonZeroDivisors R := fun hc =>
+        IsSMulRegular R c → c ∈ nonZeroDivisors R := fun hc ↦
       mem_nonZeroDivisors_iff.mpr
-        ⟨fun x hx => hc (by simpa [smul_eq_mul] using hx),
-          fun x hx => hc (by simpa [smul_eq_mul, mul_comm] using hx)⟩
-    have hscalar : V₀.presheaf.germ ⊤ y trivial (h.appTop a) = (h.stalkMap y).hom aR := by
-      rw [haR, Scheme.Hom.germ_stalkMap_apply h ⊤ y trivial a]
-      rfl
-    have hsmulR : ∀ x : M, aR ^ n • x = (h.stalkMap y).hom (aR ^ n) • x := fun _ => rfl
+        ⟨fun x hx ↦ hc (by simpa [smul_eq_mul] using hx),
+          fun x hx ↦ hc (by simpa [smul_eq_mul, mul_comm] using hx)⟩
+    have hscalar : V₀.presheaf.germ ⊤ y trivial (h.appTop a) = (h.stalkMap y).hom aR :=
+      (Scheme.Hom.germ_stalkMap_apply h ⊤ y trivial a).symm
+    have hsmulR : ∀ x : M, aR ^ n • x = (h.stalkMap y).hom (aR ^ n) • x := fun _ ↦ rfl
     have key : aR ^ n • z = aR ^ n • (0 : M) := by
       rwa [smul_zero, hsmulR, map_pow, ← hscalar]
     exact Module.Flat.isSMulRegular_of_nonZeroDivisors (pow_mem (hnzd hregR) n) key
@@ -163,10 +103,8 @@ private theorem eq_zero_of_pow_smul_eq_zero_of_flat {V₀ U₀ : Scheme.{u}} [Is
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Flatness over the target at a geometric point is flatness of the Zariski stalk of the
-chart restriction over the local ring of a chart of the target.**  This composes the chart
-criterion of Stacks 05VU with the reading of its condition (1) on the Zariski stalk of
-Stacks 05VP. -/
+/-- If `G` is flat over `X` at a geometric point of `Y`, then the Zariski stalk of `G` on a chart of
+`Y` is flat over the local ring of a chart of `X`. -/
 private theorem flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.1 Y.2)
     [G.IsQuasicoherentOnSite] {ybar : GeometricPoint B S hS Y.1}
@@ -187,35 +125,103 @@ private theorem flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint
 
 /-! ### No sections supported on the inverse image -/
 
-/-- **A quasi-coherent module flat over the target above a Cartier divisor has no sections
-supported on its inverse image.**
+/-- Let `N` be an affine étale chart of `Y` around a geometric point `ybar`, on which the ideal of
+`f⁻¹(D)` is generated by `c`.  If the germ of `c` is not a unit, then `ybar` lies over `D`. -/
+private theorem pointsMap_mem_range_of_not_isUnit_germ {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (D : ClosedSubspaces B S hS X.1) {ybar : GeometricPoint B S hS Y.1}
+    (N : SmallEtaleNeighborhood ybar) (hN : IsAffine (chartScheme N.chart))
+    (c : chartRing B S hS Y.1 Y.2 N.chart)
+    (hgen : definingIdealAt B S hS Y (preimageClosedSubspace f D) (op N.chart) = Ideal.span {c})
+    (hc : ¬ IsUnit ((chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Y.1 N) trivial c)) :
+    pointsMap B S hS Y.1 f.hom ybar.image ∈
+      Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) := by
+  have hpt : chartPoint B S hS Y.1 N ∈ chartPointsMap N.chart ⁻¹'
+      Set.range (pointsMap B S hS (preimageClosedSubspace f D).1.toFunctor
+        (preimageClosedSubspace f D).1.ι) := by
+    rw [preimage_chartPointsMap_range_ι_eq_zeroLocus B S hS Y _ N.chart hN _ hgen]
+    refine (Scheme.mem_zeroLocus_iff _ _ _).mpr ?_
+    rintro z hz
+    obtain ⟨d, rfl⟩ := Ideal.mem_span_singleton.mp hz
+    exact fun h ↦ hc ((Scheme.mem_basicOpen (chartScheme N.chart) (U := ⊤) _ _ trivial).mp
+      ((Scheme.basicOpen_mul (chartScheme N.chart) c d).le h).1)
+  rw [← (chartPoint_iff_pointOfEtaleChart_eq B S hS N.chart (chartPoint B S hS Y.1 N)
+    ybar.image).mp (chartPoint_isChartPoint B S hS ybar N)]
+  exact (range_pointsMap_preimage_ι B S hS f.hom D.1).le hpt
 
-Let `f : Y ⟶ X` be a morphism of algebraic spaces over `S` and let `D ⊆ X` be a closed subspace
-whose inverse image is an effective Cartier divisor on every étale scheme chart of `X`,
-condition (3) of Stacks 083C.  If the quasi-coherent `𝒪_Y`-module `G` is flat over `X` at every
-geometric point of `Y` lying over `|D|`, then every local section of `G` whose support maps into
-the point set of `f^{-1}D` is zero.
+/-- Let `N` be an affine étale chart of `Y` around a geometric point `ybar` over an affine étale
+chart `U` of `X`, such that the ideal of `f⁻¹(D)` on `N` is generated by the pullback `c` of a
+nonzerodivisor `a` on `U`.  Let `G` be flat over `X` at `ybar` if `ybar` lies over `D`.  Then the
+germ at `ybar` of a section of `G` over `N` annihilated by a power of `c` is zero. -/
+private theorem germ_eq_zero_of_pow_smul_eq_zero {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (D : ClosedSubspaces B S hS X.1) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hG : G.IsQuasicoherentOnSite) {ybar : GeometricPoint B S hS Y.1}
+    (N : SmallEtaleNeighborhood ybar) (hN : IsAffine (chartScheme N.chart))
+    (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U))
+    (p : N.chart.1.left ⟶ U.1.left) (hp : yoneda.map p ≫ U.1.hom = N.chart.1.hom ≫ f.hom)
+    {a : Γ(chartScheme U, ⊤)} (ha : IsSMulRegular Γ(chartScheme U, ⊤) a)
+    {c : chartRing B S hS Y.1 Y.2 N.chart}
+    (hc : ((BigFppfOver.toScheme B S hS).map p).appTop a = c)
+    (hgen : definingIdealAt B S hS Y (preimageClosedSubspace f D) (op N.chart) = Ideal.span {c})
+    (hflat : pointsMap B S hS Y.1 f.hom ybar.image ∈
+      Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) → IsFlatOverAtGeometricPoint B S hS f G ybar)
+    (t : G.val.obj (op N.chart)) (n : ℕ) (hn : c ^ n • t = 0) :
+    chartZariskiSectionGerm B S hS Y.2 N G ⊤ trivial
+      (G.val.map (chartOpensTopHom B S hS Y N.chart).op t) = 0 := by
+  subst hc
+  refine eq_zero_of_pow_smul_eq_zero_of_flat (U₀ := chartScheme U)
+    ((BigFppfOver.toScheme B S hS).map p) ha (chartPoint B S hS Y.1 N) _ _ n ?_ fun h ↦
+      flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint B S hS f G N U p hp.symm
+        (hflat (pointsMap_mem_range_of_not_isUnit_germ B S hS f D N hN _ hgen h))
+  refine (chartZariskiSectionGerm_smul B S hS Y.2 N G ⊤ trivial
+    (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n) _).symm.trans ?_
+  exact (congrArg (chartZariskiSectionGerm B S hS Y.2 N G ⊤ trivial)
+    ((G.val.map_smul (chartOpensTopHom B S hS Y N.chart).op _ t).symm.trans
+      ((congrArg (G.val.map (chartOpensTopHom B S hS Y N.chart).op) hn).trans
+        (map_zero _)))).trans (map_zero _)
 
-This is the algebraic-spaces form of the vanishing that the proof of Stacks 080F, part (2),
-establishes for schemes.  Through every point of the chart carrying the section there is an
-affine chart `T` over an affine chart `U` of `X` on which `D` is cut out by a nonzerodivisor
-`a`, by `AlgebraicGeometry.Space.exists_affine_chartPair_isRegular_span_definingIdealAt`; on it
-the section is annihilated by a power of the pullback of `a`, because Stacks 0859 (2) in the
-form `AlgebraicGeometry.Space.mem_supportedSectionsSubmodule_iff_mem_primaryComponent`
-identifies the supported sections with that ideal-power torsion, `G` being quasi-coherent; and
-the germ of that section in the Zariski stalk of the restriction of `G` to `T` therefore
-vanishes — where the pullback of `a` is invertible because its germ is a unit, and where it is
-not because the point then lies over `|D|`, so `G` is flat over `X` at a geometric point above
-it and the nonzerodivisor `a` acts injectively on the stalk.  A germ that vanishes makes the
-section die on a Zariski open of `T`, which is again an étale chart, and that exhibits the
-point as a zero image; a section all of whose points are zero images vanishes.
+/-- Let `N` be an étale chart of `Y` around a geometric point, over a chart `W₀`.  If the
+restriction to `N` of a section `s` over `W₀` has germ zero, then `s` vanishes on a neighbourhood of
+the image `x` of the point. -/
+private theorem mem_zeroImages_of_germ_eq_zero {Y : AlgebraicSpaces B S hS}
+    (G : Modules.{u, u} B S hS Y.1 Y.2) {W₀ : SmallEtale B S hS Y.1} (s : G.val.obj (op W₀))
+    {ybar : GeometricPoint B S hS Y.1} (N : SmallEtaleNeighborhood ybar) (π : N.chart ⟶ W₀)
+    (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj W₀)))
+    (hx : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map π)
+      (chartPoint B S hS Y.1 N) = pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj W₀) x)
+    (h : chartZariskiSectionGerm B S hS Y.2 N G ⊤ trivial
+      (G.val.map (chartOpensTopHom B S hS Y N.chart).op (G.val.map π.op s)) = 0) :
+    x ∈ zeroImages B S hS Y.1 (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s := by
+  obtain ⟨W', i, hw', hres⟩ :=
+    exists_restrict_eq_zero_of_chartZariskiSectionGerm_eq_zero B S hS Y.2 N G ⊤
+      trivial _ h
+  have hι : (SmallEtale.toOver B S hS Y.1).map ((chartOpens B S hS N.chart).map i ≫
+      chartOpensTopHom B S hS Y N.chart) = chartOpenOverι B S hS N.chart W' := by
+    rw [Functor.map_comp]
+    exact chartOpenOverMap_comp_ι B S hS N.chart i
+  obtain ⟨v, hv⟩ : ∃ v : (BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS N.chart).obj W')),
+      (BigFppfOver.toScheme B S hS).map (chartOpenOverι B S hS N.chart W') v =
+        chartPoint B S hS Y.1 N := ⟨⟨_, hw'⟩, rfl⟩
+  refine ⟨(chartOpens B S hS N.chart).obj W',
+    ((chartOpens B S hS N.chart).map i ≫ chartOpensTopHom B S hS Y N.chart) ≫ π, ?_,
+    (pointsEquivScheme B S hS _).symm v, injective_pointsToScheme B S hS _ ?_⟩
+  · have h1 := G.val.map_comp_apply π.op
+      ((chartOpens B S hS N.chart).map i ≫ chartOpensTopHom B S hS Y N.chart).op s
+    have h2 := G.val.map_comp_apply (chartOpensTopHom B S hS Y N.chart).op
+      ((chartOpens B S hS N.chart).map i).op (G.val.map π.op s)
+    exact h1.trans (h2.trans hres)
+  · have hb : pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj
+        ((chartOpens B S hS N.chart).obj W')) ((pointsEquivScheme B S hS _).symm v) = v :=
+      (pointsEquivScheme B S hS _).apply_symm_apply _
+    rw [pointsToScheme_pointsMap_yoneda, hb, Functor.map_comp (SmallEtale.toOver B S hS Y.1),
+      Functor.map_comp (BigFppfOver.toScheme B S hS), Scheme.Hom.comp_apply, hι]
+    exact (congrArg (fun v ↦ (BigFppfOver.toScheme B S hS).map
+      ((SmallEtale.toOver B S hS Y.1).map π) v) hv).trans hx
 
-The conclusion is `AlgebraicGeometry.Space.HasNoSectionsSupportedIn` of
-`DivisorsOnAlgebraicSpaces/Spaces/StrictTransformUniversalProperty.lean`, spelled out: that
-module cannot be imported here, since it lies above
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransformProperties.lean`,
-which consumes this
-file. -/
+/-- Let `D ⊆ X` be a closed subspace whose inverse images on the étale charts of `X` are effective
+Cartier divisors, `f : Y ⟶ X` a morphism, and `G` a quasi-coherent `𝒪_Y`-module that is flat over
+`X` at the geometric points of `Y` over `D`.  Then `G` has no nonzero section with support in
+`f⁻¹(D)`. -/
 theorem hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (D : ClosedSubspaces B S hS X.1)
     (hD : HasEffectiveCartierEtalePullbacks B S hS X D)
@@ -224,135 +230,26 @@ theorem hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint
       pointsMap B S hS Y.1 f.hom ybar.image ∈
           Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) →
         IsFlatOverAtGeometricPoint B S hS f G ybar) :
-    ∀ (W₀ : SmallEtale B S hS Y.1) (s : G.val.obj (op W₀)),
-      SectionSupportedIn B S hS Y.1 Y.2
-        (Set.range (pointsMap B S hS
-          (⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ :
-            ClosedSubspaces B S hS Y.1).1.toFunctor
-          (⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ :
-            ClosedSubspaces B S hS Y.1).1.ι))
-        G W₀ s →
-      s = 0 := by
-  classical
-  set Dpre : ClosedSubspaces B S hS Y.1 :=
-    ⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ with hDpre
+    HasNoSectionsSupportedIn B S hS Y
+      (subspacePointSet B S hS Y.1 (preimageClosedSubspace f D).1) G := by
   intro W₀ s hs
-  have hzi : ∀ x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj W₀)),
-      x ∈ zeroImages B S hS Y.1 (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s := by
+  have hzi : ∀ x, x ∈ zeroImages B S hS Y.1 (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s := by
     intro x
-    obtain ⟨T, π, U, p, a, hp, hTaff, hUaff, hareg, hgen, w, hw⟩ :=
+    obtain ⟨T, π, U, p, a, hp, hT, hU, ha, hgen, w, hw⟩ :=
       exists_affine_chartPair_isRegular_span_definingIdealAt B S hS f D hD W₀
         (pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj W₀) x)
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hUaff
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj T.1.left) := hTaff
-    -- the restriction of the section to `T` is annihilated by a power of the generator
-    obtain ⟨t₀, ht₀⟩ : ∃ t₀ : G.val.obj (op T), t₀ = G.val.map π.op s := ⟨_, rfl⟩
-    have hsT : SectionSupportedIn B S hS Y.1 Y.2
-        (Set.range (pointsMap B S hS Dpre.1.toFunctor Dpre.1.ι)) G T t₀ :=
-      ht₀ ▸ sectionSupportedIn_restrict π s hs
-    obtain ⟨n, hn⟩ :=
-      (mem_primaryComponent_span_singleton_smul_iff _ t₀).mp
-        ((mem_supportedSectionsSubmodule_iff_mem_primaryComponent B S hS Y Dpre G hG T hTaff
-            _ hgen t₀).mp
-          ((mem_supportedSectionsSubmodule_iff B S hS Y.1 Y.2 _ G T t₀).mpr hsT))
-    -- a geometric point of `Y` lying under the chosen point of `T`
+    obtain ⟨n, hn⟩ := (mem_primaryComponent_span_singleton_iff _ _).mp
+      ((mem_supportedSectionsSubmodule_iff_mem_primaryComponent B S hS Y
+        (preimageClosedSubspace f D) G hG T hT _ hgen (G.val.map π.op s)).mp
+          ((mem_supportedSectionsSubmodule_iff B S hS Y.1 Y.2 _ G T _).mpr
+            (sectionSupportedIn_restrict π s hs)))
     obtain ⟨ybar, q, hq, hyw⟩ := exists_geometricPoint_chartLift B S hS Y.2 T w
-    let N : SmallEtaleNeighborhood ybar := ⟨T, q, hq⟩
-    have hNpt : chartPoint B S hS Y.1 N = w := hyw
-    have hcomm : N.chart.obj.hom ≫ f.hom = yoneda.map p ≫ U.obj.hom := hp.symm
-    -- the section transported to the chart cut out by the whole of the chart scheme
-    set t : G.val.obj (op ((chartOpens B S hS T).obj ⊤)) :=
-      G.val.map (chartOpensTopHom B S hS Y T).op t₀ with ht
-    have htop : chartPoint B S hS Y.1 N ∈ (⊤ : (etaleChartScheme B S hS N.chart).Opens) :=
-      trivial
-    -- its germ is killed by a power of the germ of the generator
-    have hgermzero : chartZariskiSectionGermOfVanishing B S hS Y.2 N G ⊤ htop t = 0 := by
-      have harg : (show (DCAG.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj
-            (op ((chartOpens B S hS N.chart).obj ⊤)) from
-          ((chartRestrictionRingHom B S hS Y.2 N.chart).app (op ⊤)).hom
-            (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n)) • t = 0 :=
-        (G.val.map_smul (chartOpensTopHom B S hS Y T).op
-            (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n) t₀).symm.trans
-          ((congrArg (G.val.map (chartOpensTopHom B S hS Y T).op) hn).trans (map_zero _))
-      have hzero :=
-        (chartZariskiSectionGermOfVanishing_smul B S hS Y.2 N G ⊤ htop
-            (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n) t).symm.trans
-          ((congrArg (chartZariskiSectionGermOfVanishing B S hS Y.2 N G ⊤ htop) harg).trans
-            (map_zero _))
-      refine eq_zero_of_pow_smul_eq_zero_of_flat ((BigFppfOver.toScheme B S hS).map p) hareg
-        (chartPoint B S hS Y.1 N) _ _ n hzero fun hnotunit => ?_
-      -- off the unit locus the point lies over `|D|`, so `G` is flat there
-      refine flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint B S hS f G N U p hcomm
-        (hflat ybar ?_)
-      have hptD : chartPointsMap T (chartPoint B S hS Y.1 N) ∈
-          Set.range (pointsMap B S hS Dpre.1.toFunctor Dpre.1.ι) := by
-        have heq := preimage_chartPointsMap_range_ι_eq_zeroLocus B S hS Y Dpre T hTaff
-          (Ideal.span {((BigFppfOver.toScheme B S hS).map p).appTop.hom a}) hgen
-        have hmem : chartPoint B S hS Y.1 N ∈ chartPointsMap T ⁻¹'
-            Set.range (pointsMap B S hS Dpre.1.toFunctor Dpre.1.ι) := by
-          rw [heq]
-          refine (Scheme.mem_zeroLocus_iff _ _ (chartPoint B S hS Y.1 N)).mpr ?_
-          rintro z hz
-          obtain ⟨d, rfl⟩ := Ideal.mem_span_singleton.mp hz
-          rw [Scheme.basicOpen_mul]
-          intro hmemc
-          exact hnotunit ((Scheme.mem_basicOpen (chartScheme T) (U := ⊤) _
-            (chartPoint B S hS Y.1 N) trivial).mp hmemc.1)
-        exact hmem
-      have himage : chartPointsMap T (chartPoint B S hS Y.1 N) = ybar.image :=
-        (chartPoint_iff_pointOfEtaleChart_eq B S hS T (chartPoint B S hS Y.1 N) ybar.image).mp
-          (chartPoint_isChartPoint B S hS ybar N)
-      rw [← himage]
-      rw [hDpre] at hptD
-      exact (range_pointsMap_preimage_ι B S hS f.hom D.1).le hptD
-    -- the section dies on a Zariski open of the chart through the point
-    obtain ⟨W', i, hw', hres⟩ :=
-      exists_restrict_eq_zero_of_chartZariskiSectionGermOfVanishing_eq_zero B S hS Y.2 N G ⊤ htop t
-        hgermzero
-    -- the inclusion of that open into `T`, as a morphism of étale charts
-    have hcompose : (SmallEtale.toOver B S hS Y.1).map
-        ((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T) =
-        chartOpenOverι B S hS T W' := by
-      rw [Functor.map_comp]
-      exact chartOpenOverMap_comp_ι B S hS T i
-    have hmemW' : w ∈ W' := hNpt ▸ hw'
-    obtain ⟨wW', hwW'⟩ : ∃ v : (BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W')),
-        (BigFppfOver.toScheme B S hS).map (chartOpenOverι B S hS T W') v = w :=
-      ⟨⟨w, hmemW'⟩, rfl⟩
-    refine ⟨(chartOpens B S hS T).obj W',
-      ((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T) ≫ π, ?_, ?_⟩
-    · have h1 : G.val.map
-            ((((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T) ≫ π).op) s =
-          G.val.map (((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T).op)
-            (G.val.map π.op s) := G.val.map_comp_apply π.op _ s
-      have h2 : G.val.map (((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T).op) t₀ =
-          G.val.map (((chartOpens B S hS T).map i).op)
-            (G.val.map (chartOpensTopHom B S hS Y T).op t₀) :=
-        G.val.map_comp_apply (chartOpensTopHom B S hS Y T).op _ t₀
-      have hchain : G.val.map
-          ((((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T) ≫ π).op) s = 0 := by
-        rw [h1, ← ht₀, h2, ← ht]
-        exact hres
-      exact hchain
-    · -- the chosen point of the open maps to `x`
-      refine ⟨(pointsEquivScheme B S hS
-        ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W'))).symm wW', ?_⟩
-      refine injective_pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj W₀) ?_
-      rw [pointsToScheme_pointsMap]
-      have hb : pointsToScheme B S hS
-          ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W'))
-          ((pointsEquivScheme B S hS
-            ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W'))).symm wW') =
-          wW' :=
-        (pointsEquivScheme B S hS _).apply_symm_apply _
-      rw [hb, Functor.map_comp (SmallEtale.toOver B S hS Y.1),
-        Functor.map_comp (BigFppfOver.toScheme B S hS), Scheme.Hom.comp_apply, hcompose]
-      exact (congrArg (fun v => (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map π) v) hwW').trans hw
+    exact mem_zeroImages_of_germ_eq_zero B S hS G s (ybar := ybar) ⟨T, q, hq⟩ π x
+      ((congrArg _ hyw).trans hw)
+      (germ_eq_zero_of_pow_smul_eq_zero B S hS f D G hG ⟨T, q, hq⟩ hT U hU p hp ha rfl hgen
+        (hflat ybar) _ n hn)
   have hzero := eq_zero_of_imageInOpen_zeroImages B S hS Y.1
-    (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s W₀ (𝟙 W₀) fun _ => by simpa using hzi _
+    (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s W₀ (𝟙 W₀) fun _ ↦ hzi _
   rwa [op_id, (moduleAddSheaf B S hS Y.1 Y.2 G).obj.map_id (op W₀)] at hzero
 
 /-! ### The supported sections on the strict-transform fibre product -/
@@ -361,14 +258,8 @@ section Blowup
 
 variable {A X A' : AlgebraicSpaces B S hS}
 
-/-- **The pullback `pr_X^*F` is flat over `A'` at every geometric point lying over the
-exceptional divisor**, when `F` is flat over `A` at every geometric point lying over the centre
-`Z`.
-
-The exceptional divisor is the inverse image of `Z`, so a geometric point of `X ×_A A'` lying
-over it lies over `Z`, and its image in `|X|` therefore lies over `Z` as well; flatness of `F`
-there passes to the pullback by part (1) of Stacks 05VW,
-`AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_modulePullback`. -/
+/-- If `F` is flat over `A` at the geometric points of `X` over `Z`, then its pullback to `X ×_A A'`
+is flat over `A'` at the geometric points over `b⁻¹(Z)`. -/
 theorem isFlatOverAtGeometricPoint_modulePullback_strictTransform (f : X ⟶ A) (b : A' ⟶ A)
     (Z : ClosedSubspaces B S hS A.1) (F : Modules.{u, u} B S hS X.1 X.2)
     (hflat : ∀ xbar : GeometricPoint B S hS X.1,
@@ -389,13 +280,9 @@ theorem isFlatOverAtGeometricPoint_modulePullback_strictTransform (f : X ⟶ A) 
       pointsMap B S hS X.1 f.hom
         (pointsMap B S hS (strictTransformPullback B S hS f b).1
           (strictTransformPullbackToSource B S hS f b).hom wbar.image) := by
-    have h := congrArg (fun k : strictTransformPullback B S hS f b ⟶ A =>
-      pointsMap B S hS (strictTransformPullback B S hS f b).1 k.hom wbar.image) sq.w
-    have e1 := congrFun (pointsMap_comp B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullbackToSource B S hS f b).hom f.hom) wbar.image
-    have e2 := congrFun (pointsMap_comp B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullbackToBlowUp B S hS f b).hom b.hom) wbar.image
-    exact e2.symm.trans (h.symm.trans e1)
+    rw [← pointsMap_comp_apply, ← pointsMap_comp_apply]
+    exact congrArg (fun k : strictTransformPullback B S hS f b ⟶ A ↦
+      pointsMap B S hS (strictTransformPullback B S hS f b).1 k.hom wbar.image) sq.w.symm
   have hmem : pointsMap B S hS X.1 f.hom
       (pointsMap B S hS (strictTransformPullback B S hS f b).1
         (strictTransformPullbackToSource B S hS f b).hom wbar.image) ∈
@@ -404,19 +291,10 @@ theorem isFlatOverAtGeometricPoint_modulePullback_strictTransform (f : X ⟶ A) 
     exact (range_pointsMap_preimage_ι B S hS b.hom Z.1).le hw
   exact isFlatOverAtGeometricPoint_modulePullback B S hS sq F wbar (hflat _ hmem)
 
-/-- **Stacks 0865, part (2), the submodule of supported sections.**  Let `Z ⊆ A` be a closed
-subspace of an algebraic space over `S`, let `b : A' ⟶ A` be the blowup of `A` in `Z` and let
-`F` be a quasi-coherent `𝒪_X`-module on an algebraic space `f : X ⟶ A` over `A` which is flat
-over `A` at every geometric point lying over `Z`.  Then the submodule of sections of `pr_X^*F`
-supported on the exceptional preimage is zero, so its inclusion is the zero morphism.
-
-This is the input `hloc` needed by
-`AlgebraicGeometry.Space.isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`: the
-exceptional divisor is an effective Cartier divisor on `A'`
-because `b` is a blowup, the pullback `pr_X^*F` is quasi-coherent by Stacks 03GA and flat over
-`A'` above the exceptional divisor by part (1) of Stacks 05VW, so
-`AlgebraicGeometry.Space.hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint`
-applies to the projection `X ×_A A' ⟶ A'`. -/
+/-- **Stacks 0865, part (2).**  Let `b : A' ⟶ A` be the blowup of `A` in `Z`, and `F` a
+quasi-coherent module on `X` that is flat over `A` at the geometric points over `Z`.  Then the
+pullback of `F` to `X ×_A A'` has no sections supported on the inverse image of the exceptional
+divisor. -/
 theorem supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometricPoint
     (f : X ⟶ A) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.1) (hb : IsBlowupAlong B S hS Z b)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)

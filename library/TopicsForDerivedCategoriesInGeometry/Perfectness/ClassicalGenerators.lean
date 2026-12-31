@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageInduction
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceIrreducible
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.JConditions
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedCover
@@ -58,8 +58,6 @@ open scoped ZeroObject
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology isTriangulated_dbCoh isTriangulated_dbCohSupported
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -385,7 +383,7 @@ theorem exists_triangEnvelope_singleton_eq_of_isJ2
         (isLocallyOfFinitePresentation_of_isClosedImmersion hN i hi))
   have h₁ : AlgebraicSpace.IsJ1 Z := by
     rw [AlgebraicSpace.IsJ1, ← image_ptsMap_regularLocus s hs
-      ((surjective_iff_surjective_pointsMap B S hS Z.1 Z.2 V a).1 hsurj)]
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Z.1 Z.2 V a).1 hsurj)]
     exact isOpenMap_pointsMap_of_isEtale B S hS a (isAlgebraicSpace_yoneda B S hS V) Z.2 hs _ ho
   -- it contains the generic point
   have := hint.2.2.toNonempty

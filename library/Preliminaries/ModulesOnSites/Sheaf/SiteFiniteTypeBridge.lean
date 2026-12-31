@@ -2,35 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteFiniteTypeBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Coherence
+import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+import Preliminaries.ModulesOnSites.Topologies.CoherentKernelOnSite
 
 /-!
-# From categorical to sectionwise finite type for sheaves of modules on a site
-
-Mathlib's `SheafOfModules.IsFiniteType` is categorical: it records a covering family of the
-site together with, on each member, finitely many global sections whose associated map from the
-sheafified free sheaf of modules is an epimorphism. The sectionwise
-`PresheafOfModules.IsFiniteType` asks instead that every section be locally a linear combination
-of finitely many fixed ones. This file proves that the categorical condition implies the
-sectionwise one.
+# Mathlib's finite type implies local generation by finitely many sections
 
 ## Main results
 
-* `DCAG.SheafOfModules.exists_eval_comb`: the image of a section of a free sheaf of modules on
-  a finite type under a morphism `π` is a linear combination of the images under `π` of the
-  tautological sections.
-* `DCAG.SheafOfModules.exists_generators_of_generatingSections`: finitely many generating
-  global sections of a sheaf of modules generate it sectionwise over every object of the site.
-* `DCAG.SheafOfModules.isFiniteType_presheaf_of_generatingSections`: a sheaf of modules with
-  finitely many generating global sections has a presheaf of modules of finite type.
-* `DCAG.SheafOfModules.presheaf_isFiniteType_of_isFiniteType`: `SheafOfModules.IsFiniteType`
-  implies `PresheafOfModules.IsFiniteType` of the underlying presheaf of modules.
+* `DCAG.SheafOfModules.presheaf_isFiniteType_of_isFiniteType`: if a sheaf of modules is of finite
+  type in Mathlib's sense, then its presheaf of modules is of finite type.
 
 ## References
 
@@ -51,6 +38,7 @@ section Free
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
+/-- The projection of a free sheaf of modules to its summand of index `j`. -/
 private noncomputable def freeSummandProj {I : Type w} [DecidableEq I] (j : I) :
     SheafOfModules.free (R := R) I ⟶ SheafOfModules.unit R :=
   Cofan.IsColimit.desc (SheafOfModules.isColimitFreeCofan I)
@@ -90,10 +78,7 @@ private theorem free_eval_eq_sum {I : Type w} [DecidableEq I] [Fintype I] {X : C
     (fun j : I ↦ freeSummandProj (R := R) j ≫ SheafOfModules.ιFree j) Finset.univ
   rwa [freeSummandProj_total] at h
 
-/-- Let `π` be a morphism out of the free sheaf of modules on a finite type `I`. Every section
-`y` of the free sheaf over an object `X` of the site has image under `π` a linear combination,
-with coefficients in the sections of the sheaf of rings over `X`, of the sections over `X` of the
-family that `π` corresponds to under `SheafOfModules.freeHomEquiv`. -/
+/-- Let `π` be a morphism out of the free sheaf of modules on a finite type `I`. -/
 theorem exists_eval_comb {I : Type w} [Fintype I] {N : SheafOfModules.{w} R}
     (π : SheafOfModules.free (R := R) I ⟶ N) {X : Cᵒᵖ}
     (y : (SheafOfModules.free (R := R) I).val.obj X) :
@@ -104,9 +89,8 @@ theorem exists_eval_comb {I : Type w} [Fintype I] {N : SheafOfModules.{w} R}
   have h1 := congrArg (fun z ↦ π.val.app X z) (free_eval_eq_sum (R := R) (I := I) y)
   rw [map_sum] at h1
   refine h1.trans (Finset.sum_congr rfl fun j _ ↦ ?_)
-  change (SheafOfModules.ιFree (R := R) j ≫ π).val.app X _ = _
-  rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply π j]
-  rfl
+  exact congrArg (fun φ ↦ φ.val.app X ((freeSummandProj (R := R) j).val.app X y))
+    (SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply π j).symm
 
 end Free
 
@@ -121,9 +105,8 @@ groups. -/
 private abbrev groupElt {N : PresheafOfModules.{w} R.obj} (X : Cᵒᵖ) (t : N.obj X) :
     ((PresheafOfModules.toPresheaf R.obj).obj N).obj X := t
 
-/-- If a sheaf of modules on a site has a finite family of generating global sections, then over
-every object of the site their values form a finite family generating the module in the sense of
-`PresheafOfModules.Generates`. -/
+/-- The values over an object of a finite family of generating sections of a sheaf of modules
+generate it. -/
 @[ega "0 5.1.1" "partial"]
 theorem exists_generators_of_generatingSections {N : SheafOfModules.{w} R}
     (G : N.GeneratingSections) [Finite G.I] (U : C) :
@@ -135,7 +118,7 @@ theorem exists_generators_of_generatingSections {N : SheafOfModules.{w} R}
   intro V f t
   have hls : Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf R.obj).map G.π.val) :=
-    DCAG.SheafOfModules.LocalCokernel.locallySurjective_of_epi G.π
+    DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi G.π
   refine ⟨Presheaf.imageSieve ((PresheafOfModules.toPresheaf R.obj).map G.π.val)
     (groupElt (op V) t), Presheaf.imageSieve_mem J _ _, ?_⟩
   intro W g hg
@@ -169,9 +152,8 @@ end Bridge
 
 section Descent
 
-/-- Mathlib's categorical finite type condition `SheafOfModules.IsFiniteType` on a sheaf of
-modules implies the sectionwise condition `PresheafOfModules.IsFiniteType` on the underlying
-presheaf of modules. -/
+/-- If a sheaf of modules is of finite type in Mathlib's sense, then its presheaf of modules is of
+finite type. -/
 @[ega "0 5.2.1" "partial", sga "6 I 1.3" "partial"]
 theorem presheaf_isFiniteType_of_isFiniteType
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}

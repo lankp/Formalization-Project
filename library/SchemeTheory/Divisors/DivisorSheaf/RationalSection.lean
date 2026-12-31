@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
 public import SchemeTheory.Divisors.DivisorSheaf.Operations
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
 public import SchemeTheory.Divisors.ModuleOrder.Basic
+public import SchemeTheory.Divisors.NormInvertible.TensorPowerGenerator
 import SchemeTheory.Divisors.DivisorSheaf.UnitSection
 
 /-!

@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EquivalenceRelations.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.CategoryTheory.EquivalenceRelation
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -34,19 +33,6 @@ relation in the internal sense whose two maps to `U` are étale.
 ## Main results
 
 There are no propositional results.
-
-## Implementation notes
-
-Schemes over `S` are objects of `CategoryTheory.Over S`, whose categorical product is the
-fibre product over `S`; so a pre-relation is literally a morphism to a categorical
-product, and being a *relation* rather than a pre-relation is `CategoryTheory.Mono` on it.
-Mathlib's `CategoryTheory.IsEquivalenceRelation`, applied to the target and source maps, is
-the internal categorical form of the condition that the induced relation on every set of
-`T`-valued points is an equivalence relation; the pointwise condition without monicity is
-retained separately as `DCAG.Groupoids.IsPreEquivalenceRelation`.
-
-The three conditions defining an étale equivalence relation are stored as instance fields,
-so that the equivalence-relation and étaleness APIs apply to it directly.
 
 ## References
 

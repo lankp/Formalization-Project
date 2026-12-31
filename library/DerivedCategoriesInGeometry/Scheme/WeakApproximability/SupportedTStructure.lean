@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import Mathlib.Algebra.Category.Grp.Ulift
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedTorsion
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.RightAdjoint
 public import Mathlib.CategoryTheory.Triangulated.TStructure.Induced

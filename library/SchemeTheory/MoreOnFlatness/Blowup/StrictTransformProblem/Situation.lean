@@ -2,55 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/StrictTransformProblem/Situation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.Divisors.StrictTransformModule
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 public import SchemeTheory.Divisors.ExceptionalChart
 public import SchemeTheory.Divisors.LocallyPrincipalAffineComplement
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.EffectiveCartierAffineLocal
-public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.Divisors.StrictTransformModule
+public import SchemeTheory.PropertiesOfSchemes.Divisors.SupportedSections.Basic
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
 # The strict-transform problem
 
-Fix a quasi-compact and quasi-separated base scheme `S`, a quasi-coherent module `F` on a
-scheme `X` over `S`, and a quasi-compact open `U ⊆ S`. Let `P` be a property of pairs
-(morphism, module) which is invariant under isomorphism of such pairs and which persists after
-a blowup admissible over the inverse image of `U` and the passage to strict transforms. The
-*strict-transform problem* asks for a `U`-admissible blowup of `S` after which the transformed
-triple has the property `P`.
-
-This is the shape in which the three reductions of [Stacks, Tag 080Y] are stated: each of them
-replaces one strict-transform problem by another, and the stability of `P` is what lets the
-replacement be undone.
+Let `S` be a quasi-compact and quasi-separated scheme, `X` a scheme over `S`, `F` a
+quasi-coherent module on `X` and `U` a quasi-compact open of `S`.  Let `P` be a property of
+morphisms with a module on the source that is invariant under isomorphism and stable under strict
+transforms.
 
 ## Main definitions
 
-* `AlgebraicGeometry.StrictTransformProblem` bundles the standing data and the stability of the
-  property.
-* `AlgebraicGeometry.StrictTransformProblem.IsSolvable` is the existence of a `U`-admissible
-  centre whose strict transform has the property.
-
-## Implementation notes
-
-The strict transform of the triple is `DCAG.Blowup.strictTransformMap` and
-`DCAG.Blowup.strictTransformModule`: the module lives on the strict transform `X'` itself,
-not on the ambient base change `X ×_S S'`. Blowups are indexed by their centres, so the
-transformed scheme and module are canonical; an admissible *morphism* alone does not determine
-a strict transform.
-
-For a scheme over the original base the distinguished open is always the inverse image of `U`.
-This makes the stability hypothesis apply after restriction to an open and after successive
-admissible blowups.
+* `AlgebraicGeometry.StrictTransformProblem`: these data.
+* `AlgebraicGeometry.StrictTransformProblem.IsSolvable`: there is a `U`-admissible blowup of `S` for
+  which the strict transform of `(X, F)` has the property `P`.
 
 ## References
 
 * [Stacks Project, Tag 080Y](https://stacks.math.columbia.edu/tag/080Y)
-* [Stacks Project, Tag 080D](https://stacks.math.columbia.edu/tag/080D)
 -/
 
 @[expose] public noncomputable section
@@ -61,10 +44,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The standing situation for the strict-transform problem: a quasi-coherent module on a
-scheme over a quasi-compact and quasi-separated base, a quasi-compact open of the base, and a
-property of pairs (morphism, module) that is invariant under isomorphism and stable under
-admissible strict transform. -/
+/-- A quasi-coherent module on a scheme over a quasi-compact and quasi-separated scheme `S`, a
+quasi-compact open of `S`, and a property of morphisms with a module on the source that is invariant
+under isomorphism and stable under strict transforms. -/
 structure StrictTransformProblem where
   /-- The base scheme. -/
   S : Scheme.{u}
@@ -72,24 +54,23 @@ structure StrictTransformProblem where
   [quasiSeparatedSpace : QuasiSeparatedSpace S]
   /-- The scheme carrying the module. -/
   X : Scheme.{u}
-  /-- The structure morphism of the triple. -/
+  /-- The structure morphism. -/
   f : X ⟶ S
-  /-- The module to be transformed. -/
+  /-- The module. -/
   F : X.Modules
   [quasicoherent : F.IsQuasicoherent]
-  /-- The open over which the blowups are required to be isomorphisms. -/
+  /-- The open outside which the centres are supported. -/
   U : S.Opens
-  /-- The distinguished open is quasi-compact. -/
+  /-- The open is quasi-compact. -/
   compact_U : IsCompact (U : Set S)
-  /-- The property sought for the transformed triple. -/
+  /-- The property. -/
   P : {Y T : Scheme.{u}} → (Y ⟶ T) → Y.Modules → Prop
-  /-- The property depends only on the isomorphism class of the pair. -/
+  /-- The property is invariant under isomorphism. -/
   invariant_under_iso : ∀ {Y T Y₂ T₂ : Scheme.{u}}
     (g : Y ⟶ T) (g₂ : Y₂ ⟶ T₂) (G : Y.Modules) (G₂ : Y₂.Modules)
     (eY : Y ≅ Y₂) (eT : T ≅ T₂), g ≫ eT.hom = eY.hom ≫ g₂ →
       (G ≅ (Scheme.Modules.pullback eY.hom).obj G₂) → (P g G ↔ P g₂ G₂)
-  /-- The property persists under the strict transform along a blowup whose centre is
-  admissible relative to the inverse image of the distinguished open. -/
+  /-- The property is stable under strict transforms with centre outside the preimage of `U`. -/
   stable : ∀ {Y T : Scheme.{u}} [CompactSpace T] [QuasiSeparatedSpace T]
     (g : Y ⟶ T) (G : Y.Modules) [G.IsQuasicoherent] (p : T ⟶ S)
     (_hV : IsCompact ((p ⁻¹ᵁ U : T.Opens) : Set T)) (I : T.IdealSheafData),
@@ -101,8 +82,8 @@ structure StrictTransformProblem where
 attribute [instance] StrictTransformProblem.compactSpace
   StrictTransformProblem.quasiSeparatedSpace StrictTransformProblem.quasicoherent
 
-/-- The strict-transform problem is **solvable** if some `U`-admissible centre makes the
-strict-transformed triple satisfy the required property. -/
+/-- There is a centre on `S` of finite presentation, with support outside `U`, for which the strict
+transform has the property `P`. -/
 def StrictTransformProblem.IsSolvable (D : StrictTransformProblem.{u}) : Prop :=
   ∃ I : D.S.IdealSheafData, FinitePresentation I.subschemeι ∧
     Disjoint (D.U : Set D.S) (I.support : Set D.S) ∧
@@ -110,5 +91,3 @@ def StrictTransformProblem.IsSolvable (D : StrictTransformProblem.{u}) : Prop :=
         (DCAG.Blowup.strictTransformModule D.f I D.F)
 
 end AlgebraicGeometry
-
-end

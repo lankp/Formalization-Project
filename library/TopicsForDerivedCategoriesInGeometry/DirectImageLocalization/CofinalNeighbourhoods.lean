@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusOnCharts
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.InfinitesimalNeighbourhoodMorphisms
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
@@ -51,8 +52,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {f : Y ⟶ X} {T : Set (Pts X)}
@@ -99,7 +98,7 @@ private theorem ptsMap_nthOrderNeighbourhoodInclusion_mem (X₀ : ClosedSubspace
     ptsMap (nthOrderNeighbourhoodInclusion B S hS X X₀ n) v ∈
       Set.range (pointsMap B S hS X₀.1.toFunctor X₀.1.ι) := by
   have h := (isThickening_preimage_nthOrderNeighbourhood B S hS X X₀ n).2.range_eq
-  rw [range_pointsMap_ι_preimage'] at h
+  rw [pointsRange_preimage] at h
   exact h.ge (Set.mem_univ v)
 
 /-- A closed immersion is proper. -/
@@ -140,7 +139,7 @@ private theorem exists_arrow_iso_and_push_eq_zero (hX : IsNoetherianSpace X) (hf
   have hY := BaseChange.isNoetherianSpace_of_isProperHom f hX hf
   have hT : ptsMap f ⁻¹' T = Set.range (pointsMap B S hS (preimageClosedSubspace f X₀).1.toFunctor
       (preimageClosedSubspace f X₀).1.ι) :=
-    hX₀ ▸ (range_pointsMap_ι_preimage' B S hS f.hom X₀.1).symm
+    hX₀ ▸ (pointsRange_preimage B S hS f.hom X₀.1).symm
   rw [hT] at hA hA'
   obtain ⟨n, C, C', ψ, hC, hC', ⟨e⟩⟩ :=
     exists_arrow_iso_push_nthOrderNeighbourhood hY (preimageClosedSubspace f X₀) hA hA' φ

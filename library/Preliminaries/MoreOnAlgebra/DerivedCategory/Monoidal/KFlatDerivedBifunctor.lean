@@ -2,55 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatDerivedBifunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
 
 /-!
-# The tensor product of the derived category is the derived tensor bifunctor
+# The monoidal structure of the derived category and the derived tensor bifunctor
 
-Let `A` be an abelian category with a braided monoidal structure whose tensor product is
-additive in each variable, suppose the total complexes of the tensor double complexes exist,
-and suppose every cochain complex of objects of `A` receives a quasi-isomorphism from a K-flat
-one.  Then `D(A)` carries the monoidal structure
-`CochainComplex.KFlatMonoidal.derivedMonoidal`, obtained by localizing twice, and the generic
-K-flat machinery of `CochainComplex.KFlatBifunctor` separately produces the derived bifunctor
-`CochainComplex.KFlatBifunctor.derivedBifunctor` of the tensor product.
-
-This file identifies the two: `derivedMonoidalTensorIso` is an isomorphism of bifunctors
-between the curried tensor product of `derivedMonoidal` and `derivedBifunctor`.
+Let `A` be an abelian category with a braided tensor product that is additive in each variable, such
+that every complex receives a quasi-isomorphism from a K-flat one. The derived category has a
+monoidal structure, `CochainComplex.KFlatMonoidal.derivedMonoidal`, made by localization of the
+homotopy category of K-flat complexes. It has a derived tensor bifunctor,
+`CochainComplex.KFlatBifunctor.derivedBifunctor`. The tensor product of the monoidal structure is
+isomorphic to the derived bifunctor.
 
 ## Main definitions
 
-* `CochainComplex.KFlatMonoidal.derivedTensorSource`: the bifunctor on the K-flat objects of
-  `K(A)` that both sides descend.
-* `CochainComplex.KFlatMonoidal.derivedLocalizedTensor`: Mathlib's localized tensor
-  bifunctor of the second localization, read at `D(A)` rather than at the type synonym
-  `CategoryTheory.LocalizedMonoidal`.
-
-## Main results
-
-* `CochainComplex.KFlatMonoidal.curriedTensor_derivedMonoidal`: the curried tensor product of
-  `derivedMonoidal` is definitionally `derivedLocalizedTensor`.
+* `CochainComplex.KFlatMonoidal.derivedTensorSource`: the bifunctor on K-flat complexes that both
+  extend.
+* `CochainComplex.KFlatMonoidal.derivedLocalizedTensor`: the tensor product of the localization.
 * `CochainComplex.KFlatMonoidal.derivedLocalizedTensorIso`,
-  `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso`: the curried tensor product of
-  `derivedMonoidal` is isomorphic to `derivedBifunctor`.
+  `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso`: the isomorphism.
 
 ## Implementation notes
 
-The two liftings are supplied by hand: Mathlib states its instance at the type synonym
-`CategoryTheory.LocalizedMonoidal`, which instance search does not see through.
-
-The two localizations are instance arguments rather than derived from the resolution hypothesis
-inside each declaration, so that `derivedLocalizedTensor` is the same term as the tensor product of
-`derivedMonoidal`.
+The two localizations are instance arguments, so that `derivedLocalizedTensor` is by definition the
+tensor product of `derivedMonoidal`. The instances of `Lifting₂` are given here, since Mathlib
+states them for the synonym `CategoryTheory.LocalizedMonoidal` of the derived category.
 
 ## References
 
-* [The Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [The Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
+* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -73,19 +58,17 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
 
 attribute [local instance] homotopyMonoidal homotopyBraided
 
-/-! ### The K-flat objects are left-K-flat -/
-
 section Inclusion
 
 variable [BraidedCategory (CochainComplex A ℤ)]
 
-/-- The K-flat objects of `K(A)` are left-K-flat. -/
+/-- The K-flat objects of the homotopy category are left K-flat. -/
 theorem kFlatObjects_le_kFlatObjectsLeft :
     kFlatObjects (curriedTensor A) ≤ kFlatObjectsLeft (curriedTensor A) :=
   fun _ hX ↦ kFlatLeft_of_kFlat A hX
 
-/-- If every complex receives a quasi-isomorphism from a K-flat one, then every complex receives a
-quasi-isomorphism from a left-K-flat one. -/
+/-- If every complex receives a quasi-isomorphism from a K-flat one, then every complex receives one
+from a left K-flat one. -/
 theorem exists_kFlatLeft_quasiIso
     (hres : ∀ G : CochainComplex A ℤ, ∃ (P : CochainComplex A ℤ) (f : P ⟶ G),
       KFlat (curriedTensor A) P ∧ QuasiIso f)
@@ -97,31 +80,28 @@ theorem exists_kFlatLeft_quasiIso
 
 end Inclusion
 
-/-! ### The two descents of one bifunctor -/
-
 section Comparison
 
 variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
   [(kFlatQ (curriedTensor A)).IsLocalization (kFlatQuasiIso (curriedTensor A))]
   [(kFlatQLeft (curriedTensor A)).IsLocalization (kFlatQuasiIsoLeft (curriedTensor A))]
 
-/-- The bifunctor on the K-flat objects of `K(A)` that both the localized monoidal structure
-and the generic derived bifunctor descend: the tensor product of the full monoidal
-subcategory of K-flat objects, pushed into `D(A)`. -/
+/-- The tensor product of K-flat objects of the homotopy category, with values in the derived
+category. It is an abbreviation, since it is a composite of functors of Mathlib. -/
 abbrev derivedTensorSource : (kFlatObjects (curriedTensor A)).FullSubcategory ⥤
     (kFlatObjects (curriedTensor A)).FullSubcategory ⥤ DerivedCategory A :=
   curriedTensor ((kFlatObjects (curriedTensor A)).FullSubcategory) ⋙
     (Functor.whiskeringRight _ _ _).obj (kFlatQ (curriedTensor A))
 
-/-- Mathlib's localized tensor bifunctor for the second localization, read at `D(A)` rather
-than at the type synonym `CategoryTheory.LocalizedMonoidal`. -/
+/-- The tensor product of the localization of the K-flat objects, as a bifunctor on the derived
+category. It is an abbreviation, since it is a bifunctor of Mathlib. -/
 abbrev derivedLocalizedTensor :
     DerivedCategory A ⥤ DerivedCategory A ⥤ DerivedCategory A :=
   Localization.Monoidal.tensorBifunctor (kFlatQ (curriedTensor A))
     (kFlatQuasiIso (curriedTensor A))
     (Iso.refl ((kFlatQ (curriedTensor A)).obj (𝟙_ _)))
 
-/-- `derivedLocalizedTensor` lifts `derivedTensorSource` along `kFlatQ` in each variable. -/
+/-- The bifunctor `derivedLocalizedTensor` extends `derivedTensorSource`. -/
 @[instance_reducible]
 def derivedLocalizedTensorLifting :
     Localization.Lifting₂ (kFlatQ (curriedTensor A)) (kFlatQ (curriedTensor A))
@@ -144,8 +124,7 @@ def derivedLocalizedTensorLifting :
       (kFlatQuasiIso (curriedTensor A))
       (Iso.refl ((kFlatQ (curriedTensor A)).obj (𝟙_ _)))))
 
-/-- `derivedBifunctor` is a lifting of `derivedTensorSource` along `kFlatQ` in each variable, the
-restriction to the K-flat objects of its lifting along `kFlatQLeft` in the first variable. -/
+/-- The bifunctor `derivedBifunctor` extends `derivedTensorSource`. -/
 @[instance_reducible]
 def derivedBifunctorLiftingKFlatQ :
     Localization.Lifting₂ (kFlatQ (curriedTensor A)) (kFlatQ (curriedTensor A))
@@ -159,7 +138,7 @@ def derivedBifunctorLiftingKFlatQ :
 
 attribute [local instance] derivedLocalizedTensorLifting derivedBifunctorLiftingKFlatQ
 
-/-- **The localized tensor product of `D(A)` is isomorphic to the derived tensor bifunctor.** -/
+/-- The tensor product of the localization is isomorphic to the derived tensor bifunctor. -/
 def derivedLocalizedTensorIso :
     derivedLocalizedTensor A ≅ derivedBifunctor (curriedTensor A) :=
   Localization.lift₂NatIso (kFlatQ (curriedTensor A)) (kFlatQ (curriedTensor A))
@@ -169,8 +148,6 @@ def derivedLocalizedTensorIso :
 
 end Comparison
 
-/-! ### The comparison at the monoidal structure of Tag 0FPT -/
-
 section Monoidal
 
 variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
@@ -178,16 +155,15 @@ variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
     KFlat (curriedTensor A) P ∧ QuasiIso f)
 
 include hres in
-/-- **The curried tensor product of `derivedMonoidal` is definitionally
-`derivedLocalizedTensor`.** -/
+/-- The tensor product of `derivedMonoidal` is `derivedLocalizedTensor`. -/
 theorem curriedTensor_derivedMonoidal :
     letI := kFlatQ_isLocalization (curriedTensor A) hres
     @curriedTensor (DerivedCategory A) _ (derivedMonoidal A hres) =
       derivedLocalizedTensor A := rfl
 
 include hres in
-/-- **The tensor product of the monoidal derived category of Tag 0FPT is the derived tensor
-bifunctor of Tag 06YU.** -/
+/-- The tensor product of the monoidal derived category is isomorphic to the derived tensor
+bifunctor. -/
 def derivedMonoidalTensorIso :
     letI := kFlatQ_isLocalization (curriedTensor A) hres
     letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
@@ -200,5 +176,3 @@ def derivedMonoidalTensorIso :
 end Monoidal
 
 end CochainComplex.KFlatMonoidal
-
-end

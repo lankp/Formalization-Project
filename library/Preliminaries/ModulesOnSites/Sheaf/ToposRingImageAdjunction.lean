@@ -2,96 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposRingImageAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjointPullPush
 public import Preliminaries.ModulesOnSites.Sheaf.Relocalization
-public import Mathlib.Algebra.Category.Ring.Limits
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjointPullPush
 
 /-!
-# The inverse image and direct image of sheaves of rings as adjoint functors
+# The inverse and direct image of sheaves of rings
 
-Let `f : Sh(C) ⟶ Sh(D)` be a morphism of topoi. The library already has the inverse image
-`f⁻¹O` of a sheaf of rings, the direct image `f_*O`, and the two canonical maps
-`O ⟶ f_*f⁻¹O` and `f⁻¹f_*O ⟶ O` (`DCAG.Sheaves.ToposPushforward.inverseImageRingSheaf`,
-`.pushforwardRingSheaf`, `.ringUnit`, `.ringCounit`), but only on *objects*: nothing said what
-the inverse image does to a morphism of sheaves of rings. This file supplies that, and deduces
-that the two constructions are adjoint functors
-
-`f⁻¹ : Ring(Sh(D)) ⥤ Ring(Sh(C))`  ⊣  `f_* : Ring(Sh(C)) ⥤ Ring(Sh(D))`,
-
-with `ringUnit` and `ringCounit` as unit and counit. This is the ring-level adjunction that
-Stacks 00YV provides for a general algebraic structure, here for sheaves of rings and obtained
-directly from the adjunction `f⁻¹ ⊣ f_*` on sheaves of sets.
-
-The construction is elementary once it is said in the right place. Transport of the ring
-structure along a finite-product-preserving functor `Φ` of sheaves of sets is natural in the
-sheaf of rings: if `a : O ⟶ O'` is a morphism of sheaves of rings, then its underlying map of
-sheaves of sets intertwines the addition, multiplication, zero and one *morphisms*
-`ringAddHom`, `ringMulHom`, `ringZeroHom`, `ringOneHom` of `O` with those of `O'`, hence `Φ`
-of it intertwines the transported operations. That gives `pullbackRingSheafMap`, hence the
-functor `pullbackRingSheafFunctor`, and instantiating `Φ` at `f.inverseImage` and at
-`f.pushforward` gives the two functors of the adjunction. Both triangle identities are then
-read off from the triangle identities of `f⁻¹ ⊣ f_*`, because
-`sheafCompose J (forget RingCat)` is faithful and carries `ringUnit` and `ringCounit` to the
-unit and counit of that adjunction.
-
-The last section compares the inverse image along a *continuous functor of sites* with
-restriction. If `G : C ⥤ D` is continuous, the inverse image of the induced morphism of topoi
-is restriction `G.sheafPushforwardContinuous`, and the sections of `f⁻¹O` over `X` are by
-construction the sections of `O` over `G X` — with the ring structure transported rather than
-the original one. `restrictionRingIso` identifies the two: the transported operations agree
-with the original ones because the transport is along a sections functor, where
-`CategoryTheory.Sheaf.sectionsFunctor_map_ringAddHom` and its siblings compute it. The
-underlying map of sheaves of sets is the identity.
+Let `f` be a morphism of topoi.
 
 ## Main definitions
 
-* `CategoryTheory.Sheaf.ringObjMap`: the ring homomorphism induced by a morphism of sheaves of
-  rings between the ring structures transported along a finite-product-preserving functor.
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafMap` and `.pullbackRingSheafFunctor`: the
-  inverse image of a morphism of sheaves of rings along a finite-product-preserving functor of
-  sheaves of sets, and the resulting functor.
-* `DCAG.Sheaves.ToposPullback.restrictionRingIso`: for a continuous functor of sites, the
-  identification of the inverse image of a sheaf of rings with its restriction.
-* `DCAG.Sheaves.ToposPushforward.inverseImageRingFunctor` and `.pushforwardRingFunctor`: the
-  inverse image and the direct image of sheaves of rings along a morphism of topoi, as
-  functors.
-* `DCAG.Sheaves.ToposPushforward.ringImageAdjunction`: the adjunction between them.
-
-## Main results
-
-* `DCAG.Sheaves.ToposPushforward.ringImageAdjunction_homEquiv_apply` and
-  `.ringImageAdjunction_homEquiv_symm_apply`: the bijection of the adjunction is the usual
-  one, `φ ↦ ringUnit ≫ f_*φ` and `ψ ↦ f⁻¹ψ ≫ ringCounit`.
-* `DCAG.Sheaves.ToposPullback.restrictionRingIso_hom_ringSheafMap`: the comparison with
-  restriction is the identity on underlying sheaves of sets.
-
-## Implementation notes
-
-The adjunction is built with `CategoryTheory.Adjunction.mkOfUnitCounit` from the existing
-`ringUnit` and `ringCounit` rather than from a hom-set bijection, so that the unit and counit
-of the resulting adjunction are *those* maps and not some transport of them: every lemma about
-them in the library applies to the adjunction unchanged.
-
-Every equation between morphisms of sheaves of rings below is proved by applying
-`Functor.map_injective` for `sheafCompose J (forget RingCat)` — which is faithful because
-`forget RingCat` is — and then quoting the corresponding equation for the adjunction
-`f⁻¹ ⊣ f_*` of sheaves of sets. No ring-theoretic content is involved beyond
-`pullbackRingSheafMap` itself.
-
-The sheaves of rings are sheaves of *not necessarily commutative* rings, as in Stacks 03AD,
-03D1 and 03D2 and as in the rest of this development's topos-level ring theory. Commutativity
-is nowhere used.
-
-`HasSheafCompose (forget RingCat)` for each site is assumed, not derived, exactly as in
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposPushforward.lean`: deriving it needs the
-forgetful functor of rings to preserve limits of the site's size, which in the pinned Mathlib
-holds only under a `UnivLE` hypothesis comparing the site's hom universe with the universe of
-sections.
+* `DCAG.Sheaves.ToposPullback.pullbackRingSheafFunctor`: the action on sheaves of rings of a functor
+  of sheaves of sets that preserves finite products.
+* `DCAG.Sheaves.ToposPullback.restrictionRingIso`: for the restriction functor along a continuous
+  functor, it is the restriction.
+* `DCAG.Sheaves.ToposPushforward.ringImageAdjunction`: the adjunction of `f⁻¹` and `f_*` on sheaves
+  of rings.
 
 ## References
 
@@ -165,8 +96,7 @@ lemma ringOneHom_comp_ringSheafMap :
 variable (P : Sheaf J (Type w) ⥤ Type t) [PreservesFiniteProducts P]
 
 /-- A morphism of sheaves of rings induces a ring homomorphism between the ring structures
-transported along a finite-product-preserving functor to types. This is the variance in the
-sheaf of rings that `CategoryTheory.Sheaf.ringObjHom` provides in the functor. -/
+transported along a finite-product-preserving functor to types. -/
 noncomputable def ringObjMap :
     letI := ringObjRing R P
     letI := ringObjRing R' P
@@ -211,9 +141,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   {O O' : Sheaf K RingCat.{ww'}}
 
-/-- The inverse image of a morphism of sheaves of rings along a finite-product-preserving
-functor of sheaves of sets. Its underlying morphism of sheaves of sets is `Φ` of the underlying
-morphism of sheaves of sets. -/
+/-- The inverse image of a morphism of sheaves of rings along a finite-product-preserving functor of
+sheaves of sets. -/
 noncomputable def pullbackRingSheafMap (a : O ⟶ O') :
     pullbackRingSheaf J Φ O ⟶ pullbackRingSheaf J Φ O' where
   hom :=
@@ -238,9 +167,8 @@ lemma ringSheafMap_pullbackRingSheafMap (a : O ⟶ O') :
       Φ.map ((sheafCompose K (forget RingCat.{ww'})).map a) :=
   Sheaf.hom_ext_sections fun _ _ ↦ rfl
 
-/-- The inverse image of sheaves of rings along a finite-product-preserving functor of sheaves
-of sets, as a functor. On objects it is
-`DCAG.Sheaves.ToposPullback.pullbackRingSheaf`. -/
+/-- The inverse image of sheaves of rings along a finite-product-preserving functor of sheaves of
+sets, as a functor. -/
 noncomputable def pullbackRingSheafFunctor :
     Sheaf K RingCat.{ww'} ⥤ Sheaf J RingCat.{ww} where
   obj O := pullbackRingSheaf J Φ O
@@ -296,9 +224,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [J.HasSheafCompose (forget RingCat.{ww})] [K.HasSheafCompose (forget RingCat.{ww})]
   (G : C ⥤ D) [G.IsContinuous J K] (O : Sheaf K RingCat.{ww})
 
-/-- Over an object of the source site, the transported ring structure on the inverse image of
-`O` along restriction is the ring structure of `O` over the image object: the identity is a
-ring homomorphism from the former to the latter. -/
+/-- The ring structure on the sections over `X` of the inverse image along restriction is that on
+the sections of `O` over the image of `X`. -/
 noncomputable def restrictionRingHom (X : Cᵒᵖ) :
     (pullbackRingSheaf J (G.sheafPushforwardContinuous (Type ww) J K) O).obj.obj X ⟶
       ((G.sheafPushforwardContinuous RingCat.{ww} J K).obj O).obj.obj X :=
@@ -324,10 +251,8 @@ noncomputable def restrictionRingHomInv (X : Cᵒᵖ) :
       map_zero' := (Sheaf.sectionsFunctor_map_ringZeroHom O (G.op.obj X) default).symm
       map_one' := (Sheaf.sectionsFunctor_map_ringOneHom O (G.op.obj X) default).symm }
 
-/-- For a continuous functor of sites `G`, the inverse image of a sheaf of rings along the
-induced restriction functor on sheaves of sets *is* the restriction of that sheaf of rings:
-the sections agree on the nose, and the transported ring operations agree with the original
-ones. The comparison is the identity on underlying sheaves of sets. -/
+/-- The inverse image of a sheaf of rings along the restriction functor of `G` is its restriction
+along `G`. -/
 noncomputable def restrictionRingIso :
     pullbackRingSheaf J (G.sheafPushforwardContinuous (Type ww) J K) O ≅
       (G.sheafPushforwardContinuous RingCat.{ww} J K).obj O where
@@ -415,10 +340,8 @@ noncomputable def ringCounitNatTrans :
       (Sheaf.hom_ext_sections fun X s ↦ ?_)
     exact congrFun (congrArg (fun m ↦ m.hom.app X) h) s
 
-/-- The inverse image of sheaves of rings along a morphism of topoi is left adjoint to the
-direct image, with `DCAG.Sheaves.ToposPushforward.ringUnit` and `.ringCounit` as unit and
-counit. This is the ring-level adjunction of Stacks 00YV for the algebraic structure of a
-ring, deduced from the adjunction `f⁻¹ ⊣ f_*` of sheaves of sets. -/
+/-- The inverse image of sheaves of rings along a morphism of topoi is left adjoint to the direct
+image, with `DCAG.Sheaves.ToposPushforward.ringUnit` and `.ringCounit` as unit and counit. -/
 noncomputable def ringImageAdjunction :
     inverseImageRingFunctor f ⊣ pushforwardRingFunctor f :=
   Adjunction.mkOfUnitCounit

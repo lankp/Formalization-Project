@@ -2,36 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteTypeQuasicoherentSubobjectExtensionOfColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtension
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSumEffective
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSubmoduleGluing
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeFilteredColimit
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionModulePushforward
+public import Preliminaries.Categories.Abelian.GraphKernelAdjunction
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.Schemes.IdealSheafComapMul
 
 /-!
-# Extending a finite type quasi-coherent submodule, from the colimit clause of Stacks 0829
+# Extension of submodules of finite type from an open subspace
 
-`LimitsOfAlgebraicSpaces/Spaces/FiniteTypeQuasicoherentSubobjectExtension.lean` proves the
-extension statement of Stacks 0853 over Stacks 07V9, which it uses only to obtain the colimit
-clause of Stacks 0829 for one quasi-coherent module.  This file runs the same argument from that
-colimit clause directly, for the ambient space at hand, so that it applies wherever the colimit
-clause is known — in particular on an affine algebraic space, where it is the theorem
-`Space.nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace` of the
-namespace `AlgebraicGeometry`.
-
-The quasi-coherence of the two direct images along the open immersion, which is Stacks 03M9, is
-taken as the hypothesis `hpush` here and discharged in
-`LimitsOfAlgebraicSpaces/Spaces/FiniteTypeQuasicoherentSubobjectExtensionAffine.lean`: the
-file proving Stacks 03M9 cannot be imported where the Grothendieck abelian structures of this
-proof are built by hand (see the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/FiniteTypeQuasicoherentSubobjectExtensionOver07V9.lean`).
+The case of an algebraic space on which quasi-coherent modules are the colimits of their
+quasi-coherent submodules of finite type.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_extension_of_isColimit`: the
-  extension, from the colimit clause of Stacks 0829 for the ambient space.
+* `AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_extension_of_isColimit`: a
+  quasi-coherent submodule of finite type of `F|_U` is the restriction of one of `F`.
+* `AlgebraicGeometry.Space.exists_etaleSubmodule_extension_of_isColimit`: the same for subsheaves.
 
 ## References
 
@@ -49,12 +46,101 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {U X : AlgebraicSpaces B S hS}
 
-/-- **Extension of a finite type quasi-coherent submodule from an open subspace, from the colimit
-clause of Stacks 0829.**  The argument of
-`AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_extension`, with the colimit
-clause of Stacks 0829 for the ambient space and the quasi-coherence of direct images along the
-open immersion as inputs, in place of the quasi-compactness and quasi-separatedness of the
-ambient space. -/
+/-- The category of modules on an algebraic space is abelian. -/
+local instance (Y : AlgebraicSpaces B S hS) : Abelian (Modules.{u, u} B S hS Y.1 Y.2) :=
+  SheafOfModules.instAbelian.{u, u, u, u + 1}
+    (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+
+/-- The category of modules on an algebraic space is a Grothendieck category. -/
+local instance (Y : AlgebraicSpaces B S hS) :
+    IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Y.1 Y.2) :=
+  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS Y.1 Y.2).C :=
+    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS Y.1))
+  SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
+
+/-- Étale restriction of modules preserves colimits. -/
+theorem preservesColimitsOfSize_etaleModulePullback (h : U ⟶ X)
+    (hh : IsEtale B S hS h.hom) :
+    PreservesColimitsOfSize.{u, u} (etaleModulePullback.{u, u} B S hS h hh) :=
+  DCAG.SheafOfModules.pushforward_preservesColimits.{u + 1, u, u, u + 1, u, u}
+    (J := SmallEtale.topology B S hS U.1) (K := SmallEtale.topology B S hS X.1)
+    (R := structureRingSheaf B S hS X)
+    (smallEtalePostcomp B S hS h hh) (𝟙 (structureRingSheaf B S hS U))
+
+/-- Let `j : U ⟶ X` be an open immersion such that `j_*` preserves quasi-coherence. A
+quasi-coherent submodule `G` of `F|_U` is the restriction of a quasi-coherent submodule of `F`. -/
+private theorem exists_isQuasicoherentOnSite_mono_pullbackIso (j : U ⟶ X)
+    (hj : IsOpenImmersion B S hS j.hom)
+    (hpush : ∀ M : Modules.{u, u} B S hS U.1 U.2, M.IsQuasicoherentOnSite →
+      ((modulePushforward B S hS j).obj M).IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    {G : Modules.{u, u} B S hS U.1 U.2}
+    (g : G ⟶ (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj F)
+    [Mono g] (hG : G.IsQuasicoherentOnSite) :
+    ∃ (H : Modules.{u, u} B S hS X.1 X.2) (_ : H.IsQuasicoherentOnSite) (p : H ⟶ F) (_ : Mono p)
+      (e : (etaleModulePullback.{u, u} B S hS j
+        (isEtale_of_isOpenImmersion B S hS hj)).obj H ≅ G),
+      e.hom ≫ g = (etaleModulePullback.{u, u} B S hS j
+        (isEtale_of_isOpenImmersion B S hS hj)).map p := by
+  have hje := isEtale_of_isOpenImmersion B S hS hj
+  have : (etaleModulePullback.{u, u} B S hS j hje).Additive :=
+    etaleModulePullback_additive B S hS j hje
+  have : PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS j hje) :=
+    preservesFiniteLimits_etaleModulePullback B S hS j hje
+  have hff := fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj
+  have := hff.full
+  have := hff.faithful
+  let adj := etaleModulePullbackAdjunction B S hS j hje
+  have := hpush _ hG
+  have := hpush _ (isQuasicoherentOnSite_etaleModulePullback B S hS j hje F inferInstance)
+  have : (F ⊞ (modulePushforward B S hS j).obj G).IsQuasicoherentOnSite :=
+    SheafOfModules.IsQuasicoherentOnSite.biprod
+      (fun M _ _ a h ↦ DCAG.SheafOfModules.hasGlobalPresentation_overMap M a h)
+      inferInstance inferInstance
+  exact ⟨DCAG.GraphKernel.graphKernel adj F g,
+    isQuasicoherentOnSite_kernel_of_quasicoherent B S hS X.1 X.2
+      (DCAG.GraphKernel.graphKernelMap adj F g),
+    DCAG.GraphKernel.graphKernelProjection adj F g,
+    DCAG.GraphKernel.graphKernelProjection_mono adj F g,
+    DCAG.GraphKernel.graphKernelPullbackIso adj F g,
+    DCAG.GraphKernel.graphKernelPullbackIso_hom_comp adj F g⟩
+
+/-- Let `U ⟶ X` be étale with `U` quasi-compact, and `H` the colimit of its quasi-coherent
+submodules of finite type. If `H|_U` is of finite type, then it is the restriction of one of them.
+-/
+private theorem exists_isFiniteType_mono_isIso_map (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
+    (hUqc : IsQuasiCompactSpace B S hS U.1) (H : Modules.{u, u} B S hS X.1 X.2)
+    [H.IsQuasicoherentOnSite]
+    (hcol : IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS X.1 X.2 H))
+    (hft : ((etaleModulePullback.{u, u} B S hS j hj).obj H).IsFiniteType) :
+    ∃ (K : Modules.{u, u} B S hS X.1 X.2) (_ : K.IsQuasicoherentOnSite) (_ : K.IsFiniteType)
+      (ι : K ⟶ H) (_ : Mono ι), IsIso ((etaleModulePullback.{u, u} B S hS j hj).map ι) := by
+  let T := FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H
+  have := isFiltered_finiteTypeQuasicoherentSubobject B S hS X.1 X.2 H
+  have : Small.{u} T := small_of_injective (f := fun G ↦ G.obj) fun _ _ h ↦
+    ObjectProperty.FullSubcategory.ext h
+  let e := (equivSmallModel.{u} T).symm
+  have : IsFiltered (SmallModel.{u} T) := IsFiltered.of_equivalence (equivSmallModel.{u} T)
+  let D := e.functor ⋙ finiteTypeQuasicoherentSubobjectFunctor B S hS X.1 X.2 H
+  let c := (finiteTypeQuasicoherentSubobjectCocone B S hS X.1 X.2 H).whisker e.functor
+  have hc (i) : Mono (c.ι.app i) := inferInstanceAs (Mono (e.functor.obj i).obj.arrow)
+  have : PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS j hj) :=
+    preservesFiniteLimits_etaleModulePullback B S hS j hj
+  have := preservesColimitsOfSize_etaleModulePullback B S hS j hj
+  obtain ⟨i, hi⟩ := exists_isIso_ι_of_isFiniteType_of_isQuasiCompactSpace B S hS hUqc
+    (D ⋙ etaleModulePullback.{u, u} B S hS j hj)
+    ((etaleModulePullback.{u, u} B S hS j hj).mapCocone c)
+    (isColimitOfPreserves _ (hcol.whiskerEquivalence e))
+    (fun {i i'} f ↦
+      have := hc i
+      have : Mono (D.map f) := mono_of_mono_fac (c.w f)
+      preserves_mono_of_preservesLimit (etaleModulePullback.{u, u} B S hS j hj) (D.map f)) hft
+  exact ⟨D.obj i, (e.functor.obj i).property.1, (e.functor.obj i).property.2, c.ι.app i, hc i, hi⟩
+
+/-- Let `j : U ⟶ X` be an open immersion with `U` quasi-compact such that `j_*` preserves
+quasi-coherence, and suppose that the quasi-coherent modules on `X` are the colimits of their
+quasi-coherent submodules of finite type. A quasi-coherent submodule of finite type of `F|_U` is
+the restriction of one of `F`. -/
 theorem exists_finiteTypeQuasicoherentSubobject_extension_of_isColimit (j : U ⟶ X)
     (hj : IsOpenImmersion B S hS j.hom)
     (hpush : ∀ M : Modules.{u, u} B S hS U.1 U.2, M.IsQuasicoherentOnSite →
@@ -74,178 +160,44 @@ theorem exists_finiteTypeQuasicoherentSubobject_extension_of_isColimit (j : U �
           (G' : Modules.{u, u} B S hS X.1 X.2) ≅ (G : Modules.{u, u} B S hS U.1 U.2),
         (etaleModulePullback.{u, u} B S hS j
             (isEtale_of_isOpenImmersion B S hS hj)).map G'.arrow = e.hom ≫ G.arrow := by
-  classical
-  have hje : IsEtale B S hS j.hom := isEtale_of_isOpenImmersion B S hS hj
-  -- the abelian structure of the two module categories, at the universe of the schemes
-  have hesX : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS X.1)
-    infer_instance
-  let habX : Abelian (Modules.{u, u} B S hS X.1 X.2) :=
-    SheafOfModules.instAbelian.{u, u, u, u + 1}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
-  have hgrX : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-  have hesU : EssentiallySmall.{u} (smallEtaleRingedSite B S hS U.1 U.2).C := by
-    change EssentiallySmall.{u} (SmallEtale B S hS U.1)
-    infer_instance
-  let habU : Abelian (Modules.{u, u} B S hS U.1 U.2) :=
-    SheafOfModules.instAbelian.{u, u, u, u + 1}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O))
-  have hgrU : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS U.1 U.2) :=
-    SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-  -- restriction along `j` is additive and exact, direct image along `j` is fully faithful
-  have hLadd : (etaleModulePullback.{u, u} B S hS j hje).Additive :=
-    etaleModulePullback_additive B S hS j hje
-  have hLlim : PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS j hje) :=
-    preservesFiniteLimits_etaleModulePullback B S hS j hje
-  have hLcos : PreservesLimitsOfShape WalkingCospan
-      (etaleModulePullback.{u, u} B S hS j hje) :=
-    hLlim.preservesFiniteLimits WalkingCospan
-  have hLcol : PreservesColimitsOfSize.{u, u} (etaleModulePullback.{u, u} B S hS j hje) :=
-    preservesColimitsOfSize_etaleModulePullback B S hS j hje
-  have hff := fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj
-  have hRfull : (modulePushforward B S hS j).Full := hff.full
-  have hRfaith : (modulePushforward B S hS j).Faithful := hff.faithful
-  -- the graph kernel of the inclusion of `𝒢`
-  set adj := etaleModulePullbackAdjunction B S hS j hje with hadj
-  have hGmono : Mono G.arrow := inferInstance
-  set H : Modules.{u, u} B S hS X.1 X.2 :=
-    DCAG.GraphKernel.graphKernel adj F G.arrow with hH
-  set p : H ⟶ F := DCAG.GraphKernel.graphKernelProjection adj F G.arrow with hp
-  have hpmono : Mono p := DCAG.GraphKernel.graphKernelProjection_mono adj F G.arrow
-  set e₀ : (etaleModulePullback.{u, u} B S hS j hje).obj H ≅
-      (G : Modules.{u, u} B S hS U.1 U.2) :=
-    DCAG.GraphKernel.graphKernelPullbackIso adj F G.arrow with he₀def
-  have he₀ : e₀.hom ≫ G.arrow = (etaleModulePullback.{u, u} B S hS j hje).map p :=
-    DCAG.GraphKernel.graphKernelPullbackIso_hom_comp adj F G.arrow
-  -- `ℋ` is quasi-coherent
-  have hRG : ((modulePushforward B S hS j).obj
-      (G : Modules.{u, u} B S hS U.1 U.2)).IsQuasicoherentOnSite :=
-    hpush _ inferInstance
-  have hLF : (((etaleModulePullback.{u, u} B S hS j hje).obj F)).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_etaleModulePullback B S hS j hje F inferInstance
-  have hRLF : ((modulePushforward B S hS j).obj
-      ((etaleModulePullback.{u, u} B S hS j hje).obj F)).IsQuasicoherentOnSite :=
-    hpush _ hLF
-  have hsum : (F ⊞ (modulePushforward B S hS j).obj
-      (G : Modules.{u, u} B S hS U.1 U.2)).IsQuasicoherentOnSite :=
-    SheafOfModules.IsQuasicoherentOnSite.biprod
-      (fun M _ _ a h => DCAG.SheafOfModules.hasGlobalPresentation_overMap M a h)
-      inferInstance hRG
-  have hHq : H.IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_kernel_of_quasicoherent B S hS X.1 X.2
-      (DCAG.GraphKernel.graphKernelMap adj F G.arrow)
-  -- Stacks 0829 for `ℋ`
-  have hcol : IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS X.1 X.2 H) :=
-    (hcol H hHq).some
-  have hfil : IsFiltered (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H) :=
-    isFiltered_finiteTypeQuasicoherentSubobject B S hS X.1 X.2 H
-  -- reindex the diagram by a small model of its index category
-  have hsmall : Small.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H) :=
-    small_of_injective (f := fun T => T.obj)
-      (fun a b h => by cases a; cases b; subst h; rfl)
-  have hess : EssentiallySmall.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H) :=
-    inferInstance
-  set eqv := (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)).symm
-    with heqv
-  have hfil' : IsFiltered (SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)) :=
-    IsFiltered.of_equivalence
-      (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H))
-  set D' := eqv.functor ⋙ finiteTypeQuasicoherentSubobjectFunctor B S hS X.1 X.2 H with hD'
-  set c' := (finiteTypeQuasicoherentSubobjectCocone B S hS X.1 X.2 H).whisker eqv.functor
-    with hc'
-  have hc'col : IsColimit c' := hcol.whiskerEquivalence eqv
-  -- the legs of the cocone are the subobject inclusions, hence monomorphisms
-  have hιmono : ∀ i, Mono (c'.ι.app i) := by
-    intro i
-    change Mono (eqv.functor.obj i).obj.arrow
-    infer_instance
-  have hDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)}
-      (f : i ⟶ i'), Mono (D'.map f) := by
-    intro i i' f
-    have := hιmono i
-    exact mono_of_mono_fac (c'.w f)
-  have hLDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)}
-      (f : i ⟶ i'), Mono ((D' ⋙ etaleModulePullback.{u, u} B S hS j hje).map f) := by
-    intro i i' f
-    have := hDmono f
-    exact preserves_mono_of_preservesLimit (etaleModulePullback.{u, u} B S hS j hje) (D'.map f)
-  -- the restricted colimit is `𝒢`, which is of finite type over the quasi-compact `U`
-  have hLHft : ((etaleModulePullback.{u, u} B S hS j hje).obj H).IsFiniteType :=
-    DCAG.SheafOfModules.isFiniteType_of_epi e₀.inv inferInstance
-  obtain ⟨i, hi⟩ := exists_isIso_ι_of_isFiniteType_of_isQuasiCompactSpace B S hS hUqc
-    (D' ⋙ etaleModulePullback.{u, u} B S hS j hje)
-    ((etaleModulePullback.{u, u} B S hS j hje).mapCocone c')
-    (isColimitOfPreserves (etaleModulePullback.{u, u} B S hS j hje) hc'col) hLDmono hLHft
-  -- that stage, included into `ℱ`, is the required submodule
-  have hιm : Mono (c'.ι.app i) := hιmono i
-  have hcomp : Mono (c'.ι.app i ≫ p) :=
-    ⟨fun {_} a b hab => hιm.right_cancellation a b
-      (hpmono.right_cancellation _ _
-        ((Category.assoc a (c'.ι.app i) p).trans
-          (hab.trans (Category.assoc b (c'.ι.app i) p).symm)))⟩
-  have hiso : IsIso ((etaleModulePullback.{u, u} B S hS j hje).map (c'.ι.app i)) := hi
-  have hKq : (D'.obj i).IsQuasicoherentOnSite := (eqv.functor.obj i).property.1
-  have hKf : (D'.obj i).IsFiniteType := (eqv.functor.obj i).property.2
-  refine ⟨Subobject.mk (c'.ι.app i ≫ p), ?_, ?_, ?_⟩
-  · exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-      (Subobject.underlyingIso (c'.ι.app i ≫ p)).symm hKq
-  · exact DCAG.SheafOfModules.isFiniteType_of_epi
-      (Subobject.underlyingIso (c'.ι.app i ≫ p)).inv hKf
-  · refine ⟨(etaleModulePullback.{u, u} B S hS j hje).mapIso
-      (Subobject.underlyingIso (c'.ι.app i ≫ p)) ≪≫
-      asIso ((etaleModulePullback.{u, u} B S hS j hje).map (c'.ι.app i)) ≪≫ e₀, ?_⟩
-    have harrow : (Subobject.mk (c'.ι.app i ≫ p)).arrow =
-        (Subobject.underlyingIso (c'.ι.app i ≫ p)).hom ≫ (c'.ι.app i ≫ p) :=
-      (Iso.hom_inv_id_assoc (Subobject.underlyingIso _) (Subobject.mk _).arrow).symm.trans
-        (congrArg (fun g => (Subobject.underlyingIso _).hom ≫ g)
-          (Subobject.underlyingIso_arrow _))
-    have hmapcomp : ∀ {M N P : Modules.{u, u} B S hS X.1 X.2} (f : M ⟶ N) (g : N ⟶ P),
-        (etaleModulePullback.{u, u} B S hS j hje).map (f ≫ g) =
-          (etaleModulePullback.{u, u} B S hS j hje).map f ≫
-            (etaleModulePullback.{u, u} B S hS j hje).map g :=
-      fun f g => Functor.map_comp _ f g
-    have h1 := hmapcomp (Subobject.underlyingIso (c'.ι.app i ≫ p)).hom (c'.ι.app i ≫ p)
-    have h2 := hmapcomp (c'.ι.app i) p
-    rw [harrow, h1, h2]
-    have hA := Category.assoc
-      ((etaleModulePullback.{u, u} B S hS j hje).map
-        (Subobject.underlyingIso (c'.ι.app i ≫ p)).hom)
-      ((etaleModulePullback.{u, u} B S hS j hje).map (c'.ι.app i) ≫ e₀.hom) G.arrow
-    have hB := Category.assoc
-      ((etaleModulePullback.{u, u} B S hS j hje).map (c'.ι.app i)) e₀.hom G.arrow
-    exact (hA.trans (congrArg
-      (fun g => (etaleModulePullback.{u, u} B S hS j hje).map
-        (Subobject.underlyingIso (c'.ι.app i ≫ p)).hom ≫ g)
-      (hB.trans (congrArg
-        (fun g => (etaleModulePullback.{u, u} B S hS j hje).map (c'.ι.app i) ≫ g) he₀)))).symm
+  have hje := isEtale_of_isOpenImmersion B S hS hj
+  obtain ⟨H, hH, p, hp, e, he⟩ :=
+    exists_isQuasicoherentOnSite_mono_pullbackIso B S hS j hj hpush F G.arrow inferInstance
+  obtain ⟨K, hK, hKf, ι, hι, hiso⟩ := exists_isFiniteType_mono_isIso_map B S hS j hje hUqc H
+    (hcol H hH).some (DCAG.SheafOfModules.isFiniteType_of_epi e.inv inferInstance)
+  have := mono_comp ι p
+  let i := Subobject.underlyingIso (ι ≫ p)
+  refine ⟨Subobject.mk (ι ≫ p), SheafOfModules.IsQuasicoherentOnSite.of_iso i.symm hK,
+    DCAG.SheafOfModules.isFiniteType_of_epi i.inv hKf,
+    (etaleModulePullback.{u, u} B S hS j hje).mapIso i ≪≫
+      asIso ((etaleModulePullback.{u, u} B S hS j hje).map ι) ≪≫ e, ?_⟩
+  rw [← Subobject.underlyingIso_hom_comp_eq_mk, Functor.map_comp, Functor.map_comp, ← he]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Category.assoc, i]
 
-/-- **Restriction of the image of a monomorphism.**  For an étale `g : Y ⟶ X` and a
-monomorphism `m : A ⟶ M`, if the restriction of `m` to `Y` is, up to an isomorphism, the
-inclusion of a submodule `𝒢 ⊆ M|_Y`, then the restriction of the image of `m` is `𝒢`. -/
+/-- If the restriction of a monomorphism `m : A ⟶ M` along an étale morphism is isomorphic to the
+inclusion of `G`, then the restriction of the image of `m` is `G`. -/
 theorem etaleSubmoduleRestrict_monoRange {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
     (hg : IsEtale B S hS g.hom) {M A : Modules.{u, u} B S hS X.1 X.2} (m : A ⟶ M) (hm : Mono m)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule)
     (e : (etaleModulePullback.{u, u} B S hS g hg).obj A ≅ G.toSheafOfModules)
     (he : (etaleModulePullback.{u, u} B S hS g hg).map m = e.hom ≫ G.ι) :
     etaleSubmoduleRestrict B S hS g hg (DCAG.SheafOfModules.monoRange m hm) = G := by
-  refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V => ?_)
+  refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V ↦ ?_)
   ext s
   have hval : ∀ a, m.val.app (op ((smallEtalePostcomp B S hS g hg).obj V.unop)) a =
-      (G.ι.val.app V) (e.hom.val.app V a) := fun a =>
-    congrArg (fun k => k.val.app V a) he
+      (G.ι.val.app V) (e.hom.val.app V a) := fun a ↦
+    congrArg (fun k ↦ k.val.app V a) he
   constructor
   · rintro ⟨a, rfl⟩
     exact (congrArg (· ∈ G.obj V) (hval a)).mpr (e.hom.val.app V a).2
   · intro hs
     refine ⟨e.inv.val.app V ⟨s, hs⟩, ?_⟩
     have h₁ : e.hom.val.app V (e.inv.val.app V ⟨s, hs⟩) = ⟨s, hs⟩ :=
-      congrArg (fun k => k.val.app V ⟨s, hs⟩) e.inv_hom_id
+      congrArg (fun k ↦ k.val.app V ⟨s, hs⟩) e.inv_hom_id
     exact (hval _).trans (congrArg (G.ι.val.app V) h₁)
 
-/-- **Extension of a finite type quasi-coherent submodule from an open subspace, from the colimit
-clause of Stacks 0829**, for sheaf submodules: a quasi-coherent submodule `𝒢 ⊆ ℱ|_U` of finite
-type is the restriction of a quasi-coherent submodule of `ℱ` of finite type. -/
+/-- Under the assumptions of `exists_finiteTypeQuasicoherentSubobject_extension_of_isColimit`, a
+quasi-coherent subsheaf of modules of finite type of `F|_U` is the restriction of one of `F`. -/
 theorem exists_etaleSubmodule_extension_of_isColimit (j : U ⟶ X)
     (hj : IsOpenImmersion B S hS j.hom)
     (hpush : ∀ M : Modules.{u, u} B S hS U.1 U.2, M.IsQuasicoherentOnSite →
@@ -260,7 +212,6 @@ theorem exists_etaleSubmodule_extension_of_isColimit (j : U ⟶ X)
     ∃ K : F.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
       K.toSheafOfModules.IsFiniteType ∧
       etaleSubmoduleRestrict B S hS j (isEtale_of_isOpenImmersion B S hS hj) K = G := by
-  classical
   let G₀ : Subobject ((etaleModulePullback.{u, u} B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).obj F) := Subobject.mk G.ι
   let eG := Subobject.underlyingIso G.ι
@@ -284,5 +235,3 @@ theorem exists_etaleSubmodule_extension_of_isColimit (j : U ⟶ X)
     exact (Subobject.underlyingIso_hom_comp_eq_mk G.ι).symm
 
 end AlgebraicGeometry.Space
-
-end

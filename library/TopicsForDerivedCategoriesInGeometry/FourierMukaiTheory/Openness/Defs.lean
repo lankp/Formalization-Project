@@ -11,7 +11,7 @@ public import TriangulatedCategories.Defs
 /-!
 # The Fourier–Mukai loci of an integral transform, and Fourier–Mukai partners
 
-The loci of the results of [GL26] stated in `Preprints/`: the points of the base at which the
+The loci of the results of [GL26] stated in `preprints/`: the points of the base at which the
 integral transform of a kernel on `Y₁ ×_{S'} Y₂` is fully faithful, or an equivalence; and the
 Fourier–Mukai partners.  It holds definitions only; their API is in `FourierMukai/Openness/` and in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/Openness/Notions.lean`, which

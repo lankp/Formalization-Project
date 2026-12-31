@@ -5,7 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
+public import Preliminaries.MoreOnAlgebra.Idempotents.Lifting
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.Properties
+public import Preliminaries.MoreOnAlgebra.Localization.Idempotent
 public import SchemeTheory.AlgebraicCurves.InseparablePlaneCubic
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowStalk
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
+public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.GenericFlatness
 public import SchemeTheory.PropertiesOfSchemes.RegularBaseChange
 
 /-!

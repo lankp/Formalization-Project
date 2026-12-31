@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjBridge/Restrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,26 +11,24 @@ public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
 
 /-!
-# Restricting the graded algebra of Situation 01NN to an open subscheme
+# The restriction of a graded algebra to an open subscheme
 
-Let `S` be a scheme and `A` a quasi-coherent graded `𝒪_S`-algebra in the sheaf-theoretic form of
-Situation 01NN. For an open immersion `f : X ⟶ S` this file builds the restriction `A|_X`, again
-graded algebra data of Situation 01NN on `X`. Since
-`Γ(M|_X, V) = Γ(M, f ''ᵁ V)` by definition (`AlgebraicGeometry.Scheme.Modules.restrict_obj`), the
-graded ring of sections of `A|_X` over `V` is equal to that of `A` over `f ''ᵁ V`.
+Let `A` be a quasi-coherent graded `𝒪_S`-algebra as in [Stacks, Tag 01NN] and `f : X ⟶ S` an open
+immersion. The restriction `A|_X` is a quasi-coherent graded `𝒪_X`-algebra, and its graded ring of
+sections over `V` is that of `A` over `f(V)`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.restrict`: the restriction of
-  the graded algebra of Situation 01NN along an open immersion.
+* `restrict`: the restriction of a graded algebra along an open immersion.
 
 ## Main results
 
-* `...SheafGradedAlgebra.restrict_piece`, `restrict_mul_app` and `restrict_one`: the pieces, the
-  multiplication and the unit of the restriction.
-* `...SheafGradedAlgebra.restrict_ι_grading_top`: for the inclusion of an open subscheme `U`, the
-  graded ring of global sections of `A|_U` is the graded ring of sections of `A` over `U`, with
-  the same internal grading.
+* `restrict_piece`: the homogeneous parts of the restriction are the restrictions of the homogeneous
+  parts.
+* `restrict_mul_app`: the multiplication of the restriction over `V` is that of `A` over `f ''ᵁ V`.
+* `restrict_one`: the unit of the restriction over `V` is that of `A` over `f ''ᵁ V`.
+* `restrict_ι_grading_top`: the grading of the ring of global sections of the restriction of `A` to
+  an open `U` is that of the ring of sections of `A` over `U`.
 
 ## References
 
@@ -49,9 +48,7 @@ namespace SheafGradedAlgebra
 
 variable {S X : Scheme.{u}} (A : SheafGradedAlgebra S) (f : X ⟶ S) [IsOpenImmersion f]
 
-/-- The restriction of the graded algebra of Situation 01NN along an open immersion `f`: the
-pieces are the module restrictions of the pieces of `A`, and the multiplication and unit over `V`
-are those of `A` over `f ''ᵁ V`. -/
+/-- The restriction of a graded algebra along an open immersion. -/
 noncomputable def restrict : SheafGradedAlgebra X where
   piece n := Scheme.Modules.restrict (A.piece n) f
   mul i j :=
@@ -69,7 +66,7 @@ noncomputable def restrict : SheafGradedAlgebra X where
     (Scheme.Modules.restrictFunctor f).map_isZero (A.negative_isZero n hn)
   isQuasicoherent n := Scheme.Modules.isQuasicoherent_restrictFunctor f (A.piece n)
 
-/-- The pieces of the restriction are the restrictions of the pieces. -/
+/-- The homogeneous parts of the restriction are the restrictions of the homogeneous parts. -/
 @[simp] theorem restrict_piece (n : ℤ) :
     (A.restrict f).piece n = Scheme.Modules.restrict (A.piece n) f := rfl
 
@@ -82,21 +79,21 @@ noncomputable def restrict : SheafGradedAlgebra X where
 
 /-! ### The graded ring of sections of a restriction -/
 
-/-- The graded ring of global sections of the restriction of `A` to an open subscheme `U` is the
-graded ring of sections of `A` over `U`. -/
+/-- The graded ring of global sections of the restriction of `A` to an open `U` is the graded ring
+of sections of `A` over `U`. -/
 theorem restrict_ι_sectionRing_top (U : S.Opens) :
     (A.restrict U.ι).sectionRing ⊤ = A.sectionRing U :=
   congrArg A.sectionRing U.ι_image_top
 
-/-- If `f ''ᵁ V = W`, the internal grading of the section ring of the restriction over `V` is that
-of `A` over `W`. -/
+/-- If `f ''ᵁ V = W`, the grading of the ring of sections of the restriction over `V` is that of `A`
+over `W`. -/
 theorem restrict_grading_of_image_eq {V : X.Opens} {W : S.Opens} (h : f ''ᵁ V = W) :
     HEq ((A.restrict f).grading V) (A.grading W) := by
   subst h
   rfl
 
-/-- The internal grading of the graded ring of global sections of `A|_U` is the internal grading
-of the graded ring of sections of `A` over `U`. -/
+/-- The grading of the ring of global sections of the restriction of `A` to an open `U` is that of
+the ring of sections of `A` over `U`. -/
 theorem restrict_ι_grading_top (U : S.Opens) :
     HEq ((A.restrict U.ι).grading (⊤ : U.toScheme.Opens)) (A.grading U) :=
   A.restrict_grading_of_image_eq U.ι U.ι_image_top

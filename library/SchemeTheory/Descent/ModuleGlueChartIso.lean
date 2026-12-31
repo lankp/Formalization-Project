@@ -2,103 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/ModuleGlueChartIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.ModuleGlueOverlapCocycle
 
 /-!
-# A glueing datum of sheaves of modules from comparisons on the charts themselves
+# Gluing data of modules from isomorphisms on the members of a covering
 
-`DCAG.SheafOfModules.ModulesGlueData.ofOverlapIsoOfCocycle` builds a glueing datum out of one
-isomorphism per pair of charts, taken between the restrictions to the overlap of the two chart
-images of the **pushforwards** of the chart modules, with the cocycle condition an equality of
-morphisms over the triple overlap. A construction, however, produces its comparison between the
-chart modules themselves, on a scheme mapping into both charts: the two modules live on
-different schemes, and the overlap of the chart images, viewed through either chart, is the only
-place they can be compared.
-
-`DCAG.SheafOfModules.restrictPushforwardIso` converts one such comparison into the other. What
-was missing, and is supplied here, is that the conversion **commutes with passing to a smaller
-open**: the restriction to the triple overlap of a converted comparison is the conversion of the
-restricted comparison. Without it the cocycle condition of `ofOverlapIsoOfCocycle`, which lives
-over the triple overlap, cannot be read off a cocycle for the comparisons themselves, because
-the three converted comparisons are restrictions to three different overlaps and nothing relates
-them.
-
-## The shape of the conversion
-
-`AlgebraicGeometry.restrictLocal`, which restricts a morphism of the restrictions to an open `W`
-of the base to the restrictions to a smaller open `V`, is stated only for restrictions along the
-inclusions `W.ι` and `V.ι`. A converted comparison is a composite
-`restrict (f_* N) W.ι ⟶ restrict N a ⟶ restrict M b ⟶ restrict (g_* M) W.ι` whose intermediate
-objects are restrictions along the chart liftings `a` and `b` instead, so `restrictLocal` cannot
-be applied factor by factor.
-
-`AlgebraicGeometry.restrictChart` is the operation `restrictLocal` performs, stated for
-restrictions along *arbitrary* morphisms out of `W.toScheme` and `V.toScheme` compatible with the
-inclusion `V.toScheme ⟶ W.toScheme`. It is `restrictLocal` itself when the two morphisms are the
-inclusions (`AlgebraicGeometry.restrictLocal_eq_restrictChart`, which is `rfl`), it is functorial
-in the morphism, and it carries each factor of a converted comparison to the corresponding factor
-of the converted restricted comparison.
+Let `f i : Y i ⟶ S` be a family of open immersions with a sheaf of modules on each `Y i`.  Two of
+these modules are compared over the overlap of the images, lifted to `Y i` and to `Y j`.  A family
+of isomorphisms of the restrictions along these liftings, whose restrictions to the triple overlaps
+compose, is a gluing datum.
 
 ## Main definitions
 
-* `AlgebraicGeometry.restrictChart`: **the restriction to a smaller open of a morphism of
-  restrictions along arbitrary liftings**, the operation of which
-  `AlgebraicGeometry.restrictLocal` is the case of the two inclusions.
-* `AlgebraicGeometry.chartOpenLift`: the lifting through an open immersion of the inclusion of an
-  open of the base contained in its image.
-* `DCAG.SheafOfModules.chartModule`: a chart module restricted to the lifting of an open of the
-  base inside the chart image — where two charts are compared.
-* `DCAG.SheafOfModules.ModulesGlueData.ofChartIso`: **the glueing datum of a family of sheaves
-  of modules on the charts together with isomorphisms of the chart modules over the pairwise
-  overlaps whose restrictions to the triple overlaps compose.**
+* `AlgebraicGeometry.restrictChart`: the restriction to a smaller open of a morphism between
+  restrictions of modules along liftings of an open.
+* `AlgebraicGeometry.chartOpenLift`: the lifting through an open immersion of an open contained in
+  its image.
+* `DCAG.SheafOfModules.chartModule`: the restriction of the `i`-th module along such a lifting.
+* `DCAG.SheafOfModules.ModulesGlueData.ofChartIso`: the gluing datum of a family of isomorphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.restrictChart_restrictPushforwardIso_hom` and
-  `...restrictChart_restrictPushforwardIso_inv`: **the conversion of a chart comparison into a
-  comparison of pushforwards commutes with restriction to a smaller open.** This is the
-  computation the glueing needs and the only one that is not formal.
-* `AlgebraicGeometry.restrictChart_comp` and `AlgebraicGeometry.restrictChart_id`:
-  `restrictChart` is functorial, so a composite of comparisons restricts factor by factor even
-  when the intermediate objects are not restrictions along the inclusions.
-* `AlgebraicGeometry.homOfLE_comp_chartOpenLift`: the chart liftings of two nested opens are
-  compatible with the inclusion of the smaller in the larger, the chart being a monomorphism.
-
-## Implementation notes
-
-Every comparison isomorphism of the restriction functors — `restrictFunctorCongr`,
-`restrictFunctorComp` and the counit `restrictFunctorAdjCounitIso` — acts on sections as a
-restriction map of the module along an equality of opens; for the counit this is
-`AlgebraicGeometry.restrictFunctorAdjCounitIso_hom_app_app`, which holds by `rfl` and which
-Mathlib states only for the counit of `AlgebraicGeometry.Scheme.Modules.restrictAdjunction`. So
-both sides of the conversion lemma are composites of restriction maps of one module with the same
-source and target, and the homs of a poset being unique they agree.
-
-Carrying that out needs one detour. After the components have been expanded the goal is no longer
-type-correct at the `implicit` transparency level, so no further `simp` step applies to it — the
-same obstruction the `mulSheaf` rewrites meet elsewhere in this development. The composite is
-therefore collapsed by `exact` against a helper whose restriction maps are *free arrows*, where
-no spelling of an open appears and the collapse is a single `Subsingleton.elim`.
-
-`chartOpenLift` is a genuine definition rather than an `abbrev` so that the open and the proof
-that it lies in the chart image are recorded in the statement; the proof is irrelevant, so the
-liftings of one open obtained from two different proofs are the same term, which is what lets
-the three restricted comparisons of a cocycle triangle be composed.
-
-## No tag is claimed
-
-Stacks 00AM is carried by `DCAG.SheafOfModules.ModulesGlueData.glued` and
-`...ModulesGlueData.chartIso`; this file only changes the shape in which the comparisons of a
-datum are presented.
+* `AlgebraicGeometry.restrictChart_restrictPushforwardIso_hom`: the isomorphism between the
+  restriction of `f_* N` and the restriction of `N` is compatible with smaller opens.
 
 ## References
 
 * [Stacks Project, Tag 00AM](https://stacks.math.columbia.edu/tag/00AM)
-* [Stacks Project, Tag 01NV](https://stacks.math.columbia.edu/tag/01NV)
 -/
 
 @[expose] public noncomputable section
@@ -114,10 +49,8 @@ variable {X : Scheme.{u}}
 
 /-! ### Restriction of a morphism of restrictions along arbitrary liftings -/
 
-/-- **The comparison of the restriction along a lifting with the restriction of the restriction.**
-For `V ≤ W` opens of `X` and morphisms `p` out of `W.toScheme` and `q` out of `V.toScheme` with
-`V.toScheme ⟶ W.toScheme ⟶ p` equal to `q`, the restriction of `N` along `q` is the restriction
-along `V.toScheme ⟶ W.toScheme` of the restriction along `p`. -/
+/-- For opens `V ≤ W` and compatible morphisms `p` from `W` and `q` from `V` to `Y`, the
+restriction of `N` along `q` is the restriction to `V` of the restriction of `N` along `p`. -/
 def restrictChartIsoOfLE {Y : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W) {p : W.toScheme ⟶ Y}
     [IsOpenImmersion p] {q : V.toScheme ⟶ Y} [IsOpenImmersion q] (hpq : X.homOfLE hV ≫ p = q)
     (N : Y.Modules) :
@@ -126,10 +59,8 @@ def restrictChartIsoOfLE {Y : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W) {p : W.
   ((Scheme.Modules.restrictFunctorCongr hpq).app N).symm ≪≫
     (Scheme.Modules.restrictFunctorComp (X.homOfLE hV) p).app N
 
-/-- **The restriction to a smaller open of a morphism of restrictions along liftings.** This is
-the operation `AlgebraicGeometry.restrictLocal` performs, with the inclusions `W.ι` and `V.ι`
-replaced by arbitrary compatible liftings of them, and with the source and the target allowed to
-be restrictions of modules on two different schemes. -/
+/-- The restriction to a smaller open `V` of a morphism between the restrictions of `N` and `M`
+along open immersions `p` and `p'` from `W`. -/
 def restrictChart {Y Z : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W)
     {p : W.toScheme ⟶ Y} [IsOpenImmersion p] {q : V.toScheme ⟶ Y} [IsOpenImmersion q]
     (hpq : X.homOfLE hV ≫ p = q)
@@ -141,16 +72,14 @@ def restrictChart {Y Z : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W)
   (restrictChartIsoOfLE hV hpq N).hom ≫
     (Scheme.Modules.restrictFunctor (X.homOfLE hV)).map β ≫ (restrictChartIsoOfLE hV hpq' M).inv
 
-/-- **`AlgebraicGeometry.restrictLocal` is `AlgebraicGeometry.restrictChart` at the two
-inclusions.** -/
+/-- `restrictLocal` is `restrictChart` for the inclusions of the two opens. -/
 lemma restrictLocal_eq_restrictChart {A B : X.Modules} {V W : X.Opens} (hV : V ≤ W)
     (φ : Scheme.Modules.restrict A W.ι ⟶ Scheme.Modules.restrict B W.ι) :
     restrictLocal φ hV =
       restrictChart hV (Scheme.homOfLE_ι X hV) (Scheme.homOfLE_ι X hV) φ :=
   rfl
 
-/-- **`AlgebraicGeometry.restrictChart` is multiplicative**, through an intermediate object that
-is a restriction along any lifting. -/
+/-- `restrictChart` of a composite is the composite. -/
 lemma restrictChart_comp {Y Z Z' : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W)
     {p : W.toScheme ⟶ Y} [IsOpenImmersion p] {q : V.toScheme ⟶ Y} [IsOpenImmersion q]
     (hpq : X.homOfLE hV ≫ p = q)
@@ -165,7 +94,7 @@ lemma restrictChart_comp {Y Z Z' : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W)
       restrictChart hV hpq hpq' β ≫ restrictChart hV hpq' hpq'' γ := by
   simp [restrictChart, Functor.map_comp]
 
-/-- **`AlgebraicGeometry.restrictChart` is unital.** -/
+/-- `restrictChart` of the identity is the identity. -/
 @[simp]
 lemma restrictChart_id {Y : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W) {p : W.toScheme ⟶ Y}
     [IsOpenImmersion p] {q : V.toScheme ⟶ Y} [IsOpenImmersion q] (hpq : X.homOfLE hV ≫ p = q)
@@ -173,25 +102,17 @@ lemma restrictChart_id {Y : Scheme.{u}} {V W : X.Opens} (hV : V ≤ W) {p : W.to
     restrictChart hV hpq hpq (𝟙 (Scheme.Modules.restrict N p)) = 𝟙 _ := by
   simp [restrictChart]
 
-/-! ### The conversion of a chart comparison, and its compatibility with restriction -/
+/-! ### The restriction of a pushforward to nested opens -/
 
-/-- **The counit of the restriction–pushforward adjunction acts on sections as a restriction map
-of the module.** Mathlib records this for the counit of
-`AlgebraicGeometry.Scheme.Modules.restrictAdjunction`; the isomorphism
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorAdjCounitIso` is that counit, so the formula
-holds for it by `rfl`. -/
+/-- The counit of the adjunction between restriction and pushforward is a restriction map on
+sections. -/
 private lemma restrictFunctorAdjCounitIso_hom_app_app {Y : Scheme.{u}} (g : Y ⟶ X)
     [IsOpenImmersion g] (M : Y.Modules) (U : Y.Opens) :
     ((Scheme.Modules.restrictFunctorAdjCounitIso g).hom.app M).app U =
       M.presheaf.map (eqToHom (g.preimage_image_eq U).symm).op :=
   rfl
 
-/-- A composite of seven restriction maps of a module is a composite of three with the same
-source and target, the homs of a poset being unique.
-
-The restriction maps are free arrows, so that the statement contains no spelling of an open: the
-goal it closes is not type-correct at the `implicit` transparency level, and matching it needs
-`exact` rather than a rewrite. -/
+/-- Two composites of restriction maps of a module with the same source and target agree. -/
 private lemma presheaf_map_collapse {Y : Scheme.{u}} (N : Y.Modules)
     {P₀ P₁ P₂ P₃ P₄ P₅ P₆ P₇ : (Y.Opens)ᵒᵖ}
     (a₁ : P₀ ⟶ P₁) (a₂ : P₁ ⟶ P₂) (a₃ : P₂ ⟶ P₃) (a₄ : P₃ ⟶ P₄) (a₅ : P₄ ⟶ P₅)
@@ -204,16 +125,8 @@ private lemma presheaf_map_collapse {Y : Scheme.{u}} (N : Y.Modules)
   simp only [← Functor.map_comp, ← Category.assoc]
   exact presheaf_map_eq N _ _
 
-/-- **Converting a chart comparison into a comparison of pushforwards commutes with restriction
-to a smaller open.** For an open immersion `f : Y ⟶ X` and liftings `a`, `a'` of the inclusions
-of two nested opens `V ≤ W` of `X` through `f`, the restriction to `V` of
-`DCAG.SheafOfModules.restrictPushforwardIso` at `W` is the one at `V`.
-
-This is what lets the cocycle condition of
-`DCAG.SheafOfModules.ModulesGlueData.ofOverlapIsoOfCocycle`, which lives over the triple
-overlap, be read off a cocycle for the chart comparisons: the three converted comparisons are
-restrictions to three different pairwise overlaps, and this identifies each of them, restricted
-to the triple overlap, with the conversion of the restricted comparison. -/
+/-- For an open immersion `f : Y ⟶ X` and liftings `a`, `a'` through `f` of opens `V ≤ W` of `X`,
+the restriction to `V` of `restrictPushforwardIso` for `W` is the one for `V`. -/
 lemma restrictChart_restrictPushforwardIso_hom {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
     {V W : X.Opens} (hV : V ≤ W) {a : W.toScheme ⟶ Y} [IsOpenImmersion a]
     {a' : V.toScheme ⟶ Y} [IsOpenImmersion a'] (haa' : X.homOfLE hV ≫ a = a')
@@ -232,9 +145,7 @@ lemma restrictChart_restrictPushforwardIso_hom {Y : Scheme.{u}} (f : Y ⟶ X) [I
     Scheme.Modules.pushforward_obj_presheaf_map]
   exact presheaf_map_collapse N _ _ _ _ _ _ _ _ _ _
 
-/-- **The inverse of the conversion also commutes with restriction to a smaller open.** This is
-`AlgebraicGeometry.restrictChart_restrictPushforwardIso_hom` read backwards, through the
-functoriality of `AlgebraicGeometry.restrictChart`. -/
+/-- The restriction to `V` of the inverse of `restrictPushforwardIso` for `W` is the one for `V`. -/
 lemma restrictChart_restrictPushforwardIso_inv {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
     {V W : X.Opens} (hV : V ≤ W) {a : W.toScheme ⟶ Y} [IsOpenImmersion a]
     {a' : V.toScheme ⟶ Y} [IsOpenImmersion a'] (haa' : X.homOfLE hV ≫ a = a')
@@ -247,22 +158,21 @@ lemma restrictChart_restrictPushforwardIso_inv {Y : Scheme.{u}} (f : Y ⟶ X) [I
     ← restrictChart_restrictPushforwardIso_hom f hV haa' ha ha' N, ← Category.assoc,
     ← restrictChart_comp, Iso.inv_hom_id, restrictChart_id, Category.id_comp]
 
-/-! ### The lifting of an open of the base through a chart -/
+/-! ### The lifting of an open through an open immersion -/
 
 section ChartLift
 
 variable {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
 
-/-- An open of the base contained in the image of an open immersion is contained in its range as
-a set. -/
+/-- The underlying set of an open contained in the image of an open immersion is contained in its
+range. -/
 lemma range_ι_subset_range {V : X.Opens} (hV : V ≤ f.opensRange) :
     Set.range (V.ι).base ⊆ Set.range f.base := by
   rw [Scheme.Opens.range_ι, ← Scheme.Hom.coe_opensRange]
   exact hV
 
-/-- **The lifting of an open of the base through a chart containing it.** For an open immersion
-`f : Y ⟶ X` and an open `V` of `X` inside its image, the inclusion of `V` factors through `f`,
-uniquely, and this is the factor. -/
+/-- The lifting through an open immersion `f` of the inclusion of an open contained in the image
+of `f`. -/
 def chartOpenLift {V : X.Opens} (hV : V ≤ f.opensRange) : V.toScheme ⟶ Y :=
   IsOpenImmersion.lift f V.ι (range_ι_subset_range f hV)
 
@@ -275,8 +185,7 @@ lemma chartOpenLift_fac {V : X.Opens} (hV : V ≤ f.opensRange) : chartOpenLift 
 instance {V : X.Opens} (hV : V ≤ f.opensRange) : IsOpenImmersion (chartOpenLift f hV) :=
   inferInstanceAs (IsOpenImmersion (IsOpenImmersion.lift f V.ι (range_ι_subset_range f hV)))
 
-/-- **The liftings of two nested opens through one chart are compatible with the inclusion of the
-smaller in the larger**, an open immersion being a monomorphism. -/
+/-- The liftings of two nested opens are compatible with the inclusion. -/
 lemma homOfLE_comp_chartOpenLift {V V' : X.Opens} (hV : V ≤ f.opensRange) (hV' : V' ≤ V) :
     X.homOfLE hV' ≫ chartOpenLift f hV = chartOpenLift f (hV'.trans hV) := by
   rw [← cancel_mono f, Category.assoc, chartOpenLift_fac, chartOpenLift_fac, Scheme.homOfLE_ι]
@@ -292,13 +201,13 @@ open AlgebraicGeometry
 variable {S : Scheme.{u}} {ι : Type u} {Y : ι → Scheme.{u}} (f : ∀ i, Y i ⟶ S)
   [∀ i, IsOpenImmersion (f i)] (mod : ∀ i, (Y i).Modules)
 
-/-- **A chart module read over an open of the base inside the chart image.** This is where two
-charts are compared: the chart modules live on different schemes, and an open of the base inside
-both chart images, lifted through either chart, is the only common ground. -/
+/-- The restriction of the `i`-th module along the lifting of an open contained in the `i`-th
+image. -/
 abbrev chartModule (i : ι) {V : S.Opens} (hV : V ≤ (f i).opensRange) : V.toScheme.Modules :=
   Scheme.Modules.restrict (mod i) (chartOpenLift (f i) hV)
 
-/-- **The restriction of a comparison of two chart modules to a smaller open of the base.** -/
+/-- The restriction to a smaller open of a morphism between restrictions of the `i`-th and the
+`j`-th module. -/
 def chartModuleRestrict {i j : ι} {V V' : S.Opens} {hi : V ≤ (f i).opensRange}
     {hj : V ≤ (f j).opensRange} (hV' : V' ≤ V)
     (β : chartModule f mod i hi ⟶ chartModule f mod j hj) :
@@ -306,9 +215,8 @@ def chartModuleRestrict {i j : ι} {V V' : S.Opens} {hi : V ≤ (f i).opensRange
   restrictChart hV' (homOfLE_comp_chartOpenLift (f i) hi hV')
     (homOfLE_comp_chartOpenLift (f j) hj hV') β
 
-/-- **The conversion of a comparison of chart modules into a comparison of the pushforwards**, as
-`DCAG.SheafOfModules.ModulesGlueData.ofOverlapIsoOfCocycle` reads it: over the overlap of two
-chart images, with both chart modules pushed forward to the base. -/
+/-- The isomorphism over the overlap of two images between the pushforwards of two modules, given
+by one between the restrictions of the modules themselves. -/
 def ofChartIsoHom (i j : ι)
     (β : chartModule f mod i (inf_le_left : chartOverlap f i j ≤ (f i).opensRange) ≅
       chartModule f mod j (inf_le_right : chartOverlap f i j ≤ (f j).opensRange)) :
@@ -318,8 +226,8 @@ def ofChartIsoHom (i j : ι)
     β ≪≫ (restrictPushforwardIso (f j) (chartOpenLift (f j) inf_le_right)
       (chartOpenLift_fac _ _) (mod j)).symm
 
-/-- **The restriction to the triple overlap of a converted comparison is the conversion of the
-restricted comparison.** -/
+/-- The restriction of `ofChartIsoHom` to a smaller open is given by the restriction of the
+isomorphism of modules. -/
 lemma restrictLocal_ofChartIsoHom (i j : ι)
     (β : chartModule f mod i (inf_le_left : chartOverlap f i j ≤ (f i).opensRange) ≅
       chartModule f mod j (inf_le_right : chartOverlap f i j ≤ (f j).opensRange))
@@ -330,32 +238,16 @@ lemma restrictLocal_ofChartIsoHom (i j : ι)
         chartModuleRestrict f mod hT β.hom ≫
           (restrictPushforwardIso (f j) (chartOpenLift (f j) (hT.trans inf_le_right))
             (chartOpenLift_fac _ _) (mod j)).inv := by
-  rw [restrictLocal_eq_restrictChart, ofChartIsoHom]
-  rw [show (restrictPushforwardIso (f i) (chartOpenLift (f i) inf_le_left)
-        (chartOpenLift_fac _ _) (mod i) ≪≫ β ≪≫
-        (restrictPushforwardIso (f j) (chartOpenLift (f j) inf_le_right)
-          (chartOpenLift_fac _ _) (mod j)).symm).hom =
-      (restrictPushforwardIso (f i) (chartOpenLift (f i) inf_le_left)
-          (chartOpenLift_fac _ _) (mod i)).hom ≫ β.hom ≫
-        (restrictPushforwardIso (f j) (chartOpenLift (f j) inf_le_right)
-          (chartOpenLift_fac _ _) (mod j)).inv from rfl]
-  rw [restrictChart_comp (hpq' := homOfLE_comp_chartOpenLift (f i) inf_le_left hT),
+  rw [restrictLocal_eq_restrictChart, ofChartIsoHom, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    restrictChart_comp (hpq' := homOfLE_comp_chartOpenLift (f i) inf_le_left hT),
     restrictChart_comp (hpq' := homOfLE_comp_chartOpenLift (f j) inf_le_right hT),
     restrictChart_restrictPushforwardIso_hom, restrictChart_restrictPushforwardIso_inv]
   rfl
 
 namespace ModulesGlueData
 
-/-- **A glueing datum of sheaves of modules from comparisons of the chart modules themselves.**
-Let `f i : Y i ⟶ S` be a family of open immersions and `mod i` a sheaf of modules on each `Y i`.
-An isomorphism, for each pair of charts, of the two chart modules read over the overlap of the
-chart images, such that for each triple the restrictions of the three isomorphisms to the triple
-overlap compose, is a glueing datum.
-
-This is `DCAG.SheafOfModules.ModulesGlueData.ofOverlapIsoOfCocycle` with its comparisons taken
-between the chart modules rather than between their pushforwards to the base; the translation is
-`AlgebraicGeometry.restrictChart_restrictPushforwardIso_hom`. Neither the images of the charts
-nor the base is assumed to be anything in particular, and no cocycle on sections appears. -/
+/-- The gluing datum given by isomorphisms of the restrictions of the modules `mod i` to the
+pairwise overlaps whose restrictions to the triple overlaps compose. -/
 def ofChartIso
     (β : ∀ i j : ι,
       chartModule f mod i (inf_le_left : chartOverlap f i j ≤ (f i).opensRange) ≅
@@ -373,8 +265,7 @@ def ofChartIso
         (restrictPushforwardIso (f k) (chartOpenLift (f k) _) (chartOpenLift_fac _ _) (mod k)).inv,
       hcoc i j k])
 
-/-- The chart modules of `DCAG.SheafOfModules.ModulesGlueData.ofChartIso` are the given
-ones. -/
+/-- The modules of `ofChartIso` are the given ones. -/
 @[simp]
 lemma ofChartIso_mod
     (β : ∀ i j : ι,

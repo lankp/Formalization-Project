@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/LocalizedEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -17,13 +17,6 @@ equivalence of the localized modules over the localized ring.
 ## Main definitions
 
 * `Module.localizedEquiv`: the localization of a linear equivalence at a submonoid.
-
-## Implementation notes
-
-At `S := p.primeCompl` this is the localization at the prime `p`, since
-`Localization p.primeCompl` is `Localization.AtPrime p` by definition. It is unrelated to
-`Submodule.localizedEquiv`, which compares the localization of a submodule with a submodule of
-the localized module.
 -/
 
 @[expose] public noncomputable section
@@ -45,5 +38,3 @@ def localizedEquiv {R : Type*} [CommRing R] {M N : Type*}
       (LocalizedModule.mkLinearMap S N)).equiv
 
 end Module
-
-end

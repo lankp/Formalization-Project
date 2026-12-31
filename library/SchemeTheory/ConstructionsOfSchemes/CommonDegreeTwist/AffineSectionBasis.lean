@@ -2,75 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CommonDegreeTwist/AffineSectionBasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.NonvanishingPullback.StalkBridge
 public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ModuleTwistIso.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.NonvanishingLocus
 public import SchemeTheory.PropertiesOfSchemes.NonvanishingPullback.Nonvanishing
-public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
 
 /-!
 # The affine nonvanishing opens of the divisible twists are a basis on an open of `Proj`
 
-Let `S` be a graded ring, `X = Proj(S)` and `Y ⊆ X` an open admitting a finite cover by standard
-opens `D₊(f_i)` with the `f_i` homogeneous of one common positive degree `d`. For `n ≥ 1` and
-`f ∈ S_{nd}` the global section of `𝒪(nd)` attached to `f` restricts to a global section `s` of
-`𝒪_Y(nd)`, and its nonvanishing locus is `D₊(f) ∩ Y`. Since the standard opens `D₊(f)` are a
-basis for the topology of `X` and are affine, the affine opens so obtained are a basis for the
-topology of `Y`.
+Let `S` be a graded ring, `X = Proj(S)` and `Y ⊆ X` an open with a finite cover by standard opens
+`D₊(f_i)`, the `f_i` homogeneous of one positive degree `d`. The affine nonvanishing opens of the
+sections of `𝒪_Y(nd)`, for `n ≥ 1`, that come from elements of `S_{nd}` form a basis of the topology
+of `Y`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.CommonDegreeTwist.restrictedTwist`: the twist `𝒪(c)` of `Proj(S)`
-  pulled back to an open subscheme.
-* `DCAG.AlgebraicGeometry.CommonDegreeTwist.restrictedDegreeSection`: the global section of
-  `𝒪_Y(k)` attached to a homogeneous element of degree `k`.
+* `DCAG.AlgebraicGeometry.CommonDegreeTwist.restrictedTwist`: The twist `𝒪(c)` of `Proj(S)`, pulled
+  back to an open subscheme `Y`.
+* `DCAG.AlgebraicGeometry.CommonDegreeTwist.restrictedDegreeSection`: The global section of `𝒪_Y(k)`
+  given by a homogeneous element of degree `k`: the pullback to `Y` of the section of `𝒪(k)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CommonDegreeTwist.nonvanishingLocus_restrictedDegreeSection`: the
-  nonvanishing locus of that section is `D₊(f) ∩ Y`, in the spelling the ample theory uses. This
-  is the form of **Stacks Tag 01MW (5)** on the open subscheme `Y` rather than on `Proj(S)`.
-* `DCAG.AlgebraicGeometry.CommonDegreeTwist.isBasis_affineNonvanishing_restrictedTwist`:
-  **Stacks Tag 01MW (7)**, the affine nonvanishing opens are a basis for the topology of `Y`.
-
-## The route
-
-Three inputs, all in the library.
-
-* **Stacks Tag 01MV** on `Proj(S)`,
-  `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mem_nonvanishingLocus_degreeSection_iff`, which
-  is stated at the ringed-space spelling of the nonvanishing locus,
-  `DCAG.SheafOfModules.nonvanishingLocus`.
-* **Stacks Tag 0H78** for a morphism of schemes,
-  `DCAG.NonvanishingPullback.preimage_nonvanishingLocus`, at the scheme spelling
-  `DCAG.Ample.nonvanishingLocus`, which is the one ampleness is written over.
-* The standard opens: they form a basis (`AlgebraicGeometry.Proj.isBasis_basicOpen`), they are
-  affine in positive degree (`AlgebraicGeometry.Proj.isAffineOpen_basicOpen`), and
-  `AlgebraicGeometry.Proj.basicOpen_pow` lets the degree of the defining element be raised to a
-  multiple of `d` without changing the open.
-
-The two spellings of the nonvanishing locus are reconciled once, in
-`mem_nonvanishingLocus_sectionsOfTop_iff'`, for an arbitrary scheme: the only genuine difference
-is the module structure on the stalk, and
-`DCAG.NonvanishingPullback.mem_maximalSmul_iff` identifies the two.
-
-## Implementation notes
-
-Given a point `x` of `Y` and an open `V ∋ x` of `Y`, the source picks a standard open
-`D₊(r) ⊆ Y.ι(V)` and a member `D₊(g)` of the cover containing `x`. Writing `p` for the degree-`i`
-homogeneous component of `r` that does not vanish at `x`, the element `(pg)^d` is homogeneous of
-degree `(d + i)d`, a multiple of `d`, and `D₊((pg)^d) = D₊(p) ∩ D₊(g) ⊆ D₊(r)`, so its preimage in
-`Y` is an affine open between `x` and `V`.
-
-The ambient scheme has to be supplied explicitly to `DCAG.Ample.nonvanishingLocus` at
-`Proj(S)`: its type is `X.Modules` for an implicit scheme `X`, and recovering `X` from the type
-of `AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf` is a higher-order unification
-problem that elaboration does not solve.
+* `DCAG.AlgebraicGeometry.CommonDegreeTwist.nonvanishingLocus_restrictedDegreeSection`: Let `Y` be
+  covered by standard opens of homogeneous elements of one degree `d`, and let `f` be homogeneous of
+  degree `nd`. The nonvanishing locus on `Y` of the section of `𝒪(nd)` given by `f` is `D₊(f) ∩ Y`
+  ([Stacks, Tag 01MW (5)]).
+* `DCAG.AlgebraicGeometry.CommonDegreeTwist.isBasis_affineNonvanishing_restrictedTwist`: Let `Y` be
+  an open of `Proj(S)` with a finite cover by standard opens of homogeneous elements of one positive
+  degree `d`.
 
 ## References
 
@@ -98,12 +62,8 @@ universe u w t
 
 /-! ### The two spellings of the nonvanishing locus -/
 
-/-- **The two spellings of the nonvanishing locus of Stacks Tag 01CY agree.**
-`DCAG.Ample.nonvanishingLocus`, which the ample theory is written over, takes a global section
-of a module on a scheme; `DCAG.SheafOfModules.nonvanishingLocus` takes a
-restriction-compatible family of sections of a module on a ringed space. The germ of the section
-is the same element in both, and the submodule `𝔪_x · M_x` is the same submodule by
-`DCAG.NonvanishingPullback.mem_maximalSmul_iff`. -/
+/-- The nonvanishing locus `DCAG.Ample.nonvanishingLocus` of a global section of a module on a
+scheme is `DCAG.SheafOfModules.nonvanishingLocus` of the family of its restrictions. -/
 theorem mem_nonvanishingLocus_sectionsOfTop_iff' {X : Scheme.{u}} (M : X.Modules)
     (m : Γ(M, ⊤)) (x : X) :
     x ∈ DCAG.Ample.nonvanishingLocus M m ↔
@@ -121,9 +81,9 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-/-- **Stacks Tag 01MV in the spelling the ample theory uses.** At a point of the invertible locus
-`W_d` the global section of `𝒪(nd)` attached to a homogeneous element `f` of degree `nd` is
-nonvanishing exactly on the standard open `D₊(f)`. -/
+/-- At a point of the invertible locus `W_d` the global section of `𝒪(nd)` given by a homogeneous
+element `f` of degree `nd` does not vanish if and only if the point lies in `D₊(f)` ([Stacks, Tag
+01MV]). -/
 theorem mem_nonvanishingLocus_degreeSection_iff' (d n : ℕ) (f : 𝒮 (n * d))
     {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ whereInvertible 𝒮 d) :
     x ∈ DCAG.Ample.nonvanishingLocus (X := AlgebraicGeometry.Proj 𝒮)
@@ -140,16 +100,16 @@ noncomputable abbrev restrictedTwist (Y : (AlgebraicGeometry.Proj 𝒮).Opens) (
     Y.toScheme.Modules :=
   (modulePullback Y.ι.toLRSHom.toShHom).obj (twistingSheaf 𝒮 c)
 
-/-- The global section of `𝒪_Y(k)` attached to a homogeneous element of degree `k`: the global
-section of `𝒪(k)` of Stacks Tag 01MP, pulled back along the open immersion. -/
+/-- The global section of `𝒪_Y(k)` given by a homogeneous element of degree `k`: the pullback to `Y`
+of the section of `𝒪(k)`. -/
 noncomputable def restrictedDegreeSection (Y : (AlgebraicGeometry.Proj 𝒮).Opens) (k : ℕ)
     (f : 𝒮 k) : Γ(restrictedTwist 𝒮 Y (k : ℤ), ⊤) :=
   DCAG.NonvanishingPullback.pullbackGlobalSection Y.ι (twistingSheaf 𝒮 (k : ℤ))
     (degreeSection 𝒮 k f)
 
-/-- **Stacks Tag 01MW (5) on the open subscheme.** For `Y` covered by standard opens of one
-common degree `d` and `f` homogeneous of degree `nd`, the nonvanishing locus on `Y` of the
-restricted global section of `𝒪(nd)` attached to `f` is `D₊(f) ∩ Y`. -/
+/-- Let `Y` be covered by standard opens of homogeneous elements of one degree `d`, and let `f` be
+homogeneous of degree `nd`. The nonvanishing locus on `Y` of the section of `𝒪(nd)` given by `f` is
+`D₊(f) ∩ Y` ([Stacks, Tag 01MW (5)]). -/
 theorem nonvanishingLocus_restrictedDegreeSection
     (Y : (AlgebraicGeometry.Proj 𝒮).Opens)
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒮 Y) (n : ℕ) (f : 𝒮 (n * C.degree)) :
@@ -159,11 +119,11 @@ theorem nonvanishingLocus_restrictedDegreeSection
         Set Y.toScheme) := by
   refine Eq.trans (DCAG.NonvanishingPullback.preimage_nonvanishingLocus Y.ι
     (twistingSheaf 𝒮 ((n * C.degree : ℕ) : ℤ)) (degreeSection 𝒮 (n * C.degree) f)).symm ?_
-  refine Set.ext fun z => ?_
+  refine Set.ext fun z ↦ ?_
   exact mem_nonvanishingLocus_degreeSection_iff' 𝒮 C.degree n f
     (le_whereInvertible 𝒮 Y C z.2)
 
-/-! ### Stacks Tag 01MW (6) and (7) -/
+/-! ### The basis of affine nonvanishing loci -/
 
 /-- A `d`-th power of a product of homogeneous elements of degrees `i` and `d` is homogeneous of
 degree `(d + i)d`, a multiple of `d`. -/
@@ -172,10 +132,29 @@ private theorem pow_mem_graded_mul (d i : ℕ) {a : S} (ha : a ∈ 𝒮 (i + d))
   have h := SetLike.pow_mem_graded (A := 𝒮) d ha
   rwa [show d • (i + d) = (d + i) * d from by rw [smul_eq_mul]; ring] at h
 
-/-- **Stacks Tag 01MW (7).** Let `Y` be an open of `Proj(S)` admitting a finite cover by standard
-opens defined by homogeneous elements of one common positive degree `d`. Then the affine opens
-among the nonvanishing loci `Y_s`, for `s` a global section of `𝒪_Y(nd)` with `n ≥ 1`, form a
-basis for the topology of `Y`. -/
+/-- Let `Y` be covered by standard opens of homogeneous elements of one degree `d`. Every
+neighbourhood in `Proj(S)` of a point of `Y` contains a standard open neighbourhood `D₊(h)` with `h`
+homogeneous of degree `nd` and `n ≥ 1`. -/
+private theorem exists_basicOpen_le_of_commonDegreeCover {Y : (AlgebraicGeometry.Proj 𝒮).Opens}
+    (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒮 Y) {W : (AlgebraicGeometry.Proj 𝒮).Opens}
+    {x : AlgebraicGeometry.Proj 𝒮} (hxY : x ∈ Y) (hxW : x ∈ W) :
+    ∃ n : ℕ, 1 ≤ n ∧ ∃ h ∈ 𝒮 (n * C.degree), x ∈ AlgebraicGeometry.Proj.basicOpen 𝒮 h ∧
+      AlgebraicGeometry.Proj.basicOpen 𝒮 h ≤ W := by
+  obtain ⟨i, p, -, hp, hxp, hpW⟩ := ProjectiveSpectrum.exists_homogeneous_basicOpen_le 𝒮 hxW
+  rw [← C.iSup_basicOpen_inf_eq] at hxY
+  obtain ⟨g, hg, hxg⟩ := by simpa only [Opens.mem_iSup, exists_prop] using hxY
+  have hD : AlgebraicGeometry.Proj.basicOpen 𝒮 ((p * g) ^ C.degree) =
+      AlgebraicGeometry.Proj.basicOpen 𝒮 p ⊓ AlgebraicGeometry.Proj.basicOpen 𝒮 g := by
+    rw [AlgebraicGeometry.Proj.basicOpen_pow _ _ _ C.degree_pos,
+      AlgebraicGeometry.Proj.basicOpen_mul]
+  refine ⟨C.degree + i, C.degree_pos.trans_le (Nat.le_add_right _ _), (p * g) ^ C.degree,
+    pow_mem_graded_mul 𝒮 C.degree i (SetLike.mul_mem_graded hp (C.sections_mem g hg)), ?_⟩
+  rw [hD]
+  exact ⟨⟨hxp, hxg.1⟩, inf_le_left.trans hpW⟩
+
+/-- Let `Y` be an open of `Proj(S)` with a finite cover by standard opens of homogeneous elements of
+one positive degree `d`. The affine opens among the nonvanishing loci `Y_s`, for `s` a global
+section of `𝒪_Y(nd)` with `n ≥ 1`, form a basis of the topology of `Y` ([Stacks, Tag 01MW (7)]). -/
 theorem isBasis_affineNonvanishing_restrictedTwist
     (Y : (AlgebraicGeometry.Proj 𝒮).Opens)
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒮 Y) :
@@ -186,65 +165,17 @@ theorem isBasis_affineNonvanishing_restrictedTwist
             (restrictedTwist 𝒮 Y ((n * C.degree : ℕ) : ℤ)) s} := by
   rw [Opens.isBasis_iff_nbhd]
   intro V x hxV
-  have hd : 0 < C.degree := C.degree_pos
-  obtain ⟨D₀, hD₀, hxr, hrV⟩ :=
-    Opens.isBasis_iff_nbhd.mp (AlgebraicGeometry.Proj.isBasis_basicOpen 𝒮)
-      (show Y.ι.base x ∈ Y.ι ''ᵁ V from ⟨x, hxV, rfl⟩)
-  obtain ⟨r, rfl⟩ := hD₀
-  rw [AlgebraicGeometry.Proj.basicOpen_eq_iSup_proj] at hxr
-  obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp hxr
-  have hxcov : Y.ι.base x ∈
-      ⨆ g ∈ C.sections, AlgebraicGeometry.Proj.basicOpen 𝒮 g ⊓ Y := by
-    rw [C.iSup_basicOpen_inf_eq]
-    exact x.2
-  obtain ⟨g, hgcov⟩ := Opens.mem_iSup.mp hxcov
-  obtain ⟨hg, hxg⟩ := Opens.mem_iSup.mp hgcov
-  have hpdeg : GradedRing.proj 𝒮 i r ∈ 𝒮 i := by
-    rw [GradedRing.proj_apply]
-    exact SetLike.coe_mem _
-  have hq : GradedRing.proj 𝒮 i r * g ∈ 𝒮 (i + C.degree) :=
-    SetLike.mul_mem_graded hpdeg (C.sections_mem g hg)
-  have hh : (GradedRing.proj 𝒮 i r * g) ^ C.degree ∈ 𝒮 ((C.degree + i) * C.degree) :=
-    pow_mem_graded_mul 𝒮 C.degree i hq
-  have hDeq : AlgebraicGeometry.Proj.basicOpen 𝒮 ((GradedRing.proj 𝒮 i r * g) ^ C.degree) =
-      AlgebraicGeometry.Proj.basicOpen 𝒮 (GradedRing.proj 𝒮 i r) ⊓
-        AlgebraicGeometry.Proj.basicOpen 𝒮 g := by
-    rw [AlgebraicGeometry.Proj.basicOpen_pow _ _ _ hd, AlgebraicGeometry.Proj.basicOpen_mul]
-  have hxD : Y.ι.base x ∈
-      AlgebraicGeometry.Proj.basicOpen 𝒮 ((GradedRing.proj 𝒮 i r * g) ^ C.degree) := by
-    rw [hDeq]
-    exact ⟨hxi, hxg.1⟩
-  have hDr : AlgebraicGeometry.Proj.basicOpen 𝒮 ((GradedRing.proj 𝒮 i r * g) ^ C.degree) ≤
-      AlgebraicGeometry.Proj.basicOpen 𝒮 r := by
-    rw [hDeq]
-    refine inf_le_left.trans ?_
-    calc AlgebraicGeometry.Proj.basicOpen 𝒮 (GradedRing.proj 𝒮 i r)
-        ≤ ⨆ j : ℕ, AlgebraicGeometry.Proj.basicOpen 𝒮 (GradedRing.proj 𝒮 j r) :=
-          le_iSup (fun j : ℕ => AlgebraicGeometry.Proj.basicOpen 𝒮 (GradedRing.proj 𝒮 j r)) i
-      _ = AlgebraicGeometry.Proj.basicOpen 𝒮 r :=
-          (AlgebraicGeometry.Proj.basicOpen_eq_iSup_proj 𝒮 r).symm
-  have hDV : AlgebraicGeometry.Proj.basicOpen 𝒮 ((GradedRing.proj 𝒮 i r * g) ^ C.degree) ≤
-      Y.ι ''ᵁ V := hDr.trans hrV
-  have hDY : AlgebraicGeometry.Proj.basicOpen 𝒮 ((GradedRing.proj 𝒮 i r * g) ^ C.degree) ≤ Y :=
-    hDV.trans ((Y.ι.image_le_opensRange V).trans (Scheme.Opens.opensRange_ι Y).le)
-  have hWaff : IsAffineOpen
-      (Y.ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮 ((GradedRing.proj 𝒮 i r * g) ^ C.degree)) := by
-    refine (AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒮 _ hh
-      (Nat.mul_pos (by omega) hd)).preimage_of_isOpenImmersion Y.ι ?_
-    rw [Scheme.Opens.opensRange_ι]
-    exact hDY
-  have hWV : Y.ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮
-      ((GradedRing.proj 𝒮 i r * g) ^ C.degree) ≤ V :=
-    (Y.ι.preimage_mono hDV).trans (Y.ι.preimage_image_eq V).le
-  refine ⟨Y.ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮
-      ((GradedRing.proj 𝒮 i r * g) ^ C.degree),
-    ⟨C.degree + i, by omega,
-      restrictedDegreeSection 𝒮 Y ((C.degree + i) * C.degree) ⟨_, hh⟩, hWaff, ?_⟩,
-    hxD, hWV⟩
-  exact (nonvanishingLocus_restrictedDegreeSection 𝒮 Y C (C.degree + i) ⟨_, hh⟩).symm
+  obtain ⟨n, hn, h, hh, hxh, hhV⟩ := exists_basicOpen_le_of_commonDegreeCover 𝒮 C x.2
+    (show Y.ι x ∈ Y.ι ''ᵁ V from ⟨x, hxV, rfl⟩)
+  have hY : AlgebraicGeometry.Proj.basicOpen 𝒮 h ≤ Y.ι.opensRange :=
+    hhV.trans (Y.ι.image_le_opensRange V)
+  exact ⟨Y.ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒮 h,
+    ⟨n, hn, restrictedDegreeSection 𝒮 Y (n * C.degree) ⟨h, hh⟩,
+      (AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒮 h hh
+        (Nat.mul_pos hn C.degree_pos)).preimage_of_isOpenImmersion Y.ι hY,
+      (nonvanishingLocus_restrictedDegreeSection 𝒮 Y C n ⟨h, hh⟩).symm⟩,
+    hxh, (Y.ι.preimage_mono hhV).trans (Y.ι.preimage_image_eq V).le⟩
 
 end Proj
 
 end DCAG.AlgebraicGeometry.CommonDegreeTwist
-
-end

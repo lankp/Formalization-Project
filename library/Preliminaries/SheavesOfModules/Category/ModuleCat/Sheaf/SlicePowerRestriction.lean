@@ -2,134 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SlicePowerRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerComparison
 public import Preliminaries.ModulesOnSites.Sheaf.SliceSheafification
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerComparison
 
 /-!
-# Restriction to a slice site commutes with the symmetric and exterior powers
-
-Let `(C, J)` be a site, `O♯` a sheaf of commutative rings on it, `M` a sheaf of modules over the
-underlying sheaf of rings, and `U : C`. This file proves
-
-`(Symⁿ M)|_U ≅ Symⁿ(M|_U)` and `(⋀ⁿ M)|_U ≅ ⋀ⁿ(M|_U)`,
-
-where `|_U` is restriction to the slice site `(Over U, J.over U)`
-(`SheafOfModules.over`) and the two sides are the degree-`n` pieces of *any* symmetric,
-respectively exterior, algebra of `M` over `(C, J)` and of `M|_U` over `(Over U, J.over U)`.
-This is the restriction-to-an-open-immersion analogue of
-`DCAG.PullbackAlgebra.pullbackTensorPieceIso`, which does the tensor case for a pullback
-along a morphism of ringed spaces.
-
-## The proof, and why it needs no new mathematics
-
-Tag 01CG says the degree-`n` symmetric power of `M` is the sheafification of the presheaf
-`V ↦ Symⁿ_{O♯(V)}(M(V))`, and `SheafOfModules.symmetricPieceIso` already names the resulting
-degreewise isomorphism between an arbitrary symmetric algebra of `M` and the sheafified
-sectionwise one. So the comparison is the composite of three isomorphisms:
-
-1. `SheafOfModules.symmetricPieceIso`, restricted to the slice site, which replaces the given
-   symmetric algebra by `SheafOfModules.sectionwiseSymmetricAlgebra`;
-2. `DCAG.SheafOfModules.SliceSheafification.sheafifyOverIso` — sheafification of presheaves of
-   modules commutes with restriction to a slice site;
-3. `PresheafOfModules.symPowOverIso` — the *presheaf* of sectionwise symmetric powers commutes
-   with restriction on the nose, because it is defined sectionwise.
-
-The exterior case is identical with `SheafOfModules.exteriorPieceIso` and
-`PresheafOfModules.extPowOverIso`. Step 3 is the only new content and it is the identity on
-sections; steps 1 and 2 are already in the library.
+# Restriction of exterior powers to an object of the site
 
 ## Main definitions
 
-* `PresheafOfModules.sliceRestrict`: restriction of presheaves of modules along
-  `Over.forget U`, with no change of scalars. This is `PresheafOfModules.pushforward₀`, which is
-  definitionally the `PresheafOfModules.pushforward` at the identity used by
-  `DCAG.SheafOfModules.SliceSheafification.presheafOverFunctor`.
-* `PresheafOfModules.symPowOverAb` and `extPowOverAb` (with their inverses `symPowOverAbInv`,
-  `extPowOverAbInv`): the comparison at the level of the underlying presheaves of abelian
-  groups, which is the identity on sections.
-* `PresheafOfModules.symPowOverIso` and `extPowOverIso`: **the presheaves of sectionwise
-  symmetric and exterior powers commute with restriction to a slice site.**
-
-## Main results
-
-* `DCAG.SheafOfModules.sectionwiseSymmetricPowerOverIso` and
-  `sectionwiseExteriorPowerOverIso`: the comparison for the sheafified sectionwise algebras of
-  `SheafOfModules.sectionwiseSymmetricAlgebra` and `sectionwiseExteriorAlgebra`.
-* `DCAG.SheafOfModules.symmetricPowerOverIso` and `exteriorPowerOverIso`: **the comparison for
-  an arbitrary pair of algebras** — one symmetric (respectively exterior) algebra `A` of `M` on
-  `(C, J)` and one, `B`, of `M|_U` on `(Over U, J.over U)`. These are the declarations a
-  consumer uses; see the implementation notes for the interface.
-
-## Implementation notes
-
-**The interface.** The two headline isomorphisms are
-
-```
-DCAG.SheafOfModules.symmetricPowerOverIso (M) (U) (n) (A) (gen) (hA) (B) (gen') (hB) :
-    (A.piece (n : ℤ)).over U ≅ B.piece (n : ℤ)
-```
-
-and its exterior counterpart, where `hA : IsSymmetricAlgebra A gen` and
-`hB : IsSymmetricAlgebra B gen'`. At `A := A.symmetric` for a package
-`A : SheafOfModules.TensorExteriorSymmetricAlgebras J M` of Section 17.21 the source is
-`(A.symmetricPower n).over U` on the nose, since `symmetricPower n` is an abbreviation for
-`symmetric.piece (n : ℤ)`. The target may always be taken to be the slice site's own sectionwise
-symmetric algebra, whose universal property is
-`SheafOfModules.isSymmetricAlgebra_sectionwiseSymmetricAlgebra_val`, so no symmetric algebra of
-`M|_U` has to be produced in advance.
-
-**Both algebras are hypotheses, and the sheaf of commutative rings over the slice is
-`O♯.over U`.** Section 17.21 pins the symmetric algebra only up to canonical isomorphism, so a
-statement about "the" symmetric power has to quantify over the choices; that is what makes `A`,
-`B` and their universal properties arguments. `B` is declared over
-`CategoryTheory.Sheaf.toRingCat (J.over U) (O♯.over U)`, which is *definitionally* the ring
-sheaf `(toRingCat J O♯).over U` that `M.over U` lives over, but is the spelling in which the
-implicit arguments of `SheafOfModules.symmetricPieceIso` are determined without higher-order
-unification. The crossing happens once, at the application site.
-
-**Why the comparison is built from `PresheafOfModules.homMk` rather than
-`PresheafOfModules.isoMk`.** The two presheaves of modules being compared have *equal*
-underlying presheaves of abelian groups, and `isoMk` would be the natural constructor; but it
-asks for isomorphisms of the `ModuleCat` objects, and those carry the `Module` instance, which
-is reached at the two spellings through `SymPow.symmetricPower` and `exteriorPower` — both
-submodules of a quotient algebra. For the exterior power the resulting `isDefEq` query exhausts
-the heartbeat budget even though the two instances are definitionally equal. `homMk` asks
-instead for a morphism of the underlying presheaves of abelian groups, where `forget₂` has
-already discarded the `Module` instance, so each object comparison is cheap; the linearity
-obligation is then an equation between *elements*, which is `rfl`. The same construction is used
-for the symmetric power, where `isoMk` does in fact go through, so that the two halves of the
-file read the same way. Naturality is proved elementwise (`by ext x; rfl`) for the same reason:
-the bundled identity of restriction maps is the query that blows up.
-
-**No new `set_option`, and no raised heartbeat limit.** Every defeq above is discharged at the
-default budget; the discipline that makes that possible is the one recorded in the previous note
-plus naming the implicit arguments of `SheafOfModules.symmetricPieceIso` and
-`exteriorPieceIso` at their slice instantiation.
-
-**No `@[stacks]` attribute.** Tag 01CI is the statement that pullback commutes with the three
-algebras along a *morphism of ringed spaces*, and its covering set is the two `@[stacks 01CI]`
-declarations of
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackAlgebraIso` together with
-`DCAG.PullbackExteriorAlgebra.exteriorAlgebraPullbackIso` and its uniqueness statement in
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso`; restriction to
-a
-slice site of a general site is not a case of that, and nothing in Tag 01CL or 01CK asserts
-this statement either. It is infrastructure for the Tag 01CL assembly — the hypothesis `p` of
-`SheafOfModules.TensorExteriorSymmetricAlgebras.isQuasicoherent_symmetricAlgebraSheaf` in
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentGradedCoprod` — rather than a
-tagged
-assertion of its own.
+* `PresheafOfModules.sliceRestrict`: the restriction of presheaves of modules to `U`.
+* `PresheafOfModules.extPowOverIso`: the presheaf of exterior powers commutes with restriction to
+  `U`.
+* `DCAG.SheafOfModules.exteriorPowerOverIso`: the exterior powers of a sheaf of modules commute with
+  restriction to `U`.
 
 ## References
 
-* [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 01CL](https://stacks.math.columbia.edu/tag/01CL)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
+* [Stacks Project, Tag 01CF](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -146,8 +40,7 @@ section SlicePresheaf
 variable {C : Type u} [Category.{v} C] (U : C) {O : Cᵒᵖ ⥤ CommRingCat.{w}} (n : ℕ)
   (P : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}))
 
-/-- Restriction of presheaves of modules to the slice site over `U`, with no change of
-scalars. -/
+/-- The restriction of presheaves of modules to `U`. -/
 noncomputable abbrev sliceRestrict :
     PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat.{w} RingCat.{w}) ⥤
       PresheafOfModules.{w} ((Over.forget U).op ⋙ (O ⋙ forget₂ CommRingCat.{w} RingCat.{w})) :=
@@ -155,16 +48,15 @@ noncomputable abbrev sliceRestrict :
 
 /-! ### Exterior powers -/
 
-/-- The identity map of underlying presheaves of abelian groups, from the restriction of the
-presheaf of sectionwise exterior powers to the presheaf of sectionwise exterior powers of the
-restriction. -/
+/-- The morphism from the restriction of the presheaf of exterior powers to that of the restriction,
+as groups. -/
 noncomputable def extPowOverAb :
     ((sliceRestrict U (O := O)).obj (extPow n P)).presheaf ⟶
       (extPow (O := (Over.forget U).op ⋙ O) n ((sliceRestrict U (O := O)).obj P)).presheaf where
   app X := 𝟙 (((sliceRestrict U (O := O)).obj (extPow n P)).presheaf.obj X)
   naturality _ _ _ := by ext x; rfl
 
-/-- The inverse of `PresheafOfModules.extPowOverAb`, again the identity on sections. -/
+/-- The inverse of `extPowOverAb`. -/
 noncomputable def extPowOverAbInv :
     (extPow (O := (Over.forget U).op ⋙ O) n ((sliceRestrict U (O := O)).obj P)).presheaf ⟶
       ((sliceRestrict U (O := O)).obj (extPow n P)).presheaf where
@@ -172,17 +64,16 @@ noncomputable def extPowOverAbInv :
     ((sliceRestrict U (O := O)).obj P)).presheaf.obj X)
   naturality _ _ _ := by ext x; rfl
 
-/-- **The presheaf of sectionwise exterior powers commutes with restriction to a slice site.**
-The comparison is the identity on sections. -/
+/-- The presheaf of exterior powers commutes with restriction to `U`. -/
 noncomputable def extPowOverIso :
     (sliceRestrict U (O := O)).obj (extPow n P) ≅
       extPow (O := (Over.forget U).op ⋙ O) n ((sliceRestrict U (O := O)).obj P) where
-  hom := homMk (extPowOverAb U n P) (fun _ _ _ => rfl)
-  inv := homMk (extPowOverAbInv U n P) (fun _ _ _ => rfl)
+  hom := homMk (extPowOverAb U n P) (fun _ _ _ ↦ rfl)
+  inv := homMk (extPowOverAbInv U n P) (fun _ _ _ ↦ rfl)
   hom_inv_id := by ext X x; rfl
   inv_hom_id := by ext X x; rfl
 
-/-- The comparison of sectionwise exterior powers is the identity on sections. -/
+/-- The morphism `extPowOverAb` is the identity on sections. -/
 @[simp]
 theorem extPowOverAb_app (X : (Over U)ᵒᵖ) : (extPowOverAb U n P).app X =
     𝟙 (((sliceRestrict U (O := O)).obj (extPow n P)).presheaf.obj X) := rfl
@@ -205,7 +96,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify (J.over U) AddCommGrpCat.{w}]
   (n : ℕ)
 
-/-- **The sheafified sectionwise exterior power commutes with restriction to a slice site.** -/
+/-- The sheafification of the presheaf of exterior powers commutes with restriction to `U`. -/
 noncomputable def sectionwiseExteriorPowerOverIso :
     ((_root_.SheafOfModules.sectionwiseExteriorAlgebra J (𝟙 Osharp.obj) M.val).piece
         (n : ℤ)).over U ≅
@@ -223,7 +114,7 @@ variable (A : _root_.SheafOfModules.GradedAlgebra.{w, w} (toRingCat J Osharp))
   (gen' : M.over U ⟶ B.piece 1)
   (hB : _root_.SheafOfModules.GradedAlgebra.IsExteriorAlgebra B gen')
 
-/-- **Restriction to a slice site commutes with the exterior power.** -/
+/-- The exterior powers of a sheaf of modules commute with restriction to `U`. -/
 noncomputable def exteriorPowerOverIso : (A.piece (n : ℤ)).over U ≅ B.piece (n : ℤ) :=
   (_root_.SheafOfModules.overFunctor (toRingCat J Osharp) U).mapIso
       (_root_.SheafOfModules.exteriorPieceIso M A gen hA (n : ℤ)).symm ≪≫

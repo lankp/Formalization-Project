@@ -2,30 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularImmersion/AffineRegular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.Divisors.Affine
 
 /-!
-# Regular ideal sheaves are affine-locally weakly regular
+# Regular ideal sheaves on affine opens
 
-Let `X` be a scheme and `J ⊆ O_X` a sheaf of ideals. Over an affine open `U` of `X`, a family of
-sections of `O_X` over `U` is a regular sequence on `U` if and only if it is weakly regular in the
-ring of sections `Γ(X, U)`. Hence `J` is regular if and only if, around each point of the support
-of `O_X / J`, it is generated on an affine open by a family of sections which is weakly regular in
-the ring of sections of that open.
+Sections of `𝒪_X` over an affine open form a regular sequence if and only if they are weakly
+regular in the ring of sections.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isRegularSequenceOn_of_le`: regularity of a
-  sequence of sections is inherited by smaller opens.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isWeaklyRegular_of_isRegularSequenceOn`: over an
-  affine open, a regular sequence of sections is weakly regular in the ring of sections.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isRegularIdealSheaf_iff_exists_affine_generators`:
-  a sheaf of ideals is regular if and only if it is generated affine-locally by weakly regular
-  sequences.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isWeaklyRegular_of_isRegularSequenceOn`: a regular
+  sequence over an affine open is weakly regular in the ring of sections.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isRegularIdealSheaf_iff_exists_affine_generators`: an
+  ideal sheaf is regular if and only if weakly regular sequences generate it on affine opens.
 
 ## References
 
@@ -70,7 +65,7 @@ private theorem map_germ_Jid_precedingFamily (X : Scheme.{u}) (U : X.Opens) {r :
 `V ≤ U` is a regular sequence on `V`. -/
 theorem isRegularSequenceOn_of_le (X : RingedSpace.{u, u}) {U V : Opens X} (hVU : V ≤ U) {r : ℕ}
     (f : Fin r → X.presheaf.obj (op U)) (h : IsRegularSequenceOn X U f) :
-    IsRegularSequenceOn X V (fun i => X.presheaf.map (homOfLE hVU).op (f i)) := by
+    IsRegularSequenceOn X V (fun i ↦ X.presheaf.map (homOfLE hVU).op (f i)) := by
   rw [isRegularSequenceOn_iff_germ] at h ⊢
   intro y hy i τ hτ
   rw [germFamily_res U V hVU f y hy] at hτ ⊢
@@ -83,13 +78,13 @@ theorem isWeaklyRegular_of_isRegularSequenceOn (X : Scheme.{u}) (U : X.Opens)
     (h : IsRegularSequenceOn X.toRingedSpace U f) :
     RingTheory.Sequence.IsWeaklyRegular Γ(X, U) (List.ofFn f) := by
   rw [isRegularSequenceOn_iff_germ] at h
-  refine (RingTheory.Sequence.isWeaklyRegular_iff _ _).mpr fun i hi => ?_
+  refine (RingTheory.Sequence.isWeaklyRegular_iff _ _).mpr fun i hi ↦ ?_
   obtain ⟨j, rfl⟩ : ∃ j : Fin r, j.1 = i := ⟨⟨i, by simpa using hi⟩, rfl⟩
   rw [show (List.ofFn f)[j.1] = f j from by simp,
     show Ideal.ofList ((List.ofFn f).take j.1) • (⊤ : Submodule Γ(X, U) Γ(X, U)) =
       Jid (precedingFamily f j) from ofList_take_ofFn f j]
-  refine isSMulRegular_quotient_of_forall_mul_mem _ _ fun x hx => ?_
-  refine hU.mem_ideal_iff.mpr fun y hyU => ?_
+  refine isSMulRegular_quotient_of_forall_mul_mem _ _ fun x hx ↦ ?_
+  refine hU.mem_ideal_iff.mpr fun y hyU ↦ ?_
   rw [map_germ_Jid_precedingFamily X U f y hyU j]
   refine h y hyU j _ ?_
   rw [← map_germ_Jid_precedingFamily X U f y hyU j,
@@ -107,12 +102,12 @@ theorem isRegularIdealSheaf_iff_exists_affine_generators (X : Scheme.{u})
         ∃ (U : X.affineOpens) (_hx : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.1)),
           IsGeneratedByOn X.toRingedSpace J U.1 f ∧
             RingTheory.Sequence.IsWeaklyRegular Γ(X, U.1) (List.ofFn f) := by
-  refine ⟨fun h x hx => ?_, fun h => isRegularIdealSheaf_of_exists_affine_generators X J
-    fun x hx => let ⟨U, hxU, r, f, hgen, hwr⟩ := h x hx; ⟨U.1, U.2, hxU, r, f, hgen, hwr⟩⟩
+  refine ⟨fun h x hx ↦ ?_, fun h ↦ isRegularIdealSheaf_of_exists_affine_generators X J
+    fun x hx ↦ let ⟨U, hxU, r, f, hgen, hwr⟩ := h x hx; ⟨U.1, U.2, hxU, r, f, hgen, hwr⟩⟩
   obtain ⟨U₀, hxU₀, r, f, hreg, hgen⟩ := h x hx
   obtain ⟨V, hV, hxV, hVU₀⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hxU₀
-  exact ⟨⟨V, hV⟩, hxV, r, fun i => X.presheaf.map (homOfLE hVU₀).op (f i),
+  exact ⟨⟨V, hV⟩, hxV, r, fun i ↦ X.presheaf.map (homOfLE hVU₀).op (f i),
     isGeneratedByOn_of_le U₀ f hgen V hVU₀,
     isWeaklyRegular_of_isRegularSequenceOn X V hV _
       (isRegularSequenceOn_of_le X.toRingedSpace hVU₀ f hreg)⟩

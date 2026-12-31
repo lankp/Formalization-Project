@@ -2,30 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricRepresentative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.GeometricPoints
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.RingTheory.Algebraic.Cardinality
-public import Preliminaries.SetTheory.Cutoff
 
 /-!
-# Every point of a presheaf on the big fppf site has a geometric representative
-
-A point of a presheaf on the big fppf site over `S` is an equivalence class of field-valued points,
-and it is always represented by one whose field is algebraically closed, that is by a geometric
-point.
+# Geometric points over a point
 
 ## Main results
 
 * `AlgebraicGeometry.Space.exists_geometricRepresentative`: every point of a presheaf on the big
-  fppf site over `S` is the image point of a geometric point.
+  fppf site is the image of a geometric point.
 
 ## References
 
-* [Stacks Project, Tag 0486](https://stacks.math.columbia.edu/tag/0486)
 * [Stacks Project, Tag 0488](https://stacks.math.columbia.edu/tag/0488)
 -/
 
@@ -37,9 +33,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- As `k` ranges over all algebraically closed fields over `S` the geometric points `ȳ ∈ G(k)`
-cover all of `|G|`: a point of a presheaf on the big fppf site over `S`, that is an equivalence
-class of field-valued points, is the image point of a geometric point. -/
+/-- Every point of a presheaf on the big fppf site is the image of a geometric point. -/
 theorem exists_geometricRepresentative
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (y : points B S hS G) :

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Unramified/Differentials.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,31 +13,19 @@ public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Unramified morphisms and the vanishing of the relative differentials
-
-A morphism of schemes is formally unramified exactly when its sheaf of relative differentials is
-a zero object. It is unramified exactly when, in addition, it is locally of finite type, and
-G-unramified exactly when it is locally of finite presentation.
+# Unramified morphisms and relative differentials
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.formallyUnramified_of_isZero_relativeDifferentials`: vanishing
-  of the sheaf of relative differentials makes a morphism formally unramified.
-* `AlgebraicGeometry.Scheme.Hom.formallyUnramified_iff_isZero_relativeDifferentials`: a morphism
-  is formally unramified if and only if its sheaf of relative differentials is a zero object.
-* `AlgebraicGeometry.unramified_iff_locallyOfFiniteType_and_isZero_relativeDifferentials`: a
-  morphism is unramified if and only if it is locally of finite type and its sheaf of relative
-  differentials is zero.
-* `AlgebraicGeometry.Scheme.Hom.isZero_relativeDifferentials_of_mono`: the sheaf of relative
-  differentials of a monomorphism is zero; the special case of an immersion is
-  `AlgebraicGeometry.Scheme.Hom.isZero_relativeDifferentials_of_isImmersion`.
+* `AlgebraicGeometry.Scheme.Hom.formallyUnramified_iff_isZero_relativeDifferentials`: a morphism is
+  formally unramified if and only if its module of relative differentials is zero.
+* `AlgebraicGeometry.unramified_iff_locallyOfFiniteType_and_isZero_relativeDifferentials`: it is
+  unramified if and only if it is also locally of finite type.
 
 ## References
 
 * [Stacks Project, Tag 02H9](https://stacks.math.columbia.edu/tag/02H9)
 * [Stacks Project, Tag 02G5](https://stacks.math.columbia.edu/tag/02G5)
-* [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
-* [Stacks Project, Tag 01UY](https://stacks.math.columbia.edu/tag/01UY)
 -/
 
 @[expose] public section
@@ -50,8 +39,7 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}}
 
-/-- A morphism of schemes whose sheaf of relative differentials is a zero object is formally
-unramified. -/
+/-- A morphism with `Ω_{X/S} = 0` is formally unramified. -/
 @[ega "IV 17.4.2" "c) ⇒ a)"]
 theorem formallyUnramified_of_isZero_relativeDifferentials (f : X ⟶ S)
     (hz : IsZero (relativeDifferentials f)) : FormallyUnramified f := by
@@ -65,8 +53,7 @@ theorem formallyUnramified_of_isZero_relativeDifferentials (f : X ⟶ S)
     RingHom.formallyUnramified_algebraMap, Algebra.formallyUnramified_iff]
   exact ModuleCat.isZero_iff_subsingleton.mp (hsec.of_iso e.symm)
 
-/-- A morphism of schemes is formally unramified if and only if its sheaf of relative
-differentials is a zero object. -/
+/-- **Stacks 02H9.** A morphism `X ⟶ S` is formally unramified if and only if `Ω_{X/S} = 0`. -/
 @[stacks 02H9, ega "IV 17.2.1", ega "IV 17.2.2" "case Z = Y", ega "IV 17.4.2" "a) ⇔ c)"]
 theorem formallyUnramified_iff_isZero_relativeDifferentials (f : X ⟶ S) :
     FormallyUnramified f ↔ IsZero (relativeDifferentials f) :=
@@ -85,8 +72,8 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-- A morphism of schemes is unramified if and only if it is locally of finite type and its
-sheaf of relative differentials is zero. -/
+/-- **Stacks 02G5 (1).** A morphism `X ⟶ S` is unramified if and only if it is locally of finite
+type and `Ω_{X/S} = 0`. -/
 @[stacks 02G5 "part (1)",
   stacks 02GD "first sentence: an unramified morphism is locally of finite type",
   ega "IV 17.4.1.2" "Omega = 0 criterion", sga "1 II 4.1" "S=Y, unramified clause"]

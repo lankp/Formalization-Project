@@ -2,35 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Fibres/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
 
 /-!
 # Reduced closed subschemes and fibres
 
-Basic facts about reduced closed subschemes and scheme-theoretic fibres that are used
-throughout the study of the fibres of a morphism of schemes.
-
 ## Main results
 
 * `AlgebraicGeometry.isReduced_nilradical_subscheme`: the reduction of a scheme is reduced.
-* `AlgebraicGeometry.ker_eq_nilradical_of_support_eq_top`: a closed immersion from a reduced
-  scheme whose image is everything is the inclusion of the reduction.
-* `AlgebraicGeometry.isReduced_fiber_comp`: restricting a morphism to an open subscheme of its
-  source preserves reducedness of the fibres.
-* `AlgebraicGeometry.Scheme.Hom.apply_fiberι`: a point of the fibre of `f` over `y` is carried
-  by `f` to `y`.
-
-## Implementation notes
-
-A closed subscheme is represented by an ideal sheaf, and `Scheme.nilradical` is the radical of
-the zero ideal sheaf, so the reduction of `X` is `X.nilradical.subscheme`.
+* `AlgebraicGeometry.ker_eq_nilradical_of_support_eq_top`: a surjective closed immersion of a
+  reduced scheme is the inclusion of the reduction.
+* `AlgebraicGeometry.isReduced_fiber_comp`: the fibres of the restriction to an open subscheme of a
+  morphism with reduced fibres are reduced.
+* `AlgebraicGeometry.Scheme.Hom.apply_fiberι`: a morphism maps its fibre over `y` to `y`.
 -/
 
 @[expose] public section
@@ -41,14 +32,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The reduction of a scheme, the closed subscheme cut out by the nilradical ideal sheaf, is
-reduced. -/
+/-- The closed subscheme defined by the nilradical is reduced. -/
 theorem isReduced_nilradical_subscheme (X : Scheme.{u}) : IsReduced X.nilradical.subscheme := by
   rw [Scheme.nilradical]
   infer_instance
 
-/-- A closed immersion from a reduced scheme whose set-theoretic image is the whole target cuts
-out the nilradical ideal sheaf; that is, it presents the target's reduction. -/
+/-- The ideal sheaf of a surjective closed immersion of a reduced scheme is the nilradical. -/
 theorem ker_eq_nilradical_of_support_eq_top {Z W : Scheme.{u}} (i : Z ⟶ W)
     [IsClosedImmersion i] [IsReduced Z] (h : i.ker.support = ⊤) : i.ker = W.nilradical := by
   have hrad : i.ker.radical = i.ker := by
@@ -63,8 +52,8 @@ theorem ker_eq_nilradical_of_support_eq_top {Z W : Scheme.{u}} (i : Z ⟶ W)
       (Scheme.IdealSheafData.vanishingIdeal_support).symm
     _ = W.nilradical := by simp [h]
 
-/-- If the fibre of `f` over `y` is reduced, then so is the fibre over `y` of the restriction of
-`f` to an open subscheme of its source. -/
+/-- Let `i` be an open immersion.  If the fibre of `f` over `y` is reduced, then so is that of `i ≫
+f`. -/
 theorem isReduced_fiber_comp {U X Y : Scheme.{u}} (i : U ⟶ X) (f : X ⟶ Y)
     [IsOpenImmersion i] (y : Y) [IsReduced (f.fiber y)] :
     IsReduced ((i ≫ f).fiber y) := by
@@ -75,7 +64,7 @@ theorem isReduced_fiber_comp {U X Y : Scheme.{u}} (i : U ⟶ X) (f : X ⟶ Y)
 
 namespace Scheme.Hom
 
-/-- A point of the scheme-theoretic fibre of `f` over `y` is carried by `f` to `y`. -/
+/-- A morphism `f` maps the points of its fibre over `y` to `y`. -/
 theorem apply_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) (x : f.fiber y) :
     f (f.fiberι y x) = y := by
   have h : f.fiberι y x ∈ f ⁻¹' {y} := f.range_fiberι y ▸ Set.mem_range_self x
@@ -84,5 +73,3 @@ theorem apply_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) (x : f.fiber y) :
 end Scheme.Hom
 
 end AlgebraicGeometry
-
-end

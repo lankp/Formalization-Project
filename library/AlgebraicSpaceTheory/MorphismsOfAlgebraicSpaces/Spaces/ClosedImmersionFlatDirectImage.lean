@@ -2,127 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionFlatDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.ClosedImmersionGeometricLength
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.ClosedImmersionStalk
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModule
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleAtGeometricPointEquiv
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleComposition
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
+public import Preliminaries.CommutativeAlgebra.Length.SemilinearTransfer
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Relative flatness of a module is unchanged by a closed immersion of algebraic spaces
+# Relative flatness of the direct image along a closed immersion
 
-Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, let `g : X ⟶ T` be a morphism of algebraic spaces and let `G` be an
-`𝒪_Z`-module.  This file proves that `G` is flat over `T` at a geometric point `z̄` of `Z`
-exactly when the direct image `i_*G` is flat over `T` at the image geometric point `i(z̄)`, and
-deduces that flatness of `i_*G` over `T` in the sense of Stacks 05VV forces flatness of `G`
-over `T`.
-
-This is the flatness analogue of Stacks 0EE3, which is the same statement for the length at a
-geometric point, and it rests on the same stalk comparison: the stalk `(i_*G)_{i(z̄)}` is the
-stalk `G_{z̄}`, semilinearly over the germ map `𝒪_{X, i(z̄)} → 𝒪_{Z, z̄}` of étale local rings
-of Stacks 04NG.  Restricting the scalars of both sides along `𝒪_{T, t̄} → 𝒪_{X, i(z̄)}` turns
-that comparison into an isomorphism of `𝒪_{T, t̄}`-modules, because the germ map of the
-composite `i ≫ g` is the composite of the two germ maps
-(`AlgebraicGeometry.Space.etaleLocalRingMap_comp`).  So the two flatness conditions are
-flatness of one and the same `𝒪_{T, t̄}`-module.
-
-The direct image is `AlgebraicGeometry.Space.chartDirectImage`, the direct image of modules
-along base change of étale scheme charts, which is available because a closed immersion is
-representable.  See the implementation notes for what separates it from
-`AlgebraicGeometry.Space.modulePushforward`.
-
-## Main definitions
-
-No new definitions are introduced.
+Let $i \colon Z \to X$ be a closed immersion of algebraic spaces over `T` and let `G` be an
+$\mathcal{O}_Z$-module.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_chartDirectImage_iff`: **the direct image
-  along a closed immersion neither creates nor destroys relative flatness at a geometric
-  point.**  No hypothesis beyond the closed immersion; in particular no quasi-coherence of `G`.
-* `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_chartDirectImage_of_isFlatOver`: if `G`
-  is flat over `T` in the sense of Stacks 05VV then `i_*G` is flat over `T` at every geometric
-  point of `X` in the image of `i`.
-* `AlgebraicGeometry.Space.isFlatOver_of_isFlatOver_chartDirectImage`: **flatness of `i_*G`
-  over `T` implies flatness of `G` over `T`**, both in the sense of Stacks 05VV.  This is
-  unconditional apart from the quasi-coherence that Stacks 05VU needs on each side.
-
-## Implementation notes
-
-The pointwise statement is proved at an arbitrary module universe `m`; the statement about
-`AlgebraicGeometry.Space.IsFlatOver` is at `m = u`, the universe of the structure rings, which
-is where that predicate is stated.
-
-The module structures are introduced by `let` in exactly the shape in which
-`AlgebraicGeometry.Space.IsFlatOverAtGeometricPoint` introduces them, namely
-`Module.compHom` along the germ map of Stacks 04NG, so that a hypothesis of that form is
-accepted as a `Module.Flat` statement about them and conversely.  This is the convention of
-`AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_comp` in
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/FlatModuleComposition.lean`.
-
-The semilinear comparison of stalks is used through
-`AlgebraicGeometry.Space.geometricStalkPushforwardMap` and its two companion results rather
-than through `AlgebraicGeometry.Space.geometricStalkPushforwardAddEquiv`, because the linear
-equivalence over `𝒪_{T, t̄}` is assembled from the underlying function, its additivity and its
-semilinearity, and the inverse is produced from bijectivity.
-
-**The direct image.** `AlgebraicGeometry.Space.chartDirectImage` is
-`AlgebraicGeometry.Space.smallBaseChangeModulePushforward`, whose sections over an étale chart
-`V` of `X` are the sections of `G` over the base-changed chart `Z ×_X V`, on the nose.  It is
-not identified in this development with `AlgebraicGeometry.Space.modulePushforward`, the
-realization of Stacks 03LU; the two comparisons that identification needs are listed in the
-implementation notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleBaseChangeRestriction.lean`.  Consequently the
-results here do not apply verbatim to
-`AlgebraicGeometry.Space.pushforwardStructureSheaf` of
-`library/AlgebraicSpaceTheory/MoreOnMorphismsOfSpaces/Spaces/ConormalAlgebraDegreeZero.lean`, which
-is built from
-`AlgebraicGeometry.Space.structureSharp`.  The same separation is recorded in the
-implementation notes of
-`library/AlgebraicSpaceTheory/ChowGroupsOfSpaces/Spaces/ClosedImmersionGeometricLength.lean`, whose
-form of
-Stacks 0EE3 is stated for the same direct image.
-
-**What the converse direction needs, and where it is done.** The implication opposite to
-`AlgebraicGeometry.Space.isFlatOver_of_isFlatOver_chartDirectImage` — flatness of `G` over `T`
-implies flatness of `i_*G` over `T` — does not follow from the pointwise equivalence alone,
-because `AlgebraicGeometry.Space.IsFlatOver` of `i_*G` is a condition at *every* geometric
-point of `X`, including those outside the image of `i`, where the pointwise equivalence says
-nothing.  What is needed there is the vanishing of `(i_*G)_{x̄}` at a geometric point `x̄` of
-`X` not in the image of `i`, which is the geometric-stalk form of the inclusion
-`Supp(i_*G) ⊆ |Z|`.
-
-**That vanishing is available.** The inclusion is
-`AlgebraicGeometry.Space.supportOfSheaf_smallEtaleAbelianPushforward_subset`, the half of
-Stacks 04FX away from the subspace, which holds for the direct image of any abelian sheaf; and
-nontriviality of a geometric stalk is membership of the point it lies over in the support, by
-`AlgebraicGeometry.Space.mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk`. A module with
-at most one element is flat, so the points outside the image cost nothing —
-`AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_of_subsingleton_geometricModuleStalk` of
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Spaces/FlatModuleAtGeometricPoint.lean`.
-
-The converse is still not stated here for a general `G`, because what the argument needs is the
-support *equality* `Supp(i_*G) = |i|(|Z|)`, and the inclusion above is only one half of it: the
-other half asks the support of `G` to be all of `|Z|`, which is special to `G = 𝒪_Z`. For that
-case the converse is
-`AlgebraicGeometry.Space.isFlatOver_chartDirectImage_structureSheafModule_of_isFlat` of
-`MorphismsOfAlgebraicSpaces/Quot/HilbertFamilyStructureSheafDictionary.lean`, the forward
-flatness entry of the dictionary of Stacks 0D00, and
-`AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_chartDirectImage_of_isFlatOver` is what it
-uses at the points in the image.
+* `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_chartDirectImage_iff`: $i_*G$ is flat over `T`
+  at the image of a geometric point of `Z` if and only if `G` is flat over `T` at the point.
+* `AlgebraicGeometry.Space.isFlatOver_of_isFlatOver_chartDirectImage`: if $i_*G$ is flat over `T`,
+  then so is `G`.
 
 ## References
 
-* [Stacks Project, Tag 04NG](https://stacks.math.columbia.edu/tag/04NG)
 * [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 * [Stacks Project, Tag 05VV](https://stacks.math.columbia.edu/tag/05VV)
-* [Stacks Project, Tag 0EE3](https://stacks.math.columbia.edu/tag/0EE3)
 -/
 
 @[expose] public noncomputable section
@@ -136,15 +46,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Z X T : AlgebraicSpaces B S hS}
 
-/-- **Relative flatness at a geometric point is unchanged by a closed immersion.**  Let
-`i : Z ⟶ X` be a closed immersion of algebraic spaces, let `g : X ⟶ T` and let `G` be an
-`𝒪_Z`-module.  For a geometric point `z̄` of `Z`, the direct image `i_*G` is flat over `T` at
-`i(z̄)` exactly when `G` is flat over `T` at `z̄`.
-
-The stalk `(i_*G)_{i(z̄)}` is the stalk `G_{z̄}`, semilinearly over the germ map
-`𝒪_{X, i(z̄)} → 𝒪_{Z, z̄}`, and the germ map of `i ≫ g` is the composite of the germ maps of
-`i` and `g`.  So after restriction of scalars along `𝒪_{T, t̄} → 𝒪_{X, i(z̄)}` the two sides
-are flatness of one and the same `𝒪_{T, t̄}`-module. -/
+/-- For a closed immersion `i : Z ⟶ X`, a morphism `g : X ⟶ T` and an $\mathcal{O}_Z$-module `G`,
+the direct image $i_*G$ is flat over `T` at the image of a geometric point of `Z` if and only if `G`
+is flat over `T` at the point. -/
 theorem isFlatOverAtGeometricPoint_chartDirectImage_iff (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T)
     (G : Modules.{u, m} B S hS Z.1 Z.2) (zbar : GeometricPoint B S hS Z.1) :
@@ -169,11 +73,11 @@ theorem isFlatOverAtGeometricPoint_chartDirectImage_iff (i : Z ⟶ X)
     intro c z
     change Φ (β c • z) = γ c • Φ z
     refine Eq.trans (geometricStalkPushforwardMap_smul B S hS i hi zbar G (β c) z) ?_
-    exact congrArg (fun r => r • Φ z) (RingHom.congr_fun hαγ c).symm
+    exact congrArg (fun r ↦ r • Φ z) (RingHom.congr_fun hαγ c).symm
   exact Module.Flat.equiv_iff (e.toLinearEquiv hsmul)
 
-/-- Every geometric point of a space `Y` over `T` lies over a point of the source chart of some
-commuting square of étale scheme charts. -/
+/-- Every geometric point of a space over `T` lies over a point of the source of some diagram of
+étale charts. -/
 private theorem exists_chartDiagram_chartPoint {Y : AlgebraicSpaces B S hS} (f : Y ⟶ T)
     (ybar : GeometricPoint B S hS Y.1) :
     ∃ (d : ChartDiagram B S hS Y.1 T.1 f.hom) (u : chartScheme d.U),
@@ -182,17 +86,14 @@ private theorem exists_chartDiagram_chartPoint {Y : AlgebraicSpaces B S hS} (f :
   obtain ⟨U₀, a, k, hcomm, haSurjective, haEtale⟩ :=
     exists_surjective_etale_presentation_lift B S hS Y.2 T.2 f.hom V₀ b
       hbSurjective hbEtale
-  obtain ⟨y, hy⟩ := (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 U₀ a).mp
+  obtain ⟨y, hy⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 U₀ a).mp
     haSurjective ybar.image
   exact ⟨{ U := ⟨CostructuredArrow.mk a, haEtale⟩, V := ⟨CostructuredArrow.mk b, hbEtale⟩
            g := k, comm := hcomm }, pointsToScheme B S hS U₀ y,
     hy ▸ chartPoint_pointsToScheme B S hS U₀ a y⟩
 
-/-- **Flatness of `G` over `T` gives flatness of `i_*G` over `T` at the geometric points of `X`
-in the image of the closed immersion.**  This is the content the pointwise equivalence gives
-towards the implication opposite to
-`AlgebraicGeometry.Space.isFlatOver_of_isFlatOver_chartDirectImage`; the geometric points of
-`X` outside the image of `i` are not reached by it. -/
+/-- If `G` is flat over `T`, then its direct image along a closed immersion is flat over `T` at the
+geometric points of the image. -/
 theorem isFlatOverAtGeometricPoint_chartDirectImage_of_isFlatOver (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T)
     (G : Modules.{u, u} B S hS Z.1 Z.2) [G.IsQuasicoherentOnSite]
@@ -205,17 +106,8 @@ theorem isFlatOverAtGeometricPoint_chartDirectImage_of_isFlatOver (i : Z ⟶ X)
   exact (isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS (i ≫ g) G
     ⟨d.U, q, hq⟩ d.V d.g d.comm).1 (h d _)
 
-/-- **Flatness of the direct image along a closed immersion descends to the module.**  Let
-`i : Z ⟶ X` be a closed immersion of algebraic spaces, let `g : X ⟶ T` and let `G` be a
-quasi-coherent `𝒪_Z`-module whose direct image `i_*G` is quasi-coherent.  If `i_*G` is flat
-over `T` in the sense of Stacks 05VV, then so is `G`.
-
-Flatness of `i_*G` over `T` is in particular flatness at every geometric point of `X` in the
-image of `i`, and the pointwise equivalence turns that into flatness of `G` at every geometric
-point of `Z`, which is Stacks 05VV for `G` by Stacks 05VU.
-
-Quasi-coherence of both modules is the hypothesis of Stacks 05VU, used once on each side; it
-is not an input to the pointwise equivalence. -/
+/-- A quasi-coherent module whose direct image along a closed immersion is quasi-coherent and flat
+over `T` is flat over `T`. -/
 theorem isFlatOver_of_isFlatOver_chartDirectImage (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T)
     (G : Modules.{u, u} B S hS Z.1 Z.2) [G.IsQuasicoherentOnSite]

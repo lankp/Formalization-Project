@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsClauseOneToTwo.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -94,7 +94,8 @@ private theorem exists_strictlyPerfect_model_restr {X : RingedSite.{u, u, u}}
       (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) ℤ,
     IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W) R ∧
       ∃ q' : R ⟶ X.restrictComplex E W, QuasiIso q' :=
-  ⟨(restr X a).obj P, isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) a hP,
+  ⟨(restr X a).obj P, SheafOfModules.isStrictlyPerfect_overMap
+    (DCAG.SheafOfModules.Tensor.ringSheaf X.O) a hP,
     (restr X a).map q ≫ (restrictComplexOverIso a E).hom, inferInstance⟩
 
 omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in

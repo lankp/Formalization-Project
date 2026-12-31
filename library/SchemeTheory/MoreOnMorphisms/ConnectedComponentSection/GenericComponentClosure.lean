@@ -2,55 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ConnectedComponentSection/GenericComponentClosure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Geometrically.Connected
-public import SchemeTheory.MoreOnMorphisms.ConnectedComponentSection.BaseChange
+public import Mathlib.Topology.Connected.CardComponents
 public import SchemeTheory.MoreOnMorphisms.ConnectedComponentSection.FibreCover
 public import SchemeTheory.MoreOnMorphisms.ConnectedComponents
 public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 public import SchemeTheory.Varieties.Geometrically.ConnectedPoint
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The closure of the generic component as a sectioned morphism
+# The closure of the component of the generic fibre that meets a section
 
-Let `D` be a morphism `f : X ⟶ Y` with a section `s`, let `η : Y` be a generic point of `Y`
-and let `C = X⁰_η` be the connected component of the generic fibre selected by the section.
-The closure `A` of the image of `C` in `X`, with its reduced induced closed subscheme
-structure, again carries a section of its morphism to `Y`, and its fibre over `η` is `C`,
-which is connected. Since that fibre has a rational point, it is even geometrically connected.
+Let `f : X ⟶ Y` be a morphism with a section, let `η` be a generic point of `Y` and let `C` be the
+connected component of the fibre over `η` that meets the section. The closure of `C` in `X`, with
+its reduced structure, has a section over `Y` and geometrically connected fibre over `η`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.ConnectedAlongSection.baseChange` is the base change of a sectioned
-  morphism along an arbitrary morphism to the target.
-* `AlgebraicGeometry.ConnectedAlongSection.genericComponentClosure` is the sectioned morphism
-  obtained by restricting the source to the closure of the selected component of the generic
-  fibre.
+* `AlgebraicGeometry.ConnectedAlongSection.genericComponentClosure`: the closure of `C` with its
+  section.
 
 ## Main results
 
-* `AlgebraicGeometry.idealSheafFiberHomeo` identifies the fibre of a closed subscheme over a
-  point of `Y` with the trace of that subscheme on the fibre of `f`.
-* `AlgebraicGeometry.ConnectedAlongSection.genericComponentClosure_geometricallyConnected`:
-  the generic fibre of `genericComponentClosure` is geometrically connected.
-* `AlgebraicGeometry.connectedSpace_fiber_of_geometricallyConnected_restrict`: if the
-  restriction of a morphism over an open subscheme has geometrically connected fibres, then
-  each of its fibres is a connected space.
-
-## Implementation notes
-
-The closed subscheme structure used throughout is the reduced induced one, obtained as
-`Scheme.IdealSheafData.vanishingIdeal`. The section lifts to it by the factorization criterion
-of Tag 0356, which needs the target to be reduced; this is why Tag 055N first replaces the
-target by the reduced induced subscheme on the closure of the given point.
+* `AlgebraicGeometry.idealSheafFiberHomeo`: the fibre of a closed subscheme is its trace on the
+  fibre.
+* `AlgebraicGeometry.ConnectedAlongSection.genericComponentClosure_geometricallyConnected`
+* `AlgebraicGeometry.connectedSpace_fiber_of_geometricallyConnected_restrict`: the fibres of a
+  geometrically connected restriction are connected.
 
 ## References
 
-* [Stacks Project, Tag 055N](https://stacks.math.columbia.edu/tag/055N)
+* [Stacks Project, Lemma 37.29.3 (Tag 055N)](https://stacks.math.columbia.edu/tag/055N)
 -/
 
 @[expose] public section
@@ -61,28 +46,23 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The fibre over `y` of the composite `I.subscheme ⟶ X ⟶ Y` is homeomorphic to the trace on
-the fibre of `f` of the image of `I.subscheme` in `X`. -/
+/-- The fibre over `y` of the composite `I.subscheme ⟶ X ⟶ Y` is homeomorphic to the trace on the
+fibre of `f` of the image of `I.subscheme` in `X`. -/
 noncomputable def idealSheafFiberHomeo {X Y : Scheme.{u}} (f : X ⟶ Y) (I : X.IdealSheafData)
     (y : Y) :
     (I.subschemeι ≫ f).fiber y ≃ₜ
       {z : f.fiber y // f.fiberι y z ∈ Set.range I.subschemeι} := by
   let g : I.subscheme ⟶ Y := I.subschemeι ≫ f
-  let q : g.fiber y → f.fiber y := fun z =>
-    (f.fiberHomeo y).symm ⟨I.subschemeι ((g.fiberHomeo y) z).1, by
-      have hz := (g.fiberHomeo y z).2
-      change g ((g.fiberHomeo y z).1) = y at hz
-      simpa [g] using hz⟩
-  let m : g.fiber y → X := fun z => I.subschemeι (g.fiberι y z)
+  let q : g.fiber y → f.fiber y := fun z ↦ (f.fiberHomeo y).symm
+    ⟨I.subschemeι ((g.fiberHomeo y) z).1,
+      (Scheme.Hom.comp_apply _ _ _).symm.trans (g.fiberHomeo y z).2⟩
+  let m : g.fiber y → X := fun z ↦ I.subschemeι (g.fiberι y z)
   have hmq (z : g.fiber y) : f.fiberι y (q z) = m z := by
     simp [q, m, Scheme.Hom.fiberι_fiberHomeo_symm]
   have hpre : g ⁻¹' ({y} : Set Y) = I.subschemeι ⁻¹' Set.range (f.fiberι y) := by
-    ext z
-    change f (I.subschemeι z) = y ↔ I.subschemeι z ∈ Set.range (f.fiberι y)
     rw [f.range_fiberι]
-    rfl
-  have hRangeM : Set.range m =
-      Set.range (f.fiberι y) ∩ Set.range I.subschemeι := by
+    exact Set.preimage_comp (f := I.subschemeι) (g := f)
+  have hRangeM : Set.range m = Set.range (f.fiberι y) ∩ Set.range I.subschemeι := by
     calc
       Set.range m = I.subschemeι '' (g ⁻¹' {y}) := by
         change Set.range (I.subschemeι ∘ g.fiberι y) = _
@@ -93,9 +73,8 @@ noncomputable def idealSheafFiberHomeo {X Y : Scheme.{u}} (f : X ⟶ Y) (I : X.I
   have hmEmbed : Topology.IsEmbedding m :=
     (IsPreimmersion.isEmbedding I.subschemeι).comp (g.fiberι y).isEmbedding
   have hfq : ⇑(f.fiberι y) ∘ q = m := funext hmq
-  have hqEmbed : Topology.IsEmbedding q := by
-    refine (f.fiberι y).isEmbedding.of_comp_iff.mp ?_
-    rwa [hfq]
+  have hqEmbed : Topology.IsEmbedding q :=
+    (f.fiberι y).isEmbedding.of_comp_iff.mp (hfq ▸ hmEmbed)
   have hRangeQ : Set.range q = (f.fiberι y) ⁻¹' Set.range I.subschemeι := by
     rw [← (f.fiberι y).isEmbedding.injective.preimage_image (Set.range q), ← Set.range_comp,
       hfq, hRangeM, Set.preimage_inter, Set.preimage_range, Set.univ_inter]
@@ -104,8 +83,8 @@ noncomputable def idealSheafFiberHomeo {X Y : Scheme.{u}} (f : X ⟶ Y) (I : X.I
     ((hqEmbed.homeomorphOfSubsetRange (s := Set.range q) Set.Subset.rfl).trans
       (Homeomorph.setCongr hRangeQ))
 
-/-- If the restriction of `f` over an open subscheme `V` has geometrically connected fibres,
-then the fibre of `f` over any point of `V` is a connected space. -/
+/-- If the restriction of `f` over an open subscheme `V` has geometrically connected fibres, then
+the fibre of `f` over any point of `V` is a connected space. -/
 theorem connectedSpace_fiber_of_geometricallyConnected_restrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens)
     (hV : GeometricallyConnected (f ∣_ V)) (y : Y) (hy : y ∈ V) :
@@ -128,24 +107,8 @@ theorem connectedSpace_fiber_of_geometricallyConnected_restrict
 
 namespace ConnectedAlongSection
 
-/-- The base change of a sectioned morphism along an arbitrary morphism `g : Z ⟶ Y`. -/
-noncomputable def baseChange {Z : Scheme.{u}} (D : ConnectedAlongSection.{u}) (g : Z ⟶ D.Y) :
-    ConnectedAlongSection.{u} where
-  X := pullback D.f g
-  Y := Z
-  f := pullback.snd D.f g
-  s := pullback.lift (g ≫ D.s) (𝟙 Z) (by simp [D.section_fac])
-  section_fac := pullback.lift_snd _ _ _
-
-/-- The locus `X⁰` of a base change is the preimage of the locus of the original morphism. -/
-@[sga "3 VIB 4.2" "more general"]
-theorem locus_baseChange {Z : Scheme.{u}} (D : ConnectedAlongSection.{u}) (g : Z ⟶ D.Y) :
-    (D.baseChange g).locus = (pullback.fst D.f g) ⁻¹' D.locus :=
-  locus_eq_preimage_of_isPullback D (D.baseChange g) (pullback.fst D.f g) g
-    (IsPullback.of_hasPullback D.f g) (pullback.lift_fst _ _ _)
-
-/-- The section of a sectioned morphism with reduced target lands in the closure of the image
-of the selected component of the generic fibre. -/
+/-- The section of a sectioned morphism with reduced target lands in the closure of the image of the
+selected component of the generic fibre. -/
 theorem range_section_subset_closure_image_fiberComponent
     (D : ConnectedAlongSection.{u}) (η : D.Y) (hη : IsGenericPoint η Set.univ) :
     Set.range D.s ⊆ closure (D.f.fiberι η '' D.fiberComponent η) := by
@@ -175,8 +138,8 @@ noncomputable def genericComponentClosure (D : ConnectedAlongSection.{u}) [IsRed
     s := Classical.choose hlift
     section_fac := by rw [← Category.assoc, Classical.choose_spec hlift, D.section_fac] }
 
-/-- The ideal sheaf data cutting out the source of `genericComponentClosure`: the reduced
-induced structure on the closure of the image of the selected generic component. -/
+/-- The ideal sheaf data cutting out the source of `genericComponentClosure`: the reduced induced
+structure on the closure of the image of the selected generic component. -/
 noncomputable def genericComponentClosureIdeal (D : ConnectedAlongSection.{u}) (η : D.Y) :
     D.X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal
@@ -185,10 +148,8 @@ noncomputable def genericComponentClosureIdeal (D : ConnectedAlongSection.{u}) (
 /-- The image in `X` of the closed subscheme cut out by `genericComponentClosureIdeal`. -/
 theorem range_genericComponentClosureIdeal (D : ConnectedAlongSection.{u}) (η : D.Y) :
     Set.range (D.genericComponentClosureIdeal η).subschemeι =
-      closure (D.f.fiberι η '' D.fiberComponent η) := by
-  rw [Scheme.IdealSheafData.range_subschemeι,
-    genericComponentClosureIdeal, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-  rfl
+      closure (D.f.fiberι η '' D.fiberComponent η) :=
+  Scheme.IdealSheafData.range_subschemeι_vanishingIdeal _
 
 /-- If `f` is locally of finite type, then so is the morphism of `genericComponentClosure`. -/
 instance genericComponentClosure_locallyOfFiniteType (D : ConnectedAlongSection.{u})
@@ -203,8 +164,8 @@ instance genericComponentClosure_quasiCompact (D : ConnectedAlongSection.{u})
     QuasiCompact (D.genericComponentClosure η hη).f :=
   inferInstanceAs (QuasiCompact ((D.genericComponentClosureIdeal η).subschemeι ≫ D.f))
 
-/-- The fibre of `genericComponentClosure` over `y` is homeomorphic to the trace on the fibre
-of `f` over `y` of the closure of the image of the selected component of the generic fibre. -/
+/-- The fibre of `genericComponentClosure` over `y` is homeomorphic to the trace on the fibre of `f`
+over `y` of the closure of the image of the selected component of the generic fibre. -/
 noncomputable def genericComponentClosureFiberHomeo (D : ConnectedAlongSection.{u})
     [IsReduced D.Y] (η : D.Y) (hη : IsGenericPoint η Set.univ) (y : D.Y) :
     (D.genericComponentClosure η hη).f.fiber y ≃ₜ
@@ -225,8 +186,8 @@ theorem fiberSection_fac (D : ConnectedAlongSection.{u}) (η : D.Y) :
   dsimp only [fiberSection, Scheme.Hom.fiberToSpecResidueField]
   exact pullback.lift_snd _ _ _
 
-/-- The generic fibre of `genericComponentClosure` is a connected space: it is homeomorphic to
-the selected connected component of the generic fibre of `f`. -/
+/-- The generic fibre of `genericComponentClosure` is a connected space: it is homeomorphic to the
+selected connected component of the generic fibre of `f`. -/
 theorem genericComponentClosure_connectedSpace (D : ConnectedAlongSection.{u})
     [LocallyOfFiniteType D.f] [QuasiCompact D.f] [IsReduced D.Y]
     (η : D.Y) (hη : IsGenericPoint η Set.univ) :
@@ -240,8 +201,8 @@ theorem genericComponentClosure_connectedSpace (D : ConnectedAlongSection.{u})
   exact ((D.genericComponentClosureFiberHomeo η hη η).trans
     (Homeomorph.setCongr hpreA)).connectedSpace_iff.mpr (Subtype.connectedSpace hCconn)
 
-/-- The generic fibre of `genericComponentClosure` is geometrically connected: it is connected
-and carries a rational point supplied by the section. -/
+/-- The generic fibre of `genericComponentClosure` is geometrically connected: it is connected and
+carries a rational point supplied by the section. -/
 theorem genericComponentClosure_geometricallyConnected (D : ConnectedAlongSection.{u})
     [LocallyOfFiniteType D.f] [QuasiCompact D.f] [IsReduced D.Y]
     (η : D.Y) (hη : IsGenericPoint η Set.univ) :
@@ -255,5 +216,3 @@ theorem genericComponentClosure_geometricallyConnected (D : ConnectedAlongSectio
 end ConnectedAlongSection
 
 end AlgebraicGeometry
-
-end

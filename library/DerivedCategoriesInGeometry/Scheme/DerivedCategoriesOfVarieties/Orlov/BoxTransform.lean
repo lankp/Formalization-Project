@@ -2,14 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/BoxTransform.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeUnitSingle
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedVarieties.FourierMukai.ProjectionFormulaDischarged
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectFibres
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedBelowCompact
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatTorIndependent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseChangeTorAffine
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseOpen
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectOpenLocality
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChangeIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
 public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidal
 
 /-!
@@ -22,11 +26,7 @@ Let `X` and `Y` be schemes over `S`. For `E ∈ D(𝒪_X)` and `B ∈ D(𝒪_Y)`
 `R pr_{2,*}(L pr_1^* 𝓕 ⊗^𝐋 (E ⊠ B)) ≅ L g^* R f_*(𝓕 ⊗^𝐋 E) ⊗^𝐋 B`
 
 as soon as `f` is quasi-compact, quasi-separated and flat and the three objects have
-quasi-coherent cohomology: associativity of `⊗^𝐋`, the compatibility of derived pullback with the
-derived tensor product ([Stacks, Tag 079U]), the projection formula along `pr_2`
-([Stacks, Tag 08EU]) and flat base change ([Stacks, Tag 08IB]). The comparison is written as a
-morphism from the right-hand side, natural in `E` and in `B`, which is how the computations of
-[Stacks, Section 0G07] consume it.
+quasi-coherent cohomology.
 
 ## Main definitions
 
@@ -58,7 +58,7 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 variable {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 
-/-- **The derived external product** `E ⊠ B = L pr_1^* E ⊗^𝐋 L pr_2^* B` on `X ×_S Y`. -/
+/-- The derived external product `E ⊠ B = L pr_1^* E ⊗^𝐋 L pr_2^* B` on `X ×_S Y`. -/
 def derivedBox (E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules) :
     DerivedCategory (pullback f g).Modules :=
   ((derivedTensorProductFunctor (pullback f g).toRingedSpace.sheaf).obj
@@ -96,7 +96,7 @@ theorem pullback_condition_shHom :
       (pullback.snd f g).toLRSHom.toShHom ≫ g.toLRSHom.toShHom :=
   shHom_comp_eq pullback.condition
 
-/-- **The comparison morphism for the transform of a derived external product**:
+/-- The comparison morphism for the transform of a derived external product:
 `L g^* R f_*(𝓕 ⊗^𝐋 E) ⊗^𝐋 B ⟶ R pr_{2,*}(L pr_1^* 𝓕 ⊗^𝐋 (E ⊠ B))`, the composite of flat base
 change, the projection formula along `pr_2`, the compatibility of `L pr_1^*` with `⊗^𝐋` and the
 associator. -/
@@ -151,7 +151,7 @@ theorem isIso_projectionFormulaMap_snd (E₁ : DerivedCategory (pullback f g).Mo
       (pullback.snd f g).toLRSHom.toShHom E₁ B) :=
   projectionFormulaIsIsoOnQuasicoherent _ inferInstance inferInstance _ _ hE₁ hB
 
-/-- **The transform of a derived external product**: for `f` quasi-compact, quasi-separated and
+/-- The transform of a derived external product: for `f` quasi-compact, quasi-separated and
 flat, and `𝓕`, `E`, `B` with quasi-coherent cohomology, the comparison
 `L g^* R f_*(𝓕 ⊗^𝐋 E) ⊗^𝐋 B ⟶ R pr_{2,*}(L pr_1^* 𝓕 ⊗^𝐋 (E ⊠ B))` is an isomorphism. -/
 theorem isIso_boxTransformMap (𝓕 E : DerivedCategory X.Modules) (B : DerivedCategory Y.Modules)

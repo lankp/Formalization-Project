@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Depth/Criteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -45,7 +46,7 @@ Let `R` be a commutative ring, `I ⊆ R` an ideal and `M` a finite `R`-module.
 
 universe u v
 
-@[expose] public section
+section
 
 namespace DCAG.Depth.WeaklyRegularLength
 
@@ -59,7 +60,7 @@ private theorem isRegular_iff_isWeaklyRegular_of_smul_top_ne_top {I : Ideal R}
     (hI : I • (⊤ : Submodule R M) ≠ ⊤) {rs : List R} (hmem : ∀ r ∈ rs, r ∈ I) :
     IsRegular M rs ↔ IsWeaklyRegular M rs := by
   rw [isRegular_iff]
-  refine and_iff_left fun hc => hI (le_antisymm le_top ?_)
+  refine and_iff_left fun hc ↦ hI (le_antisymm le_top ?_)
   calc (⊤ : Submodule R M) = Ideal.ofList rs • ⊤ := hc
     _ ≤ I • ⊤ := Submodule.smul_mono_left (Ideal.span_le.mpr hmem)
 
@@ -67,25 +68,25 @@ private theorem isRegular_iff_isWeaklyRegular_of_smul_top_ne_top {I : Ideal R}
 `M/(f₁, …, f_{i-1})M` is zero, and every element is a nonzerodivisor on the zero module. -/
 private theorem isWeaklyRegular_of_subsingleton [Subsingleton M] (rs : List R) :
     IsWeaklyRegular M rs :=
-  (isWeaklyRegular_iff_Fin M rs).mpr fun _ _ _ _ => Subsingleton.elim _ _
+  (isWeaklyRegular_iff_Fin M rs).mpr fun _ _ _ _ ↦ Subsingleton.elim _ _
 
 /-- An element `a` acting on `M` as the identity may be prefixed to an arbitrary sequence to
 give a weakly `M`-regular one: `a` is a nonzerodivisor on `M`, and `M/aM = 0` so the rest of
 the sequence is unconstrained. -/
 private theorem isWeaklyRegular_cons_of_smul_eq_self {a : R} (ha : ∀ m : M, a • m = m)
     (rs : List R) : IsWeaklyRegular M (a :: rs) := by
-  have hreg : IsSMulRegular M a := fun x y hxy => by simpa only [ha] using hxy
+  have hreg : IsSMulRegular M a := fun x y hxy ↦ by simpa only [ha] using hxy
   have : Subsingleton (QuotSMulTop a M) :=
-    Submodule.Quotient.subsingleton_iff.mpr <| le_antisymm le_top fun x _ =>
+    Submodule.Quotient.subsingleton_iff.mpr <| le_antisymm le_top fun x _ ↦
       ha x ▸ Submodule.smul_mem_pointwise_smul x a ⊤ Submodule.mem_top
   exact .cons hreg (isWeaklyRegular_of_subsingleton _)
 
-/-- Nakayama's lemma in the form used here: if `N` is a finitely generated submodule with
-`N ≤ I • N`, then some element of `I` acts on `N` as the identity. -/
+/-- If `N` is a finitely generated submodule with `N ≤ I • N`, some `a ∈ I` acts on `N` as the
+identity. -/
 private theorem exists_mem_and_smul_eq_self_of_fg_of_le_smul (I : Ideal R) (N : Submodule R M)
     (hn : N.FG) (hin : N ≤ I • N) : ∃ a ∈ I, ∀ n ∈ N, a • n = n := by
   obtain ⟨r, hr, hrN⟩ := Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul I N hn hin
-  refine ⟨1 - r, by simpa only [neg_sub] using (Ideal.neg_mem_iff I).mpr hr, fun n hn => ?_⟩
+  refine ⟨1 - r, by simpa only [neg_sub] using (Ideal.neg_mem_iff I).mpr hr, fun n hn ↦ ?_⟩
   rw [sub_smul, one_smul, hrN n hn, sub_zero]
 
 /-- If `I • M = M` for a finite `R`-module `M`, then `I` contains weakly `M`-regular sequences
@@ -95,21 +96,21 @@ private theorem iSup_isWeaklyRegular_length_eq_top_of_smul_top_eq_top [Module.Fi
     ⨆ rs ∈ {rs : List R | (∀ r ∈ rs, r ∈ I) ∧ IsWeaklyRegular M rs}, (rs.length : ℕ∞) = ⊤ := by
   obtain ⟨a, haI, ha⟩ :=
     exists_mem_and_smul_eq_self_of_fg_of_le_smul I ⊤ Module.Finite.fg_top h.ge
-  refine ENat.eq_top_iff_forall_ge.mpr fun n => ?_
+  refine ENat.eq_top_iff_forall_ge.mpr fun n ↦ ?_
   have hmem : List.replicate (n + 1) a ∈
       {rs : List R | (∀ r ∈ rs, r ∈ I) ∧ IsWeaklyRegular M rs} := by
-    refine ⟨fun x hx => List.eq_of_mem_replicate hx ▸ haI, ?_⟩
+    refine ⟨fun x hx ↦ List.eq_of_mem_replicate hx ▸ haI, ?_⟩
     rw [List.replicate_succ]
-    exact isWeaklyRegular_cons_of_smul_eq_self (fun m => ha m Submodule.mem_top) _
+    exact isWeaklyRegular_cons_of_smul_eq_self (fun m ↦ ha m Submodule.mem_top) _
   calc (n : ℕ∞) ≤ ((List.replicate (n + 1) a).length : ℕ∞) := by simp
-    _ ≤ _ := le_iSup₂ (f := fun rs (_ : rs ∈ _) => (rs.length : ℕ∞)) _ hmem
+    _ ≤ _ := le_iSup₂ (f := fun rs (_ : rs ∈ _) ↦ (rs.length : ℕ∞)) _ hmem
 
 /-- The `I`-depth of a finite `R`-module `M` is the supremum of the lengths of the sequences
 `f₁, …, f_r ∈ I` such that `fᵢ` is a nonzerodivisor on `M/(f₁, …, f_{i-1})M`; that is, the
 nonvanishing requirement `M/(f₁, …, f_r)M ≠ 0` on regular sequences and the case distinction
 `I • M = M` in the definition of the depth may be dropped together. -/
 @[stacks 0AUI, ega "0 16.4.5" "more general"]
-public theorem _root_.Module.depth_eq_iSup_isWeaklyRegular_length (R : Type*) [CommRing R]
+theorem _root_.Module.depth_eq_iSup_isWeaklyRegular_length (R : Type*) [CommRing R]
     (I : Ideal R)
     (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     Module.depth R I M =
@@ -118,18 +119,14 @@ public theorem _root_.Module.depth_eq_iSup_isWeaklyRegular_length (R : Type*) [C
   rw [Module.depth]
   split_ifs with h
   · exact (iSup_isWeaklyRegular_length_eq_top_of_smul_top_eq_top I h).symm
-  · exact congrArg (fun S : Set (List R) => ⨆ rs ∈ S, (rs.length : ℕ∞))
-      (Set.ext fun _ => and_congr_right (isRegular_iff_isWeaklyRegular_of_smul_top_ne_top h))
+  · exact congrArg (fun S : Set (List R) ↦ ⨆ rs ∈ S, (rs.length : ℕ∞))
+      (Set.ext fun _ ↦ and_congr_right (isRegular_iff_isWeaklyRegular_of_smul_top_ne_top h))
 
 end DCAG.Depth.WeaklyRegularLength
 
 end
 
-namespace Module
-
-end Module
-
-@[expose] public section
+section
 
 namespace DCAG.Depth.ModNonzerodivisor
 
@@ -141,34 +138,34 @@ variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M] (I :
   [Module.Finite R M]
 
 /-- A weakly `M`-regular sequence with all terms in `I` has length at most `depth_I(M)`. -/
-public theorem length_le_depth_of_isWeaklyRegular {rs : List R}
+theorem length_le_depth_of_isWeaklyRegular {rs : List R}
     (hmem : ∀ r ∈ rs, r ∈ I) (hreg : IsWeaklyRegular M rs) : (rs.length : ℕ∞) ≤ depth R I M :=
   Module.depth_eq_iSup_isWeaklyRegular_length R I M ▸
-    le_biSup (fun l : List R => (l.length : ℕ∞)) (show rs ∈ _ from ⟨hmem, hreg⟩)
+    le_biSup (fun l : List R ↦ (l.length : ℕ∞)) (show rs ∈ _ from ⟨hmem, hreg⟩)
 
 /-- Conversely, a bound on the lengths of all weakly `M`-regular sequences in `I` bounds
 `depth_I(M)`, which is their supremum. -/
-public theorem depth_le_of_forall_isWeaklyRegular_length_le {d : ℕ∞}
+theorem depth_le_of_forall_isWeaklyRegular_length_le {d : ℕ∞}
     (h : ∀ rs : List R, (∀ r ∈ rs, r ∈ I) → IsWeaklyRegular M rs → (rs.length : ℕ∞) ≤ d) :
     depth R I M ≤ d :=
-  Module.depth_eq_iSup_isWeaklyRegular_length R I M ▸ iSup₂_le fun rs hrs => h rs hrs.1 hrs.2
+  Module.depth_eq_iSup_isWeaklyRegular_length R I M ▸ iSup₂_le fun rs hrs ↦ h rs hrs.1 hrs.2
 
 /-- A module of nonzero `I`-depth admits a nonzerodivisor in `I`: the first term of a weakly
 regular sequence in `I` of positive length. -/
-public theorem exists_mem_isSMulRegular_of_depth_ne_zero (h : depth R I M ≠ 0) :
+theorem exists_mem_isSMulRegular_of_depth_ne_zero (h : depth R I M ≠ 0) :
     ∃ x ∈ I, IsSMulRegular M x := by
   by_contra hc
   refine h (le_zero_iff.mp (depth_le_of_forall_isWeaklyRegular_length_le I ?_))
   rintro (_ | ⟨a, t⟩) hmem hreg
   · simp
-  · exact absurd ((isWeaklyRegular_cons_iff M a t).mp hreg).1 fun hx =>
+  · exact absurd ((isWeaklyRegular_cons_iff M a t).mp hreg).1 fun hx ↦
       hc ⟨a, hmem a (List.mem_cons_self ..), hx⟩
 
 omit [Module.Finite R M] in
 /-- A module with `I • M ≠ M` is nonzero. -/
 private theorem nontrivial_of_smul_top_ne_top (h : I • (⊤ : Submodule R M) ≠ ⊤) :
     Nontrivial M :=
-  (subsingleton_or_nontrivial M).resolve_left fun _ => h (Subsingleton.elim _ _)
+  (subsingleton_or_nontrivial M).resolve_left fun _ ↦ h (Subsingleton.elim _ _)
 
 omit [Module.Finite R M] in
 /-- For `x ∈ I`, the quotient `M/xM` absorbs `I` exactly when `M` does: `M/xM` is the quotient by
@@ -191,14 +188,12 @@ section Finiteness
 variable {R : Type*} [CommRing R] [IsNoetherianRing R] {M : Type*} [AddCommGroup M] [Module R M]
   [Module.Finite R M]
 
-/-- The depth of a nonzero finite module over a Noetherian local ring is finite: it is at most the
-dimension of the support (Stacks 00LK), hence at most the Krull dimension of the ring, which is
-finite by Krull's height theorem. -/
+/-- The depth of a nonzero finite module over a Noetherian local ring is finite. -/
 private theorem depth_maximalIdeal_ne_top [IsLocalRing R] [Nontrivial M] :
-    depth R (maximalIdeal R) M ≠ ⊤ := fun h =>
+    depth R (maximalIdeal R) M ≠ ⊤ := fun h ↦
   ringKrullDim_ne_top (R := R) <| top_le_iff.mp <|
     calc (⊤ : WithBot ℕ∞) = ((depth R (maximalIdeal R) M : ℕ∞) : WithBot ℕ∞) := by simp [h]
-      _ ≤ supportDim R M := Module.depth_le_supportDim R _ M fun hm =>
+      _ ≤ supportDim R M := Module.depth_le_supportDim R _ M fun hm ↦
           Submodule.top_ne_ideal_smul_of_le_jacobson_annihilator
             (maximalIdeal_le_jacobson _) hm.symm
       _ ≤ ringKrullDim R := Module.supportDim_le_ringKrullDim R M
@@ -209,7 +204,7 @@ omit [IsNoetherianRing R] [Module.Finite R M] in
 private theorem sup_annihilator_ne_top {I : Ideal R} (h : I • (⊤ : Submodule R M) ≠ ⊤) :
     I ⊔ Module.annihilator R M ≠ ⊤ := by
   intro htop
-  refine h (top_le_iff.mp fun m _ => ?_)
+  refine h (top_le_iff.mp fun m _ ↦ ?_)
   obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp (htop.ge (Submodule.mem_top (x := (1 : R))))
   have hm : a • m = m := by
     rw [← add_zero (a • m), ← Module.mem_annihilator.mp hb m, ← add_smul, hab, one_smul]
@@ -221,7 +216,7 @@ omit [IsNoetherianRing R] in
 private theorem depth_le_depth_localizedModule {I p : Ideal R} [p.IsPrime] (hIp : I ≤ p) :
     depth R I M ≤ depth (Localization.AtPrime p) (maximalIdeal (Localization.AtPrime p))
       (LocalizedModule p.primeCompl M) := by
-  refine depth_le_of_forall_isWeaklyRegular_length_le I fun rs hmem hreg => ?_
+  refine depth_le_of_forall_isWeaklyRegular_length_le I fun rs hmem hreg ↦ ?_
   have hmem' : ∀ r ∈ rs.map (algebraMap R (Localization.AtPrime p)),
       r ∈ maximalIdeal (Localization.AtPrime p) := by
     intro r hr
@@ -231,8 +226,7 @@ private theorem depth_le_depth_localizedModule {I p : Ideal R} [p.IsPrime] (hIp 
     (IsWeaklyRegular.of_isLocalizedModule _ p.primeCompl
       (LocalizedModule.mkLinearMap p.primeCompl M) hreg)
 
-/-- The `I`-depth of a finite module `M` with `I • M ≠ M` is finite: a maximal ideal `𝔭` above
-`I` and `Ann(M)` puts `M_𝔭` in the support, and the depth of `M_𝔭` is finite. -/
+/-- The `I`-depth of a finite module `M` with `I • M ≠ M` is finite. -/
 private theorem depth_ne_top (I : Ideal R) (hIM : I • (⊤ : Submodule R M) ≠ ⊤) :
     depth R I M ≠ ⊤ := by
   obtain ⟨p, hpmax, hple⟩ := Ideal.exists_le_maximal _ (sup_annihilator_ne_top hIM)
@@ -241,7 +235,7 @@ private theorem depth_ne_top (I : Ideal R) (hIM : I • (⊤ : Submodule R M) �
     Module.mem_support_iff_of_finite (p := ⟨p, hpmax.isPrime⟩).mpr (le_sup_right.trans hple)
   have : IsNoetherianRing (Localization.AtPrime p) :=
     IsLocalization.isNoetherianRing p.primeCompl _ ‹_›
-  exact fun h => depth_maximalIdeal_ne_top
+  exact fun h ↦ depth_maximalIdeal_ne_top
     (top_le_iff.mp (h ▸ depth_le_depth_localizedModule (le_sup_left.trans hple)))
 
 end Finiteness
@@ -261,7 +255,7 @@ private theorem depth_quotSMulTop_add_one_le (hx : x ∈ I) (hreg : IsSMulRegula
     simpa using length_le_depth_of_isWeaklyRegular I (rs := [x]) (by simpa using hx)
       ((isWeaklyRegular_singleton_iff M x).mpr hreg)
   have h2 : depth R I (QuotSMulTop x M) ≤ depth R I M - 1 :=
-    depth_le_of_forall_isWeaklyRegular_length_le I fun rs hmem hrs =>
+    depth_le_of_forall_isWeaklyRegular_length_le I fun rs hmem hrs ↦
       ENat.le_sub_of_add_le_right ENat.one_ne_top <| by
         simpa using length_le_depth_of_isWeaklyRegular I (rs := x :: rs)
           (List.forall_mem_cons.mpr ⟨hx, hmem⟩) (IsWeaklyRegular.cons hreg hrs)
@@ -330,28 +324,21 @@ private theorem exists_isRegular_append : ∀ (rs : List R) (M : Type v) [AddCom
     have hxI : x ∈ I := hmem x (List.mem_cons_self ..)
     obtain ⟨ss, hss, hreg', hlen⟩ := ih (QuotSMulTop x M)
       ((smul_top_quotSMulTop_eq_top_iff I hxI).not.mpr hIM)
-      (fun r hr => hmem r (List.mem_cons_of_mem _ hr)) hreg.2
+      (fun r hr ↦ hmem r (List.mem_cons_of_mem _ hr)) hreg.2
     refine ⟨ss, hss, IsRegular.cons hreg.1 hreg', ?_⟩
     rw [List.cons_append, List.length_cons, Nat.cast_add, Nat.cast_one, hlen,
       depth_quotSMulTop_succ_eq I hxI hreg.1]
 
 end PartTwo
 
-/-- **Depth drops by one modulo a nonzerodivisor, and regular sequences extend to length equal
-to the depth.** Let `R` be a Noetherian ring, `I ⊆ R` an ideal and `M` a finite `R`-module.
+/-- **Stacks 090R.** Let `R` be a Noetherian ring, `I ⊆ R` an ideal and `M` a finite `R`-module.
 
 1. If `x ∈ I` is a nonzerodivisor on `M`, then `depth_I(M/xM) + 1 = depth_I(M)`.
-2. If `I • M ≠ M`, then every `M`-regular sequence `rs` with all terms in `I` extends to an
-   `M`-regular sequence `rs ++ ss` with all terms in `I` and `(rs ++ ss).length = depth_I(M)`.
-
-The source states this for `I` the maximal ideal of a Noetherian local ring and `M` nonzero,
-and writes (1) as `depth(M/xM) = depth(M) - 1`; the equality with `+ 1` on the left is the
-sharper form in `ℕ∞`, where subtraction is truncated. -/
-@[stacks 090R "Stated for an arbitrary ideal of a Noetherian ring; `M` nonzero is used only as \
-  `I • M ≠ M`, and only by part (2), so both parameters are bound inside the conclusion.",
+2. If `I • M ≠ M`, then every `M`-regular sequence in `I` extends to one of length `depth_I(M)`. -/
+@[stacks 090R,
   sga "2 III 2.6",
   stacks 0BUW]
-public theorem _root_.Module.depth_quotSMulTop_succ_eq_depth_and_exists_isRegular_append {R : Type*}
+theorem _root_.Module.depth_quotSMulTop_succ_eq_depth_and_exists_isRegular_append {R : Type*}
     [CommRing R] [IsNoetherianRing R] (I : Ideal R) (M : Type*)
     [AddCommGroup M] [Module R M] [Module.Finite R M] :
     (∀ x ∈ I, IsSMulRegular M x → depth R I (QuotSMulTop x M) + 1 = depth R I M) ∧
@@ -359,22 +346,14 @@ public theorem _root_.Module.depth_quotSMulTop_succ_eq_depth_and_exists_isRegula
         RingTheory.Sequence.IsRegular M rs →
           ∃ ss : List R, (∀ s ∈ ss, s ∈ I) ∧ RingTheory.Sequence.IsRegular M (rs ++ ss) ∧
             ((rs ++ ss).length : ℕ∞) = depth R I M) :=
-  ⟨fun _ hx hreg => depth_quotSMulTop_succ_eq I hx hreg,
-    fun hIM rs hmem hreg => exists_isRegular_append I rs M hIM hmem hreg⟩
+  ⟨fun _ hx hreg ↦ depth_quotSMulTop_succ_eq I hx hreg,
+    fun hIM rs hmem hreg ↦ exists_isRegular_append I rs M hIM hmem hreg⟩
 
 end DCAG.Depth.ModNonzerodivisor
 
 end
 
-@[expose] public section
-
-namespace Module
-
-end Module
-
-end
-
-@[expose] public section
+section
 
 namespace DCAG.Depth.AssociatedPrimeBound
 
@@ -407,20 +386,14 @@ private theorem exists_isRegular_length_eq_depth [IsNoetherianRing R] [IsLocalRi
 
 /-- An element that is a nonzerodivisor on `M` lies in no associated prime of `M`. -/
 private theorem notMem_of_isSMulRegular [IsNoetherianRing R] {x : R} (hx : IsSMulRegular M x)
-    {p : Ideal R} (hp : p ∈ associatedPrimes R M) : x ∉ p := fun hxp => by
+    {p : Ideal R} (hp : p ∈ associatedPrimes R M) : x ∉ p := fun hxp ↦ by
   have hmem : x ∈ ⋃ q ∈ associatedPrimes R M, (q : Set R) := Set.mem_biUnion hp hxp
   rw [biUnion_associatedPrimes_eq_compl_regular] at hmem
   exact hmem hx
 
-/-- **The descent step of Stacks 0BK4.** Let `𝔭` be an associated prime of a finite module `M` of
-positive depth over a Noetherian local ring `(R, 𝔪)`. Then some `y ∈ 𝔪` and some prime `𝔮`
-*strictly above* `𝔭` satisfy `𝔮 ∈ Ass(M/yM)` and `depth_𝔪(M/yM) + 1 = depth_𝔪(M)`.
-
-This carries the whole content of the induction of Stacks 0BK4: positive depth provides a
-nonzerodivisor `x ∈ 𝔪` on `M`, which then avoids `𝔭` because an associated prime consists of
-zerodivisors; any prime `𝔮` minimal over `𝔭 + (x)` — one exists since `𝔭 + (x) ≤ 𝔪` — contains
-`x` and hence is strictly above `𝔭`, and is associated to `M/xᵏM` for some `k ≥ 1` by Stacks
-0CN5, a module whose depth is one less by Stacks 090R(1). The witness is `y = xᵏ`. -/
+/-- Let `𝔭` be an associated prime of a finite module `M` of positive depth over a Noetherian local
+ring. Then there are `y ∈ 𝔪` and an associated prime `𝔮` of `M/yM` with `𝔭 < 𝔮` and
+`depth_𝔪(M/yM) + 1 = depth_𝔪(M)`. -/
 private theorem exists_lt_mem_associatedPrimes_quotSMulTop [IsNoetherianRing R] [IsLocalRing R]
     [Module.Finite R M] {p : Ideal R} (hp : p ∈ associatedPrimes R M)
     (hd : 1 ≤ depth R (maximalIdeal R) M) :
@@ -435,15 +408,12 @@ private theorem exists_lt_mem_associatedPrimes_quotSMulTop [IsNoetherianRing R] 
   refine ⟨q, x ^ k, lt_of_le_of_ne (le_sup_left.trans hq.1.2) ?_, hqass,
     (Module.depth_quotSMulTop_succ_eq_depth_and_exists_isRegular_append (maximalIdeal R) M).1
       _ (Ideal.pow_mem_of_mem _ hxm k hk) (hxreg.pow k)⟩
-  exact fun hpq => notMem_of_isSMulRegular hxreg hp
+  exact fun hpq ↦ notMem_of_isSMulRegular hxreg hp
     (hpq ▸ hq.1.2 (Ideal.mem_sup_right (Ideal.mem_span_singleton_self x)))
 
 end
 
-/-- **The induction of Stacks 0BK4, over a fixed ring.** If `n ≤ depth_𝔪(M)`, then every
-associated prime `𝔭` of `M` has at least `n` primes strictly above it, i.e.
-`n ≤ coheight 𝔭`. The module varies along the induction, `M` being replaced by `M/yM`, so it is
-quantified over inside, while the ring stays fixed. -/
+/-- If `𝔭` is an associated prime of `M` and `n ≤ depth_𝔪(M)`, then `n ≤ coheight 𝔭`. -/
 private theorem le_coheight_of_le_depth {R : Type u} [CommRing R] [IsNoetherianRing R]
     [IsLocalRing R] (n : ℕ) :
     ∀ (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] (p : Ideal R)
@@ -467,12 +437,10 @@ private theorem le_coheight_of_le_depth {R : Type u} [CommRing R] [IsNoetherianR
       _ ≤ Order.coheight (⟨p, hp.isPrime⟩ : PrimeSpectrum R) :=
         Order.coheight_add_one_le (PrimeSpectrum.asIdeal_lt_asIdeal _ _ |>.mp hpq)
 
-/-- **Stacks 0BK4**. Let `(R, 𝔪)` be a Noetherian local ring and `M` a finite `R`-module. If `𝔭`
-is an associated prime of `M`, then `depth(M) ≤ dim(R/𝔭)`, the depth being taken along `𝔪`.
-
-The source states this as `dim(R/𝔭) ≥ depth(M)`. -/
+/-- **Stacks 0BK4.** Let `(R, 𝔪)` be a Noetherian local ring and `M` a finite `R`-module. If `𝔭` is
+an associated prime of `M`, then `depth(M) ≤ dim(R/𝔭)`, the depth being taken along `𝔪`. -/
 @[stacks 0BK4, ega "0 16.4.6" "(iii), first inequality"]
-public theorem _root_.Module.depth_le_ringKrullDim_quotient_of_mem_associatedPrimes {R : Type*}
+theorem _root_.Module.depth_le_ringKrullDim_quotient_of_mem_associatedPrimes {R : Type*}
     [CommRing R] [IsNoetherianRing R] [IsLocalRing R] {M : Type*}
     [AddCommGroup M] [Module R M] [Module.Finite R M] {p : Ideal R}
     (hp : p ∈ associatedPrimes R M) :
@@ -480,13 +448,9 @@ public theorem _root_.Module.depth_le_ringKrullDim_quotient_of_mem_associatedPri
   have : Nontrivial M := nontrivial_of_mem_associatedPrimes hp
   have : p.IsPrime := hp.isPrime
   obtain ⟨rs, -, -, hlen⟩ := exists_isRegular_length_eq_depth (R := R) (M := M)
-  rw [← hlen, ← coheight_eq_ringKrullDim_quotient ⟨p, hp.isPrime⟩]
+  rw [← hlen, ← PrimeSpectrum.coheight_eq_ringKrullDim_quotient ⟨p, hp.isPrime⟩]
   exact_mod_cast le_coheight_of_le_depth rs.length M p hp hlen.le
 
 end DCAG.Depth.AssociatedPrimeBound
 
 end
-
-namespace Module
-
-end Module

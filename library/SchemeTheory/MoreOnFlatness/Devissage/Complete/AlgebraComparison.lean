@@ -2,85 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/AlgebraComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissage
-public import SchemeTheory.CohomologyOfSchemes.ConfinedDevissage.Basic
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Support
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete
+public import SchemeTheory.MoreOnFlatness.Devissage.OneStep
 public import SchemeTheory.MoreOnFlatness.Smooth.GeometricallyIrreducibleFibres
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
 public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 
 /-!
-# The algebra underlying a one-step dévissage
+# The rings of a one-step dévissage
 
-All four schemes of a one-step dévissage `(Z, Y, i, π, 𝒢)` of `ℱ/X/S` are affine, so the whole
-datum is determined by rings and ring maps: writing `R = Γ(S, ⊤)` for the base, the closed
-immersion `i` becomes a surjective `R`-algebra map `Γ(X, ⊤) → Γ(Z, ⊤)` of finite presentation,
-the finite morphism `π` becomes a finite ring map `Γ(Y, ⊤) → Γ(Z, ⊤)`, the smooth structure
-morphism `g` becomes a smooth `R`-algebra `Γ(Y, ⊤)` whose spectrum has geometrically irreducible
-fibres over `Spec R`, and the module `𝒢` becomes a finite `Γ(Z, ⊤)`-module `Γ(𝒢, ⊤)` whose
-restriction of scalars along `i` is the module being dévissed.
-
-This file collects that translation. It is the stagewise half of the dictionary between the
-scheme-theoretic notion of a complete dévissage, `AlgebraicGeometry.CompleteDevissage`, and the
-ring-theoretic one, `Module.CompleteDevissage`: each item below produces exactly one field of
-`Module.CompleteDevissage` out of the corresponding field of
-`AlgebraicGeometry.OneStepDevissage`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Scheme.Modules.sectionsLinearEquiv`: an isomorphism of modules on a scheme
-  restricts to a linear equivalence of the sections over any open.
-* `AlgebraicGeometry.OneStepDevissage.closedSectionsLinearEquiv`: the sections of the module
-  being dévissed, as a module over the ring of functions on the source, are the sections of the
-  module on the closed subscheme with scalars restricted along the closed immersion.
+The schemes of a one-step dévissage are affine. Its conditions are translated into conditions on the
+rings of global sections.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricallyIrreducible_specMap_appTop`: a morphism of affine schemes with
-  geometrically irreducible fibres induces a ring map whose spectrum again has geometrically
-  irreducible fibres.
-* `AlgebraicGeometry.OneStepDevissage.surjective_i_appTop` and
-  `AlgebraicGeometry.OneStepDevissage.finitePresentation_i_appTop`: the closed immersion of a
-  one-step dévissage is a surjection of finite presentation on functions.
-* `AlgebraicGeometry.OneStepDevissage.finite_π_appTop`: the finite morphism of a one-step
-  dévissage is a finite ring map on functions.
-* `AlgebraicGeometry.OneStepDevissage.smooth_g_appTop` and
-  `AlgebraicGeometry.OneStepDevissage.algebraSmooth_g_appTop`: the structure morphism of the
-  smooth scheme of a one-step dévissage is a smooth ring map on functions, in its ring-map and
-  its algebra formulation.
-* `AlgebraicGeometry.OneStepDevissage.geometricallyIrreducible_specMap_algebraMap`: the fibres
-  of the spectrum of that algebra are geometrically irreducible, in the shape in which
-  `Module.CompleteDevissage` records the condition.
-* `AlgebraicGeometry.OneStepDevissage.map_isPrime_g_appTop`: the extension of a prime of the
-  base to the functions on the smooth scheme is prime.
-* `AlgebraicGeometry.OneStepDevissage.appTop_over_base`: the three maps of a one-step dévissage
-  commute on functions.
-* `AlgebraicGeometry.OneStepDevissage.finite_sections_closedModule`: the module on the closed
-  subscheme has finite global sections.
-
-## Implementation notes
-
-The algebra structures are the ones induced by the morphisms themselves, through
-`RingHom.toAlgebra`, so that `algebraMap` is literally the map on functions; this is what makes
-the two conditions `Module.CompleteDevissage` states scheme-theoretically — smoothness and
-geometric irreducibility of the fibres — transfer by rewriting rather than by transport.
-
-Geometric irreducibility is stable under isomorphism of the arrow because
-`AlgebraicGeometry.geometrically` is a `CategoryTheory.MorphismProperty.universally`, and those
-respect isomorphisms. That is what carries the condition from the structure morphism `g` of the
-dévissage to `Spec.map` of the induced ring map, which differ by the two canonical isomorphisms
-of an affine scheme with the spectrum of its functions.
-
-The module structure on the sections of a direct image along a morphism of schemes is, by
-construction of the direct image, the restriction of scalars of the sections of the original
-module. So no comparison map is needed in
-`AlgebraicGeometry.OneStepDevissage.closedSectionsLinearEquiv` beyond the sections of the
-isomorphism recorded by the dévissage; the restriction-of-scalars module structure appearing in
-`Module.CompleteDevissage.initialEquiv` is the same structure.
+* `AlgebraicGeometry.OneStepDevissage.surjective_i_appTop`,
+  `AlgebraicGeometry.OneStepDevissage.finitePresentation_i_appTop`: the closed immersion is a
+  surjection of finite presentation
+* `AlgebraicGeometry.OneStepDevissage.finite_π_appTop`: the finite morphism is a finite ring map
+* `AlgebraicGeometry.OneStepDevissage.algebraSmooth_g_appTop`,
+  `AlgebraicGeometry.OneStepDevissage.geometricallyIrreducible_specMap_algebraMap`: the smooth
+  morphism is a smooth algebra with geometrically irreducible fibres
+* `AlgebraicGeometry.OneStepDevissage.map_isPrime_g_appTop`: a prime of the base generates a prime
+  ideal of this algebra
+* `AlgebraicGeometry.OneStepDevissage.finite_sections_closedModule`: the module has finite global
+  sections
 
 ## References
 
@@ -97,15 +54,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Geometric irreducibility of a morphism of schemes is invariant under pre- and
-postcomposition with an isomorphism. -/
+/-- Geometric irreducibility of a morphism of schemes is invariant under isomorphisms. -/
 instance geometricallyIrreducible_respectsIso :
     MorphismProperty.RespectsIso @GeometricallyIrreducible := by
   rw [GeometricallyIrreducible.eq_geometrically, geometrically_eq_universally]
   exact MorphismProperty.universally_respectsIso _
 
-/-- A morphism of affine schemes with geometrically irreducible fibres induces a map of
-functions whose spectrum again has geometrically irreducible fibres. -/
+/-- If a morphism of affine schemes has geometrically irreducible fibres, then so has the spectrum
+of its map on global sections. -/
 lemma geometricallyIrreducible_specMap_appTop {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     (g : X ⟶ Y) (hg : GeometricallyIrreducible g) :
     GeometricallyIrreducible (Spec.map g.appTop) := by
@@ -178,9 +134,8 @@ lemma algebraSmooth_g_appTop :
   let _ := (D.g.appTop).hom.toAlgebra
   exact RingHom.smooth_algebraMap.1 D.smooth_g_appTop
 
-/-- The spectrum of the algebra of functions on the smooth scheme of a one-step dévissage has
-geometrically irreducible fibres over the spectrum of the functions on the base. This is the
-shape in which `Module.CompleteDevissage` records the condition. -/
+/-- The algebra of the smooth scheme of a one-step dévissage has geometrically irreducible fibres.
+-/
 lemma geometricallyIrreducible_specMap_algebraMap :
     letI := (D.g.appTop).hom.toAlgebra
     GeometricallyIrreducible
@@ -189,9 +144,8 @@ lemma geometricallyIrreducible_specMap_algebraMap :
   have := D.affine_S
   exact geometricallyIrreducible_specMap_appTop D.g D.geometrically_irreducible
 
-/-- The extension of a prime of the base to the functions on the smooth scheme of a one-step
-dévissage is prime: it is the generic point of the fibre over that prime. This is the field
-`Module.CompleteDevissage.map_isPrime`. -/
+/-- A prime ideal of the base generates a prime ideal of the algebra of the smooth scheme of a
+one-step dévissage. -/
 lemma map_isPrime_g_appTop (r : Ideal Γ(S, ⊤)) [r.IsPrime] :
     letI := (D.g.appTop).hom.toAlgebra
     (Ideal.map (algebraMap Γ(S, ⊤) Γ(D.Y, ⊤)) r).IsPrime := by
@@ -211,24 +165,13 @@ instance finite_sections_closedModule : Module.Finite Γ(D.Z, ⊤) Γ(D.G, ⊤) 
   have := D.finite_type_G
   exact DCAG.AlgebraicGeometry.CoherentFinite.finite_sections D.G (isAffineOpen_top D.Z)
 
-/-- The global sections of the module being dévissed are the global sections of the module on
-the closed subscheme, with scalars restricted along the closed immersion. -/
+/-- The global sections of the module of a one-step dévissage are those of the module on the closed
+subscheme. -/
 def closedSectionsLinearEquiv :
     Γ(F, ⊤) ≃ₗ[Γ(X, ⊤)] Γ((Scheme.Modules.pushforward D.i).obj D.G, (⊤ : X.Opens)) :=
   Scheme.Modules.sectionsLinearEquiv D.module_iso ⊤
 
 end OneStepDevissage
-
-/-! ### The empty dévissage
-
-A dévissage at a point, as formalized here, pins the point to the support of the fibre module,
-so a *nonempty* dévissage of the zero module cannot exist. This is why Tag 05HI admits the
-empty dévissage for the zero sheaf, and why `AlgebraicGeometry.CompleteDevissageAt` has its
-`empty` constructor: without it the zero sheaf would have no dévissage at all, while the
-ring-theoretic `Module.CompleteDevissageAt` is inhabited by its own `empty` constructor, and
-the comparison of the two notions would fail at every zero module. The statements below record
-both halves of that: no nonempty dévissage exists, and the dévissage that does exist is the
-empty one. -/
 
 end AlgebraicGeometry
 

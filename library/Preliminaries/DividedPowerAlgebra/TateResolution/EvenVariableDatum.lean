@@ -188,7 +188,7 @@ noncomputable def TateDatum.adjoinEvenVariable (B : TateDatum.{u, v} R) (d : ℕ
         gamma := evenVariableDividedPowerStructure (d + 1) d.succ_pos B.algebra.gamma }
     differential :=
       evenPolynomialDifferential B.algebra.grade B.differential (z : B.algebra.carrier)
-    dga := evenPolynomialDifferential_isDGA B.algebra.grade B.differential (d + 1) d.succ_pos _
+    dga := evenPolynomialDifferential_isDGA B.algebra.grade B.differential d.succ_pos
       (by simpa using (mem_cycles_iff.1 z.2).1) (mem_cycles_iff.1 z.2).2
     compatible := isCompatibleWithDifferential_evenPolynomialDifferential B.algebra.grade
       B.algebra.gamma B.differential (d + 1) d.succ_pos _
@@ -279,7 +279,7 @@ theorem TateDatum.adjoinEvenVariableGenerator_mem_grade :
 theorem TateDatum.differential_adjoinEvenVariableGenerator :
     (B.adjoinEvenVariable d hd z).differential (B.adjoinEvenVariableGenerator d hd z) =
       (B.adjoinEvenVariableHom d hd z).hom z :=
-  evenPolynomialDifferential_generator B.algebra.grade B.differential _
+  evenPolynomialDifferential_generator B.algebra.grade B.differential
 
 /-- The `n`-th divided power of the variable of $A\langle x\rangle$ is $x^{(n)}$. -/
 theorem TateDatum.dpow_adjoinEvenVariableGenerator (n : ℕ) :

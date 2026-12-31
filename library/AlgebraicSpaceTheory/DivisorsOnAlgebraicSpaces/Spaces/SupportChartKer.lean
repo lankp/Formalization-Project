@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AdmissibleBlowupDominating.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
-modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; reduced to the
+declarations that this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSum
 public import Mathlib.CategoryTheory.Yoneda
 public import Mathlib.Data.Set.Defs

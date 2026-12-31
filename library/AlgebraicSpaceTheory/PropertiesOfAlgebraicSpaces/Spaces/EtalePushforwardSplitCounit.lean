@@ -2,47 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtalePushforwardSplitCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpBaseChange
-public import Mathlib.CategoryTheory.Adjunction.Triple
-public import Preliminaries.Categories.Adjunction.CounitSplitEpi
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Scheme
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import SchemeTheory.Descent.SmoothFpqcLocalAtTarget
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Mathlib.Algebra.MvPolynomial.Cardinal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
+public import Preliminaries.Categories.Adjunction.CounitSplitEpi
 
 /-!
-# Splitting the counit `f^*f_*ℱ ⟶ ℱ` along the diagonal of an étale morphism
+# Splitting the counit along the diagonal of an étale morphism
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, let `ℱ` be an `𝒪_X`-module, let `p, q : X ×_Y X ⟶ X` be the two projections of the
-fibre square of `f` with itself and `Δ : X ⟶ X ×_Y X` its relative diagonal. Then
-`f^*f_*ℱ ≅ q_*p^*ℱ` and `q_*Δ_*Δ^*p^*ℱ ≅ ℱ`, and the counit `f^*f_*ℱ ⟶ ℱ` of the adjunction
-`f^* ⊣ f_*` is a split epimorphism as soon as the unit `p^*ℱ ⟶ Δ_*Δ^*p^*ℱ` is; in particular, for
-`f` separated, as soon as the restriction `Δ^*` has a left adjoint `Δ_!` isomorphic to `Δ_*`.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`, let `p`, `q` be the projections
+of `X ×_Y X` and `Δ` its diagonal, and let `ℱ` be an `𝒪_X`-module. Then `f^* f_* ℱ ≅ q_* p^* ℱ`, and
+the counit `f^* f_* ℱ ⟶ ℱ` is a split epimorphism if the unit `p^* ℱ ⟶ Δ_* Δ^* p^* ℱ` is.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Space.selfFibreSquare`, `AlgebraicGeometry.Space.selfFibreFst`,
-  `AlgebraicGeometry.Space.selfFibreSnd` and `AlgebraicGeometry.Space.selfFibreDiagonal`: the
-  fibre square `X ×_Y X` of `f` with itself, its two projections and its relative diagonal.
-* `AlgebraicGeometry.Space.counitSourceIso`: the identification `f^*f_*ℱ ≅ q_*p^*ℱ`.
-* `AlgebraicGeometry.Space.diagonalRetractIso`: the identification `q_*Δ_*Δ^*p^*ℱ ≅ ℱ`.
-* `AlgebraicGeometry.Space.diagonalUnit`: the unit `p^*ℱ ⟶ Δ_*Δ^*p^*ℱ`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isEtale_selfFibreFst`,
-  `AlgebraicGeometry.Space.isEtale_selfFibreSnd` and
-  `AlgebraicGeometry.Space.isEtale_selfFibreDiagonal`: the two projections and the diagonal of
-  the fibre square of an étale morphism are étale.
-* `AlgebraicGeometry.Space.diagonalEtalePullbackFstIso` and
-  `AlgebraicGeometry.Space.diagonalPushforwardSndIso`: `Δ^*p^* ≅ 𝟭` and `Δ_* ⋙ q_* ≅ 𝟭`.
-* `AlgebraicGeometry.Space.counitSplitEpiOfSplitEpiDiagonalUnit`: the counit `f^*f_*ℱ ⟶ ℱ` is a
-  split epimorphism if the unit `p^*ℱ ⟶ Δ_*Δ^*p^*ℱ` is.
+  `AlgebraicGeometry.Space.selfFibreSnd`, `AlgebraicGeometry.Space.selfFibreDiagonal`: the fibre
+  product `X ×_Y X`, its projections and its diagonal.
+* `AlgebraicGeometry.Space.counitSourceIso`: the isomorphism `f^* f_* ℱ ≅ q_* p^* ℱ`.
+* `AlgebraicGeometry.Space.counitSplitEpiOfSplitEpiDiagonalUnit`: the splitting of the counit.
 
 ## References
 
@@ -67,7 +60,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The fibre square of a morphism with itself -/
 
-/-- The fibre square `X ×_Y X` of a morphism of algebraic spaces with itself. -/
+/-- The fibre product `X ×_Y X` of a morphism `f : X ⟶ Y` of algebraic spaces with itself. -/
 noncomputable abbrev selfFibreSquare (f : X ⟶ Y) : AlgebraicSpaces B S hS :=
   AlgebraicSpaces.fiberProduct B S hS f f
 
@@ -83,21 +76,19 @@ noncomputable abbrev selfFibreSnd (f : X ⟶ Y) : selfFibreSquare B S hS f ⟶ X
 noncomputable abbrev selfFibreDiagonal (f : X ⟶ Y) : X ⟶ selfFibreSquare B S hS f :=
   ObjectProperty.homMk (pullback.diagonal f.hom)
 
-/-- The two projections exhibit `X ×_Y X` as the fibre product of `f` with itself in the
-category of algebraic spaces over `S`. -/
+/-- The space `X ×_Y X` with its projections is a fibre product in the category of algebraic
+spaces. -/
 theorem isPullback_selfFibreSquare (f : X ⟶ Y) :
     IsPullback (selfFibreFst B S hS f) (selfFibreSnd B S hS f) f f :=
   AlgebraicSpaces.isPullback_fiberProduct B S hS f f
 
-/-- The first projection of the fibre square of an étale morphism with itself is étale, being a
-base change of that morphism. -/
+/-- If `f` is étale, then so is the first projection of `X ×_Y X`. -/
 theorem isEtale_selfFibreFst (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     IsEtale B S hS (selfFibreFst B S hS f).hom :=
   isEtale_of_isPullback B S hS (selfFibreSnd B S hS f) (selfFibreFst B S hS f) f f
     (isPullback_selfFibreSquare B S hS f).flip het
 
-/-- The second projection of the fibre square of an étale morphism with itself is étale, being a
-base change of that morphism. -/
+/-- If `f` is étale, then so is the second projection of `X ×_Y X`. -/
 theorem isEtale_selfFibreSnd (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     IsEtale B S hS (selfFibreSnd B S hS f).hom :=
   isEtale_of_isPullback B S hS (selfFibreFst B S hS f) (selfFibreSnd B S hS f) f f
@@ -113,7 +104,7 @@ theorem selfFibreDiagonal_comp_snd (f : X ⟶ Y) :
     selfFibreDiagonal B S hS f ≫ selfFibreSnd B S hS f = 𝟙 X :=
   ObjectProperty.hom_ext _ (pullback.diagonal_snd f.hom)
 
-/-- **The relative diagonal of an étale morphism of algebraic spaces is étale.** -/
+/-- The diagonal of an étale morphism of algebraic spaces is étale. -/
 theorem isEtale_selfFibreDiagonal (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     IsEtale B S hS (selfFibreDiagonal B S hS f).hom :=
   isEtale_of_isEtale_over B S hS X.property (selfFibreSquare B S hS f).property X.property
@@ -121,7 +112,7 @@ theorem isEtale_selfFibreDiagonal (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     (isEtale_id B S hS X.1) (isEtale_selfFibreFst B S hS f het)
     (pullback.diagonal_fst f.hom)
 
-/-- The composite of the diagonal with the first projection is étale, being the identity. -/
+/-- The composite of the diagonal with the first projection is étale. -/
 theorem isEtale_selfFibreDiagonal_comp_fst (f : X ⟶ Y) :
     IsEtale B S hS (selfFibreDiagonal B S hS f ≫ selfFibreFst B S hS f).hom := by
   rw [selfFibreDiagonal_comp_fst]
@@ -129,8 +120,7 @@ theorem isEtale_selfFibreDiagonal_comp_fst (f : X ⟶ Y) :
 
 /-! ### The two consequences of the diagonal being a section -/
 
-/-- **`Δ^*p^* ≅ 𝟭`**: restricting to the fibre square along the first projection and then along
-the diagonal is isomorphic to the identity. -/
+/-- The étale restriction along `p` followed by that along `Δ` is the identity. -/
 noncomputable def diagonalEtalePullbackFstIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     etaleModulePullback.{u, u} B S hS (selfFibreFst B S hS f)
           (isEtale_selfFibreFst B S hS f het) ⋙
@@ -144,8 +134,7 @@ noncomputable def diagonalEtalePullbackFstIso (f : X ⟶ Y) (het : IsEtale B S h
       (isEtale_id B S hS X.1) (selfFibreDiagonal_comp_fst B S hS f)) ≪≫
     etaleModulePullbackIdIso.{u, u} B S hS (isEtale_id B S hS X.1)
 
-/-- **`Δ_* ⋙ q_* ≅ 𝟭`**: the direct image along the diagonal followed by the direct image along
-the second projection is isomorphic to the identity. -/
+/-- The direct image along `Δ` followed by that along `q` is the identity. -/
 noncomputable def diagonalPushforwardSndIso (f : X ⟶ Y) :
     modulePushforward B S hS (selfFibreDiagonal B S hS f) ⋙
         modulePushforward B S hS (selfFibreSnd B S hS f) ≅
@@ -156,9 +145,8 @@ noncomputable def diagonalPushforwardSndIso (f : X ⟶ Y) :
 
 /-! ### The two identifications, and the reduction -/
 
-/-- **`f^*f_*ℱ ≅ q_*p^*ℱ`** for an étale morphism `f`: the étale base change isomorphism for the
-fibre square of `f` with itself, composed with the identification of the pullback of modules with
-étale restriction. -/
+/-- The isomorphism `f^* f_* ℱ ≅ q_* p^* ℱ` for an étale morphism `f`: étale base change for `X ×_Y
+X`. -/
 noncomputable def counitSourceIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePullback B S hS f).obj ((modulePushforward B S hS f).obj F) ≅
@@ -169,8 +157,7 @@ noncomputable def counitSourceIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     ((modulePushforwardEtaleBaseChangeIso B S hS (selfFibreFst B S hS f)
       (selfFibreSnd B S hS f) f f (isPullback_selfFibreSquare B S hS f) het).app F).symm
 
-/-- **`q_*Δ_*Δ^*p^*ℱ ≅ ℱ`** for the relative diagonal `Δ` of the fibre square of `f` with
-itself. -/
+/-- The isomorphism `q_* Δ_* Δ^* p^* ℱ ≅ ℱ`. -/
 noncomputable def diagonalRetractIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforward B S hS (selfFibreSnd B S hS f)).obj
@@ -183,8 +170,7 @@ noncomputable def diagonalRetractIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
       (isEtale_selfFibreDiagonal B S hS f het)).app _ ≪≫
     (diagonalEtalePullbackFstIso B S hS f het).app F
 
-/-- **The unit `p^*ℱ ⟶ Δ_*Δ^*p^*ℱ` of the adjunction `Δ^* ⊣ Δ_*` along the diagonal**, at the
-restriction of `ℱ` to the fibre square along the first projection. -/
+/-- The unit `p^* ℱ ⟶ Δ_* Δ^* p^* ℱ` of the diagonal. -/
 noncomputable def diagonalUnit (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     (etaleModulePullback.{u, u} B S hS (selfFibreFst B S hS f)
@@ -197,10 +183,8 @@ noncomputable def diagonalUnit (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     ((etaleModulePullback.{u, u} B S hS (selfFibreFst B S hS f)
       (isEtale_selfFibreFst B S hS f het)).obj F)
 
-/-- **The counit splits if the unit along the diagonal splits.**  Let `f : X ⟶ Y` be an étale
-morphism of algebraic spaces and `ℱ` an `𝒪_X`-module.  If the unit `p^*ℱ ⟶ Δ_*Δ^*p^*ℱ` of the
-diagonal of the fibre square of `f` with itself is a split epimorphism, then so is the counit
-`f^*f_*ℱ ⟶ ℱ` of the adjunction `f^* ⊣ f_*`. -/
+/-- Let `f : X ⟶ Y` be étale and let `ℱ` be an `𝒪_X`-module.  A splitting of the unit
+`p^* ℱ ⟶ Δ_* Δ^* p^* ℱ` gives a splitting of the counit `f^* f_* ℱ ⟶ ℱ`. -/
 noncomputable def counitSplitEpiOfSplitEpiDiagonalUnit (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
     (hsplit : SplitEpi (diagonalUnit B S hS f het F)) :
@@ -212,5 +196,3 @@ noncomputable def counitSplitEpiOfSplitEpiDiagonalUnit (f : X ⟶ Y)
     (by rw [← Functor.map_comp, hsplit.id]; exact CategoryTheory.Functor.map_id _ _)
 
 end AlgebraicGeometry.Space
-
-end

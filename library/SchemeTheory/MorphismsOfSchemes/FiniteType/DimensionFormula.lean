@@ -2,110 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteType/DimensionFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+import Preliminaries.Topology.Sober.Defs
+import Preliminaries.Topology.Dimension.Equidimensional
+public import Std.Tactic.BVDecide.Normalize.Prop
+public import Preliminaries.Topology.Sober.Generization
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
+public import Preliminaries.CommutativeAlgebra.IntegralClosure.AlmostIntegral
+public import Preliminaries.CommutativeAlgebra.Ideal.Over.HeightOne
+public import Mathlib.RingTheory.Valuation.LocalSubring
+public import Mathlib.RingTheory.OrderOfVanishing.Basic
+public import Mathlib.RingTheory.Localization.AtPrime.Extension
+public import Mathlib.FieldTheory.FinTrdeg
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import Mathlib.RingTheory.AlgebraicIndependent.Basic
 public import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+public import Preliminaries.CommutativeAlgebra.DimensionFormula.Basic
+public import Preliminaries.Topology.Irreducible.GenericPoints
 public import SchemeTheory.ConstructionsOfSchemes.F6Rank128.FiberResidueField
 public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
 public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes
 public import SchemeTheory.MorphismsOfSchemes.FiniteType.UniversallyCatenary
 public import SchemeTheory.PropertiesOfSchemes.Dimension
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 public import SchemeTheory.Schemes.AffineOpenResidueField
-public import Preliminaries.CommutativeAlgebra.DimensionFormula.OneGeneratorStep
-public import Preliminaries.CommutativeAlgebra.DimensionFormula.GeneratorInduction
+public import SchemeTheory.Schemes.CoherentPushforwardCriteria.ClosureSubscheme
+public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
+import Preliminaries.MoreOnAlgebra.Equidimensional.FlatLocal
 import Preliminaries.Tags.EgaSgaAttribute
 import SchemeTheory.Varieties.Defs.Dimension.ResidueField
-import Preliminaries.MoreOnAlgebra.Equidimensional.FlatLocal
 
 /-!
-# The dimension formula for a morphism locally of finite type
+# The dimension formula
 
-Let `f : X ⟶ S` be a dominant morphism of integral schemes which is locally of finite type,
-with `S` locally Noetherian, and let `x` be a point of `X`. The dimension formula compares the
-dimension of the local ring `𝒪_{X,x}` with the dimension of `𝒪_{S,f x}`, correcting by the
-transcendence degree of the residue field extension `κ(x)/κ(f x)` and by that of the extension
-of function fields:
-
-* `dim 𝒪_{X,x} + trdeg_{κ(f x)} κ(x) ≤ dim 𝒪_{S,f x} + trdeg_{R(S)} R(X)`, and
-* equality holds when `S` is universally catenary.
-
-This is the scheme-theoretic form of the ring-level dimension formula
-`height_add_trdeg_residue_le` / `height_add_trdeg_residue_eq` (Stacks 02IJ): choosing affine
-opens `x ∈ V ⊆ f ⁻¹ U` and `f x ∈ U` turns the two local dimensions into the heights of the
-primes of `Γ(X, V)` and `Γ(S, U)` cut out by `x` and `f x`, the residue-field extension into
-the extension of residue fields of those primes, and — because `f` is dominant, so that
-`Γ(S, U) → Γ(X, V)` is injective with `Γ(S, U)` Noetherian and `Γ(X, V)` of finite type over
-it — the function-field extension into the extension `Frac Γ(S, U) ⊆ Frac Γ(X, V)`.
-
-Dropping integrality and dominance gives the *general* dimension formula, in which the
-function-field term is replaced by the supremum `E` of the residue-field transcendence degrees
-at the generic points of the irreducible components of `X` through `x`:
-
-* `dim 𝒪_{X,x} + trdeg_{κ(f x)} κ(x) ≤ dim 𝒪_{S,f x} + E`.
-
-Taking the supremum over all `x` and over all components turns this into a bound for the
-dimension of `X` itself: `dim X ≤ dim S + E`, with `E` now the supremum over all generic points
-of `X`.
+Let `f : X ⟶ S` be a morphism of schemes locally of finite type with `S` locally Noetherian, and `x`
+a point of `X`. If `X` and `S` are integral and `f` is dominant, then `dim 𝒪_{X,x} + trdeg_{κ(f x)}
+κ(x) ≤ dim 𝒪_{S,f x} + trdeg_{R(S)} R(X)`, with equality if `S` is universally catenary. In general
+the last term is replaced by the supremum of the transcendence degrees of the residue fields at the
+generic points of the irreducible components through `x`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.residueFieldTranscendenceDegree` — the transcendence degree of the
-  residue-field
-  extension `κ(x)/κ(f x)` induced by a morphism of schemes at a point.
-* `AlgebraicGeometry.genericResidueFieldTranscendenceDegreeAt` — the quantity `E` of
-  Stacks 0BAE, the supremum
-  of those degrees over the generic points of the irreducible components through a point.
+* `AlgebraicGeometry.residueFieldTranscendenceDegree`: the transcendence degree of `κ(x)` over `κ(f
+  x)`.
+* `AlgebraicGeometry.genericResidueFieldTranscendenceDegreeAt`: its supremum over the generic points
+  of the irreducible components through a point.
 
 ## Main results
 
-* `AlgebraicGeometry.localDimension_add_trdeg_le` — the dimension-formula inequality.
-* `AlgebraicGeometry.localDimension_add_trdeg_eq` — its equality form over a universally
-  catenary base.
-* `AlgebraicGeometry.ringKrullDim_stalk_add_residueFieldTranscendenceDegree_le` — the general
-  dimension formula,
-  with no integrality or dominance hypothesis.
-* `AlgebraicGeometry.topologicalKrullDim_le_add_iSup_residueFieldTrdeg` — the resulting bound
-  for the dimension of the source.
-* `Algebra.trdeg_eq_of_ringEquiv` — transcendence degree is invariant under a pair of
-  compatible ring isomorphisms of the base and of the extension field.
-* `Cardinal.toENat_eq_toNat_of_lt_aleph0` — below `ℵ₀` the two roundings of a cardinal to
-  `ℕ∞` agree.
-
-## Implementation notes
-
-Mathlib's `AlgebraicGeometry.Scheme.functionField`, the stalk at the generic point of an
-integral scheme, is the field of rational functions. Dominance identifies the image of the
-generic point with the generic point of the base (Stacks 0CC1), and transporting the stalk map
-along that identification is `AlgebraicGeometry.dominantFunctionFieldMap`, which with the square
-comparing it to the map on sections lives in
-`library/SchemeTheory/MorphismsOfSchemes/Dominant/FunctionFieldMap.lean`. The residue-field term
-is added on the
-left rather than subtracted on the right, so that the formula remains meaningful in
-`WithBot ℕ∞` when a local dimension is infinite; the cardinal-valued transcendence degrees are
-pushed into that type with `Cardinal.toENat`.
-
-The general formula is reduced to the integral one along the irreducible components of `X`
-through `x`. These are indexed by the minimal primes of `𝒪_{X,x}`, which is Noetherian, and the
-component attached to a minimal prime `p` carries the reduced induced structure on the closure
-of the point `Scheme.fromSpecStalk x p`; its local ring at `x` is `𝒪_{X,x} ⧸ p`, so that
-`dim 𝒪_{X,x}` is the supremum of the `dim (𝒪_{X,x} ⧸ p)`. The component maps to the reduced
-closure of its image in `S` (Stacks 0356) by a dominant morphism of integral schemes, to which
-the integral dimension formula applies, and both closed immersions are surjective on stalks, so
-they do not change the residue fields.
-
-The quantity `E` is a supremum rather than a maximum: the indexing family is finite and (under
-the hypotheses of the theorem) nonempty, so the two agree, but the supremum needs no such
-argument to be well defined.
+* `AlgebraicGeometry.localDimension_add_trdeg_le`, `AlgebraicGeometry.localDimension_add_trdeg_eq`:
+  the formula for integral schemes.
+* `AlgebraicGeometry.ringKrullDim_stalk_add_residueFieldTranscendenceDegree_le`: the general
+  formula.
+* `AlgebraicGeometry.topologicalKrullDim_le_add_iSup_residueFieldTrdeg`: the bound for the dimension
+  of `X`.
 
 ## References
 
-* [Stacks Project, Tag 02IJ](https://stacks.math.columbia.edu/tag/02IJ)
 * [Stacks Project, Tag 02JU](https://stacks.math.columbia.edu/tag/02JU)
 * [Stacks Project, Tag 0BAE](https://stacks.math.columbia.edu/tag/0BAE)
 * [Stacks Project, Tag 0BAG](https://stacks.math.columbia.edu/tag/0BAG)
@@ -117,8 +75,7 @@ open CategoryTheory TopologicalSpace
 
 universe u
 
-/-- A cardinal below `ℵ₀` has the same image in `ℕ∞` under `Cardinal.toENat` as the cast of its
-`Cardinal.toNat`. -/
+/-- For a cardinal below `ℵ₀`, its values in `ℕ∞` and in `ℕ` agree. -/
 theorem Cardinal.toENat_eq_toNat_of_lt_aleph0 {c : Cardinal.{u}} (hc : c < Cardinal.aleph0) :
     Cardinal.toENat c = (Cardinal.toNat c : ℕ∞) := by
   have htop : Cardinal.toENat c ≠ ⊤ := fun h =>
@@ -126,8 +83,8 @@ theorem Cardinal.toENat_eq_toNat_of_lt_aleph0 {c : Cardinal.{u}} (hc : c < Cardi
   rw [← Cardinal.toNat_toENat]
   exact (ENat.natCast_toNat htop).symm
 
-/-- Transcendence degree depends on a field extension only up to compatible ring isomorphisms
-of the base field and of the extension field. -/
+/-- Field extensions that are isomorphic by compatible isomorphisms of the base fields and of the
+extension fields have the same transcendence degree. -/
 theorem Algebra.trdeg_eq_of_ringEquiv
     {K K' L L' : Type u} [Field K] [Field K'] [Field L] [Field L']
     [Algebra K L] [Algebra K' L'] (eK : K ≃+* K') (eL : L ≃+* L')
@@ -153,9 +110,8 @@ theorem Algebra.trdeg_eq_of_ringEquiv
 
 namespace AlgebraicGeometry
 
-/-- Transcendence degree is insensitive to passing to fraction fields: for domains `A ⊆ B` with
-fraction fields `K ⊆ L`, the degree of `B` over `A` equals that of `L` over `K`, since `K/A`
-and `L/B` are algebraic. -/
+/-- For an extension of domains `A ⊆ B` with fraction fields `K ⊆ L`, the transcendence degrees of
+`B` over `A` and of `L` over `K` agree. -/
 private lemma trdeg_eq_of_fraction_fields
     {A B K L : Type u} [CommRing A] [IsDomain A] [CommRing B] [IsDomain B]
     [Field K] [Field L] [Algebra A B] [FaithfulSMul A B]
@@ -186,9 +142,8 @@ private lemma trdeg_eq_of_fraction_fields
   rw [show Algebra.trdeg A K = 0 from trdeg_eq_zero, zero_add] at h2
   exact h1.trans h2.symm
 
-/-- The section ring of an affine open of a universally catenary scheme is a universally
-catenary ring: a finite-type algebra `C` over it gives a locally finite-type morphism
-`Spec C ⟶ S` through the affine open, whose source is therefore catenary. -/
+/-- The ring of sections of an affine open of a universally catenary scheme is universally catenary.
+-/
 private theorem affine_sectionRing_isUniversallyCatenary
     {S : Scheme.{u}} [IsLocallyNoetherian S]
     (hS : Scheme.IsUniversallyCatenary S) (V : S.Opens) (hV : IsAffineOpen V) :
@@ -206,9 +161,23 @@ private theorem affine_sectionRing_isUniversallyCatenary
     infer_instance
   exact hS (Spec (CommRingCat.of C)) f
 
-/-- For a dominant morphism of integral schemes and affine opens `V ≤ f ⁻¹ U`, the
-transcendence degree of `Γ(X, V)` over `Γ(S, U)` is that of the function field extension: the
-section rings are domains with those function fields as fraction fields. -/
+/-- For nonempty opens `V ⊆ f⁻¹(U)` and a dominant morphism `f` of integral schemes, the maps from
+`Γ(S, U)` to the function field of `X` through that of `S` and through `Γ(X, V)` agree. -/
+private theorem dominantFunctionFieldMap_comp_germToFunctionField
+    {X S : Scheme.{u}} (f : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant f]
+    (U : S.Opens) [hU : Nonempty U] (V : X.Opens) [hV : Nonempty V] (hVU : V ≤ f ⁻¹ᵁ U) :
+    (dominantFunctionFieldMap f).comp (S.germToFunctionField U).hom =
+      (X.germToFunctionField V).hom.comp (f.appLE U V hVU).hom := by
+  have hηS : f (genericPoint X) = genericPoint S :=
+    ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
+  have hηU : f (genericPoint X) ∈ U := hηS.symm ▸
+    ((genericPoint_spec S).mem_open_set_iff U.2).mpr (by simpa using hU)
+  have hηV : genericPoint X ∈ V :=
+    ((genericPoint_spec X).mem_open_set_iff V.2).mpr (by simpa using hV)
+  exact (appLE_germToFunctionField_commutes f (genericPoint X) U hηU V hηV hVU).symm
+
+/-- For a dominant morphism of integral schemes and nonempty affine opens `V ⊆ f⁻¹(U)`, the
+transcendence degree of `Γ(X, V)` over `Γ(S, U)` is that of the function fields. -/
 @[ega "IV 5.5.7" "more general"]
 private theorem trdeg_appLE_eq_functionField
     {X S : Scheme.{u}} (f : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant f]
@@ -233,26 +202,37 @@ private theorem trdeg_appLE_eq_functionField
   let : Algebra A L :=
     (RingHom.comp (dominantFunctionFieldMap f) (S.germToFunctionField U).hom).toAlgebra
   let : IsScalarTower A K L := IsScalarTower.of_algebraMap_eq' (by ext a; rfl)
-  let : IsScalarTower A B L := by
-    apply IsScalarTower.of_algebraMap_eq'
-    ext a
-    have hηS : f (genericPoint X) = genericPoint S :=
-      ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
-    have hηU : f (genericPoint X) ∈ U := hηS.symm ▸
-      ((genericPoint_spec S).mem_open_set_iff U.2).mpr
-        (by simpa using (‹Nonempty U› : Nonempty U))
-    have hηV : genericPoint X ∈ V :=
-      ((genericPoint_spec X).mem_open_set_iff V.2).mpr
-        (by simpa using (‹Nonempty V› : Nonempty V))
-    have hNat := appLE_germToFunctionField_commutes f (genericPoint X) U hηU V hηV hVU
-    change ((dominantFunctionFieldMap f).comp (S.germToFunctionField U).hom) a =
-      ((X.germToFunctionField V).hom.comp (f.appLE U V hVU).hom) a
-    exact congrArg (fun g : A →+* L => g a) hNat.symm
+  let : IsScalarTower A B L := IsScalarTower.of_algebraMap_eq'
+    (dominantFunctionFieldMap_comp_germToFunctionField f U V hVU)
   exact trdeg_eq_of_fraction_fields
 
-/-- The identification of residue fields on affine opens is compatible with the maps induced by
-`f`: the residue-field map of `f` at `x` corresponds to the residue-field map of
-`Γ(S, U) → Γ(X, V)` at the pair of primes cut out by `f x` and `x`. -/
+/-- Ring maps from the residue field at a point of an affine open `U` that agree on the values of
+the functions on `U` are equal. -/
+private theorem residueField_ringHom_ext {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
+    {x : X} (hx : x ∈ U) {T : Type*} [Semiring T] {g₁ g₂ : X.residueField x →+* T}
+    (h : ∀ s : Γ(X, U), g₁ (X.evaluation U x hx s) = g₂ (X.evaluation U x hx s)) : g₁ = g₂ := by
+  let := X.presheaf.algebra_section_stalk (⟨x, hx⟩ : U)
+  have := hU.isLocalization_stalk (⟨x, hx⟩ : U)
+  have hcomp : g₁.comp (X.residue x).hom = g₂.comp (X.residue x).hom :=
+    IsLocalization.ringHom_ext (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl (RingHom.ext h)
+  refine RingHom.ext fun z => ?_
+  obtain ⟨a, rfl⟩ := X.residue_surjective x z
+  exact RingHom.congr_fun hcomp a
+
+/-- The isomorphism `residueFieldEquivOfAffineOpen` sends the value at `x` of a function on `U` to
+its class in the residue field of the prime of `x`. -/
+theorem residueFieldEquivOfAffineOpen_evaluation
+    {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U) (x : X) (hx : x ∈ U) (s : Γ(X, U)) :
+    residueFieldEquivOfAffineOpen U hU x hx (X.evaluation U x hx s) =
+      algebraMap Γ(X, U) (hU.primeIdealOf ⟨x, hx⟩).asIdeal.ResidueField s := by
+  let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
+  let : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hx).hom.toAlgebra
+  let : IsLocalization p.primeCompl (X.presheaf.stalk x) := hU.isLocalization_stalk ⟨x, hx⟩
+  let e := IsLocalization.algEquiv p.primeCompl (X.presheaf.stalk x) (Localization.AtPrime p)
+  exact congrArg (IsLocalRing.residue (Localization.AtPrime p)) (e.commutes s)
+
+/-- For affine opens `V ⊆ f⁻¹(U)`, the map of residue fields of `f` at a point of `V` is the map of
+residue fields of the primes of `Γ(X, V)` and `Γ(S, U)` given by the point and its image. -/
 theorem residueFieldMap_affine_compatible
     {X S : Scheme.{u}} (f : X ⟶ S) (U : S.Opens) (hU : IsAffineOpen U)
     (V : X.Opens) (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
@@ -266,143 +246,114 @@ theorem residueFieldMap_affine_compatible
         (f.residueFieldMap x).hom =
       RingHom.comp (Ideal.ResidueField.map p q (f.appLE U V hVU).hom hqOver.over)
         (residueFieldEquivOfAffineOpen U hU (f x) (hVU hx)) := by
-  dsimp
+  refine residueField_ringHom_ext hU (hVU hx) fun s => ?_
+  have hf : f.residueFieldMap x (S.evaluation U (f x) (hVU hx) s) =
+      X.evaluation V x hx (f.appLE U V hVU s) := by
+    have h : f.appLE U V hVU ≫ X.evaluation V x hx =
+        S.evaluation U (f x) (hVU hx) ≫ f.residueFieldMap x := by
+      simp only [Scheme.evaluation, Scheme.Hom.appLE, Category.assoc,
+        TopCat.Presheaf.germ_res_assoc, Scheme.residue_residueFieldMap]
+      exact (f.germ_stalkMap_assoc U x (hVU hx) (X.residue x)).symm
+    exact (congrArg (fun k => k s) h).symm
+  exact (congrArg (residueFieldEquivOfAffineOpen V hV x hx) hf).trans <|
+    (residueFieldEquivOfAffineOpen_evaluation V hV x hx _).trans <|
+      ((congrArg _ (residueFieldEquivOfAffineOpen_evaluation U hU (f x) (hVU hx) s)).trans
+        (Ideal.ResidueField.map_algebraMap _ _ _ _ s)).symm
+
+/-- The transcendence degree of `κ(x)` over `κ(f x)` for a morphism of schemes `f`, as an element of
+`ℕ∞`. -/
+noncomputable def residueFieldTranscendenceDegree {X S : Scheme.{u}} (f : X ⟶ S) (x : X) : ℕ∞ :=
+  letI := (f.residueFieldMap x).hom.toAlgebra
+  Cardinal.toENat (Algebra.trdeg (S.residueField (f x)) (X.residueField x))
+
+/-- For affine opens `V ⊆ f⁻¹(U)` and a point `x` of `V`, with primes `q` of `Γ(X, V)` and `p` of
+`Γ(S, U)`, the sum of `dim 𝒪_{X,x}` and the transcendence degree of `κ(x)` over `κ(f x)` is that of
+the height of `q` and the transcendence degree of `κ(q)` over `κ(p)`. -/
+private theorem ringKrullDim_stalk_add_residueFieldTranscendenceDegree_eq
+    {X S : Scheme.{u}} (f : X ⟶ S) [IsLocallyNoetherian S] [LocallyOfFiniteType f]
+    {U : S.Opens} (hU : IsAffineOpen U) {V : X.Opens}
+    (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
+    {x : X} (hx : x ∈ V) [Algebra Γ(S, U) Γ(X, V)]
+    (halg : algebraMap Γ(S, U) Γ(X, V) = (f.appLE U V hVU).hom)
+    [(hV.primeIdealOf ⟨x, hx⟩).asIdeal.LiesOver (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal] :
+    ringKrullDim (X.presheaf.stalk x) + (residueFieldTranscendenceDegree f x : WithBot ℕ∞) =
+      (((hV.primeIdealOf ⟨x, hx⟩).asIdeal.height + (Cardinal.toNat
+        (letI := Ideal.ResidueField.algebraOfLiesOver
+          (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal (hV.primeIdealOf ⟨x, hx⟩).asIdeal
+        Algebra.trdeg (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal.ResidueField
+          (hV.primeIdealOf ⟨x, hx⟩).asIdeal.ResidueField) : ℕ∞) : ℕ∞) : WithBot ℕ∞) := by
   let p := (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hx⟩).asIdeal
+  obtain rfl : ‹Algebra Γ(S, U) Γ(X, V)› = (f.appLE U V hVU).hom.toAlgebra :=
+    Algebra.algebra_ext _ _ (RingHom.congr_fun halg)
   let : Algebra Γ(S, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
-  let : p.IsPrime := (hU.primeIdealOf ⟨f x, hVU hx⟩).2
-  let : q.IsPrime := (hV.primeIdealOf ⟨x, hx⟩).2
-  let : Algebra Γ(S, U) (S.presheaf.stalk (f x)) :=
-    (S.presheaf.germ U (f x) (hVU hx)).hom.toAlgebra
-  let : Algebra Γ(X, V) (X.presheaf.stalk x) :=
-    (X.presheaf.germ V x hx).hom.toAlgebra
-  let : IsLocalization p.primeCompl (S.presheaf.stalk (f x)) :=
-    hU.isLocalization_stalk ⟨f x, hVU hx⟩
-  let : IsLocalization q.primeCompl (X.presheaf.stalk x) :=
-    hV.isLocalization_stalk ⟨x, hx⟩
-  let hqOver : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
-  let eSring : S.presheaf.stalk (f x) ≃+* Localization.AtPrime p :=
-    IsLocalization.algEquiv p.primeCompl (S.presheaf.stalk (f x)) (Localization.AtPrime p)
-  let eXring : X.presheaf.stalk x ≃+* Localization.AtPrime q :=
-    IsLocalization.algEquiv q.primeCompl (X.presheaf.stalk x) (Localization.AtPrime q)
-  let eSiso := (IsLocalization.algEquiv p.primeCompl (S.presheaf.stalk (f x))
-      (Localization.AtPrime p)).toCommRingCatIso
-  let eXiso := (IsLocalization.algEquiv q.primeCompl (X.presheaf.stalk x)
-      (Localization.AtPrime q)).toCommRingCatIso
-  let localMap : Localization.AtPrime p →+* Localization.AtPrime q :=
-    Localization.localRingHom p q (f.appLE U V hVU).hom hqOver.over
-  have hStalk : RingHom.comp localMap eSring.toRingHom =
-      RingHom.comp eXring.toRingHom (f.stalkMap x).hom := by
-    have hCat : eSiso.hom ≫ CommRingCat.ofHom localMap =
-        CommRingCat.ofHom (f.stalkMap x).hom ≫ eXiso.hom :=
-      (IsAffineOpen.arrowStalkMapIso f U hU V hV hVU hx).hom.w
-    have h := congrArg CommRingCat.Hom.hom hCat
-    have hES : CommRingCat.Hom.hom eSiso.hom = eSring.toRingHom := rfl
-    have hEX : CommRingCat.Hom.hom eXiso.hom = eXring.toRingHom := rfl
-    simpa only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, hES, hEX] using h
-  let : IsLocalHom eSring.toRingHom :=
-    IsLocalHom.of_surjective eSring.toRingHom eSring.surjective
-  let : IsLocalHom eXring.toRingHom :=
-    IsLocalHom.of_surjective eXring.toRingHom eXring.surjective
-  let : IsLocalHom localMap := Localization.isLocalHom_localRingHom p q
-    (f.appLE U V hVU).hom hqOver.over
-  have hMap : IsLocalRing.ResidueField.map (localMap.comp eSring.toRingHom) =
-      IsLocalRing.ResidueField.map (eXring.toRingHom.comp (f.stalkMap x).hom) := by
-    ext z
-    refine Quotient.inductionOn' z fun a => ?_
-    change IsLocalRing.ResidueField.map (localMap.comp eSring.toRingHom)
-        (IsLocalRing.residue (S.presheaf.stalk (f x)) a) =
-      IsLocalRing.ResidueField.map (eXring.toRingHom.comp (f.stalkMap x).hom)
-        (IsLocalRing.residue (S.presheaf.stalk (f x)) a)
-    simp only [IsLocalRing.ResidueField.map_residue]
-    exact congrArg (IsLocalRing.residue (Localization.AtPrime q))
-      (RingHom.congr_fun hStalk a)
-  rw [IsLocalRing.ResidueField.map_comp, IsLocalRing.ResidueField.map_comp] at hMap
-  change RingHom.comp (IsLocalRing.ResidueField.map eXring.toRingHom)
-        (IsLocalRing.ResidueField.map (f.stalkMap x).hom) =
-      RingHom.comp (IsLocalRing.ResidueField.map localMap)
-        (IsLocalRing.ResidueField.map eSring.toRingHom)
-  exact hMap.symm
+  let := Ideal.ResidueField.algebraOfLiesOver p q
+  let : Algebra (S.residueField (f x)) (X.residueField x) := (f.residueFieldMap x).hom.toAlgebra
+  have : Nonempty U := ⟨⟨f x, hVU hx⟩⟩
+  have : Nonempty V := ⟨⟨x, hx⟩⟩
+  have : IsNoetherianRing Γ(S, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
+  have : Algebra.FiniteType Γ(S, U) Γ(X, V) := f.finiteType_appLE hU hV hVU
+  have hres : Algebra.trdeg (S.residueField (f x)) (X.residueField x) =
+      Algebra.trdeg p.ResidueField q.ResidueField :=
+    Algebra.trdeg_eq_of_ringEquiv (residueFieldEquivOfAffineOpen U hU (f x) (hVU hx))
+      (residueFieldEquivOfAffineOpen V hV x hx)
+      fun a => RingHom.congr_fun (residueFieldMap_affine_compatible f U hU V hV hVU x hx) a
+  have hfin : Algebra.trdeg p.ResidueField q.ResidueField < Cardinal.aleph0 :=
+    trdeg_residueField_lt_aleph0 p q
+  have hdim : ringKrullDim (X.presheaf.stalk x) = q.height := by
+    simpa [q] using hV.ringKrullDim_stalk_eq_height x hx
+  rw [hdim, residueFieldTranscendenceDegree, hres, Cardinal.toENat_eq_toNat_of_lt_aleph0 hfin]
+  norm_cast
 
-/-- Around a point `x`, the two local dimensions plus residue and function-field transcendence
-degrees of a dominant morphism of integral schemes are the heights and transcendence degrees of a
-finite-type extension `A ⊆ B` of domains, with `A` Noetherian, at primes `q` over `p`; if `S`
-is universally catenary, so is `A`. -/
+/-- Let `f : X ⟶ S` be a dominant morphism of integral schemes. The two sides of the dimension
+formula at a point are given by the heights and transcendence degrees of primes `q` over `p` in an
+injective ring map of finite type `A → B` of domains with `A` Noetherian; if `S` is universally
+catenary, so is `A`. -/
 private theorem exists_ring_model_localDimension_add_trdeg
     {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [LocallyOfFiniteType f]
     [IsIntegral X] [IsIntegral S] [IsDominant f] (x : X) :
-    letI := (dominantFunctionFieldMap f).toAlgebra
-    letI := (f.residueFieldMap x).hom.toAlgebra
     ∃ (A B : Type u) (_ : CommRing A) (_ : CommRing B) (_ : Algebra A B) (_ : IsDomain A)
       (_ : IsDomain B) (_ : IsNoetherianRing A) (_ : Algebra.FiniteType A B)
       (_ : Function.Injective (algebraMap A B)) (p : Ideal A) (q : Ideal B)
       (_ : p.IsPrime) (_ : q.IsPrime) (_ : q.LiesOver p),
       (Scheme.IsUniversallyCatenary S → IsUniversallyCatenary A) ∧
-      letI := Ideal.ResidueField.algebraOfLiesOver p q
-      ringKrullDim (X.presheaf.stalk x) +
-          (Cardinal.toENat
-            (Algebra.trdeg (S.residueField (f x)) (X.residueField x)) : WithBot ℕ∞) =
-        ((q.height + (Cardinal.toNat (Algebra.trdeg p.ResidueField q.ResidueField) : ℕ∞) :
-          ℕ∞) : WithBot ℕ∞) ∧
+      ringKrullDim (X.presheaf.stalk x) + (residueFieldTranscendenceDegree f x : WithBot ℕ∞) =
+        ((q.height + (Cardinal.toNat (letI := Ideal.ResidueField.algebraOfLiesOver p q
+          Algebra.trdeg p.ResidueField q.ResidueField) : ℕ∞) : ℕ∞) : WithBot ℕ∞) ∧
       ringKrullDim (S.presheaf.stalk (f x)) +
-          (Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) =
+          (Cardinal.toENat (letI := (dominantFunctionFieldMap f).toAlgebra
+            Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) =
         ((p.height + (Cardinal.toNat (Algebra.trdeg A B) : ℕ∞) : ℕ∞) : WithBot ℕ∞) := by
-  classical
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, _⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).2
-  let : Nonempty U := ⟨⟨f x, hxU⟩⟩
-  let : Nonempty V := ⟨⟨x, hxV⟩⟩
-  let A := Γ(S, U)
-  let B := Γ(X, V)
-  let p := (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal
-  let q := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
-  let : Algebra A B := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
-  let : Algebra.FiniteType A B := f.finiteType_appLE hU hV hVU
-  let : p.IsPrime := (hU.primeIdealOf ⟨f x, hxU⟩).2
-  let : q.IsPrime := (hV.primeIdealOf ⟨x, hxV⟩).2
-  have : q.LiesOver p :=
+  have : Nonempty U := ⟨⟨f x, hxU⟩⟩
+  have : Nonempty V := ⟨⟨x, hxV⟩⟩
+  let : Algebra Γ(S, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
+  have : IsNoetherianRing Γ(S, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
+  have : Algebra.FiniteType Γ(S, U) Γ(X, V) := f.finiteType_appLE hU hV hVU
+  have : (hV.primeIdealOf ⟨x, hxV⟩).asIdeal.LiesOver (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal :=
     ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).1).symm⟩
-  have hforall : ∀ (W : X.affineOpens) (Z : S.affineOpens)
-      (_ : Nonempty W.1) (_ : Nonempty Z.1) (hWZ : W.1 ≤ f ⁻¹ᵁ Z.1),
-      Function.Injective (f.appLE Z.1 W.1 hWZ).hom :=
-    ((tfae_isDominant_of_isIntegral f).out 1 4).mp (inferInstance : IsDominant f)
+  have hdominant := (tfae_isDominant_of_isIntegral f).out 1 4
   have hinj : Function.Injective (f.appLE U V hVU).hom :=
-    hforall ⟨V, hV⟩ ⟨U, hU⟩ ‹Nonempty V› ‹Nonempty U› hVU
-  let := Ideal.ResidueField.algebraOfLiesOver p q
-  let : Algebra (S.residueField (f x)) (X.residueField x) :=
-    (f.residueFieldMap x).hom.toAlgebra
-  have hdimX : ringKrullDim (X.presheaf.stalk x) = q.height := by
-    simpa [q] using hV.ringKrullDim_stalk_eq_height x hxV
-  have hdimS : ringKrullDim (S.presheaf.stalk (f x)) = p.height := by
-    simpa [p] using hU.ringKrullDim_stalk_eq_height (f x) hxU
-  have hFun := trdeg_appLE_eq_functionField f U hU V hV hVU hinj
-  have hRes :
-      Algebra.trdeg p.ResidueField q.ResidueField =
-        Algebra.trdeg (S.residueField (f x)) (X.residueField x) := by
-    have hcomm := residueFieldMap_affine_compatible f U hU V hV hVU x hxV
-    dsimp at hcomm
-    exact (Algebra.trdeg_eq_of_ringEquiv (residueFieldEquivOfAffineOpen U hU (f x) hxU)
-      (residueFieldEquivOfAffineOpen V hV x hxV) fun a => RingHom.congr_fun hcomm a).symm
-  have hFunFinite : Algebra.trdeg A B < Cardinal.aleph0 := trdeg_lt_aleph0_of_finiteType
-  have hResFinite : Algebra.trdeg p.ResidueField q.ResidueField < Cardinal.aleph0 :=
-    resfield_trdeg_lt_aleph0_general p q
-  refine ⟨A, B, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, hinj, p, q, inferInstance, inferInstance, inferInstance,
-    fun hS => affine_sectionRing_isUniversallyCatenary hS U hU, ?_, ?_⟩
-  · rw [hdimX, ← hRes, Cardinal.toENat_eq_toNat_of_lt_aleph0 hResFinite]
-    norm_cast
-  · rw [hdimS, ← hFun, Cardinal.toENat_eq_toNat_of_lt_aleph0 hFunFinite]
-    norm_cast
+    hdominant.mp (inferInstance : IsDominant f) ⟨V, hV⟩ ⟨U, hU⟩ ‹Nonempty V› ‹Nonempty U› hVU
+  refine ⟨Γ(S, U), Γ(X, V), inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, hinj, _, _, (hU.primeIdealOf ⟨f x, hxU⟩).2,
+    (hV.primeIdealOf ⟨x, hxV⟩).2, inferInstance,
+    fun hS => affine_sectionRing_isUniversallyCatenary hS U hU,
+    ringKrullDim_stalk_add_residueFieldTranscendenceDegree_eq f hU hV hVU hxV rfl, ?_⟩
+  have hdim : ringKrullDim (S.presheaf.stalk (f x)) =
+      (hU.primeIdealOf ⟨f x, hxU⟩).asIdeal.height := by
+    simpa using hU.ringKrullDim_stalk_eq_height (f x) hxU
+  rw [hdim, ← trdeg_appLE_eq_functionField f U hU V hV hVU hinj,
+    Cardinal.toENat_eq_toNat_of_lt_aleph0 trdeg_lt_aleph0_of_finiteType]
+  norm_cast
 
-/-- **Stacks 02JU.** The dimension formula for a dominant locally finite-type morphism of
-integral schemes over a locally Noetherian base: the dimension of the local ring at `x` plus
-the transcendence degree of `κ(x)/κ(f x)` is at most the dimension of the local ring at `f x`
-plus the transcendence degree of the function field extension. -/
+/-- **Stacks 02JU.** Let `f : X ⟶ S` be a dominant morphism locally of finite type of integral
+schemes with `S` locally Noetherian. Then `dim 𝒪_{X,x} + trdeg_{κ(f x)} κ(x) ≤ dim 𝒪_{S,f x} +
+trdeg_{R(S)} R(X)` for every point `x`. -/
 @[stacks 02JU "dimension-formula inequality"]
 theorem localDimension_add_trdeg_le {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [LocallyOfFiniteType f]
@@ -416,10 +367,11 @@ theorem localDimension_add_trdeg_le {X S : Scheme.{u}} (f : X ⟶ S)
         (Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) := by
   obtain ⟨A, B, _, _, _, _, _, _, _, hinj, p, q, _, _, _, -, hX, hY⟩ :=
     exists_ring_model_localDimension_add_trdeg f x
+  rw [residueFieldTranscendenceDegree] at hX
   rw [hX, hY]
-  exact_mod_cast height_add_trdeg_residue_le hinj p q
+  exact_mod_cast height_add_trdeg_residueField_le hinj p q
 
-/-- **Stacks 02JU.** Over a universally catenary base the dimension formula is an equality. -/
+/-- **Stacks 02JU.** If `S` is universally catenary, the dimension formula is an equality. -/
 @[stacks 02JU "universally catenary equality"]
 theorem localDimension_add_trdeg_eq {X S : Scheme.{u}} (f : X ⟶ S)
     [IsLocallyNoetherian S] [LocallyOfFiniteType f]
@@ -434,39 +386,32 @@ theorem localDimension_add_trdeg_eq {X S : Scheme.{u}} (f : X ⟶ S)
         (Cardinal.toENat (Algebra.trdeg S.functionField X.functionField) : WithBot ℕ∞) := by
   obtain ⟨A, B, _, _, _, _, _, _, _, hinj, p, q, _, _, _, hcat, hX, hY⟩ :=
     exists_ring_model_localDimension_add_trdeg f x
+  rw [residueFieldTranscendenceDegree] at hX
   rw [hX, hY]
-  exact_mod_cast height_add_trdeg_residue_eq hinj (hcat hS) p q
+  exact_mod_cast height_add_trdeg_residueField_eq hinj (hcat hS) p q
 
 /-! ### The general dimension formula -/
 
-/-- The reduced induced closed subscheme structure on the closure of a point, i.e. the
-irreducible closed subscheme `closure {z} ⊆ X` with its reduced structure. -/
+/-- The ideal sheaf of the closure of a point with its reduced structure. -/
 noncomputable def reducedPointClosure (X : Scheme.{u}) (z : X) : X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({z} : Set X))
 
-/-- The support of `reducedPointClosure X z` is the closure of `{z}`. -/
+/-- The support of `reducedPointClosure X z` is the closure of `z`. -/
 theorem reducedPointClosure_support (X : Scheme.{u}) (z : X) :
-    ((reducedPointClosure X z).support : Set X) = closure {z} := by
-  change ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({z} : Set X))).support :
-    Set X) = closure {z}
-  rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
-  rfl
+    ((reducedPointClosure X z).support : Set X) = closure {z} :=
+  Scheme.IdealSheafData.coe_support_vanishingIdeal _
 
+/-- The closure of a point with its reduced structure is integral. -/
 private instance isIntegral_subscheme_reducedPointClosure (X : Scheme.{u}) (z : X) :
-    IsIntegral (reducedPointClosure X z).subscheme := by
-  have : IrreducibleSpace (reducedPointClosure X z).subscheme :=
-    Scheme.IdealSheafData.irreducibleSpace_subscheme X _ (by
-      rw [Scheme.IdealSheafData.range_subschemeι, reducedPointClosure_support]
-      exact isIrreducible_singleton.closure)
-  have : IsReduced (reducedPointClosure X z).subscheme :=
-    Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _
-  exact isIntegral_of_irreducibleSpace_of_isReduced _
+    IsIntegral (reducedPointClosure X z).subscheme :=
+  Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure z
 
+/-- The points of the closed subscheme `reducedPointClosure X z` are those of the closure of `z`. -/
 private theorem mem_range_subschemeι_reducedPointClosure {X : Scheme.{u}} {z w : X}
     (hw : w ∈ closure ({z} : Set X)) : w ∈ Set.range (reducedPointClosure X z).subschemeι := by
   rwa [Scheme.IdealSheafData.range_subschemeι, reducedPointClosure_support]
 
-/-- The generic point of the reduced closure of `z` is `z` itself. -/
+/-- The generic point of the closure of `z` is `z`. -/
 private theorem subschemeι_reducedPointClosure_genericPoint (X : Scheme.{u}) (z : X) :
     (reducedPointClosure X z).subschemeι
         (genericPoint (reducedPointClosure X z).subscheme) = z := by
@@ -479,8 +424,8 @@ private theorem subschemeι_reducedPointClosure_genericPoint (X : Scheme.{u}) (z
     rw [Set.image_univ, hrange, closure_closure]] at hgen
   exact hgen.eq isGenericPoint_closure
 
-/-- A morphism of schemes maps the reduced closure of a point into the reduced closure of its
-image: by Stacks 0356 it suffices that the set-theoretic image lies in that closure. -/
+/-- A morphism of schemes induces a morphism from the reduced closure of a point to the reduced
+closure of its image. -/
 @[ega "IV 13.2.4" "partial"]
 private theorem exists_map_reducedPointClosure {X S : Scheme.{u}} (f : X ⟶ S) (η : X) :
     ∃ g : (reducedPointClosure X η).subscheme ⟶ (reducedPointClosure S (f η)).subscheme,
@@ -499,8 +444,7 @@ private theorem exists_map_reducedPointClosure {X S : Scheme.{u}} (f : X ⟶ S) 
   rw [reducedPointClosure_support]
   simpa using hclosure
 
-/-- The map of reduced point closures induced by a morphism is dominant: it takes the generic
-point to the generic point. -/
+/-- The morphism between the reduced closures of a point and of its image is dominant. -/
 theorem isDominant_map_reducedPointClosure {X S : Scheme.{u}} (f : X ⟶ S) (η : X)
     (g : (reducedPointClosure X η).subscheme ⟶ (reducedPointClosure S (f η)).subscheme)
     (hg : g ≫ (reducedPointClosure S (f η)).subschemeι =
@@ -529,8 +473,8 @@ theorem isDominant_map_reducedPointClosure {X S : Scheme.{u}} (f : X ⟶ S) (η 
   · rintro _ rfl
     exact ⟨genericPoint (reducedPointClosure X η).subscheme, hpoint⟩
 
-/-- The dimension of a commutative ring is the supremum of the dimensions of the quotients by its
-minimal primes, i.e. of the dimensions of its irreducible components. -/
+/-- The dimension of a commutative ring is the supremum of the dimensions of its quotients by the
+minimal primes. -/
 @[ega "0 16.1.1", ega "IV 14.2.4" "special case"]
 private theorem ringKrullDim_eq_iSup_minimalPrimes_quotient {R : Type*} [CommRing R] :
     ringKrullDim R =
@@ -542,14 +486,14 @@ private theorem ringKrullDim_eq_iSup_minimalPrimes_quotient {R : Type*} [CommRin
       (R := R) (I := (⊥ : Ideal R)) (J := q.asIdeal) bot_le
     refine le_iSup_of_le (⟨⟨p, hp.1.1⟩, hp⟩ :
       {p : PrimeSpectrum R // p.asIdeal ∈ (⊥ : Ideal R).minimalPrimes}) ?_
-    rw [← coheight_eq_ringKrullDim_quotient]
+    rw [← PrimeSpectrum.coheight_eq_ringKrullDim_quotient]
     exact WithBot.coe_le_coe.mpr
       (Order.coheight_anti ((PrimeSpectrum.asIdeal_le_asIdeal _ q).mpr hpq))
-  · rw [← coheight_eq_ringKrullDim_quotient]
+  · rw [← PrimeSpectrum.coheight_eq_ringKrullDim_quotient]
     exact le_iSup_of_le p.1 le_rfl
 
-/-- The point of `X` cut out by a minimal prime of the local ring at `x` is the generic point of
-an irreducible component of `X`. -/
+/-- The point of `X` given by a minimal prime of the local ring at `x` is the generic point of an
+irreducible component. -/
 theorem fromSpecStalk_mem_genericPoints_of_mem_minimalPrimes
     {X : Scheme.{u}} (x : X)
     (p : {p : PrimeSpectrum (X.presheaf.stalk x) //
@@ -557,54 +501,20 @@ theorem fromSpecStalk_mem_genericPoints_of_mem_minimalPrimes
     X.fromSpecStalk x
       (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1)) ∈
         genericPoints X := by
-  have hηx : X.fromSpecStalk x
-      (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1)) ⤳ x := by
-    have hmem : X.fromSpecStalk x
-        (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1)) ∈
-        Set.range (X.fromSpecStalk x) := ⟨p.1, rfl⟩
-    rwa [Scheme.range_fromSpecStalk] at hmem
-  have hξη : (genericPoints.ofComponent
-      (⟨irreducibleComponent (X.fromSpecStalk x
-          (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1))),
-        irreducibleComponent_mem_irreducibleComponents _⟩ :
-        irreducibleComponents X)).1 ⤳
-      X.fromSpecStalk x
-        (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1)) :=
-    (genericPoints.isGenericPoint_ofComponent _).specializes mem_irreducibleComponent
-  obtain ⟨q, hq⟩ : (genericPoints.ofComponent
-      (⟨irreducibleComponent (X.fromSpecStalk x
-          (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1))),
-        irreducibleComponent_mem_irreducibleComponents _⟩ :
-        irreducibleComponents X)).1 ∈ Set.range (X.fromSpecStalk x) := by
+  have hgen : GeneralizingMap (X.fromSpecStalk x) := by
+    refine (X.fromSpecStalk x).isEmbedding.isInducing.generalizingMap ?_
     rw [Scheme.range_fromSpecStalk]
-    exact hξη.trans hηx
-  have hspec : q ⤳ OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1) := by
-    apply (X.fromSpecStalk x).isEmbedding.specializes_iff.mp
-    simpa [hq] using hξη
-  have hle : (OrderDual.ofDual (specOrderIsoPrimeSpectrum
-      (.of (X.presheaf.stalk x)) q)).asIdeal ≤ p.1.asIdeal :=
-    (PrimeSpectrum.asIdeal_le_asIdeal _ p.1).2
-      ((PrimeSpectrum.le_iff_specializes _ p.1).2 hspec)
-  have hpmin : Minimal Ideal.IsPrime p.1.asIdeal := by
-    have hp : p.1.asIdeal ∈ minimalPrimes (X.presheaf.stalk x) := p.2
-    rwa [minimalPrimes_eq_minimals] at hp
-  have hgen : (genericPoints.ofComponent
-      (⟨irreducibleComponent (X.fromSpecStalk x
-          (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1))),
-        irreducibleComponent_mem_irreducibleComponents _⟩ :
-        irreducibleComponents X)).1 =
-      X.fromSpecStalk x
-        (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1)) := by
-    rw [← hq]
-    exact congrArg (X.fromSpecStalk x) (PrimeSpectrum.ext (le_antisymm hle
-      (hpmin.2 (OrderDual.ofDual (specOrderIsoPrimeSpectrum
-        (.of (X.presheaf.stalk x)) q)).isPrime hle)) :
-      OrderDual.ofDual (specOrderIsoPrimeSpectrum (.of (X.presheaf.stalk x)) q) = p.1)
-  rw [← hgen]
-  exact (genericPoints.ofComponent _).2
+    exact fun _ _ h h' => h.trans h'
+  have hp : p.1 ∈ genericPoints (PrimeSpectrum (X.presheaf.stalk x)) := by
+    change closure {p.1} ∈ irreducibleComponents (PrimeSpectrum (X.presheaf.stalk x))
+    rw [← PrimeSpectrum.vanishingIdeal_mem_minimalPrimes, PrimeSpectrum.vanishingIdeal_singleton]
+    exact p.2
+  refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun y hy => ?_
+  obtain ⟨q, hq, rfl⟩ := hgen hy
+  exact congrArg _ ((mem_genericPoints_iff_forall_specializes_eq p.1).1 hp q hq)
 
-/-- The generic point of the irreducible component of `X` through `x` that corresponds to a
-minimal prime of the local ring at `x`. -/
+/-- The generic point of the irreducible component of `X` through `x` that is given by a minimal
+prime of the local ring at `x`. -/
 noncomputable def genericPointOfMinimalStalkPrime
     {X : Scheme.{u}} (x : X)
     (p : {p : PrimeSpectrum (X.presheaf.stalk x) //
@@ -613,8 +523,8 @@ noncomputable def genericPointOfMinimalStalkPrime
       (OrderDual.ofDual (primeSpectrumOrderIsoSpec (X.presheaf.stalk x) p.1)),
     fromSpecStalk_mem_genericPoints_of_mem_minimalPrimes x p⟩
 
-/-- For an integral scheme the canonical map from the spectrum of a local ring takes the generic
-point to the generic point. -/
+/-- For an integral scheme, the morphism from the spectrum of a local ring sends the generic point
+to the generic point. -/
 @[ega "I 7.2.8" "partial"]
 theorem fromSpecStalk_genericPoint {X : Scheme.{u}} [IsIntegral X] (x : X) :
     X.fromSpecStalk x (genericPoint (Spec (X.presheaf.stalk x))) = genericPoint X := by
@@ -631,8 +541,8 @@ theorem fromSpecStalk_genericPoint {X : Scheme.{u}} [IsIntegral X] (x : X) :
       (Set.univ : Set X) by rw [Set.image_univ, htop]] at hgen
   exact hgen.eq (genericPoint_spec X)
 
-/-- The local ring at `x` of an integral closed subscheme `I` whose generic point is the point
-cut out by a minimal prime `p` of `𝒪_{X,x}` is the quotient `𝒪_{X,x} ⧸ p`. -/
+/-- Let `I` be an integral closed subscheme through `x` whose generic point is given by a minimal
+prime `p` of `𝒪_{X,x}`. The local ring of `I` at `x` has the dimension of `𝒪_{X,x} ⧸ p`. -/
 private theorem ringKrullDim_stalk_subscheme_eq_ringKrullDim_quotient
     {X : Scheme.{u}} (x : X) (I : X.IdealSheafData) [IsIntegral I.subscheme]
     (z : I.subscheme) (hz : I.subschemeι z = x)
@@ -643,63 +553,40 @@ private theorem ringKrullDim_stalk_subscheme_eq_ringKrullDim_quotient
       I.subschemeι (genericPoint I.subscheme)) :
     ringKrullDim (I.subscheme.presheaf.stalk z) =
       ringKrullDim (X.presheaf.stalk x ⧸ p.1.asIdeal) := by
-  set φcat := (X.presheaf.stalkCongr (Inseparable.of_eq hz.symm)).hom ≫
-    I.subschemeι.stalkMap z with hφcat
-  have hsurj : Function.Surjective φcat.hom :=
-    (I.subschemeι.stalkMap_surjective z).comp
-      (ConcreteCategory.bijective_of_isIso
-        (X.presheaf.stalkCongr (Inseparable.of_eq hz.symm)).hom).2
-  have hpoint : X.fromSpecStalk x
-      ((Spec.map φcat) (genericPoint (Spec (I.subscheme.presheaf.stalk z)))) =
+  subst hz
+  let φ := I.subschemeι.stalkMap z
+  have hpoint : X.fromSpecStalk (I.subschemeι z)
+      ((Spec.map φ) (genericPoint (Spec (I.subscheme.presheaf.stalk z)))) =
       I.subschemeι (genericPoint I.subscheme) := by
-    have hcongr : Spec.map (X.presheaf.stalkCongr (Inseparable.of_eq hz.symm)).hom ≫
-        X.fromSpecStalk x = X.fromSpecStalk (I.subschemeι z) := by
-      simpa [TopCat.Presheaf.stalkCongr] using
-        (Scheme.SpecMap_stalkSpecializes_fromSpecStalk
-          (X := X) (Inseparable.of_eq hz.symm).ge)
-    have hdiag : Spec.map φcat ≫ X.fromSpecStalk x =
-        I.subscheme.fromSpecStalk z ≫ I.subschemeι := by
-      rw [hφcat, Spec.map_comp, Category.assoc, hcongr,
-        Scheme.SpecMap_stalkMap_fromSpecStalk I.subschemeι]
-    rw [← Scheme.Hom.comp_apply, hdiag, Scheme.Hom.comp_apply, fromSpecStalk_genericPoint]
-  have hq : (OrderDual.ofDual (specOrderIsoPrimeSpectrum
-      (.of (X.presheaf.stalk x)) ((Spec.map φcat)
-        (genericPoint (Spec (I.subscheme.presheaf.stalk z)))))).asIdeal =
-      RingHom.ker φcat.hom := by
+    rw [← Scheme.Hom.comp_apply, Scheme.SpecMap_stalkMap_fromSpecStalk I.subschemeι,
+      Scheme.Hom.comp_apply, fromSpecStalk_genericPoint]
+  have hq : (OrderDual.ofDual (specOrderIsoPrimeSpectrum (.of (X.presheaf.stalk (I.subschemeι z)))
+      ((Spec.map φ) (genericPoint (Spec (I.subscheme.presheaf.stalk z)))))).asIdeal =
+      RingHom.ker φ.hom := by
     rw [genericPoint_eq_bot_of_affine]
-    change (PrimeSpectrum.comap φcat.hom
-      (⊥ : PrimeSpectrum (I.subscheme.presheaf.stalk z))).asIdeal = _
-    rw [PrimeSpectrum.comap_asIdeal, RingHom.ker_eq_comap_bot]
-    rfl
-  rw [← (X.fromSpecStalk x).isEmbedding.injective (hη.trans hpoint.symm)] at hq
-  exact (ringKrullDim_eq_of_ringEquiv
-    ((Ideal.quotEquivOfEq hq).trans
-      (RingHom.quotientKerEquivOfSurjective (f := φcat.hom) hsurj))).symm
+    exact (RingHom.ker_eq_comap_bot φ.hom).symm
+  rw [← (X.fromSpecStalk _).isEmbedding.injective (hη.trans hpoint.symm)] at hq
+  exact (ringKrullDim_eq_of_ringEquiv ((Ideal.quotEquivOfEq hq).trans
+    (RingHom.quotientKerEquivOfSurjective (f := φ.hom) (I.subschemeι.stalkMap_surjective z)))).symm
 
-/-- The transcendence degree of the residue field extension `κ(x) / κ(f x)` induced by a morphism
-of schemes at a point, as an element of `ℕ∞`. -/
-noncomputable def residueFieldTranscendenceDegree {X S : Scheme.{u}} (f : X ⟶ S) (x : X) : ℕ∞ :=
-  letI := (f.residueFieldMap x).hom.toAlgebra
-  Cardinal.toENat (Algebra.trdeg (S.residueField (f x)) (X.residueField x))
 
-/-- The supremum of the residue-field transcendence degrees `κ(ξ) / κ(f ξ)` over the generic
-points `ξ` of the irreducible components of `X` passing through `x`. This is the quantity `E` of
-Stacks 0BAE. -/
+/-- The supremum of the transcendence degrees of `κ(ξ)` over `κ(f ξ)` over the generic points `ξ` of
+the irreducible components through `x`. -/
 noncomputable def genericResidueFieldTranscendenceDegreeAt {X S : Scheme.{u}} (f : X ⟶ S)
     (x : X) : ℕ∞ :=
   ⨆ ξ : {ξ : genericPoints X // x ∈ closure ({(ξ.1 : X)} : Set X)},
     residueFieldTranscendenceDegree f ξ.1.1
 
-/-- Transporting a stalk map along an equality of its base point is composition with the
-comparison isomorphism of stalks. -/
+/-- The stalk map transported along an equality `f x = y` is its composite with the isomorphism of
+the stalks at `y` and `f x`. -/
 theorem stalkMap_cast_target {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     {y : S} (h : f x = y) :
     h ▸ f.stalkMap x = (S.presheaf.stalkCongr (.of_eq h.symm)).hom ≫ f.stalkMap x := by
   cases h
   simp
 
-/-- In a commutative square whose two vertical maps are surjective on stalks, the residue-field
-extension induced by the top map agrees with the one induced by the bottom map. -/
+/-- In a commutative square whose vertical morphisms are surjective on stalks, the horizontal
+morphisms have the same transcendence degree of residue fields at corresponding points. -/
 private theorem trdeg_residueField_eq_of_square
     {A X B S : Scheme.{u}} (i : A ⟶ X) (j : B ⟶ S) (g : A ⟶ B) (f : X ⟶ S)
     [SurjectiveOnStalks i] [SurjectiveOnStalks j] (a : A) (hsq : g ≫ j = i ≫ f) :
@@ -708,11 +595,10 @@ private theorem trdeg_residueField_eq_of_square
     Algebra.trdeg (B.residueField (g a)) (A.residueField a) =
       Algebra.trdeg (S.residueField (f (i a))) (X.residueField (i a)) := by
   have hp : j (g a) = f (i a) := congrArg (fun k : A ⟶ S => k a) hsq
-  set eXfwd : X.residueField (i a) ≃+* A.residueField a :=
-    RingEquiv.ofBijective (i.residueFieldMap a).hom (i.bijective_residueFieldMap a) with heXfwd
-  set eBfwd : S.residueField (j (g a)) ≃+* B.residueField (g a) :=
+  let eX : X.residueField (i a) ≃+* A.residueField a :=
+    RingEquiv.ofBijective (i.residueFieldMap a).hom (i.bijective_residueFieldMap a)
+  let eB : S.residueField (j (g a)) ≃+* B.residueField (g a) :=
     RingEquiv.ofBijective (j.residueFieldMap (g a)).hom (j.bijective_residueFieldMap (g a))
-    with heBfwd
   have hring : (g.residueFieldMap a).hom.comp (j.residueFieldMap (g a)).hom =
       (i.residueFieldMap a).hom.comp
         ((f.residueFieldMap (i a)).hom.comp ((S.residueFieldCongr hp).hom).hom) := by
@@ -725,25 +611,36 @@ private theorem trdeg_residueField_eq_of_square
   let : Algebra (B.residueField (g a)) (A.residueField a) := (g.residueFieldMap a).hom.toAlgebra
   let : Algebra (S.residueField (f (i a))) (X.residueField (i a)) :=
     (f.residueFieldMap (i a)).hom.toAlgebra
-  refine Algebra.trdeg_eq_of_ringEquiv
-    (eBfwd.symm.trans (S.residueFieldCongr hp).commRingCatIsoToRingEquiv) eXfwd.symm fun b => ?_
-  have hs : (j.residueFieldMap (g a)).hom (eBfwd.symm b) = b := eBfwd.apply_symm_apply b
-  have h : (g.residueFieldMap a).hom ((j.residueFieldMap (g a)).hom (eBfwd.symm b)) =
-      (i.residueFieldMap a).hom ((f.residueFieldMap (i a)).hom
-        (((S.residueFieldCongr hp).hom).hom (eBfwd.symm b))) :=
-    DFunLike.congr_fun hring (eBfwd.symm b)
-  change eXfwd.symm ((g.residueFieldMap a).hom b) =
-    (f.residueFieldMap (i a)).hom (((S.residueFieldCongr hp).hom).hom (eBfwd.symm b))
-  calc eXfwd.symm ((g.residueFieldMap a).hom b)
-      = eXfwd.symm ((g.residueFieldMap a).hom
-          ((j.residueFieldMap (g a)).hom (eBfwd.symm b))) := by rw [hs]
-    _ = eXfwd.symm ((i.residueFieldMap a).hom ((f.residueFieldMap (i a)).hom
-          (((S.residueFieldCongr hp).hom).hom (eBfwd.symm b)))) := by rw [h]
-    _ = (f.residueFieldMap (i a)).hom
-          (((S.residueFieldCongr hp).hom).hom (eBfwd.symm b)) := eXfwd.symm_apply_apply _
+  refine (Algebra.trdeg_eq_of_ringEquiv
+    ((S.residueFieldCongr hp).symm.commRingCatIsoToRingEquiv.trans eB) eX fun s => ?_).symm
+  exact (congrArg (fun t => (i.residueFieldMap a).hom ((f.residueFieldMap (i a)).hom t))
+    ((S.residueFieldCongr hp).inv_hom_id_apply s).symm).trans
+      (DFunLike.congr_fun hring ((S.residueFieldCongr hp).inv s)).symm
 
-/-- For a dominant morphism of integral schemes the transcendence degree of the function-field
-extension is the residue-field transcendence degree at the generic point. -/
+/-- For a dominant morphism of integral schemes, the map of function fields is the map of residue
+fields at the generic point. -/
+private theorem residue_dominantFunctionFieldMap
+    {X S : Scheme.{u}} (g : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant g]
+    (hgen : g (genericPoint X) = genericPoint S) (a : S.functionField) :
+    X.residue (genericPoint X) (dominantFunctionFieldMap g a) =
+      g.residueFieldMap (genericPoint X)
+        ((S.residueFieldCongr hgen.symm).hom (S.residue (genericPoint S) a)) := by
+  have hcast : dominantFunctionFieldMap g =
+      ((S.presheaf.stalkCongr (.of_eq hgen.symm)).hom ≫ g.stalkMap (genericPoint X)).hom := by
+    dsimp [dominantFunctionFieldMap]
+    rw [stalkMap_cast_target, CommRingCat.hom_comp]
+  have hmaps :
+      (S.residue (genericPoint S) ≫ (S.residueFieldCongr hgen.symm).hom) ≫
+          g.residueFieldMap (genericPoint X) =
+        ((S.presheaf.stalkCongr (.of_eq hgen.symm)).hom ≫ g.stalkMap (genericPoint X)) ≫
+          X.residue (genericPoint X) := by
+    rw [Scheme.residue_residueFieldCongr S hgen.symm, Category.assoc,
+      Scheme.residue_residueFieldMap g (genericPoint X), Category.assoc]
+  rw [hcast]
+  exact (congrArg (fun k => k.hom a) hmaps).symm
+
+/-- For a dominant morphism of integral schemes, the transcendence degree of the function fields is
+that of the residue fields at the generic point. -/
 theorem toENat_trdeg_functionField_eq_residueFieldTrdeg_genericPoint
     {X S : Scheme.{u}} (g : X ⟶ S) [IsIntegral X] [IsIntegral S] [IsDominant g] :
     letI := (dominantFunctionFieldMap g).toAlgebra
@@ -761,33 +658,14 @@ theorem toENat_trdeg_functionField_eq_residueFieldTrdeg_genericPoint
   let : Algebra S.functionField X.functionField := (dominantFunctionFieldMap g).toAlgebra
   let : Algebra (S.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) :=
     (g.residueFieldMap (genericPoint X)).hom.toAlgebra
-  have hcompat : ∀ a, eX (dominantFunctionFieldMap g a) =
-      (g.residueFieldMap (genericPoint X)).hom (eS a) := by
-    intro a
-    have hcast : (dominantFunctionFieldMap g) =
-        ((S.presheaf.stalkCongr (.of_eq hgen.symm)).hom ≫
-          g.stalkMap (genericPoint X)).hom := by
-      dsimp [dominantFunctionFieldMap]
-      rw [stalkMap_cast_target, CommRingCat.hom_comp]
-    have hmaps :
-        ((S.residue (genericPoint S) ≫ (S.residueFieldCongr hgen.symm).hom) ≫
-          g.residueFieldMap (genericPoint X)) =
-        ((S.presheaf.stalkCongr (.of_eq hgen.symm)).hom ≫ g.stalkMap (genericPoint X)) ≫
-          X.residue (genericPoint X) := by
-      rw [Scheme.residue_residueFieldCongr S hgen.symm, Category.assoc,
-        Scheme.residue_residueFieldMap g (genericPoint X), Category.assoc]
-    have ha := congrArg (fun k => k.hom a) hmaps
-    change eX ((dominantFunctionFieldMap g) a) = _
-    rw [heX, hcast]
-    exact ha.symm
   have htr : Algebra.trdeg S.functionField X.functionField =
       Algebra.trdeg (S.residueField (g (genericPoint X))) (X.residueField (genericPoint X)) :=
-    Algebra.trdeg_eq_of_ringEquiv eS eX hcompat
+    Algebra.trdeg_eq_of_ringEquiv eS eX (residue_dominantFunctionFieldMap g hgen)
   simpa [residueFieldTranscendenceDegree] using congrArg Cardinal.toENat htr
 
-/-- The dimension formula transported across a square: for a dominant locally finite type
-morphism `g : A ⟶ B` of integral schemes sitting over `f : X ⟶ S` through maps surjective on
-stalks, the residue-field degrees may be computed along `f`. -/
+/-- Let `g : A ⟶ B` be a dominant morphism locally of finite type of integral schemes over `f : X ⟶
+S` by morphisms surjective on stalks, with `B` locally Noetherian. The dimension formula holds for
+`g` with the transcendence degrees of `f`. -/
 private theorem integralSquare_localDimension_add_residueFieldTrdeg_le
     {A X B S : Scheme.{u}} (i : A ⟶ X) (j : B ⟶ S) (g : A ⟶ B) (f : X ⟶ S)
     [IsIntegral A] [IsIntegral B] [IsDominant g] [IsLocallyNoetherian B] [LocallyOfFiniteType g]
@@ -806,8 +684,31 @@ private theorem integralSquare_localDimension_add_residueFieldTrdeg_le
   unfold residueFieldTranscendenceDegree at h02
   rwa [hgeneric] at h02
 
-/-- The dimension formula on the irreducible component of `X` through `x` attached to a minimal
-prime of `𝒪_{X,x}`. -/
+/-- For `f : X ⟶ S` locally of finite type, `f` induces a dominant
+morphism locally of finite type between the reduced closures of a point and of its image. -/
+private theorem exists_isDominant_map_reducedPointClosure
+    {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (η : X) :
+    ∃ g : (reducedPointClosure X η).subscheme ⟶ (reducedPointClosure S (f η)).subscheme,
+      g ≫ (reducedPointClosure S (f η)).subschemeι = (reducedPointClosure X η).subschemeι ≫ f ∧
+        IsDominant g ∧ LocallyOfFiniteType g := by
+  obtain ⟨g, hg⟩ := exists_map_reducedPointClosure f η
+  refine ⟨g, hg, isDominant_map_reducedPointClosure f η g hg, ?_⟩
+  have : LocallyOfFiniteType (g ≫ (reducedPointClosure S (f η)).subschemeι) := by
+    rw [hg]
+    infer_instance
+  exact locallyOfFiniteType_of_comp g (reducedPointClosure S (f η)).subschemeι
+
+/-- The generic point given by a minimal prime of the local ring at `x` specializes to `x`. -/
+theorem genericPointOfMinimalStalkPrime_specializes {X : Scheme.{u}} (x : X)
+    (p : {p : PrimeSpectrum (X.presheaf.stalk x) //
+      p.asIdeal ∈ (⊥ : Ideal (X.presheaf.stalk x)).minimalPrimes}) :
+    (genericPointOfMinimalStalkPrime x p).1 ⤳ x := by
+  have hmem : (genericPointOfMinimalStalkPrime x p).1 ∈ Set.range (X.fromSpecStalk x) :=
+    ⟨_, rfl⟩
+  rwa [Scheme.range_fromSpecStalk] at hmem
+
+/-- The dimension formula for the irreducible component of `X` through `x` given by a minimal prime
+of `𝒪_{X,x}`. -/
 theorem minimalPrime_localDimension_add_residueFieldTrdeg_le
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) [IsLocallyNoetherian S] [LocallyOfFiniteType f]
     (p : {p : PrimeSpectrum (X.presheaf.stalk x) //
@@ -816,22 +717,13 @@ theorem minimalPrime_localDimension_add_residueFieldTrdeg_le
         (residueFieldTranscendenceDegree f x : WithBot ℕ∞) ≤
       ringKrullDim (S.presheaf.stalk (f x)) +
         (genericResidueFieldTranscendenceDegreeAt f x : WithBot ℕ∞) := by
-  have hηx : (genericPointOfMinimalStalkPrime x p).1 ⤳ x := by
-    have hmem : (genericPointOfMinimalStalkPrime x p).1 ∈ Set.range (X.fromSpecStalk x) :=
-      ⟨_, rfl⟩
-    rwa [Scheme.range_fromSpecStalk] at hmem
+  have hηx := genericPointOfMinimalStalkPrime_specializes x p
   set η : X := (genericPointOfMinimalStalkPrime x p).1
   obtain ⟨z, hzx⟩ : x ∈ Set.range (reducedPointClosure X η).subschemeι :=
     mem_range_subschemeι_reducedPointClosure (specializes_iff_mem_closure.mp hηx)
   have hdim := ringKrullDim_stalk_subscheme_eq_ringKrullDim_quotient x
     (reducedPointClosure X η) z hzx p (subschemeι_reducedPointClosure_genericPoint X η).symm
-  obtain ⟨g, hg⟩ := exists_map_reducedPointClosure f η
-  have : IsDominant g := isDominant_map_reducedPointClosure f η g hg
-  have : LocallyOfFiniteType (g ≫ (reducedPointClosure S (f η)).subschemeι) := by
-    rw [hg]
-    infer_instance
-  have : LocallyOfFiniteType g :=
-    locallyOfFiniteType_of_comp g (reducedPointClosure S (f η)).subschemeι
+  obtain ⟨g, hg, _, _⟩ := exists_isDominant_map_reducedPointClosure f η
   have : IsLocallyNoetherian (reducedPointClosure S (f η)).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (reducedPointClosure S (f η)).subschemeι
   have hformula := integralSquare_localDimension_add_residueFieldTrdeg_le
@@ -850,21 +742,11 @@ theorem minimalPrime_localDimension_add_residueFieldTrdeg_le
       genericResidueFieldTranscendenceDegreeAt f x :=
     le_iSup_of_le (⟨genericPointOfMinimalStalkPrime x p, specializes_iff_mem_closure.mp hηx⟩ :
       {ξ : genericPoints X // x ∈ closure ({(ξ.1 : X)} : Set X)}) le_rfl
-  calc
-    ringKrullDim (X.presheaf.stalk x ⧸ p.1.asIdeal) +
-          (residueFieldTranscendenceDegree f x : WithBot ℕ∞) =
-        ringKrullDim ((reducedPointClosure X η).subscheme.presheaf.stalk z) +
-          (residueFieldTranscendenceDegree f ((reducedPointClosure X η).subschemeι z) :
-            WithBot ℕ∞) := by
-      rw [← hdim, hzx]
-    _ ≤ ringKrullDim ((reducedPointClosure S (f η)).subscheme.presheaf.stalk (g z)) +
-          (residueFieldTranscendenceDegree f η : WithBot ℕ∞) := hformula
-    _ ≤ ringKrullDim (S.presheaf.stalk (f x)) +
-          (genericResidueFieldTranscendenceDegreeAt f x : WithBot ℕ∞) :=
-      add_le_add htarget (WithBot.coe_le_coe.mpr htrdeg)
+  rw [← hdim, ← congrArg (residueFieldTranscendenceDegree f) hzx]
+  exact hformula.trans (add_le_add htarget (WithBot.coe_le_coe.mpr htrdeg))
 
-/-- For a nonempty family `d` in `ℕ∞` and `a : ℕ∞`, adding `a` on the right commutes with the
-supremum in `WithBot ℕ∞`: `(⨆ i, d i) + a = ⨆ i, (d i + a)`. -/
+/-- Adding an element of `ℕ∞` commutes with the supremum in `WithBot ℕ∞` of a nonempty family in
+`ℕ∞`. -/
 theorem withBot_iSup_add_right {ι : Sort*} [Nonempty ι] (d : ι → ℕ∞) (a : ℕ∞) :
     (⨆ i, (d i : WithBot ℕ∞)) + (a : WithBot ℕ∞) = ⨆ i, ((d i + a : ℕ∞) : WithBot ℕ∞) := by
   calc
@@ -874,11 +756,10 @@ theorem withBot_iSup_add_right {ι : Sort*} [Nonempty ι] (d : ι → ℕ∞) (a
     _ = ((⨆ i, d i + a : ℕ∞) : WithBot ℕ∞) := by rw [ENat.iSup_add]
     _ = ⨆ i, ((d i + a : ℕ∞) : WithBot ℕ∞) := WithBot.coe_iSup (OrderTop.bddAbove _)
 
-/-- **Stacks 0BAE.** The general dimension formula: for a morphism `f : X ⟶ S` locally of finite
-type over a locally Noetherian scheme and a point `x` of `X`,
-`dim 𝒪_{X,x} + trdeg_{κ(f x)} κ(x) ≤ dim 𝒪_{S,f x} + E`, where `E` is the supremum of
-`trdeg_{κ(f ξ)} κ(ξ)` over the generic points `ξ` of the irreducible components of `X`
-containing `x`. -/
+/-- **Stacks 0BAE.** Let `f : X ⟶ S` be locally of finite type with `S` locally Noetherian. Then
+`dim 𝒪_{X,x} + trdeg_{κ(f x)} κ(x) ≤ dim 𝒪_{S,f x} + E`, where `E` is the supremum of the
+transcendence degrees of the residue fields at the generic points of the irreducible components of
+`X` through `x`. -/
 @[stacks 0BAE,
   ega "IV 13.3.4" "partial",
   ega "IV 5.5.6" "partial",
@@ -919,10 +800,9 @@ theorem ringKrullDim_stalk_add_residueFieldTranscendenceDegree_le {X S : Scheme.
   rw [WithBot.coe_add, hdcast p]
   exact minimalPrime_localDimension_add_residueFieldTrdeg_le f x p
 
-/-- **Stacks 0BAG.** The dimension of the source of a morphism locally of finite type over a
-locally Noetherian scheme is at most the dimension of the target plus the supremum of the
-residue-field transcendence degrees at the generic points of the irreducible components of the
-source. -/
+/-- **Stacks 0BAG.** The dimension of a scheme `X` locally of finite type over a locally Noetherian
+scheme `Y` is at most `dim Y` plus the supremum of the transcendence degrees of the residue fields
+at the generic points of the irreducible components of `X`. -/
 @[stacks 0BAG, ega "IV 5.6.6" "more general"]
 theorem topologicalKrullDim_le_add_iSup_residueFieldTrdeg
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsLocallyNoetherian Y] [LocallyOfFiniteType f] :

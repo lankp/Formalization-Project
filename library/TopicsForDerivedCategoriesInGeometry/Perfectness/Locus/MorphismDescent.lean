@@ -87,7 +87,7 @@ private theorem surjective_toScheme_map_of_isPullback {X' X : (BigFppfOver B S h
     intro x
     obtain ⟨x', hx'⟩ := he ⟨x, rfl⟩
     obtain ⟨v, rfl⟩ := hb x'
-    obtain ⟨w, hw, -⟩ := exists_point_of_isPullback_presheaf B S hS sq x v
+    obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS sq x v
       (hx'.symm.trans (pointsMap_comp_apply B S hS b u v).symm)
     exact ⟨w, hw⟩
   exact (MorphismProperty.relative_map_iff (F := yoneda)
@@ -163,7 +163,7 @@ theorem isPerfect_openSubspaceOfPoints_ι_comp {X' X Z : (BigFppfOver B S hS)ᵒ
   have hα' : Perfect (T.map α) :=
     perfect_of_comp_of_surjective_of_flat (T.map p) (T.map α) (T.map_comp p α ▸ hpα)
   exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _
-    (perfect_isEtaleLocalOnSourceAndTarget inferInstance) hX₀ hZ _).mpr
+    Perfect.isEtaleLocalOnSourceAndTarget hX₀ hZ _).mpr
     ⟨U, Wz, a, c, α, haEtale, hcEtale, haSurj, hα.symm, hα'⟩
 
 end DCAG.Perfectness

@@ -2,34 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/CompositionApplicationLaw.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedAssociatorToTensor
+public import Mathlib
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
+public import Preliminaries.Categories.FiberedInGroupoidsEquiv
+public import Preliminaries.Categories.TwoFibreProductOver
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationCompositionReduction
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCompositionTransposePinning
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedApplicationArbitrarySource
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationUnitLaw
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedAssociatorToTensor
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedComposition
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
 public import Preliminaries.CohomologyOnSites.InternalHom.CurryingAssociativity
-public import Preliminaries.CohomologyOnSites.InternalHom.DualityDescentDiagrams
-public import Preliminaries.CohomologyOnSites.TensorComplex.AssociatorOnLocalSections
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCompositionTransposePinning
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingOnModels
+public import Preliminaries.CohomologyOnSites.TensorComplex.AssociatorSections
+public import Preliminaries.CohomologyOnSites.KFlat.ChosenResolution
+public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
+public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
+public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
+public import Preliminaries.ModulesOnSites.RingedToposHom
+public import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
+public import Preliminaries.ModulesOnSites.Sheaf.SiteEquivalenceTransport
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.ModulesOnSites.Sites.OverMapComp
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSiteOfPresentation
+public import Preliminaries.MoreOnAlgebra.FibreProduct
+public import Preliminaries.MoreOnAlgebra.MilnorPatching.Relative
+public import Preliminaries.SetTheory.Coverings
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
+public import Preliminaries.SheavesOfModules.Exactness
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
+public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Descent.SingletonCoalgebra
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.Hypercover.ZeroOver
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+public import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
+public import Preliminaries.Stacks.Quasicoherent.Descent.Smallness
 
 /-!
-# Composition against application in `D(O_X)`
+# Composition and evaluation in `D(O_X)`
 
-Let `(X, O_X)` be a ringed space and let `K`, `L`, `M` be objects of `D(O_X)`.  Write
-`cmp : RSheafHom(L, M) ⊗^L RSheafHom(K, L) ⟶ RSheafHom(K, M)` for the composition morphism of
-Stacks 0A8V and `ε_{K,M} : RSheafHom(K, M) ⊗^L K ⟶ M` for the application morphism of
-Stacks 08J8.  Then
-
-`(cmp ⊗ 1_K) ≫ ε_{K,M} = α ≫ (1 ⊗ ε_{K,L}) ≫ ε_{L,M}`:
-
-applying a composite is applying the two factors in turn.
+Let `(X, O_X)` be a ringed space. For complexes `P`, `J`, `I` of `O_X`-modules with `J` and `I`
+K-injective, the composition morphism `RSheafHom(J, I) ⊗^L RSheafHom(P, J) ⟶ RSheafHom(P, I)` is
+compatible with the evaluation morphisms `RSheafHom(K, M) ⊗^L K ⟶ M`. The evaluation of a composite
+is the composite of the evaluations.
 
 ## Main results
 
+* `DCAG.SheafOfModules.derivedSheafHomCounit_homComparison`: the evaluation morphism is the
+  evaluation of complexes.
+* `DCAG.SheafOfModules.homComparison_derivedSheafHomComposition`: the composition morphism is the
+  one of complexes.
 * `DCAG.SheafOfModules.derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit_model`:
-  the identity on the classes of complexes `P`, `J`, `I` with `J` and `I` K-injective.
+  the compatibility on complexes.
 -/
 
 @[expose] public noncomputable section
@@ -37,12 +70,6 @@ applying a composite is applying the two factors in turn.
 open CategoryTheory CategoryTheory.MonoidalCategory TopologicalSpace Opposite AlgebraicGeometry
 
 universe u
-
-/-- **Composition against application, transported along comparisons**, for an arbitrary
-bifunctor `F`.  The conclusion is an identity of morphisms out of `F(F(RH, RG), QP)`; after
-precomposition with the invertible `F(F(σH, σG), QP)` both sides are computed by the hypotheses
-on the source side of the comparisons `σ`. -/
-private alias comp_app_descent := DCAG.Cohomology.DualityDescent.comp_app_descent
 
 namespace DCAG.SheafOfModules
 
@@ -59,16 +86,17 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-/-- The comparison `Q(SheafHom(B, C)) ⟶ RSheafHom(QB, QC)` of Stacks 08DM. -/
+/-- The comparison `Q(SheafHom(B, C)) ⟶ RSheafHom(QB, QC)`. It is reducible since it only
+abbreviates the comparison on the ringed site. -/
 abbrev homComparisonSpace (B C : CochainComplex (StructureSheafModules Rc) ℤ) :
     DerivedCategory.Q.obj (RingedSite.sheafHomComplex (ringedSite Rc) B C).obj ⟶
       ((derivedSheafHom Rc).obj (op (DerivedCategory.Q.obj B))).obj (DerivedCategory.Q.obj C) :=
   RingedSite.strictlyPerfectHomComparison (ringedSite Rc)
     (RingedSite.derivedInternalHomOfBifunctor (ringedSite Rc)) B C
 
-/-- **The application morphism of Stacks 08J8 against a cochain-level transpose.**  For complexes
-`A`, `B`, `C` of `O_X`-modules and `f : A ⟶ SheafHom(B, C)`,
-`(Q f ⊗ 1) ≫ (σ ⊗ 1) ≫ ε = t_{A,B} ≫ Q(curry f)`, with no hypothesis on the complexes. -/
+/-- Let `f : A ⟶ SheafHom(B, C)` be a morphism of complexes, `σ` the comparison
+`Q(SheafHom(B, C)) ⟶ RSheafHom(QB, QC)`, `ε` the evaluation and `t` the morphism from the derived to
+the total tensor product. Then `(Q f ⊗ 1) ≫ (σ ⊗ 1) ≫ ε = t ≫ Q(curry f)`. -/
 theorem derivedSheafHomCounit_homComparison_curry
     (A B C : CochainComplex (StructureSheafModules Rc) ℤ)
     (f : A ⟶ (RingedSite.sheafHomComplex (ringedSite Rc) B C).obj) :
@@ -77,43 +105,34 @@ theorem derivedSheafHomCounit_homComparison_curry
         derivedSheafHomCounit Rc (DerivedCategory.Q.obj B) (DerivedCategory.Q.obj C) =
       (canonicalDerivedTensorProduct (ringedSite Rc)).toTensor A B ≫
         DerivedCategory.Q.map (RingedSite.curryHomEquiv (ringedSite Rc) A B C f) := by
-  obtain ⟨B', v, hB', _⟩ := DCAG.SheafOfModules.exists_kFlat_quasiIso (ringedSite Rc) B
-  have h := RingedSite.derivedApplication_curryingSquare_toTensor (ringedSite Rc) A B B' C v
-    hB' _ _ (RingedSite.strictlyPerfectHomComparison_naturality_source (ringedSite Rc)
-      (RingedSite.derivedInternalHomOfBifunctor (ringedSite Rc)) B B' C v).symm
-    (RingedSite.derivedSheafHomGlobalSectionsEquiv_precomposedHomComparisonClass (ringedSite Rc)
-      (RingedSite.derivedInternalHomOfBifunctor (ringedSite Rc)) B' C _ hB'
-      (RingedSite.isKFlat_kFlatHomResolution (ringedSite Rc) B' C)
-      (RingedSite.kFlatHomResolutionMap (ringedSite Rc) B' C)) f
-  rw [derivedSheafHomCounit_eq, derivedSheafHomTensorEquiv_eq, h]
+  have h := RingedSite.derivedCurryHomEquiv_Q_map_comp_strictlyPerfectHomComparison
+    (ringedSite Rc) A B C f
+  rw [RingedSite.derivedCurryHomEquiv_apply, Functor.map_comp, NatTrans.comp_app, Category.assoc,
+    RingedSite.derivedSheafHomCounit_eq] at h
+  rw [derivedSheafHomCounit_eq, derivedSheafHomTensorEquiv_eq]
+  convert h using 2
 
-/-- **The application morphism of Stacks 08J8 is the cochain-level evaluation**, conjugated by
-the comparison `σ` of Stacks 08DM and the canonical map `t` of Stacks 06YU:
-`(σ ⊗ 1) ≫ ε = t ≫ Q(ev)`, with no hypothesis on the complexes. -/
+/-- Let `σ : Q(SheafHom(B, C)) ⟶ RSheafHom(QB, QC)` be the comparison and `t` the morphism from the
+derived to the total tensor product. Then `(σ ⊗ 1) ≫ ε = t ≫ Q(ev)` for the evaluations `ε` in
+`D(O_X)` and `ev` of complexes. -/
 theorem derivedSheafHomCounit_homComparison (B C : CochainComplex (StructureSheafModules Rc) ℤ) :
     ((derivedTensor Rc).map (homComparisonSpace Rc B C)).app (DerivedCategory.Q.obj B) ≫
         derivedSheafHomCounit Rc (DerivedCategory.Q.obj B) (DerivedCategory.Q.obj C) =
       (canonicalDerivedTensorProduct (ringedSite Rc)).toTensor _ B ≫
         DerivedCategory.Q.map (RingedSite.cochainEvaluation (ringedSite Rc) B C) := by
   have h := derivedSheafHomCounit_homComparison_curry Rc _ B C (𝟙 _)
-  have hce : RingedSite.curryHomEquiv (ringedSite Rc) _ B C
-      (𝟙 (RingedSite.sheafHomComplex (ringedSite Rc) B C).obj) =
-      RingedSite.cochainEvaluation (ringedSite Rc) B C := by
-    rw [← RingedSite.curryHomEquiv_symm_cochainEvaluation]
-    exact (RingedSite.curryHomEquiv (ringedSite Rc) _ B C).apply_symm_apply _
-  simpa only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp, hce] using h
+  rw [RingedSite.cochainEvaluation]
+  simpa only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] using h
 
-/-- The composition morphism of Stacks 0A8V on a ringed space is the ringed-site one at the derived
-internal Hom of the bifunctor. -/
+/-- The composition morphism on a ringed space is the one on its ringed site. -/
 theorem derivedSheafHomComposition_eq_ofBifunctor
     (K L M : DerivedCategory (StructureSheafModules Rc)) :
     derivedSheafHomComposition Rc K L M = RingedSite.derivedSheafHomComposition (ringedSite Rc)
       (canonicalDerivedTensorProduct (ringedSite Rc))
       (RingedSite.derivedInternalHomOfBifunctor (ringedSite Rc)) K L M := rfl
 
-/-- **The composition morphism of Stacks 0A8V against the comparison of Stacks 08DM**: conjugated
-by `σ` on both tensor factors and on the target, it is the class of the transpose of the double
-contraction. -/
+/-- Under the comparisons `Q(SheafHom(-, -)) ⟶ RSheafHom(Q-, Q-)`, the composition morphism is the
+one given by the double contraction of complexes. -/
 theorem homComparison_derivedSheafHomComposition
     (P J I : CochainComplex (StructureSheafModules Rc) ℤ) :
     ((derivedTensor Rc).map (homComparisonSpace Rc J I)).app
@@ -129,7 +148,7 @@ theorem homComparison_derivedSheafHomComposition
   rw [derivedSheafHomComposition_eq_ofBifunctor]
   exact (Category.assoc _ _ _).symm.trans h
 
-/-- The canonical map of Stacks 06YU is natural in its second complex. -/
+/-- The morphism from the derived to the total tensor product is natural in the second complex. -/
 theorem toTensor_naturality_right (A : CochainComplex (StructureSheafModules Rc) ℤ)
     {B B' : CochainComplex (StructureSheafModules Rc) ℤ} (g : B ⟶ B') :
     ((derivedTensor Rc).obj (DerivedCategory.Q.obj A)).map (DerivedCategory.Q.map g) ≫
@@ -141,9 +160,9 @@ theorem toTensor_naturality_right (A : CochainComplex (StructureSheafModules Rc)
         (DerivedCategory.Q.map (𝟙 A))).app (DerivedCategory.Q.obj B) =
       𝟙 (((canonicalDerivedTensorProduct (ringedSite Rc)).tensor.obj
         (DerivedCategory.Q.obj A)).obj (DerivedCategory.Q.obj B)) :=
-    (congrArg (fun φ => ((canonicalDerivedTensorProduct (ringedSite Rc)).tensor.map φ).app
+    (congrArg (fun φ ↦ ((canonicalDerivedTensorProduct (ringedSite Rc)).tensor.map φ).app
           (DerivedCategory.Q.obj B)) (CategoryTheory.Functor.map_id DerivedCategory.Q A)).trans
-      (congrArg (fun ψ => NatTrans.app ψ (DerivedCategory.Q.obj B))
+      (congrArg (fun ψ ↦ NatTrans.app ψ (DerivedCategory.Q.obj B))
         (CategoryTheory.Functor.map_id (canonicalDerivedTensorProduct (ringedSite Rc)).tensor
           (DerivedCategory.Q.obj A)))
   exact (Category.id_comp (((canonicalDerivedTensorProduct (ringedSite Rc)).tensor.obj
@@ -159,8 +178,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
 attribute [local instance 10000] CochainComplex.symmetricCategory
 attribute [local instance 100000] monoidalCategoryStructComplexesAC
 
-/-- **The associator of total tensor complexes**, at the `Tot` spelling of its source and
-target. -/
+/-- The associator of total tensor products of complexes. -/
 def associatorTot (A B D : CochainComplex (StructureSheafModules Rc) ℤ) :
     ((Tensor.tensorComplex (ringedSite Rc).O).obj
         (((Tensor.tensorComplex (ringedSite Rc).O).obj A).obj B)).obj D ⟶
@@ -168,7 +186,7 @@ def associatorTot (A B D : CochainComplex (StructureSheafModules Rc) ℤ) :
         (((Tensor.tensorComplex (ringedSite Rc).O).obj B).obj D) :=
   (α_ A B D).hom
 
-/-- The associator of total tensor complexes reassociates an iterated local pure tensor. -/
+/-- The associator of total tensor products on local pure tensors. -/
 theorem associatorTot_tensorComplexSection (A B D : CochainComplex (StructureSheafModules Rc) ℤ)
     (W : Opens X) (a b d j : ℤ) (h : a + b + d = j) (h' : a + (b + d) = j)
     (x : (A.X a).val.obj (op W)) (y : (B.X b).val.obj (op W)) (z : (D.X d).val.obj (op W)) :
@@ -179,10 +197,8 @@ theorem associatorTot_tensorComplexSection (A B D : CochainComplex (StructureShe
         (RingedSite.tensorComplexSection (ringedSite Rc) b d (b + d) rfl y z) :=
   RingedSite.associator_tensorComplexSection (ringedSite Rc) A B D W a b d j h h' x y z
 
-/-- **The double contraction, transposed twice, is evaluation twice**: the morphism
-`Tot(Tot(SheafHom(J, I) ⊗ SheafHom(P, J)) ⊗ P) ⟶ I` obtained from the double contraction by the
-currying bijection of Stacks 0A90 twice is the associator of total tensor complexes followed by
-`1 ⊗ ev_{P,J}` and `ev_{J,I}`. -/
+/-- The double contraction `Tot(Tot(SheafHom(J, I) ⊗ SheafHom(P, J)) ⊗ P) ⟶ I` is the associator
+followed by the evaluations of `SheafHom(P, J)` at `P` and of `SheafHom(J, I)` at `J`. -/
 theorem curryHomEquiv_curryHomEquiv_doubleContraction_space
     (P J I : CochainComplex (StructureSheafModules Rc) ℤ) :
     RingedSite.curryHomEquiv (ringedSite Rc) _ P I
@@ -215,7 +231,7 @@ theorem curryHomEquiv_curryHomEquiv_doubleContraction_space
             (RingedSite.sheafHomTensorCurryIso (ringedSite Rc)
               (RingedSite.sheafHomComplex (ringedSite Rc) P J).obj P I).inv_hom_id).trans
         (Category.comp_id _))
-  have h3 := RingedSite.curryHomEquiv_homMap_source (ringedSite Rc) J
+  have h3 := RingedSite.curryHomEquiv_homMap (ringedSite Rc) J
     (((Tensor.tensorComplex (ringedSite Rc).O).obj
       (RingedSite.sheafHomComplex (ringedSite Rc) P J).obj).obj P)
     I (RingedSite.cochainEvaluation (ringedSite Rc) P J)
@@ -231,7 +247,7 @@ attribute [local instance] DCAG.SheafOfModules.monoidalSpace'
 attribute [local instance 10000] CochainComplex.symmetricCategory
 attribute [local instance 100000] monoidalCategoryStructComplexesAC
 
-/-- `DCAG.SheafOfModules.derivedAssociator_toTensor` at the `Tot` spelling. -/
+/-- The morphism from the derived to the total tensor product is compatible with the associators. -/
 theorem derivedAssociator_toTensor_tot (A B D : CochainComplex (StructureSheafModules Rc) ℤ) :
     ((derivedTensor Rc).map ((canonicalDerivedTensorProduct (ringedSite Rc)).toTensor A B)).app
         (DerivedCategory.Q.obj D) ≫
@@ -243,7 +259,7 @@ theorem derivedAssociator_toTensor_tot (A B D : CochainComplex (StructureSheafMo
       (canonicalDerivedTensorProduct (ringedSite Rc)).toTensor A _ :=
   derivedAssociator_toTensor Rc A B D
 
-/-- The double contraction transposed twice, read in `D(O_X)`. -/
+/-- The double contraction in `D(O_X)` is the associator followed by the two evaluations. -/
 theorem Q_map_curryHomEquiv_curryHomEquiv_doubleContraction
     (P J I : CochainComplex (StructureSheafModules Rc) ℤ) :
     DerivedCategory.Q.map (RingedSite.curryHomEquiv (ringedSite Rc) _ P I
@@ -262,7 +278,7 @@ theorem Q_map_curryHomEquiv_curryHomEquiv_doubleContraction
           (RingedSite.sheafHomComplex (ringedSite Rc) P J).obj P) ≫ ·)
       (DerivedCategory.Q.map_comp _ _))
 
-/-- The associativity constraint of `D(O_X)` is natural in its first two variables. -/
+/-- The associator of `D(O_X)` is natural in its first two variables. -/
 theorem derivedAssociatorHom_naturality_left_middle
     {A A' B B' : DerivedCategory (StructureSheafModules Rc)}
     (D : DerivedCategory (StructureSheafModules Rc)) (a : A' ⟶ A) (b : B' ⟶ B) :
@@ -275,11 +291,8 @@ theorem derivedAssociatorHom_naturality_left_middle
     Category.id_comp, Category.comp_id] at h
   exact h
 
-/-- **Applying a composite is applying the two factors in turn**, on the classes of complexes
-`P`, `J`, `I` with `J` and `I` K-injective: for the composition morphism `cmp` of Stacks 0A8V
-and the application morphisms `ε` of Stacks 08J8,
-
-`(cmp ⊗ 1) ≫ ε_{P,I} = α ≫ (1 ⊗ ε_{P,J}) ≫ ε_{J,I}`. -/
+/-- Let `P`, `J`, `I` be complexes with `J` and `I` K-injective. The composition morphism `cmp` and
+the evaluations `ε` satisfy `(cmp ⊗ 1) ≫ ε = α ≫ (1 ⊗ ε) ≫ ε`. -/
 theorem derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit_model
     (P J I : CochainComplex (StructureSheafModules Rc) ℤ) [J.IsKInjective] [I.IsKInjective] :
     ((derivedTensor Rc).map (derivedSheafHomComposition Rc (DerivedCategory.Q.obj P)
@@ -297,7 +310,8 @@ theorem derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit_model
     RingedSite.isIso_strictlyPerfectHomComparison_of_isKInjective _ _ _ _
   have hPJ : IsIso (homComparisonSpace Rc P J) :=
     RingedSite.isIso_strictlyPerfectHomComparison_of_isKInjective _ _ _ _
-  exact comp_app_descent (derivedTensor Rc) (homComparisonSpace Rc J I)
+  exact DCAG.Cohomology.DualityDescent.comp_app_descent (derivedTensor Rc)
+    (homComparisonSpace Rc J I)
     (homComparisonSpace Rc P J) (homComparisonSpace Rc P I) hJI hPJ
     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     (homComparison_derivedSheafHomComposition Rc P J I)

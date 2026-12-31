@@ -60,8 +60,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -114,7 +112,7 @@ theorem exists_natTrans_distinguished_counit_idealSheaf (hf : IsProperHom f) (hf
   refine ⟨d.inv ≫ Functor.whiskerLeft (Dqc Y).ι δ, fun A ↦ ?_⟩
   let e₁ : (transformOver f f (diagIdeal f)).obj A.obj ≅
       (transformOver f f (idealSheaf f)).obj A.obj :=
-    (kernelFunctor (pullback.fst f f) (pullback.snd f f) A.obj).mapIso e
+    asIso ((transformOverMap f f e.hom).app A.obj)
   have := isIso_structureBaseChange_app f hf.2.1.2 (isQuasiSeparated_of_isProper hf) hfl A.property
   let T := spanTransform_distinguished (pullback.fst f f) (pullback.snd f f) _ hab A.obj
   let e₂ := asIso ((structureBaseChange f).app A.obj)

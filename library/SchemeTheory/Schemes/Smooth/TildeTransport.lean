@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/TildeTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,50 +11,26 @@ public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 
 /-!
-# Modules over the global sections of an affine scheme as sheaves of modules
+# Modules over the global sections of an affine scheme
 
-Let `T` be an affine scheme and let `A = Γ(T, ⊤)` be its ring of global sections. Mathlib's
-`AlgebraicGeometry.tilde.adjunction` presents every `A`-module as the module of global sections
-of a sheaf of modules, but only on `Spec A` on the nose. This file transports that presentation
-along the isomorphism `T ≅ Spec Γ(T, ⊤)` of `AlgebraicGeometry.Scheme.isoSpec`, so that it
-applies to an arbitrary affine scheme.
+Let `T` be an affine scheme with `A = Γ(T, ⊤)`. Every `A`-module `M` is the module of global
+sections of a sheaf of modules on `T`: the sheaf `M^~` on `Spec A`, transported along `T ≅ Spec A`.
 
 ## Main definitions
 
-* `DCAG.Modules.specModules M` is the sheaf of modules on `T` attached to a
-  `Γ(T, ⊤)`-module `M`: the sheaf `M^~` on `Spec Γ(T, ⊤)`, pushed forward along
-  `T.isoSpec.inv`.
-* `DCAG.Modules.specModulesEquiv` is the isomorphism `M ≃ Γ(specModules M, ⊤)` of
-  `Γ(T, ⊤)`-modules.
-* `DCAG.Modules.specModulesLift` is the morphism `specModules M ⟶ P` attached to a
-  `Γ(T, ⊤)`-linear map from `M` to the global sections of a sheaf of modules `P` on `T`.
+* `DCAG.Modules.specModules`: the sheaf of modules on `T` attached to `M`.
+* `DCAG.Modules.specModulesEquiv`: the isomorphism of `M` with its global sections.
+* `DCAG.Modules.specModulesLift`: the morphism to a sheaf of modules `P` given by a linear map `M →
+  Γ(P, ⊤)`.
 
 ## Main results
 
-* `DCAG.Modules.specModulesLift_app_top`: `specModulesLift` induces the given linear map on
-  global sections.
-* `DCAG.Modules.exists_modules_globalSections` packages the three together: every module over
-  the global sections of an affine scheme is the module of global sections of a sheaf of modules,
-  adjointly.
+* `DCAG.Modules.specModulesLift_app_top`: the morphism induces the linear map on global sections.
 
 ## Implementation notes
 
-Write `u = T.isoSpec.hom` and `v = T.isoSpec.inv`. The transport is by *pushforward* rather than
-pullback, in both directions: `Γ((pushforward w).obj Q, U) = Γ(Q, w ⁻¹ᵁ U)` holds by definition
-and `w ⁻¹ᵁ ⊤ = ⊤`, so on global sections the pushforward functors do nothing at all, whereas the
-sections of a pullback are not computable in closed form. Concretely, `specModules M` is
-`v_*(M^~)` and the identification `Γ(specModules M, ⊤) = Γ(M^~, ⊤)` is a reflexivity; the
-morphism attached to a linear map is obtained by pushing the morphism `M^~ ⟶ u_*P` produced by
-`tilde.adjunction` forward along `v` and using `DCAG.Modules.pushforwardIsoSpecCompIso`, the
-identification `u_* ⋙ v_* ≅ 𝟭` coming from `u ≫ v = 𝟙`.
-
-The only thing that is *not* a reflexivity is the comparison of the two `Γ(T, ⊤)`-module
-structures on those global sections. On `Γ(Q, ⊤)` for `Q` a sheaf of modules on `Spec A`,
-Mathlib's instance restricts scalars along `Scheme.ΓSpecIso A`, while on `Γ(w_*Q, ⊤)` the module
-structure restricts scalars along `w.appTop`; the two agree because
-`T.isoSpec.inv.appTop = (Scheme.ΓSpecIso Γ(T, ⊤)).inv`
-(`DCAG.Modules.isoSpec_inv_appTop`). That comparison is what
-`DCAG.Modules.pushforwardTopEquiv` and `DCAG.Modules.pushforwardHomTopEquiv` record.
+The transport is the pushforward along `T.isoSpec.inv`, because the global sections of a pushforward
+are those of the sheaf by definition.
 
 ## References
 
@@ -100,11 +77,6 @@ variable {T : Scheme.{u}} [IsAffine T]
 
 /-! ### Global sections along `Scheme.isoSpec` -/
 
-/- These two are about `AlgebraicGeometry.Scheme.isoSpec` of an affine scheme, not about
-`AlgebraicGeometry.IsAffineOpen.isoSpec` of an affine open: Mathlib's homonyms
-`IsAffineOpen.isoSpec_hom_appTop`/`isoSpec_inv_appTop` carry the extra comparison
-`U.topIso` between `Γ(U, ⊤)` and `Γ(X, U)`, which has no counterpart here. -/
-
 /-- On global sections `AlgebraicGeometry.Scheme.isoSpec` is the canonical identification
 `Γ(Spec Γ(T, ⊤), ⊤) ≅ Γ(T, ⊤)`. -/
 theorem isoSpec_hom_appTop : T.isoSpec.hom.appTop = (Scheme.ΓSpecIso Γ(T, ⊤)).hom := by
@@ -134,9 +106,8 @@ theorem pushforwardIsoSpecCompIso_app_top (P : T.Modules) (x : Γ(P, (⊤ : T.Op
     Scheme.Modules.pushforward_obj_obj, TopologicalSpace.Opens.map_top]
   exact map_leTop_top x
 
-/-- **The sheaf of modules on an affine scheme attached to a module over its global sections.**
-For `T` an affine scheme and `M` a `Γ(T, ⊤)`-module, this is the sheaf `M^~` on `Spec Γ(T, ⊤)`
-transported to `T` along `T ≅ Spec Γ(T, ⊤)`. -/
+/-- The sheaf of modules on an affine scheme `T` attached to a `Γ(T, ⊤)`-module `M`: the sheaf `M^~`
+on `Spec Γ(T, ⊤)`, transported to `T`. -/
 noncomputable def specModules (M : ModuleCat.{u} Γ(T, ⊤)) : T.Modules :=
   (Scheme.Modules.pushforward T.isoSpec.inv).obj (tilde M)
 
@@ -181,8 +152,7 @@ def pushforwardHomTopEquiv (P : T.Modules) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- **A module over the global sections of an affine scheme is the module of global sections of
-`DCAG.Modules.specModules`.** -/
+/-- The module `M` is the module of global sections of `DCAG.Modules.specModules M`. -/
 noncomputable def specModulesEquiv (M : ModuleCat.{u} Γ(T, ⊤)) :
     M ≃ₗ[Γ(T, ⊤)] Γ(specModules M, (⊤ : T.Opens)) :=
   (tilde.isoTop M).toLinearEquiv.trans (pushforwardTopEquiv (tilde M))
@@ -198,7 +168,7 @@ noncomputable def specModulesLift (M : ModuleCat.{u} Γ(T, ⊤)) (P : T.Modules)
           ((pushforwardHomTopEquiv P).toLinearMap ∘ₗ g))) ≫
     pushforwardIsoSpecCompIso.hom.app P
 
-/-- **`DCAG.Modules.specModulesLift` induces the given linear map on global sections.** -/
+/-- `DCAG.Modules.specModulesLift` induces the given linear map on global sections. -/
 theorem specModulesLift_app_top (M : ModuleCat.{u} Γ(T, ⊤)) (P : T.Modules)
     (g : M →ₗ[Γ(T, ⊤)] Γ(P, (⊤ : T.Opens))) (m : M) :
     (specModulesLift M P g).app ⊤ (specModulesEquiv M m) = g m := by
@@ -234,5 +204,3 @@ theorem exists_modules_globalSections (T : Scheme.{u}) [IsAffine T] (M : Type u)
       specModulesLift_app_top (ModuleCat.of Γ(T, ⊤) M) P g⟩⟩
 
 end DCAG.Modules
-
-end

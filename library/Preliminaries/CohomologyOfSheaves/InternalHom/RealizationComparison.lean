@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/RealizationComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,47 +11,20 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.Defs
 public import Preliminaries.DerivedCategories.ComponentIso
 
 /-!
-# Comparing two realizations of the internal Hom complex
+# The uniqueness of the internal Hom complex
 
-Let `(X, O_X)` be a ringed space and let `K` and `I` be cochain complexes of `O_X`-modules.
-A realization `DCAG.SheafOfModules.SheafHomComplex Rc K I` of the internal Hom complex
-`SheafHom^•(K, I)` is a complex of `O_X`-modules together with an identification of its
-complexes of sections with the Hom complexes of the restrictions, compatible with further
-restriction and with the action of local sections of the structure sheaf. Two realizations are
-therefore canonically isomorphic: on sections over an open `U` the isomorphism is the
-identification of the first realization followed by the inverse of the identification of the
-second, and that formula determines it.
-
-This file constructs that canonical isomorphism, records the formula characterizing it on
-sections, identifies it as the map induced by the two identity morphisms, and proves that it is
-the *only* such map, so that any later use of it is checkable against the formula.
+Let `K` and `I` be complexes of modules on a ringed space. An internal Hom complex of `K` and `I` is
+determined by its sections, the Hom complexes of the restrictions. So any two are canonically
+isomorphic.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.isoOfRealizations`: the canonical isomorphism between the complexes
-  underlying two realizations of the internal Hom complex of the same pair of complexes.
+* `DCAG.SheafOfModules.SheafHomComplex.isoOfRealizations`: the canonical isomorphism.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isoOfRealizations_sectionsIso`: on sections over an open `U`, the
-  canonical isomorphism transports the section identification of the source realization to the
-  section identification of the target one.
-
-## Implementation notes
-
-A morphism of sheaves of modules is a morphism of the underlying presheaves of modules, hence
-is given by its action on sections over each open, additive, linear over the structure sheaf and
-compatible with restriction. The three conditions are supplied by `compareFun_add`,
-`compareFun_smul` and `compareFun_restrict`, the latter two from the two naturality fields of the
-realizations; that the degreewise maps commute with the differentials is read off from the
-identifications being isomorphisms of *complexes* of abelian groups.
-
-The naturality fields of `SheafHomComplex` compare a section over `U`, evaluated at an open
-`W ≤ V ≤ U`, with a section over `V` evaluated at the same `W`; the two evaluations live in
-slice sites over different opens and so are only well typed after unfolding the restriction
-functor. The abbreviation `applyOver` carries that identification in its own type, and all the
-proofs below are composites of equalities between `applyOver` terms rather than rewrites, so no
-step has to rewrite under a type ascription.
+* `DCAG.SheafOfModules.SheafHomComplex.isoOfRealizations_sectionsIso`: it is compatible with the
+  descriptions of the sections.
 
 ## References
 
@@ -69,7 +43,8 @@ namespace DCAG.SheafOfModules
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   {K I : CochainComplex (StructureSheafModules Rc) ℤ}
 
-/-- The local Hom cochain attached by a realization to a section of its underlying complex. -/
+/-- The cochain of a local section of an internal Hom complex. It is reducible since it only
+abbreviates a value of the identification of the sections. -/
 abbrev localCochain (H : SheafHomComplex Rc K I) (U : Opens X) (n : ℤ)
     (s : (H.obj.X n).val.obj (op U)) :
     CochainComplex.HomComplex.Cochain (restrictComplex Rc K U) (restrictComplex Rc I U) n :=
@@ -93,11 +68,8 @@ lemma hom_ext (H : SheafHomComplex Rc K I) {P : StructureSheafModules Rc} {n : �
   ext U s
   exact componentIso_hom_injective (H.sectionsIso U.unop) n (h U.unop s)
 
-/-- The value of a degree-`n` local section `s` of a realization on a degree-`p` section of `K`
-over an open `V ≤ U`.
-
-Both the argument and the result are spelled over the space, not over the slice site above `U`;
-that identification is carried by this abbreviation instead of appearing inside goals. -/
+/-- The value of a local section `s` of degree `n` of an internal Hom complex at a section of `K` of
+degree `p` over an open `V ≤ U`. It is reducible since it only abbreviates this value. -/
 abbrev applyOver (H : SheafHomComplex Rc K I) (U : Opens X) (n p q : ℤ)
     (hpq : p + n = q) (s : (H.obj.X n).val.obj (op U)) {V : Opens X} (hVU : V ≤ U)
     (x : (K.X p).val.obj (op V)) : (I.X q).val.obj (op V) :=
@@ -226,10 +198,7 @@ def compareComplexHom : H.obj ⟶ H'.obj where
 
 end Compare
 
-/-- **Two realizations of the internal Hom complex are canonically isomorphic.** On sections
-over an open `U`, the isomorphism is the section identification of `H` followed by the inverse
-of the section identification of `H'`; the two realizations have the same Hom complexes of
-restrictions as targets, so no further comparison is involved. -/
+/-- The canonical isomorphism of two internal Hom complexes of `K` and `I`. -/
 def isoOfRealizations (H H' : SheafHomComplex Rc K I) : H.obj ≅ H'.obj where
   hom := compareComplexHom Rc H H'
   inv := compareComplexHom Rc H' H
@@ -238,9 +207,8 @@ def isoOfRealizations (H H' : SheafHomComplex Rc K I) : H.obj ≅ H'.obj where
   inv_hom_id := HomologicalComplex.Hom.ext <| funext fun n ↦
     (compareHom_comp Rc H' H H' n).trans (compareHom_self Rc H' n)
 
-/-- **The canonical isomorphism of two realizations agrees with the two section
-identifications.** On sections over an open `U`, applying the isomorphism and then the section
-identification of `H'` is the section identification of `H`. -/
+/-- The canonical isomorphism of two internal Hom complexes is compatible with the descriptions of
+their sections. -/
 theorem isoOfRealizations_sectionsIso (H H' : SheafHomComplex Rc K I) (U : Opens X) (n : ℤ)
     (s : (H.obj.X n).val.obj (op U)) :
     (AddCommGrpCat.Hom.hom ((H'.sectionsIso U).hom.f n))

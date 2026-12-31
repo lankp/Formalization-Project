@@ -2,12 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TorAmplitudeQuasiCoherentTests.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.CohomologyOnSites.TorAmplitude.Defs
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -21,11 +27,10 @@ says that the quasi-coherent modules already detect it: the two conditions
 1. `E` has Tor amplitude in `[a, b]`, and
 2. `Hⁱ(E ⊗^L_{𝒪_X} ℱ) = 0` for `i ∉ [a, b]` and every quasi-coherent `𝒪_X`-module `ℱ`
 
-are equivalent. Here `𝒪_X`-modules are the sheaves of modules on the small étale ringed site of
-`X` and quasi-coherence is `SheafOfModules.IsQuasicoherentOnSite`, as in the category `QCoh(𝒪_X)`
-of [Stacks, Tag 03G9]. This file introduces condition (2) as a predicate and proves the
-implication (1) ⟹ (2), which holds on an arbitrary algebraic space, for every `a` and `b` and
-every object `E` of `D(𝒪_X)`.
+are equivalent. Here `𝒪_X`-modules are the sheaves of modules on the small étale ringed site of `X`
+and quasi-coherence is `SheafOfModules.IsQuasicoherentOnSite`, as in the category `QCoh(𝒪_X)` of
+[Stacks, Tag 03G9]. The implication (1) ⟹ (2) holds on an arbitrary algebraic space, for every `a`
+and `b` and every object `E` of `D(𝒪_X)`.
 
 ## Main definitions
 
@@ -40,10 +45,9 @@ every object `E` of `D(𝒪_X)`.
 
 ## Implementation notes
 
-Both conditions are read against the same derived tensor product, a term
-`T : DCAG.SheafOfModules.DerivedTensorProduct` on the small étale ringed site of `X`.
-Condition (1) is `DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude`, read on the small
-étale site.
+Both conditions use the same derived tensor product, a term
+`T : DCAG.SheafOfModules.DerivedTensorProduct` on the small étale ringed site of `X`. Condition (1)
+is `DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude`.
 
 Condition (2) quantifies over `ℱ : AlgebraicGeometry.Space.Modules` carrying
 `SheafOfModules.IsQuasicoherentOnSite`, rather than over the objects of the full subcategory
@@ -103,7 +107,7 @@ theorem hasTorAmplitudeOnQuasicoherent_of_hasTorAmplitude
     (a b : ℤ)
     (hE : DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude T E a b) :
     HasTorAmplitudeOnQuasicoherent B S hS hF T E a b :=
-  fun M _ i hi => hE M i hi
+  fun M _ i hi ↦ hE M i hi
 
 end AlgebraicGeometry.Space
 

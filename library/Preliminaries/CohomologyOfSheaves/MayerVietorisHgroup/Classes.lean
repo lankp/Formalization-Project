@@ -2,57 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MayerVietorisHgroup/Classes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.MayerVietorisHgroup.RestrictCover
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.AmbientOpen
 
 /-!
-# Mayer--Vietoris over an ambient open, read on cohomology classes
+# The Mayer–Vietoris sequence on cohomology classes
 
-Let `X` be a topological space, `O` a sheaf of rings on `X`, and `U ⊔ V = W` two opens covering
-an ambient open. The long exact sequence of
-`library/Preliminaries/CohomologyOfSheaves/MayerVietorisHgroup/AmbientOpen.lean` is a statement
-about
-morphisms of abelian groups; a diagram chase uses it on elements. This file reads off the four
-element-level statements such a chase needs.
+Let `X` be a topological space, `O` a sheaf of rings on `X`, and `U`, `V`, `W` opens with
+`U ⊔ V = W`. This file states the exactness of the Mayer–Vietoris sequence over `W` on elements.
 
 ## Main definitions
 
-* `DCAG.Cohomology.AmbientMayerVietoris.pair`: the class in `Hⁿ(U,G) ⊞ Hⁿ(V,G)` determined by
-  a class on `U` and a class on `V`.
+* `DCAG.Cohomology.AmbientMayerVietoris.pair`: the class in `Hⁿ(U, G) ⊞ Hⁿ(V, G)` given by a class
+  on `U` and a class on `V`.
 
 ## Main results
 
-* `DCAG.Cohomology.AmbientMayerVietoris.exists_restrict_eq_of_restrict_inf_eq`: **glueing** --
-  two classes on `U` and on `V` whose restrictions to `U ⊓ V` agree are the restrictions of a
-  class on `W`.
-* `DCAG.Cohomology.AmbientMayerVietoris.eq_zero_of_restrict_eq_zero`: in degree zero a class
-  on `W` restricting to zero on `U` and on `V` is zero.
-* `DCAG.Cohomology.AmbientMayerVietoris.exists_ambientDelta_eq`: in positive degree a class on
-  `W` restricting to zero on `U` and on `V` is the connecting morphism of a class on `U ⊓ V`.
-* `DCAG.Cohomology.AmbientMayerVietoris.exists_restrict_sub_eq_of_ambientDelta_eq_zero`: a
-  class on `U ⊓ V` killed by the connecting morphism is a difference of restrictions from `U` and
-  from `V`.
-* `DCAG.Cohomology.AmbientMayerVietoris.ambientDelta_restrict_sub`: the connecting morphism
-  kills a difference of restrictions from `U` and from `V`.
-* `DCAG.Cohomology.AmbientMayerVietoris.hrestrict_map` and
-  `DCAG.Cohomology.AmbientMayerVietoris.ambientDelta_map`: restriction and the connecting
-  morphism commute with the map induced by a morphism of sheaves of modules.
-
-## Implementation notes
-
-The two non-connecting maps of the sequence are the pair of restrictions and the difference of
-the restrictions to the intersection, by
-`DCAG.Cohomology.AmbientMayerVietoris.ambientFirst_eq` and
-`DCAG.Cohomology.AbsoluteMayerVietoris.mvSecond_eq`, so every statement below is about
-restriction maps and the connecting morphism only; the biproduct is crossed through `pair` and
-the four `biprod` component identities of `AmbientOpen.lean`.
-
-Exactness is taken from `DCAG.Cohomology.AmbientMayerVietoris.mayerVietorisAmbient_exact` at
-the two relevant spots and passed to elements by
-`CategoryTheory.ShortComplex.ab_exact_iff`.
+* `DCAG.Cohomology.AmbientMayerVietoris.exists_restrict_eq_of_restrict_inf_eq`: classes on `U` and
+  `V` with the same restriction to `U ⊓ V` are the restrictions of a class on `W`.
+* `DCAG.Cohomology.AmbientMayerVietoris.eq_zero_of_restrict_eq_zero`,
+  `DCAG.Cohomology.AmbientMayerVietoris.exists_ambientDelta_eq`: a class on `W` with zero
+  restrictions to `U` and `V` is zero in degree zero, and in the image of the connecting map in
+  positive degree.
+* `DCAG.Cohomology.AmbientMayerVietoris.exists_restrict_sub_eq_of_ambientDelta_eq_zero`,
+  `DCAG.Cohomology.AmbientMayerVietoris.ambientDelta_restrict_sub`: the kernel of the connecting map
+  consists of the differences of restrictions from `U` and `V`.
 
 ## References
 
@@ -79,17 +56,13 @@ variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
 variable (U V : Opens X) (G : SheafOfModules.{u} O)
 
-/-! ### Restriction and the connecting morphism are natural in the sheaf
-
-Both are natural transformations between the cohomology functors, so both commute with the map
-induced by a morphism of sheaves of modules. These are the two naturality statements read on
-classes. -/
+/-! ### Naturality in the sheaf -/
 
 section Naturality
 
 variable {A B : Opens X} (h : A ≤ B) (p : ℕ) {G G' : SheafOfModules.{u} O} (φ : G ⟶ G')
 
-/-- **Restriction commutes with the map induced by a morphism of sheaves of modules.** -/
+/-- Restriction commutes with the map induced by a morphism of sheaves of modules. -/
 theorem hrestrict_map (ξ : (Hgroup O B p G : Type u)) :
     Hrestrict O h p G' ((Hfunctor O B p).map φ ξ) =
       (Hfunctor O A p).map φ (Hrestrict O h p G ξ) := by
@@ -99,7 +72,7 @@ end Naturality
 
 /-! ### The biproduct, on classes -/
 
-/-- **The class of `Hⁿ(U,G) ⊞ Hⁿ(V,G)` determined by a class on `U` and a class on `V`.** -/
+/-- The class of `Hⁿ(U, G) ⊞ Hⁿ(V, G)` given by a class on `U` and a class on `V`. -/
 def pair (n : ℕ) (a : (Hgroup O U n G : Type u)) (b : (Hgroup O V n G : Type u)) :
     (((Hfunctor O U n ⊞ Hfunctor O V n).obj G : AddCommGrpCat.{u}) : Type u) :=
   (biprod.inl : Hfunctor O U n ⟶ Hfunctor O U n ⊞ Hfunctor O V n).app G a +
@@ -131,8 +104,8 @@ theorem pair_fst_snd (n : ℕ)
         ((biprod.snd : Hfunctor O U n ⊞ Hfunctor O V n ⟶ Hfunctor O V n).app G z) = z :=
   app_biprod_total (Hfunctor O U n) (Hfunctor O V n) G z
 
-/-- **The second map of the Mayer--Vietoris sequence, on a pair of classes**: the difference of
-the two restrictions to the intersection. -/
+/-- The second map of the Mayer–Vietoris sequence sends a pair of classes to the difference of their
+restrictions to the intersection. -/
 theorem mvSecond_pair (n : ℕ) (a : (Hgroup O U n G : Type u)) (b : (Hgroup O V n G : Type u)) :
     (mvSecond O U V n).app G (pair O U V G n a b) =
       Hrestrict O (inf_le_left : U ⊓ V ≤ U) n G a -
@@ -146,7 +119,7 @@ section Cover
 
 variable (W : Opens X) (hU : U ≤ W) (hV : V ≤ W) (hUV : U ⊔ V = W)
 
-/-- **The first map of the Mayer--Vietoris sequence, on a class over `W`**: the pair of the two
+/-- The first map of the Mayer–Vietoris sequence sends a class over `W` to the pair of its
 restrictions. -/
 theorem ambientFirst_app (n : ℕ) (x : (Hgroup O W n G : Type u)) :
     (ambientFirst O W U V hU hV n).app G x =
@@ -157,9 +130,8 @@ theorem ambientFirst_app (n : ℕ) (x : (Hgroup O W n G : Type u)) :
 
 include hUV
 
-/-- **Glueing.** Two classes on `U` and on `V` whose restrictions to `U ⊓ V` agree are the
-restrictions of a class on `W`.  This is exactness of the Mayer--Vietoris sequence at the
-biproduct. -/
+/-- Two classes on `U` and on `V` whose restrictions to `U ⊓ V` agree are the restrictions of a
+class on `W`. -/
 theorem exists_restrict_eq_of_restrict_inf_eq (n : ℕ)
     (a : (Hgroup O U n G : Type u)) (b : (Hgroup O V n G : Type u))
     (hab : Hrestrict O (inf_le_left : U ⊓ V ≤ U) n G a =
@@ -167,7 +139,7 @@ theorem exists_restrict_eq_of_restrict_inf_eq (n : ℕ)
     ∃ x : (Hgroup O W n G : Type u),
       Hrestrict O hU n G x = a ∧ Hrestrict O hV n G x = b := by
   have hex := mayerVietorisAmbient_exact O W U V hU hV hUV n G
-  have h01 := hex.exact 0 (by omega)
+  have h01 := hex.exact 0 (by lia)
   have hel := (ShortComplex.ab_exact_iff _).1 h01
   have hz : (mvSecond O U V n).app G (pair O U V G n a b) = 0 := by
     rw [mvSecond_pair, hab, sub_self]
@@ -177,8 +149,7 @@ theorem exists_restrict_eq_of_restrict_inf_eq (n : ℕ)
   · rw [← fst_pair O U V G n a b, ← hx', ambientFirst_app, fst_pair]
   · rw [← snd_pair O U V G n a b, ← hx', ambientFirst_app, snd_pair]
 
-/-- **In degree zero a class on `W` restricting to zero on `U` and on `V` is zero.**  This is
-the leading zero of the Mayer--Vietoris sequence. -/
+/-- A class of degree zero on `W` whose restrictions to `U` and to `V` are zero is zero. -/
 theorem eq_zero_of_restrict_eq_zero (x : (Hgroup O W 0 G : Type u))
     (hxU : Hrestrict O hU 0 G x = 0) (hxV : Hrestrict O hV 0 G x = 0) : x = 0 := by
   have hmono : Mono ((ambientFirst O W U V hU hV 0).app G) :=
@@ -187,21 +158,21 @@ theorem eq_zero_of_restrict_eq_zero (x : (Hgroup O W 0 G : Type u))
   refine hinj ?_
   simp only [ambientFirst_app, hxU, hxV, map_zero, pair_zero]
 
-/-- **In positive degree a class on `W` restricting to zero on `U` and on `V` is a connecting
-image.**  This is exactness of the Mayer--Vietoris sequence at `Hⁿ⁺¹(W,G)`. -/
+/-- A class of positive degree on `W` whose restrictions to `U` and to `V` are zero is in the image
+of the connecting map. -/
 theorem exists_ambientDelta_eq (n : ℕ) (x : (Hgroup O W (n + 1) G : Type u))
     (hxU : Hrestrict O hU (n + 1) G x = 0) (hxV : Hrestrict O hV (n + 1) G x = 0) :
     ∃ θ : (Hgroup O (U ⊓ V) n G : Type u),
       (ambientDelta O W U V hU hV hUV n).app G θ = x := by
   have hex := mayerVietorisAmbient_exact O W U V hU hV hUV n G
-  have h23 := hex.exact 2 (by omega)
+  have h23 := hex.exact 2 (by lia)
   have hel := (ShortComplex.ab_exact_iff _).1 h23
   have hz : (ambientFirst O W U V hU hV (n + 1)).app G x = 0 := by
     rw [ambientFirst_app, hxU, hxV, pair_zero]
   exact hel x hz
 
-/-- **A class on `U ⊓ V` killed by the connecting morphism is a difference of restrictions.**
-This is exactness of the Mayer--Vietoris sequence at `Hⁿ(U ⊓ V,G)`. -/
+/-- A class on `U ⊓ V` in the kernel of the connecting map is a difference of restrictions from `U`
+and `V`. -/
 theorem exists_restrict_sub_eq_of_ambientDelta_eq_zero (n : ℕ)
     (θ : (Hgroup O (U ⊓ V) n G : Type u))
     (hθ : (ambientDelta O W U V hU hV hUV n).app G θ = 0) :
@@ -209,7 +180,7 @@ theorem exists_restrict_sub_eq_of_ambientDelta_eq_zero (n : ℕ)
       Hrestrict O (inf_le_left : U ⊓ V ≤ U) n G a -
         Hrestrict O (inf_le_right : U ⊓ V ≤ V) n G b = θ := by
   have hex := mayerVietorisAmbient_exact O W U V hU hV hUV n G
-  have h12 := hex.exact 1 (by omega)
+  have h12 := hex.exact 1 (by lia)
   have hel := (ShortComplex.ab_exact_iff _).1 h12
   obtain ⟨z, hz⟩ := hel θ hθ
   have hz' : (mvSecond O U V n).app G z = θ := hz
@@ -218,8 +189,7 @@ theorem exists_restrict_sub_eq_of_ambientDelta_eq_zero (n : ℕ)
   rw [← mvSecond_pair, pair_fst_snd]
   exact hz'
 
-/-- **The connecting morphism kills a difference of restrictions.**  The composite of the second
-map of the Mayer--Vietoris sequence with the connecting morphism is zero. -/
+/-- The connecting map sends a difference of restrictions from `U` and `V` to zero. -/
 theorem ambientDelta_restrict_sub (n : ℕ)
     (a : (Hgroup O U n G : Type u)) (b : (Hgroup O V n G : Type u)) :
     (ambientDelta O W U V hU hV hUV n).app G
@@ -235,8 +205,7 @@ theorem ambientDelta_restrict_sub (n : ℕ)
   rw [mvSecond_pair] at h2
   exact h2
 
-/-- **The connecting morphism commutes with the map induced by a morphism of sheaves of
-modules.** -/
+/-- The connecting map commutes with the map induced by a morphism of sheaves of modules. -/
 theorem ambientDelta_map (n : ℕ) {G' : SheafOfModules.{u} O} (φ : G ⟶ G')
     (θ : (Hgroup O (U ⊓ V) n G : Type u)) :
     (ambientDelta O W U V hU hV hUV n).app G' ((Hfunctor O (U ⊓ V) n).map φ θ) =

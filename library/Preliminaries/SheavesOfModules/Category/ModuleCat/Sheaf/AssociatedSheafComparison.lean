@@ -2,53 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/AssociatedSheafComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Topology.Sheaves.Skyscraper
+public import Mathlib.Algebra.Homology.Homotopy
 public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The sheaf associated to a module and a ring map to global sections
-
-Let `(X, 𝒪_X)` be a ringed space, let `α : R → Γ(X, 𝒪_X)` be a ring homomorphism, and let `M`
-be an `R`-module. Stacks 01BH gives three constructions of the associated sheaf of
-`𝒪_X`-modules `ℱ_M`: pullback along the morphism `π : X → ({*}, R)`, the cokernel of a
-presentation matrix over `𝒪_X`, and the sheafification of `U ↦ 𝒪_X(U) ⊗_R M`. This file
-builds the coefficient point `({*}, R)`, the morphism `π`, construction (3) together with its
-universal property, and construction (1): the existence of the pullback along `π` at an arbitrary
-module universe, and its identification with construction (3) applied to the sections at the
-point.
+# The sheaf associated to a module
 
 ## Main definitions
 
-* `coefficientPoint` is the one-point ringed space `({*}, R)`, the skyscraper sheaf at the
-  unique point of `PUnit`.
-* `coefficientPointSectionsIso` identifies `R` with the global sections of its structure sheaf.
-* `constantRingPresheaf`, `globalSectionsMap`, `constantModulePresheaf` and
-  `associatedPresheaf` are the ingredients of construction (3): the presheaf `U ↦ 𝒪_X(U) ⊗_R M`
-  with `R` acting through `α` followed by restriction.
-* `associatedSheaf` and `associatedSheafFunctor` are construction (3) itself, the
-  sheafification of `associatedPresheaf`, as an object and as a functor in `M`.
-* `globalSectionsFunctor` and `presheafGlobalSections` send a (pre)sheaf of `𝒪_X`-modules to its
-  global sections regarded as an `R`-module along `α`.
-* `coefficientRingEquiv` identifies `R` with the sections of the coefficient point's structure
-  sheaf, as rings; `pointSections` is evaluation on the whole space read through it.
-* `uliftTensorIso` identifies, on each open, `𝒪_X(U) ⊗_R M` with the same tensor product for `M`
-  lifted to a larger universe.
-
-## Main results
-
-* `associatedSheafAdjunction`: construction (3) is left adjoint to global sections with scalars
-  restricted along `α`, so that `Hom_{𝒪_X}(ℱ_M, 𝒢) = Hom_R(M, Γ(X, 𝒢))`.
-* `constantModuleAdjunction` is the half of that adjunction carried by the constant presheaf.
+* `DCAG.AssociatedSheaf.globalSectionsMap`: the morphism from the constant presheaf `R` to the
+  structure sheaf that `α : R → Γ(X, 𝒪)` gives.
+* `DCAG.AssociatedSheaf.associatedPresheaf`: the presheaf `U ↦ 𝒪(U) ⊗_R M`.
+* `DCAG.AssociatedSheaf.associatedSheaf`: the sheaf `ℱ_M` associated to an `R`-module `M`: the
+  sheafification of `U ↦ 𝒪(U) ⊗_R M`.
+* `DCAG.AssociatedSheaf.associatedSheafFunctor`: the functor `M ↦ ℱ_M`.
+* `DCAG.AssociatedSheaf.globalSectionsFunctor`: the global sections of a sheaf of modules as an
+  `R`-module.
+* `DCAG.AssociatedSheaf.associatedSheafAdjunction`: the functor `M ↦ ℱ_M` is left adjoint to the
+  global sections: `Hom(ℱ_M, G) = Hom_R(M, Γ(X, G))`.
 
 ## References
 
@@ -64,7 +42,7 @@ universe u v
 
 namespace DCAG.AssociatedSheaf
 
-/-- Membership of the point in an open of the one-point space, decided classically. -/
+/-- Membership of the point in an open subset of the one-point space is decidable. -/
 local instance pointMemDecidable :
     ∀ U : Opens (TopCat.of PUnit.{u + 1}), Decidable (PUnit.unit ∈ U) :=
   fun _ ↦ Classical.propDecidable _
@@ -73,35 +51,29 @@ section PointModules
 
 variable {Rc : CommRingCat.{u}}
 
-/-- A module over a ring in which `1 = 0` is zero. -/
-theorem subsingleton_of_subsingleton_ring {S : Type u} [Ring S] [Subsingleton S]
-    {M : Type*} [AddCommGroup M] [Module S M] : Subsingleton M :=
-  Module.subsingleton S M
-
 end PointModules
 
 section Scaffolding
 
 variable (X : RingedSpace.{u, u})
 
-/-- Sheafification of presheaves of abelian groups exists on the open-cover site of a ringed
-space in any universe containing the space's own. -/
+/-- Presheaves of abelian groups on a ringed space have sheafifications. -/
 theorem hasModuleSheafify : HasSheafify (Opens.grothendieckTopology X.carrier)
     AddCommGrpCat.{max u v} :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, max u v} _ _
 
-/-- Weak equivalences of presheaves of abelian groups on the open-cover site of a ringed space
-are the locally bijective maps, in any universe containing the space's own. -/
+/-- A morphism of presheaves of abelian groups on a ringed space is an isomorphism after
+sheafification if and only if it is locally bijective. -/
 theorem moduleSheafifyWEqualsLocallyBijective :
     (Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{max u v} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, max u v} _
 
-/-- The constant presheaf of commutative rings with value `R` on a ringed space. -/
+/-- The constant presheaf of commutative rings with value `R`. -/
 abbrev constantRingPresheaf (R : Type u) [CommRing R] : TopCat.Presheaf CommRingCat X.carrier :=
   (Functor.const _).obj (CommRingCat.of R)
 
-/-- The map from the constant presheaf `R` to the structure sheaf induced by a ring map from `R`
-to the global sections: the given map followed by restriction from `X` to `U`. -/
+/-- The morphism from the constant presheaf `R` to the structure sheaf that `α : R → Γ(X, 𝒪)` gives.
+-/
 @[simps]
 def globalSectionsMap {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤)) :
     constantRingPresheaf X R ⟶ X.presheaf where
@@ -113,7 +85,7 @@ def globalSectionsMap {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op
     rw [← CategoryTheory.comp_apply, ← X.presheaf.map_comp]
     congr
 
-/-- The constant presheaf of modules with value `M`, over the constant presheaf of rings `R`. -/
+/-- The constant presheaf of modules with value `M`. -/
 @[simps obj]
 def constantModulePresheaf {R : Type u} [CommRing R] (M : ModuleCat.{v} R) :
     PresheafOfModules.{v} (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf (constantRingPresheaf
@@ -126,18 +98,15 @@ def constantModulePresheaf {R : Type u} [CommRing R] (M : ModuleCat.{v} R) :
   map_id _ := by simp
   map_comp _ _ := ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl)
 
-/-- The presheaf `U ↦ 𝒪_X(U) ⊗_R M`, with `R` acting on `𝒪_X(U)` through `α` followed by
-restriction of global sections to `U`. -/
+/-- The presheaf `U ↦ 𝒪(U) ⊗_R M`. -/
 abbrev associatedPresheaf {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤))
     (M : ModuleCat.{v} R) :
     PresheafOfModules.{max u v} (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf X.presheaf) :=
   (DCAG.PresheafOfModules.ChangeOfRings.changeOfRings (globalSectionsMap X α)).obj
     (constantModulePresheaf X M)
 
-/-- The sheaf of `𝒪_X`-modules associated to a module `M` and a ring map `α : R → Γ(X, 𝒪_X)`:
-the sheafification of `U ↦ 𝒪_X(U) ⊗_R M`. -/
-@[stacks 01BH "associated sheaf construction",
-  stacks 01BI]
+/-- The sheaf `ℱ_M` associated to an `R`-module `M`: the sheafification of `U ↦ 𝒪(U) ⊗_R M`. -/
+@[stacks 01BH "associated sheaf construction", stacks 01BI]
 abbrev associatedSheaf {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤))
     (M : ModuleCat.{v} R) :
     SheafOfModules.{max u v} (structureSheafRing X) := by
@@ -147,7 +116,7 @@ abbrev associatedSheaf {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (o
     (R := structureSheafRing X)
     (𝟙 (structureSheafRing X).obj)).obj (associatedPresheaf X α M)
 
-/-- The constant presheaf-of-modules functor, on modules of an arbitrary universe. -/
+/-- The constant presheaf of modules as a functor. -/
 @[simps]
 def constantModuleFunctor {R : Type u} [CommRing R] : ModuleCat.{v} R ⥤
     PresheafOfModules.{v} (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf (constantRingPresheaf
@@ -157,8 +126,8 @@ def constantModuleFunctor {R : Type u} [CommRing R] : ModuleCat.{v} R ⥤
   map_id M := by ext U m; rfl
   map_comp f g := by ext U m; rfl
 
-/-- Morphisms out of a constant presheaf of modules are determined by their component on the
-whole space. -/
+/-- The morphisms from a constant presheaf of modules to `N` are the homomorphisms from `M` to the
+sections of `N` over `X`. -/
 @[simps]
 def constantModuleHomEquiv {R : Type u} [CommRing R] (M : ModuleCat.{v} R)
     (N : PresheafOfModules.{v} (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf
@@ -184,12 +153,9 @@ def constantModuleHomEquiv {R : Type u} [CommRing R] (M : ModuleCat.{v} R)
       (homOfLE (show U.unop ≤ ⊤ from le_top)).op m).symm
   right_inv f := by
     ext m
-    change N.map (𝟙 (op ⊤)) (f m) = f m
-    rw [N.map_id]
-    rfl
+    exact Functor.map_id_apply N.presheaf (op ⊤) (f m)
 
-/-- The constant presheaf-of-modules functor is left adjoint to evaluation on the whole
-space. -/
+/-- The constant presheaf of modules is left adjoint to the sections over `X`. -/
 def constantModuleAdjunction {R : Type u} [CommRing R] :
     constantModuleFunctor.{u, v} X ⊣ PresheafOfModules.evaluation
       (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf (constantRingPresheaf X R)) (op ⊤) :=
@@ -200,7 +166,7 @@ def constantModuleAdjunction {R : Type u} [CommRing R] :
 
 variable {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤))
 
-/-- The sheafification of `U ↦ 𝒪_X(U) ⊗_R M`, as a functor of the `R`-module `M`. -/
+/-- The functor `M ↦ ℱ_M`. -/
 abbrev associatedSheafFunctor : ModuleCat.{v} R ⥤
     SheafOfModules.{max u v} (structureSheafRing X) := by
   letI := hasModuleSheafify.{u, v} X
@@ -211,7 +177,7 @@ abbrev associatedSheafFunctor : ModuleCat.{v} R ⥤
   exact constantModuleFunctor X ⋙ DCAG.PresheafOfModules.ChangeOfRings.changeOfRings
     (globalSectionsMap X α) ⋙ F
 
-/-- Global sections of a sheaf of modules, with scalars restricted along `α`. -/
+/-- The global sections of a sheaf of modules as an `R`-module. -/
 abbrev globalSectionsFunctor :
     SheafOfModules.{max u v} (structureSheafRing X) ⥤ ModuleCat.{max u v} R :=
   (SheafOfModules.forget (structureSheafRing X) ⋙
@@ -220,8 +186,8 @@ abbrev globalSectionsFunctor :
   PresheafOfModules.evaluation (DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf
     (constantRingPresheaf X R)) (op ⊤)
 
-/-- The tensor-sheafification adjunction: `associatedSheafFunctor` is left adjoint to global
-sections with scalars restricted along `α`, so that `Mor_{𝒪_X}(ℱ_M, 𝒢) = Hom_R(M, Γ(X, 𝒢))`. -/
+/-- The functor `M ↦ ℱ_M` is left adjoint to the global sections: `Hom(ℱ_M, G) = Hom_R(M, Γ(X, G))`.
+-/
 @[stacks 01BH "Mor(ℱ_M, 𝒢) = Hom_R(M, Γ(X,𝒢))"]
 def associatedSheafAdjunction :
     associatedSheafFunctor.{u, max u v} X α ⊣ globalSectionsFunctor.{u, v} X α :=
@@ -239,7 +205,7 @@ section Comparison
 
 variable (X : RingedSpace.{u, u}) {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤))
 
-/-- On the whole space, `globalSectionsMap X α` is `α`. -/
+/-- Over `X`, the morphism `globalSectionsMap X α` is `α`. -/
 theorem globalSectionsMap_app_top_apply (r : R) :
     ((globalSectionsMap X α).app (op ⊤)).hom r = α r := by
   rw [globalSectionsMap_app]

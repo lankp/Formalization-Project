@@ -2,12 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ComparisonMapDualTest.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Monoidal.ComparisonMapBaseChange
-public import Preliminaries.Categories.Monoidal.InternalHomDual
+public import Preliminaries.Categories.Monoidal.ExactPairingAdjunction
 public import Preliminaries.Categories.Monoidal.ProjectionFormulaDualizable
 public import Preliminaries.Categories.Monoidal.ProjectionFormulaComparisonMap
 
@@ -24,13 +24,13 @@ formal part of the proof of part (3) of [Stacks, Tag 0AA8].
 
 ## Main definitions
 
-* `CategoryTheory.Adjunction.tensorRightDiagonal` — the diagonal `J ⊗ W K ⟶ W (J ⊗ K)` of an
+* `CategoryTheory.Adjunction.tensorRightDiagonal`: the diagonal `J ⊗ W K ⟶ W (J ⊗ K)` of an
   adjunction `(- ⊗ Q) ⊣ W`, the adjoint transpose of `J ⊗ (W K ⊗ Q) ⟶ J ⊗ K`.
-* `CategoryTheory.Adjunction.dualTestAdjunction` — the adjunction `(- ⊗ G P) ⊣ G((a -) ⊗ P')`.
+* `CategoryTheory.Adjunction.dualTestAdjunction`: the adjunction `(- ⊗ G P) ⊣ G((a -) ⊗ P')`.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.bijective_comp_comparisonMap_iff` — postcomposition with the
+* `CategoryTheory.Adjunction.bijective_comp_comparisonMap_iff`: postcomposition with the
   comparison map is bijective on morphisms out of `P` if and only if postcomposition with the
   diagonal of `dualTestAdjunction` is bijective on global sections.
 -/
@@ -51,7 +51,7 @@ section Diagonal
 
 variable {Q : C} {W : C ⥤ C} (adjQ : tensorRight Q ⊣ W)
 
-/-- **The tensor–hom diagonal** `J ⊗ W K ⟶ W (J ⊗ K)` of an adjunction `(- ⊗ Q) ⊣ W`: the
+/-- The tensor–hom diagonal `J ⊗ W K ⟶ W (J ⊗ K)` of an adjunction `(- ⊗ Q) ⊣ W`: the
 adjoint transpose of the associator followed by `J` tensored with the counit at `K`. -/
 def tensorRightDiagonal (J K : C) : J ⊗ W.obj K ⟶ W.obj (J ⊗ K) :=
   adjQ.homEquiv _ _ ((α_ J (W.obj K) Q).hom ≫ J ◁ adjQ.counit.app K)
@@ -85,8 +85,8 @@ variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.Monoidal]
 
 /-- The projection maps at `P`, as an isomorphism `- ⊗ G P ≅ G (F (-) ⊗ P)`. -/
 def projectionRightIso : tensorRight (G.obj P) ≅ (F ⋙ tensorRight P) ⋙ G :=
-  NatIso.ofComponents (fun K => asIso (adj.projectionMap K P))
-    (fun f => adj.projectionMap_whiskerRight f P)
+  NatIso.ofComponents (fun K ↦ asIso (adj.projectionMap K P))
+    (fun f ↦ adj.projectionMap_whiskerRight f P)
 
 /-- The component of `projectionRightIso` at `K` is the projection map `K ⊗ G P ⟶ G (F K ⊗ P)`. -/
 @[simp]
@@ -94,7 +94,7 @@ lemma projectionRightIso_hom_app (K : C) :
     (adj.projectionRightIso P).hom.app K = adj.projectionMap K P :=
   rfl
 
-/-- **The adjunction `(- ⊗ G P) ⊣ G ((a -) ⊗ P')`** for an exact pairing `(P, P')`: the
+/-- The adjunction `(- ⊗ G P) ⊣ G ((a -) ⊗ P')` for an exact pairing `(P, P')`: the
 composite of `F ⊣ G`, `(- ⊗ P) ⊣ (- ⊗ P')` and `G ⊣ a`, transported along the projection
 maps. -/
 def dualTestAdjunction : tensorRight (G.obj P) ⊣ a ⋙ tensorRight P' ⋙ G :=
@@ -148,7 +148,7 @@ lemma dualTest_coherence (J : C) (M : C) (L : D) (c : F.obj M ⟶ L ⊗ P') :
   congr 1
   monoidal
 
-/-- **The composite of the projection map and the comparison map is the diagonal** of
+/-- The composite of the projection map and the comparison map is the diagonal of
 `dualTestAdjunction`. -/
 theorem dualTestComparison_eq (J K : C) :
     adj.dualTestComparison adj₂ P' J K =
@@ -177,9 +177,9 @@ theorem dualTestComparison_eq (J K : C) :
   rw [reassoc_of% h₃, ← G.map_comp_assoc, Iso.inv_hom_id, G.map_id, id_comp, reassoc_of% h₂,
     IsIso.hom_inv_id_assoc]
   simp only [MonoidalCategory.whiskerLeft_comp]
-  rfl
+  dsimp
 
-/-- **Morphisms out of `P` are global sections of `G (- ⊗ P')`**: the bijection
+/-- Morphisms out of `P` are global sections of `G (- ⊗ P')`: the bijection
 `(P ⟶ Z) ≃ (𝟙_C ⟶ G (Z ⊗ P'))` of the exact pairing `(P, P')` and the adjunction `F ⊣ G`. -/
 def homEquivDualTest (Z : D) : (P ⟶ Z) ≃ (𝟙_ C ⟶ G.obj (Z ⊗ P')) :=
   ((Iso.homCongr (λ_ P) (Iso.refl Z)).symm.trans (tensorRightHomEquiv (𝟙_ D) P P' Z)).trans
@@ -197,25 +197,25 @@ lemma homEquivDualTest_comp {Z₁ Z₂ : D} (u : P ⟶ Z₁) (φ : Z₁ ⟶ Z₂
 lemma _root_.Function.bijective_iff_of_equiv {α β α' β' : Sort*} (e₁ : α ≃ α') (e₂ : β ≃ β')
     (f : α → β) (g : α' → β') (h : ∀ x, e₂ (f x) = g (e₁ x)) :
     Function.Bijective f ↔ Function.Bijective g := by
-  have hg : g = e₂ ∘ f ∘ e₁.symm := funext fun x => by simp [h]
+  have hg : g = e₂ ∘ f ∘ e₁.symm := funext fun x ↦ by simp [h]
   rw [hg, Equiv.comp_bijective, Equiv.bijective_comp]
 
-/-- **Testing the comparison map against a dualizable object.** Postcomposition with the
+/-- Postcomposition with the
 comparison map `F J ⊗ a K ⟶ a (J ⊗ K)` is bijective on morphisms out of `P` if and only if
 postcomposition with the diagonal `J ⊗ W K ⟶ W (J ⊗ K)` of the adjunction
 `(- ⊗ G P) ⊣ W = G ((a -) ⊗ P')` is bijective on global sections. -/
 theorem bijective_comp_comparisonMap_iff (J K : C) :
-    Function.Bijective (fun u : P ⟶ F.obj J ⊗ a.obj K => u ≫ adj.comparisonMap adj₂ J K) ↔
-      Function.Bijective (fun v : 𝟙_ C ⟶ J ⊗ G.obj (a.obj K ⊗ P') =>
+    Function.Bijective (fun u : P ⟶ F.obj J ⊗ a.obj K ↦ u ≫ adj.comparisonMap adj₂ J K) ↔
+      Function.Bijective (fun v : 𝟙_ C ⟶ J ⊗ G.obj (a.obj K ⊗ P') ↦
         v ≫ (adj.dualTestAdjunction adj₂ P P').tensorRightDiagonal J K) := by
   rw [Function.bijective_iff_of_equiv (adj.homEquivDualTest P P' _) (adj.homEquivDualTest P P' _)
-    _ (fun v => v ≫ G.map (adj.comparisonMap adj₂ J K ▷ P'))
-    (fun u => adj.homEquivDualTest_comp P P' u _)]
+    _ (fun v ↦ v ≫ G.map (adj.comparisonMap adj₂ J K ▷ P'))
+    (fun u ↦ adj.homEquivDualTest_comp P P' u _)]
   let i := asIso (adj.projectionMap J (a.obj K ⊗ P')) ≪≫ G.mapIso (α_ (F.obj J) (a.obj K) P').symm
   refine (Function.bijective_iff_of_equiv (Iso.homCongr (Iso.refl _) i) (Equiv.refl _)
-    (fun v : 𝟙_ C ⟶ J ⊗ G.obj (a.obj K ⊗ P') =>
+    (fun v : 𝟙_ C ⟶ J ⊗ G.obj (a.obj K ⊗ P') ↦
       v ≫ (adj.dualTestAdjunction adj₂ P P').tensorRightDiagonal J K)
-    (fun w => w ≫ G.map (adj.comparisonMap adj₂ J K ▷ P')) fun v => ?_).symm
+    (fun w ↦ w ≫ G.map (adj.comparisonMap adj₂ J K ▷ P')) fun v ↦ ?_).symm
   rw [← dualTestComparison_eq, dualTestComparison]
   simp [i]
 

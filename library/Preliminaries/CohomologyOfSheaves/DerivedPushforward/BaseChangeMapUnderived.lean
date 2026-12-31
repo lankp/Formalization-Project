@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/BaseChangeMapUnderived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,73 +12,23 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUn
 /-!
 # The derived base change map on the class of a complex
 
-A commutative square of ringed spaces
-
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-S' --g-->  S
-```
-
-has two base change maps: the derived one `Lg^* (Rf_* K) ⟶ Rf'_* (Lg'^* K)` of Tag 08HY, and the
-underived one `g^* (f_* K) ⟶ f'_* (g'^* K)` on the homotopy categories, the mate of the
-composition isomorphisms of degreewise pullback.  At the class `Qh W` of a complex the two are
-related by the canonical comparisons of derived and underived functors: the square
-
-```
-Lg^* (Qh (f_* W)) ----------------------------> Qh (g^* (f_* W))
-      |                                                |
-Lg^* (Rf_* (Qh W))                              Qh (f'_* (g'^* W))
-      |                                                |
-Rf'_* (Lg'^* (Qh W)) --------------------------> Rf'_* (Qh (g'^* W))
-```
-
-commutes, the horizontal arrows being the comparisons of `Lg^*` and of `Lg'^*`, the left vertical
-arrows the comparison of `Rf_*` followed by the derived base change map, and the right vertical
-arrows the underived base change map followed by the comparison of `Rf'_*`.
+Let `g' ≫ f = f' ≫ g` be a commutative square of ringed spaces, with `f : X ⟶ Y`, `f' : X' ⟶ Y'`,
+`g : Y' ⟶ Y` and `g' : X' ⟶ X`. There is a base change map `g^*(f_* K) ⟶ f'_*(g'^* K)` on homotopy
+categories and a derived one `Lg^*(Rf_* K) ⟶ Rf'_*(Lg'^* K)`. On the class of a complex they
+correspond under the comparisons of derived with degreewise functors.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedBaseChange.underivedBaseChangeSquare`: the underived base change map
-  `f_* ⋙ g^* ⟶ g'^* ⋙ f'_*` on the homotopy categories, as a mate.
-* `DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoS`: the composition isomorphism of
-  Tag 0D5S with its derived-category arguments spelled over
-  `SheafOfModules (structureSheafRing _)`.
+* `DCAG.Cohomology.DerivedBaseChange.underivedBaseChangeSquare`: the base change map on homotopy
+  categories.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedBaseChange.Mate.comparison_comp_mateEquiv_app`: the square above for
-  arbitrary adjunctions, comparisons and composition isomorphisms satisfying the counit
-  factorizations of the two derived adjunctions and the factorizations of the two composition
-  isomorphisms.
-* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_Qh_comparison`: the square above for
-  the canonical derived functors of a commutative square of ringed spaces.
-
-## Implementation notes
-
-*Why the abstract form.*  The canonical derived functors are `abbrev`s over total derived
-functors, and a goal mentioning several of them at once is expensive to rewrite in.  The square is
-therefore proved once with every functor, adjunction and comparison a variable, and the canonical
-statement is a single application of it: the four compatibilities are Tag 079W's counit
-factorization for `f` and for `f'` and Tag 0D5S's factorization of the composition comparison at
-`(f', g)` and at `(g', f)`.  The transport along the commutativity of the square, which the
-canonical base change map carries as an `eqToIso`, is absorbed inside the abstract statement by
-substitution (`Mate.comparison_comp_derivedBaseChangeMap_of_eq`).
-
-*Why `derivedPullbackCompIsoS`.*
-`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical` takes its derived categories
-over `ModuleSheaves`, while the derived pullbacks and their comparisons take them over
-`SheafOfModules (structureSheafRing _)`.  The two are definitionally equal, but a statement mixing
-the two spellings is expensive for the kernel to check; supplying the instances explicitly in the
-second spelling keeps every statement below in one spelling.
+* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_Qh_comparison`: the correspondence.
 
 ## References
 
 * [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public section
@@ -120,9 +70,8 @@ theorem twoSquare_mk_app {C₁ : Type u₁} {C₂ : Type u₂} {C₃ : Type u₃
     (TwoSquare.mk T L R B α).app X = α.app X :=
   rfl
 
-/-- The composite of `ef⁻¹`, `Lg'` of the comparison for `Lf` and the comparison for `Lg'` is the
-comparison for `Lc` followed by the class of `uef⁻¹`: the factorization `hef` solved for the
-inverse of `ef`. -/
+/-- The compatibility of an isomorphism of composites with the comparisons, for the inverse of the
+isomorphism. -/
 theorem inv_app_comp_comparison
     (hef : ∀ V, ef.hom.app (QS.obj V) ≫ αc.app V =
       Lg'.map (αf.app V) ≫ αg'.app (uf.obj V) ≫ QX'.map (uef.hom.app V)) (V : KS) :
@@ -132,11 +81,9 @@ theorem inv_app_comp_comparison
     ← Functor.map_comp, Iso.hom_inv_id_app]
   simp
 
-/-- **The derived base change map on the class of a complex**, for arbitrary adjunctions
-`Lf ⊣ Rf`, `Lf' ⊣ Rf'` lifting `uf ⊣ pf`, `uf' ⊣ pf'` along `QX`, `QX'`, `QS`, `QS'`, and
-composition isomorphisms `eg`, `ef` lifting `ueg`, `uef`.  The four hypotheses are the counit
-factorizations of the two derived adjunctions and the factorizations of the two composition
-isomorphisms through the comparisons. -/
+/-- Let `Lf ⊣ Rf` and `Lf' ⊣ Rf'` be adjunctions that lift adjunctions `uf ⊣ pf` and `uf' ⊣ pf'`
+along localization functors. Then the mate of an isomorphism `eg ≫ ef⁻¹` lifts the mate of the
+isomorphism that it lifts. -/
 theorem comparison_comp_mateEquiv_app
     (hεf : ∀ W, Lf.map (ηf.app W) ≫ adjf.counit.app (QX.obj W) =
       αf.app (pf.obj W) ≫ QX.map (uadjf.counit.app W))
@@ -253,9 +200,8 @@ universe u
 variable {X' X S' S : RingedSpace.{u, u}}
   (g' : X' ⟶ X) (f' : X' ⟶ S') (f : X ⟶ S) (g : S' ⟶ S) (sq : g' ≫ f = f' ≫ g)
 
-/-- The composition isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Tag 0D5S, with its derived-category
-arguments spelled over `SheafOfModules (structureSheafRing _)`, the spelling of the derived
-pullbacks and of their comparisons. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`. It is reducible since it only abbreviates
+`derivedPullbackCompIsoCanonical`. -/
 abbrev derivedPullbackCompIsoS {X₁ X₂ X₃ : RingedSpace.{u, u}} (f₁ : X₁ ⟶ X₂) (f₂ : X₂ ⟶ X₃) :
     derivedPullback f₂ ⋙ derivedPullback f₁ ≅ derivedPullback (f₁ ≫ f₂) :=
   @derivedPullbackCompIsoCanonical X₁ X₂ X₃ f₁ f₂
@@ -282,12 +228,11 @@ def pullbackOnHomotopyCompIsoLeft :
         (modulePullback f').mapHomotopyCategory (ComplexShape.up ℤ) ≅
       (modulePullback (g' ≫ f)).mapHomotopyCategory (ComplexShape.up ℤ) :=
   pullbackOnHomotopyCompIso f' g ≪≫
-    eqToIso (congrArg (fun h : X' ⟶ S =>
+    eqToIso (congrArg (fun h : X' ⟶ S ↦
       (modulePullback h).mapHomotopyCategory (ComplexShape.up ℤ)) sq.symm)
 
-/-- **The underived base change map** `f_* ⋙ g^* ⟶ g'^* ⋙ f'_*` on the unbounded homotopy
-categories of a commutative square of ringed spaces: the mate, under the degreewise adjunctions
-`f^* ⊣ f_*` and `f'^* ⊣ f'_*`, of the comparison of the two composites of degreewise pullbacks. -/
+/-- The base change map `f_* ⋙ g^* ⟶ g'^* ⋙ f'_*` on the unbounded homotopy categories, for a
+commutative square of ringed spaces. -/
 def underivedBaseChangeSquare :
     TwoSquare ((modulePushforward f).mapHomotopyCategory (ComplexShape.up ℤ))
       ((modulePullback g').mapHomotopyCategory (ComplexShape.up ℤ))
@@ -300,7 +245,7 @@ def underivedBaseChangeSquare :
 /-- `pullbackOnHomotopyCompIsoLeft`, unfolded. -/
 theorem pullbackOnHomotopyCompIsoLeft_eq :
     pullbackOnHomotopyCompIsoLeft g' f' f g sq = pullbackOnHomotopyCompIso f' g ≪≫
-    eqToIso (congrArg (fun h : X' ⟶ S =>
+    eqToIso (congrArg (fun h : X' ⟶ S ↦
       (modulePullback h).mapHomotopyCategory (ComplexShape.up ℤ)) sq.symm) := rfl
 
 /-- `underivedBaseChangeSquare` is the mate of the composite of the two composition isomorphisms
@@ -319,16 +264,13 @@ theorem derivedBaseChangeMap_eq_mate
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
     derivedBaseChangeMap g' f' f g sq K = Mate.derivedBaseChangeMap (derivedAdjunction f)
       (derivedAdjunction f') (derivedPullbackCompIsoS f' g ≪≫
-        eqToIso (congrArg (fun h : X' ⟶ S => derivedPullback h) sq.symm))
+        eqToIso (congrArg (fun h : X' ⟶ S ↦ derivedPullback h) sq.symm))
       (derivedPullbackCompIsoS g' f) K :=
   rfl
 
-/-- **The derived base change map on the class of a complex.**  For a commutative square of
-ringed spaces and a complex `W` of `𝒪_X`-modules, the derived base change map at `Qh W`, preceded
-by `Lg^*` of the comparison `Qh (f_* W) ⟶ Rf_* (Qh W)` and followed by `Rf'_*` of the comparison
-`Lg'^* (Qh W) ⟶ Qh (g'^* W)`, is the comparison `Lg^* (Qh (f_* W)) ⟶ Qh (g^* (f_* W))` followed by
-the class of the underived base change map and the comparison
-`Qh (f'_* (g'^* W)) ⟶ Rf'_* (Qh (g'^* W))`. -/
+/-- For a complex `W` of `O_X`-modules, the base change maps `Lg^*(Rf_* W) ⟶ Rf'_*(Lg'^* W)` and
+`g^*(f_* W) ⟶ f'_*(g'^* W)` correspond under the comparisons `f_* ⟶ Rf_*`, `Lg'^* ⟶ g'^*`,
+`Lg^* ⟶ g^*` and `f'_* ⟶ Rf'_*`. -/
 theorem derivedBaseChangeMap_Qh_comparison
     (W : HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :
     (derivedPullback g).map ((derivedPushforwardUnit f).app W) ≫
@@ -340,9 +282,9 @@ theorem derivedBaseChangeMap_Qh_comparison
           (derivedPushforwardUnit f').app
             (((modulePullback g').mapHomotopyCategory (ComplexShape.up ℤ)).obj W) := by
   rw [derivedBaseChangeMap_eq_mate, underivedBaseChangeSquare_eq, pullbackOnHomotopyCompIsoLeft_eq]
-  exact Mate.comparison_comp_derivedBaseChangeMap_of_eq (fun h : X' ⟶ S => derivedPullback h)
-    (fun h : X' ⟶ S => (modulePullback h).mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun h : X' ⟶ S => derivedPullbackComparison h) sq.symm
+  exact Mate.comparison_comp_derivedBaseChangeMap_of_eq (fun h : X' ⟶ S ↦ derivedPullback h)
+    (fun h : X' ⟶ S ↦ (modulePullback h).mapHomotopyCategory (ComplexShape.up ℤ))
+    (fun h : X' ⟶ S ↦ derivedPullbackComparison h) sq.symm
     (derivedAdjunction f) (derivedAdjunction f')
     (homotopyPullbackPushforwardAdjunction f) (homotopyPullbackPushforwardAdjunction f')
     (derivedPullbackCompIsoS f' g) (derivedPullbackCompIsoS g' f)

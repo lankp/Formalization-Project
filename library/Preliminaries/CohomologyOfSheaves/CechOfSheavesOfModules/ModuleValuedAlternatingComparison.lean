@@ -2,14 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechOfSheavesOfModules/ModuleValuedAlternatingComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.QuasiIso
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.ModuleValuedAlternatingComplex
-
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.SliceSiteComparison
+import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import Preliminaries.CohomologyOfSheaves.Cech.AlternatingHomotopyEquivalence
 
 /-!
 # The alternating Čech complex computes module-valued Čech cohomology, linearly
@@ -17,17 +18,10 @@ public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.SliceSite
 Let `X` be a topological space carrying a sheaf of rings `R`, let `V` be an open subset, let
 `U : ι → Opens X` be a cover of `V` and let `I` be a sheaf of `R`-modules. The Čech cohomology of
 `I` for that cover is the homology of `DCAG.Cohomology.CechSheaf.cechComplex`, a complex of
-`R(V)`-modules built on the slice site over `V`. The existing
-`DCAG.Cohomology.CechSheaf.alternatingCechHomologyIso` identifies it with the homology of the
-alternating Čech complex of Tag 01FH, but only after forgetting the module structures: the
-alternating complex it uses is a complex of abelian groups.
-
-This file removes that forgetful functor. The alternating Čech complex of `R(V)`-modules
-`DCAG.Cohomology.CechSheaf.alternatingModuleComplex` maps `R(V)`-linearly to the slice model,
-and that map induces an isomorphism on homology *in `ModuleCat R(V)`*. So an alternating —
-equivalently, by Tag 01FJ, an ordered — Čech computation computes the module-valued Čech
-cohomology as a module and not merely as an abelian group, which is what a consumer stating an
-isomorphism of `R`-modules needs.
+`R(V)`-modules built on the slice site over `V`.  The alternating Čech complex of `R(V)`-modules
+`DCAG.Cohomology.CechSheaf.alternatingModuleComplex` maps `R(V)`-linearly to it, and this map
+induces an isomorphism on homology in `ModuleCat R(V)`.  So the alternating complex, or the ordered
+one, computes the Čech cohomology as a module.
 
 ## Main definitions
 
@@ -52,42 +46,10 @@ isomorphism of `R`-modules needs.
   model is `R(V)`-linear.
 * `DCAG.Cohomology.CechSheaf.alternatingModuleInclusion_forget`: forgetting the module
   structures, the `R(V)`-linear inclusion is the canonical inclusion
-  `DCAG.Cech.alternatingCechInclusion` of Tag 01FH, and not merely some quasi-isomorphism.
+  `DCAG.Cech.alternatingCechInclusion` of Tag 01FH, degree by degree.
 * `DCAG.Cohomology.CechSheaf.quasiIsoAt_alternatingModuleInclusion` and
   `DCAG.Cohomology.CechSheaf.quasiIsoAt_alternatingInclusionToCechComplex`: **Tag 01FM,
   `R(V)`-linearly.** Both inclusions are quasi-isomorphisms of complexes of `R(V)`-modules.
-
-## Implementation notes
-
-**Why no homotopy is ported.** Tag 01FM is proved by signed sorting of the index tuples, which is
-additive but carries no linearity, and the chain homotopy witnessing it is private to
-`Preliminaries.CohomologyOfSheaves.Cech.AlternatingHomotopyEquivalence`. None of it is
-needed: `forget₂ (ModuleCat R(V)) AddCommGrpCat` is exact, hence preserves homology, and it
-reflects isomorphisms, so `HomologicalComplex.quasiIsoAt_map_iff_of_preservesHomology` turns the
-abelian-group-level statement into the `R(V)`-linear one. The only thing to supply is that the
-forgetful image of `DCAG.Cohomology.CechSheaf.alternatingModuleInclusion` *is* the inclusion of
-Tag 01FH, which is `alternatingModuleInclusion_forget`, true by `rfl` degreewise because the two
-`_forget` identifications are `Iso.refl`-valued.
-
-**The bridge is elementwise.** `DCAG.Cohomology.CechSheaf.toCochain` already identifies the
-slice model with the explicit model in abelian groups, by taking the family of components of a
-cochain; all that is added here is that this is `R(V)`-linear, which reduces through
-`DCAG.Cohomology.CechSheaf.mcomp` to the linearity of one Čech projection and one restriction
-of sections. No limit cone has to be compared, since
-`DCAG.Cohomology.CechSheaf.sectionsModuleOfLE` takes the module structure on sections from the
-slice site, the same one the slice model carries.
-
-**The index type is in the universe of the module values**, as in
-`Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.SliceSiteComparison`: the
-explicit
-cochain group is a product over the tuples of indices, so the degree-`p` terms of the two models
-can be compared only when the maximum of the two universes is the universe of the module values.
-The explicit universes in `cechComplex.{uX, uR, uM, uM}` are needed for the same reason they are
-there: with the arguments postponed, instance search for `UnivLE` picks the wrong universe.
-
-**No `@[stacks]` attribute.** Tags 01FH, 01FJ and 01FM already carry their abelian-group-level
-statements; what is added here is the module structure, which is a refinement rather than a
-different clause of a tag.
 
 ## References
 
@@ -134,9 +96,8 @@ theorem mcomp_smul {n : ℕ} (a : SectionRing R V)
   have h1 : rawcomp V U hU I (a • s) x = a • rawcomp V U hU I s x :=
     map_smul (π (coverObject U hU) (sectionsPresheaf V I) n x).hom a s
   have h2 : mcomp V U hU I (a • s) x =
-      res (abSections I) (inter_coverObject_left V U hU x).ge (a • rawcomp V U hU I s x) := by
-    rw [← h1]
-    rfl
+      res (abSections I) (inter_coverObject_left V U hU x).ge (a • rawcomp V U hU I s x) :=
+    congrArg (res (abSections I) _) h1
   rw [h2]
   exact res_smul V I (inter_le_covered V U hU x)
     (leOfHom (inter (coverObject U hU) x).hom) (inter_coverObject_left V U hU x).ge a _
@@ -163,7 +124,7 @@ def toCochainMod (n : ℕ) :
   letI := cochainModule V U hU I n
   ModuleCat.ofHom
     { toFun := toCochainFun V U hU I
-      map_add' := fun s t => funext fun x =>
+      map_add' := fun s t ↦ funext fun x ↦
         (congrArg (res (abSections I) _) (mcomp_add V U hU I s t x)).trans (map_add _ _ _)
       map_smul' := toCochainFun_smul V U hU I }
 
@@ -176,7 +137,7 @@ instance isIso_toCochainMod (n : ℕ) : IsIso (toCochainMod V U hU I n) :=
 theorem toCochainMod_comm (n : ℕ) :
     toCochainMod V U hU I n ≫ cechModuleDiff V U hU I n =
       (cechComplex.{uX, uR, uM, uM} V U hU I).d n (n + 1) ≫ toCochainMod V U hU I (n + 1) :=
-  ModuleCat.hom_ext <| LinearMap.ext fun s => funext fun y => (toCochainFun_md V U hU I s y).symm
+  ModuleCat.hom_ext <| LinearMap.ext fun s ↦ funext fun y ↦ (toCochainFun_md V U hU I s y).symm
 
 /-- **The slice model is the explicit Čech complex of `R(V)`-modules.** The module-valued Čech
 complex of the cover is isomorphic, as a cochain complex of `R(V)`-modules, to the explicit Čech
@@ -184,7 +145,7 @@ complex on families of sections; in each degree the isomorphism takes a cochain 
 its components over the intersections. -/
 def cechComplexModuleIso :
     cechComplex.{uX, uR, uM, uM} V U hU I ≅ cechModuleComplex V U hU I :=
-  HomologicalComplex.Hom.isoOfComponents (fun n => asIso (toCochainMod V U hU I n))
+  HomologicalComplex.Hom.isoOfComponents (fun n ↦ asIso (toCochainMod V U hU I n))
     (by
       rintro n _ (rfl : n + 1 = _)
       rw [cechModuleComplex_d]
@@ -209,11 +170,11 @@ def cechModuleComplexForget :
     ((forget₂ (ModuleCat.{uM} (SectionRing R V)) AddCommGrpCat.{uM}).mapHomologicalComplex
         (ComplexShape.up ℕ)).obj (cechModuleComplex V U hU I) ≅
       DCAG.Cech.cechComplex (X := TopCat.of X) U (abSections I) :=
-  HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) (by
+  HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _) (by
     rintro p q (rfl : p + 1 = q)
     simp only [Iso.refl_hom, Functor.mapHomologicalComplex_obj_d, cechModuleComplex_d,
       DCAG.Cech.cechComplex_d]
-    rfl)
+    exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun _ ↦ rfl))
 
 /-- Forgetting the module structures in the alternating Čech complex of `R(V)`-modules recovers
 the alternating Čech complex of abelian groups of Tag 01FH. -/
@@ -221,14 +182,14 @@ def alternatingModuleComplexForget :
     ((forget₂ (ModuleCat.{uM} (SectionRing R V)) AddCommGrpCat.{uM}).mapHomologicalComplex
         (ComplexShape.up ℕ)).obj (alternatingModuleComplex V U hU I) ≅
       DCAG.Cech.alternatingCechComplex (X := TopCat.of X) U (abSections I) :=
-  HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) (by
+  HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _) (by
     rintro p q (rfl : p + 1 = q)
     simp only [Iso.refl_hom, Functor.mapHomologicalComplex_obj_d, alternatingModuleComplex_d,
       DCAG.Cech.alternatingCechComplex_d]
-    rfl)
+    exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun _ ↦ rfl))
 
 /-- **Forgetting the module structures, the `R(V)`-linear inclusion of the alternating Čech
-complex is the canonical inclusion of Tag 01FH**, and not merely some quasi-isomorphism. -/
+complex is the canonical inclusion of Tag 01FH.** -/
 theorem alternatingModuleInclusion_forget :
     (alternatingModuleComplexForget V U hU I).inv ≫
         ((forget₂ (ModuleCat.{uM} (SectionRing R V)) AddCommGrpCat.{uM}).mapHomologicalComplex
@@ -270,8 +231,7 @@ instance quasiIsoAt_map_alternatingModuleInclusion (p : ℕ) :
 
 /-- **Tag 01FM, `R(V)`-linearly.** For a linearly ordered index type the inclusion of the
 alternating Čech complex of `R(V)`-modules into the usual explicit one is a quasi-isomorphism of
-complexes of `R(V)`-modules: the forgetful functor to abelian groups is exact and reflects
-isomorphisms, so the abelian-group-level statement of Tag 01FM transfers. -/
+complexes of `R(V)`-modules. -/
 instance quasiIsoAt_alternatingModuleInclusion (p : ℕ) :
     QuasiIsoAt (alternatingModuleInclusion V U hU I) p :=
   (HomologicalComplex.quasiIsoAt_map_iff_of_preservesHomology
@@ -289,8 +249,7 @@ instance quasiIsoAt_alternatingInclusionToCechComplex (p : ℕ) :
 /-- **The alternating Čech complex computes the module-valued Čech cohomology of the cover, as a
 module.** For a linearly ordered index type the homology of the alternating Čech complex of
 `R(V)`-modules is the module-valued Čech cohomology of the slice model, in every degree, as
-`R(V)`-modules — no forgetful functor appears. This is what lets an alternating Čech computation
-be fed into the comparison of [Stacks, Tag 01XD] without losing the module structure. -/
+`R(V)`-modules. -/
 def alternatingCechHomologyModuleIso (p : ℕ) :
     (alternatingModuleComplex V U hU I).homology p ≅
       (cechComplex.{uX, uR, uM, uM} V U hU I).homology p :=

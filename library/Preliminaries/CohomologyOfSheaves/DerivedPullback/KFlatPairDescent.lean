@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/KFlatPairDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,54 +10,19 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCo
 public import Preliminaries.Categories.CommutingSquares
 
 /-!
-# Descending an equality of transformations on `D(𝒪_Y) × D(𝒪_Y)` to K-flat complexes
+# Natural transformations on pairs of objects of the derived category
 
-Let `(Y, 𝒪_Y)` be a ringed space.  By Stacks 06YS the derived category `D(𝒪_Y)` is the
-localization of the K-flat objects of the homotopy category at the quasi-isomorphisms between
-them, and the product of two copies of that localization is a localization of pairs.  A
-natural transformation between functors on `D(𝒪_Y) × D(𝒪_Y)` is therefore determined by its
-components at pairs of K-flat complexes.
-
-This is the extensionality principle the bifunctorial identities about the comparison of
-Stacks 079U are proved by: both sides of such an identity are known only at pairs of K-flat
-complexes — that is where `DCAG.Cohomology.DerivedPullbackTensor.modelComparison` lives —
-and this lemma is what turns agreement there into equality of transformations on the whole of
-`D(𝒪_Y) × D(𝒪_Y)`.
+Let `(Y, O_Y)` be a ringed space. The derived category `D(O_Y)` is the localization of the K-flat
+complexes at the quasi-isomorphisms. Hence a natural transformation of functors on `D(O_Y) × D(O_Y)`
+is determined by its values on pairs of K-flat complexes.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackTensor.natTrans_ext_of_kFlat`: two natural transformations
-  between functors on `D(𝒪_Y) × D(𝒪_Y)` which agree at `(QK, QL)` for all K-flat cochain
-  complexes `K, L` are equal.
-
-## Implementation notes
-
-*Why this is not already available.*  Nothing in the tree states extensionality of
-transformations on `D(𝒪_Y) × D(𝒪_Y)` against pairs of K-flat complexes.  The localization
-input is `DCAG.Cohomology.DerivedPullbackTensor.kFlatQPair_isLocalization`, which is used
-only to descend a transformation (through `CategoryTheory.Localization.liftNatIso`), never to
-compare two of them.
-
-*Which extensionality lemma.*  Mathlib's `CategoryTheory.Localization.natTrans_ext` applies
-directly: it asks only for a localization functor, and
-`DCAG.Cohomology.DerivedPullbackTensor.kFlatQPair` is one.
-`CategoryTheory.natTrans_ext_of_resolutions` is the wrong instrument here — it additionally
-asks for a *functorial* resolution `R : C ⥤ C` with `η : 𝟭 C ⟶ R`, which for K-flat
-resolutions of complexes of `𝒪_Y`-modules does not exist in the tree (Stacks 06YS supplies a
-resolution of each complex separately, with no functoriality), and it would be redundant: the
-functorial resolution is a device for *producing* a localization-like extensionality when no
-localization is on hand, and here the localization itself is available.
-
-*From K-flat homotopy objects to complexes.*  `CategoryTheory.Localization.natTrans_ext`
-yields agreement at `kFlatQPair.obj M`, i.e. at `Qh` of a pair of K-flat objects of the
-homotopy category.  `DCAG.Cohomology.DerivedPullbackTensor.kFlatQPairIso` identifies that
-with `(QK, QL)` for the underlying pair of cochain complexes, and transporting an equality of
-components along an isomorphism of objects is naturality.
+* `DCAG.Cohomology.DerivedPullbackTensor.natTrans_ext_of_kFlat`: the statement.
 
 ## References
 
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
 
 @[expose] public noncomputable section
@@ -78,17 +43,8 @@ variable [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
 
 attribute [local instance] kFlatQPair_isLocalization
 
-/-- **An equality of natural transformations on `D(𝒪_Y) × D(𝒪_Y)` may be checked on pairs of
-K-flat complexes.**  Two natural transformations between functors on `D(𝒪_Y) × D(𝒪_Y)` whose
-components at `(QK, QL)` agree for every pair of K-flat cochain complexes `K, L` of
-`𝒪_Y`-modules are equal.
-
-By Stacks 06YS the K-flat objects of the homotopy category localize to `D(𝒪_Y)`, so pairs of
-them localize to `D(𝒪_Y) × D(𝒪_Y)`
-(`DCAG.Cohomology.DerivedPullbackTensor.kFlatQPair_isLocalization`), and a transformation
-out of a localization is determined by its components on the image of the localization
-functor.  The objects `K` and `L` are arbitrary K-flat complexes, with no boundedness,
-flatness or quasi-coherence assumption, and the target category `E` is arbitrary. -/
+/-- Two natural transformations between functors on `D(O_Y) × D(O_Y)` are equal if they agree at
+each pair of K-flat complexes. -/
 theorem natTrans_ext_of_kFlat {E : Type w} [Category.{v} E]
     {A B : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ×
         DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ⥤ E}
@@ -101,7 +57,7 @@ theorem natTrans_ext_of_kFlat {E : Type w} [Category.{v} E]
         β.app (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L)) :
     α = β :=
   Localization.natTrans_ext (kFlatQPair (Y := Y)) (kFlatQuasiIsoPair (Y := Y))
-    (fun M => CategoryTheory.NatTrans.app_eq_of_iso α β (kFlatQPairIso M)
+    (fun M ↦ CategoryTheory.NatTrans.app_eq_of_iso α β (kFlatQPairIso M)
       (h M.1.obj.as M.2.obj.as M.1.property M.2.property))
 
 end DCAG.Cohomology.DerivedPullbackTensor

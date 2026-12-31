@@ -2,60 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PseudoCoherent/AffinePairDerivedSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.AffineCrossing
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.AffinePairStructureSheaf
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.DerivedSectionsUnbounded
-public import SchemeTheory.Schemes.Modules.TildeExactness
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The per-pair comparison for an arbitrary derived object on an affine pair
-
-For `f : X ⟶ S` locally of finite type and a compatible pair of affine opens `U ⊆ f ⁻¹ᵁ V`, the
-local condition of Stacks 09UI for an object `E` of `D(𝒪_X)` at that pair asks for a closed
-immersion `i : U ⟶ 𝔸ⁿ_V` over `V` through which `f|_U` factors and along whose derived pushforward
-`E|_U` becomes `m`-pseudo-coherent. This file identifies that condition with relative
-`m`-pseudo-coherence of a complex of `Γ(X, U)`-modules, for an arbitrary `E` presented on `U` as
-the sheaf associated to an object `K` of `D(Γ(X, U))`.
+# Relative pseudo-coherence of a complex on a pair of affine opens
 
 ## Main definitions
 
-* `AlgebraicGeometry.pushforwardTildeMapDerivedCategoryIso`: for `φ : R ⟶ S` with `Spec φ` a
-  closed immersion, the two composites `D(S) ⟶ D(𝒪_{Spec S}) ⟶ D(𝒪_{Spec R})` and
-  `D(S) ⟶ D(R) ⟶ D(𝒪_{Spec R})` are isomorphic.
+* `AlgebraicGeometry.pushforwardTildeMapDerivedCategoryIso`: for `Spec φ` a closed immersion,
+  pushforward along `Spec φ` corresponds to restriction of scalars along `φ` on derived categories.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_mapDerivedCategory_tilde_iff`: an object of
-  `D(R)` is `m`-pseudo-coherent exactly when the object of `D(𝒪_{Spec R})` it determines is.
-* `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFromAfterPushforward_specMap_derivedTilde_iff`:
-  for a closed immersion `Spec φ : Spec S ⟶ Spec R`, the local condition of Stacks 09UI at
-  `Spec φ` for the sheaf associated to `K : D(S)` holds exactly when `K`, with scalars restricted
-  along `φ`, is `m`-pseudo-coherent over `R`.
-* `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFromAfterPushforward_derivedTilde_iff`:
-  the same statement at one closed immersion `U ⟶ 𝔸ⁿ_V` of an affine open into an affine space
-  over an affine open of the base.
-* `AlgebraicGeometry.exists_algHom_isPseudoCoherentFromAfterPushforward_derivedTilde_iff`:
-  the previous result with the presenting ring map packaged as a surjective morphism of
-  `Γ(S, V)`-algebras.
-* `AlgebraicGeometry.affinePairDerivedTildeComparison`: the local condition of Stacks 09UI for `E`
-  at the pair holds if and only if `K` is `m`-pseudo-coherent relative to `Γ(S, V)`.
-* `AlgebraicGeometry.isPseudoCoherentFromOnAffinePair_iff_derivedSectionsPseudoCoherentOn'`:
-  the same statement with the right-hand side read on the derived sections `RΓ(U, E)`, which is
-  the per-pair condition `AlgebraicGeometry.Scheme.Hom.DerivedSectionsPseudoCoherentOn'`.
+  `D(R)` is `m`-pseudo-coherent if and only if the object of `D(𝒪_{Spec R})` that it gives is.
+* `AlgebraicGeometry.affinePairDerivedTildeComparison`: if `E` on `U` is given by an object `K` of
+  `D(Γ(X, U))`, then `E` is `m`-pseudo-coherent on `(U, V)` if and only if `K` is relative to `Γ(S,
+  V)`.
+* `AlgebraicGeometry.isPseudoCoherentFromOnAffinePair_iff_derivedSectionsPseudoCoherentOn'`: this
+  for `K = RΓ(U, E)`.
 
 ## References
 
-* [The Stacks Project, Lemma 36.61.6 (09VF)](https://stacks.math.columbia.edu/tag/09VF)
-* [The Stacks Project, Definition 36.61.1 (09UI)](https://stacks.math.columbia.edu/tag/09UI)
-* [The Stacks Project, Lemma 36.17.1 (08E7)](https://stacks.math.columbia.edu/tag/08E7)
-* [The Stacks Project, Lemma 26.7.3 (01I9)](https://stacks.math.columbia.edu/tag/01I9)
-* [The Stacks Project, Lemma 15.82.3 (065H)](https://stacks.math.columbia.edu/tag/065H)
-* [The Stacks Project, Definition 15.82.4 (065I)](https://stacks.math.columbia.edu/tag/065I)
+* [Stacks Project, Tag 09VF](https://stacks.math.columbia.edu/tag/09VF)
+* [Stacks Project, Tag 09UI](https://stacks.math.columbia.edu/tag/09UI)
+* [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
+* [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
+* [Stacks Project, Tag 065H](https://stacks.math.columbia.edu/tag/065H)
+* [Stacks Project, Tag 065I](https://stacks.math.columbia.edu/tag/065I)
 -/
 
 @[expose] public noncomputable section
@@ -69,28 +53,24 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **Pushforward along `Spec φ` commutes with `M ↦ M̃` on derived categories.** Let `φ : R ⟶ S` be
-a morphism of commutative rings whose spectrum is a closed immersion. Then the functor on unbounded
-derived categories induced by `N ↦ Ñ` followed by pushforward along `Spec φ` is isomorphic to
-restriction of scalars along `φ` followed by `M ↦ M̃`. -/
+/-- Let `Spec φ` be a closed immersion, for `φ : R ⟶ S`.  On derived categories, the functor `N ↦ Ñ`
+followed by pushforward along `Spec φ` is restriction of scalars along `φ` followed by `M ↦ M̃`. -/
 public def pushforwardTildeMapDerivedCategoryIso (R S : CommRingCat.{u}) (φ : R ⟶ S)
     [IsClosedImmersion (Spec.map φ)] :
     (tilde.functor S).mapDerivedCategory ⋙
         (Scheme.Modules.pushforward (Spec.map φ)).mapDerivedCategory ≅
       (ModuleCat.restrictScalars φ.hom).mapDerivedCategory ⋙
         (tilde.functor R).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIsoOfCompIso
-      (Iso.refl (tilde.functor S ⋙ Scheme.Modules.pushforward (Spec.map φ))) ≪≫
-    Functor.mapDerivedCategoryCongr (pushforwardTildeIso R S φ) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso
+  Dualizing.mapDerivedCategoryCompNatIso _ _ _
+    (Iso.refl (tilde.functor S ⋙ Scheme.Modules.pushforward (Spec.map φ))) ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ (pushforwardTildeIso R S φ) ≪≫
+    (Dualizing.mapDerivedCategoryCompNatIso _ _ _
       (Iso.refl (ModuleCat.restrictScalars φ.hom ⋙ tilde.functor R))).symm
 
 namespace RingedSpace
 
-/-- **Pseudo-coherence of a derived object and of its sheaf.** An object `K` of `D(R)` is
-`m`-pseudo-coherent exactly when the object of `D(𝒪_{Spec R})` it determines under derived
-sheafification is `m`-pseudo-coherent in the sheaf-level sense of Stacks 08CB. -/
-@[sga "6 I 2.13" "special case"]
+/-- An object of `D(R)` is `m`-pseudo-coherent if and only if the object of `D(𝒪_{Spec R})` that it
+gives is. See also [SGA 6, I 2.13]. -/
 public theorem isPseudoCoherentFrom_mapDerivedCategory_tilde_iff {R : CommRingCat.{u}}
     (K : DerivedCategory (ModuleCat.{u} R)) (m : ℤ) :
     IsPseudoCoherentFrom (X := (Spec R).toRingedSpace)
@@ -104,20 +84,17 @@ public theorem isPseudoCoherentFrom_mapDerivedCategory_tilde_iff {R : CommRingCa
       (tilde.functor R).mapDerivedCategory.mapIso e
   exact ⟨fun h ↦
       (DCAG.AffineTilde.isPseudoCoherentFrom_of_isPseudoCoherentFrom_tildeComplex M m
-        (h.of_iso e'.symm)).ofIso e,
+        (h.of_iso e'.symm)).of_iso e,
     fun h ↦
-      (DCAG.AffineTilde.isPseudoCoherentFrom_tildeComplex M m (h.ofIso e.symm)).of_iso e'⟩
+      (DCAG.AffineTilde.isPseudoCoherentFrom_tildeComplex M m (h.of_iso e.symm)).of_iso e'⟩
 
 end RingedSpace
 
 namespace Scheme.Modules
 
-/-- **The sheaf-level and the module-level local condition agree at a closed immersion of
-spectra.** Let
-`φ : R ⟶ S` be a morphism of commutative rings whose spectrum is a closed immersion, and let `K`
-be an object of `D(S)`. The local condition of Stacks 09UI at `Spec φ` for the object of
-`D(𝒪_{Spec S})` determined by `K` holds for `m` if and only if `K`, with its scalars restricted
-along `φ`, is `m`-pseudo-coherent over `R`. -/
+/-- Let `Spec φ` be a closed immersion, for `φ : R ⟶ S`, and `K` in `D(S)`.  The pushforward along
+`Spec φ` of the object of `D(𝒪_{Spec S})` given by `K` is `m`-pseudo-coherent if and only if `K` is
+over `R`. -/
 public theorem isPseudoCoherentFromAfterPushforward_specMap_derivedTilde_iff
     {R S : CommRingCat.{u}} (φ : R ⟶ S) [IsClosedImmersion (Spec.map φ)]
     (K : DerivedCategory (ModuleCat.{u} S)) (m : ℤ) :
@@ -130,14 +107,9 @@ public theorem isPseudoCoherentFromAfterPushforward_specMap_derivedTilde_iff
   exact ⟨fun h ↦ h.of_iso ((pushforwardTildeMapDerivedCategoryIso R S φ).app K),
     fun h ↦ h.of_iso ((pushforwardTildeMapDerivedCategoryIso R S φ).app K).symm⟩
 
-/-- **The local condition of Stacks 09UI at one closed immersion of an affine open into an affine
-space is module-level relative pseudo-coherence over a polynomial ring.** Let `U` be an affine
-open of `X`, let `V` be an affine open of `S`, let `i : U ⟶ 𝔸(ULift (Fin n); V)` be a closed
-immersion, and let `α` be a ring map whose spectrum is `i` read through
-`AlgebraicGeometry.IsAffineOpen.isoSpec` and
-`AlgebraicGeometry.AffineSpace.isoSpecFinOfIso`. Then the object of `D(𝒪_U)` determined by
-`K : D(Γ(X, U))` is `m`-pseudo-coherent after derived pushforward along `i` if and only if `K`,
-with its scalars restricted along `α`, is `m`-pseudo-coherent over `Γ(S, V)[x₁, …, x_n]`. -/
+/-- Let the closed immersion `U ⟶ 𝔸ⁿ_V` be given by `α : Γ(S, V)[x₁, …, xₙ] → Γ(X, U)`, and `K` in
+`D(Γ(X, U))`.  The pushforward of the object of `D(𝒪_U)` given by `K` is `m`-pseudo-coherent if and
+only if `K` is over `Γ(S, V)[x₁, …, xₙ]`. -/
 public theorem isPseudoCoherentFromAfterPushforward_derivedTilde_iff {X S : Scheme.{u}}
     {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
     {n : ℕ} (i : U.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.toScheme) [IsClosedImmersion i]
@@ -161,11 +133,9 @@ public theorem isPseudoCoherentFromAfterPushforward_derivedTilde_iff {X S : Sche
 
 end Scheme.Modules
 
-/-- **One closed immersion over `V` presents `Γ(X, U)` as a quotient of a polynomial ring over
-`Γ(S, V)`, and the local condition of Stacks 09UI at it is `m`-pseudo-coherence of `K` for that
-presentation.** Here the algebra structure on `Γ(X, U)` is any instance whose structure map is
-`f.appLE V U e`, by `halg`, and the presentation is a surjective morphism of
-`Γ(S, V)`-algebras `α`. -/
+/-- A closed immersion `U ⟶ 𝔸ⁿ_V` over `V` is given by a surjection of `Γ(S, V)`-algebras `Γ(S,
+V)[x₁, …, xₙ] → Γ(X, U)`, and for `K` in `D(Γ(X, U))` the pushforward of the object given by `K` is
+`m`-pseudo-coherent if and only if `K` is over `Γ(S, V)[x₁, …, xₙ]`. -/
 public theorem exists_algHom_isPseudoCoherentFromAfterPushforward_derivedTilde_iff
     {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
     (hV : IsAffineOpen V) (e : U ≤ f ⁻¹ᵁ V) [Algebra Γ(S, V) Γ(X, U)]
@@ -186,12 +156,8 @@ public theorem exists_algHom_isPseudoCoherentFromAfterPushforward_derivedTilde_i
   rw [MvPolynomial.algebraMap_eq, halg]
   exact congrArg (fun g ↦ (CommRingCat.Hom.hom g) r) hC
 
-/-- **The local condition at an affine pair is relative pseudo-coherence of a presenting
-object.** For `f : X ⟶ S`
-locally of finite type, an integer `m`, a compatible pair of affine opens `U ⊆ f ⁻¹ᵁ V` and an
-object `E` of `D(𝒪_X)` whose restriction to `U` is the sheaf associated to `K : D(Γ(X, U))`, the
-local condition of Stacks 09UI for `E` at that pair holds if and only if `K` is
-`m`-pseudo-coherent relative to `Γ(S, V)` in the sense of Stacks 065I. -/
+/-- Let `E` on the affine open `U` be given by `K` in `D(Γ(X, U))`.  Then `E` is `m`-pseudo-coherent
+on `(U, V)` if and only if `K` is `m`-pseudo-coherent relative to `Γ(S, V)`. -/
 public theorem affinePairDerivedTildeComparison {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (E : DerivedCategory X.Modules) (m : ℤ) {U : X.Opens}
     (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V) (e : U ≤ f ⁻¹ᵁ V)
@@ -204,7 +170,7 @@ public theorem affinePairDerivedTildeComparison {X S : Scheme.{u}} (f : X ⟶ S)
       letI : Algebra.FiniteType Γ(S, V) Γ(X, U) := algebraFiniteType_appLE f U hU V hV e
       PseudoCoherence.IsRelativelyPseudoCoherentFrom (R := Γ(S, V)) (A := Γ(X, U)) K m := by
   let _ : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U e).hom.toAlgebra
-  let _ : Algebra.FiniteType Γ(S, V) Γ(X, U) := algebraFiniteType_appLE f U hU V hV e
+  have : Algebra.FiniteType Γ(S, V) Γ(X, U) := algebraFiniteType_appLE f U hU V hV e
   have hpres := (PseudoCoherence.isPseudoCoherentFrom_polynomialPresentation_independent.{u, u, u}
     (R := Γ(S, V)) (A := Γ(X, U)) K m).1
   refine ⟨fun hL ↦ ?_, fun hR ↦ ?_⟩
@@ -219,11 +185,8 @@ public theorem affinePairDerivedTildeComparison {X S : Scheme.{u}} (f : X ⟶ S)
     exact ⟨N, j, hcj, hoverj, (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff_of_iso j
       hEK m).mpr (hiff.mpr (hR N α hα))⟩
 
-/-- **The local condition at an affine pair, read on the derived sections.** Under the same
-presentation of `E|_U` by `K : D(Γ(X, U))`, if `K` is moreover isomorphic to the derived sections
-`RΓ(U, E)` then the local condition of Stacks 09UI for `E` at the pair is the per-pair condition
-`AlgebraicGeometry.Scheme.Hom.DerivedSectionsPseudoCoherentOn'` of Stacks 09VF. The derived
-sections are the unbounded ones, `AlgebraicGeometry.derivedSectionsUnbounded`. -/
+/-- Let `E` on the affine open `U` be given by `K ≅ RΓ(U, E)`.  Then `E` is `m`-pseudo-coherent on
+`(U, V)` if and only if `RΓ(U, E)` is `m`-pseudo-coherent relative to `Γ(S, V)`. -/
 public theorem isPseudoCoherentFromOnAffinePair_iff_derivedSectionsPseudoCoherentOn'
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (E : DerivedCategory X.Modules)
     (m : ℤ) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
@@ -235,11 +198,9 @@ public theorem isPseudoCoherentFromOnAffinePair_iff_derivedSectionsPseudoCoheren
     f.IsPseudoCoherentFromOnAffinePair E m ⟨U, hU⟩ ⟨V, hV⟩ e ↔
       f.DerivedSectionsPseudoCoherentOn' E m hU hV e := by
   let _ : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U e).hom.toAlgebra
-  let _ : Algebra.FiniteType Γ(S, V) Γ(X, U) := algebraFiniteType_appLE f U hU V hV e
+  have : Algebra.FiniteType Γ(S, V) Γ(X, U) := algebraFiniteType_appLE f U hU V hV e
   exact (affinePairDerivedTildeComparison f E m hU hV e K hEK).trans
-    ⟨RingHom.isRelativelyPseudoCoherentFrom_of_iso hKΓ m,
-      RingHom.isRelativelyPseudoCoherentFrom_of_iso hKΓ.symm m⟩
+    ⟨PseudoCoherence.IsRelativelyPseudoCoherentFrom.of_iso hKΓ m,
+      PseudoCoherence.IsRelativelyPseudoCoherentFrom.of_iso hKΓ.symm m⟩
 
 end AlgebraicGeometry
-
-end

@@ -2,57 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/GorensteinMorphisms/UpperShriekCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibresLocalization
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.GrothendieckModelTargetIso
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Discriminant.GorensteinLocus
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineConservative
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingBaseChange.FibreDualizing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.LocalInvertibility
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.OpenLocus
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.DerivedTildeInvertible
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.StalkwiseInvertible
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.DualizingInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.StalkwiseInvertibleLocalization
-
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeRestriction
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafChartsPredicate
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationAwayDualizing
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
-public import Preliminaries.CohomologyOfSheaves.RelativeTorIndependentBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelow
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelowPlus
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafCharts
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibresLocalization
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsSelfIso
-public import SchemeTheory.MoreOnMorphisms.FibreLocalRing
+public import SchemeTheory.Descent.FlatBaseChange
 import all DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohenMacaulayLocus
 import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.InvertibleHomologySingle
 
 /-!
 # Gorenstein points of a flat morphism and invertibility of `f^!𝒪_Y`
 
-Let `S` be a Noetherian scheme and `f : X ⟶ Y` a flat morphism of `AlgebraicGeometry.FTS S`
-([Stacks, Tag 0F42]). This file proves that `f` is Gorenstein at a point `x` exactly when the
-relative dualizing complex `ω^•_{X/Y} = f^!𝒪_Y` is invertible on a neighbourhood of `x`, given the
-affine chart description of `f^!𝒪_Y` over affine opens.
+Let `S` be a Noetherian scheme and `f : X ⟶ Y` a flat morphism of `AlgebraicGeometry.FTS S`. Then
+`f` is Gorenstein at a point `x` if and only if `f^!𝒪_Y` is invertible on a neighbourhood of `x`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.isGorensteinAt_fromSpec_iff`: on an affine chart, Gorensteinness of
-  `f` at a point is Gorensteinness of the local ring of the fibre algebra at the matching prime.
-* `DCAG.Duality.isGorensteinRing_fiber_of_isGorensteinLocalRing_affineFiberPoint`: the fibre
-  algebras of a chart are Gorenstein when the local rings at the matching primes all are.
-* `DCAG.Duality.isInvertible_derivedStalkFunctor_of_isInvertible_restrict`: an object of
-  `D(𝒪_X)` invertible on an open `W` has invertible derived stalks at the points of `W`.
-* `DCAG.Duality.isGorensteinAt_iff_exists_isInvertible_of_charts`: the criterion, given the
-  chart description.
+* `AlgebraicGeometry.Scheme.Hom.isGorensteinAt_fromSpec_iff`: on an affine chart, `f` is Gorenstein
+  at a point if and only if the local ring of the fibre algebra at the matching prime is.
+* `DCAG.Duality.isInvertible_derivedStalkFunctor_of_isInvertible_restrict`: an object of `D(𝒪_X)`
+  that is invertible on an open `W` has invertible derived stalks at the points of `W`.
+* `DCAG.Duality.isGorensteinAt_iff_exists_isInvertible`: the criterion.
+
+## References
+
+* [Stacks Project, Tag 0C08](https://stacks.math.columbia.edu/tag/0C08)
+* [Stacks Project, Tag 0E4C](https://stacks.math.columbia.edu/tag/0E4C)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+-- The locally small models of the derived categories.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
@@ -76,10 +75,9 @@ private theorem chart_algebra_flat_finitePresentation {X Y : Scheme.{u}} (f : X 
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- **Gorensteinness at a point of an affine chart is Gorensteinness of a fibre local ring.** Let
-`f` be flat and locally of finite presentation, `U ⊆ f⁻¹(V)` affine opens. Then `f` is Gorenstein
-at the point of `U` given by a prime `z` of `Γ(X, U)` exactly when the localization of the fibre
-algebra `κ(z ∩ Γ(S, V)) ⊗ Γ(X, U)` at the prime matching `z` is Gorenstein. -/
+/-- Let `f` be flat and locally of finite presentation, and `U ⊆ f⁻¹(V)` affine opens. Then `f` is
+Gorenstein at the point of `U` given by a prime `z` of `Γ(X, U)` if and only if the localization of
+the fibre algebra `κ(z ∩ Γ(S, V)) ⊗ Γ(X, U)` at the prime matching `z` is Gorenstein. -/
 theorem isGorensteinAt_fromSpec_iff {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f] {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
     (hV : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V) (z : PrimeSpectrum Γ(X, U)) :
@@ -110,10 +108,9 @@ namespace DCAG.Duality
 
 /-! ### Fibre algebras from fibre local rings -/
 
-/-- **The fibre algebras of a chart are Gorenstein when the fibre local rings at the matching
-primes are.** For `R → A` of finite type, if for every prime `z` of `A` the localization of the
-fibre algebra over `z ∩ R` at the prime matching `z` is Gorenstein, then every fibre algebra
-`κ(P) ⊗_R A` is a Gorenstein ring: each of its primes matches the prime of `A` it contracts to. -/
+/-- Let `R → A` be of finite type. If for every prime `z` of `A` the localization of the fibre
+algebra over `z ∩ R` at the prime matching `z` is Gorenstein, then every fibre algebra `κ(P) ⊗_R A`
+is a Gorenstein ring. -/
 theorem isGorensteinRing_fiber_of_isGorensteinLocalRing_affineFiberPoint {R A : Type u}
     [CommRing R] [CommRing A] [Algebra R A] (p : Dualizing.PolynomialPresentation (algebraMap R A))
     (h : ∀ z : PrimeSpectrum A,
@@ -147,10 +144,8 @@ section Restrict
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **An object invertible on an open has invertible derived stalks there.** If the restriction of
-`E ∈ D(𝒪_X)` to an open `W` is invertible, then for `x ∈ W` the derived stalk `E_x` is an
-invertible object of `D(𝒪_{X,x})`: the derived stalk at `x` of `E|_W` is invertible, and it is the
-extension of scalars of `E_x` along the isomorphism `𝒪_{X,x} ≅ 𝒪_{W,x}`. -/
+/-- If the restriction of `E ∈ D(𝒪_X)` to an open `W` is invertible, then for `x ∈ W` the derived
+stalk `E_x` is an invertible object of `D(𝒪_{X,x})`. -/
 theorem isInvertible_derivedStalkFunctor_of_isInvertible_restrict {X : Scheme.{u}}
     (W : X.Opens) (E : DerivedCategory X.Modules) (x : W.toScheme)
     (h : letI := Scheme.Modules.derivedMonoidal W.toScheme
@@ -182,7 +177,8 @@ theorem isInvertible_derivedStalkFunctor_of_isInvertible_restrict {X : Scheme.{u
   exact ((CochainComplex.DerivedExtensionScalars.totalDerivedExtendRestrictScalarsSelfIso.{u, u}
       σ).app M).symm ≪≫
     (ModuleCat.restrictScalars σ.toRingHom).mapDerivedCategory.mapIso e₂ ≪≫
-    Dualizing.restrictScalarsEquivSingleIso σ n
+    ((ModuleCat.restrictScalars σ.toRingHom).mapDerivedCategorySingleFunctor n).app _ ≪≫
+      (DerivedCategory.singleFunctor _ n).mapIso (ModuleCat.restrictScalarsIsoOfEquiv σ)
 
 end Restrict
 
@@ -196,140 +192,127 @@ variable {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] {X Y : AlgebraicGeo
 omit [AlgebraicGeometry.IsNoetherian S] in
 /-- The fibres of a morphism of `AlgebraicGeometry.FTS S` are locally Noetherian. -/
 theorem isLocallyNoetherian_fiber_left (f : X ⟶ Y) :
-    ∀ y : Y.left, IsLocallyNoetherian (f.left.fiber y) := fun _ => inferInstance
+    ∀ y : Y.left, IsLocallyNoetherian (f.left.fiber y) := fun _ ↦ inferInstance
 
-variable {f j}
+/-- Let `ω ∈ D(𝒪_X)` have quasi-coherent cohomology sheaves. If `ω|_U ≅ K~` on an affine open
+`U ∋ x` and `ω|_W` is invertible on an open `W ∋ x`, then `K ⊗^L 𝒪_{X,x}` is invertible. -/
+private theorem isInvertible_derivedExtensionScalars_stalk {X : Scheme.{u}}
+    (ω : DerivedCategory X.Modules)
+    (hQ₀ : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj ω).IsQuasicoherent)
+    {U W : X.Opens} (hU : IsAffineOpen U) {x : X} (hxU : x ∈ U) (hxW : x ∈ W)
+    (hW : letI := Scheme.Modules.derivedMonoidal W.toScheme
+      MonoidalCategory.IsInvertible
+        ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategory.obj ω))
+    (K : @DerivedCategory (ModuleCat.{u} Γ(X, U)) _ _ (HasDerivedCategory.standard _))
+    (e : (Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj ω ≅
+      @Functor.mapDerivedCategory _ _ _ (HasDerivedCategory.standard _) _ _ _ _
+        (tilde.functor Γ(X, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom) _ _ _ |>.obj K) :
+    letI := HasDerivedCategory.standard (ModuleCat.{u} Γ(X, U))
+    letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
+    letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+      (X.presheaf.stalk x)).choose
+    letI : Algebra Γ(X, U) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
+    MonoidalCategory.IsInvertible ((DCAG.PseudoCoherence.derivedExtensionScalars
+      (algebraMap Γ(X, U) (X.presheaf.stalk x))).obj K) := by
+  have hstalk := @isInvertible_derivedStalkFunctor_of_isInvertible_restrict X W ω
+    ⟨x, hxW⟩ (isInvertible_restrictFunctor_standard W ω hW)
+  let e' := DCAG.Injectives.mapDerivedCategoryObjIso X.Modules
+    (Scheme.Modules.restrictFunctor U.ι) ω ≪≫ e
+  have hQ : ∀ i : ℤ, ((@DerivedCategory.homologyFunctor X.Modules _ _
+      (HasDerivedCategory.standard _) i).obj ω).IsQuasicoherent := fun i ↦
+    isQuasicoherent_of_iso _ _ _ ((homologyFunctorModelIso X.Modules i).app ω) (hQ₀ i)
+  have hω : ∀ i : ℤ, Nonempty (DCAG.AlgebraicGeometry.CoherentTFAE.specModule
+      ((@DerivedCategory.homologyFunctor X.Modules _ _
+      (HasDerivedCategory.standard _) i).obj ω) hU ≅
+      (@DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U)) _ _
+        (HasDerivedCategory.standard _) i).obj K) := fun i ↦
+    ⟨specModuleIsoOfTildeIso _ hU _
+      (@homologyRestrictIsoTilde X (HasDerivedCategory.standard _) ω U hU K e' i)⟩
+  exact (@isInvertible_derivedStalk_iff_of_specModule_iso X
+    (HasDerivedCategory.standard _) ω hQ U hU x hxU K hω).1 hstalk
 
-/-- **The Gorenstein criterion, from the chart description.** For a flat morphism `f` of
-`AlgebraicGeometry.FTS S` whose `f^!𝒪_Y` has the affine chart description, `f` is Gorenstein at
-`x` exactly when `f^!𝒪_Y` is an invertible object of `D(𝒪_W)` on some open neighbourhood `W` of
-`x`.
+/-- If `f` is flat and Gorenstein at `x`, then `f^!𝒪_Y` is invertible on a neighbourhood of `x`. -/
+private theorem exists_isInvertible_restrict_of_isGorensteinAt [Flat f.left] {x : X.left}
+    (hG : f.left.IsGorensteinAt (isLocallyNoetherian_fiber_left f) x) :
+    ∃ W : X.left.Opens, x ∈ W ∧
+      letI := Scheme.Modules.derivedMonoidal W.toScheme
+      MonoidalCategory.IsInvertible
+        ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategory.obj
+          (relativeDualizingComplexObj f j)) := by
+  have : LocallyOfFiniteType f.left := locallyOfFiniteType_left f
+  let G : X.left.Opens := ⟨{z | f.left.IsGorensteinAt
+    (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f.left) z},
+    Scheme.Hom.isOpen_setOf_isGorensteinAt f.left⟩
+  obtain ⟨V, hV, U, hU, hUV, hxU, hUG⟩ :=
+    Scheme.Hom.exists_isAffineOpen_le_preimage f.left (G := G) (x := x) hG
+  let : Algebra Γ(Y.left, V) Γ(X.left, U) := (f.left.appLE V U hUV).hom.toAlgebra
+  have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
+  have : IsNoetherianRing Γ(X.left, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
+  obtain ⟨_, hfp, ⟨p⟩⟩ := chart_algebra_flat_finitePresentation f.left hU hV hUV
+  have hfib := isGorensteinRing_fiber_of_isGorensteinLocalRing_affineFiberPoint p
+    (fun z ↦ by
+      let := Dualizing.isNoetherianRing_baseChange
+        (PrimeSpectrum.comap (algebraMap Γ(Y.left, V) Γ(X.left, U)) z).asIdeal.ResidueField p
+      exact (Scheme.Hom.isGorensteinAt_fromSpec_iff f.left hU hV hUV z).1
+        (hUG (hU.range_fromSpec.le ⟨z, rfl⟩)))
+  obtain ⟨e⟩ := upperShriekStructureSheafCharts f j V hV U hU hUV p
+  exact ⟨U, hxU, @MonoidalCategory.isInvertible_of_iso _ _
+    (Scheme.Modules.derivedMonoidal U.toScheme) _ _ e.symm
+    (isInvertible_tilde_restrict_of_isInvertible hU
+      ((Dualizing.isGorensteinRing_fiber_iff_isInvertible_upperShriekFunctor_unit p).1 hfib))⟩
 
-If `f` is Gorenstein at `x`, it is Gorenstein on an affine neighbourhood `U` of `x` over an affine
-`V` ([Stacks, Tag 0C09]), so all fibre algebras of `Γ(Y, V) → Γ(X, U)` are Gorenstein and
-`ω_{Γ(X, U)/Γ(Y, V)}` is invertible ([Stacks, Tag 0E4C]); its associated sheaf, which is `f^!𝒪_Y`
-on `U`, is then invertible. Conversely an object invertible near `x` has invertible derived stalk
-at `x`; on a chart this is the localization of `ω_{Γ(X, U)/Γ(Y, V)}` at the prime of `x`, and that
-being invertible makes the local ring of the fibre at `x` Gorenstein. -/
-theorem isGorensteinAt_iff_exists_isInvertible_of_charts [Flat f.left]
-    (hchart : UpperShriekStructureSheafCharts f j) (x : X.left) :
+/-- If `f` is flat and `f^!𝒪_Y` is invertible on an open `W`, then `f` is Gorenstein at the points
+of `W`. -/
+private theorem isGorensteinAt_of_isInvertible_restrict [Flat f.left] {x : X.left}
+    {W : X.left.Opens} (hxW : x ∈ W)
+    (hW : letI := Scheme.Modules.derivedMonoidal W.toScheme
+      MonoidalCategory.IsInvertible
+        ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategory.obj
+          (relativeDualizingComplexObj f j))) :
+    f.left.IsGorensteinAt (isLocallyNoetherian_fiber_left f) x := by
+  have : LocallyOfFiniteType f.left := locallyOfFiniteType_left f
+  obtain ⟨V, hV, U, hU, hUV, hxU, -⟩ :=
+    Scheme.Hom.exists_isAffineOpen_le_preimage f.left (G := ⊤) (x := x) trivial
+  let : Algebra Γ(Y.left, V) Γ(X.left, U) := (f.left.appLE V U hUV).hom.toAlgebra
+  have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
+  have : IsNoetherianRing Γ(X.left, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
+  obtain ⟨_, hfp, ⟨p⟩⟩ := chart_algebra_flat_finitePresentation f.left hU hV hUV
+  obtain ⟨e⟩ := upperShriekStructureSheafCharts f j V hV U hU hUV p
+  have hloc := isInvertible_derivedExtensionScalars_stalk (relativeDualizingComplexObj f j)
+    ((schemeShriek f j).obj (DerivedPushforward.derivedStructureSheaf Y.left)).property
+    hU hxU hxW hW _ e
+  let z := hU.primeIdealOf ⟨x, hxU⟩
+  let : Algebra Γ(X.left, U) (X.left.presheaf.stalk x) :=
+    X.left.presheaf.algebra_section_stalk ⟨x, hxU⟩
+  have : IsLocalization.AtPrime (X.left.presheaf.stalk x) z.asIdeal :=
+    hU.isLocalization_stalk ⟨x, hxU⟩
+  let := Dualizing.isNoetherianRing_baseChange
+    (PrimeSpectrum.comap (algebraMap Γ(Y.left, V) Γ(X.left, U)) z).asIdeal.ResidueField p
+  let := HasDerivedCategory.standard (ModuleCat.{u} Γ(X.left, U))
+  let := HasDerivedCategory.standard (ModuleCat.{u} (X.left.presheaf.stalk x))
+  have hInv := @MonoidalCategory.isInvertible_of_iso _ _
+    (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+      (X.left.presheaf.stalk x)).choose _ _
+    ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+      (algebraMap Γ(X.left, U) (X.left.presheaf.stalk x))).functor.mapIso
+        ((Dualizing.uliftDerivedSelfIso Γ(X.left, U)).app _)) hloc
+  have hR := Dualizing.isGorensteinLocalRing_fiber_of_isInvertible_localization p z.asIdeal
+    (X.left.presheaf.stalk x) _ _ (affineFiberPoint_comap z) hInv
+  have hGz := (Scheme.Hom.isGorensteinAt_fromSpec_iff f.left hU hV hUV z).2 hR
+  rwa [hU.fromSpec_primeIdealOf] at hGz
+
+/-- A flat morphism `f` of `AlgebraicGeometry.FTS S` is Gorenstein at `x` if and only if `f^!𝒪_Y` is
+an invertible object of `D(𝒪_W)` for some open neighbourhood `W` of `x`. -/
+theorem isGorensteinAt_iff_exists_isInvertible [Flat f.left] (x : X.left) :
     f.left.IsGorensteinAt (isLocallyNoetherian_fiber_left f) x ↔
       ∃ W : X.left.Opens, x ∈ W ∧
         letI := Scheme.Modules.derivedMonoidal W.toScheme
         MonoidalCategory.IsInvertible
           ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategory.obj
-            (relativeDualizingComplexObj f j)) := by
-  have hYn : IsLocallyNoetherian Y.left := by
-    have : IsLocallyNoetherian ((Functor.fromPUnit S).obj Y.right) :=
-      inferInstanceAs (IsLocallyNoetherian S)
-    exact LocallyOfFiniteType.isLocallyNoetherian Y.hom
-  have hXn : IsLocallyNoetherian X.left := by
-    have : IsLocallyNoetherian ((Functor.fromPUnit S).obj X.right) :=
-      inferInstanceAs (IsLocallyNoetherian S)
-    exact LocallyOfFiniteType.isLocallyNoetherian X.hom
-  have : LocallyOfFiniteType f.left := locallyOfFiniteType_left f
-  have : LocallyOfFinitePresentation f.left := inferInstance
-  -- an affine chart through `x`, inside a given open neighbourhood
-  have chart : ∀ G : X.left.Opens, x ∈ G → ∃ (V : Y.left.Opens) (hV : IsAffineOpen V)
-      (U : X.left.Opens) (hU : IsAffineOpen U) (hUV : U ≤ f.left ⁻¹ᵁ V), x ∈ U ∧ U ≤ G := by
-    intro G hxG
-    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
-      Y.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.left x)) isOpen_univ
-    obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUsub⟩ :=
-      X.left.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ ((f.left ⁻¹ᵁ V ⊓ G : X.left.Opens) : Set X.left) from ⟨hxV, hxG⟩)
-        (f.left ⁻¹ᵁ V ⊓ G).isOpen
-    exact ⟨V, hV, U, hU, fun z hz => (hUsub hz).1, hxU, fun z hz => (hUsub hz).2⟩
-  constructor
-  · intro hG
-    let G : X.left.Opens := ⟨{z | f.left.IsGorensteinAt
-      (isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f.left) z},
-      Scheme.Hom.isOpen_setOf_isGorensteinAt f.left⟩
-    obtain ⟨V, hV, U, hU, hUV, hxU, hUG⟩ := chart G hG
-    let : Algebra Γ(Y.left, V) Γ(X.left, U) := (f.left.appLE V U hUV).hom.toAlgebra
-    have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
-    have : IsNoetherianRing Γ(X.left, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
-    obtain ⟨_, hfp, ⟨p⟩⟩ := chart_algebra_flat_finitePresentation f.left hU hV hUV
-    have hfib := isGorensteinRing_fiber_of_isGorensteinLocalRing_affineFiberPoint p
-      (fun z => by
-        let := Dualizing.isNoetherianRing_baseChange
-          (PrimeSpectrum.comap (algebraMap Γ(Y.left, V) Γ(X.left, U)) z).asIdeal.ResidueField p
-        exact (Scheme.Hom.isGorensteinAt_fromSpec_iff f.left hU hV hUV z).1
-          (hUG (hU.range_fromSpec.le ⟨z, rfl⟩)))
-    obtain ⟨e⟩ := hchart V hV U hU hUV p
-    exact ⟨U, hxU, @MonoidalCategory.isInvertible_of_iso _ _
-      (Scheme.Modules.derivedMonoidal U.toScheme) _ _ e.symm
-      (isInvertible_tilde_restrict_of_isInvertible hU
-        ((Dualizing.isGorensteinRing_fiber_iff_isInvertible_upperShriekFunctor_unit p).1 hfib))⟩
-  · rintro ⟨W, hxW, hW⟩
-    let ω := relativeDualizingComplexObj f j
-    let Φ := DCAG.DerivedModel.schemeModulesComparison W.toScheme
-    -- the restriction to `W`, read at the standard model
-    let Mstd := @Functor.mapDerivedCategory _ _ _ (HasDerivedCategory.standard _) _ _ _
-      (HasDerivedCategory.standard _) (Scheme.Modules.restrictFunctor W.ι) _ _ _ |>.obj ω
-    let c : Φ.functor.obj Mstd ≅ Φ.functor.obj
-        ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategory.obj ω) :=
-      (DCAG.Injectives.mapDerivedCategoryTargetModelIso W.toScheme.Modules
-          (hd₁ := HasDerivedCategory.standard _) (Scheme.Modules.restrictFunctor W.ι)).app ω ≪≫
-        DCAG.Injectives.mapDerivedCategoryObjIso X.left.Modules
-          (Scheme.Modules.restrictFunctor W.ι) ω
-    have hstd := (Scheme.Modules.isInvertible_standard_iff W.toScheme _).2 hW
-    have hMstd : @MonoidalCategory.IsInvertible _ _
-        (@Scheme.Modules.derivedMonoidal W.toScheme (HasDerivedCategory.standard _)) Mstd :=
-      @MonoidalCategory.isInvertible_of_iso _ _
-        (@Scheme.Modules.derivedMonoidal W.toScheme (HasDerivedCategory.standard _)) _ _
-        (Φ.functor.preimageIso c).symm hstd
-    have hstalk := @isInvertible_derivedStalkFunctor_of_isInvertible_restrict X.left W ω
-      ⟨x, hxW⟩ hMstd
-    -- an affine chart through `x`
-    obtain ⟨V, hV, U, hU, hUV, hxU, -⟩ := chart ⊤ trivial
-    let : Algebra Γ(Y.left, V) Γ(X.left, U) := (f.left.appLE V U hUV).hom.toAlgebra
-    have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
-    have : IsNoetherianRing Γ(X.left, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
-    obtain ⟨_, hfp, ⟨p⟩⟩ := chart_algebra_flat_finitePresentation f.left hU hV hUV
-    let K := p.upperShriekFunctor.{u, 0}.obj
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(Y.left, V)) 0).obj
-        (ModuleCat.of Γ(Y.left, V) Γ(Y.left, V)))
-    obtain ⟨e⟩ := hchart V hV U hU hUV p
-    let e' := DCAG.Injectives.mapDerivedCategoryObjIso X.left.Modules
-      (Scheme.Modules.restrictFunctor U.ι) ω ≪≫ e
-    -- the cohomology sheaves of `ω`, at the standard model, are quasi-coherent
-    have hQ : ∀ i : ℤ, ((@DerivedCategory.homologyFunctor X.left.Modules _ _
-        (HasDerivedCategory.standard _) i).obj ω).IsQuasicoherent := fun i =>
-      isQuasicoherent_of_iso _ _ _ ((homologyFunctorModelIso X.left.Modules i).app ω)
-        (((schemeShriek f j).obj (DerivedPushforward.derivedStructureSheaf Y.left)).property i)
-    have hω : ∀ i : ℤ, Nonempty (DCAG.AlgebraicGeometry.CoherentTFAE.specModule
-        ((@DerivedCategory.homologyFunctor X.left.Modules _ _
-        (HasDerivedCategory.standard _) i).obj ω) hU ≅
-        (@DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X.left, U)) _ _
-          (HasDerivedCategory.standard _) i).obj K) := fun i =>
-      ⟨specModuleIsoOfTildeIso _ hU _
-        (@homologyRestrictIsoTilde X.left (HasDerivedCategory.standard _) ω U hU K e' i)⟩
-    have hloc := (@isInvertible_derivedStalk_iff_of_specModule_iso X.left
-      (HasDerivedCategory.standard _) ω hQ U hU x hxU K hω).1 hstalk
-    -- the pointwise criterion at the local ring of `x`
-    let z := hU.primeIdealOf ⟨x, hxU⟩
-    let : Algebra Γ(X.left, U) (X.left.presheaf.stalk x) :=
-      X.left.presheaf.algebra_section_stalk ⟨x, hxU⟩
-    have : IsLocalization.AtPrime (X.left.presheaf.stalk x) z.asIdeal :=
-      hU.isLocalization_stalk ⟨x, hxU⟩
-    let := Dualizing.isNoetherianRing_baseChange
-      (PrimeSpectrum.comap (algebraMap Γ(Y.left, V) Γ(X.left, U)) z).asIdeal.ResidueField p
-    let := HasDerivedCategory.standard (ModuleCat.{u} Γ(X.left, U))
-    let := HasDerivedCategory.standard (ModuleCat.{u} (X.left.presheaf.stalk x))
-    have hInv := @MonoidalCategory.isInvertible_of_iso _ _
-      (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        (X.left.presheaf.stalk x)).choose _ _
-      ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-        (algebraMap Γ(X.left, U) (X.left.presheaf.stalk x))).functor.mapIso
-          ((Dualizing.uliftDerivedSelfIso Γ(X.left, U)).app K)) hloc
-    have hR := Dualizing.isGorensteinLocalRing_fiber_of_isInvertible_localization p z.asIdeal
-      (X.left.presheaf.stalk x) _ _ (affineFiberPoint_comap z) hInv
-    have hGz := (Scheme.Hom.isGorensteinAt_fromSpec_iff f.left hU hV hUV z).2 hR
-    rwa [hU.fromSpec_primeIdealOf] at hGz
+            (relativeDualizingComplexObj f j)) :=
+  ⟨exists_isInvertible_restrict_of_isGorensteinAt f j,
+    fun ⟨_, hxW, hW⟩ ↦ isGorensteinAt_of_isInvertible_restrict f j hxW hW⟩
 
 end Criterion
 
 end DCAG.Duality
-
-end

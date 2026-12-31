@@ -2,50 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/BaseChangeUnitor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-public import Mathlib.CategoryTheory.Adjunction.Restrict
-public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The base-change unitor
+# Extension of scalars of the structure sheaf
 
-Let `α : R ⟶ R'` be a morphism of (pre)sheaves of rings and let `L` be a left adjoint of
-restriction of scalars along `α`. Informally `L` is `R' ⊗_R -`, and the *base-change unitor* is the
-canonical isomorphism `L (unit R) ≅ unit R'`, that is, `R' ⊗_R R ≅ R'` read on the free rank-one
-module `unit`. It is constructed for an arbitrary left adjoint of restriction of scalars, with no
-hypothesis on the site, no commutativity and no smallness.
+Let `α : R ⟶ R'` be a morphism of presheaves or of sheaves of rings and `L` a left adjoint of
+restriction of scalars along `α`.
 
 ## Main definitions
 
-* `DCAG.PresheafOfModules.ChangeOfRings.unitToRestrictScalarsUnit α`: the canonical morphism
-  `unit R ⟶ (restrictScalars α).obj (unit R')` of presheaves of modules, namely `α` itself read
-  as a map of modules. It is the unique morphism sending the unit section to the unit section.
-* `DCAG.PresheafOfModules.ChangeOfRings.unitComparison α adj`: its adjoint transpose
-  `L (unit R) ⟶ unit R'`, and `baseChangeUnitor α adj` the same morphism as an isomorphism.
-* `DCAG.SheafOfModules.ChangeOfRings.unitToRestrictScalarsUnit`, `unitComparison`,
-  `baseChangeUnitor`: the same constructions for sheaves of modules.
-
-## Main results
-
-* `DCAG.PresheafOfModules.ChangeOfRings.isIso_unitComparison` and
-  `DCAG.SheafOfModules.ChangeOfRings.isIso_unitComparison`: the comparison morphism is an
-  isomorphism, for any left adjoint `L` of restriction of scalars.
+* `DCAG.PresheafOfModules.ChangeOfRings.baseChangeUnitor`: the isomorphism `L (unit R) ≅ unit R'`
+  for presheaves of modules.
+* `DCAG.SheafOfModules.ChangeOfRings.baseChangeUnitor`: the same for sheaves of modules.
 
 ## References
 
@@ -71,9 +45,7 @@ noncomputable def restrictScalarsUnitSection :
     ((restrictScalars.{u} α).obj (unit R')).sections :=
   sectionsMk (fun X ↦ (1 : R'.obj X)) (fun {_ _} f ↦ (R'.map f).hom.map_one)
 
-/-- The canonical morphism `unit R ⟶ (restrictScalars α).obj (unit R')` of presheaves of
-modules: it is `α` itself, read as a map of modules, and is characterised as the unique
-morphism carrying the unit section to the unit section. -/
+/-- The morphism `unit R ⟶ (restrictScalars α).obj (unit R')` given by `α`. -/
 noncomputable def unitToRestrictScalarsUnit :
     unit R ⟶ (restrictScalars.{u} α).obj (unit R') :=
   (unitHomEquiv _).symm (restrictScalarsUnitSection α)
@@ -85,9 +57,7 @@ lemma unitToRestrictScalarsUnit_app_one (X : Cᵒᵖ) :
     ((unitHomEquiv ((restrictScalars.{u} α).obj (unit R'))).apply_symm_apply
       (restrictScalarsUnitSection α))
 
-/-- Restriction of scalars does not change the global sections of a presheaf of modules, since it
-does not change its underlying presheaf of abelian groups: the identity equivalence between the
-global sections of `M` and those of its restriction of scalars. -/
+/-- The global sections of the restriction of scalars of `M` are those of `M`. -/
 def restrictScalarsSectionsEquiv (M : PresheafOfModules.{u} R') :
     M.sections ≃ ((restrictScalars.{u} α).obj M).sections := Equiv.refl _
 
@@ -99,9 +69,8 @@ lemma restrictScalarsSectionsEquiv_val (M : PresheafOfModules.{u} R') (s : M.sec
 variable {L : PresheafOfModules.{u} R ⥤ PresheafOfModules.{u} R'}
   (adj : L ⊣ restrictScalars.{u} α)
 
-/-- The base-change comparison morphism `L (unit R) ⟶ unit R'`, for any left adjoint `L` of
-restriction of scalars along `α`: the adjoint transpose of `unitToRestrictScalarsUnit α`.
-Informally it is the map `R' ⊗_R R ⟶ R'`, `b ⊗ a ↦ b · α a`. -/
+/-- The canonical morphism `L (unit R) ⟶ unit R'`, for a left adjoint `L` of restriction of scalars
+along `α`. -/
 noncomputable def unitComparison : L.obj (unit R) ⟶ unit R' :=
   (adj.homEquiv _ _).symm (unitToRestrictScalarsUnit α)
 
@@ -110,8 +79,8 @@ lemma homEquiv_unitComparison :
     adj.homEquiv (unit R) (unit R') (unitComparison α adj) = unitToRestrictScalarsUnit α :=
   (adj.homEquiv _ _).apply_symm_apply _
 
-/-- Composing with the comparison morphism is, under the adjunction bijection and
-corepresentability of global sections, the identity of `M.sections`. -/
+/-- The composition with `unitComparison` is a bijection that corresponds to the identity of
+`M.sections`. -/
 lemma unitComparison_comp (M : PresheafOfModules.{u} R') (g : unit R' ⟶ M) :
     unitComparison α adj ≫ g =
       (adj.homEquiv _ M).symm
@@ -126,12 +95,9 @@ lemma unitComparison_comp (M : PresheafOfModules.{u} R') (g : unit R' ⟶ M) :
   rw [restrictScalarsSectionsEquiv_val]
   change Hom.app ((restrictScalars.{u} α).map g) X
       (Hom.app (unitToRestrictScalarsUnit α) X (1 : R.obj X)) = Hom.app g X (1 : R'.obj X)
-  rw [unitToRestrictScalarsUnit_app_one]
-  rfl
+  exact congrArg _ (unitToRestrictScalarsUnit_app_one ..)
 
-/-- For any left adjoint `L` of restriction of scalars along a morphism `α : R ⟶ R'` of presheaves
-of rings, the base-change comparison morphism is an isomorphism: `L` carries the free rank-one
-module over `R` to the free rank-one module over `R'`. -/
+/-- The canonical morphism `L (unit R) ⟶ unit R'` is an isomorphism. -/
 instance isIso_unitComparison : IsIso (unitComparison α adj) := by
   rw [isIso_iff_coyoneda_map_bijective]
   intro M
@@ -167,9 +133,7 @@ noncomputable def restrictScalarsUnitSection :
   PresheafOfModules.sectionsMk (fun X ↦ (1 : R'.obj.obj X))
     (fun {_ _} f ↦ (R'.obj.map f).hom.map_one)
 
-/-- The canonical morphism `unit R ⟶ (restrictScalars α).obj (unit R')` of sheaves of modules:
-it is `α` itself, read as a map of modules, and is characterised as the unique morphism
-carrying the unit section to the unit section. -/
+/-- The morphism `unit R ⟶ (restrictScalars α).obj (unit R')` given by `α`. -/
 noncomputable def unitToRestrictScalarsUnit :
     unit R ⟶ (restrictScalars.{u} α).obj (unit R') :=
   (unitHomEquiv _).symm (restrictScalarsUnitSection α)
@@ -180,8 +144,7 @@ lemma unitToRestrictScalarsUnit_val_app_one (X : Cᵒᵖ) :
       (1 : R'.obj.obj X) :=
   DCAG.PresheafOfModules.ChangeOfRings.unitToRestrictScalarsUnit_app_one α.hom X
 
-/-- Restriction of scalars does not change the global sections of a sheaf of modules: the identity
-equivalence between the global sections of `M` and those of its restriction of scalars. -/
+/-- The global sections of the restriction of scalars of `M` are those of `M`. -/
 def restrictScalarsSectionsEquiv (M : SheafOfModules.{u} R') :
     M.sections ≃ ((restrictScalars.{u} α).obj M).sections := Equiv.refl _
 
@@ -193,9 +156,8 @@ lemma restrictScalarsSectionsEquiv_val (M : SheafOfModules.{u} R') (s : M.sectio
 variable {L : SheafOfModules.{u} R ⥤ SheafOfModules.{u} R'}
   (adj : L ⊣ restrictScalars.{u} α)
 
-/-- The base-change comparison morphism `L (unit R) ⟶ unit R'`, for any left adjoint `L` of
-restriction of scalars along a morphism `α : R ⟶ R'` of sheaves of rings: the adjoint transpose
-of `unitToRestrictScalarsUnit α`. Informally it is `R' ⊗_R R ⟶ R'`. -/
+/-- The canonical morphism `L (unit R) ⟶ unit R'`, for a left adjoint `L` of restriction of scalars
+along `α`. -/
 noncomputable def unitComparison : L.obj (unit R) ⟶ unit R' :=
   (adj.homEquiv _ _).symm (unitToRestrictScalarsUnit α)
 
@@ -204,8 +166,8 @@ lemma homEquiv_unitComparison :
     adj.homEquiv (unit R) (unit R') (unitComparison α adj) = unitToRestrictScalarsUnit α :=
   (adj.homEquiv _ _).apply_symm_apply _
 
-/-- Composing with the comparison morphism is, under the adjunction bijection and
-corepresentability of global sections, the identity of `M.sections`. -/
+/-- The composition with `unitComparison` is a bijection that corresponds to the identity of
+`M.sections`. -/
 lemma unitComparison_comp (M : SheafOfModules.{u} R') (g : unit R' ⟶ M) :
     unitComparison α adj ≫ g =
       (adj.homEquiv _ M).symm
@@ -221,12 +183,9 @@ lemma unitComparison_comp (M : SheafOfModules.{u} R') (g : unit R' ⟶ M) :
   change PresheafOfModules.Hom.app ((restrictScalars.{u} α).map g).val X
       (PresheafOfModules.Hom.app (unitToRestrictScalarsUnit α).val X (1 : R.obj.obj X)) =
     PresheafOfModules.Hom.app g.val X (1 : R'.obj.obj X)
-  rw [unitToRestrictScalarsUnit_val_app_one]
-  rfl
+  exact congrArg _ (unitToRestrictScalarsUnit_val_app_one ..)
 
-/-- For any left adjoint `L` of restriction of scalars along a morphism `α : R ⟶ R'` of sheaves
-of rings, the base-change comparison morphism is an isomorphism: `L` carries the free rank-one
-sheaf of modules over `R` to the free rank-one sheaf of modules over `R'`. -/
+/-- The canonical morphism `L (unit R) ⟶ unit R'` is an isomorphism. -/
 instance isIso_unitComparison : IsIso (unitComparison α adj) := by
   rw [isIso_iff_coyoneda_map_bijective]
   intro M

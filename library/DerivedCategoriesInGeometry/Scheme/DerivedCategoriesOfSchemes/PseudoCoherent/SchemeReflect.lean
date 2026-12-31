@@ -2,53 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PseudoCoherent/SchemeReflect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.PushforwardReflectPseudoCoherent
-public import Preliminaries.CohomologyOfSheaves.SchemePushforwardPseudoCoherent
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.BoundedComplexes
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DirectSummands
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The converse half of Stacks 09VA for a closed immersion of schemes, and Stacks 09VC
+# Pushforward along a closed immersion reflects pseudo-coherence
 
-`AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_of_derivedPushforwardOXMod` is the converse
-implication of Stacks 09VA for a morphism of ringed spaces whose underlying continuous map is a
-closed embedding. This file restates it for a closed immersion of schemes, in the idiom
-`AlgebraicGeometry.Scheme.Modules.IsPseudoCoherentFromAfterPushforward` that Stacks 09VC, 09VD and
-09VE use, and feeds it to
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_of_reflect_fin`, whose
-`reflect` hypothesis it is.
-
-The restatement needs no comparison isomorphism, for the reason recorded in
-`library/Preliminaries/CohomologyOfSheaves/SchemePushforwardPseudoCoherent.lean`: the two
-derived pushforwards are the same functor, and an application is elaborated at default
-transparency, which sees through the two `def`s separating
-`AlgebraicGeometry.Scheme.Modules` from `DCAG.StrictlyPerfect.OXMod`. This file is the mirror of
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_pushforward_mapDerivedCategory`.
+Let `k : Y ⟶ Z` be a closed immersion of schemes with `k_*𝒪_Y` pseudo-coherent. If `k_*A` is
+`m`-pseudo-coherent, then so is `A`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_of_pushforward_mapDerivedCategory`: the
-  converse half of Stacks 09VA for a closed immersion of schemes.
-
-## Implementation notes
-
-The derived categories are the ones provided by `CategoryTheory.HasDerivedCategory.standard`, made
-a local instance as in the file this one mirrors. The converse half of Stacks 09VA carries, besides
-the instances for the two spaces, instances for the modules on every open subspace of each; those
-too come from `CategoryTheory.HasDerivedCategory.standard`, since instance search discharges a
-universally quantified instance goal by introducing the open and applying it.
-
-No `stacks` attribute is placed on
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_of_fin`: Stacks 09VC is
-stated without the side condition, which is still a hypothesis here.
+* `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_of_pushforward_mapDerivedCategory`
 
 ## References
 
-* [The Stacks Project, Lemma 36.60.9 (09VA)](https://stacks.math.columbia.edu/tag/09VA)
-* [The Stacks Project, Lemma 36.61.2 (09VC)](https://stacks.math.columbia.edu/tag/09VC)
+* [Stacks Project, Tag 09VA](https://stacks.math.columbia.edu/tag/09VA)
 -/
 
 @[expose] public noncomputable section
@@ -61,15 +57,8 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **The converse half of Stacks 09VA for a closed immersion of schemes.** Let `k : Y ⟶ Z` be a
-closed immersion of schemes such that `k_*𝒪_Y` is a pseudo-coherent sheaf of `𝒪_Z`-modules. If
-`k_*A` is an `m`-pseudo-coherent object of `D(𝒪_Z)` then `A` is an `m`-pseudo-coherent object of
-`D(𝒪_Y)`.
-
-This is `AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_of_derivedPushforwardOXMod` applied to
-the morphism of ringed spaces underlying `k`, whose underlying continuous map is a closed
-embedding by `DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom`. No comparison isomorphism
-intervenes: `k_*` on derived categories is the same functor in both developments. -/
+/-- Let `k : Y ⟶ Z` be a closed immersion of schemes with `k_*𝒪_Y` pseudo-coherent. If `k_*A` is
+`m`-pseudo-coherent, then so is `A`. -/
 @[sga "6 III 1.1.1" "Sufficiency clause"]
 public theorem isPseudoCoherentFrom_of_pushforward_mapDerivedCategory {Y Z : Scheme.{u}}
     (k : Y ⟶ Z) [IsClosedImmersion k]

@@ -99,17 +99,17 @@ def Compactification.ofProper {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 section Rho
 
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
-  (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
+  (hXN : IsNoetherian B S hS X.1) (hYN :
+    IsNoetherian B S hS Y.1)
 
 include hXN hYN in
 /-- The finiteness facts used to define `ρ`: the spaces of the datum are Noetherian, so every
 morphism in it satisfies the hypotheses of Stacks 0E55; `i` is an open immersion with closed
 image; `u' : U' ⟶ W` is an open immersion and `p' : U' ⟶ Y` is proper. -/
 theorem RhoData.facts :
-    IsNoetherian B S hS B.contains_terminal D.c₁.space.1 ∧ IsNoetherian B S hS B.contains_terminal
+    IsNoetherian B S hS D.c₁.space.1 ∧ IsNoetherian B S hS
       D.c₂.space.1 ∧
-      IsNoetherian B S hS B.contains_terminal D.c₃.space.1 ∧ IsNoetherian B S hS B.contains_terminal
+      IsNoetherian B S hS D.c₃.space.1 ∧ IsNoetherian B S hS
         D.U'.1 ∧
       IsOpenImmersion B S hS (pullback.fst D.c₃.p D.c₂.j).hom ∧
       IsProper B S hS (pullback.snd D.c₃.p D.c₂.j).hom ∧
@@ -177,10 +177,10 @@ theorem isIso_rho_app_of_dplusQc (E : (AlgebraicSpace.Dqc X).FullSubcategory)
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   have hj₂qc : IsQuasiCompact B S hS D.c₂.j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal D.c₂.space.2 hF.2.1.2.1 hYN.1
+    isQuasiCompact_of_isQuasiCompactSpace B S hS D.c₂.space.2 hF.2.1.2.1 hYN.1
       D.c₂.j.hom
   have hE' : DplusQc D.c₂.space ((upperTimes D.c₂.p hp₂).obj E).obj :=
-    ⟨(quasicoherentDerivedRightAdjoint_boundedBelow B.contains_terminal D.c₂.p hF.2.1.1 hF.2.1.2.1
+    ⟨(quasicoherentDerivedRightAdjoint_boundedBelow D.c₂.p hF.2.1.1 hF.2.1.2.1
       hXN.2.1
       hXN.1).1 E hE.1, ((upperTimes D.c₂.p hp₂).obj E).property⟩
   have hγ : IsIso ((upperTimesBaseChange (IsPullback.of_hasPullback D.c₃.p D.c₂.j) hp₃ hYN.1

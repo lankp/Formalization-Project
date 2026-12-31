@@ -2,44 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjBridge/SectionComponent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
 
 /-!
-# Homogeneous sections and the internal grading of the section ring
+# Homogeneous sections and the grading of the ring of sections
 
-Let `𝒜` be a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN) and `U` an open of `S`. Its
-graded ring of sections over `U` is presented twice:
-
-* as the direct sum `A = ⨁_{n ≥ 0} Γ(𝒜_n, U)` of the modules of homogeneous sections, the
-  summands being `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.sectionPieces`;
-* as a ring with an internal grading by the additive subgroups
-  `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.grading`.
-
-An element of the degree-`n` subgroup is the summand inclusion of its degree-`n` component, so the
-two presentations of each degree agree as additive groups, and under that identification
-multiplication by the image of `r : Γ(S, U)` in degree `0` is the module action of `r` on
-homogeneous sections.
+Let `A` be a quasi-coherent graded `𝒪_S`-algebra and `U` an open of `S`. The homogeneous sections of
+degree `n` are the elements of degree `n` of the graded ring of sections over `U`, linearly over
+`Γ(S, U)`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.ofGrading`: the summand
-  inclusion `Γ(𝒜_n, U) →+ A_n`, valued in the degree-`n` subgroup.
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.gradeZeroHom`: the structure map
-  `Γ(S, U) →+* A_0`, corestricted to the degree-`0` part of the section ring.
+* `ofGrading`: the inclusion of the homogeneous sections of degree `n` into the part of degree `n`
+  of the ring of sections.
+* `gradeZeroHom`: the homomorphism `Γ(S, U) →+* A_0(U)` to the part of degree zero of the ring of
+  sections.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.coe_ofGrading_smul`: the
-  degree-`0` scalar of `r` multiplies a homogeneous section by acting on it.
-
-## Implementation notes
-
-The ring structure on the degree-`0` part is Mathlib's `SetLike.GradeZero.instCommRing` for the
-internal grading.
+* `coe_ofGrading_smul`: the image of `r • y` in the ring of sections is the product of the images of
+  `y` and `r`.
 
 ## References
 
@@ -62,30 +49,27 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U : S.Opens)
 
 /-! ### The two presentations of a homogeneous degree -/
 
-/-- The summand inclusion of the degree-`n` homogeneous sections into the degree-`n` part of the
-section ring. -/
-public noncomputable def ofGrading (n : ℕ) : A.sectionPieces U n →+ A.grading U n :=
+/-- The inclusion of the homogeneous sections of degree `n` into the part of degree `n` of the ring
+of sections. -/
+noncomputable def ofGrading (n : ℕ) : A.sectionPieces U n →+ A.grading U n :=
   (DirectSum.of (A.sectionPieces U) n).rangeRestrict
 
-/-- The image of `ofGrading` in the section ring is the summand inclusion. -/
+/-- The image of a homogeneous section in the ring of sections is its image under `DirectSum.of`. -/
 @[simp]
-public theorem coe_ofGrading {n : ℕ} (y : A.sectionPieces U n) :
+theorem coe_ofGrading {n : ℕ} (y : A.sectionPieces U n) :
     ((A.ofGrading U n y : A.grading U n) : A.sectionRing U)
       = DirectSum.of (A.sectionPieces U) n y := rfl
 
-/-- An element of the degree-`n` part of the section ring is the summand inclusion of its
-degree-`n` component. -/
-public theorem of_component {n : ℕ} (a : A.grading U n) :
+/-- An element of degree `n` of the ring of sections is the image of its component of degree `n`. -/
+theorem of_component {n : ℕ} (a : A.grading U n) :
     DirectSum.of (A.sectionPieces U) n ((a : A.sectionRing U) n) = (a : A.sectionRing U) := by
   obtain ⟨y, hy⟩ := a.2
   rw [← hy, DirectSum.of_eq_same]
 
 /-! ### The degree-zero scalars -/
 
-/-- The structure map `Γ(S, U) ⟶ A_0`, the corestriction of
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.strHom` to the degree-`0` part of
-the section ring. -/
-public noncomputable def gradeZeroHom : Γ(S, U) →+* A.grading U 0 where
+/-- The homomorphism `Γ(S, U) →+* A_0(U)` to the part of degree zero of the ring of sections. -/
+noncomputable def gradeZeroHom : Γ(S, U) →+* A.grading U 0 where
   toFun r := ⟨A.strHom U r, A.strHom_mem U r⟩
   map_one' := Subtype.ext (map_one (A.strHom U))
   map_mul' r s := Subtype.ext (map_mul (A.strHom U) r s)
@@ -94,12 +78,11 @@ public noncomputable def gradeZeroHom : Γ(S, U) →+* A.grading U 0 where
 
 /-- The image of `gradeZeroHom U r` in the section ring is `strHom U r`. -/
 @[simp]
-public theorem coe_gradeZeroHom (r : Γ(S, U)) :
+theorem coe_gradeZeroHom (r : Γ(S, U)) :
     ((A.gradeZeroHom U r : A.grading U 0) : A.sectionRing U) = A.strHom U r := rfl
 
-/-- The summand inclusion of `r • y` is the product, in the section ring, of the summand inclusion
-of `y` with the degree-`0` scalar of `r`. -/
-public theorem coe_ofGrading_smul {n : ℕ} (r : Γ(S, U)) (y : A.sectionPieces U n) :
+/-- The image of `r • y` in the ring of sections is the product of the images of `y` and `r`. -/
+theorem coe_ofGrading_smul {n : ℕ} (r : Γ(S, U)) (y : A.sectionPieces U n) :
     ((A.ofGrading U n (r • y) : A.grading U n) : A.sectionRing U)
       = ((A.ofGrading U n y : A.grading U n) : A.sectionRing U)
         * ((A.gradeZeroHom U r : A.grading U 0) : A.sectionRing U) :=

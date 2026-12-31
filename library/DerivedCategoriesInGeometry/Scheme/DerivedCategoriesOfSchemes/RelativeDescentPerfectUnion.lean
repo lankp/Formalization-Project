@@ -1,49 +1,49 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentPerfectUnion.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentHomDescentUnion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentReindex
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectInduction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectAffineCase
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentSituationIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentReindex
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseChangeTor
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectOpenLocality
 public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.PullbackCoherence
 
 /-!
-# The union step of the essential-surjectivity half of Stacks 0DI8
+# The union step of the essential-surjectivity half of [Stacks, Tag 0DI8]
 
-In the relative descent situation of Stacks 0DI6, an isomorphism over the limit between the
+In the relative descent situation of [Stacks, Tag 0DI6], an isomorphism over the limit between the
 pullbacks of two objects at a stage `i`, for which the comparison of derived morphism sets out of
 the colimit over the stages `k ≥ i` is bijective in all four directions, is the pullback of an
 isomorphism at some stage `k ≥ i`.
 
-Together with the glueing of Stacks 08DG this gives the union step of the induction of
-Stacks 08DR for the essential-surjectivity half of Stacks 0DI8: if every object perfect relative
-to `S` on the restrictions to two quasi-compact opens `U₀`, `V₀` of `X₀` descends to a stage, and
-derived morphism sets between objects perfect at a stage descend, then every object perfect
-relative to `S` on the restriction to `U₀ ∪ V₀` descends to a stage.
+Together with the glueing of [Stacks, Tag 08DG] this gives the union step of the induction of
+[Stacks, Tag 08DR] for the essential-surjectivity half of [Stacks, Tag 0DI8]: if every object
+perfect relative to `S` on the restrictions to two quasi-compact opens `U₀`, `V₀` of `X₀` descends
+to a stage, and derived morphism sets between objects perfect at a stage descend, then every object
+perfect relative to `S` on the restriction to `U₀ ∪ V₀` descends to a stage.
 
 ## Main results
 
-* `AlgebraicGeometry.RelativeDescentSituation.exists_iso_homComparisonAt`: an isomorphism over
-  the limit descends to an isomorphism at a stage.
+* `AlgebraicGeometry.RelativeDescentSituation.exists_iso_homComparisonAt`: an isomorphism over the
+  limit descends to an isomorphism at a stage.
 * `AlgebraicGeometry.RelativeDescentSituation.exists_isPerfectAt_iso_of_cover`: the glueing step.
 * `AlgebraicGeometry.RelativeDescentSituation.perfectEssentiallySurjectiveCanonical_of_cover`,
   `restrictPerfectEssentiallySurjective_sup`: the union step.
 * `perfectEssentiallySurjectiveCanonical_of_fullyFaithful`: the essential-surjectivity half of
-  Stacks 0DI8 from the descent of derived morphism sets between objects perfect at a stage.
+  [Stacks, Tag 0DI8] from the descent of derived morphism sets between objects perfect at a stage.
 
 ## References
 
-* [Stacks Project, Lemma 36.35.9 (Tag 0DI8)](https://stacks.math.columbia.edu/tag/0DI8)
-* [Stacks Project, Lemma 20.45.1 (Tag 08DG)](https://stacks.math.columbia.edu/tag/08DG)
-* [Stacks Project, Lemma 30.4.1 (Tag 08DR)](https://stacks.math.columbia.edu/tag/08DR)
+* [Stacks Project, Tag 08DG](https://stacks.math.columbia.edu/tag/08DG)
+* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
+* [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
+* [Stacks Project, Tag 0DI8](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
 @[expose] public noncomputable section
@@ -80,7 +80,7 @@ theorem schemeFactorHom_id_obj (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f 
     schemeFactorHom f g k h K K (𝟙 _) = 𝟙 _ :=
   (congrArg (((schemeFactorIso f g k h).app K).homCongr ((schemeFactorIso f g k h).app K))
     ((derivedPullback f.toLRSHom.toShHom).map_id _)).trans
-    ((congrArg (fun t => ((schemeFactorIso f g k h).app K).inv ≫ t) (Category.id_comp _)).trans
+    ((congrArg (fun t ↦ ((schemeFactorIso f g k h).app K).inv ≫ t) (Category.id_comp _)).trans
       (Iso.inv_hom_id _))
 
 end DCAG.DerivedPullback
@@ -179,16 +179,16 @@ theorem exists_comp_eq_id_homTransitionAt (hKK : D.HomDescentAt i K K)
   have e : D.homComparisonAt i K K k (φ ≫ ψ) = D.homComparisonAt i K K k (𝟙 _) :=
     (D.homComparisonAt_comp i K L K k φ ψ).trans (h.trans (D.homComparisonAt_id i K k).symm)
   obtain ⟨l, hkl, hl⟩ := hKK.2 k _ _ e
-  refine ⟨l, hkl, fun m hlm => ?_⟩
+  refine ⟨l, hkl, fun m hlm ↦ ?_⟩
   have t₁ := D.homTransitionAt_comp i K L K (hkl.trans hlm) φ ψ
   have t₂ := D.homTransitionAt_homTransitionAt i K K hkl hlm (φ ≫ ψ)
   have t₃ := D.homTransitionAt_homTransitionAt i K K hkl hlm (𝟙 _)
   have t₄ := congrArg (D.homTransitionAt i K K hlm) hl
   exact t₁.symm.trans (t₂.symm.trans (t₄.trans (t₃.trans (D.homTransitionAt_id i K _))))
 
-/-- **An isomorphism over the limit descends to a stage.** If the comparison out of the colimit
-of derived morphism sets over the stages `k ≥ i` is bijective for the four pairs formed from `K`
-and `L`, then every isomorphism `Lfᵢ^*K ≅ Lfᵢ^*L` over the limit is the image of an isomorphism
+/-- An isomorphism over the limit descends to a stage. If the comparison out of the colimit of
+derived morphism sets over the stages `k ≥ i` is bijective for the four pairs formed from `K` and
+`L`, then every isomorphism `Lfᵢ^*K ≅ Lfᵢ^*L` over the limit is the image of an isomorphism
 `Lf_{ki}^*K ≅ Lf_{ki}^*L` at some stage `k ≥ i`. -/
 theorem exists_iso_homComparisonAt (hKL : D.HomDescentAt i K L) (hLK : D.HomDescentAt i L K)
     (hKK : D.HomDescentAt i K K) (hLL : D.HomDescentAt i L L)
@@ -261,26 +261,26 @@ theorem isPullback_restrictToLargerLimit_inf :
 theorem range_restrictToAmbient_union (hAB : A ⊔ B = ⊤) (j : D.LaterIndex) :
     Set.range (D.restrictToAmbient A hA j).base ∪ Set.range (D.restrictToAmbient B hB j).base =
       Set.univ := by
-  have hA' := congrArg (fun U : (D.schemeAt j).Opens => (U : Set (D.schemeAt j)))
+  have hA' := congrArg (fun U : (D.schemeAt j).Opens ↦ (U : Set (D.schemeAt j)))
     (D.opensRange_restrictToAmbient A hA j)
-  have hB' := congrArg (fun U : (D.schemeAt j).Opens => (U : Set (D.schemeAt j)))
+  have hB' := congrArg (fun U : (D.schemeAt j).Opens ↦ (U : Set (D.schemeAt j)))
     (D.opensRange_restrictToAmbient B hB j)
   simp only [Scheme.Hom.coe_opensRange] at hA' hB'
   rw [hA', hB']
-  have := congrArg (fun U : D.X₀.left.Opens => (D.toFixedStage j ⁻¹ᵁ U : Set (D.schemeAt j))) hAB
+  have := congrArg (fun U : D.X₀.left.Opens ↦ (D.toFixedStage j ⁻¹ᵁ U : Set (D.schemeAt j))) hAB
   simpa [Scheme.Hom.preimage_sup] using this
 
 /-- If `A` and `B` cover `X₀`, the limits of the two restricted situations cover the limit. -/
 theorem range_restrictToAmbientLimit_union (hAB : A ⊔ B = ⊤) :
     Set.range (D.restrictToAmbientLimit A hA).base ∪
         Set.range (D.restrictToAmbientLimit B hB).base = Set.univ := by
-  have hA' := congrArg (fun U : D.limitScheme.Opens => (U : Set D.limitScheme))
+  have hA' := congrArg (fun U : D.limitScheme.Opens ↦ (U : Set D.limitScheme))
     (D.opensRange_restrictToAmbientLimit A hA)
-  have hB' := congrArg (fun U : D.limitScheme.Opens => (U : Set D.limitScheme))
+  have hB' := congrArg (fun U : D.limitScheme.Opens ↦ (U : Set D.limitScheme))
     (D.opensRange_restrictToAmbientLimit B hB)
   simp only [Scheme.Hom.coe_opensRange] at hA' hB'
   rw [hA', hB']
-  have := congrArg (fun U : D.X₀.left.Opens =>
+  have := congrArg (fun U : D.X₀.left.Opens ↦
     (D.limitToFixedStage ⁻¹ᵁ U : Set D.limitScheme)) hAB
   simpa [Scheme.Hom.preimage_sup] using this
 
@@ -383,12 +383,12 @@ end Perfect
 theorem toShHom_comp_eq_comp {X Y Y' Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {f' : X ⟶ Y'}
     {g' : Y' ⟶ Z} (h : f ≫ g = f' ≫ g') :
     f.toLRSHom.toShHom ≫ g.toLRSHom.toShHom = f'.toLRSHom.toShHom ≫ g'.toLRSHom.toShHom :=
-  congrArg (fun m => m.toLRSHom.toShHom) h
+  congrArg (fun m ↦ m.toLRSHom.toShHom) h
 
 /-- A factorisation of morphisms of schemes is a factorisation of ringed spaces. -/
 theorem toShHom_comp_eq {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z}
     (h : f ≫ g = k) : f.toLRSHom.toShHom ≫ g.toLRSHom.toShHom = k.toLRSHom.toShHom :=
-  congrArg (fun m => m.toLRSHom.toShHom) h
+  congrArg (fun m ↦ m.toLRSHom.toShHom) h
 
 section Union
 
@@ -397,12 +397,16 @@ open DCAG.Cohomology.GlueingComplexes DCAG.DerivedPullback
 variable (A B : D.X₀.left.Opens) (hA : IsCompact (A : Set D.X₀.left))
   (hB : IsCompact (B : Set D.X₀.left)) (hC : IsCompact ((A ⊓ B : D.X₀.left.Opens) : Set D.X₀.left))
 
-/-- **The glueing step of the union step of Stacks 0DI8.** Let `A` and `B` be quasi-compact opens
-covering `X₀`, and suppose the comparison out of the colimit of derived morphism sets is bijective
-for objects perfect at a stage of the situation restricted to `A ∩ B`. Given objects `FA`, `FB`
-perfect at a stage `i` of the situations restricted to `A` and to `B`, whose pullbacks to the
-limits are identified with the restrictions of an object `E` of `D(𝒪_X)`, there is an object
-perfect at some stage of `D` whose pullback to the limit is isomorphic to `E`. -/
+/-- The morphism of ringed spaces of an open immersion of schemes is an open immersion. -/
+private instance isOpenImmersion_toShHom {Y Z : Scheme.{u}} (g : Y ⟶ Z) [hg : IsOpenImmersion g] :
+    SheafedSpace.IsOpenImmersion g.toLRSHom.toShHom :=
+  hg
+
+/-- Let `A` and `B` be quasi-compact opens covering `X₀`, and suppose the comparison out of the
+colimit of derived morphism sets is bijective for objects perfect at a stage of the situation
+restricted to `A ∩ B`. Let `FA`, `FB` be perfect at a stage `i` of the situations restricted to `A`
+and to `B`, with pullbacks to the limits identified with the restrictions of an object `E` of
+`D(𝒪_X)`. Then `E` is isomorphic to the pullback of an object perfect at some stage of `D`. -/
 theorem exists_isPerfectAt_iso_of_cover (hAB : A ⊔ B = ⊤)
     (hFF : ∀ (i : D.LaterIndex)
       (K L : DerivedCategory (OXMod.{u, u} ((D.restrict (A ⊓ B) hC).schemeAt i).toRingedSpace)),
@@ -420,62 +424,42 @@ theorem exists_isPerfectAt_iso_of_cover (hAB : A ⊔ B = ⊤)
     ∃ (k : D.LaterIndex) (G : DerivedCategory (OXMod.{u, u} (D.schemeAt k).toRingedSpace)),
       D.IsPerfectAt k G ∧
         Nonempty ((derivedPullback (D.projection k).toLRSHom.toShHom).obj G ≅ E) := by
+  let DC := D.restrict (A ⊓ B) hC
+  have hsq := Scheme.isPullback_toShHom (D.isPullback_restrictToLargerLimit_inf A B hA hB hC)
   have hGA := D.isPerfectAt_restrictToLarger A hA (A ⊓ B) hC inf_le_left i FA hFA
   have hGB := D.isPerfectAt_restrictToLarger B hB (A ⊓ B) hC inf_le_right i FB hFB
-  have t := (D.restrict (A ⊓ B) hC).exists_iso_homComparisonAt (hFF i _ _ hGA hGB)
-    (hFF i _ _ hGB hGA) (hFF i _ _ hGA hGA) (hFF i _ _ hGB hGB)
-    (overlapComparison _ _ _ _
+  obtain ⟨k, c₀, hc₀⟩ := DC.exists_iso_homComparisonAt (hFF i _ _ hGA hGB)
+    (hFF i _ _ hGB hGA) (hFF i _ _ hGA hGA) (hFF i _ _ hGB hGB) (overlapComparison _ _ _ _
       (toShHom_comp_eq_comp (D.restrictToLarger_projection A hA (A ⊓ B) hC inf_le_left i)) _ _ _
       (toShHom_comp_eq_comp (D.restrictToLarger_projection B hB (A ⊓ B) hC inf_le_right i)) _ _
-      (Scheme.isPullback_toShHom (D.isPullback_restrictToLargerLimit_inf A B hA hB hC)).w
-      FA FB E a b)
-  obtain ⟨k, c₀, hc₀⟩ := t
-  have : SheafedSpace.IsOpenImmersion (D.restrictToAmbientLimit A hA).toLRSHom.toShHom :=
-    (inferInstance : IsOpenImmersion (D.restrictToAmbientLimit A hA))
-  have : SheafedSpace.IsOpenImmersion (D.restrictToAmbientLimit B hB).toLRSHom.toShHom :=
-    (inferInstance : IsOpenImmersion (D.restrictToAmbientLimit B hB))
-  have : SheafedSpace.IsOpenImmersion (D.restrictToAmbient A hA
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)).toLRSHom.toShHom :=
-    (inferInstance : IsOpenImmersion (D.restrictToAmbient A hA _))
-  have : SheafedSpace.IsOpenImmersion (D.restrictToAmbient B hB
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)).toLRSHom.toShHom :=
-    (inferInstance : IsOpenImmersion (D.restrictToAmbient B hB _))
-  have t' := exists_glueing_derivedRestrict_iso_of_homCongr _ _ _
-    (toShHom_comp_eq ((D.restrict (A ⊓ B) hC).projection_comp_transition k.2)) _ _ _ _ _ _
-    (toShHom_comp_eq ((D.restrict A hA).projection_comp_transition k.2))
+      hsq.w FA FB E a b)
+  let j := DC.reindexLater i k
+  obtain ⟨G, ⟨f⟩, ⟨g⟩, hG⟩ := exists_glueing_derivedRestrict_iso_of_homCongr _ _ _
+    (toShHom_comp_eq (DC.projection_comp_transition k.2)) _ _ _ _ _ _ (toShHom_comp_eq
+      ((D.restrict A hA).projection_comp_transition k.2))
     (toShHom_comp_eq_comp (D.restrictToLarger_transition A hA (A ⊓ B) hC inf_le_left k.2).symm)
-    (toShHom_comp_eq_comp (D.restrictToLarger_projection A hA (A ⊓ B) hC inf_le_left
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)))
+    (toShHom_comp_eq_comp (D.restrictToLarger_projection A hA (A ⊓ B) hC inf_le_left j))
     (toShHom_comp_eq_comp (D.restrictToLarger_projection A hA (A ⊓ B) hC inf_le_left i))
-    _ _ _ _ _ _
-    (toShHom_comp_eq ((D.restrict B hB).projection_comp_transition k.2))
+    _ _ _ _ _ _ (toShHom_comp_eq ((D.restrict B hB).projection_comp_transition k.2))
     (toShHom_comp_eq_comp (D.restrictToLarger_transition B hB (A ⊓ B) hC inf_le_right k.2).symm)
-    (toShHom_comp_eq_comp (D.restrictToLarger_projection B hB (A ⊓ B) hC inf_le_right
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)))
+    (toShHom_comp_eq_comp (D.restrictToLarger_projection B hB (A ⊓ B) hC inf_le_right j))
     (toShHom_comp_eq_comp (D.restrictToLarger_projection B hB (A ⊓ B) hC inf_le_right i))
-    _ _ FA FB E a b c₀
-    (Scheme.isPullback_toShHom (D.isPullback_restrictToLarger_inf A B hA hB hC
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)))
-    (Scheme.isPullback_toShHom (D.isPullback_restrictToLargerLimit_inf A B hA hB hC))
-    (D.range_restrictToAmbientLimit_union A B hA hB hAB)
-    (toShHom_comp_eq_comp (D.restrictToAmbient_projection A hA
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)).symm)
-    (toShHom_comp_eq_comp (D.restrictToAmbient_projection B hB
-      ((D.restrict (A ⊓ B) hC).reindexLater i k)).symm) hc₀
-  obtain ⟨G, ⟨f⟩, ⟨g⟩, hG⟩ := t'
-  refine ⟨(D.restrict (A ⊓ B) hC).reindexLater i k, G,
-    D.isPerfectAt_of_cover A B hA hB hAB _ G ?_ ?_, hG⟩
-  · exact Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ f.symm
-      ((D.restrict A hA).isPerfectRelativeTo_transition k.2 FA hFA)
-  · exact Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ g.symm
-      ((D.restrict B hB).isPerfectRelativeTo_transition k.2 FB hFB)
+    _ _ FA FB E a b c₀ (Scheme.isPullback_toShHom
+      (D.isPullback_restrictToLarger_inf A B hA hB hC j))
+    hsq (D.range_restrictToAmbientLimit_union A B hA hB hAB)
+    (toShHom_comp_eq_comp (D.restrictToAmbient_projection A hA j).symm)
+    (toShHom_comp_eq_comp (D.restrictToAmbient_projection B hB j).symm) hc₀
+  exact ⟨j, G, D.isPerfectAt_of_cover A B hA hB hAB _ G
+    (Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ f.symm
+      ((D.restrict A hA).isPerfectRelativeTo_transition k.2 FA hFA))
+    (Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ g.symm
+      ((D.restrict B hB).isPerfectRelativeTo_transition k.2 FB hFB)), hG⟩
 
-/-- **The union step of the essential-surjectivity half of Stacks 0DI8, for a cover by two
-opens.** Let `A` and `B` be quasi-compact opens covering `X₀`. If every object of `D(𝒪_X)`
-perfect relative to `S` is, after restriction to `A` and to `B`, the pullback of an object
-perfect at some stage, and the comparison out of the colimit of derived morphism sets is bijective
-for objects perfect at a stage of the situation restricted to `A ∩ B`, then every object of
-`D(𝒪_X)` perfect relative to `S` is the pullback of an object perfect at some stage. -/
+/-- Let `A` and `B` be quasi-compact opens covering `X₀`. Suppose that every object of `D(𝒪_X)`
+perfect relative to `S` is, on `A` and on `B`, the pullback of an object perfect at some stage, and
+that the comparison out of the colimit of derived morphism sets is bijective for objects perfect at
+a stage of the situation restricted to `A ∩ B`. Then every object of `D(𝒪_X)` perfect relative to
+`S` is the pullback of an object perfect at some stage. -/
 theorem perfectEssentiallySurjectiveCanonical_of_cover (hAB : A ⊔ B = ⊤)
     (hFF : ∀ (i : D.LaterIndex)
       (K L : DerivedCategory (OXMod.{u, u} ((D.restrict (A ⊓ B) hC).schemeAt i).toRingedSpace)),
@@ -501,7 +485,7 @@ theorem perfectEssentiallySurjectiveCanonical_of_cover (hAB : A ⊔ B = ⊤)
 
 end Union
 
-/-- **The union step of the essential-surjectivity half of Stacks 0DI8.** If the comparison out
+/-- The union step of the essential-surjectivity half of [Stacks, Tag 0DI8]. If the comparison out
 of the colimit of derived morphism sets is bijective for objects perfect at a stage of every
 relative descent situation, then essential surjectivity for the situations restricted to
 quasi-compact opens `U₀` and `V₀` of `X₀` gives it for the situation restricted to `U₀ ∪ V₀`. -/
@@ -527,12 +511,9 @@ theorem restrictPerfectEssentiallySurjective_sup (U₀ V₀ : D.X₀.left.Opens)
     ((D.restrictPerfectEssentiallySurjective_restrict_iff hU₀ hsupc hA le_sup_left).2 hU)
     ((D.restrictPerfectEssentiallySurjective_restrict_iff hV₀ hsupc hB le_sup_right).2 hV)
 
-/-- **The essential-surjectivity half of Stacks 0DI8, from full faithfulness.** If the comparison
-out of the colimit of derived morphism sets is bijective for objects perfect at a stage of every
-relative descent situation, then every object of `D(𝒪_X)` perfect relative to `S` is the pullback
-of an object perfect at some stage. The induction of Stacks 08DR runs from the affine case over
-affine opens of the base, `restrictPerfectEssentiallySurjective_of_isAffineOpenOverAffine`,
-through the union step `restrictPerfectEssentiallySurjective_sup`. -/
+/-- If the comparison out of the colimit of derived morphism sets is bijective for objects perfect
+at a stage of every relative descent situation, then every object of `D(𝒪_X)` perfect relative to
+`S` is the pullback of an object perfect at some stage. -/
 theorem perfectEssentiallySurjectiveCanonical_of_fullyFaithful
     (hFF : ∀ (D' : RelativeDescentSituation.{u, u} I) (i : D'.LaterIndex)
       (K L : DerivedCategory (OXMod.{u, u} (D'.schemeAt i).toRingedSpace)),
@@ -540,11 +521,9 @@ theorem perfectEssentiallySurjectiveCanonical_of_fullyFaithful
     D.PerfectEssentiallySurjectiveCanonical :=
   (D.perfectEssentiallySurjectiveCanonical_restrict_top_iff D.isCompact_top_X₀).1
     (D.restrictPerfectEssentiallySurjective_top
-      (fun V₀ hV₀ hQ => D.restrictPerfectEssentiallySurjective_of_isAffineOpenOverAffine V₀ hV₀ hQ)
-      (fun U₀ V₀ hU₀ hV₀ _ hinf hsupc hU hV _ =>
+      (fun V₀ hV₀ hQ ↦ D.restrictPerfectEssentiallySurjective_of_isAffineOpenOverAffine V₀ hV₀ hQ)
+      (fun U₀ V₀ hU₀ hV₀ _ hinf hsupc hU hV _ ↦
         D.restrictPerfectEssentiallySurjective_sup U₀ V₀ hU₀ hV₀.isCompact hinf hsupc hFF hU hV)
       D.isCompact_top_X₀)
 
 end AlgebraicGeometry.RelativeDescentSituation
-
-end

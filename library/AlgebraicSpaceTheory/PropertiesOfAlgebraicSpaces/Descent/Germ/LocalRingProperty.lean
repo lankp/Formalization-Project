@@ -2,39 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Germ/LocalRingProperty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.Germ.Local
 public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
 
 /-!
-# Properties of germs of schemes given by properties of their local rings
-
-A property `P` of local rings which is invariant under étale localization — it holds at a
-prime of the source of an étale ring map exactly when it holds at a prime above it — induces
-an étale-local property of germs of schemes, namely `P` of the local ring at the marked point.
+# Properties of germs of schemes given by their local rings
 
 ## Main results
 
-* `AlgebraicGeometry.GermOfScheme.isEtaleLocal_stalk_property`: the induced property of germs
-  is étale local in the sense of Stacks 04N1.
-
-## Implementation notes
-
-The local ring of a germ is the stalk of its structure sheaf at the marked point. An étale
-morphism of germs is represented by an étale morphism of schemes defined on an open
-neighbourhood of that point, and `AlgebraicGeometry.etale_iff_forall_etaleAt` makes that
-morphism étale on the rings of sections of a pair of affine open neighbourhoods of the point
-and of its image. The two stalks are the localizations of those two rings at the primes the
-two points correspond to, and those primes correspond under the ring map, so the hypothesis
-on `P` applies.
-
-Because a stalk is only canonically *isomorphic* to such a localization, `P` is also required
-to be invariant under isomorphisms of local rings; the hypothesis on étale maps alone does not
-transport `P` across the comparison isomorphisms.
+* `AlgebraicGeometry.GermOfScheme.isEtaleLocal_stalk_property`: a property of local rings that is
+  invariant under isomorphisms and under étale localization gives an étale-local property of germs
+  of schemes.
 
 ## References
 
@@ -48,10 +30,10 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- **Stacks 0BBL, the germ criterion.** A property of local rings which is invariant under
-isomorphisms and unchanged on passing to a prime above it along an étale ring map induces an
-étale-local property of germs of schemes, by evaluation on the local ring at the marked
-point. -/
+/-- Let `P` be a property of local rings that is invariant under isomorphisms and that holds at a
+prime $p$ of $A$ if and only if it holds at a prime $q$ of $B$ above $p$, for each étale ring map $A
+→ B$. Then `P` of the local ring at the marked point is an étale-local property of germs of schemes
+(Tags 04N1 and 0BBL). -/
 @[stacks 0BBL "germ_criterion"]
 theorem GermOfScheme.isEtaleLocal_stalk_property (P : (R : Type u) → [CommRing R] → Prop)
     (hP : ∀ {A B : Type u} [CommRing A] [CommRing B] [Algebra A B] [Algebra.Etale A B]
@@ -60,7 +42,7 @@ theorem GermOfScheme.isEtaleLocal_stalk_property (P : (R : Type u) → [CommRing
         (P (Localization.AtPrime p) ↔ P (Localization.AtPrime q)))
     (hP_iso : ∀ {R S : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S],
       (R ≃+* S) → (P R ↔ P S)) :
-    GermOfScheme.IsEtaleLocal (fun g => P (g.scheme.presheaf.stalk g.point)) := by
+    GermOfScheme.IsEtaleLocal (fun g ↦ P (g.scheme.presheaf.stalk g.point)) := by
   intro X S f hf
   obtain ⟨r, hr, hEtale⟩ := hf
   subst f

@@ -2,70 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/StalkAffineNhdsLimit/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.CategoryTheory.Filtered.Final
-public import Mathlib.CategoryTheory.Limits.Opposites
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.QuasiAffine
 
 /-!
-# `Spec 𝒪_{X, x}` is the inverse limit of the affine open neighbourhoods of `x`
-
-Let `X` be a scheme and `x` a point of it.  The affine open neighbourhoods of `x`, ordered by
-inclusion, form a cofiltered category, and the open immersions between them form a diagram of
-schemes whose transition maps are affine and whose objects are quasi-compact and quasi-separated.
-This file proves that `Spec 𝒪_{X, x}`, with the canonical maps
-`Mathlib.AlgebraicGeometry.Scheme.Opens.fromSpecStalkOfMem` as its legs, is the inverse limit of
-that diagram, and that the preimage in it of an open of `X` is the limit of the corresponding
-preimages.
-
-The route is `Spec`-of-a-colimit.  The stalk is by definition the colimit of the sections over
-*all* open neighbourhoods of `x`, and the affine ones are cofinal among those because the affine
-opens form a basis, so the sections over the affine open neighbourhoods also have the stalk as
-their colimit.  The functor `Spec` is a right adjoint, hence turns that colimit of rings into a
-limit of schemes, and `IsAffineOpen.isoSpec` identifies the resulting diagram
-`W ↦ Spec Γ(X, W)` with the diagram `W ↦ W` of open subschemes.  The two lemmas that make this
-identification natural and compatible with the legs are `Scheme.Opens.toSpecΓ_SpecMap_presheaf_map`
-for the naturality square and `Scheme.Opens.fromSpecStalkOfMem_toSpecΓ` for the legs.
+# `Spec 𝒪_{X, x}` as the limit of the affine open neighbourhoods of `x`
 
 ## Main definitions
 
-* `AlgebraicGeometry.affineOpenNhds`: being affine, as a property of an open neighbourhood of `x`.
-* `AlgebraicGeometry.affineOpenNhdsDiagram`: the diagram of affine open neighbourhoods of `x` and
-  the open immersions between them.
-* `AlgebraicGeometry.affineOpenNhdsRingDiagram`: the diagram of their rings of sections.
-* `AlgebraicGeometry.specStalkCone`: the cone with apex `Spec 𝒪_{X, x}` over the first diagram.
-
-## Main results
-
-* `AlgebraicGeometry.isColimitGermCocone`: the sections over the affine open neighbourhoods of `x`
-  have the stalk at `x` as their colimit.
-* `AlgebraicGeometry.isLimitSpecStalkCone`: `Spec 𝒪_{X, x}` is the inverse limit of the affine open
-  neighbourhoods of `x`.
-
-## Implementation notes
-
-The index category is the full subcategory of `TopologicalSpace.OpenNhds x` on the affine opens,
-rather than a hand-rolled poset, so that cofinality is an instance of
-`CategoryTheory.Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful` and the colimit
-comparison is `CategoryTheory.Functor.Final.isColimitWhiskerEquiv`.  Because
-`AlgebraicGeometry.Scheme.Opens` is a reducible abbreviation for `TopologicalSpace.Opens`, dot
-notation on `W.obj.1` resolves into the wrong namespace, and the coercion out of `OpenNhds x`
-is not type-correct at `rw`'s transparency; both are handled by naming the scheme-side
-declarations explicitly and by stating the pointwise lemmas over an explicit `U : X.Opens`.
-
-## References
-
-* [Stacks Project, Tag 0BPA](https://stacks.math.columbia.edu/tag/0BPA)
-* [Stacks Project, Tag 01ZM](https://stacks.math.columbia.edu/tag/01ZM)
-* [Stacks Project, Tag 0E8Q](https://stacks.math.columbia.edu/tag/0E8Q)
+* `AlgebraicGeometry.affineOpenNhdsDiagram`: the diagram of affine open neighbourhoods of `x`.
+* `AlgebraicGeometry.specStalkCone`: the cone with apex `Spec 𝒪_{X, x}` over it.
+* `AlgebraicGeometry.isColimitGermCocone`: the stalk is the colimit of the sections.
+* `AlgebraicGeometry.isLimitSpecStalkCone`: `Spec 𝒪_{X, x}` is the limit of the affine open
+  neighbourhoods.
 -/
 
 @[expose] public section
@@ -132,7 +85,7 @@ colimit. -/
 noncomputable def isColimitGermCocone : IsColimit (germCocone X x) :=
   (Functor.Final.isColimitWhiskerEquiv (affineOpenNhds X x).ι.op _).symm (colimit.isColimit _)
 
-/-- The cone exhibiting `Spec 𝒪_{X, x}` over the affine open neighbourhoods of `x`, with legs the
+/-- The cone with apex `Spec 𝒪_{X, x}` over the affine open neighbourhoods of `x`, with legs the
 canonical maps `Spec 𝒪_{X, x} ⟶ W`. -/
 noncomputable def specStalkCone : Cone (affineOpenNhdsDiagram X x) where
   pt := Spec (X.presheaf.stalk x)
@@ -144,8 +97,7 @@ noncomputable def specStalkCone : Cone (affineOpenNhdsDiagram X x) where
         Scheme.homOfLE_ι, Scheme.Opens.fromSpecStalkOfMem_ι,
         Scheme.Opens.fromSpecStalkOfMem_ι] }
 
-/-- The leg of `AlgebraicGeometry.specStalkCone` at `W` is the canonical map
-`Spec 𝒪_{X, x} ⟶ W`. -/
+/-- The leg of `AlgebraicGeometry.specStalkCone` at `W` is the canonical map `Spec 𝒪_{X, x} ⟶ W`. -/
 @[simp]
 theorem specStalkCone_π_app (W : AffineOpenNhds X x) :
     (specStalkCone X x).π.app W =
@@ -188,23 +140,22 @@ instance quasiSeparatedSpace_affineOpenNhdsDiagram_obj (W : AffineOpenNhds X x) 
     QuasiSeparatedSpace ((affineOpenNhdsDiagram X x).obj W) :=
   inferInstance
 
-/-- The diagram of affine open neighbourhoods of `x` is isomorphic to `Spec` of the diagram of
-their rings of sections, with component `W ≅ Spec Γ(X, W)` at `W`. -/
+/-- The diagram of affine open neighbourhoods of `x` is isomorphic to `Spec` of the diagram of their
+rings of sections, with component `W ≅ Spec Γ(X, W)` at `W`. -/
 noncomputable def affineOpenNhdsDiagramIso :
     affineOpenNhdsDiagram X x ≅ (affineOpenNhdsRingDiagram X x).rightOp ⋙ Scheme.Spec :=
   NatIso.ofComponents (fun W ↦ (isAffineOpen_affineOpenNhds X x W).isoSpec)
     (fun {W W'} f ↦ (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map (X := X) W.obj.1 W'.obj.1
       (leOfHom ((affineOpenNhds X x).ι.map f))).symm)
 
-/-- The canonical map `Spec 𝒪_{X, x} ⟶ U` for an affine open neighbourhood `U` of `x` is, under
-the identification `U ≅ Spec Γ(X, U)`, the map induced by the germ map. -/
+/-- The canonical map `Spec 𝒪_{X, x} ⟶ U` for an affine open neighbourhood `U` of `x` is, under the
+identification `U ≅ Spec Γ(X, U)`, the map induced by the germ map. -/
 theorem specMap_germ_isoSpec_inv {U : X.Opens} (hU : IsAffineOpen U) (hxU : x ∈ U) :
     Spec.map (X.presheaf.germ U x hxU) ≫ hU.isoSpec.inv = U.fromSpecStalkOfMem x hxU := by
   rw [Iso.comp_inv_eq]
   exact (Scheme.Opens.fromSpecStalkOfMem_toSpecΓ U x hxU).symm
 
-/-- **`Spec 𝒪_{X, x}` is the inverse limit of the affine open neighbourhoods of `x`**, the limit
-being taken in the category of schemes over the diagram of open immersions between them. -/
+/-- `Spec 𝒪_{X, x}` is the inverse limit of the affine open neighbourhoods of `x`. -/
 noncomputable def isLimitSpecStalkCone : IsLimit (specStalkCone X x) := by
   haveI : PreservesLimitsOfSize.{0, u} Scheme.Spec.{u} :=
     ΓSpec.adjunction.rightAdjoint_preservesLimits
@@ -216,12 +167,4 @@ noncomputable def isLimitSpecStalkCone : IsLimit (specStalkCone X x) := by
   obtain ⟨⟨U, hxU⟩, hU⟩ := W
   exact (specMap_germ_isoSpec_inv X x hU hxU).trans (Category.id_comp _).symm
 
-/-! ### Preimages of opens as limits
-
-The preimage in `Spec 𝒪_{X, x}` of an open `V ⊆ X` is the inverse limit of its preimages in the
-affine open neighbourhoods of `x`; for `V = X \ {x}` with `x` closed this is the *punctured*
-local scheme. -/
-
 end AlgebraicGeometry
-
-end

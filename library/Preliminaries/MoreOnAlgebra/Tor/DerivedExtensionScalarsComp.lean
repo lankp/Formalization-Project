@@ -10,6 +10,7 @@ public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
 
 /-!
 # Derived extension of scalars along a composite of ring homomorphisms
@@ -80,18 +81,6 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 variable {R S T : Type u} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S) (g : S →+* T)
-
-/-- **Degreewise extension of scalars composes.**  Extending scalars degreewise along `f` and
-then along `g` is extending scalars degreewise along `g ∘ f`, read in the derived category.
-
-This is `ModuleCat.extendScalarsComp` applied degreewise and localized. -/
-def extensionScalarsComplexCompIso :
-    (ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        extensionOfScalarsComplex.{u, u, u} g ≅
-      extensionOfScalarsComplex.{u, u, u} (g.comp f) :=
-  isoWhiskerRight
-    (Functor.mapHomologicalComplexCompIso (ModuleCat.extendScalarsComp f g).symm
-      (ComplexShape.up ℤ)) DerivedCategory.Q
 
 /-- The comparison from the composite of the two total derived extension-of-scalars functors to
 degreewise extension of scalars along `g ∘ f`: the comparison for `f`, then the comparison for
@@ -167,35 +156,6 @@ instance isIso_derivedExtensionScalarsCompHom :
     rw [← hn] at h3
     exact (isIso_comp_left_iff _ _).mp h3
   exact NatIso.isIso_of_isIso_app _
-
-/-- **Derived extension of scalars composes.**  `T_f ⋙ T_g ≅ T_{g ∘ f}`, by the canonical
-morphism. -/
-def derivedExtensionScalarsCompIso :
-    (totalDerivedExtensionScalars.{u, u, u} f).functor ⋙
-        (totalDerivedExtensionScalars.{u, u, u} g).functor ≅
-      (totalDerivedExtensionScalars.{u, u, u} (g.comp f)).functor :=
-  asIso (derivedExtensionScalarsCompHom f g)
-
-/-- The underlying morphism of `derivedExtensionScalarsCompIso` is the canonical one. -/
-@[simp]
-theorem derivedExtensionScalarsCompIso_hom :
-    (derivedExtensionScalarsCompIso f g).hom = derivedExtensionScalarsCompHom f g :=
-  rfl
-
-/-- **The characterizing equation of the composition isomorphism.**  At every cochain complex,
-composing it with the comparison of `T_{g ∘ f}` returns the comparison for `f`, then the
-comparison for `g`, then the degreewise composition isomorphism.  This is what makes the
-isomorphism usable in a diagram chase. -/
-theorem derivedExtensionScalarsCompIso_hom_app_comp_comparison
-    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
-    (derivedExtensionScalarsCompIso f g).hom.app (DerivedCategory.Q.obj P) ≫
-        (totalDerivedExtensionScalars.{u, u, u} (g.comp f)).comparison.app P =
-      (totalDerivedExtensionScalars.{u, u, u} g).functor.map
-          ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app P) ≫
-        (totalDerivedExtensionScalars.{u, u, u} g).comparison.app
-          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
-        (extensionScalarsComplexCompIso f g).hom.app P :=
-  derivedExtensionScalarsCompHom_fac f g P
 
 /-- **The characterizing equation with the degreewise merge spelled out.**  The same equation as
 `derivedExtensionScalarsCompIso_hom_app_comp_comparison`, with `extensionScalarsComplexCompIso`

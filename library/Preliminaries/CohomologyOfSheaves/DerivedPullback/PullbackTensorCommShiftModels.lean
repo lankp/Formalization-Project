@@ -2,55 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftRightComparison
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftReduction
 public import Preliminaries.Categories.Shift.CommShiftTwoPrecompIso
-public import Preliminaries.Categories.Shift.CommShiftCompOfEqData
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftReduction
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftRightComparison
 
 /-!
-# The comparison of Tag 079U on K-flat representatives commutes with the shifts
+# The comparison of derived pullback and tensor product on K-flat complexes commutes with the shifts
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces. This file proves
-`DCAG.Cohomology.DerivedPullbackTensor.ModelsComparisonCommShift₂ f`: the comparison
-`Lf^*(QM₁ ⊗^L QM₂) ≅ Lf^*(QM₁) ⊗^L Lf^*(QM₂)` of [Stacks, Tag 079U] on pairs of K-flat objects
-of the homotopy category, curried, commutes with the shifts in each variable.
-
-By `DCAG.Cohomology.DerivedPullbackTensor.modelsComparisonCommShift₂_of_complexes` it suffices
-to restrict both variables along the homotopy quotient from the K-flat cochain complexes. There
-the component of `modelsComparison` at a pair `(K₁, K₂)` is
-`modelsComparison_hom_app_kFlatQuotient`: `leftComparison` followed by the inverse of
-`rightComparison`, conjugated by `kFlatQuotientCompQIso` in each variable. So in each variable
-the restriction is a composite of eight shift-compatible one-variable factors:
-
-* the conjugating isomorphisms, by `CategoryTheory.NatTrans.CommShift₂.precompPairIso_commShift₂`
-  at the shift compatibility `kFlatQuotientCompQIso_commShift` of the bridge, together with the
-  isomorphisms pinning the curried spellings, which are shift-compatible for the transported data
-  by `CategoryTheory.Functor.CommShift₂.ofIsoInt_commShift₂`;
-* `leftComparison`, by `leftComparisonCommShift₂'`;
-* the inverse of `rightComparison`, which is invertible on K-flat complexes, by
-  `rightComparisonCommShift₂`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` on K-flat objects of the homotopy category commutes with the
+shifts in both variables. It is a composite of eight transformations of bifunctors with this
+property.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedPullbackTensor.restrictBothMap_modelsComparison_eq`: the restriction
-  of `modelsComparison` to pairs of K-flat complexes as the composite of the eight factors.
-* `DCAG.Cohomology.DerivedPullbackTensor.modelsComparisonCommShiftOnComplexes`: the two
-  conditions over K-flat complexes.
-* `DCAG.Cohomology.DerivedPullbackTensor.modelsComparisonCommShift₂`: the shift compatibility
-  of the comparison of [Stacks, Tag 079U] on K-flat representatives.
-
-## Implementation notes
-
-The two comparisons enter one variable at a time, through
-`CategoryTheory.NatTrans.CommShift₂.restrictBothMap_app_commShift` and its companions, applied at
-the object `ι K₁` exactly as the restriction spells it. Restating their two-variable statements
-here, or reading them at `K₁.obj` rather than at `ι.obj K₁`, makes the kernel unfold the
-commutation data of the curried bifunctors, and its check then exceeds the default budget.
+* `DCAG.Cohomology.DerivedPullbackTensor.restrictBothMap_modelsComparison_eq`: the comparison as a
+  composite.
+* `DCAG.Cohomology.DerivedPullbackTensor.modelsComparisonCommShift₂`: the commutation with the
+  shifts.
 
 ## References
 
@@ -69,7 +43,7 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
-open CochainComplex.KFlatBifunctor (kFlatComplexes kFlatQuotient kFlatQuotient_commShift
+open CochainComplex.KFlatBifunctor (kFlatComplexes kFlatQuotient kFlatQuotientCommShift
   kFlatQuotientCompQIso kFlatQuotientCompQIso_commShift)
 open NatTrans.CommShift₂ (restrictBoth restrictBothMap precompPairIso)
 
@@ -85,156 +59,153 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The inclusion of the K-flat complexes of `𝒪_Y`-modules into all complexes. -/
-abbrev kFlatComplexesιY := (kFlatComplexesY (Y := Y)).ι
+/-- The inclusion of the K-flat complexes of `O_Y`-modules into the complexes. It is reducible since
+it only abbreviates the inclusion of a full subcategory. -/
+abbrev kFlatComplexesιY := (kFlatComplexesOn Y).ι
 
-/-! ### The eight factors -/
+/-! ### The eight parts of the comparison -/
 
-/-- The first factor: the inverse of the pinning isomorphism of the source, restricted along the
-homotopy quotient. -/
+/-- The first part of the comparison commutes with the shifts in both variables. -/
 theorem modelsFactor₁_commShift₂ :
-    letI := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-    letI := curryModelsPullbackOfTensor_commShift₂Int f
-    letI := curriedModelsPullbackOfTensor_commShift₂Int f
+    letI := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+    letI := curryModelsPullbackOfTensorCommShift₂Int f
+    letI := curriedModelsPullbackOfTensorCommShift₂Int f
     NatTrans.CommShift₂Int
       (restrictBothMap (kFlatQuotientY (Y := Y)) (curryModelsPullbackOfTensorIso f).inv) := by
-  let := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-  let := curriedModelsPullbackOfTensor_commShift₂Int f
-  let := curryModelsPullbackOfTensor_commShift₂Int f
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curriedModelsPullbackOfTensorCommShift₂Int f
+  let := curryModelsPullbackOfTensorCommShift₂Int f
   let := Functor.CommShift₂.ofIsoInt_commShift₂ (curryModelsPullbackOfTensorIso f)
   let := NatTrans.CommShift₂.of_iso_invInt (curryModelsPullbackOfTensorIso f)
   infer_instance
 
-/-- The second factor: the bridge `kFlatQuotientCompQIso` in both variables, on the source. -/
+/-- The second part of the comparison commutes with the shifts in both variables. -/
 theorem modelsFactor₂_commShift₂ :
-    letI := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-    letI := curriedPullbackOfTensor_commShift₂Int f
+    letI := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+    letI := curriedPullbackOfTensorCommShift₂Int f
     NatTrans.CommShift₂Int (precompPairIso (G := curriedPullbackOfTensor f)
       (kFlatQuotientCompQIso (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf))).hom := by
-  let := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-  let := curriedPullbackOfTensor_commShift₂Int f
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curriedPullbackOfTensorCommShift₂Int f
   let := kFlatQuotientCompQIso_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
   infer_instance
 
-/-- The third factor: the pinning isomorphism of the source of `leftComparison`, restricted
-to K-flat complexes. -/
+/-- The third part of the comparison commutes with the shifts in both variables. -/
 theorem modelsFactor₃_commShift₂ :
-    letI := curryComplexesPullbackOfTensor_commShift₂Int f
-    letI := curriedComplexesPullbackOfTensor_commShift₂Int f
+    letI := curryComplexesPullbackOfTensorCommShift₂Int f
+    letI := curriedComplexesPullbackOfTensorCommShift₂Int f
     NatTrans.CommShift₂Int
       (restrictBothMap (kFlatComplexesιY (Y := Y)) (curryComplexesPullbackOfTensorIso f).hom) := by
-  let := curriedComplexesPullbackOfTensor_commShift₂Int f
-  let := curryComplexesPullbackOfTensor_commShift₂Int f
+  let := curriedComplexesPullbackOfTensorCommShift₂Int f
+  let := curryComplexesPullbackOfTensorCommShift₂Int f
   let := Functor.CommShift₂.ofIsoInt_commShift₂ (curryComplexesPullbackOfTensorIso f)
   infer_instance
 
-/-- The fourth factor in the second variable: `leftComparison`, restricted to K-flat complexes,
-at a fixed K-flat complex in the first variable. -/
-theorem modelsFactor₄_app (K₁ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
-    letI := curryComplexesPullbackOfTensor_commShift₂Int f
-    letI := curryComplexesTotalPullback_commShift₂Int f
+/-- The fourth part of the comparison commutes with the shift in the second variable. -/
+theorem modelsFactor₄_app (K₁ : (kFlatComplexesOn Y).FullSubcategory) :
+    letI := curryComplexesPullbackOfTensorCommShift₂Int f
+    letI := curryComplexesTotalPullbackCommShift₂Int f
     NatTrans.CommShift ((restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (leftComparison f))).app K₁) ℤ :=
-  let := curryComplexesPullbackOfTensor_commShift₂Int f
-  let := curryComplexesTotalPullback_commShift₂Int f
+  let := curryComplexesPullbackOfTensorCommShift₂Int f
+  let := curryComplexesTotalPullbackCommShift₂Int f
   NatTrans.CommShift₂.restrictBothMap_app_commShift _ _ K₁
-    ((leftComparisonCommShift₂' f).commShift_app ((kFlatComplexesιY (Y := Y)).obj K₁))
+    ((leftComparisonCommShift₂ f).commShift_app ((kFlatComplexesιY (Y := Y)).obj K₁))
 
-/-- The fourth factor in the first variable. -/
-theorem modelsFactor₄_flipApp (K₂ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
-    letI := curryComplexesPullbackOfTensor_commShift₂Int f
-    letI := curryComplexesTotalPullback_commShift₂Int f
+/-- The fourth part of the comparison commutes with the shift in the first variable. -/
+theorem modelsFactor₄_flipApp (K₂ : (kFlatComplexesOn Y).FullSubcategory) :
+    letI := curryComplexesPullbackOfTensorCommShift₂Int f
+    letI := curryComplexesTotalPullbackCommShift₂Int f
     NatTrans.CommShift ((restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (leftComparison f))).flipApp K₂) ℤ :=
-  let := curryComplexesPullbackOfTensor_commShift₂Int f
-  let := curryComplexesTotalPullback_commShift₂Int f
+  let := curryComplexesPullbackOfTensorCommShift₂Int f
+  let := curryComplexesTotalPullbackCommShift₂Int f
   NatTrans.CommShift₂.restrictBothMap_flipApp_commShift _ _ K₂
-    ((leftComparisonCommShift₂' f).commShift_flipApp ((kFlatComplexesιY (Y := Y)).obj K₂))
+    ((leftComparisonCommShift₂ f).commShift_flipApp ((kFlatComplexesιY (Y := Y)).obj K₂))
 
 /-- `rightComparison` is invertible on pairs of K-flat complexes. -/
 instance isIso_restrictBothMap_rightComparison :
     IsIso (restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (rightComparison f))) := by
   have h₂ : ∀ K₁ K₂, IsIso (((restrictBothMap (kFlatComplexesιY (Y := Y))
-      (Functor.curry.map (rightComparison f))).app K₁).app K₂) := fun K₁ K₂ =>
+      (Functor.curry.map (rightComparison f))).app K₁).app K₂) := fun K₁ K₂ ↦
     isIso_rightComparison_app f K₁.obj K₂.obj K₁.property K₂.property
   have h₁ : ∀ K₁, IsIso ((restrictBothMap (kFlatComplexesιY (Y := Y))
-      (Functor.curry.map (rightComparison f))).app K₁) := fun K₁ =>
+      (Functor.curry.map (rightComparison f))).app K₁) := fun K₁ ↦
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (h₂ K₁)
   exact @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ h₁
 
-/-- The fifth factor in the second variable: the inverse of `rightComparison`, restricted to
-K-flat complexes, at a fixed K-flat complex in the first variable. -/
-theorem modelsFactor₅_app (K₁ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
-    letI := curryComplexesTensorOfPullbacks_commShift₂Int f
-    letI := curryComplexesTotalPullback_commShift₂Int f
+/-- The fifth part of the comparison commutes with the shift in the second variable. -/
+theorem modelsFactor₅_app (K₁ : (kFlatComplexesOn Y).FullSubcategory) :
+    letI := curryComplexesTensorOfPullbacksCommShift₂Int f
+    letI := curryComplexesTotalPullbackCommShift₂Int f
     NatTrans.CommShift ((inv (restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (rightComparison f)))).app K₁) ℤ :=
-  let := curryComplexesTensorOfPullbacks_commShift₂Int f
-  let := curryComplexesTotalPullback_commShift₂Int f
+  let := curryComplexesTensorOfPullbacksCommShift₂Int f
+  let := curryComplexesTotalPullbackCommShift₂Int f
   NatTrans.CommShift₂.restrictBothMap_inv_app_commShift _ _ K₁
     ((rightComparisonCommShift₂ f).commShift_app ((kFlatComplexesιY (Y := Y)).obj K₁))
 
-/-- The fifth factor in the first variable. -/
-theorem modelsFactor₅_flipApp (K₂ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
-    letI := curryComplexesTensorOfPullbacks_commShift₂Int f
-    letI := curryComplexesTotalPullback_commShift₂Int f
+/-- The fifth part of the comparison commutes with the shift in the first variable. -/
+theorem modelsFactor₅_flipApp (K₂ : (kFlatComplexesOn Y).FullSubcategory) :
+    letI := curryComplexesTensorOfPullbacksCommShift₂Int f
+    letI := curryComplexesTotalPullbackCommShift₂Int f
     NatTrans.CommShift ((inv (restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (rightComparison f)))).flipApp K₂) ℤ :=
-  let := curryComplexesTensorOfPullbacks_commShift₂Int f
-  let := curryComplexesTotalPullback_commShift₂Int f
+  let := curryComplexesTensorOfPullbacksCommShift₂Int f
+  let := curryComplexesTotalPullbackCommShift₂Int f
   NatTrans.CommShift₂.restrictBothMap_inv_flipApp_commShift _ _ K₂
     ((rightComparisonCommShift₂ f).commShift_flipApp ((kFlatComplexesιY (Y := Y)).obj K₂))
 
-/-- The sixth factor: the inverse of the pinning isomorphism of the source of
-`rightComparison`, restricted to K-flat complexes. -/
+/-- The sixth part of the comparison commutes with the shifts in both variables. -/
 theorem modelsFactor₆_commShift₂ :
-    letI := curryComplexesTensorOfPullbacks_commShift₂Int f
-    letI := curriedComplexesTensorOfPullbacks_commShift₂Int f
+    letI := curryComplexesTensorOfPullbacksCommShift₂Int f
+    letI := curriedComplexesTensorOfPullbacksCommShift₂Int f
     NatTrans.CommShift₂Int
       (restrictBothMap (kFlatComplexesιY (Y := Y))
         (curryComplexesTensorOfPullbacksIso f).inv) := by
-  let := curriedComplexesTensorOfPullbacks_commShift₂Int f
-  let := curryComplexesTensorOfPullbacks_commShift₂Int f
+  let := curriedComplexesTensorOfPullbacksCommShift₂Int f
+  let := curryComplexesTensorOfPullbacksCommShift₂Int f
   let := Functor.CommShift₂.ofIsoInt_commShift₂ (curryComplexesTensorOfPullbacksIso f)
   let := NatTrans.CommShift₂.of_iso_invInt (curryComplexesTensorOfPullbacksIso f)
   infer_instance
 
-/-- The seventh factor: the inverse bridge in both variables, on the target. -/
+/-- The seventh part of the comparison commutes with the shifts in both variables. -/
 theorem modelsFactor₇_commShift₂ :
-    letI := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-    letI := curriedTensorOfPullbacks_commShift₂Int f
+    letI := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+    letI := curriedTensorOfPullbacksCommShift₂Int f
     NatTrans.CommShift₂Int (precompPairIso (G := curriedTensorOfPullbacks f)
       (kFlatQuotientCompQIso (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)).symm).hom := by
-  let := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-  let := curriedTensorOfPullbacks_commShift₂Int f
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curriedTensorOfPullbacksCommShift₂Int f
   let := kFlatQuotientCompQIso_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
   infer_instance
 
-/-- The eighth factor: the pinning isomorphism of the target, restricted along the homotopy
-quotient. -/
+/-- The eighth part of the comparison commutes with the shifts in both variables. -/
 theorem modelsFactor₈_commShift₂ :
-    letI := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-    letI := curryModelsTensorOfPullbacks_commShift₂Int f
-    letI := curriedModelsTensorOfPullbacks_commShift₂Int f
+    letI := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+    letI := curryModelsTensorOfPullbacksCommShift₂Int f
+    letI := curriedModelsTensorOfPullbacksCommShift₂Int f
     NatTrans.CommShift₂Int
       (restrictBothMap (kFlatQuotientY (Y := Y)) (curryModelsTensorOfPullbacksIso f).hom) := by
-  let := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-  let := curriedModelsTensorOfPullbacks_commShift₂Int f
-  let := curryModelsTensorOfPullbacks_commShift₂Int f
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curriedModelsTensorOfPullbacksCommShift₂Int f
+  let := curryModelsTensorOfPullbacksCommShift₂Int f
   let := Functor.CommShift₂.ofIsoInt_commShift₂ (curryModelsTensorOfPullbacksIso f)
   infer_instance
 
-/-! ### The assembly -/
+/-! ### The comparison -/
 
-/-- `(K, L) ↦ Lf^*(K ⊗^L L)` on a pair of morphisms, through the pinned curried form. -/
+/-- The bifunctor `Lf^*(- ⊗^L -)` on a pair of morphisms is the composite of its values in each
+variable. -/
 theorem pullbackOfTensor_map_prod {K K' L L' : DerivedCategory (Modules Y)} (x : K ⟶ K')
     (y : L ⟶ L') :
     (pullbackOfTensor f).map (x ×ₘ y) =
       ((curriedPullbackOfTensor f).map x).app L ≫ ((curriedPullbackOfTensor f).obj K').map y :=
   (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map_comp _ _
 
-/-- `(K, L) ↦ Lf^*K ⊗^L Lf^*L` on a pair of morphisms, through the pinned curried form. -/
+/-- The bifunctor `Lf^*(-) ⊗^L Lf^*(-)` on a pair of morphisms is the composite of its values in
+each variable. -/
 theorem tensorOfPullbacks_map_prod {K K' L L' : DerivedCategory (Modules Y)} (x : K ⟶ K')
     (y : L ⟶ L') :
     (tensorOfPullbacks f).map (x ×ₘ y) =
@@ -242,17 +213,17 @@ theorem tensorOfPullbacks_map_prod {K K' L L' : DerivedCategory (Modules Y)} (x 
   rfl
 
 /-- The right comparison is invertible at a pair of K-flat complexes. -/
-instance isIso_rightComparison_app_kFlat (K₁ K₂ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
+instance isIso_rightComparison_app_kFlat (K₁ K₂ : (kFlatComplexesOn Y).FullSubcategory) :
     IsIso ((rightComparison f).app (K₁.obj, K₂.obj)) :=
   isIso_rightComparison_app f K₁.obj K₂.obj K₁.property K₂.property
 
 /-- The components of the inverse of the right comparison on pairs of K-flat complexes. -/
 theorem inv_restrictBothMap_rightComparison_app_app
-    (K₁ K₂ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
+    (K₁ K₂ : (kFlatComplexesOn Y).FullSubcategory) :
     ((inv (restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (rightComparison f)))).app K₁).app K₂ =
       inv ((rightComparison f).app (K₁.obj, K₂.obj)) :=
-  IsIso.eq_inv_of_hom_inv_id <| congrArg (fun t => NatTrans.app (NatTrans.app t K₁) K₂)
+  IsIso.eq_inv_of_hom_inv_id <| congrArg (fun t ↦ NatTrans.app (NatTrans.app t K₁) K₂)
     (IsIso.hom_inv_id (restrictBothMap (kFlatComplexesιY (Y := Y))
       (Functor.curry.map (rightComparison f))))
 
@@ -282,10 +253,8 @@ theorem comp_eq_id_comp_interleaved {C : Type*} [Category C] {A B D E F : C} (a 
     a ≫ (l ≫ r) ≫ b = 𝟙 A ≫ a ≫ 𝟙 B ≫ l ≫ r ≫ 𝟙 E ≫ b ≫ 𝟙 F := by
   simp
 
-/-- **The restriction of `modelsComparison` to pairs of K-flat complexes is the composite of the
-eight factors.** On components this is `modelsComparison_hom_app_kFlatQuotient`: the pinning
-isomorphisms have identity components and the two bridges contribute the conjugation by
-`kFlatQuotientCompQIso` in each variable. -/
+/-- On pairs of K-flat complexes, the isomorphism `modelsComparison f` is the composite of its eight
+parts. -/
 theorem restrictBothMap_modelsComparison_eq :
     restrictBothMap (kFlatQuotientY (Y := Y)) (Functor.curry.map (modelsComparison f).hom) =
       restrictBothMap (kFlatQuotientY (Y := Y)) (curryModelsPullbackOfTensorIso f).inv ≫
@@ -328,18 +297,17 @@ theorem restrictBothMap_modelsComparison_eq :
     curryComplexesTensorOfPullbacksIso_inv_app_app, Functor.curry_map_app_app, Iso.symm_hom]
   exact comp_eq_id_comp_interleaved _ _ _ _
 
-/-- **The second-variable condition over K-flat complexes**: at a fixed K-flat complex `K₁`, the
-restriction of `modelsComparison` along the homotopy quotient commutes with the shift in the
-second variable. It is the composite of the eight factors at `K₁`. -/
-theorem modelsComparison_restrict_app_commShift (K₁ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
-    letI := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-    letI := curryModelsPullbackOfTensor_commShift₂Int f
-    letI := curryModelsTensorOfPullbacks_commShift₂Int f
+/-- For each K-flat complex `K₁`, the isomorphism `modelsComparison f` on K-flat complexes commutes
+with the shift in the second variable. -/
+theorem modelsComparison_restrict_app_commShift (K₁ : (kFlatComplexesOn Y).FullSubcategory) :
+    letI := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+    letI := curryModelsPullbackOfTensorCommShift₂Int f
+    letI := curryModelsTensorOfPullbacksCommShift₂Int f
     NatTrans.CommShift (Functor.whiskerLeft (kFlatQuotientY (Y := Y))
       ((Functor.curry.map (modelsComparison f).hom).app ((kFlatQuotientY (Y := Y)).obj K₁))) ℤ := by
-  let := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-  let := curryModelsPullbackOfTensor_commShift₂Int f
-  let := curryModelsTensorOfPullbacks_commShift₂Int f
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curryModelsPullbackOfTensorCommShift₂Int f
+  let := curryModelsTensorOfPullbacksCommShift₂Int f
   change NatTrans.CommShift ((restrictBothMap (kFlatQuotientY (Y := Y))
     (Functor.curry.map (modelsComparison f).hom)).app K₁) ℤ
   rw [restrictBothMap_modelsComparison_eq f]
@@ -352,19 +320,19 @@ theorem modelsComparison_restrict_app_commShift (K₁ : (kFlatComplexesY (Y := Y
     (NatTrans.commShift_comp_of_eq_data _ _ ((modelsFactor₇_commShift₂ f).commShift_app K₁)
       ((modelsFactor₈_commShift₂ f).commShift_app K₁)))))))
 
-/-- **The first-variable condition over K-flat complexes**, the mirror of
-`modelsComparison_restrict_app_commShift`. -/
+/-- For each K-flat complex `K₂`, the isomorphism `modelsComparison f` on K-flat complexes commutes
+with the shift in the first variable. -/
 theorem modelsComparison_restrict_flipApp_commShift
-    (K₂ : (kFlatComplexesY (Y := Y)).FullSubcategory) :
-    letI := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-    letI := curryModelsPullbackOfTensor_commShift₂Int f
-    letI := curryModelsTensorOfPullbacks_commShift₂Int f
+    (K₂ : (kFlatComplexesOn Y).FullSubcategory) :
+    letI := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+    letI := curryModelsPullbackOfTensorCommShift₂Int f
+    letI := curryModelsTensorOfPullbacksCommShift₂Int f
     NatTrans.CommShift (Functor.whiskerLeft (kFlatQuotientY (Y := Y))
       ((Functor.curry.map (modelsComparison f).hom).flipApp
         ((kFlatQuotientY (Y := Y)).obj K₂))) ℤ := by
-  let := kFlatQuotient_commShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
-  let := curryModelsPullbackOfTensor_commShift₂Int f
-  let := curryModelsTensorOfPullbacks_commShift₂Int f
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curryModelsPullbackOfTensorCommShift₂Int f
+  let := curryModelsTensorOfPullbacksCommShift₂Int f
   change NatTrans.CommShift ((restrictBothMap (kFlatQuotientY (Y := Y))
     (Functor.curry.map (modelsComparison f).hom)).flipApp K₂) ℤ
   rw [restrictBothMap_modelsComparison_eq f]
@@ -377,17 +345,14 @@ theorem modelsComparison_restrict_flipApp_commShift
     (NatTrans.commShift_comp_of_eq_data _ _ ((modelsFactor₇_commShift₂ f).commShift_flipApp K₂)
       ((modelsFactor₈_commShift₂ f).commShift_flipApp K₂)))))))
 
-/-- **`ModelsComparisonCommShiftOnComplexes` holds**: its two conjuncts are
-`modelsComparison_restrict_app_commShift` and `modelsComparison_restrict_flipApp_commShift`. -/
-theorem modelsComparisonCommShiftOnComplexes : ModelsComparisonCommShiftOnComplexes f :=
-  ⟨fun K₁ => modelsComparison_restrict_app_commShift f K₁,
-    fun K₂ => modelsComparison_restrict_flipApp_commShift f K₂⟩
-
-/-- **The comparison of [Stacks, Tag 079U] on K-flat representatives commutes with the shifts in
-both variables.** This is `modelsComparisonCommShift₂_of_complexes` at
-`modelsComparisonCommShiftOnComplexes`. -/
-theorem modelsComparisonCommShift₂ : ModelsComparisonCommShift₂ f :=
-  modelsComparisonCommShift₂_of_complexes f (modelsComparisonCommShiftOnComplexes f)
+/-- The isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` on K-flat objects of the homotopy category
+commutes with the shifts in both variables. -/
+theorem modelsComparisonCommShift₂ : ModelsComparisonCommShift₂ f := by
+  let := kFlatQuotientCommShift (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)
+  let := curryModelsPullbackOfTensorCommShift₂Int f
+  let := curryModelsTensorOfPullbacksCommShift₂Int f
+  exact NatTrans.CommShift₂.of_essSurj _ _ (kFlatQuotientY (Y := Y)) (kFlatQuotientY (Y := Y))
+    (modelsComparison_restrict_app_commShift f) (modelsComparison_restrict_flipApp_commShift f)
 
 end DCAG.Cohomology.DerivedPullbackTensor
 

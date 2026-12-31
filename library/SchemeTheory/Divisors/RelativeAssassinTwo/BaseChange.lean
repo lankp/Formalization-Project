@@ -2,17 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RelativeAssassinTwo/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-public import Mathlib.RingTheory.Algebraic.MvPolynomial
-public import Mathlib.RingTheory.QuasiFinite.Weakly
 public import Preliminaries.CommutativeAlgebra.Ideal.GoingUp
-public import Preliminaries.CommutativeAlgebra.IntegralClosure.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
 public import SchemeTheory.Divisors.MorphismAssociatedPoints.BaseChange
 
 /-!
@@ -25,17 +21,11 @@ equality.
 
 ## Main results
 
-* `AlgebraicGeometry.relativeAssassin_pullback_subset_preimage` gives the unconditional
-  containment.
-* `AlgebraicGeometry.preimage_relativeAssassin_eq_pullback_of_locallyQuasiFinite` gives equality
-  for a locally quasi-finite base change.
-
-## Implementation notes
-
-The base-changed scheme is the chosen pullback. The algebra structure on each residue field
-upstairs is induced by the corresponding `Scheme.Hom.residueFieldMap`. The locally quasi-finite
-hypothesis is expressed by the local finite-type and fibre-isolation classes, which together
-are the pointwise condition of Tag 01TD.
+* `AlgebraicGeometry.relativeAssassin_pullback_subset_preimage`: after arbitrary base change, the
+  relative assassin of the pulled-back module is contained in the inverse image of the original
+  relative assassin
+* `AlgebraicGeometry.preimage_relativeAssassin_eq_pullback_of_locallyQuasiFinite`: a locally
+  quasi-finite base change pulls the relative assassin back exactly
 
 ## References
 
@@ -69,46 +59,12 @@ private theorem tensor_inl_integral_of_isAlgebraic
       Algebra.IsAlgebraic (S.residueField T.s) (S'.residueField T.y)) :
     letI := T.tensorInl.hom.toAlgebra
     Algebra.IsIntegral (X.residueField T.x) (T.tensor : Type u) := by
-  let K : Type u := S.residueField T.s
-  let A : Type u := X.residueField T.x
-  let B : Type u := S'.residueField T.y
-  let C := (T.tensor : Type u)
-  let a : K →+* A := (((S.residueFieldCongr T.hx).inv ≫ f.residueFieldMap T.x).hom)
-  let b : K →+* B := (((S.residueFieldCongr T.hy).inv ≫ g.residueFieldMap T.y).hom)
-  let i : A →+* C := T.tensorInl.hom
-  let j : B →+* C := T.tensorInr.hom
-  let : Algebra K A := a.toAlgebra
-  let : Algebra K B := b.toAlgebra
-  let : Algebra A C := i.toAlgebra
-  let : Algebra B C := j.toAlgebra
-  let : Algebra K C := (i.comp a).toAlgebra
-  have : IsScalarTower K A C := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower K B C := IsScalarTower.of_algebraMap_eq' (by
-    ext x
-    change (i.comp a) x = (j.comp b) x
-    have hp : CommRingCat.ofHom a ≫ T.tensorInl = CommRingCat.ofHom b ≫ T.tensorInr := by
-      simpa [a, b, Scheme.Pullback.Triplet.tensor, Scheme.Pullback.Triplet.tensorInl,
-        Scheme.Pullback.Triplet.tensorInr] using
-        (CategoryTheory.Limits.pushout.condition
-          (f := CommRingCat.ofHom a) (g := CommRingCat.ofHom b))
-    exact congrArg (fun φ : CommRingCat.Hom (CommRingCat.of K) T.tensor => φ.hom x) hp)
-  have hpo : CategoryTheory.IsPushout
-      (CommRingCat.ofHom a) (CommRingCat.ofHom b) T.tensorInl T.tensorInr := by
-    simpa [K, A, B, a, b, Scheme.Pullback.Triplet.tensor,
-      Scheme.Pullback.Triplet.tensorInl, Scheme.Pullback.Triplet.tensorInr,
-      CommRingCat.of_carrier] using
-      (CategoryTheory.IsPushout.of_hasPushout
-        (CommRingCat.ofHom a) (CommRingCat.ofHom b))
-  have hpo' : CategoryTheory.IsPushout
-      (CommRingCat.ofHom (algebraMap K A))
-      (CommRingCat.ofHom (algebraMap K B))
-      (CommRingCat.ofHom (algebraMap A C))
-      (CommRingCat.ofHom (algebraMap B C)) := by
-    convert hpo using 1
-  have : Algebra.IsPushout K A B C := (CommRingCat.isPushout_iff_isPushout).mp hpo'
-  have : Algebra.IsPushout K B A C := (Algebra.IsPushout.comm K A B C).mp ‹_›
-  have : Algebra.IsIntegral K B := Algebra.isAlgebraic_iff_isIntegral.mp h
-  exact Algebra.IsPushout.isIntegral K A B C
+  let _ := ((S.residueFieldCongr T.hy).inv ≫ g.residueFieldMap T.y).hom.toAlgebra
+  have hi : ((S.residueFieldCongr T.hy).inv ≫ g.residueFieldMap T.y).hom.IsIntegral :=
+    (Algebra.isAlgebraic_iff_isIntegral.mp h).isIntegral
+  let _ := T.tensorInl.hom.toAlgebra
+  exact ⟨RingHom.isIntegral_isStableUnderBaseChange.pushout_inl RingHom.isIntegral_respectsIso
+    ((S.residueFieldCongr T.hx).inv ≫ f.residueFieldMap T.x) _ hi⟩
 
 private theorem residueField_algebraic_over_triplet_base
     {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S)
@@ -192,8 +148,8 @@ private theorem preimage_relativeAssassin_eq_pullback_of_forall_isAlgebraic
   exact ⟨fun hx => ⟨hx, specOfPoint_mem_irreducibleComponents_of_isAlgebraic f g hg x'⟩,
     And.left⟩
 
-/-- **Stacks Project, Tag 05KL.** After arbitrary base change, the relative assassin of the
-pulled-back module is contained in the inverse image of the original relative assassin. -/
+/-- After arbitrary base change, the relative assassin of the pulled-back module is contained in the
+inverse image of the original relative assassin ([Stacks, Tag 05KL]). -/
 @[stacks 05KL "unconditional containment"]
 public theorem relativeAssassin_pullback_subset_preimage
     {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (F : X.Modules)
@@ -204,13 +160,13 @@ public theorem relativeAssassin_pullback_subset_preimage
         DCAG.Divisors.relativeAssassin f F :=
   fun x' hx' => ((mem_relativeAssassin_pullback_iff f g F x').mp hx').1
 
-/-- **Stacks Project, Tag 05KL.** A locally quasi-finite base change pulls the relative
-assassin back exactly. -/
+/-- A locally quasi-finite base change pulls the relative assassin back exactly ([Stacks, Tag
+05KL]). -/
 @[stacks 05KL "equality for locally quasi-finite base change"]
 public theorem preimage_relativeAssassin_eq_pullback_of_locallyQuasiFinite
     {X S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (F : X.Modules)
     [F.IsQuasicoherent] [LocallyOfFiniteType f]
-    [LocallyOfFiniteType g] [LocallyQuasiFinite g] :
+    [LocallyQuasiFinite g] :
     (pullback.fst (C := Scheme.{u}) f g) ⁻¹' DCAG.Divisors.relativeAssassin f F =
       DCAG.Divisors.relativeAssassin (pullback.snd (C := Scheme.{u}) f g)
         ((Scheme.Modules.pullback (pullback.fst (C := Scheme.{u}) f g)).obj F) := by

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.MoreOnAlgebra.RegularRingHom
 public import SchemeTheory.MoreOnMorphisms.RegularMorphism
 public import SchemeTheory.PropertiesOfSchemes.Regular
@@ -142,7 +144,7 @@ end Scheme.Hom.IsRegular
 
 private theorem isRegularRingHom_iff_of_comp_eq {A B A' B' : Type u} [CommRing A] [CommRing B]
     [CommRing A'] [CommRing B'] {f : A →+* B} {g : A' →+* B'} (e : A ≃+* A') (e' : B ≃+* B')
-    (h : ∀ a, e' (f a) = g (e a)) : IsRegularRingHom f ↔ IsRegularRingHom g := by
+    (h : ∀ a, e' (f a) = g (e a)) : RingHom.IsRegular f ↔ RingHom.IsRegular g := by
   algebraize [f, g]
   refine ⟨DCAG.RegularRingHom.isRegularRingHom_of_ringEquiv e e' h,
     DCAG.RegularRingHom.isRegularRingHom_of_ringEquiv e.symm e'.symm fun a ↦ ?_⟩
@@ -157,14 +159,14 @@ the corresponding morphism of spectra is regular."
 
 The first notion is AxiomMath's `AlgebraicGeometry.Scheme.Hom.IsRegular` ([Stacks, Tag 07R7]); by
 `AlgebraicGeometry.Scheme.Hom.isRegular_iff_flat_and_geometricallyRegularFibers` it is the printed
-one.  AxiomMath's `IsRegularRingHom` ([Stacks, Tag 07BZ]) is defined by the fibre rings, and this
+one.  AxiomMath's `RingHom.IsRegular` ([Stacks, Tag 07BZ]) is defined by the fibre rings, and this
 theorem says that it is the second notion. -/
 @[paper Lan26m "def:vanishing-regular"]
 theorem isRegular_specMap_iff {R R' : CommRingCat.{u}} [IsNoetherianRing R'] (φ : R ⟶ R') :
-    (Spec.map φ).IsRegular ↔ IsRegularRingHom φ.hom := by
+    (Spec.map φ).IsRegular ↔ RingHom.IsRegular φ.hom := by
   have h := (Spec.map φ).regular_tfae fun y ↦ isLocallyNoetherian_fiber _ y
   have ht : (⊤ : (Spec R').Opens) ≤ Spec.map φ ⁻¹ᵁ ⊤ := (Scheme.Hom.preimage_top _).ge
-  have e : IsRegularRingHom ((Spec.map φ).appLE ⊤ ⊤ ht).hom ↔ IsRegularRingHom φ.hom := by
+  have e : RingHom.IsRegular ((Spec.map φ).appLE ⊤ ⊤ ht).hom ↔ RingHom.IsRegular φ.hom := by
     refine isRegularRingHom_iff_of_comp_eq (Scheme.ΓSpecIso R).commRingCatIsoToRingEquiv
       (Scheme.ΓSpecIso R').commRingCatIsoToRingEquiv fun a ↦ ?_
     have h' : (Spec.map φ).appLE ⊤ ⊤ ht ≫ (Scheme.ΓSpecIso R').hom =

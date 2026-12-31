@@ -2,32 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/AffineSpecComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineSpecBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineBaseChangeSections
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparisonCocycle
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineSpecBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
-# The base-change composition over a pushout square of rings
+# The base change composition from a quasi-isomorphism
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a pushout square of rings, `M` a K-flat complex of
-`A`-modules, `N` a complex of `A'`-modules and `ψ₀ : A' ⊗_A M ⟶ N` a map of complexes.  Let
-`ψ : L(Spec c)^*M̃ ⟶ Ñ` be the composite of the comparison of the derived with the degreewise
-pullback, the affine pullback comparison and `ψ₀`.  If `π : P ⟶ M` is a quasi-isomorphism from a
-K-flat complex of `R`-modules, then the composition `Lg^*Rf_*M̃ ⟶ Rf'_*Ñ` of the square of spectra
-is an isomorphism as soon as the map of complexes `R' ⊗_R P ⟶ N`, `1 ⊗ x ↦ ψ₀(1 ⊗ π x)`, is a
-quasi-isomorphism.
+Let `R → A → A'`, `R → R' → A'` be a pushout square of rings, `M` a complex of `A`-modules, `N` one
+of `A'`-modules, `ψ₀ : A' ⊗_A M ⟶ N`, and `π : P ⟶ M` a quasi-isomorphism from a K-flat complex of
+`R`-modules. If the map `R' ⊗_R P ⟶ N`, `1 ⊗ x ↦ ψ₀(1 ⊗ π x)`, is a quasi-isomorphism, then the
+composition `Lg^*Rf_*M~ ⟶ Rf'_*N~` of the square of spectra is an isomorphism.
+
+## Main definitions
+
+* `DCAG.Cohomology.DerivedBaseChange.specPullbackDatum`: the morphism `L(Spec c)^*M~ ⟶ N~` of `ψ₀`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedBaseChange.isIso_comp_specMap_of_quasiIso`.
+* `DCAG.Cohomology.DerivedBaseChange.isIso_comp_specMap_of_quasiIso`: the statement above.
 
 ## References
 
-* [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
 * [Stacks Project, Tag 0DJ9](https://stacks.math.columbia.edu/tag/0DJ9)
 -/
 
@@ -45,8 +47,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {R A R' A' : CommRingCat.{u}} {a : R ⟶ A} {b : R ⟶ R'} {c : A ⟶ A'} {d : R' ⟶ A'}
 
-/-- The map out of the derived pullback along `Spec c` attached to a map of complexes
-`ψ₀ : A' ⊗_A M ⟶ N`. -/
+/-- The morphism `L(Spec c)^*M~ ⟶ N~` of a map of complexes `ψ₀ : A' ⊗_A M ⟶ N`. -/
 def specPullbackDatum (c : A ⟶ A') (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (N : CochainComplex (ModuleCat.{u} A') ℤ)
     (ψ₀ : ((ModuleCat.extendScalars c.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj M ⟶ N) :
@@ -60,7 +61,7 @@ def specPullbackDatum (c : A ⟶ A') (M : CochainComplex (ModuleCat.{u} A) ℤ)
       ((AlgebraicGeometry.tildePullbackComplexIso A A' c).hom.app M ≫
         ((tilde.functor A').mapHomologicalComplex (ComplexShape.up ℤ)).map ψ₀))
 
-/-- **The degreewise composite through the base change morphism, on complexes.** -/
+/-- The composite of `tilde_baseChange_comp` for complexes of modules. -/
 theorem tilde_baseChange_comp_complex (w : Spec.map c ≫ Spec.map a = Spec.map d ≫ Spec.map b)
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (N : CochainComplex (ModuleCat.{u} A') ℤ)
@@ -95,8 +96,8 @@ theorem tilde_baseChange_comp_complex (w : Spec.map c ≫ Spec.map a = Spec.map 
   rw [← Functor.map_comp (Scheme.Modules.pushforward (Spec.map d))]
   rwa [Functor.map_comp (Scheme.Modules.pullback (Spec.map b))] at key
 
-/-- Degreewise pullback, a map of the homotopy category of the pulled-back complexes, and
-degreewise pushforward, all followed by localization, compose to the class of the composite. -/
+/-- In the derived category the maps induced by `e` under degreewise pullback, by `v`, and by `θ`
+under degreewise pushforward compose to the class of the composite map of complexes. -/
 theorem pullbackOnHomotopy_comp_Qh_comp_pushforward {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y)
     (g : Z ⟶ X) {K₁ K₂ : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ}
     {L₁ L₂ : CochainComplex (SheafOfModules.{u} (structureSheafRing Z)) ℤ}
@@ -110,12 +111,13 @@ theorem pullbackOnHomotopy_comp_Qh_comp_pushforward {X Y Z : RingedSpace.{u, u}}
       DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
         (((modulePullback f).mapHomologicalComplex (ComplexShape.up ℤ)).map e ≫ v ≫
           ((modulePushforward g).mapHomologicalComplex (ComplexShape.up ℤ)).map θ)) := by
-  rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Functor.map_comp]
-  rfl
+  let G := HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing X))
+    (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
+  exact ((G.map_comp _ _).trans (congrArg (_ ≫ ·) (G.map_comp _ _))).symm
 
-/-- The underived base change map of a square of schemes, between degreewise pullback and
-degreewise pushforward of maps of complexes, is the class of a quasi-isomorphism as soon as the
-degreewise composite through the base change morphism of Stacks 02KG is one. -/
+/-- For a commutative square of schemes and maps of complexes `e : K ⟶ f_*C`, `θ : g'^*C ⟶ L`, the
+composite `g^*K ⟶ g^*f_*C ⟶ f'_*g'^*C ⟶ f'_*L` through the underived base change map is an
+isomorphism in the derived category if the degreewise composite is one. -/
 theorem isIso_pullbackOnHomotopy_comp_underived_comp {X X' S S' : Scheme.{u}} {f : X ⟶ S}
     {g : S' ⟶ S} {f' : X' ⟶ S'} {g' : X' ⟶ X} (w : g' ≫ f = f' ≫ g)
     {K : CochainComplex (SheafOfModules.{u} (structureSheafRing S.toSheafedSpace)) ℤ}
@@ -149,10 +151,9 @@ theorem isIso_pullbackOnHomotopy_comp_underived_comp {X X' S S' : Scheme.{u}} {f
     θ
   exact (congrArg IsIso k).mpr h
 
-/-- The chase closing the composition over a pushout square: a composite `X ≫ B ≫ R` is
-invertible once it is related through two naturality squares and an invertible middle factor to
-a composite of isomorphisms. -/
-theorem isIso_of_chase {𝒞 : Type*} [Category 𝒞] {o₀ o₁ o₂ o₃ o₄ o₅ o₆ p₀ p₁ p₂ : 𝒞}
+/-- Let `A ≫ X ≫ B = C ≫ D ≫ E`, `E ≫ Rθ = F ≫ E'` and `Le ≫ C = C' ≫ G`. If `A`, `Le`, `C'`, `E'`
+and `G ≫ D ≫ F` are isomorphisms, then so is `X ≫ B ≫ Rθ`. -/
+private theorem isIso_of_chase {𝒞 : Type*} [Category 𝒞] {o₀ o₁ o₂ o₃ o₄ o₅ o₆ p₀ p₁ p₂ : 𝒞}
     (A : o₀ ⟶ o₁) (X : o₁ ⟶ o₂) (B : o₂ ⟶ o₃) (C : o₀ ⟶ o₄) (D : o₄ ⟶ o₅) (E : o₅ ⟶ o₃)
     (Rθ : o₃ ⟶ o₆) (F : o₅ ⟶ p₂) (E' : p₂ ⟶ o₆) (Le : p₀ ⟶ o₀) (C' : p₀ ⟶ p₁) (G : p₁ ⟶ o₄)
     (hG : A ≫ X ≫ B = C ≫ D ≫ E) (hη : E ≫ Rθ = F ≫ E') (hν : Le ≫ C = C' ≫ G)
@@ -165,18 +166,79 @@ theorem isIso_of_chase {𝒞 : Type*} [Category 𝒞] {o₀ o₁ o₂ o₃ o₄ 
     infer_instance
   exact IsIso.of_isIso_comp_left (Le ≫ A) _
 
-/-- The comparison `pushforwardTildeNatTrans` is an isomorphism on every complex of modules. -/
+/-- The comparison `(M_R)~ ⟶ (Spec φ)_*M~` is an isomorphism for every complex of modules. -/
 private theorem isIso_mapHomologicalComplex_pushforwardTildeNatTrans_app {R S : CommRingCat.{u}}
     (φ : R ⟶ S) (M : CochainComplex (ModuleCat.{u} S) ℤ) :
     IsIso ((NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R S φ)
       (ComplexShape.up ℤ)).app M) :=
   have : ∀ n, IsIso (((NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R S φ)
-    (ComplexShape.up ℤ)).app M).f n) := fun n => isIso_pushforwardTildeNatTrans_app R S φ (M.X n)
+    (ComplexShape.up ℤ)).app M).f n) := fun n ↦ isIso_pushforwardTildeNatTrans_app R S φ (M.X n)
   HomologicalComplex.Hom.isIso_of_components _
 
-/-- **The composition over a pushout square of rings, from a quasi-isomorphism of complexes.** -/
+/-- For a quasi-isomorphism `π : P ⟶ M_R`, the map `P~ ⟶ (M_R)~ ≅ (Spec a)_*M~` is an isomorphism in
+the derived category. -/
+private theorem isIso_Qh_map_tildeMap_comp_pushforwardTilde (a : R ⟶ A)
+    {M : CochainComplex (ModuleCat.{u} A) ℤ} {P : CochainComplex (ModuleCat.{u} R) ℤ}
+    (π : P ⟶ ((ModuleCat.restrictScalars a.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
+    (hπ : QuasiIso π) :
+    IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+      (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).map π ≫
+        (NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R A a)
+          (ComplexShape.up ℤ)).app M))) := by
+  have := DCAG.AffineTilde.tildeFunctor_preservesHomology R
+  have := isIso_mapHomologicalComplex_pushforwardTildeNatTrans_app a M
+  refine (DerivedCategory.isIso_Qh_map_iff _).2
+    ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 ?_)
+  have : QuasiIso (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).map π) :=
+    inferInstance
+  exact quasiIso_comp _ _
+
+/-- For a quasi-isomorphism `κ₀ : R' ⊗_R P ⟶ N_{R'}`, the map
+`(Spec b)^*P~ ≅ (R' ⊗_R P)~ ⟶ (N_{R'})~ ≅ (Spec d)_*N~` is an isomorphism in the derived category.
+-/
+private theorem isIso_Qh_map_tildePullback_comp_pushforwardTilde
+    {P : CochainComplex (ModuleCat.{u} R) ℤ} {N : CochainComplex (ModuleCat.{u} A') ℤ}
+    (κ₀ : ((ModuleCat.extendScalars b.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj P ⟶
+      ((ModuleCat.restrictScalars d.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj N)
+    (hq : QuasiIso κ₀) :
+    IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+      ((AlgebraicGeometry.tildePullbackComplexIso R R' b).hom.app P ≫
+        ((tilde.functor R').mapHomologicalComplex (ComplexShape.up ℤ)).map κ₀ ≫
+        (NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R' A' d)
+          (ComplexShape.up ℤ)).app N))) := by
+  have := DCAG.AffineTilde.tildeFunctor_preservesHomology R'
+  have := isIso_mapHomologicalComplex_pushforwardTildeNatTrans_app d N
+  refine (DerivedCategory.isIso_Qh_map_iff _).2
+    ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 ?_)
+  have : QuasiIso (((tilde.functor R').mapHomologicalComplex (ComplexShape.up ℤ)).map κ₀) :=
+    inferInstance
+  have : QuasiIso (((tilde.functor R').mapHomologicalComplex (ComplexShape.up ℤ)).map κ₀ ≫
+      (NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R' A' d)
+        (ComplexShape.up ℤ)).app N) := quasiIso_comp _ _
+  exact quasiIso_comp _ _
+
+/-- The complex `(Spec a)_*M~` computes `R(Spec a)_*M~`. -/
+private theorem isIso_derivedPushforwardUnit_app_tilde (a : R ⟶ A)
+    (M : CochainComplex (ModuleCat.{u} A) ℤ) :
+    IsIso ((derivedPushforwardUnit (Spec.map a).toLRSHom.toShHom).app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
+        (((tilde.functor A).mapHomologicalComplex (ComplexShape.up ℤ)).obj M))) :=
+  isIso_derivedPushforwardUnit_app_of_isAffineHom (Spec.map a) _
+    (fun n ↦ (inferInstance : ((tilde.functor A).obj (M.X n)).IsQuasicoherent))
+
+/-- For `P` K-flat, the complex `(Spec b)^*P~` computes `L(Spec b)^*P~`. -/
+private theorem isIso_derivedPullbackComparison_app_tilde (b : R ⟶ R')
+    {P : CochainComplex (ModuleCat.{u} R) ℤ} (hP : CochainComplex.KFlat.{u, u} P) :
+    IsIso ((derivedPullbackComparison (Spec.map b).toLRSHom.toShHom).app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
+        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) :=
+  DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat
+    (Spec.map b).toLRSHom.toShHom _ (DCAG.TildeStalk.kFlatComplex_tilde R P hP)
+
+/-- If `κ₀ : R' ⊗_R P ⟶ N`, `1 ⊗ x ↦ ψ₀(1 ⊗ π x)`, is a quasi-isomorphism, the composition
+`Lg^*Rf_*M~ ⟶ Rf'_*L(g')^*M~ ⟶ Rf'_*N~` is an isomorphism. -/
 theorem isIso_comp_specMap_of_quasiIso (h : IsPushout a b c d)
-    (M : CochainComplex (ModuleCat.{u} A) ℤ) (_hM : CochainComplex.KFlat.{u, u} M)
+    (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (hP : CochainComplex.KFlat.{u, u} P)
     (π : P ⟶ ((ModuleCat.restrictScalars a.hom).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)
     (hπ : QuasiIso π) (N : CochainComplex (ModuleCat.{u} A') ℤ)
@@ -195,45 +257,15 @@ theorem isIso_comp_specMap_of_quasiIso (h : IsPushout a b c d)
   have sq := isPullback_specMap h
   have hf' : IsAffineHom (Spec.map d) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback sq inferInstance
-  have := DCAG.AffineTilde.tildeFunctor_preservesHomology R'
-  have := DCAG.AffineTilde.tildeFunctor_preservesHomology R
   let θ := (AlgebraicGeometry.tildePullbackComplexIso A A' c).hom.app M ≫
     ((tilde.functor A').mapHomologicalComplex (ComplexShape.up ℤ)).map ψ₀
   let e := ((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).map π ≫
     (NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R A a) (ComplexShape.up ℤ)).app M
-  have hA : IsIso ((derivedPushforwardUnit (Spec.map a).toLRSHom.toShHom).app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-        (((tilde.functor A).mapHomologicalComplex (ComplexShape.up ℤ)).obj M))) :=
-    isIso_derivedPushforwardUnit_app_of_isAffineHom (Spec.map a) _
-      (fun n => (inferInstance : ((tilde.functor A).obj (M.X n)).IsQuasicoherent))
-  have hE' : IsIso ((derivedPushforwardUnit (Spec.map d).toLRSHom.toShHom).app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-        (((tilde.functor A').mapHomologicalComplex (ComplexShape.up ℤ)).obj N))) :=
-    isIso_derivedPushforwardUnit_app_of_isAffineHom (Spec.map d) _
-      (fun n => (inferInstance : ((tilde.functor A').obj (N.X n)).IsQuasicoherent))
-  have hC' : IsIso ((derivedPullbackComparison (Spec.map b).toLRSHom.toShHom).app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj P))) :=
-    DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat
-      (Spec.map b).toLRSHom.toShHom _ (DCAG.TildeStalk.kFlatComplex_tilde R P hP)
-  have he : QuasiIso e := by
-    have h₁ : QuasiIso (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).map π) := by
-      have := hπ
-      infer_instance
-    have := isIso_mapHomologicalComplex_pushforwardTildeNatTrans_app a M
-    exact quasiIso_comp _ _
-  have hLe : IsIso
-      (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map e)) :=
-    (DerivedCategory.isIso_Qh_map_iff _).2 ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 he)
-  have hX : QuasiIso ((AlgebraicGeometry.tildePullbackComplexIso R R' b).hom.app P ≫
-      ((tilde.functor R').mapHomologicalComplex (ComplexShape.up ℤ)).map κ₀ ≫
-      (NatTrans.mapHomologicalComplex (pushforwardTildeNatTrans R' A' d)
-        (ComplexShape.up ℤ)).app N) := by
-    have := hq
-    have := isIso_mapHomologicalComplex_pushforwardTildeNatTrans_app d N
-    infer_instance
-  have hX' := (DerivedCategory.isIso_Qh_map_iff _).2
-    ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hX)
+  have hA := isIso_derivedPushforwardUnit_app_tilde a M
+  have hE' := isIso_derivedPushforwardUnit_app_tilde d N
+  have hC' := isIso_derivedPullbackComparison_app_tilde b hP
+  have hLe := isIso_Qh_map_tildeMap_comp_pushforwardTilde a π hπ
+  have hX' := isIso_Qh_map_tildePullback_comp_pushforwardTilde (b := b) (d := d) κ₀ hq
   rw [← tilde_baseChange_comp_complex sq.w P M N π ψ₀ κ₀ hκ] at hX'
   have hm := isIso_pullbackOnHomotopy_comp_underived_comp sq.w
     (((tilde.functor A).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) e θ hX'

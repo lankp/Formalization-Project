@@ -2,88 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatFieldCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.WeaklyEtale
-public import Mathlib.AlgebraicGeometry.ResidueField
-import Preliminaries.SetTheory.Affine
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SetTheory.Affine
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 
 /-!
 # Flat covers of an algebraic space by the spectrum of a field
 
-Let `Z` be an algebraic space over `S` admitting a surjective flat morphism from the spectrum
-of a field. Tag 06QV says that then *every* morphism to `Z` from the spectrum of a field is
-surjective and flat. Both clauses are proved here.
-
-Surjectivity needs only the existence of a surjective field-valued morphism, and nothing
-about `Z` beyond its being a presheaf: the point set of the presheaf represented by a field
-spectrum over `S` is a singleton, so a surjective morphism out of it forces `|Z|` to be a
-singleton, and then every morphism from a field spectrum is surjective on points.
-
-Flatness of a morphism of algebraic spaces is the étale-chart condition
-`AlgebraicGeometry.Space.IsFlat`, so proving it means proving that `U ⟶ V` is a flat morphism
-of schemes for every commuting square of étale charts `U` of `Spec k'` and `V` of `Z`. The
-argument reorganizes the source's proof so that only flatness, and not the descent lemma Tag
-05VY, is needed:
-
-* base changing the chart `V ⟶ Z` along the cover `Spec k ⟶ Z` gives a scheme `T` with
-  `T ⟶ Spec k` étale, and `T ⟶ V` is flat because it sits in a commuting square of étale
-  charts of the cover;
-* surjectivity of the cover on points, together with a field-valued point of the chart `U` at
-  a given `u`, produces a field `Ω` in the site and a morphism `Spec Ω ⟶ T` whose composite
-  to `V` hits the image of `u`;
-* `Spec Ω ⟶ T` is flat, because `Spec Ω ⟶ Spec k` is flat (every morphism to the spectrum of
-  a field is) and flatness cancels against the weakly étale morphism `T ⟶ Spec k`;
-* hence `Spec Ω ⟶ V` is flat, so the local ring of `V` at the image of `u` receives a flat
-  local homomorphism to a field and is therefore itself a field;
-* a morphism of schemes whose target has a field as local ring at every point in the image is
-  flat.
-
-## Main definitions
-
-No new definitions are introduced.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.isSurjective_of_fieldCover` is the surjectivity clause and
-  `AlgebraicGeometry.Space.isFlat_of_fieldCover` the flatness clause of Tag 06QV.
-* `AlgebraicGeometry.Space.subsingleton_points_yoneda_fieldSpec`: the point set of the
-  presheaf represented by a field spectrum over `S` has at most one element.
-* `AlgebraicGeometry.Space.exists_fieldSpec_at_point`: every point of a scheme in a big fppf
-  site is the image of a morphism from the spectrum of a field which is again an object of
-  the site, namely the residue field at that point.
-* `AlgebraicGeometry.Space.presheaf_yoneda_map_of_inverseImage`: a morphism of the site whose
-  underlying morphism of schemes has a base-change stable property satisfies the
-  corresponding relatively representable property after Yoneda.
-* `RingHom.Flat.isField_of_isField`: a local ring admitting a flat local homomorphism to a
-  field is a field.
-* `AlgebraicGeometry.flat_of_comp_of_weaklyEtale` and
-  `AlgebraicGeometry.flat_of_isField_stalk`: the two scheme-level flatness criteria used.
-
-## Implementation notes
-
-That the point set of a field spectrum is a singleton is exactly the amalgamation statement
-`AlgebraicGeometry.Space.exists_fieldSpec_common`: two field-valued points of the presheaf
-represented by `Spec k` over `S` are two morphisms of field spectra to `Spec k` over `S`, and
-a common extension of them inside the site is a common extension of the two representatives.
-
-The field-valued point of a chart at a prescribed point is the spectrum of the residue field
-there; it lies in the site because the residue field is a quotient of a localization of the
-sections over an affine open, so Stacks 000R (9) applies.
-
-Cancellation of flatness against a weakly étale morphism is `MorphismProperty.of_postcomp`
-for the pair `(Flat, WeaklyEtale)`; the required `Q ≤ P.diagonal` is immediate from the
-definition of `AlgebraicGeometry.WeaklyEtale`, whose second field is flatness of the
-diagonal.
-
-That a local ring with a flat local homomorphism to a field is a field is faithful flatness
-of a flat local homomorphism (`Module.FaithfullyFlat.of_flat_of_isLocalHom`) plus injectivity
-of the structure map: the maximal ideal lands in the zero ideal of the field.
+* `AlgebraicGeometry.Space.isSurjective_of_fieldCover`,
+  `AlgebraicGeometry.Space.isFlat_of_fieldCover`: if an algebraic space has a surjective flat
+  morphism from the spectrum of a field, every morphism to it from the spectrum of a field is
+  surjective and flat
+* `AlgebraicGeometry.Space.subsingleton_points_yoneda_fieldSpec`: the spectrum of a field has one
+  point
+* `AlgebraicGeometry.Space.exists_fieldSpec_at_point`: every point of a scheme of the site is the
+  image of the spectrum of a field of the site
+* `AlgebraicGeometry.Space.presheaf_yoneda_map_of_inverseImage`: properties of morphisms of schemes
+  pass to the morphisms of representable sheaves
+* `RingHom.Flat.isField_of_isField`: a local ring with a flat local homomorphism to a field is a
+  field
+* `AlgebraicGeometry.flat_of_comp_of_weaklyEtale`, `AlgebraicGeometry.flat_of_isField_stalk`: two
+  criteria for flatness
 
 ## References
 
@@ -98,11 +44,8 @@ universe u
 
 /-! ### Commutative algebra: flat local homomorphisms to a field -/
 
-/-- A local ring admitting a flat local homomorphism to a field is itself a field.
-
-A flat local homomorphism of local rings is faithfully flat, hence injective, and the
-maximal ideal of the source lands in the maximal ideal of the target, which is zero. -/
-theorem RingHom.Flat.isField_of_isField {A C : Type u} [CommRing A] [CommRing C]
+/-- A local ring with a flat local homomorphism to a field is a field. -/
+theorem RingHom.Flat.isField_of_isField {A C : Type*} [CommRing A] [CommRing C]
     [IsLocalRing A] [IsLocalRing C] {φ : A →+* C} (hφ : φ.Flat) (hloc : IsLocalHom φ)
     (hC : IsField C) : IsField A := by
   algebraize [φ]
@@ -119,26 +62,19 @@ namespace AlgebraicGeometry
 
 /-! ### Scheme-level flatness criteria -/
 
-/-- Flatness of a composite can be cancelled by a weakly étale second factor: if `f ≫ g` is
-flat and `g` is weakly étale, then `f` is flat.
-
-This is `CategoryTheory.MorphismProperty.of_postcomp` for the pair `(Flat, WeaklyEtale)`; the
-hypothesis it needs — that a weakly étale morphism has flat diagonal — is the second field of
-`AlgebraicGeometry.WeaklyEtale`. -/
+/-- If `f ≫ g` is flat and `g` is weakly étale, then `f` is flat. -/
 theorem flat_of_comp_of_weaklyEtale {X Y W : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ W)
     (hfg : Flat (f ≫ g)) (hg : WeaklyEtale g) : Flat f :=
   (MorphismProperty.hasOfPostcompProperty_iff_le_diagonal.mpr
     (fun _ _ _ hf ↦ hf.flat_diagonal)).of_postcomp f g hg hfg
 
-/-- A morphism of schemes is flat as soon as the local ring of its target is a field at every
-point of the image. Any module over a field is flat, so every stalk map is flat. -/
+/-- A morphism of schemes `X ⟶ Y` is flat if the local rings of `Y` at the image of `X` are fields.
+-/
 theorem flat_of_isField_stalk {X Y : Scheme.{u}} (f : X ⟶ Y)
     (h : ∀ x : X, IsField (Y.presheaf.stalk (f.base x))) : Flat f :=
   Flat.of_stalkMap f fun x ↦ RingHom.Flat.of_isField (h x) _
 
-/-- The local rings of the spectrum of a field are fields: the spectrum of a field is an
-integral scheme with one point, so its ring of global sections is a field, and the stalk is a
-localization of that ring at a prime, hence the ring itself. -/
+/-- The local ring of the spectrum of a field is a field. -/
 theorem isField_stalk_Spec_field (K : Type u) [Field K] (x : Spec (CommRingCat.of K)) :
     IsField ((Spec (CommRingCat.of K)).presheaf.stalk x) := by
   have hfield : IsField Γ(Spec (CommRingCat.of K), ⊤) :=
@@ -162,12 +98,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Field-valued points of a scheme in the site -/
 
-/-- Every point of a scheme belonging to a big fppf site is the image of a morphism from the
-spectrum of a field which is again an object of the site.
-
-The field is the residue field at the point, whose spectrum satisfies the site's size cutoff
-by Stacks 000R (9): the residue field is a quotient of the stalk, which is a localization of
-the sections over an affine neighbourhood. -/
+/-- Every point of a scheme of a big fppf site is the image of a morphism from the spectrum of a
+field that is an object of the site. -/
 theorem exists_fieldSpec_at_point {X : Scheme.{u}} (hX : B.Contains X) (x : X) :
     ∃ (K : Type u) (_ : Field K), ∃ _ : B.Contains (Spec (.of K)),
       ∃ ρ : Spec (.of K) ⟶ X, ∀ y, ρ.base y = x := by
@@ -190,13 +122,9 @@ theorem exists_fieldSpec_at_point {X : Scheme.{u}} (hX : B.Contains X) (x : X) :
       (hres.trans hstalk), X.fromSpecResidueField x, fun y ↦ ?_⟩
   exact (Set.eq_singleton_iff_unique_mem.mp (X.range_fromSpecResidueField x)).2 _ ⟨y, rfl⟩
 
-/-- A morphism of the big fppf site of `S` whose underlying morphism of schemes satisfies a
-base-change stable property `P` satisfies the relatively representable property
-`P.inverseImage ... |>.presheaf` after applying Yoneda.
-
-The site has fibre products and its functor to schemes preserves them, so the inverse image
-of `P` is again stable under base change and `CategoryTheory.MorphismProperty.relative_map`
-applies. -/
+/-- Let `P` be a property of morphisms of schemes that is stable under base change, and `φ` a
+morphism of the site whose morphism of schemes has `P`. The Yoneda image of `φ` has the property of
+representable morphisms that `P` defines. -/
 theorem presheaf_yoneda_map_of_inverseImage {P : MorphismProperty Scheme.{u}}
     (hP : P.IsStableUnderBaseChange) {U V : BigFppfOver B S hS} (φ : U ⟶ V)
     (hφ : P ((BigFppfOver.toScheme B S hS).map φ)) :
@@ -207,10 +135,7 @@ theorem presheaf_yoneda_map_of_inverseImage {P : MorphismProperty Scheme.{u}}
 
 /-! ### The point set of a field spectrum -/
 
-/-- The presheaf on the big fppf site of `S` represented by the spectrum of a field has at
-most one point: two field-valued representatives are two morphisms of field spectra over `S`
-into it, and the amalgamation `AlgebraicGeometry.Space.exists_fieldSpec_common` provides a
-common extension inside the site. -/
+/-- The sheaf represented by the spectrum of a field has at most one point. -/
 theorem subsingleton_points_yoneda_fieldSpec (k : Type u) [Field k]
     (hk : B.Contains (Spec (.of k))) (b : Spec (.of k) ⟶ S) :
     Subsingleton (points B S hS (yoneda.obj (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)))) := by
@@ -237,12 +162,8 @@ theorem subsingleton_points_yoneda_fieldSpec (k : Type u) [Field k]
 
 /-! ### Tag 06QV -/
 
-/-- **Stacks 06QV**, surjectivity. If an algebraic space over `S` receives a surjective
-morphism from the spectrum of a field, then every morphism to it from the spectrum of a field
-is surjective.
-
-Only the existence of the surjective field-valued morphism is used: it forces the point set of
-the target to be a singleton, and the point set of a field spectrum is nonempty. -/
+/-- If an algebraic space `Z` over `S` has a surjective morphism from the spectrum of a field, every
+morphism to `Z` from the spectrum of a field is surjective ([Stacks, Tag 06QV]). -/
 @[stacks 06QV "surjectivity"]
 theorem isSurjective_of_fieldCover
     (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -262,17 +183,49 @@ theorem isSurjective_of_fieldCover
       value := id (α := (Over.mk (⟨b'⟩ : B.obj hk' ⟶ B.obj hS) : BigFppfOver B S hS) ⟶
         Over.mk (⟨b'⟩ : B.obj hk' ⟶ B.obj hS)) (𝟙 _) }, Subsingleton.elim _ _⟩
 
-/-- **Stacks 06QV**, flatness. If an algebraic space over `S` receives a surjective flat
-morphism from the spectrum of a field, then every morphism to it from the spectrum of a field
-is flat.
+/-- A morphism of the site to the spectrum of a field is flat. -/
+private theorem flat_map_to_fieldSpec (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
+    (b : Spec (.of k) ⟶ S) {T : BigFppfOver B S hS}
+    (n : T ⟶ Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)) :
+    Flat ((BigFppfOver.toScheme B S hS).map n) := by
+  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS))) :=
+    inferInstanceAs (Subsingleton (Spec (CommRingCat.of k)))
+  have : IsIntegral ((BigFppfOver.toScheme B S hS).obj (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS))) :=
+    inferInstanceAs (IsIntegral (Spec (CommRingCat.of k)))
+  infer_instance
 
-The algebraic-space hypothesis `_hZ` is retained from the source but is not needed: the
-argument only uses that the chart `b₀` of `Z` is relatively representable and étale, which is
-a hypothesis of the chart condition itself. -/
+/-- Let `f : Spec k ⟶ Z` be surjective, and let `Spec κ ⟶ U` and `U ⟶ Z` be morphisms. Some
+field-valued point of the site maps to `Spec κ` and to `Spec k` such that the two morphisms to `Z`
+agree. -/
+private theorem exists_common_extension {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (k : Type u) [Field k] (hk : B.Contains (Spec (.of k))) (b : Spec (.of k) ⟶ S)
+    (f : yoneda.obj (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)) ⟶ Z) (hf : IsSurjective B S hS f)
+    {κ : Type u} [Field κ] {hκ : B.Contains (Spec (.of κ))} {c : Spec (.of κ) ⟶ S}
+    {U : BigFppfOver B S hS} (σ : Over.mk (⟨c⟩ : B.obj hκ ⟶ B.obj hS) ⟶ U) (a : yoneda.obj U ⟶ Z) :
+    ∃ (r : FieldValuedPoint B S hS Z) (m : r.siteObject ⟶ Over.mk (⟨c⟩ : B.obj hκ ⟶ B.obj hS))
+      (n : r.siteObject ⟶ Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)),
+      yoneda.map (m ≫ σ) ≫ a = yoneda.map n ≫ f := by
+  let p : FieldValuedPoint B S hS Z :=
+    { carrier := κ, contained := hκ, toBase := c, value := yonedaEquiv (yoneda.map σ ≫ a) }
+  obtain ⟨zq, hzq⟩ := hf (p.class B S hS Z)
+  obtain ⟨q, rfl⟩ := Quot.exists_rep zq
+  rw [pointsMap_class, FieldValuedPoint.class_eq_class_iff] at hzq
+  obtain ⟨r, ⟨α, hα⟩, ⟨β, hβ⟩⟩ := hzq
+  have key {T V : BigFppfOver B S hS} (m : T ⟶ V) (h : yoneda.obj V ⟶ Z) (l : r.siteObject ⟶ T) :
+      yonedaEquiv (yoneda.map (l ≫ m) ≫ h) = Z.map l.op (yonedaEquiv (yoneda.map m ≫ h)) := by
+    rw [Functor.map_comp, Category.assoc, yonedaEquiv_naturality]
+  let n : q.siteObject ⟶ Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS) := q.value
+  have hn : yonedaEquiv (yoneda.map n ≫ f) = (FieldValuedPoint.map B S hS _ f q).value :=
+    (yonedaEquiv_comp _ _).trans (congrArg (f.app _) (yonedaEquiv_yoneda_map n))
+  let l : r.siteObject ⟶ q.siteObject := α
+  refine ⟨r, β, l ≫ n, yonedaEquiv.injective ((key σ a β).trans (hβ.trans (hα.symm.trans ?_)))⟩
+  exact ((key n f l).trans (congrArg _ hn)).symm
+
+/-- If an algebraic space `Z` over `S` has a surjective flat morphism from the spectrum of a field,
+every morphism to `Z` from the spectrum of a field is flat ([Stacks, Tag 06QV]). -/
 @[stacks 06QV "flatness"]
 theorem isFlat_of_fieldCover
     (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (_hZ : IsAlgebraicSpace B S hS Z)
     (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
     (b : Spec (.of k) ⟶ S)
     (f : yoneda.obj (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)) ⟶ Z)
@@ -283,73 +236,33 @@ theorem isFlat_of_fieldCover
     (g : yoneda.obj (Over.mk (⟨b'⟩ : B.obj hk' ⟶ B.obj hS)) ⟶ Z) :
     IsFlat B S hS g := by
   intro U₀ V₀ a₀ b₀ h₀ ha₀ hb₀ hsq
-  -- Base change the chart `b₀` of `Z` along the cover `f`; the result is étale over `Spec k`
-  -- and flat over the chart `V₀`.
-  have hTetale : Etale ((BigFppfOver.toScheme B S hS).map (hb₀.rep.snd f)) :=
-    hb₀.property_snd f
+  have hTetale : Etale ((BigFppfOver.toScheme B S hS).map (hb₀.rep.snd f)) := hb₀.property_snd f
   have hπ : Flat ((BigFppfOver.toScheme B S hS).map (hb₀.rep.fst' f)) :=
     hflat _ V₀ (yoneda.map (hb₀.rep.snd f)) b₀ (hb₀.rep.fst' f)
       (presheaf_yoneda_map_of_inverseImage B S hS Etale.etale_isStableUnderBaseChange _ hTetale)
       hb₀ (hb₀.rep.isPullback' f).w
   refine flat_of_isField_stalk _ fun u ↦ ?_
-  -- A field-valued point of the chart `U₀` at `u`.
-  obtain ⟨κ, instκ, hκ, ρ, hρ⟩ := exists_fieldSpec_at_point B U₀.left.2 u
+  obtain ⟨κ, _, hκ, ρ, hρ⟩ := exists_fieldSpec_at_point B U₀.left.2 u
   let σ : (Over.mk (⟨ρ ≫ U₀.hom.hom⟩ : B.obj hκ ⟶ B.obj hS) : BigFppfOver B S hS) ⟶ U₀ :=
     Over.homMk (⟨ρ⟩ : B.obj hκ ⟶ U₀.left) (by ext; rfl)
-  -- Surjectivity of the cover on points supplies a common field-valued extension.
-  set p : FieldValuedPoint B S hS Z :=
-    { carrier := κ, contained := hκ, toBase := ρ ≫ U₀.hom.hom
-      value := yonedaEquiv (yoneda.map σ ≫ a₀ ≫ g) }
-  obtain ⟨zq, hzq⟩ := hsurj (FieldValuedPoint.class B S hS Z p)
-  obtain ⟨q, rfl⟩ := Quot.exists_rep zq
-  rw [pointsMap_class, FieldValuedPoint.class_eq_class_iff] at hzq
-  obtain ⟨r, ⟨α, hα⟩, ⟨β, hβ⟩⟩ := hzq
-  -- The two composites out of the common extension agree in `Z`, so they factor through the
-  -- base change.
-  have hm : yonedaEquiv (yoneda.map (β ≫ σ ≫ h₀) ≫ b₀) = r.value := by
-    rw [← hβ, show p.value = yonedaEquiv (yoneda.map σ ≫ a₀ ≫ g) from rfl,
-      yonedaEquiv_naturality, ← hsq]
-    simp
-  have hqv : (FieldValuedPoint.map B S hS _ f q).value
-      = yonedaEquiv (yoneda.map q.value ≫ f) := by
-    rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-    rfl
-  have hn : yonedaEquiv (yoneda.map (α ≫ q.value) ≫ f) = r.value := by
-    rw [← hα, hqv, ← yonedaEquiv_naturality, ← yonedaEquiv_naturality,
-      show (α ≫ q.value).op = q.value.op ≫ α.op from rfl]
-    exact Functor.map_comp_apply Z q.value.op α.op (yonedaEquiv f)
-  have hi : yoneda.map (β ≫ σ ≫ h₀) ≫ b₀ = yoneda.map (α ≫ q.value) ≫ f :=
-    yonedaEquiv.injective (hm.trans hn.symm)
-  have hwfst := hb₀.rep.lift'_fst (β ≫ σ ≫ h₀) (α ≫ q.value) hi
-  -- The factorization is flat, because its composite to `Spec k` is and `T ⟶ Spec k` is
-  -- weakly étale.
-  have hwflat : Flat ((BigFppfOver.toScheme B S hS).map
-      (hb₀.rep.lift' (β ≫ σ ≫ h₀) (α ≫ q.value) hi)) := by
-    have h1 : Subsingleton ((BigFppfOver.toScheme B S hS).obj
-        (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS))) :=
-      inferInstanceAs (Subsingleton (Spec (CommRingCat.of k)))
-    have h2 : IsIntegral ((BigFppfOver.toScheme B S hS).obj
-        (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS))) :=
-      inferInstanceAs (IsIntegral (Spec (CommRingCat.of k)))
-    refine flat_of_comp_of_weaklyEtale _ ((BigFppfOver.toScheme B S hS).map (hb₀.rep.snd f))
-      ?_ (etale_le_weaklyEtale _ _ _ hTetale)
-    rw [← Functor.map_comp]
+  obtain ⟨r, m, n, hmn⟩ := exists_common_extension B S hS k hk b f hsurj σ (a₀ ≫ g)
+  have hi : yoneda.map (m ≫ σ ≫ h₀) ≫ b₀ = yoneda.map n ≫ f := by
+    rw [← hmn, ← hsq]
+    simp only [Functor.map_comp, Category.assoc]
+  have hflat' : Flat ((BigFppfOver.toScheme B S hS).map (m ≫ σ ≫ h₀)) := by
+    have := flat_map_to_fieldSpec B S hS k hk b n
+    rw [← hb₀.rep.lift'_snd _ _ hi, Functor.map_comp] at this
+    have := flat_of_comp_of_weaklyEtale _ _ this (etale_le_weaklyEtale _ _ _ hTetale)
+    rw [← hb₀.rep.lift'_fst _ _ hi, Functor.map_comp]
     infer_instance
-  have hmflat : Flat ((BigFppfOver.toScheme B S hS).map (β ≫ σ ≫ h₀)) := by
-    rw [← hwfst, Functor.map_comp]
-    infer_instance
-  -- Its image is the point of `V₀` under the chart, whose local ring is therefore a field.
   let pt : (BigFppfOver.toScheme B S hS).obj r.siteObject :=
     Classical.arbitrary (Spec (CommRingCat.of r.carrier))
-  have hbase : ((BigFppfOver.toScheme B S hS).map (β ≫ σ ≫ h₀)).base pt
-      = ((BigFppfOver.toScheme B S hS).map h₀).base u := by
+  have hbase : (BigFppfOver.toScheme B S hS).map (m ≫ σ ≫ h₀) pt =
+      (BigFppfOver.toScheme B S hS).map h₀ u := by
     rw [Functor.map_comp, Functor.map_comp]
-    change ((BigFppfOver.toScheme B S hS).map h₀).base
-      (ρ.base (((BigFppfOver.toScheme B S hS).map β).base pt)) = _
-    rw [hρ]
-  rw [← hbase]
-  exact RingHom.Flat.isField_of_isField
-    (Flat.stalkMap ((BigFppfOver.toScheme B S hS).map (β ≫ σ ≫ h₀)) pt) inferInstance
+    exact congrArg ((BigFppfOver.toScheme B S hS).map h₀) (hρ _)
+  exact hbase ▸ RingHom.Flat.isField_of_isField
+    (Flat.stalkMap ((BigFppfOver.toScheme B S hS).map (m ≫ σ ≫ h₀)) pt) inferInstance
     (isField_stalk_Spec_field r.carrier pt)
 
 end Space

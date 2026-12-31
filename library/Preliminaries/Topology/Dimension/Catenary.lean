@@ -2,45 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Dimension/Catenary.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Order.RelSeries
 public import Mathlib.Topology.Sets.Closeds
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Catenary topological spaces
 
-A topological space `X` is *catenary* if for every pair of irreducible closed subsets `T ⊆ T'`
-the codimension `codim(T, T')` is finite and every maximal chain of irreducible closed subsets
-from `T` to `T'` has length equal to that codimension.
-
-Chains are `LTSeries` in the lattice `TopologicalSpace.IrreducibleCloseds X`, `topCodim` is a
-supremum in `ℕ∞`, and non-refinability of a chain is the covering relation `⋖`.
-`LTSeries.length` counts *steps*, so a chain with `e` steps has `e + 1` members and
-`codim(T, T') = e` for a maximal one.
+A topological space `X` is *catenary* if for all irreducible closed subsets `T ⊆ T'` the codimension
+of `T` in `T'` is finite and is the length of every maximal chain of irreducible closed subsets from
+`T` to `T'`.
 
 ## Main definitions
 
-* `IrreducibleClosedsCodim.topCodim`: the codimension of one irreducible closed subset in
-  another, valued in `ℕ∞`.
-* `IrreducibleClosedsCodim.IsMaximalChain`: a chain from `Y` to `Y'` all of whose consecutive
-  pairs are covering pairs, so that it admits no refinement.
+* `IrreducibleClosedsCodim.topCodim`: the codimension of one irreducible closed subset in another,
+  valued in `ℕ∞`.
+* `IrreducibleClosedsCodim.IsMaximalChain`: a chain from `Y` to `Y'` whose consecutive members cover
+  each other.
 * `IrreducibleClosedsCodim.IsCatenarySpace`: the space is catenary.
-* `TopologicalSpace.IsIrreducibleChain` and `TopologicalSpace.IsIrreducibleChain.IsMaximal`: the
-  *unbundled* encoding of a chain, as a `List (Set X)` of irreducible closed sets strictly
-  increasing under `⊂` with prescribed first and last elements.
+* `TopologicalSpace.IsIrreducibleChain`, `TopologicalSpace.IsIrreducibleChain.IsMaximal`: a chain as
+  a `List (Set X)`.
 
 ## Main results
 
-* `IrreducibleClosedsCodim.topCodim_eq_iSup_head_last`: `topCodim` written as an iterated
-  conditional supremum instead of a supremum over a subtype.
-* `IrreducibleClosedsCodim.isCatenarySpace_iff_isIrreducibleChain`: `IsCatenarySpace` agrees with
-  the unbundled formulation over `List (Set X)` chains, where `n + 1` list members correspond
-  to `n` steps of an `LTSeries`.
+* `IrreducibleClosedsCodim.isCatenarySpace_iff_isIrreducibleChain`: catenarity in terms of lists; a
+  list of `n + 1` members corresponds to an `LTSeries` of length `n`.
 -/
 
 @[expose] public section
@@ -63,20 +54,19 @@ lemma LTSeries.last_insertNth {α : Type*} [Preorder α] (p : LTSeries α) (i : 
 
 namespace TopologicalSpace
 
-/-- A chain of irreducible closed subsets from `T` to `T'`: a strictly increasing
-list `c` (under `⊂`) of irreducible closed sets with first element `T` and last
-element `T'`. -/
+/-- A chain of irreducible closed subsets from `T` to `T'`: a strictly increasing list `c` (under
+`⊂`) of irreducible closed sets with first element `T` and last element `T'`. -/
 @[ega "0 14.1.1"]
 def IsIrreducibleChain {X : Type*} [TopologicalSpace X] (T T' : Set X)
     (c : List (Set X)) : Prop :=
   c.IsChain (· ⊂ ·) ∧ (∀ S ∈ c, IsIrreducible S ∧ IsClosed S) ∧
     c.head? = some T ∧ c.getLast? = some T'
 
-/-- A chain is *maximal* when it cannot be refined: no irreducible closed set lies strictly
-between two consecutive members. -/
+/-- A chain is *maximal* when it cannot be refined: no irreducible closed set lies strictly between
+two consecutive members. -/
 def IsIrreducibleChain.IsMaximal {X : Type*} [TopologicalSpace X]
     (c : List (Set X)) : Prop :=
-  c.IsChain (fun A B => ¬ ∃ S : Set X, IsIrreducible S ∧ IsClosed S ∧ A ⊂ S ∧ S ⊂ B)
+  c.IsChain (fun A B ↦ ¬ ∃ S : Set X, IsIrreducible S ∧ IsClosed S ∧ A ⊂ S ∧ S ⊂ B)
 
 end TopologicalSpace
 
@@ -86,18 +76,17 @@ namespace IrreducibleClosedsCodim
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- The codimension of an irreducible closed subset `Y` inside an irreducible
-closed subset `Y'`, defined as the supremum (in `ℕ∞`) of the lengths of chains
-`Y = Y₀ ⊊ Y₁ ⊊ ⋯ ⊊ Y_e = Y'` of irreducible closed subsets. -/
+/-- The codimension of an irreducible closed subset `Y` inside an irreducible closed subset `Y'`,
+defined as the supremum (in `ℕ∞`) of the lengths of chains `Y = Y₀ ⊊ Y₁ ⊊ ⋯ ⊊ Y_e = Y'` of
+irreducible closed subsets. -/
 @[ega "0 14.2.1" "special case"]
 noncomputable def topCodim (Y Y' : IrreducibleCloseds X) : ℕ∞ :=
   ⨆ p : { p : LTSeries (IrreducibleCloseds X) // p.head = Y ∧ p.last = Y' },
     (p.1.length : ℕ∞)
 
-/-- An `LTSeries` of irreducible closed subsets is a *maximal chain* from `Y`
-to `Y'` if it starts at `Y`, ends at `Y'`, and every consecutive pair is a
-covering pair (so the chain cannot be refined by inserting an additional
-irreducible closed subset). -/
+/-- An `LTSeries` of irreducible closed subsets is a *maximal chain* from `Y` to `Y'` if it starts
+at `Y`, ends at `Y'`, and every consecutive pair is a covering pair (so the chain cannot be refined
+by inserting an additional irreducible closed subset). -/
 @[ega "0 14.3.1"]
 def IsMaximalChain (p : LTSeries (IrreducibleCloseds X))
     (Y Y' : IrreducibleCloseds X) : Prop :=
@@ -116,14 +105,14 @@ def IsCatenarySpace (X : Type*) [TopologicalSpace X] : Prop :=
 
 /-! ### The supremum defining `topCodim` -/
 
-/-- `topCodim` as an iterated conditional supremum over all chains, rather than a supremum over
-the subtype of chains with prescribed endpoints. -/
+/-- `topCodim` as an iterated conditional supremum over all chains, rather than a supremum over the
+subtype of chains with prescribed endpoints. -/
 theorem topCodim_eq_iSup_head_last (Y Y' : IrreducibleCloseds X) :
     topCodim Y Y' =
       ⨆ (p : LTSeries (IrreducibleCloseds X)) (_ : p.head = Y) (_ : p.last = Y'),
         (p.length : ℕ∞) := by
   rw [topCodim, iSup_subtype]
-  exact iSup_congr fun p => by rw [iSup_and]
+  exact iSup_congr fun p ↦ by rw [iSup_and]
 
 /-- Any chain from `Y` to `Y'` has length at most `topCodim Y Y'`. -/
 theorem length_le_topCodim (Y Y' : IrreducibleCloseds X)
@@ -131,7 +120,7 @@ theorem length_le_topCodim (Y Y' : IrreducibleCloseds X)
     (p.length : ℕ∞) ≤ topCodim Y Y' :=
   le_iSup
     (f := fun q : { q : LTSeries (IrreducibleCloseds X) //
-                      q.head = Y ∧ q.last = Y' } => (q.1.length : ℕ∞))
+                      q.head = Y ∧ q.last = Y' } ↦ (q.1.length : ℕ∞))
     ⟨p, hp1, hp2⟩
 
 /-- `topCodim Y Y'` is bounded by `n` exactly when every chain from `Y` to `Y'` is. -/
@@ -149,18 +138,18 @@ theorem topCodim_eq_of_le_iff {X' : Type*} [TopologicalSpace X']
     (Y Y' : IrreducibleCloseds X)
     (hsurj : ∀ Z : IrreducibleCloseds X', Z ≤ e Y' → ∃ W, e W = Z) :
     topCodim (e Y) (e Y') = topCodim Y Y' := by
-  have hinj : Function.Injective e := fun a b hab =>
+  have hinj : Function.Injective e := fun a b hab ↦
     le_antisymm ((hle a b).mp hab.le) ((hle b a).mp hab.ge)
-  have he : StrictMono e := fun a b hab =>
-    lt_of_le_of_ne ((hle a b).mpr hab.le) fun h => hab.ne (hinj h)
-  have hlt : ∀ a b : IrreducibleCloseds X, e a < e b → a < b := fun a b hab =>
-    lt_of_le_of_ne ((hle a b).mp hab.le) fun h => hab.ne (by rw [h])
-  refine le_antisymm (topCodim_le_iff.mpr fun q hqh hql => ?_)
-    (topCodim_le_iff.mpr fun p hph hpl => ?_)
-  · have hmem : ∀ i, ∃ W, e W = q i := fun i =>
+  have he : StrictMono e := fun a b hab ↦
+    lt_of_le_of_ne ((hle a b).mpr hab.le) fun h ↦ hab.ne (hinj h)
+  have hlt : ∀ a b : IrreducibleCloseds X, e a < e b → a < b := fun a b hab ↦
+    lt_of_le_of_ne ((hle a b).mp hab.le) fun h ↦ hab.ne (by rw [h])
+  refine le_antisymm (topCodim_le_iff.mpr fun q hqh hql ↦ ?_)
+    (topCodim_le_iff.mpr fun p hph hpl ↦ ?_)
+  · have hmem : ∀ i, ∃ W, e W = q i := fun i ↦
       hsurj (q i) (hql ▸ q.monotone (Fin.le_last i))
     choose W hW using hmem
-    have hWmono : StrictMono W := fun i j hij =>
+    have hWmono : StrictMono W := fun i j hij ↦
       hlt _ _ (by rw [hW i, hW j]; exact q.strictMono hij)
     have hq'h : (LTSeries.mk q.length W hWmono).head = Y :=
       hinj ((hW 0).trans hqh)
@@ -169,20 +158,16 @@ theorem topCodim_eq_of_le_iff {X' : Type*} [TopologicalSpace X']
     simpa using length_le_topCodim Y Y' _ hq'h hq'l
   · simpa using length_le_topCodim (e Y) (e Y') (p.map e he) (by simp [hph]) (by simp [hpl])
 
-/-- Maximality of a chain, spelled out as "no irreducible closed subset fits strictly between
-two consecutive members" instead of by the covering relation. -/
+/-- Maximality of a chain, spelled out as "no irreducible closed subset fits strictly between two
+consecutive members" instead of by the covering relation. -/
 theorem isMaximalChain_iff_forall_not_btwn (p : LTSeries (IrreducibleCloseds X))
     (Y Y' : IrreducibleCloseds X) :
     IsMaximalChain p Y Y' ↔ p.head = Y ∧ p.last = Y' ∧
       ∀ i : Fin p.length, ¬ ∃ Z : IrreducibleCloseds X, p i.castSucc < Z ∧ Z < p i.succ := by
-  refine and_congr_right fun _ => and_congr_right fun _ => forall_congr' fun i => ?_
-  exact ⟨fun hcov ⟨Z, h1, h2⟩ => hcov.2 h1 h2, fun h => ⟨p.step i, fun Z h1 h2 => h ⟨Z, h1, h2⟩⟩⟩
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall_congr' fun i ↦ ?_
+  exact ⟨fun hcov ⟨Z, h1, h2⟩ ↦ hcov.2 h1 h2, fun h ↦ ⟨p.step i, fun Z h1 h2 ↦ h ⟨Z, h1, h2⟩⟩⟩
 
-/-! ### From list chains to bundled chains
-
-The two encodings of a chain of irreducible closed subsets are matched up here. A list chain with
-`c.length` members corresponds to an `LTSeries` of length `c.length - 1`, since `LTSeries.length`
-counts steps rather than members. -/
+/-! ### From lists to `LTSeries` -/
 
 variable {T T' : Set X} {c : List (Set X)}
 
@@ -199,20 +184,20 @@ theorem length_pos_of_isIrreducibleChain (h : IsIrreducibleChain T T' c) : 0 < c
 def ofIrreducibleChain (h : IsIrreducibleChain T T' c) :
     LTSeries (IrreducibleCloseds X) where
   length := c.length - 1
-  toFun := fun i =>
-    ⟨c[(i : ℕ)]'(by have := i.isLt; have := length_pos_of_isIrreducibleChain h; omega),
+  toFun := fun i ↦
+    ⟨c[(i : ℕ)]'(by have := i.isLt; have := length_pos_of_isIrreducibleChain h; lia),
       (h.2.1 _ (List.getElem_mem _)).1, (h.2.1 _ (List.getElem_mem _)).2⟩
-  step := fun i => by
+  step := fun i ↦ by
     have := i.isLt
     have := length_pos_of_isIrreducibleChain h
-    exact List.isChain_iff_getElem.mp h.1 (i : ℕ) (by omega)
+    exact List.isChain_iff_getElem.mp h.1 (i : ℕ) (by lia)
 
 /-- A list chain of `c.length` members becomes an `LTSeries` of `c.length - 1` steps. -/
 theorem length_ofIrreducibleChain (h : IsIrreducibleChain T T' c) :
     (ofIrreducibleChain h).length + 1 = c.length := by
   have := length_pos_of_isIrreducibleChain h
   dsimp only [ofIrreducibleChain]
-  omega
+  lia
 
 /-- The first member of the bundled chain `ofIrreducibleChain h` has underlying set `T`. -/
 theorem coe_head_ofIrreducibleChain (h : IsIrreducibleChain T T' c) :
@@ -226,7 +211,7 @@ theorem coe_head_ofIrreducibleChain (h : IsIrreducibleChain T T' c) :
 theorem coe_last_ofIrreducibleChain (h : IsIrreducibleChain T T' c) :
     ((ofIrreducibleChain h).last : Set X) = T' := by
   have hne := ne_nil_of_isIrreducibleChain h
-  change c[c.length - 1]'(by have := length_pos_of_isIrreducibleChain h; omega) = T'
+  change c[c.length - 1]'(by have := length_pos_of_isIrreducibleChain h; lia) = T'
   rw [← List.getLast_eq_getElem hne]
   exact Option.some_inj.mp ((List.getLast?_eq_some_getLast hne).symm.trans h.2.2.2)
 
@@ -249,15 +234,15 @@ theorem covBy_ofIrreducibleChain (h : IsIrreducibleChain T T' c)
     (ofIrreducibleChain h) i.castSucc ⋖ (ofIrreducibleChain h) i.succ := by
   have hlen := length_ofIrreducibleChain h
   have hi := i.isLt
-  exact ⟨(ofIrreducibleChain h).step i, fun Z hZ1 hZ2 =>
-    List.isChain_iff_getElem.mp hmax (i : ℕ) (by omega)
+  exact ⟨(ofIrreducibleChain h).step i, fun Z hZ1 hZ2 ↦
+    List.isChain_iff_getElem.mp hmax (i : ℕ) (by lia)
       ⟨(Z : Set X), Z.isIrreducible', Z.isClosed', hZ1, hZ2⟩⟩
 
-/-! ### From bundled chains to list chains -/
+/-! ### From `LTSeries` to lists -/
 
 /-- The list of underlying sets of a bundled chain of irreducible closed subsets. -/
 def toSetChain (p : LTSeries (IrreducibleCloseds X)) : List (Set X) :=
-  p.toList.map (fun Z : IrreducibleCloseds X => (Z : Set X))
+  p.toList.map (fun Z : IrreducibleCloseds X ↦ (Z : Set X))
 
 /-- The list `toSetChain p` has `p.length + 1` members. -/
 @[simp] theorem length_toSetChain (p : LTSeries (IrreducibleCloseds X)) :
@@ -275,7 +260,7 @@ theorem getElem_toSetChain (p : LTSeries (IrreducibleCloseds X)) (i : ℕ)
 theorem isChain_toSetChain (p : LTSeries (IrreducibleCloseds X)) :
     (toSetChain p).IsChain (· ⊂ ·) := by
   rw [toSetChain, List.isChain_map]
-  exact (RelSeries.isChain_toList p).imp fun a b hab => hab
+  exact (RelSeries.isChain_toList p).imp fun a b hab ↦ hab
 
 /-- The list `toSetChain p` is a chain of irreducible closed subsets from the underlying set of
 `p.head` to that of `p.last`. -/
@@ -299,17 +284,17 @@ theorem isMaximal_toSetChain {p : LTSeries (IrreducibleCloseds X)}
   rw [IsIrreducibleChain.IsMaximal, List.isChain_iff_getElem]
   intro i hi
   rw [length_toSetChain] at hi
-  rw [getElem_toSetChain p i (by omega), getElem_toSetChain p (i + 1) (by omega)]
+  rw [getElem_toSetChain p i (by lia), getElem_toSetChain p (i + 1) (by lia)]
   rintro ⟨S, hSirr, hScl, h1, h2⟩
-  exact (hcov ⟨i, by omega⟩).2
+  exact (hcov ⟨i, by lia⟩).2
     (show _ < (⟨S, hSirr, hScl⟩ : IrreducibleCloseds X) from h1)
     (show (⟨S, hSirr, hScl⟩ : IrreducibleCloseds X) < _ from h2)
 
-/-! ### The unbundled characterisation of catenarity -/
+/-! ### Catenarity in terms of lists -/
 
-/-- `X` is catenary exactly when, for every pair of irreducible closed subsets `T ⊆ T'`, there is
-an `n` bounding the length of every list chain of irreducible closed sets from `T` to `T'` by
-`n + 1` members and equal to the number of members of every *maximal* such chain. -/
+/-- `X` is catenary exactly when, for every pair of irreducible closed subsets `T ⊆ T'`, there is an
+`n` bounding the length of every list chain of irreducible closed sets from `T` to `T'` by `n + 1`
+members and equal to the number of members of every *maximal* such chain. -/
 theorem isCatenarySpace_iff_isIrreducibleChain :
     IsCatenarySpace X ↔
       ∀ T T' : Set X, IsIrreducible T → IsClosed T → IsIrreducible T' → IsClosed T' → T ⊆ T' →
@@ -322,8 +307,8 @@ theorem isCatenarySpace_iff_isIrreducibleChain :
     obtain ⟨hfin, hmaxlen⟩ := hX ⟨T, hTirr, hTcl⟩ ⟨T', hT'irr, hT'cl⟩ hTT'
     obtain ⟨n, hn⟩ : ∃ n : ℕ, topCodim (⟨T, hTirr, hTcl⟩ : IrreducibleCloseds X)
         ⟨T', hT'irr, hT'cl⟩ = (n : ℕ∞) :=
-      (WithTop.ne_top_iff_exists.mp hfin).imp fun _ h => h.symm
-    refine ⟨n, fun c hc => ?_, fun c hc hcmax => ?_⟩
+      (WithTop.ne_top_iff_exists.mp hfin).imp fun _ h ↦ h.symm
+    refine ⟨n, fun c hc ↦ ?_, fun c hc hcmax ↦ ?_⟩
     · rw [← length_ofIrreducibleChain hc, Nat.add_le_add_iff_right, ← ENat.natCast_le_natCast, ← hn]
       exact length_le_topCodim _ _ _ (head_ofIrreducibleChain hc hTirr hTcl)
         (last_ofIrreducibleChain hc hT'irr hT'cl)
@@ -333,11 +318,11 @@ theorem isCatenarySpace_iff_isIrreducibleChain :
   · intro hA Y Y' hYY'
     obtain ⟨n, hbound, hmaxlen⟩ :=
       hA Y Y' Y.isIrreducible' Y.isClosed' Y'.isIrreducible' Y'.isClosed' hYY'
-    have hle : topCodim Y Y' ≤ (n : ℕ∞) := topCodim_le_iff.mpr fun p hph hpl => by
+    have hle : topCodim Y Y' ≤ (n : ℕ∞) := topCodim_le_iff.mpr fun p hph hpl ↦ by
       have hc := isIrreducibleChain_toSetChain p
       rw [hph, hpl] at hc
       exact_mod_cast (by simpa using hbound _ hc : p.length ≤ n)
-    refine ⟨fun htop => by simp [htop] at hle, fun p hmax => ?_⟩
+    refine ⟨fun htop ↦ by simp [htop] at hle, fun p hmax ↦ ?_⟩
     have hc := isIrreducibleChain_toSetChain p
     rw [hmax.1, hmax.2.1] at hc
     have hplen : p.length = n := by simpa using hmaxlen _ hc (isMaximal_toSetChain hmax.2.2)

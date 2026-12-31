@@ -38,7 +38,7 @@ include hT
 isomorphism on `Hᵏ` for `k ≤ n`. -/
 theorem isIso_homologyFunctor_map_mor₂ [T.obj₁.IsGE (n + 2)] {k : ℤ} (hk : k ≤ n) :
     IsIso ((homologyFunctor C k).map T.mor₂) :=
-  isIso_homologyMap_mor₂ hT k (T.obj₁.isZero_of_isGE (n + 2) _ (by lia))
+  isIso_homologyMap_mor₂ T hT k (T.obj₁.isZero_of_isGE (n + 2) _ (by lia))
     (T.obj₁.isZero_of_isGE (n + 2) _ (by lia))
 
 /-- If the second object of a distinguished triangle is in degrees `≤ n`, the connecting map from

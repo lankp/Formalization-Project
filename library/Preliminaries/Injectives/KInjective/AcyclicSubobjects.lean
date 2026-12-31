@@ -2,38 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/KInjective/AcyclicSubobjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
-public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-!
-# Acyclicity along short exact sequences, subobject preimages, and filtered colimits
-
-Elementary facts about acyclic complexes and about subobjects: acyclicity propagates along a short
-exact sequence of complexes, the preimage of a subobject of a cokernel is an extension of the
-kernel by that subobject, and a filtered colimit of acyclic complexes is acyclic when filtered
-colimits are exact.
+# Acyclic complexes and preimages of subobjects
 
 ## Main results
 
-* `DCAG.Injectives.acyclic_middle_of_shortExact` and
-  `DCAG.Injectives.acyclic_right_of_shortExact`: in a short exact sequence of cochain
-  complexes, acyclicity of the two outer terms gives acyclicity of the middle one, and
-  acyclicity of the first two gives acyclicity of the third.
-* `DCAG.Injectives.pullbackPreimage_shortExact`: for a monomorphism `i : Y ⟶ Z` in an
-  abelian category and a subobject `T` of `cokernel i`, the preimage of `T` along the
-  projection sits in a short exact sequence with `Y` on the left and `T` on the right.
-* `DCAG.Injectives.subobject_le_pullback_of_comp_zero_subobject`: a subobject annihilated by
-  a morphism lies below every preimage along it.
-* `DCAG.Injectives.acyclic_of_filtered_colimit`: a colimit of acyclic cochain complexes over
-  a shape whose colimits are exact is acyclic.
+* `DCAG.Injectives.acyclic_right_of_shortExact`: if the first two terms of a short exact sequence of
+  complexes are acyclic, then so is the third.
+* `DCAG.Injectives.pullbackPreimage_shortExact`: the preimage in `Z` of a subobject `T` of the
+  cokernel of `Y ⟶ Z` is an extension of `T` by `Y`.
+* `DCAG.Injectives.acyclic_of_filtered_colimit`: an exact colimit of acyclic complexes is acyclic.
 
 ## References
 
@@ -55,28 +41,18 @@ private theorem isZero_homology_of_acyclic {K : CochainComplex C ℤ} (h : K.Acy
     IsZero (K.homology n) :=
   (HomologicalComplex.exactAt_iff_isZero_homology K n).1 (h n)
 
-/-- In a short exact sequence of cochain complexes, the middle term is acyclic as soon as the
-two outer terms are. -/
-theorem acyclic_middle_of_shortExact
-    (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
-    (h₁ : S.X₁.Acyclic) (h₃ : S.X₃.Acyclic) : S.X₂.Acyclic := fun n =>
-  (HomologicalComplex.exactAt_iff_isZero_homology S.X₂ n).2 <|
-    (hS.homology_exact₂ n).isZero_X₂ ((isZero_homology_of_acyclic h₁ n).eq_of_src _ _)
-      ((isZero_homology_of_acyclic h₃ n).eq_of_tgt _ _)
-
-/-- In a short exact sequence of cochain complexes, the third term is acyclic as soon as the
-first two are. -/
+/-- If the first two terms of a short exact sequence of complexes are acyclic, then so is the
+third. -/
 theorem acyclic_right_of_shortExact
     (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
-    (h₁ : S.X₁.Acyclic) (h₂ : S.X₂.Acyclic) : S.X₃.Acyclic := fun n =>
+    (h₁ : S.X₁.Acyclic) (h₂ : S.X₂.Acyclic) : S.X₃.Acyclic := fun n ↦
   (HomologicalComplex.exactAt_iff_isZero_homology S.X₃ n).2 <|
     (hS.homology_exact₃ n (n + 1) (by simp)).isZero_X₂
       ((isZero_homology_of_acyclic h₂ n).eq_of_src _ _)
       ((isZero_homology_of_acyclic h₁ (n + 1)).eq_of_tgt _ _)
 
-/-- For a monomorphism `i : Y ⟶ Z` in an abelian category and a subobject `T` of `cokernel i`,
-the morphism `i` factors through the preimage of `T` along `cokernel.π i`, and the resulting
-sequence from `Y` to the preimage to `T` is short exact. -/
+/-- Let `i : Y ⟶ Z` be a monomorphism and `T` a subobject of its cokernel. Then `i` factors
+through the preimage of `T`, and `Y`, this preimage and `T` form a short exact sequence. -/
 theorem pullbackPreimage_shortExact {Y Z : C}
     (i : Y ⟶ Z) [Mono i] (T : Subobject (cokernel i)) :
     ∃ s : Y ⟶ (Subobject.pullback (cokernel.π i)).obj T,
@@ -84,51 +60,23 @@ theorem pullbackPreimage_shortExact {Y Z : C}
       ∃ hs : s ≫ Subobject.pullbackπ (cokernel.π i) T = 0,
         ShortComplex.ShortExact
           (ShortComplex.mk s (Subobject.pullbackπ (cokernel.π i) T) hs) := by
-  classical
-  let q := cokernel.π i
-  let P := (Subobject.pullback q).obj T
-  let p := Subobject.pullbackπ q T
-  let j := P.arrow
-  let hp := Subobject.isPullback q T
-  let s := hp.lift (0 : Y ⟶ T) i (by simp [q])
-  have hsj : s ≫ j = i := hp.lift_snd 0 i (by simp [q])
-  have hs : s ≫ p = 0 := by simp [s, p]
-  have : Mono s := ⟨fun {_} a b hab => by
-    apply (cancel_mono i).1
-    have h := congrArg (fun k => k ≫ j) hab
-    rw [Category.assoc, hsj, Category.assoc, hsj] at h
-    exact h⟩
-  have hker : IsLimit (KernelFork.ofι s hs) := by
-    apply KernelFork.IsLimit.ofι' s hs
-    intro W g hg
-    have hgq : (g ≫ j) ≫ q = 0 := by
-      calc
-        (g ≫ j) ≫ q = g ≫ (j ≫ q) := Category.assoc _ _ _
-        _ = g ≫ (p ≫ T.arrow) := by rw [← hp.w]
-        _ = (g ≫ p) ≫ T.arrow := (Category.assoc _ _ _).symm
-        _ = 0 := by simp [hg]
-    let u := Abelian.monoLift i (g ≫ j) hgq
-    have hui : u ≫ i = g ≫ j := Abelian.monoLift_comp i (g ≫ j) hgq
-    refine ⟨u, ?_⟩
-    apply hp.hom_ext
-    · calc
-        (u ≫ s) ≫ p = u ≫ (s ≫ p) := Category.assoc _ _ _
-        _ = 0 := by simp [hs]
-        _ = g ≫ p := by simp [hg]
-    · calc
-        (u ≫ s) ≫ j = u ≫ (s ≫ j) := Category.assoc _ _ _
-        _ = g ≫ j := by rw [hsj, hui]
-  have hS : (ShortComplex.mk s p hs).Exact :=
-    ShortComplex.exact_of_f_is_kernel (ShortComplex.mk s p hs) hker
-  have : Epi (pullback.fst T.arrow q) := Abelian.epi_pullback_of_epi_g T.arrow q
-  have hpE : Epi p := by
-    have h : Epi (hp.isoPullback.hom ≫ pullback.fst T.arrow q) := inferInstance
-    rw [hp.isoPullback_hom_fst] at h
-    exact h
-  exact ⟨s, hsj, hs, ShortComplex.ShortExact.mk' hS inferInstance hpE⟩
+  let hp := Subobject.isPullback (cokernel.π i) T
+  let s := hp.lift (0 : Y ⟶ T) i (by simp)
+  have hsj : s ≫ ((Subobject.pullback (cokernel.π i)).obj T).arrow = i := hp.lift_snd 0 i (by simp)
+  have hs : s ≫ Subobject.pullbackπ (cokernel.π i) T = 0 := hp.lift_fst 0 i (by simp)
+  have : Mono s := mono_of_mono_fac hsj
+  have : Epi (Subobject.pullbackπ (cokernel.π i) T) := by
+    rw [← hp.isoPullback_hom_fst]
+    infer_instance
+  refine ⟨s, hsj, hs, .mk' (ShortComplex.exact_of_f_is_kernel _
+    (KernelFork.IsLimit.ofι' s hs fun {W} g hg ↦ ?_)) inferInstance inferInstance⟩
+  have h : (g ≫ ((Subobject.pullback (cokernel.π i)).obj T).arrow) ≫ cokernel.π i = 0 := by
+    rw [Category.assoc, ← hp.w, reassoc_of% hg, zero_comp]
+  exact ⟨Abelian.monoLift i _ h, hp.hom_ext (by rw [Category.assoc, hs, comp_zero, hg])
+    (by rw [Category.assoc, hsj, Abelian.monoLift_comp])⟩
 
-/-- A monomorphism annihilated by a morphism `q` represents a subobject below the preimage
-along `q` of any subobject of the target of `q`. -/
+/-- Let `s` be a monomorphism with `s ≫ q = 0`. Its subobject lies in the preimage along `q` of
+every subobject. -/
 theorem subobject_le_pullback_of_comp_zero {D : Type u}
     [Category.{v} D] [HasZeroMorphisms D] [HasPullbacks D] {X₀ Y₀ : D} (q : X₀ ⟶ Y₀)
     (T : Subobject Y₀) {S₀ : D} (s : S₀ ⟶ X₀) [Mono s]
@@ -142,8 +90,7 @@ theorem subobject_le_pullback_of_comp_zero {D : Type u}
   exact Subobject.mk_le_mk_of_comm (Subobject.factorThru _ _ hpull)
     (Subobject.factorThru_arrow _ _ hpull)
 
-/-- A subobject annihilated by a morphism `q` lies below the preimage along `q` of any
-subobject of the target of `q`. -/
+/-- A subobject on which `q` is zero lies in the preimage along `q` of every subobject. -/
 theorem subobject_le_pullback_of_comp_zero_subobject {D : Type u}
     [Category.{v} D] [HasZeroMorphisms D] [HasPullbacks D] {X₀ Y₀ : D}
     (q : X₀ ⟶ Y₀) (S : Subobject X₀) (T : Subobject Y₀)
@@ -151,64 +98,32 @@ theorem subobject_le_pullback_of_comp_zero_subobject {D : Type u}
   simpa only [Subobject.mk_arrow] using
     (subobject_le_pullback_of_comp_zero q T S.arrow h)
 
-/-- A colimit of acyclic cochain complexes over a shape `J` is acyclic when colimits of shape `J`
-are exact. -/
+/-- A sequence of functors is exact if its values are exact. -/
+private theorem exact_of_forall_exact_app {J : Type*} [Category* J] (S : ShortComplex (J ⥤ C))
+    (h : ∀ j, (S.map ((evaluation J C).obj j)).Exact) : S.Exact := by
+  have hF : JointlyReflectIsomorphisms fun j ↦ (evaluation J C).obj j :=
+    ⟨fun f _ ↦ (NatTrans.isIso_iff_isIso_app f).2 fun j ↦
+      inferInstanceAs (IsIso (((evaluation J C).obj j).map f))⟩
+  exact (hF.exact_iff S).2 h
+
+/-- If colimits of shape `J` are exact, then a colimit of shape `J` of acyclic complexes is acyclic.
+-/
 theorem acyclic_of_filtered_colimit.{t, q}
     {J : Type t} [Category.{q} J] [HasColimitsOfShape J C]
     [HasExactColimitsOfShape J C]
     (D : J ⥤ CochainComplex C ℤ) (c : Cocone D) (hc : IsColimit c)
     (hD : ∀ j, (D.obj j).Acyclic) : c.pt.Acyclic := by
   intro n
-  let E₁ := D ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) (n - 1)
-  let E₂ := D ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) n
-  let E₃ := D ⋙ HomologicalComplex.eval C (ComplexShape.up ℤ) (n + 1)
-  let α : E₁ ⟶ E₂ := {
-    app j := (D.obj j).d (n - 1) n
-    naturality := fun i j f => (D.map f).comm' (n - 1) n (by simp) }
-  let β : E₂ ⟶ E₃ := {
-    app j := (D.obj j).d n (n + 1)
-    naturality := fun i j f => (D.map f).comm' n (n + 1) (by simp) }
-  let S : ShortComplex (J ⥤ C) := ShortComplex.mk α β (by
-    ext j
-    exact (D.obj j).d_comp_d (n - 1) n (n + 1))
-  have hS : S.Exact := by
-    let F : ∀ _ : J, (J ⥤ C) ⥤ C := fun j => (evaluation J C).obj j
-    have hF : JointlyReflectIsomorphisms F := ⟨by
-      intro X Y f
-      exact (NatTrans.isIso_iff_isIso_app f).2 (fun j => by
-        change IsIso ((F j).map f)
-        infer_instance)⟩
-    apply (hF.exact_iff S).2
-    intro j
-    let Sj := S.map (F j)
-    let Tj := HomologicalComplex.sc' (D.obj j) (n - 1) n (n + 1)
-    have hj' : Tj.Exact :=
-      (HomologicalComplex.exactAt_iff' (D.obj j) (n - 1) n (n + 1)
-        (by simp) (by simp)).1 (hD j n)
-    have e : Sj ≅ Tj := ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      (by
-        dsimp [Sj, Tj, S, F, α, E₁, E₂]
-        exact (Category.id_comp _).trans (Category.comp_id _).symm)
-      (by
-        dsimp [Sj, Tj, S, F, β, E₂, E₃]
-        exact (Category.id_comp _).trans (Category.comp_id _).symm)
-    exact (ShortComplex.exact_iff_of_iso e).2 hj'
-  let c₁ := (HomologicalComplex.eval C (ComplexShape.up ℤ) (n - 1)).mapCocone c
-  let c₂ := (HomologicalComplex.eval C (ComplexShape.up ℤ) n).mapCocone c
-  let c₃ := (HomologicalComplex.eval C (ComplexShape.up ℤ) (n + 1)).mapCocone c
-  have hc₁ : IsColimit c₁ := isColimitOfPreserves _ hc
-  have hc₂ : IsColimit c₂ := isColimitOfPreserves _ hc
-  have hc₃ : IsColimit c₃ := isColimitOfPreserves _ hc
-  let f := c.pt.d (n - 1) n
-  let g := c.pt.d n (n + 1)
-  have hf : ∀ j, c₁.ι.app j ≫ f = α.app j ≫ c₂.ι.app j := fun j =>
-    (c.ι.app j).comm' (n - 1) n (by simp)
-  have hg : ∀ j, c₂.ι.app j ≫ g = β.app j ≫ c₃.ι.app j := fun j =>
-    (c.ι.app j).comm' n (n + 1) (by simp)
-  have hcol := Limits.colim.exact_mapShortComplex (S := S) hS hc₁
-    (c₂ := c₂) hc₂ (c₃ := c₃) hc₃ f g hf hg
-  rw [HomologicalComplex.exactAt_iff' (c.pt) (n - 1) n (n + 1) (by simp) (by simp)]
-  change (Limits.colim.mapShortComplex S hc₁ c₂ c₃ f g hf hg).Exact
-  exact hcol
+  let ev := HomologicalComplex.eval C (ComplexShape.up ℤ)
+  let d := HomologicalComplex.dNatTrans C (ComplexShape.up ℤ)
+  let S : ShortComplex (J ⥤ C) := ShortComplex.mk (Functor.whiskerLeft D (d (n - 1) n))
+    (Functor.whiskerLeft D (d n (n + 1))) (by ext j; exact (D.obj j).d_comp_d _ _ _)
+  have hS : S.Exact := exact_of_forall_exact_app S fun j ↦
+    ((D.obj j).exactAt_iff' (n - 1) n (n + 1) (by simp) (by simp)).1 (hD j n)
+  have hcol := Limits.colim.exact_mapShortComplex hS
+    (isColimitOfPreserves (ev (n - 1)) hc) (isColimitOfPreserves (ev n) hc)
+    (isColimitOfPreserves (ev (n + 1)) hc) (c.pt.d (n - 1) n) (c.pt.d n (n + 1))
+    (fun j ↦ (c.ι.app j).comm _ _) fun j ↦ (c.ι.app j).comm _ _
+  exact (c.pt.exactAt_iff' (n - 1) n (n + 1) (by simp) (by simp)).2 hcol
 
 end DCAG.Injectives

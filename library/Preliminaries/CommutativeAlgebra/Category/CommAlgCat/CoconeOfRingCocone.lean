@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/CommAlgCat/CoconeOfRingCocone.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.AlgCat.FilteredColimits
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
 
 /-!
-# Filtered colimits of commutative algebras are computed on the underlying rings
-
-A cocone of commutative rings under a diagram of `A`-algebras over a filtered index category
-carries an `A`-algebra structure on its vertex, transported along the leg at any chosen index,
-and the legs are then algebra maps. Consequently a colimit cocone of a filtered diagram of
-`A`-algebras stays a colimit cocone after the algebra structure is forgotten, and the forgetful
-functor to commutative rings preserves filtered colimits.
+# Filtered colimits of commutative algebras and of their rings
 
 ## Main definitions
 
-* `DCAG.CommAlgCat.algebraOfRingCocone`: the transported algebra structure on the vertex.
+* `DCAG.CommAlgCat.algebraOfRingCocone`: the algebra structure on the vertex of a cocone of rings
+  under a filtered diagram of `A`-algebras.
 * `DCAG.CommAlgCat.commAlgCoconeOfRingCocone`: the cocone of algebras.
 
 ## Main results
 
-* `DCAG.CommAlgCat.isColimit_forgetToCommRing` and
-  `DCAG.CommAlgCat.forget₂CommRingCat_preservesFilteredColimits`: the forgetful functor to
-  commutative rings carries a colimit cocone of a filtered diagram of `A`-algebras to a colimit
-  cocone, with no size relation between the index category and the algebras.
-* `DCAG.CommAlgCat.forget_preservesFilteredColimitsOfSize`: the forgetful functor to types
-  preserves the filtered colimits of `A`-algebras indexed by a category no larger than the
-  algebras.
-
-## Implementation notes
-
-The two steps of the forgetful functor to types behave differently in the universes. Forgetting
-only the algebra structure is a formal manipulation of cocones, so it preserves filtered colimits
-indexed by a category of any size. Forgetting down to types does not: Mathlib proves that the
-forgetful functor of commutative rings preserves filtered colimits whose index category has the
-size of the rings (`CommRingCat.FilteredColimits.forget_preservesFilteredColimits`), and the size
-condition is carried here as `UnivLE` hypotheses rather than dropped. A directed system in the
-sense of the Stacks project is indexed by a set, so it satisfies them.
+* `DCAG.CommAlgCat.forget₂CommRingCat_preservesFilteredColimits`: the forgetful functor to
+  commutative rings preserves filtered colimits, for index categories of any size.
+* `DCAG.CommAlgCat.forget_preservesFilteredColimitsOfSize`: the forgetful functor to types preserves
+  the filtered colimits over index categories no larger than the algebras.
 -/
 
 @[expose] public section
@@ -54,7 +36,7 @@ namespace DCAG.CommAlgCat
 
 /-- The algebra structure on the vertex of a cocone of rings under a diagram of algebras,
 transported along the leg at a chosen index. -/
-public abbrev algebraOfRingCocone {A : Type u} [CommRing A]
+abbrev algebraOfRingCocone {A : Type u} [CommRing A]
     {J : Type v} [Category.{w} J] [IsFiltered J]
     {F : J ⥤ CommAlgCat.{a} A}
     (c : Cocone (F ⋙ forget₂ (CommAlgCat.{a} A) CommRingCat.{a})) (j : J) :
@@ -63,7 +45,7 @@ public abbrev algebraOfRingCocone {A : Type u} [CommRing A]
 
 /-- A cocone of commutative rings under a diagram of algebras over a filtered index category is
 a cocone of algebras, for the algebra structure transported along the leg at a chosen index. -/
-public def commAlgCoconeOfRingCocone {A : Type u} [CommRing A]
+def commAlgCoconeOfRingCocone {A : Type u} [CommRing A]
     {J : Type v} [Category.{w} J] [IsFiltered J]
     {F : J ⥤ CommAlgCat.{a} A}
     (c : Cocone (F ⋙ forget₂ (CommAlgCat.{a} A) CommRingCat.{a})) (j : J) : Cocone F where
@@ -81,17 +63,14 @@ public def commAlgCoconeOfRingCocone {A : Type u} [CommRing A]
 
 /-- Forgetting the algebra structure of a colimit cocone of algebras over a filtered index
 category gives a colimit cocone of commutative rings. -/
-public noncomputable def isColimit_forgetToCommRing {A : Type u} [CommRing A]
+noncomputable def isColimitForgetToCommRing {A : Type u} [CommRing A]
     {J : Type v} [Category.{w} J] [IsFiltered J]
     {F : J ⥤ CommAlgCat.{a} A} {c : Cocone F} (hc : IsColimit c) :
     IsColimit ((forget₂ (CommAlgCat.{a} A) CommRingCat.{a}).mapCocone c) where
   desc s := (forget₂ (CommAlgCat.{a} A) CommRingCat.{a}).map
     (hc.desc (commAlgCoconeOfRingCocone s IsFiltered.nonempty.some))
-  fac s k := by
-    change (forget₂ (CommAlgCat.{a} A) CommRingCat.{a}).map
-      (c.ι.app k ≫ hc.desc (commAlgCoconeOfRingCocone s IsFiltered.nonempty.some)) = _
-    rw [hc.fac]
-    rfl
+  fac s k := congrArg (forget₂ (CommAlgCat.{a} A) CommRingCat.{a}).map
+    (hc.fac (commAlgCoconeOfRingCocone s IsFiltered.nonempty.some) k)
   uniq s m hm := by
     let : Algebra A s.pt := algebraOfRingCocone s IsFiltered.nonempty.some
     let m' : c.pt ⟶ (commAlgCoconeOfRingCocone s IsFiltered.nonempty.some).pt :=
@@ -115,15 +94,15 @@ public noncomputable def isColimit_forgetToCommRing {A : Type u} [CommRing A]
     have hm' : (forget₂ (CommAlgCat.{a} A) CommRingCat.{a}).map m' = m := by ext x; rfl
     exact hm'.symm.trans (congrArg _ heq)
 
-/-- **The forgetful functor from commutative `A`-algebras to commutative rings preserves
-filtered colimits**, with no size relation between the index category and the algebras. -/
-public instance forget₂CommRingCat_preservesFilteredColimits {A : Type u} [CommRing A] :
+/-- The forgetful functor from commutative `A`-algebras to commutative rings preserves filtered
+colimits, with no size relation between the index category and the algebras. -/
+instance forget₂CommRingCat_preservesFilteredColimits {A : Type u} [CommRing A] :
     PreservesFilteredColimitsOfSize.{w, v} (forget₂ (CommAlgCat.{a} A) CommRingCat.{a}) where
-  preserves_filtered_colimits _ _ _ := ⟨fun {_} ↦ ⟨fun hc ↦ ⟨isColimit_forgetToCommRing hc⟩⟩⟩
+  preserves_filtered_colimits _ _ _ := ⟨fun {_} ↦ ⟨fun hc ↦ ⟨isColimitForgetToCommRing hc⟩⟩⟩
 
-/-- **The forgetful functor from commutative `A`-algebras to types preserves the filtered
-colimits indexed by a category no larger than the algebras**. -/
-public instance forget_preservesFilteredColimitsOfSize {A : Type u} [CommRing A]
+/-- The forgetful functor from commutative `A`-algebras to types preserves the filtered colimits
+indexed by a category no larger than the algebras. -/
+instance forget_preservesFilteredColimitsOfSize {A : Type u} [CommRing A]
     [UnivLE.{v, a}] [UnivLE.{w, a}] :
     PreservesFilteredColimitsOfSize.{w, v} (forget (CommAlgCat.{a} A)) := by
   have h : PreservesFilteredColimitsOfSize.{a, a} (forget (CommAlgCat.{a} A)) := by
@@ -132,5 +111,3 @@ public instance forget_preservesFilteredColimitsOfSize {A : Type u} [CommRing A]
   exact preservesFilteredColimitsOfSize_of_univLE.{a, a, w, v} (forget (CommAlgCat.{a} A))
 
 end DCAG.CommAlgCat
-
-end

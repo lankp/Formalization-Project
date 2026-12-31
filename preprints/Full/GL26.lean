@@ -53,7 +53,7 @@ import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativeSubcategory
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
@@ -173,8 +173,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -685,7 +683,7 @@ theorem remark_2_12_first_map :
       (hL : Dqc (affineLineAlgebraicSpace B _ B.contains_terminal)
         (IntegralTransform.structureObj _))
       (hK : Dqc (affineBaseSpace B _ B.contains_terminal) (IntegralTransform.structureObj _)),
-      ¬ IsIso (smallEtalePushforwardTrace B.contains_terminal
+      ¬ IsIso (smallEtalePushforwardTrace
         (affineLineMap B _ B.contains_terminal) hXqc hXqs hYqs
         ⟨_, hL⟩ ⟨_, hK⟩) := by
   sorry
@@ -2580,7 +2578,7 @@ theorem remark_7_16_stacks (sq : CommSq p' q' q p)
     (hsq : IsPullback q'.hom p'.hom p.hom q.hom)
     (h : Space.TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     ∃ _ : IsIso (thetaQc sq), betaQc sq =
-      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal hsq X.property.1
+      quasicoherentDerivedRightAdjointBaseChangeMap hsq X.property.1
         X.property.2 Z.property.2
         Z'.property.1 Z'.property.2 h := by
   sorry
@@ -2991,7 +2989,7 @@ theorem lem_base_change_relative_formula {X Y X' Y' : AlgebraicSpaces B S hS} {f
     (hf' : IsFinitePresentation B S hS f.hom) (hfl : IsFlatHom f)
     (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hY.1 hY.2.1 hX.2.1
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq hY.1 hY.2.1 hX.2.1
       hX'.1 hX'.2.1
       hT).app E) := by
   sorry
@@ -3035,7 +3033,7 @@ theorem lem_base_change_relative_dualizing_complex {X Y X' Y' : AlgebraicSpaces 
     (hE : DbCoh Y E.obj) (hE' : DCAG.RelativelyPerfect.IsRelativelyPerfect f E.obj) :
     IsIso (qcHomPullbackMap g' adj adj' E ((upperTimes f hfq).obj (structureQcObj X)) ≫
       (qcHom adj' ((pullQc g').obj E)).map
-        ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hY.1 hY.2.1 hX.2.1
+        ((quasicoherentDerivedRightAdjointBaseChangeMap sq hY.1 hY.2.1 hX.2.1
           hX'.1 hX'.2.1
             hT).app (structureQcObj X) ≫
           (upperTimes f' hfq').map (X := (pullQc g).obj (structureQcObj X)) (Y := structureQcObj X')
@@ -4341,7 +4339,7 @@ theorem lem_etale_nbhd_preferred_class {X Y : AlgebraicSpaces B S hS} {U : Subfu
     (f : Y ⟶ X) (hsq : IsElementaryDistinguishedSquare B S hS X.2 U f.hom)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.toFunctor)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS U.toFunctor)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hU : ∀ (V : AlgebraicSpaces B S hS) (v : V ⟶ edsOpen B S hS hsq),
       IsOpenImmersion B S hS v.hom → IsQuasiCompact B S hS v.hom →

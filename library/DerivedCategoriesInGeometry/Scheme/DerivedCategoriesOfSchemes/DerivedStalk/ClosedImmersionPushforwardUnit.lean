@@ -6,7 +6,8 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.ClosedImmersionPushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbedding
 
 /-!
 # The derived-pushforward comparison, read through `Ri_* ≅ i_*`

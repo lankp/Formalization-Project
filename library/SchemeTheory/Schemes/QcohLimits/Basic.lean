@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QcohLimits/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -11,37 +12,17 @@ public import SchemeTheory.Schemes.TorsionQuasicoherent.Local
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A kernel of a morphism of quasi-coherent modules is quasi-coherent
-
-Let `X` be a scheme and let `φ : M ⟶ N` be a morphism of quasi-coherent `𝒪_X`-modules.  This
-file proves that `kernel φ` is quasi-coherent.  It is the limit analogue of
-`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel`, and it is the
-ingredient missing from the implication of Stacks Tag 0H88 which says that an `A`-module that is
-quasi-coherent over the structure sheaf is quasi-coherent over `A`.
+# The kernel of a morphism of quasi-coherent modules is quasi-coherent
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`: a kernel of a morphism of
-  quasi-coherent `𝒪_X`-modules is quasi-coherent.
+* `DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`
 
 ## Implementation notes
 
-The argument for colimits — a diagram of quasi-coherent modules on a spectrum comes from a
-diagram of modules along `~`, which preserves the colimit because it is a left adjoint — has no
-analogue here: `~` is not a right adjoint, and Mathlib does not record that it is exact.  What is
-used instead is that quasi-coherence is detected by localization on basic opens,
-`DCAG.AlgebraicGeometry.TorsionQuasicoherent.isQuasicoherent_of_isLocalizedModule_restrictₗ`,
-together with its converse
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ` for `M` and `N`.
-That reduces the statement to the fact that localization of modules commutes with kernels,
-which is `LinearMap.toKerLocalized_isLocalizedModule`.
-
-Two identifications connect the two sides.  On sections over an affine open `U` and over a basic
-open `X.basicOpen a` inside it, `DCAG.AlgebraicGeometry.QcohLimits.exact_app_kernel` identifies
-the sections of `kernel φ` with the kernel of the map on sections, by
-`DCAG.AlgebraicGeometry.QcohLimits.kerEquivOfExact`; and the localization of the map on
-sections over `U` is the map on sections over `X.basicOpen a`, by uniqueness of maps out of a
-localization together with the naturality of `φ`.
+Quasi-coherence is detected by localization on basic opens
+(`TorsionQuasicoherent.isQuasicoherent_of_isLocalizedModule_restrictₗ`), and localization commutes
+with kernels.
 -/
 
 @[expose] public section
@@ -54,59 +35,51 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.QcohLimits
 
-/-- **A kernel of a morphism of quasi-coherent modules is quasi-coherent.** -/
-@[ega "I 4.1.1" "kernel",
-  stacks 01LB "kernel",
-  stacks 01IC "kernel"]
+/-- Localization commutes with kernels: in a map of left exact sequences `0 → K → M → N` and
+`0 → K' → M' → N'`, the map `K → K'` is a localization if the other two are. -/
+private theorem isLocalizedModule_of_exact {R K M N K' M' N' : Type*} [CommRing R] (S : Submonoid R)
+    [AddCommGroup K] [AddCommGroup M] [AddCommGroup N] [AddCommGroup K'] [AddCommGroup M']
+    [AddCommGroup N'] [Module R K] [Module R M] [Module R N] [Module R K'] [Module R M']
+    [Module R N'] {i : K →ₗ[R] M} {f : M →ₗ[R] N} {i' : K' →ₗ[R] M'} {f' : M' →ₗ[R] N'}
+    {k : K →ₗ[R] K'} {m : M →ₗ[R] M'} {n : N →ₗ[R] N'} [IsLocalizedModule S m]
+    [IsLocalizedModule S n] (hi : Function.Injective i) (hif : Function.Exact i f)
+    (hi' : Function.Injective i') (hif' : Function.Exact i' f') (him : ∀ x, i' (k x) = m (i x))
+    (hfn : ∀ x, f' (m x) = n (f x)) : IsLocalizedModule S k where
+  map_units s := by
+    refine (Module.End.isUnit_iff _).mpr ⟨fun x y h ↦ hi' ?_, fun y ↦ ?_⟩
+    · exact IsLocalizedModule.smul_injective m s (by simpa [Submonoid.smul_def] using congrArg i' h)
+    · obtain ⟨z, hz⟩ := ((Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units m s)).2 (i' y)
+      replace hz : (s : R) • z = i' y := hz
+      obtain ⟨x, rfl⟩ := (hif' z).mp (IsLocalizedModule.smul_injective n s
+        (by simpa [Submonoid.smul_def, ← map_smul, hz] using hif'.apply_apply_eq_zero y))
+      exact ⟨x, hi' (by simpa using hz)⟩
+  surj y := by
+    obtain ⟨⟨x, s⟩, hx⟩ := IsLocalizedModule.surj S m (i' y)
+    obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff S n).mp (show n (f x) = 0 by
+      rw [← hfn, ← hx, Submonoid.smul_def, map_smul, hif'.apply_apply_eq_zero, smul_zero])
+    obtain ⟨z, hz⟩ := (hif (t • x)).mp (by simpa [Submonoid.smul_def] using ht)
+    refine ⟨⟨z, t * s⟩, hi' ?_⟩
+    simp only [him, hz, Submonoid.smul_def, map_smul, mul_smul] at hx ⊢
+    rw [hx]
+  exists_of_eq {x y} h := by
+    obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := m)
+      (show m (i x) = m (i y) by rw [← him, ← him, h])
+    exact ⟨s, hi (by simpa [Submonoid.smul_def] using hs)⟩
+
+/-- A kernel of a morphism of quasi-coherent modules is quasi-coherent. -/
+@[ega "I 4.1.1" "kernel", stacks 01LB "kernel", stacks 01IC "kernel"]
 instance isQuasicoherent_kernel {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
     [M.IsQuasicoherent] [N.IsQuasicoherent] : (kernel φ).IsQuasicoherent := by
   refine isQuasicoherent_of_isLocalizedModule_restrictₗ _ fun U hU a ↦ ?_
-  let := moduleOfLE M (X.basicOpen_le a)
-  let := moduleOfLE N (X.basicOpen_le a)
-  let := moduleOfLE (kernel φ) (X.basicOpen_le a)
-  have hloc : IsLocalization.Away a Γ(X, X.basicOpen a) := hU.isLocalization_basicOpen a
-  have htM : IsScalarTower Γ(X, U) Γ(X, X.basicOpen a) Γ(M, X.basicOpen a) :=
-    isScalarTowerOfLE M (X.basicOpen_le a)
-  have htN : IsScalarTower Γ(X, U) Γ(X, X.basicOpen a) Γ(N, X.basicOpen a) :=
-    isScalarTowerOfLE N (X.basicOpen_le a)
-  have hfM : IsLocalizedModule.Away a (restrictₗ M (X.basicOpen_le a)) :=
-    isLocalizedModule_restrictₗ M hU a rfl (X.basicOpen_le a)
-  have hfN : IsLocalizedModule.Away a (restrictₗ N (X.basicOpen_le a)) :=
-    isLocalizedModule_restrictₗ N hU a rfl (X.basicOpen_le a)
-  set gV := (IsLocalizedModule.map (Submonoid.powers a) (restrictₗ M (X.basicOpen_le a))
-    (restrictₗ N (X.basicOpen_le a))) (appₗ φ U) with hgVdef
-  have hmap : gV = appOfLEₗ φ (X.basicOpen_le a) := by
-    refine IsLocalizedModule.linearMap_ext (Submonoid.powers a)
-      (restrictₗ M (X.basicOpen_le a)) (restrictₗ N (X.basicOpen_le a)) ?_
-    rw [hgVdef, IsLocalizedModule.map_comp]
-    exact LinearMap.ext fun x ↦ (app_naturality φ (X.basicOpen_le a) x).symm
-  have hexV : Function.Exact (appOfLEₗ (kernel.ι φ) (X.basicOpen_le a)) gV := fun b ↦ by
-    rw [show gV b = φ.app (X.basicOpen a) b from congr($hmap b)]
-    exact exact_app_kernel φ (X.basicOpen a) b
-  set eU := kerEquivOfExact (appₗ (kernel.ι φ) U) (appₗ φ U) (injective_app_kernel_ι φ U)
-    (exact_app_kernel φ U) with heU
-  set eV := kerEquivOfExact (appOfLEₗ (kernel.ι φ) (X.basicOpen_le a)) gV
-    (injective_app_kernel_ι φ (X.basicOpen a)) hexV with heV
-  have hτ : IsLocalizedModule.Away a (LinearMap.toKerIsLocalized (Submonoid.powers a)
-      (restrictₗ M (X.basicOpen_le a)) (restrictₗ N (X.basicOpen_le a)) (appₗ φ U)) :=
-    LinearMap.toKerLocalized_isLocalizedModule Γ(X, X.basicOpen a) _ _ _ _
-  have hcomm : (LinearMap.toKerIsLocalized (Submonoid.powers a)
-        (restrictₗ M (X.basicOpen_le a)) (restrictₗ N (X.basicOpen_le a))
-        (appₗ φ U)) ∘ₗ eU.toLinearMap =
-      eV.toLinearMap ∘ₗ restrictₗ (kernel φ) (X.basicOpen_le a) := by
-    refine LinearMap.ext fun x ↦ Subtype.ext ?_
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
-      LinearMap.toKerIsLocalized_apply_coe, heU, heV]
-    exact (app_naturality (kernel.ι φ) (X.basicOpen_le a) x).symm
-  have h1 : IsLocalizedModule.Away a ((LinearMap.toKerIsLocalized (Submonoid.powers a)
-      (restrictₗ M (X.basicOpen_le a)) (restrictₗ N (X.basicOpen_le a))
-      (appₗ φ U)) ∘ₗ eU.toLinearMap) :=
-    (IsLocalizedModule.comp_iff_of_bijective_right (Submonoid.powers a)
-      eU.toLinearMap eU.bijective).mpr hτ
-  rw [hcomm] at h1
-  exact (IsLocalizedModule.comp_iff_of_bijective_left (S := Submonoid.powers a)
-    eV.toLinearMap eV.bijective).mp h1
+  have h := X.basicOpen_le a
+  let := moduleOfLE M h
+  let := moduleOfLE N h
+  let := moduleOfLE (kernel φ) h
+  have : IsLocalizedModule.Away a (restrictₗ M h) := isLocalizedModule_restrictₗ M hU a rfl h
+  have : IsLocalizedModule.Away a (restrictₗ N h) := isLocalizedModule_restrictₗ N hU a rfl h
+  exact isLocalizedModule_of_exact (i := appₗ (kernel.ι φ) U) (f := appₗ φ U)
+    (i' := appOfLEₗ (kernel.ι φ) h) (f' := appOfLEₗ φ h) (m := restrictₗ M h) (n := restrictₗ N h)
+    (.powers a) (injective_app_kernel_ι φ U) (exact_app_kernel φ U) (injective_app_kernel_ι φ _)
+    (exact_app_kernel φ _) (app_naturality (kernel.ι φ) h) (app_naturality φ h)
 
 end DCAG.AlgebraicGeometry.QcohLimits
-
-end

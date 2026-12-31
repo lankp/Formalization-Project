@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FormallySmooth/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -20,8 +20,8 @@ base-changed algebra is represented by `S ⊗[R] R'`; its structural map from `R
 
 ## Main results
 
-* `RingHom.FormallySmoothNAdic.baseChange`: arbitrary base change preserves formal
-  smoothness for an adic topology.
+* `RingHom.FormallySmoothNAdic.baseChange`: base change preserves formal smoothness for an adic
+  topology.
 
 ## References
 
@@ -33,8 +33,8 @@ base-changed algebra is represented by `S ⊗[R] R'`; its structural map from `R
 namespace RingHom.FormallySmoothNAdic
 
 /-- Formal smoothness for the `n`-adic topology is preserved by arbitrary base change from
-`R` to `R'`; on `S ⊗[R] R'`, the adic ideal is the extension of `n`. -/
-@[stacks 07EG, ega "0 19.3.5" "(iii)", ega "0 19.9.3" "adic topology case"]
+`R` to `R'`; on `S ⊗[R] R'`, the adic ideal is the extension of `n`. See also [EGA, 0 19.9.3]. -/
+@[stacks 07EG, ega "0 19.3.5" "(iii)"]
 theorem baseChange.{u, v, w, z}
     {R : Type v} {S : Type w} {R' : Type z}
     [CommRing R] [CommRing S] [CommRing R'] [Algebra R S] [Algebra R R']

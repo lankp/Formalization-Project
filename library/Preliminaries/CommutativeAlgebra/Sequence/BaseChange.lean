@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Sequence/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -41,30 +41,13 @@ public import Mathlib.Topology.Sheaves.Init
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Faithfully flat base change preserves and reflects regular sequences
-
-Let `R` be a commutative ring, `M` an `R`-module, `S` a faithfully flat `R`-algebra and `N` the
-base change of `M` to `S`. A sequence `x₁, …, x_r` of elements of `R` is `M`-regular if and only if
-its image in `S` is `N`-regular. Here an `M`-regular sequence is one where `x_i` acts injectively
-on `M/(x₁, …, x_{i-1})M` for every `i` and `M/(x₁, …, x_r)M ≠ 0`, which is Mathlib's
-`RingTheory.Sequence.IsRegular`.
+# Regular sequences and faithfully flat base change
 
 ## Main results
 
-* `RingTheory.Sequence.isRegular_map_algebraMap_iff_of_faithfullyFlat_of_isBaseChange`: over a
-  faithfully flat algebra, a sequence is regular on a module if and only if its image is regular
-  on the base change of that module.
-
-## Implementation notes
-
-The base change is taken abstractly, as an `S`-module `N` together with an `R`-linear
-`f : M →ₗ[R] N` satisfying `IsBaseChange S f`, rather than as the module `M ⊗[R] S`. For a flat
-local homomorphism of local rings, `Module.FaithfullyFlat.of_flat_of_isLocalHom` supplies the
-faithful flatness hypothesis.
-
-## References
-
-* [Stacks Project, Tag 00LM](https://stacks.math.columbia.edu/tag/00LM)
+* `RingTheory.Sequence.isRegular_map_algebraMap_iff_of_faithfullyFlat_of_isBaseChange`: let `N` be
+  the base change of an `R`-module `M` to a faithfully flat `R`-algebra `S`. A sequence in `R` is
+  `M`-regular if and only if its image in `S` is `N`-regular.
 -/
 
 @[expose] public section
@@ -141,7 +124,7 @@ only if its image in `S` is `N`-regular. -/
   ega "0 15.1.14" "converse (ff case)",
   ega "0 15.2.5" "affine, faithfully flat",
   ega "0 15.1.13" "special case", sga "3 VIIB 5.5.2" "special case"]
-public theorem
+theorem
     _root_.RingTheory.Sequence.isRegular_map_algebraMap_iff_of_faithfullyFlat_of_isBaseChange
       {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Module.FaithfullyFlat R S] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]

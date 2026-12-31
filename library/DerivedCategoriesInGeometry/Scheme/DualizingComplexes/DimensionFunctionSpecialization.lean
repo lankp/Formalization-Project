@@ -2,50 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DimensionFunctionSpecialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunctionSurjective
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MinimalPrimeNonvanishing
-public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.Localization.LocalizationLocalization
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.Localization.LocalizedModuleTwoStep
 public import Preliminaries.Topology.Dimension.DimensionFunction
 
 /-!
 # The dimension function of a dualizing complex is a dimension function
 
-Let `A` be a Noetherian ring and `K` a dualizing complex over `A`. The function
-`δ_K : Spec A → ℤ` of `Dualizing.dualizingDimension` is a dimension function on `Spec A`: it
-drops by exactly one along an immediate specialization and drops strictly along every
-non-trivial specialization.
-
-The step along an immediate specialization `p ⤳ q` is computed after replacing `A` by `A/p`,
-which is legitimate because the dimension function of `RHom_A(A/p, K)` is the restriction of
-`δ_K` along `Spec A/p → Spec A`. This reduces the statement to a Noetherian domain `A` with
-`p = (0)` and `q` of height one. There the localization `H^i(K)_{(0)}` of the cohomology at the
-generic point is nonzero for exactly one `i`, and that `i` can be computed in two ways: from the
-normalized complex `K_{(0)}⟦-δ_K((0))⟧` over the zero-dimensional ring `A_{(0)}`, which gives
-`i = -δ_K((0))`, and from the normalized complex `K_q⟦-δ_K(q)⟧` over the one-dimensional ring
-`A_q`, which gives `i = -1 - δ_K(q)`. Hence `δ_K((0)) = δ_K(q) + 1`.
-
-The strict decrease then follows formally from the step by induction on the gap between the
-heights of the two primes, which is finite because `A` is Noetherian.
+Let `K` be a dualizing complex over a Noetherian ring `A`.  The function `δ_K : Spec A → ℤ` of
+`Dualizing.dualizingDimension` drops by one along every immediate specialization and is strictly
+decreasing along every nontrivial specialization.
 
 ## Main definitions
 
-* `Dualizing.dualizingDimensionFunction` — the dimension function on `Spec A` attached to a
-  dualizing complex, bundled as a `TopologicalSpace.DimensionFunction`.
+* `Dualizing.dualizingDimensionFunction`: `δ_K` as a `TopologicalSpace.DimensionFunction`.
 
 ## Main results
 
-* `Dualizing.dualizingDimension_eq_succ_of_isImmediateSpecialization` — `δ_K` drops by exactly
-  one along an immediate specialization.
-* `Dualizing.dualizingDimension_lt_of_specializes` — `δ_K` drops strictly along a non-trivial
-  specialization.
+* `Dualizing.dualizingDimension_eq_succ_of_isImmediateSpecialization`: `δ_K(p) = δ_K(q) + 1` for an
+  immediate specialization `p ⤳ q`.
+* `Dualizing.dualizingDimension_lt_of_specializes`: `δ_K(q) < δ_K(p)` for a nontrivial
+  specialization `p ⤳ q`.
 
 ## References
 
@@ -66,13 +50,9 @@ universe u v
 
 namespace Dualizing
 
-/-! ### Localizing twice
+/-! ### Localizing twice -/
 
-The cohomology of `K` localized at the generic point of a domain can be computed either
-directly or after first localizing at a prime `q`. -/
-
-/-- The two ways of localizing at a prime of `A[T⁻¹]`, directly over `A` or in two steps,
-agree. -/
+/-- Localizing at a prime `P` of `A[T⁻¹]` is localizing at its preimage in `A`. -/
 private def localizationTwiceEquiv
     {A : Type u} {M : Type (max v u)} [CommRing A]
     [AddCommGroup M] [Module A M] (T : Submonoid A)
@@ -91,11 +71,18 @@ private def localizationTwiceEquiv
   exact IsLocalizedModule.linearEquiv p.primeCompl
     (LocalizedModule.mkLinearMap p.primeCompl M) g
 
-/-- Over a Noetherian domain the cohomology of `K` at the generic point may be computed after
-first localizing `K` at any prime `q`: the two localizations are isomorphic, so one is nonzero
-exactly when the other is. -/
+/-- The zero ideal of a localization of a domain has the zero ideal as preimage. -/
+private theorem comap_bot_localizationAtPrime {A : Type u} [CommRing A] [IsDomain A]
+    (q : PrimeSpectrum A) :
+    (⊥ : Ideal (Localization.AtPrime q.asIdeal)).comap
+      (algebraMap A (Localization.AtPrime q.asIdeal)) = ⊥ :=
+  Ideal.comap_bot_of_injective _
+    (IsLocalization.injective _ q.asIdeal.primeCompl_le_nonZeroDivisors)
+
+/-- Over a domain, the cohomology of `K` is nonzero at the generic point if and only if
+that of the localization of `K` at a prime `q` is. -/
 private theorem nontrivial_generic_homology_localization_iff
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsDomain A]
+    {A : Type u} [CommRing A] [IsDomain A]
     (K : DerivedCategory (ModuleCat.{max v u} A)) (q : PrimeSpectrum A)
     (i : ℤ) :
     Nontrivial (LocalizedModule (⊥ : Ideal A).primeCompl
@@ -106,47 +93,24 @@ private theorem nontrivial_generic_homology_localization_iff
         ((derivedExtensionScalars (algebraMap A (Localization.AtPrime q.asIdeal))).obj K))) := by
   let T := q.asIdeal.primeCompl
   let R := Localization.AtPrime q.asIdeal
-  have : IsNoetherianRing R := IsLocalization.isNoetherianRing T R inferInstance
-  let L := (derivedExtensionScalars (algebraMap A R)).obj K
   let M := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj K
-  let N := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) i).obj L
-  let : Module A N := Module.compHom N (algebraMap A R)
-  have : IsScalarTower A R N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  let N := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) i).obj
+    ((derivedExtensionScalars (algebraMap A R)).obj K)
   let P : Ideal R := ⊥
-  have hcomap : P.comap (algebraMap A R) = ⊥ := by
-    rw [← Ideal.comap_bot_of_injective (algebraMap A R)
-      (IsLocalization.injective R q.asIdeal.primeCompl_le_nonZeroDivisors)]
-  have hprimeCompl :
-      (P.comap (algebraMap A R)).primeCompl = (⊥ : Ideal A).primeCompl := by
+  have hprimeCompl : (P.comap (algebraMap A R)).primeCompl = (⊥ : Ideal A).primeCompl := by
     ext x
     change x ∉ P.comap (algebraMap A R) ↔ x ∉ (⊥ : Ideal A)
-    rw [hcomap]
-  have eTwice : LocalizedModule (⊥ : Ideal A).primeCompl M ≃ₗ[A]
+    rw [comap_bot_localizationAtPrime]
+  let eTwice : LocalizedModule (⊥ : Ideal A).primeCompl M ≃ₗ[A]
       LocalizedModule P.primeCompl (LocalizedModule T M) :=
     hprimeCompl.symm ▸ localizationTwiceEquiv (A := A) (M := M) T P
-  let U := ModuleCat.uliftFunctor.{u, max v u} A
-  let eHom := (mapDerivedCategoryCompHomologyFunctorIso U i).app K
-  let eLift := (CochainComplex.DerivedTensor.localizedModuleFunctor.{u, max v u} T).mapIso eHom
-  let eULift := localizedModuleUliftIso.{u, max v u} (R := A) (S := T)
-    (M := ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) i).obj K))
-  let eLoc :=
-    (CochainComplex.DerivedTensor.derivedExtensionScalarsLocalizationHomologyIso.{u, u, max v u}
-      T (A := R) i).app (U.mapDerivedCategory.obj K)
-  have eLocType : (ModuleCat.restrictScalars (algebraMap A R)).obj N ≅
-      ModuleCat.of A (LocalizedModule T M) := by
-    change (ModuleCat.restrictScalars (algebraMap A R)).obj
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) i).obj
-        ((derivedExtensionScalars (algebraMap A R)).obj K)) ≅ _
-    exact eLoc ≪≫ eLift ≪≫ eULift
-  have : IsScalarTower A R ((ModuleCat.restrictScalars (algebraMap A R)).obj N) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let eLocR : N ≃ₗ[R] LocalizedModule T M :=
-    eLocType.toLinearEquiv.extendScalarsOfIsLocalization T R
-  let eLocGeneric :=
-    (CochainComplex.DerivedTensor.localizedModuleFunctor.{u, max v u} P.primeCompl).mapIso
-      eLocR.toModuleIso
-  let eLocGenericA := (ModuleCat.restrictScalars (algebraMap A R)).mapIso eLocGeneric
-  exact (eTwice.toEquiv.trans eLocGenericA.symm.toLinearEquiv.toEquiv).nontrivial_congr
+  let : Module A N := Module.compHom N (algebraMap A R)
+  have : IsScalarTower A R N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  let eA : N ≃ₗ[A] LocalizedModule T M :=
+    (homologyDerivedExtensionScalarsIso T R K i).toLinearEquiv
+  let eR := (CochainComplex.DerivedTensor.localizedModuleFunctor.{u, max v u} P.primeCompl).mapIso
+    (eA.extendScalarsOfIsLocalization T R).toModuleIso
+  exact (eTwice.toEquiv.trans eR.symm.toLinearEquiv.toEquiv).nontrivial_congr
 
 /-! ### Passing to the quotient by the generic point -/
 
@@ -195,29 +159,14 @@ private theorem quotient_immediate {A : Type u} [CommRing A] (p q : PrimeSpectru
     rw [quotientBot_comap, hcq] at h'
     exact ((isImmediateSpecialization_iff p q).mp himm).2.1 h'
   · intro z hz0 hzq
-    let r := PrimeSpectrum.comap f z
-    have hrlo : p ≤ r := by
-      rw [← quotientBot_comap p]
-      exact (PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr
-        (Ideal.comap_mono ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mp bot_le))
-    have hrhi : r ≤ q := by
-      rw [← hcq]
-      apply (PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr
-      exact Ideal.comap_mono ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mp
-        ((PrimeSpectrum.le_iff_specializes _ _).mpr hzq))
-    obtain hEq | hEq := ((isImmediateSpecialization_iff p q).mp himm).2.2 r
-        ((PrimeSpectrum.le_iff_specializes _ _).mp hrlo)
-        ((PrimeSpectrum.le_iff_specializes _ _).mp hrhi)
-    · left
-      apply (PrimeSpectrum.comap_injective_of_surjective f
-        (Ideal.Quotient.mk_surjective (I := p.asIdeal)))
-      change PrimeSpectrum.comap f z = PrimeSpectrum.comap f (⊥ : PrimeSpectrum (A ⧸ p.asIdeal))
-      exact hEq.trans (quotientBot_comap p).symm
-    · right
-      apply (PrimeSpectrum.comap_injective_of_surjective f
-        (Ideal.Quotient.mk_surjective (I := p.asIdeal)))
-      change PrimeSpectrum.comap f z = PrimeSpectrum.comap f qbar
-      exact hEq.trans hcq.symm
+    have hinj := PrimeSpectrum.comap_injective_of_surjective f Ideal.Quotient.mk_surjective
+    have hcont := PrimeSpectrum.continuous_comap f
+    have hp : p ⤳ PrimeSpectrum.comap f z := by
+      simpa only [f, quotientBot_comap] using hz0.map hcont
+    have hq : PrimeSpectrum.comap f z ⤳ q := by
+      simpa only [f, comap_quotientPrime] using hzq.map hcont
+    exact (((isImmediateSpecialization_iff p q).mp himm).2.2 _ hp hq).imp
+      (fun h ↦ hinj (h.trans (quotientBot_comap p).symm)) fun h ↦ hinj (h.trans hcq.symm)
 
 /-- A prime of a Noetherian domain that is an immediate specialization of the generic point has
 height one. -/
@@ -233,7 +182,7 @@ private theorem height_eq_one_of_bot_immediate {B : Type u} [CommRing B]
   have horder : Order.height q = (1 : ℕ∞) :=
     (Order.height_eq_coe_add_one_iff).2 ⟨hfinite,
       ⟨⊥, hbotq, Order.height_bot _⟩,
-      fun y hy => by
+      fun y hy ↦ by
         have hyEq := hparts.2.2 y
           ((PrimeSpectrum.le_iff_specializes _ _).mp bot_le)
           ((PrimeSpectrum.le_iff_specializes _ _).mp (le_of_lt hy))
@@ -261,7 +210,7 @@ private theorem nontrivial_generic_homology_of_height
   let n := dualizingDimension.{u, v} K q
   have hn : IsNormalizedDualizingComplex.{u, v} (Kq⟦-n⟧) :=
     dualizingDimension_spec.{u, v} K hK q
-  have hmin : IsMinimalPrime (⊥ : Ideal R) := ⟨⟨inferInstance, bot_le⟩, fun _ _ _ => bot_le⟩
+  have hmin : IsMinimalPrime (⊥ : Ideal R) := ⟨⟨inferInstance, bot_le⟩, fun _ _ _ ↦ bot_le⟩
   have hdim : ringKrullDim (R ⧸ (⊥ : Ideal R)) = ((d : ℕ) : WithBot ℕ∞) := by
     rw [ringKrullDim_eq_of_ringEquiv (RingEquiv.quotientBot R)]
     simpa [hq] using IsLocalization.AtPrime.ringKrullDim_eq_height q.asIdeal R
@@ -273,7 +222,7 @@ private theorem nontrivial_generic_homology_of_height
   let eShift :=
     (CochainComplex.DerivedTensor.localizedModuleFunctor.{u, max v u}
       (⊥ : PrimeSpectrum R).asIdeal.primeCompl).mapIso
-        ((H.shiftIso (-n) (-(d : ℤ)) (-(d : ℤ) - n) (by omega)).app Kq)
+        ((H.shiftIso (-n) (-(d : ℤ)) (-(d : ℤ) - n) (by lia)).app Kq)
   have hraw : Nontrivial (LocalizedModule (⊥ : PrimeSpectrum R).asIdeal.primeCompl
       ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) (-(d : ℤ) - n)).obj Kq)) :=
     eShift.toLinearEquiv.toEquiv.nontrivial_congr.mp hloc
@@ -288,7 +237,7 @@ private theorem dualizingDimension_bot_heightOne_step
     (hq : q.asIdeal.height = 1) :
     dualizingDimension.{u, v} K (⊥ : PrimeSpectrum A) =
       dualizingDimension.{u, v} K q + 1 := by
-  have hminA : IsMinimalPrime (⊥ : Ideal A) := ⟨⟨inferInstance, bot_le⟩, fun _ _ _ => bot_le⟩
+  have hminA : IsMinimalPrime (⊥ : Ideal A) := ⟨⟨inferInstance, bot_le⟩, fun _ _ _ ↦ bot_le⟩
   obtain ⟨i₀, -, hi₀_unique⟩ :=
     existsUnique_nontrivial_localized_homology.{u, max v u} K hK (⊥ : Ideal A) hminA
   have hheight₀ : (⊥ : PrimeSpectrum A).asIdeal.height = ((0 : ℕ) : ℕ∞) :=
@@ -297,7 +246,7 @@ private theorem dualizingDimension_bot_heightOne_step
   have h₁ := hi₀_unique _
     (nontrivial_generic_homology_of_height.{u, v} K hK q 1 (by simpa using hq))
   push_cast at h₀ h₁
-  omega
+  lia
 
 /-! ### The dimension function -/
 
@@ -335,62 +284,45 @@ theorem dualizingDimension_eq_succ_of_isImmediateSpecialization
   rw [← hdimP, ← hdimQ]
   exact dualizingDimension_bot_heightOne_step.{u, v} Kbar hKbar qbar hheight
 
-/-- In a Noetherian ring the height of a prime jumps along a strict inclusion of primes. -/
+/-- In a Noetherian ring the height increases strictly along a nontrivial specialization. -/
 private theorem height_toNat_lt {A : Type*} [CommRing A] [IsNoetherianRing A]
-    {I J : Ideal A} [I.IsPrime] [J.IsPrime] (h : I < J) : I.height.toNat < J.height.toNat := by
-  have : I.FiniteHeight := Ideal.finiteHeight_of_isNoetherianRing I
-  have : J.FiniteHeight := Ideal.finiteHeight_of_isNoetherianRing J
-  have hlt : I.height < J.height := Ideal.height_strict_mono_of_isPrime_of_isPrime h
-  have hI : I.height ≠ ⊤ := Ideal.height_ne_top_of_isPrime
-  have hJ : J.height ≠ ⊤ := Ideal.height_ne_top_of_isPrime
-  have hlt' : (I.height.toNat : ℕ∞) < (J.height.toNat : ℕ∞) := by
-    simpa [ENat.natCast_toNat hI, ENat.natCast_toNat hJ] using hlt
-  exact_mod_cast hlt'
+    {p q : PrimeSpectrum A} (h : p ⤳ q) (hne : p ≠ q) :
+    p.asIdeal.height.toNat < q.asIdeal.height.toNat := by
+  have : p.asIdeal.FiniteHeight := Ideal.finiteHeight_of_isNoetherianRing _
+  have : q.asIdeal.FiniteHeight := Ideal.finiteHeight_of_isNoetherianRing _
+  have hlt : p.asIdeal < q.asIdeal :=
+    lt_of_le_of_ne ((PrimeSpectrum.le_iff_specializes p q).2 h) fun h ↦ hne (PrimeSpectrum.ext h)
+  have hht := Ideal.height_strict_mono_of_isPrime_of_isPrime hlt
+  rw [← ENat.natCast_toNat (Ideal.height_ne_top_of_isPrime (I := p.asIdeal)),
+    ← ENat.natCast_toNat (Ideal.height_ne_top_of_isPrime (I := q.asIdeal))] at hht
+  exact_mod_cast hht
 
-/-- On the spectrum of a Noetherian ring an integer-valued function that drops by one along
-every immediate specialization drops strictly along every non-trivial specialization. -/
+/-- A nontrivial specialization that is not immediate has a point strictly between. -/
+private theorem exists_specializes_of_not_isImmediateSpecialization {X : Type*}
+    [TopologicalSpace X] {x y : X} (h : x ⤳ y) (hne : x ≠ y)
+    (himm : ¬ IsImmediateSpecialization x y) : ∃ z, x ⤳ z ∧ z ⤳ y ∧ z ≠ x ∧ z ≠ y := by
+  by_contra hcon
+  push Not at hcon
+  exact himm ((isImmediateSpecialization_iff x y).2
+    ⟨h, hne, fun z hxz hzy ↦ or_iff_not_imp_left.2 (hcon z hxz hzy)⟩)
+
+/-- On the spectrum of a Noetherian ring, a function that drops by one along every immediate
+specialization is strictly decreasing along every nontrivial specialization. -/
 private theorem strictAnti_of_step {A : Type*} [CommRing A] [IsNoetherianRing A]
     (d : PrimeSpectrum A → ℤ)
-    (hstep : ∀ ⦃p q : PrimeSpectrum A⦄, IsImmediateSpecialization p q → d p = d q + 1) :
-    ∀ ⦃p q : PrimeSpectrum A⦄, p ⤳ q → p ≠ q → d q < d p := by
-  classical
-  have hmain : ∀ n : ℕ, ∀ (p q : PrimeSpectrum A),
-      q.asIdeal.height.toNat - p.asIdeal.height.toNat = n → p ⤳ q → p ≠ q → d q < d p := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro p q _ hpq hne
-      have hpq' : p.asIdeal < q.asIdeal :=
-        lt_of_le_of_ne ((PrimeSpectrum.le_iff_specializes p q).2 hpq)
-          fun h => hne (PrimeSpectrum.ext h)
-      have hh : p.asIdeal.height.toNat < q.asIdeal.height.toNat := height_toNat_lt hpq'
-      by_cases himm : IsImmediateSpecialization p q
-      · have h := hstep himm
-        omega
-      · obtain ⟨r, hpr, hrq, hrp, hrq'⟩ :
-            ∃ r : PrimeSpectrum A, p ⤳ r ∧ r ⤳ q ∧ r ≠ p ∧ r ≠ q := by
-          by_contra hcon
-          refine himm ((isImmediateSpecialization_iff p q).2 ⟨hpq, hne, fun r hpr hrq => ?_⟩)
-          by_cases h1 : r = p
-          · exact Or.inl h1
-          · by_cases h2 : r = q
-            · exact Or.inr h2
-            · exact absurd ⟨r, hpr, hrq, h1, h2⟩ hcon
-        have hppr : p.asIdeal < r.asIdeal :=
-          lt_of_le_of_ne ((PrimeSpectrum.le_iff_specializes p r).2 hpr)
-            fun h => hrp (PrimeSpectrum.ext h.symm)
-        have hrq'' : r.asIdeal < q.asIdeal :=
-          lt_of_le_of_ne ((PrimeSpectrum.le_iff_specializes r q).2 hrq)
-            fun h => hrq' (PrimeSpectrum.ext h)
-        have hprh : p.asIdeal.height.toNat < r.asIdeal.height.toNat := height_toNat_lt hppr
-        have hrqh : r.asIdeal.height.toNat < q.asIdeal.height.toNat := height_toNat_lt hrq''
-        have h1 : d r < d p := ih (r.asIdeal.height.toNat - p.asIdeal.height.toNat) (by omega)
-          p r (by omega) hpr (Ne.symm hrp)
-        have h2 : d q < d r := ih (q.asIdeal.height.toNat - r.asIdeal.height.toNat) (by omega)
-          r q (by omega) hrq hrq'
-        exact lt_trans h2 h1
-  intro p q hpq hne
-  exact hmain (q.asIdeal.height.toNat - p.asIdeal.height.toNat) p q rfl hpq hne
+    (hstep : ∀ ⦃p q : PrimeSpectrum A⦄, IsImmediateSpecialization p q → d p = d q + 1)
+    ⦃p q : PrimeSpectrum A⦄ (hpq : p ⤳ q) (hne : p ≠ q) : d q < d p := by
+  induction hn : q.asIdeal.height.toNat - p.asIdeal.height.toNat using Nat.strong_induction_on
+    generalizing p q with
+  | h n ih =>
+    by_cases himm : IsImmediateSpecialization p q
+    · have h := hstep himm
+      lia
+    · obtain ⟨r, hpr, hrq, hrp, hrq'⟩ :=
+        exists_specializes_of_not_isImmediateSpecialization hpq hne himm
+      have h₁ := height_toNat_lt hpr hrp.symm
+      have h₂ := height_toNat_lt hrq hrq'
+      exact (ih _ (by lia) hrq hrq' rfl).trans (ih _ (by lia) hpr hrp.symm rfl)
 
 /-- The dimension function of a dualizing complex drops strictly along a non-trivial
 specialization. -/
@@ -401,7 +333,7 @@ theorem dualizingDimension_lt_of_specializes
     {p q : PrimeSpectrum A} (hpq : p ⤳ q) (hne : p ≠ q) :
     dualizingDimension.{u, v} K q < dualizingDimension.{u, v} K p :=
   strictAnti_of_step (dualizingDimension.{u, v} K)
-    (fun _ _ himm => dualizingDimension_eq_succ_of_isImmediateSpecialization.{u, v} K hK himm)
+    (fun _ _ himm ↦ dualizingDimension_eq_succ_of_isImmediateSpecialization.{u, v} K hK himm)
     hpq hne
 
 /-- The dimension function `δ_K` of a dualizing complex `K` over a Noetherian ring `A`, as a
@@ -415,8 +347,7 @@ def dualizingDimensionFunction {A : Type u} [CommRing A] [IsNoetherianRing A]
   step_immediate _ _ himm :=
     dualizingDimension_eq_succ_of_isImmediateSpecialization.{u, v} K hK himm
 
-/-- The dimension function `dualizingDimensionFunction K hK` takes the value
-`dualizingDimension K p` at a prime `p`. -/
+/-- The value of `dualizingDimensionFunction K hK` at `p` is `dualizingDimension K p`. -/
 @[simp]
 theorem dualizingDimensionFunction_apply {A : Type u} [CommRing A] [IsNoetherianRing A]
     (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K)
@@ -425,5 +356,3 @@ theorem dualizingDimensionFunction_apply {A : Type u} [CommRing A] [IsNoetherian
   rfl
 
 end Dualizing
-
-end

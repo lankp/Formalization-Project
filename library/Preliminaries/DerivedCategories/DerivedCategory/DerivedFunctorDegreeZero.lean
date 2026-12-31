@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/DerivedFunctorDegreeZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,100 +13,30 @@ public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
+public import Preliminaries.DerivedCategories.DerivedCategory.HomToInjectiveSingle
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
 
-/-! # `R⁰w ≅ w` for a left exact functor, on the unbounded derived category
+/-!
+# The degree zero cohomology of a right derived functor on the unbounded derived category
 
-Let `A` and `B` be abelian categories, `A` with enough injectives, let `w : A ⥤ B` be additive and
-let `Rw : D(A) ⥤ D(B)`, with unit `α`, be a right derived functor of `w` on the *unbounded*
-derived category. For every degree `i` there is a canonical natural transformation
-
-`w ⟶ singleFunctor A i ⋙ Rw ⋙ homologyFunctor B i`
-
--- the unit of `Rw` read at the complexes `X[i]` by degree-`i` cohomology -- and it is an
-isomorphism as soon as `w` is left exact. This file constructs the resulting natural isomorphism,
-`DCAG.DerivedFunctor.derivedDegreeNatIso`, whose shape is exactly the `hsingle` hypothesis of
-`DCAG.DerivedFunctor.homologyEdge`.
-
-Left exactness of `w` is the only hypothesis on `w`: it is what makes the comparison invertible,
-and the statement is false without it.
-
-## The argument
-
-Everything happens in degree `0`; the general degree is obtained from it by the shift, in
-`derivedDegreeNatIso`, using nothing but `Rw.CommShift`.
-
-The comparison `singleUnitHomology` is `H⁰(α)` at the complexes `X[0]`, with its source
-identified with `w` (`singleUnitSourceIso`) and its target with `R⁰w`
-(`singleUnitTargetIso`). Both of those functors are left exact: `w` by hypothesis, and `R⁰w`
-because the distinguished triangle of a short exact sequence of `A` has an exact degree-`0`
-cohomology sequence which starts at `R⁰w`, there being no cohomology in degree `-1`
-(`preservesFiniteLimits_singleCompDerivedCompHomology`). The comparison is invertible at an
-injective object, because the complex `J[0]` of an injective `J` is a bounded below complex of
-injectives, hence K-injective, and the unit of a right derived functor is invertible at a
-K-injective complex (`isIso_unit_app_single_of_injective`). Finally every object of `A` is the
-kernel of a map between two injective objects -- the first two terms of an injective resolution --
-and a transformation of left exact functors invertible at both of those is invertible at the
-kernel.
+Let `w : A ⥤ B` be a left exact functor of abelian categories, `A` with enough injectives, and `Rw`
+a right derived functor of `w` on `D(A)` that carries objects `X[0]` to `D^{≥ 0}(B)`.  Then the map
+`w ⟶ H⁰(Rw(-[0]))` given by the unit of `Rw` is an isomorphism.
 
 ## Main definitions
 
-* `DCAG.DerivedFunctor.singleUnitHomology`: the canonical comparison `w ⟶ R⁰w`, that is
-  `H⁰(α)` at the complexes `X[0]`.
+* `DCAG.DerivedFunctor.mapSingleQhIso`: the functor `K(A) ⥤ D(B)` induced by `w` carries `X[n]` to
+  `w(X)[n]`.
+* `DCAG.DerivedFunctor.singleUnitHomology`: the map `w(X) ⟶ Hⁿ(Rw(X[n]))`.
 
 ## Main results
 
-* `DCAG.DerivedFunctor.preservesFiniteLimits_singleCompDerivedCompHomology`: `R⁰w` is left
-  exact.
-* `DCAG.DerivedFunctor.isIso_unit_app_single_of_injective`: the unit of `Rw` is invertible at
-  the complex `J[0]` of an injective object `J`.
-* `DCAG.DerivedFunctor.isIso_singleUnitHomology_app`: the comparison `w ⟶ R⁰w` is invertible.
-
-## Implementation notes
-
-`Rw` is taken as data together with its unit `α`, as a right derived functor of
-`w(-) : K(A) ⥤ D(B)` along the localization `Qh : K(A) ⥤ D(A)` at quasi-isomorphisms. Without a
-unit there is no canonical map to be an isomorphism, so this is the weakest form in which the
-statement has content; any two such pairs are uniquely isomorphic compatibly with their units
-(`CategoryTheory.Functor.rightDerivedUnique`), so nothing depends on a construction.
-
-`Rw.CommShift ℤ` and `Rw.IsTriangulated` are instance hypotheses, exactly as in
-`StacksFrontier.Algebra.Homology.DerivedCategory.DerivedFunctorHomologyEdge`, which is the consumer.
-For the canonical unbounded right derived functor the first is automatic -- Mathlib's instance
-`CategoryTheory.Functor.IsRightDerivedFunctor.instCommShiftTotalRightDerived` applies, provided
-`Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift` is imported, which is not in the
-closure of the two modules above. The second is not: triangulatedness of an *unbounded* right
-derived functor is a theorem with hypotheses of its own (`Functor.isTriangulated_of_leftExtension`
-needs every morphism of `D(A)` to be represented by a map between complexes computing `Rw` whose
-mapping cone computes it too), not an instance.
-
-Left t-exactness enters only as `hGE`, the vanishing `R⁻¹w = 0` in the form
-`(Rw (X[0])).IsGE 0`, which is strictly weaker than the `hGE` of `homologyEdge` and is implied by
-it. For the unbounded right derived functor of an additive functor out of a Grothendieck abelian
-category it is `DCAG.DerivedFunctor.isGE_totalRightDerived_obj`.
-
-The invertibility of the unit on injective objects is taken as the hypothesis `hinj` in the main
-results, and separately derived from the existence of K-injective resolutions in
-`isIso_unit_app_single_of_injective` and `derivedDegreeNatIsoOfKInjective`. Stated this way the
-construction also applies to a caller who knows which objects compute `Rw` for another reason.
-
-`isIso_natTrans_app_of_isLimitKernelFork` repeats the content of the public
-`CategoryTheory.Functor.isIso_app_of_isLimit_kernelFork` of
-`StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective`; it is private and
-local here only because that module publicly imports
-`Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects`, whose one pre-existing long-line
-warning would stop this module from ever building under `--wfail`.
-
-The bounded-below counterpart of this file is
-`StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective`, whose
-`CategoryTheory.Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits`
-([Stacks, Tag 05TD]) is this statement on `D⁺`; the degree-`i` object-level identification on
-`D(A)` is `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleSelfIso`, which carries no
-naturality and is therefore not usable as `hsingle`. Instantiated at `Rw = w.mapDerivedCategory`
-for an *exact* `w`, `derivedDegreeNatIso` supplies
-`DCAG.DerivedFunctor.HigherDerivedOfExact.higherDerived_zero_iso` without its `Nonempty` wrapper.
+* `DCAG.DerivedFunctor.isIso_unit_app_single_of_injective`: the unit of `Rw` is invertible at `J[0]`
+  for an injective object `J`.
+* `DCAG.DerivedFunctor.isIso_singleUnitHomology_app`: `w(X) ⟶ H⁰(Rw(X[0]))` is an isomorphism.
 
 ## References
 
@@ -130,8 +61,7 @@ variable {A : Type uA} [Category.{vA} A] [Abelian A] [HasDerivedCategory.{wA} A]
 
 variable (w : A ⥤ B) [w.Additive]
 
-/-- The source of the unit of a right derived functor of `w`, read at the complexes `X[n]`, is
-`X ↦ w(X)[n]`: applying `w` degreewise commutes with placing an object in degree `n`. -/
+/-- The functor `K(A) ⥤ D(B)` induced by `w` carries `X[n]` to `w(X)[n]`. -/
 def mapSingleQhIso (n : ℤ) :
     HomotopyCategory.singleFunctor A n ⋙ w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ Qh ≅
       w ⋙ DerivedCategory.singleFunctor B n :=
@@ -146,8 +76,7 @@ def mapSingleQhIso (n : ℤ) :
       (Functor.isoWhiskerRight (HomotopyCategory.singleFunctorPostcompQuotientIso B n).symm Qh ≪≫
         (DerivedCategory.singleFunctorIsoCompQh B n).symm)
 
-/-- **The source of `Hⁿ(α)` at the complexes `X[n]` is `w`.** The complex `w(X)[n]` has
-degree-`n` cohomology `w(X)`. -/
+/-- The degree `n` cohomology of `w(X)[n]` is `w(X)`. -/
 def singleUnitSourceIso (n : ℤ) :
     HomotopyCategory.singleFunctor A n ⋙ w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ Qh ⋙
         DerivedCategory.homologyFunctor B n ≅
@@ -158,8 +87,8 @@ def singleUnitSourceIso (n : ℤ) :
 
 variable (Rw : DerivedCategory A ⥤ DerivedCategory B)
 
-/-- **The target of `Hⁿ(α)` at the complexes `X[n]` is `Rⁿw`.** The single functor into the
-unbounded derived category factors through the homotopy category. -/
+/-- The functor `X ↦ Hⁿ(Rw(X[n]))`, with `X[n]` in the derived category or in the homotopy category.
+-/
 def singleUnitTargetIso (n : ℤ) :
     HomotopyCategory.singleFunctor A n ⋙ Qh ⋙ Rw ⋙ DerivedCategory.homologyFunctor B n ≅
       DerivedCategory.singleFunctor A n ⋙ Rw ⋙ DerivedCategory.homologyFunctor B n :=
@@ -168,9 +97,8 @@ def singleUnitTargetIso (n : ℤ) :
 
 variable (α : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ Qh ⟶ Qh ⋙ Rw)
 
-/-- **The canonical comparison `w ⟶ Rⁿw` in the degree the object sits in**: the unit of `Rw`,
-read at the complexes `X[n]` by degree-`n` cohomology. Its source and target are identified with
-`w` and `Rⁿw` by `singleUnitSourceIso` and `singleUnitTargetIso`. -/
+/-- The map `w(X) ⟶ Hⁿ(Rw(X[n]))` given by the unit of `Rw`; its source and its target are
+identified by `singleUnitSourceIso` and `singleUnitTargetIso`. -/
 def singleUnitHomology (n : ℤ) :
     HomotopyCategory.singleFunctor A n ⋙ w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ Qh ⋙
         DerivedCategory.homologyFunctor B n ⟶
@@ -179,8 +107,7 @@ def singleUnitHomology (n : ℤ) :
   Functor.whiskerRight (Functor.whiskerLeft (HomotopyCategory.singleFunctor A n) α)
     (DerivedCategory.homologyFunctor B n)
 
-/-- The comparison `w ⟶ Rⁿw` at an object is the unit of `Rw` at the complex `X[n]`, read by
-degree-`n` cohomology. -/
+/-- The value of `singleUnitHomology` at an object. -/
 lemma singleUnitHomology_app (n : ℤ) (X : A) :
     (singleUnitHomology w Rw α n).app X =
       (DerivedCategory.homologyFunctor B n).map
@@ -191,10 +118,7 @@ lemma singleUnitHomology_app (n : ℤ) (X : A) :
 
 variable [Rw.CommShift ℤ] [Rw.IsTriangulated]
 
-/-- **`R⁰w` is left exact.** A short exact sequence of `A` gives a distinguished triangle of
-`D(A)`, whose image under the triangulated functor `Rw` is distinguished; the long exact
-cohomology sequence of the homological functor `H⁰` is then exact at its first two spots because
-`R⁻¹w` vanishes, which is the hypothesis `hGE`. -/
+/-- If `Rw` carries the objects `X[0]` to `D^{≥ 0}(B)`, then `X ↦ H⁰(Rw(X[0]))` is left exact. -/
 lemma preservesFiniteLimits_singleCompDerivedCompHomology
     (hGE : ∀ X : A, (Rw.obj ((DerivedCategory.singleFunctor A 0).obj X)).IsGE 0) :
     PreservesFiniteLimits (DerivedCategory.singleFunctor A 0 ⋙ Rw ⋙
@@ -218,69 +142,22 @@ section Injective
 omit [Rw.CommShift ℤ] [Rw.IsTriangulated]
 variable [Rw.IsRightDerivedFunctor α (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]
 
-omit [HasDerivedCategory.{wA} A] in
-/-- The terms of the complex `J[n]` of an injective object `J` are injective: in degree `n` the
-term is `J`, and in every other degree it is a zero object. -/
-lemma injective_singleFunctor_obj_X (n : ℤ) (J : A) [Injective J] (m : ℤ) :
-    Injective (((CochainComplex.singleFunctor A n).obj J).X m) := by
-  by_cases h : m = n
-  · subst h
-    exact Injective.of_iso
-      ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) m J).symm) ‹_›
-  · exact Injective.of_iso
-      (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) n J m h).isoZero.symm
-      (inferInstanceAs (Injective (0 : A)))
-
-/-- **The unit of `Rw` is invertible at the complex `J[0]` of an injective object.** That complex
-is strictly bounded below with injective terms, hence K-injective, and a K-injective complex
-computes a right derived functor as soon as K-injective resolutions exist. -/
+/-- If K-injective resolutions exist in `A`, then the unit of `Rw` is invertible at `J[0]` for an
+injective object `J`. -/
 lemma isIso_unit_app_single_of_injective
     (hres : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (f : K ⟶ I),
       I.IsKInjective ∧ QuasiIso f)
     (J : A) (hJ : Injective J) :
     IsIso (α.app ((HomotopyCategory.singleFunctor A 0).obj J)) := by
-  have := injective_singleFunctor_obj_X 0 J
   exact (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
     (w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ Qh) hres).2 Qh Rw α _
     (CochainComplex.isKInjective_of_injective _ 0)
 
 end Injective
 
-omit [HasDerivedCategory.{wA} A] [HasDerivedCategory.{wB} B] in
-/-- A natural transformation between two functors that preserve the kernel of `g : Y₀ ⟶ Y₁` is
-invertible at any kernel of `g` as soon as it is invertible at `Y₀` and at `Y₁`. -/
-private lemma isIso_natTrans_app_of_isLimitKernelFork {G₁ G₂ : A ⥤ B}
-    [G₁.PreservesZeroMorphisms] [G₂.PreservesZeroMorphisms]
-    {X Y₀ Y₁ : A} {f : X ⟶ Y₀} {g : Y₀ ⟶ Y₁} (hfg : f ≫ g = 0)
-    [PreservesLimit (parallelPair g 0) G₁] [PreservesLimit (parallelPair g 0) G₂]
-    (η : G₁ ⟶ G₂) (hf : IsLimit (KernelFork.ofι f hfg))
-    [IsIso (η.app Y₀)] [IsIso (η.app Y₁)] : IsIso (η.app X) := by
-  have k₁ := KernelFork.mapIsLimit _ hf G₁
-  have hnat : CategoryTheory.inv (η.app Y₀) ≫ G₁.map g =
-      G₂.map g ≫ CategoryTheory.inv (η.app Y₁) := by
-    rw [IsIso.inv_comp_eq, ← Category.assoc, ← η.naturality g, Category.assoc,
-      IsIso.hom_inv_id, Category.comp_id]
-  have hzero : (G₂.map f ≫ CategoryTheory.inv (η.app Y₀)) ≫ G₁.map g = 0 := by
-    rw [Category.assoc, hnat, ← Category.assoc, ← G₂.map_comp, hfg, G₂.map_zero, zero_comp]
-  have hl : k₁.lift (KernelFork.ofι _ hzero) ≫ G₁.map f =
-      G₂.map f ≫ CategoryTheory.inv (η.app Y₀) :=
-    k₁.fac (KernelFork.ofι _ hzero) WalkingParallelPair.zero
-  refine ⟨k₁.lift (KernelFork.ofι _ hzero), ?_, ?_⟩
-  · refine Fork.IsLimit.hom_ext k₁ ?_
-    dsimp
-    rw [Category.assoc, hl, ← Category.assoc, ← η.naturality f, Category.assoc,
-      IsIso.hom_inv_id, Category.comp_id, Category.id_comp]
-  · refine Fork.IsLimit.hom_ext (KernelFork.mapIsLimit _ hf G₂) ?_
-    dsimp
-    rw [Category.assoc, ← η.naturality f, ← Category.assoc, hl, Category.assoc,
-      IsIso.inv_hom_id, Category.comp_id, Category.id_comp]
-
 variable [EnoughInjectives A]
 
-/-- **The comparison `w ⟶ R⁰w` is invertible for a left exact `w`.** Both functors are left
-exact, the comparison is invertible at the injective objects by `hinj`, and every object of `A`
-is the kernel of a map between two injective objects -- the first two terms of an injective
-resolution. -/
+/-- For a left exact functor `w`, the map `w(X) ⟶ H⁰(Rw(X[0]))` is an isomorphism. -/
 lemma isIso_singleUnitHomology_app [PreservesFiniteLimits w]
     (hGE : ∀ X : A, (Rw.obj ((DerivedCategory.singleFunctor A 0).obj X)).IsGE 0)
     (hinj : ∀ J : A, Injective J →
@@ -302,7 +179,7 @@ lemma isIso_singleUnitHomology_app [PreservesFiniteLimits w]
   let P := injectiveResolution X
   have h₀ := hβ (P.cocomplex.X 0) (P.injective 0)
   have h₁ := hβ (P.cocomplex.X 1) (P.injective 1)
-  exact isIso_natTrans_app_of_isLimitKernelFork P.ι_f_zero_comp_complex_d
+  exact Functor.isIso_app_of_isLimit_kernelFork P.ι_f_zero_comp_complex_d
     (singleUnitHomology w Rw α 0) P.isLimitKernelFork
 
 end DCAG.DerivedFunctor

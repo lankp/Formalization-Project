@@ -2,26 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/DescentDatumGroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Adjunction
 public import SchemeTheory.GroupoidSchemes.PairGroupoidDescent
+public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.ActionGroupoid
 public import SchemeTheory.GroupoidSchemes.Stabilizer.InvariantOpenBetween
+public import SchemeTheory.GroupoidSchemes.Stabilizer.OverPullbackLeft
 public import SchemeTheory.MoreOnGroupoidSchemes.FunctionsOnIntersection
 public import SchemeTheory.MoreOnMorphisms.IndQuasiAffineBaseChange
 
 /-!
-# The groupoid scheme of a descent datum, and its flatness hypotheses
+# The groupoid scheme of a descent datum
 
 Let `f : X ⟶ S` be a morphism of schemes and let `D` be a descent datum relative to `f`, with
 underlying scheme `V` over `X`. Passing through the equivariant scheme of `D` for the pair
 groupoid `(X, X ×_S X, s, t, c)` and then through the groupoid attached to an equivariant scheme
 produces a groupoid scheme `G'` with object scheme `V` and arrow scheme `V ×_{X,t} (X ×_S X)`.
 
-If `f` is flat and quasi-compact, `X` is affine and `V ⟶ X` is ind-quasi-affine, then the source
-and target maps of `G'` are flat and quasi-compact and `V` is quasi-separated, so every
-quasi-compact open of `V` lies between an invariant open and a quasi-compact open.
+If `f` is flat and quasi-compact, then the source and target maps of `G'` are flat and
+quasi-compact, so every quasi-compact open of `V` lies between an invariant open and a
+quasi-compact open.
 
 ## Main results
 
@@ -44,8 +47,6 @@ quasi-compact open of `V` lies between an invariant open and a quasi-compact ope
 * `AlgebraicGeometry.isIndQuasiAffine_of_isIndQuasiAffineHom_hom` : over an affine base, the
   scheme underlying a descent datum whose structure morphism is ind-quasi-affine is itself
   ind-quasi-affine.
-* `AlgebraicGeometry.quasiSeparatedSpace_descentDatumGroupoid_objects_left` : the object scheme
-  of `G'` is quasi-separated in that situation.
 * `AlgebraicGeometry.exists_isInvariantOpen_isCompact_between_descentDatumGroupoid` : every
   quasi-compact open of the object scheme of `G'` lies between an invariant open and a
   quasi-compact open.
@@ -76,13 +77,13 @@ theorem groupoidScheme_source_left_eq {S : Scheme.{u}} (G : GroupoidScheme S) :
 /-- The inverse map of a groupoid scheme is flat. -/
 instance flat_groupoidScheme_inverse_left {S : Scheme.{u}} (G : GroupoidScheme S) :
     Flat G.inverse.left :=
-  haveI := groupoidInverse_left_isIso G
+  have := groupoidInverse_left_isIso G
   inferInstance
 
 /-- The inverse map of a groupoid scheme is quasi-compact. -/
 instance quasiCompact_groupoidScheme_inverse_left {S : Scheme.{u}} (G : GroupoidScheme S) :
     QuasiCompact G.inverse.left :=
-  haveI := groupoidInverse_left_isIso G
+  have := groupoidInverse_left_isIso G
   inferInstance
 
 section Equivariant
@@ -157,32 +158,11 @@ instance quasiCompact_pairGroupoid_source_left (f : X ⟶ S) [QuasiCompact f] :
 
 end PairGroupoid
 
-section IndQuasiAffine
-
-variable {S X : Scheme.{u}} {f : X ⟶ S}
-
-/-- Over an affine base, a scheme whose structure morphism is ind-quasi-affine is itself
-ind-quasi-affine. -/
-theorem isIndQuasiAffine_of_isIndQuasiAffineHom_hom [IsAffine X] (V : Over X)
-    [IsIndQuasiAffineHom V.hom] : IsIndQuasiAffine V.left :=
-  (@HasAffineProperty.iff_of_isAffine _ _ hasAffineProperty_isIndQuasiAffineHom
-    _ _ V.hom _).mp inferInstance
-
-/-- The object scheme of the groupoid of a descent datum is quasi-separated as soon as the scheme
-underlying the datum is ind-quasi-affine. -/
-instance quasiSeparatedSpace_descentDatumGroupoid_objects_left (D : DescentDatum f)
-    [IsIndQuasiAffine D.over.left] :
-    QuasiSeparatedSpace
-      (equivariantActionGroupoid (descentDatumToEquivariant D)).objects.left :=
-  quasiSeparatedSpace_of_isIndQuasiAffine D.over.left
-
-/-- Let `f : X ⟶ S` be flat and quasi-compact with `X` affine, and let `D` be a descent datum
-relative to `f` whose underlying scheme `V` is ind-quasi-affine over `X`. Then every
-quasi-compact open of `V` is contained in an open invariant under the groupoid of `D`, which in
-turn is contained in a quasi-compact open. -/
+/-- Let `f : X ⟶ S` be flat and quasi-compact, and let `D` be a descent datum relative to `f` with
+underlying scheme `V` over `X`. Then every quasi-compact open of `V` is contained in an open
+invariant under the groupoid of `D`, which in turn is contained in a quasi-compact open. -/
 theorem exists_isInvariantOpen_isCompact_between_descentDatumGroupoid
-    [IsAffine X] [Flat f] [QuasiCompact f] (D : DescentDatum f)
-    [IsIndQuasiAffineHom D.over.hom]
+    {S X : Scheme.{u}} {f : X ⟶ S} [Flat f] [QuasiCompact f] (D : DescentDatum f)
     (W : (equivariantActionGroupoid (descentDatumToEquivariant D)).objects.left.Opens)
     (hW : IsCompact
       (W : Set (equivariantActionGroupoid (descentDatumToEquivariant D)).objects.left)) :
@@ -194,10 +174,14 @@ theorem exists_isInvariantOpen_isCompact_between_descentDatumGroupoid
           (V : Set (equivariantActionGroupoid (descentDatumToEquivariant D)).objects.left) ∧
         (V : Set (equivariantActionGroupoid (descentDatumToEquivariant D)).objects.left) ⊆
           (W' : Set (equivariantActionGroupoid (descentDatumToEquivariant D)).objects.left) :=
-  have := isIndQuasiAffine_of_isIndQuasiAffineHom_hom D.over
   GroupoidScheme.exists_isInvariantOpen_isCompact_between _ W hW
 
-end IndQuasiAffine
+/-- Over an affine base, a scheme whose structure morphism is ind-quasi-affine is itself
+ind-quasi-affine. -/
+theorem isIndQuasiAffine_of_isIndQuasiAffineHom_hom {X : Scheme.{u}} [IsAffine X] (V : Over X)
+    [IsIndQuasiAffineHom V.hom] : IsIndQuasiAffine V.left :=
+  (@HasAffineProperty.iff_of_isAffine _ _ hasAffineProperty_isIndQuasiAffineHom
+    _ _ V.hom _).mp inferInstance
 
 end AlgebraicGeometry
 

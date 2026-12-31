@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InverseImageTrilinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -10,65 +10,12 @@ public import Preliminaries.ModulesOnSites.Sheaf.TrilinearPairing
 public import Preliminaries.ModulesOnSites.Sheaf.InverseImageTensor
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # The inverse image of a triple pairing of sheaves of modules
-
-Let `f : Sh(C) → Sh(D)` be a morphism of topoi and let `O` be a sheaf of rings on `D`.
-`Preliminaries.ModulesOnSites.Sheaf.InverseImageTensor` proves that the inverse image
-of sheaves of modules along `f` carries bilinear pairings to bilinear pairings, bijectively:
-`Bilin_{f⁻¹O}(f⁻¹F × f⁻¹G, N) = Bilin_O(F × G, f_*N)`, the "interesting equality" of the proof
-of Stacks 03EL.
-
-This file is the **three-variable form**,
-`DCAG.SheafOfModules.inverseImageTrilinearEquiv`:
-
-`Trilin_{f⁻¹O}(f⁻¹F × f⁻¹G × f⁻¹H, N) = Trilin_O(F × G × H, f_*N)`,
-
-for the trilinear pairings of
-`Preliminaries.ModulesOnSites.Sheaf.TrilinearPairing`. Like the binary one it cannot
-be done on sections — a morphism of topoi has no description of `f⁻¹` or `f_*` on sections — so
-each of the six trilinearity squares is transported in the form of a commuting square of
-morphisms of sheaves of sets.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.prodComparison₄`, `prodComparison₄'`, `prodComparison₄''`: the iterated
-  product comparisons of a functor at a quadruple product, in the three shapes
-  `((X ⨯ Y) ⨯ Z) ⨯ T`, `(X ⨯ (Y ⨯ Z)) ⨯ T` and `(X ⨯ Y) ⨯ (Z ⨯ T)` which the six trilinearity
-  squares live over. Each is an isomorphism when the functor preserves finite products.
-* `DCAG.SheafOfModules.inverseImagePairingEquiv₃`: the bijection between triple pairings of
-  the inverse images and triple pairings into the direct image, with no trilinearity required.
-
-## Main results
-
-* `DCAG.SheafOfModules.inverseImage_addLeftSquare₃_iff` and its five companions: each of the
-  six trilinearity squares for a triple pairing of the inverse images holds if and only if the
-  corresponding square for the transposed pairing does.
-* `DCAG.SheafOfModules.inverseImageTrilinearEquiv`: **the trilinear pairings of the inverse
-  images are the trilinear pairings into the direct image.**
-
-## Implementation notes
-
-**The transport used here is the binary `DCAG.SheafOfModules.square_transport_iff`.** The
-arity of the pairing and the arity of the operation on the *target* of a linearity square are
-independent: additivity in one argument of a pairing of any arity says that the pairing composed
-with an operation on one factor equals a *binary* operation — addition, or the scalar action —
-applied to *two* legs. So all six squares here have two legs and a binary target operation,
-exactly as the four binary ones do, and the only thing that grows with the arity is the *source*,
-which is a quadruple rather than a triple product. That is why the three `prodComparison₄`
-variants are what this file needs.
-
-Otherwise each transport has the same two-step shape as its binary original. First the square,
-whose source is a quadruple product of inverse images, is moved to one whose source is the
-inverse image of a quadruple product by precomposition with the iterated product comparison;
-this is an isomorphism because `f⁻¹` is left exact. Then `square_transport_iff` moves it across
-the adjunction. `DCAG.Sheaves.ToposPullback.moduleAdd_map_aux'` and `moduleSMul_map_aux'` enter
-the first step unchanged, and on the direct-image side the scalar squares pick up the unit
-`O ⟶ f_*f⁻¹O` through `DCAG.SheafOfModules.moduleSMulHom_directImage`, again unchanged.
+/-!
+# Trilinear pairings of inverse images of sheaves of modules
 
 ## References
 
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 03D3](https://stacks.math.columbia.edu/tag/03D3)
 -/
 
 @[expose] public noncomputable section
@@ -79,7 +26,7 @@ open DCAG.Sheaves.ToposPushforward
 
 namespace DCAG.SheafOfModules
 
-/-! ## Quadruple product comparisons -/
+/-! ### Quadruple product comparisons -/
 
 section Iterated
 
@@ -88,17 +35,17 @@ universe v u v' u'
 variable {E : Type u} [Category.{v} E] {F : Type u'} [Category.{v'} F]
   [HasFiniteProducts E] [HasFiniteProducts F] (Φ : F ⥤ E)
 
-/-- The iterated product comparison `Φ(((X ⨯ Y) ⨯ Z) ⨯ T) ⟶ ((ΦX ⨯ ΦY) ⨯ ΦZ) ⨯ ΦT`. -/
+/-- The morphism `Φ(((X × Y) × Z) × T) ⟶ ((ΦX × ΦY) × ΦZ) × ΦT`. -/
 def prodComparison₄ (X Y Z T : F) :
     Φ.obj (((X ⨯ Y) ⨯ Z) ⨯ T) ⟶ ((Φ.obj X ⨯ Φ.obj Y) ⨯ Φ.obj Z) ⨯ Φ.obj T :=
   prodComparison Φ ((X ⨯ Y) ⨯ Z) T ≫ prod.map (prodComparison₃ Φ X Y Z) (𝟙 (Φ.obj T))
 
-/-- The iterated product comparison `Φ((X ⨯ (Y ⨯ Z)) ⨯ T) ⟶ (ΦX ⨯ (ΦY ⨯ ΦZ)) ⨯ ΦT`. -/
+/-- The morphism `Φ((X × (Y × Z)) × T) ⟶ (ΦX × (ΦY × ΦZ)) × ΦT`. -/
 def prodComparison₄' (X Y Z T : F) :
     Φ.obj ((X ⨯ (Y ⨯ Z)) ⨯ T) ⟶ (Φ.obj X ⨯ (Φ.obj Y ⨯ Φ.obj Z)) ⨯ Φ.obj T :=
   prodComparison Φ (X ⨯ (Y ⨯ Z)) T ≫ prod.map (prodComparison₃' Φ X Y Z) (𝟙 (Φ.obj T))
 
-/-- The iterated product comparison `Φ((X ⨯ Y) ⨯ (Z ⨯ T)) ⟶ (ΦX ⨯ ΦY) ⨯ (ΦZ ⨯ ΦT)`. -/
+/-- The morphism `Φ((X × Y) × (Z × T)) ⟶ (ΦX × ΦY) × (ΦZ × ΦT)`. -/
 def prodComparison₄'' (X Y Z T : F) :
     Φ.obj ((X ⨯ Y) ⨯ (Z ⨯ T)) ⟶ (Φ.obj X ⨯ Φ.obj Y) ⨯ (Φ.obj Z ⨯ Φ.obj T) :=
   prodComparison Φ (X ⨯ Y) (Z ⨯ T) ≫
@@ -106,24 +53,21 @@ def prodComparison₄'' (X Y Z T : F) :
 
 variable [PreservesFiniteProducts Φ]
 
-/-- The iterated product comparison `DCAG.SheafOfModules.prodComparison₄` is an isomorphism
-when the functor preserves finite products. -/
+/-- `prodComparison₄` is an isomorphism if `Φ` preserves finite products. -/
 instance isIso_prodComparison₄ (X Y Z T : F) : IsIso (prodComparison₄ Φ X Y Z T) := by
   have h₁ : IsIso (prodComparison Φ ((X ⨯ Y) ⨯ Z) T) := by
     rw [← PreservesLimitPair.iso_hom]; infer_instance
   rw [prodComparison₄]
   infer_instance
 
-/-- The iterated product comparison `DCAG.SheafOfModules.prodComparison₄'` is an isomorphism
-when the functor preserves finite products. -/
+/-- `prodComparison₄'` is an isomorphism if `Φ` preserves finite products. -/
 instance isIso_prodComparison₄' (X Y Z T : F) : IsIso (prodComparison₄' Φ X Y Z T) := by
   have h₁ : IsIso (prodComparison Φ (X ⨯ (Y ⨯ Z)) T) := by
     rw [← PreservesLimitPair.iso_hom]; infer_instance
   rw [prodComparison₄']
   infer_instance
 
-/-- The iterated product comparison `DCAG.SheafOfModules.prodComparison₄''` is an isomorphism
-when the functor preserves finite products. -/
+/-- `prodComparison₄''` is an isomorphism if `Φ` preserves finite products. -/
 instance isIso_prodComparison₄'' (X Y Z T : F) : IsIso (prodComparison₄'' Φ X Y Z T) := by
   have h₁ : IsIso (prodComparison Φ (X ⨯ Y) (Z ⨯ T)) := by
     rw [← PreservesLimitPair.iso_hom]; infer_instance
@@ -136,8 +80,7 @@ instance isIso_prodComparison₄'' (X Y Z T : F) : IsIso (prodComparison₄'' Φ
 
 variable {Φ}
 
-/-- A binary operation on the first two of four factors, read through the iterated product
-comparison. -/
+/-- `prodComparison₄` respects an operation on the first two factors. -/
 lemma prodComparison₄_comp_prodMap {X Y X' Z T : F} (opO : X ⨯ Y ⟶ X')
     (opΦ : Φ.obj X ⨯ Φ.obj Y ⟶ Φ.obj X')
     (hop : prodComparison Φ X Y ≫ opΦ = Φ.map opO) :
@@ -147,8 +90,7 @@ lemma prodComparison₄_comp_prodMap {X Y X' Z T : F} (opO : X ⨯ Y ⟶ X')
     prodComparison₃_comp_prodMap opO opΦ hop]
   refine prod.hom_ext ?_ ?_ <;> simp [prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
-/-- A binary operation on the second and third of four factors, read through the iterated
-product comparison. -/
+/-- `prodComparison₄'` respects an operation on the second and third factors. -/
 lemma prodComparison₄'_comp_prodMap {X Y Z Z' T : F} (opO : Y ⨯ Z ⟶ Z')
     (opΦ : Φ.obj Y ⨯ Φ.obj Z ⟶ Φ.obj Z')
     (hop : prodComparison Φ Y Z ≫ opΦ = Φ.map opO) :
@@ -158,8 +100,7 @@ lemma prodComparison₄'_comp_prodMap {X Y Z Z' T : F} (opO : Y ⨯ Z ⟶ Z')
     prodComparison₃'_comp_prodMap opO opΦ hop]
   refine prod.hom_ext ?_ ?_ <;> simp [prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
-/-- A binary operation on the last two of four factors, read through the iterated product
-comparison. -/
+/-- `prodComparison₄''` respects an operation on the last two factors. -/
 lemma prodComparison₄''_comp_prodMap {X Y Z T T' : F} (opO : Z ⨯ T ⟶ T')
     (opΦ : Φ.obj Z ⨯ Φ.obj T ⟶ Φ.obj T')
     (hop : prodComparison Φ Z T ≫ opΦ = Φ.map opO) :
@@ -168,8 +109,7 @@ lemma prodComparison₄''_comp_prodMap {X Y Z T T' : F} (opO : Z ⨯ T ⟶ T')
   rw [prodComparison₄'', Category.assoc, prod.map_map, Category.comp_id, hop]
   refine prod.hom_ext ?_ ?_ <;> simp [prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
-/-- Keeping the first, third and fourth of four factors, read through the iterated product
-comparison. -/
+/-- `prodComparison₄` respects the projection to the first, third and fourth factors. -/
 lemma prodComparison₄_comp_liftFstFstFst {X Y Z T : F} :
     prodComparison₄ Φ X Y Z T ≫
         prod.lift (prod.lift (prod.fst ≫ prod.fst ≫ prod.fst) (prod.fst ≫ prod.snd))
@@ -180,8 +120,7 @@ lemma prodComparison₄_comp_liftFstFstFst {X Y Z T : F} :
   refine prod.hom_ext (prod.hom_ext ?_ ?_) ?_ <;>
     simp [prodComparison₄, prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
-/-- Keeping the second, third and fourth of four factors, read through the iterated product
-comparison. -/
+/-- `prodComparison₄` respects the projection to the second, third and fourth factors. -/
 lemma prodComparison₄_comp_liftFstFstSnd {X Y Z T : F} :
     prodComparison₄ Φ X Y Z T ≫
         prod.lift (prod.lift (prod.fst ≫ prod.fst ≫ prod.snd) (prod.fst ≫ prod.snd))
@@ -193,14 +132,13 @@ lemma prodComparison₄_comp_liftFstFstSnd {X Y Z T : F} :
     simp [prodComparison₄, prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
 omit [PreservesFiniteProducts Φ] in
-/-- Keeping only the first of four factors, read through the iterated product comparison. -/
+/-- `prodComparison₄` respects the projection to the first factor. -/
 lemma prodComparison₄_comp_fstFstFst {X Y Z T : F} :
     prodComparison₄ Φ X Y Z T ≫ (prod.fst ≫ prod.fst ≫ prod.fst) =
       Φ.map (prod.fst ≫ prod.fst ≫ prod.fst) ≫ 𝟙 (Φ.obj X) := by
   simp [prodComparison₄, prodComparison₃, ← Functor.map_comp]
 
-/-- Keeping the first, second and fourth factors, read through the iterated product comparison
-of the middle association. -/
+/-- `prodComparison₄'` respects the projection to the first, second and fourth factors. -/
 lemma prodComparison₄'_comp_liftSndFst {X Y Z T : F} :
     prodComparison₄' Φ X Y Z T ≫
         prod.lift (prod.lift (prod.fst ≫ prod.fst) (prod.fst ≫ prod.snd ≫ prod.fst))
@@ -212,8 +150,7 @@ lemma prodComparison₄'_comp_liftSndFst {X Y Z T : F} :
     simp [prodComparison₄', prodComparison₃, prodComparison₃', ← Functor.map_comp,
       ← Functor.map_comp_assoc]
 
-/-- Keeping the first, third and fourth factors, read through the iterated product comparison
-of the middle association. -/
+/-- `prodComparison₄'` respects the projection to the first, third and fourth factors. -/
 lemma prodComparison₄'_comp_liftSndSnd {X Y Z T : F} :
     prodComparison₄' Φ X Y Z T ≫
         prod.lift (prod.lift (prod.fst ≫ prod.fst) (prod.fst ≫ prod.snd ≫ prod.snd))
@@ -226,15 +163,13 @@ lemma prodComparison₄'_comp_liftSndSnd {X Y Z T : F} :
       ← Functor.map_comp_assoc]
 
 omit [PreservesFiniteProducts Φ] in
-/-- Keeping only the second of four factors, read through the iterated product comparison of
-the middle association. -/
+/-- `prodComparison₄'` respects the projection to the second factor. -/
 lemma prodComparison₄'_comp_fstSndFst {X Y Z T : F} :
     prodComparison₄' Φ X Y Z T ≫ (prod.fst ≫ prod.snd ≫ prod.fst) =
       Φ.map (prod.fst ≫ prod.snd ≫ prod.fst) ≫ 𝟙 (Φ.obj Y) := by
   simp [prodComparison₄', prodComparison₃', ← Functor.map_comp]
 
-/-- Keeping the first, second and third factors, read through the iterated product comparison
-of the right association. -/
+/-- `prodComparison₄''` respects the projection to the first, second and third factors. -/
 lemma prodComparison₄''_comp_liftSndFst {X Y Z T : F} :
     prodComparison₄'' Φ X Y Z T ≫
         prod.lift (prod.lift (prod.fst ≫ prod.fst) (prod.fst ≫ prod.snd))
@@ -245,8 +180,7 @@ lemma prodComparison₄''_comp_liftSndFst {X Y Z T : F} :
   refine prod.hom_ext (prod.hom_ext ?_ ?_) ?_ <;>
     simp [prodComparison₄'', prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
-/-- Keeping the first, second and fourth factors, read through the iterated product comparison
-of the right association. -/
+/-- `prodComparison₄''` respects the projection to the first, second and fourth factors. -/
 lemma prodComparison₄''_comp_liftSndSnd {X Y Z T : F} :
     prodComparison₄'' Φ X Y Z T ≫
         prod.lift (prod.lift (prod.fst ≫ prod.fst) (prod.fst ≫ prod.snd))
@@ -258,8 +192,7 @@ lemma prodComparison₄''_comp_liftSndSnd {X Y Z T : F} :
     simp [prodComparison₄'', prodComparison₃, ← Functor.map_comp, ← Functor.map_comp_assoc]
 
 omit [PreservesFiniteProducts Φ] in
-/-- Keeping only the third of four factors, read through the iterated product comparison of the
-right association. -/
+/-- `prodComparison₄''` respects the projection to the third factor. -/
 lemma prodComparison₄''_comp_sndFst {X Y Z T : F} :
     prodComparison₄'' Φ X Y Z T ≫ (prod.snd ≫ prod.fst) =
       Φ.map (prod.snd ≫ prod.fst) ≫ 𝟙 (Φ.obj Z) := by
@@ -267,7 +200,7 @@ lemma prodComparison₄''_comp_sndFst {X Y Z T : F} :
 
 end Iterated
 
-/-! ## The six trilinearity squares along a morphism of topoi -/
+/-! ### The six trilinearity squares along a morphism of topoi -/
 
 section InverseImage
 
@@ -283,11 +216,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 variable (O : Sheaf K RingCat.{w'})
   (F G H : SheafOfModules.{w'} O) (N : SheafOfModules.{w} (inverseImageRingSheaf f O))
 
-/-- The bijection between triple pairings of the inverse images of three sheaves of modules and
-triple pairings of the three sheaves themselves with values in the direct image: compose with
-the iterated product comparison of `f⁻¹`, which is an isomorphism because `f⁻¹` is left exact,
-and transpose across the adjunction `f⁻¹ ⊣ f_*`. The three-variable form of
-`DCAG.SheafOfModules.inverseImagePairingEquiv`. -/
+/-- Pairings of three inverse images with values in `N` are pairings with values in `f_* N`. -/
 def inverseImagePairingEquiv₃ :
     ((f.inverseImage.obj (moduleSheaf O F) ⨯ f.inverseImage.obj (moduleSheaf O G)) ⨯
         f.inverseImage.obj (moduleSheaf O H) ⟶
@@ -306,9 +235,7 @@ def inverseImagePairingEquiv₃ :
     simp only [IsIso.hom_inv_id_assoc]
     exact Equiv.apply_symm_apply _ _
 
-/-- `DCAG.SheafOfModules.inverseImagePairingEquiv₃` sends a triple pairing of the inverse
-images to the transpose across `f⁻¹ ⊣ f_*` of its composite with the iterated product
-comparison of `f⁻¹`. -/
+/-- `inverseImagePairingEquiv₃ q` is the adjoint of `q`. -/
 @[simp]
 lemma inverseImagePairingEquiv₃_apply
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
@@ -320,7 +247,7 @@ lemma inverseImagePairingEquiv₃_apply
         (prodComparison₃ f.inverseImage (moduleSheaf O F) (moduleSheaf O G)
           (moduleSheaf O H) ≫ q) := rfl
 
-/-- Transport of an additivity square with values in `N` across the adjunction `f⁻¹ ⊣ f_*`. -/
+/-- A square of additivity commutes if and only if its adjoint does. -/
 private lemma add_square_transport_iff {Y A A₁ A₂ : Sheaf K (Type w')} {P : Sheaf J (Type w)}
     (γ : f.inverseImage.obj Y ⟶ P) [IsIso γ]
     (L D₁ D₂ : P ⟶ moduleSheaf (inverseImageRingSheaf f O) N)
@@ -337,8 +264,7 @@ private lemma add_square_transport_iff {Y A A₁ A₂ : Sheaf K (Type w')} {P : 
   square_transport_iff f.adj γ L D₁ D₂ a a₁ a₂ m d₁ d₂ _ _
     (moduleAdd_map_aux' K f.pushforward (inverseImageRingSheaf f O) N).symm hL h₁ h₂
 
-/-- Transport of a scalar-compatibility square with values in `N` across the adjunction
-`f⁻¹ ⊣ f_*`, the scalars on the direct-image side acting through the unit `O ⟶ f_*f⁻¹O`. -/
+/-- A square of scalars commutes if and only if its adjoint does. -/
 private lemma smul_square_transport_iff {Y A A₂ : Sheaf K (Type w')} {P : Sheaf J (Type w)}
     (γ : f.inverseImage.obj Y ⟶ P) [IsIso γ]
     (L : P ⟶ moduleSheaf (inverseImageRingSheaf f O) N)
@@ -361,8 +287,7 @@ private lemma smul_square_transport_iff {Y A A₂ : Sheaf K (Type w')} {P : Shea
     (Eq.congr rfl ?_)
   exact lift_comp_prodMap_eq _ _ d₁ _ _ (moduleSMulHom_directImage f O N)
 
-/-- Additivity in the first argument of a triple pairing transports across the adjunction
-`f⁻¹ ⊣ f_*`. -/
+/-- A pairing is additive in the first variable if and only if its adjoint is. -/
 lemma inverseImage_addLeftSquare₃_iff
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -383,8 +308,7 @@ lemma inverseImage_addLeftSquare₃_iff
     (comp_assoc_eq q prodComparison₄_comp_liftFstFstFst)
     (comp_assoc_eq q prodComparison₄_comp_liftFstFstSnd)
 
-/-- Additivity in the second argument of a triple pairing transports across the adjunction
-`f⁻¹ ⊣ f_*`. -/
+/-- A pairing is additive in the second variable if and only if its adjoint is. -/
 lemma inverseImage_addMidSquare₃_iff
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -405,8 +329,7 @@ lemma inverseImage_addMidSquare₃_iff
     (comp_assoc_eq q prodComparison₄'_comp_liftSndFst)
     (comp_assoc_eq q prodComparison₄'_comp_liftSndSnd)
 
-/-- Additivity in the third argument of a triple pairing transports across the adjunction
-`f⁻¹ ⊣ f_*`. -/
+/-- A pairing is additive in the third variable if and only if its adjoint is. -/
 lemma inverseImage_addRightSquare₃_iff
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -427,9 +350,7 @@ lemma inverseImage_addRightSquare₃_iff
     (comp_assoc_eq q prodComparison₄''_comp_liftSndFst)
     (comp_assoc_eq q prodComparison₄''_comp_liftSndSnd)
 
-/-- Compatibility with scalars in the first argument of a triple pairing transports across the
-adjunction `f⁻¹ ⊣ f_*`, the scalars on the direct-image side acting through the unit
-`O ⟶ f_*f⁻¹O`. -/
+/-- A pairing respects scalars in the first variable if and only if its adjoint does. -/
 lemma inverseImage_smulLeftSquare₃_iff
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -450,9 +371,7 @@ lemma inverseImage_smulLeftSquare₃_iff
     prodComparison₄_comp_fstFstFst
     (comp_assoc_eq q prodComparison₄_comp_liftFstFstSnd)
 
-/-- Compatibility with scalars in the second argument of a triple pairing transports across the
-adjunction `f⁻¹ ⊣ f_*`, the scalars on the direct-image side acting through the unit
-`O ⟶ f_*f⁻¹O`. -/
+/-- A pairing respects scalars in the second variable if and only if its adjoint does. -/
 lemma inverseImage_smulMidSquare₃_iff
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -473,9 +392,7 @@ lemma inverseImage_smulMidSquare₃_iff
     prodComparison₄'_comp_fstSndFst
     (comp_assoc_eq q prodComparison₄'_comp_liftSndSnd)
 
-/-- Compatibility with scalars in the third argument of a triple pairing transports across the
-adjunction `f⁻¹ ⊣ f_*`, the scalars on the direct-image side acting through the unit
-`O ⟶ f_*f⁻¹O`. -/
+/-- A pairing respects scalars in the third variable if and only if its adjoint does. -/
 lemma inverseImage_smulRightSquare₃_iff
     (q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -496,9 +413,8 @@ lemma inverseImage_smulRightSquare₃_iff
     prodComparison₄''_comp_sndFst
     (comp_assoc_eq q prodComparison₄''_comp_liftSndSnd)
 
-/-- **The trilinear pairings of the inverse images are the trilinear pairings into the direct
-image**: `Trilin_{f⁻¹O}(f⁻¹F × f⁻¹G × f⁻¹H, N) = Trilin_O(F × G × H, f_*N)`. The three-variable
-form of `DCAG.SheafOfModules.inverseImageBilinearEquiv`. -/
+/-- Trilinear pairings of three inverse images with values in `N` are trilinear pairings with values
+in `f_* N`. -/
 def inverseImageTrilinearEquiv :
     { q : (moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj F) ⨯
           moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G)) ⨯
@@ -517,5 +433,3 @@ def inverseImageTrilinearEquiv :
 end InverseImage
 
 end DCAG.SheafOfModules
-
-end

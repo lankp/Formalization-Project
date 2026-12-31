@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/ProperCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -18,46 +19,15 @@ public import Preliminaries.SitesAndSheaves.Hypercover.ZeroOver
 /-!
 # Finite coproducts of proper morphisms
 
-A finite coproduct of proper morphisms with a common target is proper: if `g j : X j ⟶ T` is
-proper for every member of a finite family, then so is
-`CategoryTheory.Limits.Sigma.desc g : ∐ X ⟶ T`.
-
-Properness is not local at the source, so `AlgebraicGeometry.IsZariskiLocalAtSource.sigmaDesc`
-does not apply, and Mathlib carries no coproduct-stability statement for any morphism property
-of schemes beyond that one. The three constituents of properness are therefore treated
-separately.
+For a finite family of proper morphisms of schemes, the induced morphism from the coproduct of the
+sources to a common target, and the morphism between the coproducts, are proper.
 
 ## Main results
 
-* `AlgebraicGeometry.universallyClosed_sigmaDesc`: a finite coproduct of universally closed
-  morphisms is universally closed.
-* `AlgebraicGeometry.isProper_sigmaDesc`: a finite coproduct of proper morphisms is proper.
-* `AlgebraicGeometry.isProper_sigmaMap`: the coproduct of a finite family of proper morphisms,
-  as a morphism between the two coproducts, is proper.
-
-## Implementation notes
-
-`AlgebraicGeometry.LocallyOfFiniteType` is local at the source, so that constituent is
-immediate. For the other two, write `Sigma.desc g = Sigma.map g ≫ Sigma.desc (fun _ ↦ 𝟙 T)`.
-
-* `AlgebraicGeometry.UniversallyClosed` is handled directly rather than through that
-  factorisation. Pullbacks distribute over finite coproducts, because `Scheme` is finitary
-  extensive (`CategoryTheory.FinitaryExtensive`), so any base change of `Sigma.desc g` is, up to
-  isomorphism, the coproduct of the base changes of the `g j`. A set closed in a finite
-  coproduct meets each summand in a closed set, and a *finite* union of closed sets is closed;
-  this is `AlgebraicGeometry.isClosedMap_of_sigma`, and it is the only place finiteness of the
-  index type is really used for this constituent.
-* `AlgebraicGeometry.IsSeparated` is handled through the factorisation. The van Kampen property
-  of finite coproducts identifies `g j` with the base change of `Sigma.map g` along
-  `Sigma.ι _ j`, and separatedness is local at the target, which settles the first factor. The
-  second factor `∐_{j} T ⟶ T` is an *affine* morphism — the preimage of an affine open `U` is
-  the disjoint union of the finitely many copies of `U`, which is affine by
-  `AlgebraicGeometry.IsAffineOpen.iSup_of_disjoint` — and affine morphisms are separated.
-
-## References
-
-* [Stacks Project, Tag 01W6](https://stacks.math.columbia.edu/tag/01W6)
-* [Stacks Project, Tag 0DBF](https://stacks.math.columbia.edu/tag/0DBF)
+* `AlgebraicGeometry.isProper_sigmaDesc`: a common target.
+* `AlgebraicGeometry.universallyClosed_sigmaDesc`: a common target, for universally closed
+  morphisms.
+* `AlgebraicGeometry.isProper_sigmaMap`: the morphism between the coproducts.
 -/
 
 @[expose] public section
@@ -70,10 +40,8 @@ namespace AlgebraicGeometry
 
 variable {ι : Type v} [Finite ι] {T : Scheme.{u}} {X : ι → Scheme.{u}}
 
-/-- A morphism out of a finite coproduct of schemes is a closed map as soon as its restriction
-to each summand is. Finiteness of the index type is essential: the image of a closed set is the
-union over the summands of the images of its (closed) traces, and only a finite union of closed
-sets is closed. -/
+/-- A morphism from a finite coproduct of schemes is closed if its restriction to every summand is
+closed. -/
 theorem isClosedMap_of_sigma {W : Scheme.{u}} {Z : ι → Scheme.{u}} (k : (∐ Z) ⟶ W)
     (hk : ∀ j, IsClosedMap (Sigma.ι Z j ≫ k).base) : IsClosedMap k.base := by
   intro C hC
@@ -90,8 +58,8 @@ theorem isClosedMap_of_sigma {W : Scheme.{u}} {Z : ι → Scheme.{u}} (k : (∐ 
   rw [key]
   exact isClosed_iUnion_of_finite fun j => hk j _ (hC.preimage (Sigma.ι Z j).continuous)
 
-/-- A finite coproduct of universally closed morphisms with a common target is universally
-closed. -/
+/-- For a finite family of universally closed morphisms with a common target, the morphism from the
+coproduct is universally closed. -/
 theorem universallyClosed_sigmaDesc (g : ∀ j, X j ⟶ T) [∀ j, UniversallyClosed (g j)] :
     UniversallyClosed (Sigma.desc g) := by
   rw [universallyClosed_eq]
@@ -112,16 +80,14 @@ theorem universallyClosed_sigmaDesc (g : ∀ j, X j ⟶ T) [∀ j, UniversallyCl
   rw [show Sigma.ι P j ≫ k = pullback.fst i₂ (g j) from Cofan.IsColimit.fac _ _ _]
   exact Scheme.Hom.isClosedMap _
 
-/-- A finite coproduct of morphisms that are locally of finite type is locally of finite type.
-This holds for an arbitrary index type, since being locally of finite type is local at the
-source. -/
+/-- For a family of morphisms locally of finite type with a common target, the morphism from the
+coproduct is locally of finite type. -/
 theorem locallyOfFiniteType_sigmaDesc {ι : Type v} [Small.{u} ι] {X : ι → Scheme.{u}}
     (g : ∀ j, X j ⟶ T) [∀ j, LocallyOfFiniteType (g j)] :
     LocallyOfFiniteType (Sigma.desc g) :=
   HasRingHomProperty.instIsZariskiLocalAtSource.sigmaDesc fun _ => inferInstance
 
-/-- The preimage of an open `U` under the codiagonal `∐_{j} T ⟶ T` of a family of copies of `T`
-is the disjoint union of the copies of `U`. -/
+/-- The preimage of an open `U` under the codiagonal `∐ T ⟶ T` is the union of the copies of `U`. -/
 theorem preimage_sigmaDesc_id (T : Scheme.{u}) (U : T.Opens) :
     (Sigma.desc (fun _ : ι => 𝟙 T)) ⁻¹ᵁ U = ⨆ j : ι, (Sigma.ι (fun _ : ι => T) j) ''ᵁ U := by
   have key : ∀ j : ι, (Sigma.ι (fun _ : ι => T) j) ''ᵁ U
@@ -140,8 +106,7 @@ theorem preimage_sigmaDesc_id (T : Scheme.{u}) (U : T.Opens) :
         rw [iSup_inf_eq]
         exact iSup_congr fun j => (key j).symm
 
-/-- The codiagonal `∐_{j} T ⟶ T` of a finite family of copies of `T` is an affine morphism: the
-preimage of an affine open is a finite disjoint union of affine opens. -/
+/-- The codiagonal `∐ T ⟶ T` of a finite family of copies of `T` is affine. -/
 theorem isAffineHom_sigmaDesc_id (T : Scheme.{u}) :
     IsAffineHom (Sigma.desc (fun _ : ι => 𝟙 T)) := by
   refine ⟨fun U hU => ?_⟩
@@ -153,9 +118,8 @@ theorem isAffineHom_sigmaDesc_id (T : Scheme.{u}) :
   exact IsAffineOpen.iSup_of_disjoint (fun j => hU.image_of_isOpenImmersion _)
     fun j l hjl => (disjoint_opensRange_sigmaι (fun _ : ι => T) j l hjl).mono (hsub j) (hsub l)
 
-/-- Each member of a finite family is the base change of the induced morphism of coproducts
-along the corresponding coproduct inclusion of the target. This is the van Kampen property of
-finite coproducts in `Scheme`. -/
+/-- Each member of a finite family of morphisms is the base change of the morphism of coproducts
+along the inclusion of its target. -/
 theorem isPullback_sigmaMap {Y : ι → Scheme.{u}} (g : ∀ j, X j ⟶ Y j) (j : ι) :
     IsPullback (Sigma.ι X j) (g j) (Limits.Sigma.map g) (Sigma.ι Y j) := by
   have hvk := FinitaryExtensive.isVanKampen_finiteCoproducts (coproductIsCoproduct Y)
@@ -166,8 +130,7 @@ theorem isPullback_sigmaMap {Y : ι → Scheme.{u}} (g : ∀ j, X j ⟶ Y j) (j 
     obtain ⟨l⟩ := l
     simp
 
-/-- The coproduct of a finite family of proper morphisms, viewed as a morphism `∐ X ⟶ ∐ Y`
-between the coproducts, is proper. -/
+/-- The morphism of coproducts `∐ X ⟶ ∐ Y` of a finite family of proper morphisms is proper. -/
 theorem isProper_sigmaMap {Y : ι → Scheme.{u}} (g : ∀ j, X j ⟶ Y j) [∀ j, IsProper (g j)] :
     IsProper (Limits.Sigma.map g) := by
   have hg : ∀ j, IsProper (g j) := fun j => inferInstance
@@ -178,13 +141,14 @@ theorem isProper_sigmaMap {Y : ι → Scheme.{u}} (g : ∀ j, X j ⟶ Y j) [∀ 
     (isPullback_sigmaMap g j).isoPullback_hom_snd]
   exact hg j
 
-/-- `Sigma.desc g` factors as the induced morphism of coproducts followed by the codiagonal. -/
+/-- The morphism `Sigma.desc g` is the morphism of coproducts followed by the codiagonal. -/
 theorem sigmaDesc_eq_sigmaMap_comp (g : ∀ j, X j ⟶ T) :
     Sigma.desc g = Limits.Sigma.map g ≫ Sigma.desc (fun _ : ι => 𝟙 T) := by
   ext j
   simp
 
-/-- **A finite coproduct of proper morphisms with a common target is proper.** -/
+/-- For a finite family of proper morphisms with a common target, the morphism from the coproduct is
+proper. -/
 theorem isProper_sigmaDesc (g : ∀ j, X j ⟶ T) [∀ j, IsProper (g j)] :
     IsProper (Sigma.desc g) := by
   have h₁ : UniversallyClosed (Sigma.desc g) := universallyClosed_sigmaDesc g

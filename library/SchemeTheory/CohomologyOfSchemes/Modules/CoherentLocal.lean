@@ -2,79 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/CoherentLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
 
 /-!
-# Coherence of a sheaf of modules on a scheme is local on the base
+# Finite type and coherence on open subschemes
 
-Let `X` be a scheme and `M` an `𝒪_X`-module. With restriction to an open subscheme written as
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor` along its inclusion, the restriction of a
-coherent module to an open subscheme is coherent, and a module whose restrictions to the members
-of an open covering are all coherent is coherent.
+Let `M` be a module on a scheme `X`.
 
-## Main definitions
-
-* `AlgebraicGeometry.Modules.restrictCompIso`: two iterated restrictions of `M` along equal
-  composites of open immersions agree.
-* `AlgebraicGeometry.Modules.resOpen`: an open immersion `f`, restricted to the preimage of an
-  open `U` of the target, read as a morphism into the open subscheme `U`.
-* `AlgebraicGeometry.Modules.KernelIsFiniteType`: the second condition of [Stacks, Tag 01BV] for
-  a single sheaf of modules on a scheme — the kernel of every morphism into it from a finite free
-  sheaf of modules is of finite type.
-
-## Main results
-
-* `AlgebraicGeometry.Modules.isCoherent_restrict`: **coherence passes to open subschemes.**
-* `AlgebraicGeometry.Modules.isCoherent_of_restrict`: **coherence is local on the base.**
-* `AlgebraicGeometry.Modules.isCoherent_iff`: [Stacks, Tag 01BV] read on open subschemes — a
-  module is coherent exactly when it is of finite type and, over every open subscheme, the kernel
-  of every morphism into its restriction from a finite free module is of finite type.
-* `AlgebraicGeometry.Modules.isFiniteType_restrict` and
-  `AlgebraicGeometry.Modules.isFiniteType_of_restrict`: finite type passes to open subschemes and
-  is local on a scheme.
-* `AlgebraicGeometry.Modules.isFiniteType_equivOver_functor`,
-  `AlgebraicGeometry.Modules.isFiniteType_equivOver_inverse`,
-  `AlgebraicGeometry.Modules.isFiniteType_overEquiv_functor` and
-  `AlgebraicGeometry.Modules.isFiniteType_overEquiv_inverse`: being of finite type transports both
-  ways across the equivalence between modules on the slice site over an open and modules on the
-  open subscheme.
-* `AlgebraicGeometry.Modules.preservesFiniteLimits_restrictFunctor`,
-  `AlgebraicGeometry.Modules.preservesColimits_restrictFunctor` and
-  `AlgebraicGeometry.Modules.preservesZeroMorphisms_restrictFunctor`: restriction along an open
-  immersion is left exact, preserves colimits and preserves zero morphisms.
-
-## Implementation notes
-
-The namespace is `AlgebraicGeometry.Modules` rather than one under `DCAG`: inside `DCAG.*` the
-name `SheafOfModules.IsCoherent` resolves to `DCAG.SheafOfModules.IsCoherent`, a different
-constant from the root `SheafOfModules.IsCoherent` that every statement here is about.
-
-`DCAG.SheafOfModules.isFiniteType_pushforward` is applied with its arguments positional, so that
-the proof of `IsIso φ` on the ring-sheaf morphism is supplied rather than searched for: instance
-search does not find it.
-
-The instances `PreservesColimitsOfShape`, `PreservesFiniteLimits` and `PreservesZeroMorphisms`
-for the `Scheme.Modules` restriction and `overEquiv` functors are not found by instance search, so
-each is bound by a `have` and passed by name to
-`DCAG.AlgebraicGeometry.CoherentKernel.mapFreeHom` and `kernelMapFreeIso`.
+* `AlgebraicGeometry.Modules.isFiniteType_of_restrict`: finite type is a local property.
+* `AlgebraicGeometry.Modules.isCoherent_restrict`,
+  `AlgebraicGeometry.Modules.isCoherent_of_restrict`: the same for coherent modules.
+* `AlgebraicGeometry.Modules.isCoherent_iff`: `M` is coherent if and only if it is of finite type
+  and, on every open subscheme, the kernel of every morphism from a finite free module to the
+  restriction of `M` is of finite type.
 
 ## References
 
 * [Stacks Project, Tag 01BV](https://stacks.math.columbia.edu/tag/01BV)
-* [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
-* [Stacks Project, Tag 01BD](https://stacks.math.columbia.edu/tag/01BD)
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits SheafOfModules TopologicalSpace AlgebraicGeometry
-open DCAG.AlgebraicGeometry.CoherentTFAE (generatingSectionsRestrict restrictIsoSelf
-  isFiniteType_of_restrict_generatingSections)
+open DCAG.AlgebraicGeometry.CoherentTFAE (generatingSectionsRestrict isFiniteType_restrict
+  isFiniteType_of_restrict_generatingSections restrictIsoSelf)
 open AlgebraicGeometry.Scheme.Modules (restrictFunctor restrictFunctorComp restrictFunctorCongr
   restrictFunctorId overEquiv overFunctorEquiv restrictUnitIso)
 
@@ -84,7 +43,8 @@ namespace AlgebraicGeometry.Modules
 
 variable {X : Scheme.{u}}
 
-/-- Two iterated restrictions of `M` along equal composites agree. -/
+/-- The restrictions of `M` along two composites of open immersions that are equal are isomorphic.
+-/
 noncomputable def restrictCompIso {Y Y' Z : Scheme.{u}} (M : X.Modules)
     (a : Y ⟶ X) [IsOpenImmersion a] (b : Z ⟶ Y) [IsOpenImmersion b]
     (a' : Y' ⟶ X) [IsOpenImmersion a'] (b' : Z ⟶ Y') [IsOpenImmersion b']
@@ -94,8 +54,7 @@ noncomputable def restrictCompIso {Y Y' Z : Scheme.{u}} (M : X.Modules)
   ((restrictFunctorComp b a).app M).symm ≪≫ (restrictFunctorCongr h).app M ≪≫
     (restrictFunctorComp b' a').app M
 
-/-- An open immersion `f`, restricted to the preimage of an open `U`, as a morphism into the
-open subscheme `U`. -/
+/-- The open immersion of `f ⁻¹ᵁ U` into `U` induced by an open immersion `f`. -/
 noncomputable def resOpen {Z : Scheme.{u}} (f : Z ⟶ X) [IsOpenImmersion f] (U : X.Opens) :
     (f ⁻¹ᵁ U).toScheme ⟶ U.toScheme :=
   (f.isoImage (f ⁻¹ᵁ U)).hom ≫ X.homOfLE (f.image_preimage_le U)
@@ -106,24 +65,18 @@ instance isOpenImmersion_resOpen {Z : Scheme.{u}} (f : Z ⟶ X) [IsOpenImmersion
   inferInstanceAs (IsOpenImmersion
     ((f.isoImage (f ⁻¹ᵁ U)).hom ≫ X.homOfLE (f.image_preimage_le U)))
 
-/-- `resOpen f U` followed by the inclusion of `U` is the inclusion of `f ⁻¹ᵁ U` followed by
-`f`. -/
+/-- `resOpen f U` followed by the inclusion of `U` is the inclusion of `f ⁻¹ᵁ U` followed by `f`. -/
 @[reassoc]
 theorem resOpen_comp_ι {Z : Scheme.{u}} (f : Z ⟶ X) [IsOpenImmersion f] (U : X.Opens) :
     resOpen f U ≫ U.ι = (f ⁻¹ᵁ U).ι ≫ f := by
   rw [resOpen, Category.assoc, Scheme.homOfLE_ι, Scheme.Hom.isoImage_hom_ι]
 
-/-- The functor of `overEquiv V` is a left adjoint. -/
-noncomputable instance isLeftAdjointOverEquivFunctor (V : X.Opens) :
-    Functor.IsLeftAdjoint (overEquiv V).functor :=
-  (overEquiv V).toAdjunction.isLeftAdjoint
-
 /-- Generating sections of `M.over V` give generating sections of `M.restrict V.ι`. -/
 noncomputable def generatingSectionsRestrictOfOver (V : X.Opens) (M : X.Modules)
     (σ : (M.over V).GeneratingSections) : ((restrictFunctor V.ι).obj M).GeneratingSections :=
   have hcolim : PreservesColimitsOfSize.{u, u} (overEquiv V).functor := inferInstance
-  DCAG.AlgebraicGeometry.CoherentKernel.generatingSectionsOfMap
-    (hcolimΨ := hcolim) (overEquiv V).functor (Iso.refl _) ((overFunctorEquiv V).app M) σ
+  GeneratingSections.equivOfIso ((overFunctorEquiv V).app M)
+    (@GeneratingSections.map _ _ _ _ _ _ _ _ _ _ _ _ _ σ (overEquiv V).functor hcolim (Iso.refl _))
 
 /-- `generatingSectionsRestrictOfOver` keeps the index type of the generating sections. -/
 @[simp]
@@ -131,44 +84,7 @@ theorem generatingSectionsRestrictOfOver_I (V : X.Opens) (M : X.Modules)
     (σ : (M.over V).GeneratingSections) : (generatingSectionsRestrictOfOver V M σ).I = σ.I :=
   rfl
 
-section TopCatLevel
-
-variable {T : TopCat.{u}} (U : Opens T) (R : T.Sheaf RingCat.{u})
-
-/-- The functor of `Opens.sheafOfModulesEquivOver U R` sends a module of finite type to a module
-of finite type. -/
-theorem isFiniteType_equivOver_functor
-    {N : SheafOfModules.{u} (R.over U)} (h : N.IsFiniteType) :
-    ((Opens.sheafOfModulesEquivOver U R).functor.obj N).IsFiniteType :=
-  @DCAG.SheafOfModules.isFiniteType_pushforward _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    U.overEquivalence.inverse _ _ _ _ (U.overPullbackSheafEquivOver.app R).inv
-    (Iso.isIso_inv _) (Iso.refl _) _ h
-
-/-- The inverse of `Opens.sheafOfModulesEquivOver U R` sends a module of finite type to a module
-of finite type. -/
-theorem isFiniteType_equivOver_inverse
-    {N : SheafOfModules.{u} (U.sheafRestrict.obj R)} (h : N.IsFiniteType) :
-    ((Opens.sheafOfModulesEquivOver U R).inverse.obj N).IsFiniteType :=
-  @DCAG.SheafOfModules.isFiniteType_pushforward _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    U.overEquivalence.functor _ _ _ _ (U.sheafRestrictSheafEquivOver.app R).inv
-    (Iso.isIso_inv _) (Opens.sheafOfModulesEquivOverInverseUnit U R) _ h
-
-end TopCatLevel
-
-/-! ### Finite type across `overEquiv`, and on open subschemes -/
-
-/-- The functor of `overEquiv V` sends a module of finite type on the slice site over `V` to a
-module of finite type on the open subscheme `V`. -/
-theorem isFiniteType_overEquiv_functor {V : X.Opens}
-    {N : SheafOfModules.{u} (X.ringCatSheaf.over V)} (h : N.IsFiniteType) :
-    ((overEquiv V).functor.obj N).IsFiniteType :=
-  isFiniteType_equivOver_functor V X.ringCatSheaf h
-
-/-- The inverse of `overEquiv V` sends a module of finite type on the open subscheme `V` to a
-module of finite type on the slice site over `V`. -/
-theorem isFiniteType_overEquiv_inverse {V : X.Opens} {N : V.toScheme.Modules}
-    (h : N.IsFiniteType) : ((overEquiv V).inverse.obj N).IsFiniteType :=
-  isFiniteType_equivOver_inverse V X.ringCatSheaf h
+/-! ### Modules of finite type -/
 
 /-- A module of finite type on a scheme is, on each member of some open covering, generated by
 finitely many sections of its restriction. -/
@@ -181,31 +97,22 @@ theorem exists_isOpenCover_generatingSections (M : X.Modules) (h : M.IsFiniteTyp
     fun i => generatingSectionsRestrictOfOver (d.X i) M (d.generators i),
     fun i => (hd.isFiniteType i).finite⟩
 
-/-- **Finite type is preserved by restriction along an open immersion.** -/
-theorem isFiniteType_restrict {Z : Scheme.{u}} (f : Z ⟶ X) [IsOpenImmersion f] (M : X.Modules)
-    (h : M.IsFiniteType) : ((restrictFunctor f).obj M).IsFiniteType := by
-  obtain ⟨I, U, hU, σ, hσ⟩ := exists_isOpenCover_generatingSections M h
-  refine isFiniteType_of_restrict_generatingSections _ (fun i => f ⁻¹ᵁ U i)
-    (IsOpenCover.mk (f.iSup_preimage_eq_top hU)) (fun i => ?_) (fun i => ?_)
-  · exact GeneratingSections.equivOfIso
-      (restrictCompIso M (U i).ι (resOpen f (U i)) f (f ⁻¹ᵁ U i).ι (resOpen_comp_ι f (U i)))
-      (generatingSectionsRestrict (resOpen f (U i)) (σ i))
-  · exact hσ i
-
-/-- Finite type is invariant under isomorphism. -/
+/-- A module isomorphic to a module of finite type is of finite type. -/
 theorem isFiniteType_of_iso {Z : Scheme.{u}} {N N' : SheafOfModules.{u} Z.ringCatSheaf}
     (e : N ≅ N') (h : N.IsFiniteType) : N'.IsFiniteType :=
   have := h
   DCAG.SheafOfModules.isFiniteType_of_iso.{u} e
 
-/-- The same, for modules on the slice site over an open. -/
+/-- A module over the slice site at an open that is isomorphic to a module of finite type is of
+finite type. -/
 theorem isFiniteType_of_iso_over {V : X.Opens}
     {N N' : SheafOfModules.{u} (X.ringCatSheaf.over V)} (e : N ≅ N') (h : N.IsFiniteType) :
     N'.IsFiniteType :=
   have := h
   DCAG.SheafOfModules.isFiniteType_of_iso.{u} e
 
-/-- **Finite type is local on a scheme.** -/
+/-- A module whose restrictions to the members of an open covering are of finite type is of finite
+type. -/
 theorem isFiniteType_of_restrict (M : X.Modules) {I : Type u} (U : I → X.Opens)
     (hU : IsOpenCover U) (h : ∀ i, ((restrictFunctor (U i).ι).obj M).IsFiniteType) :
     M.IsFiniteType := by
@@ -228,27 +135,22 @@ theorem isFiniteType_of_restrict (M : X.Modules) {I : Type u} (U : I → X.Opens
   rw [iSup_sigma, ← hU.iSup_eq_top]
   exact iSup_congr key
 
-/-! ### The kernel condition of Tag 01BV, read on open subschemes -/
+/-! ### Kernels of morphisms from finite free modules -/
 
-/-- The second condition of [Stacks, Tag 01BV] for a single sheaf of modules on a scheme: the
-kernel of every morphism into it from a finite free sheaf of modules is of finite type. -/
+/-- The kernel of every morphism from a finite free module to `N` is of finite type. -/
 def KernelIsFiniteType (Z : Scheme.{u}) (N : SheafOfModules.{u} Z.ringCatSheaf) : Prop :=
   ∀ (I : Type u), Finite I → ∀ φ : (free I : SheafOfModules.{u} Z.ringCatSheaf) ⟶ N,
     (kernel φ).IsFiniteType
 
-/-- **Restriction along an open immersion is left exact.** -/
-theorem preservesFiniteLimits_restrictFunctor {Y Z : Scheme.{u}} (f : Z ⟶ Y)
-    [IsOpenImmersion f] : PreservesFiniteLimits (restrictFunctor f) :=
-  DCAG.AlgebraicGeometry.RestrictionExact.preservesFiniteLimits_pushforward.{u} _
-
-/-- The kernel condition is invariant under isomorphism. -/
+/-- The condition `KernelIsFiniteType` is invariant under isomorphism. -/
 theorem kernelIsFiniteType_of_iso {Z : Scheme.{u}} {N N' : SheafOfModules.{u} Z.ringCatSheaf}
     (e : N ≅ N') (h : KernelIsFiniteType Z N) : KernelIsFiniteType Z N' := fun I hI φ =>
   isFiniteType_of_iso (kernel.mapIso (φ ≫ e.inv) φ (Iso.refl _) e (by simp))
     (h I hI (φ ≫ e.inv))
 
-/-- If `Φ` is left exact and preserves finite coproducts, and the kernels of all maps from a
-finite free module to `N ≅ Φ.obj M` are of finite type, then so is `Φ.obj (kernel φ)`. -/
+/-- Let `Φ` be a left exact functor which preserves finite coproducts and free modules, and `N ≅
+Φ.obj M`.  If the kernel of every morphism from a finite free module to `N` is of finite type, then
+so is `Φ.obj (kernel φ)` for a morphism `φ` from a finite free module to `M`. -/
 private theorem isFiniteType_obj_kernel {C D : Type u} [Category.{u} C] [Category.{u} D]
     [HasBinaryProducts C] [HasBinaryProducts D]
     {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -263,25 +165,30 @@ private theorem isFiniteType_obj_kernel {C D : Type u} [Category.{u} C] [Categor
     {M : SheafOfModules.{u} R} (φ : free I ⟶ M) {N : SheafOfModules.{u} S} (α : Φ.obj M ≅ N)
     (h : ∀ ψ : (free I : SheafOfModules.{u} S) ⟶ N, (kernel ψ).IsFiniteType) :
     (Φ.obj (kernel φ)).IsFiniteType :=
-  haveI := hcol
-  haveI := hlim
-  have := h (DCAG.AlgebraicGeometry.CoherentKernel.mapFreeHom Φ η φ α)
-  DCAG.SheafOfModules.isFiniteType_of_iso.{u}
-    (DCAG.AlgebraicGeometry.CoherentKernel.kernelMapFreeIso Φ η φ α).symm
+  have := hcol
+  have := hlim
+  have : Φ.PreservesZeroMorphisms := inferInstance
+  have := h ((mapFreeIso Φ I η).hom ≫ Φ.map φ ≫ α.hom)
+  DCAG.SheafOfModules.isFiniteType_of_iso.{u} (PreservesKernel.iso Φ φ ≪≫
+    (kernel.mapIso ((mapFreeIso Φ I η).hom ≫ Φ.map φ ≫ α.hom) (Φ.map φ) (mapFreeIso Φ I η) α.symm
+      (by simp)).symm).symm
 
-/-- The kernel condition transports along restriction by an isomorphism of schemes. -/
+/-- The condition `KernelIsFiniteType` is preserved by restriction along an isomorphism of schemes.
+-/
 theorem kernelIsFiniteType_restrict_iso {Y Z : Scheme.{u}} (e : Z ≅ Y) (N : Y.Modules)
     (h : KernelIsFiniteType Y N) : KernelIsFiniteType Z ((restrictFunctor e.hom).obj N) := by
   intro I hI φ
   have := hI
   have hcol : PreservesColimitsOfShape (Discrete I) (restrictFunctor e.inv) := inferInstance
-  have hlim := preservesFiniteLimits_restrictFunctor e.inv
+  have hlim : PreservesFiniteLimits (restrictFunctor e.inv) := inferInstance
+  have : ((restrictFunctor e.inv).obj (kernel φ)).IsFiniteType :=
+    isFiniteType_obj_kernel (restrictFunctor e.inv) hcol hlim (restrictUnitIso e.inv).symm φ
+      (restrictIsoSelf e.symm N) (h I hI)
   exact isFiniteType_of_iso (restrictIsoSelf e (kernel φ))
-    (isFiniteType_restrict e.hom ((restrictFunctor e.inv).obj (kernel φ))
-      (isFiniteType_obj_kernel (restrictFunctor e.inv) hcol hlim
-        (restrictUnitIso e.inv).symm φ (restrictIsoSelf e.symm N) (h I hI)))
+    (isFiniteType_restrict e.hom ((restrictFunctor e.inv).obj (kernel φ)))
 
-/-- The kernel condition over every open subscheme gives it over every open immersion. -/
+/-- If the restrictions of `M` to all opens satisfy `KernelIsFiniteType`, then so do its
+restrictions along open immersions. -/
 theorem kernelIsFiniteType_restrict {Z : Scheme.{u}} (M : X.Modules)
     (h : ∀ V : X.Opens, KernelIsFiniteType V.toScheme ((restrictFunctor V.ι).obj M))
     (g : Z ⟶ X) [IsOpenImmersion g] :
@@ -293,11 +200,11 @@ theorem kernelIsFiniteType_restrict {Z : Scheme.{u}} (M : X.Modules)
     restrictFunctorId.app ((restrictFunctor g).obj M)
   rw [Scheme.Hom.isoOpensRange_hom_ι, Category.id_comp]
 
-/-! ### Coherence on open subschemes -/
+/-! ### Coherent modules -/
 
-/-- **[Stacks, Tag 01BV] read on open subschemes.** A sheaf of modules on a scheme is coherent
-exactly when it is of finite type and, over every open subscheme, the kernel of every morphism
-into its restriction from a finite free sheaf of modules is of finite type. -/
+/-- A module on a scheme is coherent if and only if it is of finite type and, on every open
+subscheme, the kernel of every morphism from a finite free module to its restriction is of finite
+type. -/
 theorem isCoherent_iff (M : X.Modules) :
     M.IsCoherent ↔ M.IsFiniteType ∧
       ∀ V : X.Opens, KernelIsFiniteType V.toScheme ((restrictFunctor V.ι).obj M) := by
@@ -307,31 +214,31 @@ theorem isCoherent_iff (M : X.Modules) :
     have := hI
     have hcol : PreservesColimitsOfShape (Discrete I) (overEquiv V).inverse := inferInstance
     have hlim : PreservesFiniteLimits (overEquiv V).inverse := inferInstance
+    have hker := isFiniteType_obj_kernel (overEquiv V).inverse hcol hlim
+      (DCAG.AlgebraicGeometry.AffinePushforward.overInverseUnitIso V) φ
+      (DCAG.AlgebraicGeometry.AffinePushforward.overInverseIso V M).symm
+      (hM.kernel_isFiniteType V I hI)
     exact isFiniteType_of_iso ((overEquiv V).counitIso.app (kernel φ))
-      (isFiniteType_overEquiv_functor
-        (isFiniteType_obj_kernel (overEquiv V).inverse hcol hlim
-          (DCAG.AlgebraicGeometry.AffinePushforward.overInverseUnitIso V) φ
-          (DCAG.AlgebraicGeometry.AffinePushforward.overInverseIso V M).symm
-          (hM.kernel_isFiniteType V I hI)))
+      (@DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_overEquiv_functor X V _ hker)
   · rintro ⟨hft, hker⟩
     refine ⟨hft, fun V I hI φ => ?_⟩
     have := hI
     have hcol : PreservesColimitsOfShape (Discrete I) (overEquiv V).functor := inferInstance
     have hlim : PreservesFiniteLimits (overEquiv V).functor := inferInstance
+    have hker := isFiniteType_obj_kernel (overEquiv V).functor hcol hlim
+      (Iso.refl _) φ ((overFunctorEquiv V).app M) (hker V I hI)
     exact isFiniteType_of_iso_over ((overEquiv V).unitIso.app (kernel φ)).symm
-      (isFiniteType_overEquiv_inverse
-        (isFiniteType_obj_kernel (overEquiv V).functor hcol hlim (Iso.refl _) φ
-          ((overFunctorEquiv V).app M) (hker V I hI)))
+      (@DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_overEquiv_inverse X V _ hker)
 
-/-- **Coherence passes to open subschemes.** -/
+/-- The restriction of a coherent module to an open subscheme is coherent. -/
 theorem isCoherent_restrict (M : X.Modules) [hM : M.IsCoherent] (U : X.Opens) :
     ((restrictFunctor U.ι).obj M).IsCoherent := by
   obtain ⟨hft, hker⟩ := (isCoherent_iff M).mp hM
-  refine (isCoherent_iff _).mpr ⟨isFiniteType_restrict U.ι M hft, fun W => ?_⟩
+  refine (isCoherent_iff _).mpr ⟨isFiniteType_restrict U.ι M, fun W => ?_⟩
   exact kernelIsFiniteType_of_iso ((restrictFunctorComp W.ι U.ι).app M)
     (kernelIsFiniteType_restrict M hker (W.ι ≫ U.ι))
 
-/-- **Coherence is local on the base.** -/
+/-- A module whose restrictions to the members of an open covering are coherent is coherent. -/
 theorem isCoherent_of_restrict (M : X.Modules) {I : Type u} (U : I → X.Opens)
     (hU : iSup U = ⊤)
     (h : ∀ i, ((restrictFunctor (U i).ι).obj M).IsCoherent) : M.IsCoherent := by
@@ -350,21 +257,10 @@ theorem isCoherent_of_restrict (M : X.Modules) {I : Type u} (U : I → X.Opens)
         (resOpen V.ι (U i)))
   have hcol : PreservesColimitsOfShape (Discrete K) (restrictFunctor (V.ι ⁻¹ᵁ U i).ι) :=
     inferInstance
-  have hlim := preservesFiniteLimits_restrictFunctor (V.ι ⁻¹ᵁ U i).ι
+  have hlim : PreservesFiniteLimits (restrictFunctor (V.ι ⁻¹ᵁ U i).ι) := inferInstance
   exact isFiniteType_obj_kernel (restrictFunctor (V.ι ⁻¹ᵁ U i).ι) hcol hlim
     (restrictUnitIso (V.ι ⁻¹ᵁ U i).ι).symm φ (Iso.refl _) (hi K hK)
 
 end AlgebraicGeometry.Modules
 
-end
-
-/-! ### Additional declarations -/
-
-@[expose] public section
-open CategoryTheory Limits SheafOfModules TopologicalSpace AlgebraicGeometry
-open DCAG.AlgebraicGeometry.CoherentTFAE (generatingSectionsRestrict restrictIsoSelf
-  isFiniteType_of_restrict_generatingSections)
-open AlgebraicGeometry.Scheme.Modules (restrictFunctor restrictFunctorComp restrictFunctorCongr
-  restrictFunctorId overEquiv overFunctorEquiv restrictUnitIso)
-universe u
 end

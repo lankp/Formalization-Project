@@ -2,52 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleImageSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
 public import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The image of an étale morphism from a scheme to an algebraic space (Stacks 06NF)
+# The image of an étale morphism from a scheme to an algebraic space
 
-An étale morphism `f : yoneda.obj U ⟶ X` from a represented presheaf to an algebraic space over
-`S` factors through the open subspace of `X` whose points are the image of the points of `U`.
-The induced morphism is a surjective étale atlas of that open subspace, its kernel pair is the
-same as the kernel pair of `f`, that kernel pair is an étale equivalence relation, and the open
-subspace is the fppf sheaf quotient of `U` by it.
+Let `f : yoneda.obj U ⟶ X` be an étale morphism to an algebraic space over `S` and `X'` the open
+subspace of `X` whose points are the image of the points of `U`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.factorThroughEtaleImage` is the induced morphism to the image open
-  subspace.
+* `AlgebraicGeometry.Space.factorThroughEtaleImage`: the morphism from `U` to `X'` induced by `f`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.factorThroughEtaleImage_comp`: the factorization equation.
-* `AlgebraicGeometry.Space.surjective_factor_through_etaleImage` and
-  `AlgebraicGeometry.Space.etale_factor_through_etaleImage`: the induced morphism is a
-  surjective étale atlas.
-
-## Implementation notes
-
-The image open subspace is specified by its set of points, as in the correspondence of
-Tag 03BZ, and the factorization comes from the pointwise criterion of Tag 03IE, so
-`factorThroughEtaleImage` is a `Classical.choose` whose defining property is
-`factorThroughEtaleImage_comp`; the three results about the induced morphism are therefore
-stated for an arbitrary morphism satisfying the factorization equation.
-
-Surjectivity is Tag 03H5 together with injectivity of the inclusion on points (Tag 06RV).
-Étaleness, the kernel-pair invariance, and the quotient property all rest on the same general
-fact, that a pullback square is unchanged when both its legs factor through a monomorphism:
-`CategoryTheory.Limits.PullbackCone.isLimitOfFactors`. The equivalence relation and the
-quotient are then Tag 0262, parts (1) and (3), applied to the induced atlas. Together these
-make the data a presentation in the sense of `AlgebraicGeometry.Space.Presentation` (Tag 0263).
+* `AlgebraicGeometry.Space.surjective_factor_through_etaleImage`,
+  `AlgebraicGeometry.Space.etale_factor_through_etaleImage`: it is a surjective étale atlas of `X'`.
 
 ## References
 
@@ -76,7 +53,7 @@ variable (X' : Subfunctor X) (hX' : IsOpenSubspace B S hS X')
 variable (hX'image : Set.range (pointsMap B S hS X'.toFunctor X'.ι) =
   Set.range (pointsMap B S hS (yoneda.obj U) f))
 
-/-- A pullback square whose legs factor through a monomorphism is a pullback after factoring. -/
+/-- A cartesian square whose legs factor through a monomorphism stays cartesian after factoring. -/
 private theorem isPullback_of_factors_comp_mono {C : Type*} [Category C] {A P Q Y Z : C}
     (ι : Z ⟶ Y) [Mono ι] {f : P ⟶ Y} {g : Q ⟶ Y} {a : A ⟶ P} {b : A ⟶ Q}
     {f' : P ⟶ Z} {g' : Q ⟶ Z} (hf : f' ≫ ι = f) (hg : g' ≫ ι = g)
@@ -86,8 +63,7 @@ private theorem isPullback_of_factors_comp_mono {C : Type*} [Category C] {A P Q 
 
 include hX' hX'image
 
-/-- The morphism from a scheme to the open subspace corresponding to the image
-of its étale map. -/
+/-- The morphism from a scheme to the open subspace which is the image of an étale morphism. -/
 @[stacks 06NF "induced morphism"]
 noncomputable def factorThroughEtaleImage :
     yoneda.obj U ⟶ X'.toFunctor :=
@@ -95,8 +71,7 @@ noncomputable def factorThroughEtaleImage :
     hX (isAlgebraicSpace_yoneda B S hS U) X' hX' f).2 (by
       rw [hX'image]))
 
-/-- The induced morphism composes with the inclusion to give the original
-étale map. -/
+/-- The induced morphism composed with the inclusion is the given étale morphism. -/
 @[stacks 06NF "factorization"]
 theorem factorThroughEtaleImage_comp :
     factorThroughEtaleImage B S hS hX U f X' hX' hX'image ≫ X'.ι = f :=
@@ -104,40 +79,30 @@ theorem factorThroughEtaleImage_comp :
     hX (isAlgebraicSpace_yoneda B S hS U) X' hX' f).2 (by
       rw [hX'image]))
 
-/-- The induced map to the image open subspace is surjective. -/
+/-- The induced morphism to the image is surjective. -/
 @[stacks 06NF "surjective"]
 theorem surjective_factor_through_etaleImage
     (f' : yoneda.obj U ⟶ X'.toFunctor) (hfactor : f' ≫ X'.ι = f) :
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) f' := by
-  apply (surjective_iff_surjective_pointsMap B S hS X'.toFunctor hX'.1 U f').2
+  apply (presheafSurjective_iff_isSurjective_yoneda B S hS X'.toFunctor hX'.1 U f').2
   intro p'
   obtain ⟨p, hp⟩ : pointsMap B S hS X'.toFunctor X'.ι p' ∈
-      Set.range (pointsMap B S hS (yoneda.obj U) f) := by
-    rw [← hX'image]
-    exact ⟨p', rfl⟩
-  refine ⟨p, (pointsMap_injective_of_mono B S hS X'.ι) ?_⟩
-  calc
-    pointsMap B S hS X'.toFunctor X'.ι
-        (pointsMap B S hS (yoneda.obj U) f' p) =
-      pointsMap B S hS (yoneda.obj U) (f' ≫ X'.ι) p :=
-        (congrFun (pointsMap_comp B S hS _ f' X'.ι) p).symm
-    _ = pointsMap B S hS (yoneda.obj U) f p := by rw [hfactor]
-    _ = pointsMap B S hS X'.toFunctor X'.ι p' := hp
+      Set.range (pointsMap B S hS (yoneda.obj U) f) := hX'image.le ⟨p', rfl⟩
+  refine ⟨p, pointsMap_injective_of_mono B S hS X'.ι ?_⟩
+  rw [← pointsMap_comp_apply, hfactor, hp]
 
 omit hX'image
 include hX' hf
 
-/-- The induced map to the image open subspace is étale. -/
+/-- The induced morphism to the image is étale. -/
 @[stacks 06NF "étale"]
 theorem etale_factor_through_etaleImage
     (f' : yoneda.obj U ⟶ X'.toFunctor) (hfactor : f' ≫ X'.ι = f) :
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) f' := by
-  -- `hX'` is not needed for étaleness, but it is part of this statement's signature and the
-  -- statements above this one pass it by name, so it is kept and discharged here.
   have _ := hX'
   let P := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)

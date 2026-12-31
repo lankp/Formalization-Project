@@ -2,69 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Coherent/HomColimit/IdealPowerSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.CardinalGeneration.Basic
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import SchemeTheory.PropertiesOfSchemes.GabberColimit.Basic
 public import SchemeTheory.PropertiesOfSchemes.IdealPowerMultiple
 
 /-!
-# Sections of an ideal-power multiple over an affine open
+# Sections of a power of an ideal times a module
 
-Let `X` be a scheme, `I` a quasi-coherent sheaf of ideals on `X` given by its affine-local ideal
-data, and `M` a sheaf of modules on `X`. The subsheaf `I ^ n • M` is defined as the least
-subsheaf of `M` containing `I(U) ^ n • Γ(M, U)` on every affine open `U`. When `M` is
-quasi-coherent this bound is attained: the sections of `I ^ n • M` over an affine open `U` are
-exactly `I(U) ^ n • Γ(M, U)`.
-
-This is the computation that makes the subsheaf usable. The defining infimum gives an upper
-bound for the sections on an affine open only in terms of some other subsheaf containing the
-local products, so without the equality nothing can be deduced about the sections of
-`I ^ n • M` themselves.
-
-## Main definitions
-
-* `DCAG.AlgebraicGeometry.IdealPower.idealPowSections`: the family of submodules
-  `I(U) ^ n • Γ(M, U)` indexed by the affine opens of `X`.
+Let `I` be a quasi-coherent sheaf of ideals on a scheme `X` and `M` a sheaf of modules. The subsheaf
+`I ^ n • M` is the least one that contains `I(U) ^ n • Γ(M, U)` for every affine open `U`. If `M` is
+quasi-coherent, its sections over `U` are `I(U) ^ n • Γ(M, U)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.IdealPower.isCompatible_idealPowSections`: for quasi-coherent `M`
-  the family is compatible, i.e. the submodule attached to a smaller affine open is generated
-  by the restrictions of the sections of the submodule attached to the larger one.
-* `DCAG.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_affineOpen`: the sections of
-  `I ^ n • M` over an affine open `U` are `I(U) ^ n • Γ(M, U)`.
-* `DCAG.AlgebraicGeometry.IdealPower.ideal_eq_top_of_disjoint_support`: an affine open
-  disjoint from the support of `I` carries the unit ideal.
-* `DCAG.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_eq_top_of_disjoint_support`:
-  consequently `I ^ n • M` is all of `M` over any open disjoint from the support of `I`; no
-  quasi-coherence is needed for this direction.
-* `DCAG.AlgebraicGeometry.IdealPower.mem_of_forall_affineOpens`,
-  `DCAG.AlgebraicGeometry.IdealPower.eq_zero_of_locally_zero` and
-  `DCAG.AlgebraicGeometry.IdealPower.eq_zero_of_restrict_affineOpens_eq_zero`: membership in
-  a subsheaf, and vanishing of a section, are both local on the affine opens.
-
-## Implementation notes
-
-The compatibility of the family, which is the only place quasi-coherence enters, is a span
-computation: the restrictions of the sections of `M` over the larger affine open generate the
-sections over the smaller one (`DCAG.AlgebraicGeometry.GabberColimit.span_range_restrict_eq_top`,
-the surjectivity half of Stacks 01I9), and the restriction of the ideal generates the ideal
-there (`AlgebraicGeometry.Scheme.IdealSheafData.map_ideal`). Given compatibility, the subsheaf
-cut out by the family is `DCAG.AlgebraicGeometry.GabberColimit.sheafSubmodule`, whose sections
-over an affine open are the family by construction; identifying `I ^ n • M` with it is then a
-two-sided comparison of infima, the harder half of which is that membership in a subsheaf is
-local on the affine opens because these form a basis.
-
-The statement about an open disjoint from the support of `I` uses only the easy half, the
-defining lower bound, so it holds for an arbitrary sheaf of modules.
-
-## References
-
-* [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
-* [Stacks Project, Tag 01LA](https://stacks.math.columbia.edu/tag/01LA)
+* `DCAG.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_affineOpen`: the sections of `I ^ n • M`
+  over an affine open.
+* `DCAG.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_eq_top_of_disjoint_support`: `I ^ n • M`
+  is `M` over an open disjoint from the support of `I`.
+* `DCAG.AlgebraicGeometry.IdealPower.mem_of_forall_affineOpens`: a section lies in a subsheaf if it
+  does so on affine opens.
+* `DCAG.AlgebraicGeometry.IdealPower.eq_zero_of_restrict_affineOpens_eq_zero`: a section is zero if
+  it is zero on affine opens.
 -/
 
 @[expose] public section
@@ -106,24 +70,10 @@ theorem eq_zero_of_locally_zero {M : X.Modules} {W : X.Opens} (s : Γ(M, W))
     (h : ∀ x ∈ W, ∃ (V : X.Opens) (hV : V ≤ W),
       x ∈ V ∧ M.presheaf.map (homOfLE hV).op s = 0) :
     s = 0 := by
-  have hF : Presieve.IsSheaf (Opens.grothendieckTopology X)
-      (M.val.presheaf ⋙ CategoryTheory.forget AddCommGrpCat) :=
-    (isSheaf_iff_isSheaf_of_type _ _).mp
-      (Presheaf.isSheaf_comp_of_isSheaf _ _ _ (SheafOfModules.isSheaf M))
-  let S : Sieve W :=
-    { arrows := fun V f ↦ M.presheaf.map f.op s = 0
-      downward_closed := by
-        intro V V' f hf g
-        rw [op_comp, Functor.map_comp]
-        change M.presheaf.map g.op (M.presheaf.map f.op s) = 0
-        rw [hf, map_zero] }
-  have hS : S ∈ Opens.grothendieckTopology X W := by
-    intro x hx
-    obtain ⟨V, hVW, hxV, hzero⟩ := h x hx
-    exact ⟨V, homOfLE hVW, hzero, hxV⟩
-  refine (hF S hS).isSeparatedFor.ext fun V f hf ↦ ?_
-  change M.presheaf.map f.op s = M.presheaf.map f.op 0
-  exact hf.trans (map_zero _).symm
+  choose V hV hx hs using h
+  exact TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩ (fun x : W ↦ V x.1 x.2) W
+    (fun x ↦ homOfLE (hV x.1 x.2)) (fun x h ↦ Opens.mem_iSup.2 ⟨⟨x, h⟩, hx x h⟩) s 0
+    fun x ↦ (hs x.1 x.2).trans (map_zero _).symm
 
 /-- A section of a sheaf of modules vanishing on every affine open contained in its domain
 vanishes. -/
@@ -225,15 +175,13 @@ theorem idealPowerMultiple_eq_sheafSubmodule (I : X.IdealSheafData) (n : ℕ) (M
     obtain ⟨W, rfl⟩ : ∃ W' : X.Opens, op W' = W := ⟨W.unop, rfl⟩
     exact mem_of_forall_affineOpens Q s fun V hV ↦ hQ V (hs V hV)
 
-/-- **The sections of `I ^ n • M` over an affine open.** For a quasi-coherent sheaf of modules
-`M` on a scheme and an affine open `U`, the sections of `I ^ n • M` over `U` are exactly
+/-- For a quasi-coherent `M` and an affine open `U`, the sections of `I ^ n • M` over `U` are
 `I(U) ^ n • Γ(M, U)`. -/
 theorem idealPowerMultiple_obj_affineOpen (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     [M.IsQuasicoherent] (U : X.affineOpens) :
     (idealPowerMultiple I n M).toSubmodule.obj (op U.1) =
       I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
-  rw [idealPowerMultiple_eq_sheafSubmodule I n M, obj_sheafSubmodule]
-  rfl
+  rw [idealPowerMultiple_eq_sheafSubmodule I n M, obj_sheafSubmodule, idealPowSections_def]
 
 /-! ### Away from the support of the ideal -/
 
@@ -250,8 +198,7 @@ theorem ideal_eq_top_of_disjoint_support (I : X.IdealSheafData) {V : X.affineOpe
     exact hempty
   exact PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp (Set.image_eq_empty.mp himg)
 
-/-- Over an open disjoint from the support of `I` the subsheaf `I ^ n • M` is all of `M`. No
-quasi-coherence is required: only the defining lower bound of `I ^ n • M` is used. -/
+/-- Over an open disjoint from the support of `I` the subsheaf `I ^ n • M` is all of `M`. -/
 theorem idealPowerMultiple_obj_eq_top_of_disjoint_support (I : X.IdealSheafData) (n : ℕ)
     (M : X.Modules) {W : X.Opens} (hW : Disjoint (W : Set X) (I.support : Set X))
     {V : X.Opens} (hV : V ≤ W) :
@@ -268,5 +215,3 @@ theorem idealPowerMultiple_obj_eq_top_of_disjoint_support (I : X.IdealSheafData)
   exact Submodule.mem_top
 
 end DCAG.AlgebraicGeometry.IdealPower
-
-end

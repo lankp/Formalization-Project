@@ -2,101 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SeparatedEtaleDiagonalSplitUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SeparatedEtaleDiagonalChartFunctoriality
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
 # Extension by zero across the diagonal of a separated étale morphism
 
-Let `f : X ⟶ Y` be a separated étale morphism of algebraic spaces over a scheme `S` contained in
-a big fppf site `B`, with relative diagonal `Δ : X ⟶ X ×_Y X`, and let `ℳ` be an
-`𝒪_{X ×_Y X}`-module.  The diagonal cuts every étale chart `V` of `X ×_Y X` into two disjoint
-clopen pieces, `V ×_{X ×_Y X} X` and its complement
-(`MorphismsOfAlgebraicSpaces/Spaces/SeparatedEtaleDiagonalChartDecomposition.lean`), so a
-section of `ℳ` over the first piece extends uniquely to a section over `V` vanishing on the
-second.  That is **extension by zero**, and this file builds it and shows that it is additive,
-`𝒪`-semilinear and natural in the chart — hence a morphism of `𝒪_{X ×_Y X}`-modules
-
-`Δ_*Δ^*ℳ ⟶ ℳ`,
-
-`AlgebraicGeometry.Space.diagonalExtendByZeroHom`, where the direct image along `Δ` is read on
-charts through `AlgebraicGeometry.Space.diagonalSmallBaseChangeAdjunction`.
-
-This morphism is the splitting that the proof of Stacks 0HAP needs: composed with the unit
-`ℳ ⟶ Δ_*Δ^*ℳ` of that adjunction it is the identity, because over each chart the unit is
-restriction to the piece cut out by the diagonal and extension by zero is a section of that
-restriction (`AlgebraicGeometry.Space.extendByZeroRestrictFun_res`).  That last composition
-identity is **not** proved here; see the implementation notes for why, and
-`PropertiesOfAlgebraicSpaces/Spaces/SeparatedEtaleDiagonalPushforward.lean` for what it would
-feed.  Nothing here carries the tag of Stacks 0HAP.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.diagonalExtendByZero`: the section of `ℳ` over a chart extending a
-  given section on the diagonal piece by zero on the complement.
-* `AlgebraicGeometry.Space.diagonalExtendByZeroHom`: that construction as a morphism of
-  `𝒪_{X ×_Y X}`-modules `Δ_*Δ^*ℳ ⟶ ℳ`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.existsUnique_glue_diagonalChartPair`: a pair of sections on the two
-  pieces of a chart extends to a unique section over the chart.
-* `AlgebraicGeometry.Space.diagonalExtendByZero_res` and
-  `AlgebraicGeometry.Space.diagonalExtendByZero_res_complement`: the two defining restrictions.
-* `AlgebraicGeometry.Space.diagonalExtendByZero_add`,
-  `AlgebraicGeometry.Space.diagonalExtendByZero_smul` and
-  `AlgebraicGeometry.Space.diagonalExtendByZero_naturality`: extension by zero is additive,
-  semilinear and natural in the chart.
-* `AlgebraicGeometry.Space.smallBaseChangeSharp_app_diagonalChartHom`: the structure map of base
-  change at a chart is restriction of regular functions along the cartesian projection, which is
-  what makes extension by zero `𝒪`-linear for the module structure on the direct image.
-
-## Implementation notes
-
-The sheaf condition is used only through its type-valued form,
-`AlgebraicGeometry.Space.isSheaf_type_modules_val_presheaf`: the gluing is produced by
-`CategoryTheory.Presieve.IsSheaf.existsUnique_section_of_pair` for sheaves of sets, and
-additivity, semilinearity and naturality are then all consequences of the *uniqueness* clause,
-not of any further sheaf-theoretic input.  That is what keeps the module-theoretic part of the
-argument short: a morphism out of a sheaf of modules is pinned down by what it does to
-restrictions.
-
-Everything is phrased twice, once on the sections of `Δ^*ℳ` over a base-changed chart and once
-on the sections of `Δ_*Δ^*ℳ` over the chart itself.  The two are definitionally the same type,
-but only through *two* successive restrictions of scalars — the direct image along base change
-and the identity structure map of étale restriction — and comparing them in one step makes the
-elaborator unfold the chosen fibre products of
-`CategoryTheory.Functor.relativelyRepresentable.pullback`, which are `Classical.choose`s; the
-comparison then does not terminate within the default heartbeat budget.  Peeling one restriction
-of scalars at a time is cheap, which is why each statement appears in both readings and the
-pushforward reading is always deduced from the pullback reading.
-
-## What is missing
-
-The identity `AlgebraicGeometry.Space.diagonalExtendByZeroHom ≫ unit = 𝟙` is exactly
-`AlgebraicGeometry.Space.extendByZeroRestrictFun_res` read over every chart, and
-`AlgebraicGeometry.Space.diagonalSmallBaseChangeAdjunction_unit_app_val_app` identifies the unit
-with the restriction it needs.  Both are available; what is not available is a *cheap* way to
-compare the equation at the two spellings of the sections.  The equation of elements has its two
-sides naturally typed in the sections of `Δ_*Δ^*ℳ` and in the sections of `ℳ` over the
-base-changed chart, two restrictions of scalars apart, and that one comparison is the step the
-elaborator does not complete within the default budget.  It is a performance obstruction and not
-a mathematical one: with the heartbeat limit raised the proof
-
-`fun V x ↦ (diagonalSmallBaseChangeAdjunction_unit_app_val_app … ).trans
-  (extendByZeroRestrictFun_res … )`
-
-closes it, and feeding the resulting `SplitEpi` to
-`AlgebraicGeometry.Space.counitSplitEpiOfSplitEpiChartUnit` proves Stacks 0HAP.
+Let `f : X ⟶ Y` be a separated étale morphism of algebraic spaces, with diagonal `Δ`. An étale chart
+`V` of `X ×_Y X` is the disjoint union of `V ×_{X ×_Y X} X` and its complement. Extension by zero is
+a morphism `Δ_*Δ^*ℳ ⟶ ℳ` of modules on `X ×_Y X`.
 
 ## References
 
 * [Stacks Project, Tag 0HAP](https://stacks.math.columbia.edu/tag/0HAP)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 -/
 
 @[expose] public section
@@ -112,16 +44,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hsep : IsSeparated B S hS f.hom)
   (M : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2)
 
-/-- The presheaf of sets of sections of an `𝒪`-module on the small étale site is a sheaf. -/
-theorem isSheaf_type_modules_val_presheaf :
-    Presieve.IsSheaf (SmallEtale.topology B S hS (selfFibreSquare B S hS f).1)
-      (M.val.presheaf ⋙ forget AddCommGrpCat.{u}) := by
-  rw [← isSheaf_iff_isSheaf_of_type]
-  exact GrothendieckTopology.HasSheafCompose.isSheaf _ M.isSheaf
-
-/-- **Prescribing a section of a module on the two clopen pieces of a chart.**  A section of `M`
-over the base-changed piece `V ×_{X ×_Y X} X` and one over the complementary piece extend to a
-unique section over `V`. -/
+/-- A section of `M` over `V ×_{X ×_Y X} X` and one over its complement glue to a unique section
+over `V`. -/
 theorem existsUnique_glue_diagonalChartPair
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V)))
@@ -130,24 +54,22 @@ theorem existsUnique_glue_diagonalChartPair
       M.val.map (diagonalChartHom B S hS f het hsep V).op x = s ∧
         M.val.map (diagonalChartComplementHom B S hS f het hsep V).op x = t :=
   existsUnique_section_of_diagonalChartPair B S hS f het hsep
-    (isSheaf_type_modules_val_presheaf B S hS f M) V s t
+    (DCAG.SheafOfModules.isSheaf_forgetPresheaf M) V s t
 
-/-- **Extension by zero across the diagonal.**  The section of `M` over an étale chart `V` of
-`X ×_Y X` which restricts to a prescribed section on the piece `V ×_{X ×_Y X} X` cut out by the
-diagonal and to zero on the complementary piece. -/
+/-- The section of `M` over `V` that is a given one on `V ×_{X ×_Y X} X` and zero on the complement.
+-/
 noncomputable def diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) : M.val.obj (op V) :=
   (existsUnique_glue_diagonalChartPair B S hS f het hsep M V s 0).choose
 
-/-- Extension by zero restricts to the prescribed section on the piece cut out by the
-diagonal. -/
+/-- The extension of `s` by zero restricts to `s` on `V ×_{X ×_Y X} X`. -/
 theorem diagonalExtendByZero_res (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
     M.val.map (diagonalChartHom B S hS f het hsep V).op
         (diagonalExtendByZero B S hS f het hsep M V s) = s :=
   (existsUnique_glue_diagonalChartPair B S hS f het hsep M V s 0).choose_spec.1.1
 
-/-- Extension by zero restricts to zero on the complementary piece. -/
+/-- The extension by zero restricts to zero on the complement of `V ×_{X ×_Y X} X`. -/
 theorem diagonalExtendByZero_res_complement
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
@@ -155,7 +77,7 @@ theorem diagonalExtendByZero_res_complement
         (diagonalExtendByZero B S hS f het hsep M V s) = 0 :=
   (existsUnique_glue_diagonalChartPair B S hS f het hsep M V s 0).choose_spec.1.2
 
-/-- Extension by zero is the only section with the two prescribed restrictions. -/
+/-- A section with the two restrictions of the extension of `s` by zero is equal to it. -/
 theorem eq_diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) (x : M.val.obj (op V))
     (h₁ : M.val.map (diagonalChartHom B S hS f het hsep V).op x = s)
@@ -176,13 +98,7 @@ theorem diagonalExtendByZero_add (V : SmallEtale B S hS (selfFibreSquare B S hS 
   · refine Eq.trans (map_add _ _ _) ?_
     rw [diagonalExtendByZero_res_complement, diagonalExtendByZero_res_complement, add_zero]
 
-/-- **Extension by zero is semilinear.**  For a regular function `r` on `V` whose restriction
-to the piece cut out by the diagonal is `r'`, extending `r' • s` by zero is `r` times the
-extension of `s` by zero.
-
-The restricted scalar is passed as a separate argument with its defining equation rather than
-written out, because the elaborated type of an applied morphism of `RingCat` is not the sort
-coercion of its target and the scalar action on the sections is then not found. -/
+/-- The extension by zero of `r' • s` is `r` times that of `s`, if `r` restricts to `r'`. -/
 theorem diagonalExtendByZero_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
       (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V))
@@ -204,8 +120,7 @@ theorem diagonalExtendByZero_smul (V : SmallEtale B S hS (selfFibreSquare B S hS
     exact Eq.trans (congrArg _ (diagonalExtendByZero_res_complement B S hS f het hsep M V s))
       (smul_zero _)
 
-/-- Restricting along `j` and then `c` agrees with restricting along `b` and then `a`, when
-`a ≫ b = c ≫ j`. -/
+/-- A commutative square of charts gives a commutative square of restrictions. -/
 private theorem map_map_eq_of_comp_eq {P Q W V : SmallEtale B S hS (selfFibreSquare B S hS f).1}
     (a : P ⟶ Q) (b : Q ⟶ V) (c : P ⟶ W) (j : W ⟶ V) (h : a ≫ b = c ≫ j)
     (x : M.val.obj (op V)) :
@@ -214,9 +129,7 @@ private theorem map_map_eq_of_comp_eq {P Q W V : SmallEtale B S hS (selfFibreSqu
     ((M.val.congr_map_apply (congrArg Quiver.Hom.op h.symm) x).trans
       (M.val.map_comp_apply b.op a.op x))
 
-/-- **Extension by zero is natural in the chart.**  Restricting the extension of a section
-along a morphism of charts is the extension of the restricted section: the two pieces of the
-smaller chart map to the two pieces of the larger one. -/
+/-- Extension by zero commutes with the restriction to a chart over `V`. -/
 theorem diagonalExtendByZero_naturality
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (j : W ⟶ V)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
@@ -233,10 +146,8 @@ theorem diagonalExtendByZero_naturality
       (congrArg _ (diagonalExtendByZero_res_complement B S hS f het hsep M V s))
       (map_zero _)
 
-/-- **The structure map of base change at a chart is restriction of regular functions along the
-cartesian projection.**  This is
-`AlgebraicGeometry.Space.smallBaseChangeSharp_counit` read at one chart, the comparison being
-with the identity structure map of étale restriction. -/
+/-- The homomorphism of rings of the base change of charts along `Δ` is the restriction of functions
+along `V ×_{X ×_Y X} X ⟶ V`. -/
 theorem smallBaseChangeSharp_app_diagonalChartHom
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     (smallBaseChangeSharp B S hS (selfFibreDiagonal B S hS f)
@@ -249,25 +160,19 @@ theorem smallBaseChangeSharp_app_diagonalChartHom
     (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)) (op V)).trans
       (Category.comp_id _)).symm
 
-/-- `Δ^*ℳ`: the restriction of an `𝒪_{X ×_Y X}`-module to `X` along the diagonal, as étale
-restriction of modules. -/
+/-- The module `Δ^*ℳ` on `X`. -/
 noncomputable abbrev diagonalRestrict :=
   (etaleModulePullback.{u, u} B S hS (selfFibreDiagonal B S hS f)
     (isEtale_selfFibreDiagonal B S hS f het)).obj M
 
-/-- `Δ_*Δ^*ℳ`: the direct image along the diagonal of the restriction of `ℳ`, taken through
-base change of charts.  This is the target of the unit of
-`AlgebraicGeometry.Space.diagonalSmallBaseChangeAdjunction` at `ℳ`. -/
+/-- The module `Δ_*Δ^*ℳ` on `X ×_Y X`. -/
 noncomputable def diagonalPushforwardRestrict : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1
     (selfFibreSquare B S hS f).2 :=
   (smallBaseChangeModulePushforward.{u, u} B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj
     (diagonalRestrict B S hS f het M)
 
-/-- **Extension by zero, on the sections of `Δ^*ℳ` over a base-changed chart.**  The sections of
-`Δ^*ℳ` over `V ×_{X ×_Y X} X` are the sections of `ℳ` over the chart `V ×_{X ×_Y X} X` of
-`X ×_Y X`, and this is `AlgebraicGeometry.Space.diagonalExtendByZero` read through that
-identification. -/
+/-- Extension by zero on the sections of `Δ^*ℳ` over the base change of the chart `V`. -/
 noncomputable def extendByZeroRestrictFun (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     (diagonalRestrict B S hS f het M).val.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
@@ -275,13 +180,12 @@ noncomputable def extendByZeroRestrictFun (V : SmallEtale B S hS (selfFibreSquar
       M.val.obj (op V) :=
   fun s ↦ diagonalExtendByZero B S hS f het hsep M V s
 
-/-- **Extension by zero, on the sections of `Δ_*Δ^*ℳ` over a chart.**  The same map, read on the
-sections of the direct image, which are the sections of `Δ^*ℳ` over the base-changed chart. -/
+/-- Extension by zero on the sections of `Δ_*Δ^*ℳ` over the chart `V`. -/
 noncomputable def extendByZeroFun (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V) → M.val.obj (op V) :=
   extendByZeroRestrictFun B S hS f het hsep M V
 
-/-- Extension by zero is additive, on the sections of `Δ^*ℳ`. -/
+/-- Extension by zero is additive on the sections of `Δ^*ℳ`. -/
 theorem extendByZeroRestrictFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (x y : (diagonalRestrict B S hS f het M).val.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
@@ -291,16 +195,14 @@ theorem extendByZeroRestrictFun_add (V : SmallEtale B S hS (selfFibreSquare B S 
         extendByZeroRestrictFun B S hS f het hsep M V y :=
   diagonalExtendByZero_add B S hS f het hsep M V x y
 
-/-- Extension by zero is additive, on the sections of `Δ_*Δ^*ℳ`. -/
+/-- Extension by zero is additive on the sections of `Δ_*Δ^*ℳ`. -/
 theorem extendByZeroFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (x y : (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V)) :
     extendByZeroFun B S hS f het hsep M V (x + y) =
       extendByZeroFun B S hS f het hsep M V x + extendByZeroFun B S hS f het hsep M V y :=
   extendByZeroRestrictFun_add B S hS f het hsep M V x y
 
-/-- Extension by zero is semilinear, on the sections of `Δ^*ℳ`: the scalar is restricted along
-the cartesian projection.  As in `AlgebraicGeometry.Space.diagonalExtendByZero_smul` the
-restricted scalar is a separate argument with its defining equation. -/
+/-- Extension by zero of `r₁ • x` is `r` times that of `x`, if `r` restricts to `r₁`. -/
 theorem extendByZeroRestrictFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
       (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V))
@@ -318,10 +220,7 @@ theorem extendByZeroRestrictFun_smul (V : SmallEtale B S hS (selfFibreSquare B S
     (((ConcreteCategory.congr_hom
       (smallBaseChangeSharp_app_diagonalChartHom B S hS f het hsep V) r).symm).trans hr) x
 
-/-- **Extension by zero is `𝒪`-linear on the sections of `Δ_*Δ^*ℳ`.**  The scalar action on those
-sections is restriction of scalars along the structure map of base change, which is restriction
-of regular functions along the cartesian projection by
-`AlgebraicGeometry.Space.smallBaseChangeSharp_app_diagonalChartHom`. -/
+/-- Extension by zero is linear on the sections of `Δ_*Δ^*ℳ`. -/
 theorem extendByZeroFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
       (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V))
@@ -330,7 +229,7 @@ theorem extendByZeroFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1
       r • extendByZeroFun B S hS f het hsep M V x :=
   extendByZeroRestrictFun_smul B S hS f het hsep M V r _ rfl x
 
-/-- Extension by zero is natural in the chart, on the sections of `Δ^*ℳ`. -/
+/-- Extension by zero on the sections of `Δ^*ℳ` is natural in the chart. -/
 theorem extendByZeroRestrictFun_naturality
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (j : W ⟶ V)
     (x : (diagonalRestrict B S hS f het M).val.obj
@@ -343,7 +242,7 @@ theorem extendByZeroRestrictFun_naturality
       M.val.map j.op (extendByZeroRestrictFun B S hS f het hsep M V x) :=
   (diagonalExtendByZero_naturality B S hS f het hsep M j x).symm
 
-/-- Extension by zero is natural in the chart, on the sections of `Δ_*Δ^*ℳ`. -/
+/-- Extension by zero on the sections of `Δ_*Δ^*ℳ` is natural in the chart. -/
 theorem extendByZeroFun_naturality
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (j : W ⟶ V)
     (x : (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V)) :
@@ -352,7 +251,7 @@ theorem extendByZeroFun_naturality
       M.val.map j.op (extendByZeroFun B S hS f het hsep M V x) :=
   extendByZeroRestrictFun_naturality B S hS f het hsep M j x
 
-/-- Extension by zero over one chart, as an `𝒪(V)`-linear map. -/
+/-- Extension by zero over the chart `V` as an `𝒪(V)`-linear map. -/
 noncomputable def extendByZeroLinear (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V) →ₗ[
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
@@ -362,13 +261,7 @@ noncomputable def extendByZeroLinear (V : SmallEtale B S hS (selfFibreSquare B S
   map_add' := extendByZeroFun_add B S hS f het hsep M V
   map_smul' := extendByZeroFun_smul B S hS f het hsep M V
 
-/-- **Extension by zero as a morphism of presheaves of modules `Δ_*Δ^*ℳ ⟶ ℳ`.**  Its naturality
-is `AlgebraicGeometry.Space.extendByZeroFun_naturality`.
-
-The two `letI`s bridge the two spellings of the structure sheaf of rings: the sheaves of modules
-are indexed through `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does
-not unfold, so the scalar action on the sections is not found through the spelling in which the
-category of the `app` field is phrased. -/
+/-- Extension by zero as a morphism `Δ_*Δ^*ℳ ⟶ ℳ` of presheaves of modules. -/
 noncomputable def diagonalExtendByZeroHomVal :
     (diagonalPushforwardRestrict B S hS f het hsep M).val ⟶ M.val where
   app V :=
@@ -386,17 +279,8 @@ noncomputable def diagonalExtendByZeroHomVal :
     ModuleCat.hom_ext (LinearMap.ext fun x ↦
       extendByZeroFun_naturality B S hS f het hsep M k.unop x)
 
-/-- **Extension by zero across the diagonal, as a morphism of `𝒪_{X ×_Y X}`-modules
-`Δ_*Δ^*ℳ ⟶ ℳ`.**  Over an étale chart `V` it sends a section of `ℳ` on the piece
-`V ×_{X ×_Y X} X` cut out by the diagonal to the section of `ℳ` on `V` extending it by zero on
-the complementary piece.
-
-This is the morphism which splits the unit `ℳ ⟶ Δ_*Δ^*ℳ` of
-`AlgebraicGeometry.Space.diagonalSmallBaseChangeAdjunction`; that it does so is the one step of
-Stacks 0HAP still missing here, see the module documentation. -/
+/-- Extension by zero as a morphism `Δ_*Δ^*ℳ ⟶ ℳ` of modules on `X ×_Y X`. -/
 noncomputable def diagonalExtendByZeroHom : (diagonalPushforwardRestrict B S hS f het hsep M) ⟶ M :=
   { val := diagonalExtendByZeroHomVal B S hS f het hsep M }
 
 end AlgebraicGeometry.Space
-
-end

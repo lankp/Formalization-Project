@@ -2,39 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Germs/EffectiveDescentData.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.Scheme.PullbackSquare
 
 /-!
 # Effective descent data for schemes
 
-For a morphism of schemes `f : X ⟶ S`, a scheme over `S` carries a trivial descent datum
-relative to the identity of `S`. Pulling that datum back along `f` gives the canonical descent
-datum of the scheme relative to `f`. A descent datum is effective when it is isomorphic to one
-obtained in this way.
+A scheme over `S` has a trivial descent datum for `𝟙 S`; its pullback along `f : X ⟶ S` is the
+canonical descent datum for `f`. A descent datum is effective if it is isomorphic to a canonical
+one.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.trivialFunctor` sends an `S`-scheme to its trivial descent
-  datum.
-* `AlgebraicGeometry.DescentData.canonicalFunctor` sends an `S`-scheme to its canonical descent
-  datum relative to a morphism `X ⟶ S`.
-* `AlgebraicGeometry.DescentData.IsEffective` says that a descent datum is isomorphic to a
-  canonical one.
-
-## Implementation notes
-
-A descent datum for a single morphism is a `Unit`-indexed `AlgebraicGeometry.DescentData`. For
-the identity morphism the gluing map is the symmetry between `U ×_S S` and `S ×_S U`; after the
-canonical identifications with `U` this is the identity morphism in the source. The canonical
-datum functor is the composite of the trivial-datum functor with the pullback functor of a
-commutative square. Effectivity is membership in its essential image, retaining both the
-descended scheme and the isomorphism of descent data. Both functors are `implicit_reducible` so
-their inherited object and morphism APIs remain available to clients.
+* `AlgebraicGeometry.DescentData.trivialFunctor`: the functor to trivial descent data.
+* `AlgebraicGeometry.DescentData.canonicalFunctor`: the functor to canonical descent data for `f`.
+* `AlgebraicGeometry.DescentData.IsEffective`: effective descent data.
 
 ## References
 
@@ -82,7 +67,7 @@ variable {S X : Scheme.{u}} {f : X ⟶ S}
 
 /-- A descent datum relative to `f : X ⟶ S` is effective if it is isomorphic to the
 canonical descent datum of a scheme over `S`. -/
-@[stacks 023Z "part (3)", sga "3 IV 3.5.1"]
+@[stacks 023Z "part (3)"]
 abbrev IsEffective
     (D : DescentData (S := S) (X := fun _ : Unit ↦ X) (fun _ ↦ f)) : Prop :=
   (canonicalFunctor f).essImage D

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StructureMapSharp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -11,102 +11,42 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleDire
 /-!
 # The structure map of a morphism of algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  Stacks 03G8 attaches to `f` a morphism of the small étale *ringed topoi* of `X` and
-`Y`.  This file constructs the part of that datum which does not need a morphism of topoi: the
-structure map
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`.  This file constructs the homomorphism
+`f♯ : 𝒪_Y ⟶ f_*𝒪_X` of sheaves of rings on the small étale site of `Y`, and with it the direct image
+of modules.
 
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X`
-
-as a homomorphism of sheaves of rings on the small étale site of `Y`, where `f_*` is
-`AlgebraicGeometry.Space.smallEtaleDirectImage`, the direct image of sheaves of sets at the
-universe of the structure rings.  No adjoint and no left exactness of an inverse image is
-used, and that is the point: the direct image of modules of Stacks 03D6, part (1) consumes
-exactly this map, so with it the direct image
-`AlgebraicGeometry.Space.modulePushforward : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` becomes unconditional.
-
-The construction is the one of Stacks 03G8: on an étale scheme chart `V` of `Y`, a regular
-function on `V` is sent to the family of its pullbacks along the induced morphisms of schemes
-`V' ⟶ V`, one for each étale scheme chart `V'` of `X` above the algebraic space `X ×_Y V`.
-That family is a section of the direct image because the sections of the direct image over `V`
-are exactly the limit of the sections of `𝒪_X` over those charts: the quasi-inverse of the
-comparison equivalence of Stacks 03G1 is the right Kan extension along the comparison functor,
-and that Kan extension is pointwise.
+The sections of `f_*𝒪_X` over an étale chart `V` of `Y` are the limit of the sections of `𝒪_X` over
+the étale charts of `X` over `X ×_Y V`.  The map `f♯` sends a function on `V` to its pullbacks to
+these charts.
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans` is the morphism of
-  inverse-image sheaves of rings induced by a natural transformation of the two
-  finite-product-preserving functors of sheaves of sets.
-* `AlgebraicGeometry.Space.structureRingSheaf` is the structure sheaf of an algebraic space as
-  a sheaf of (not necessarily commutative) rings, the ring sheaf in which its sheaves of
-  modules are indexed, and `AlgebraicGeometry.Space.structureSetSheaf` is the sheaf of sets
-  underlying it.
-* `AlgebraicGeometry.Space.chartBaseChangeMap` is the morphism of schemes `V' ⟶ V` induced by
-  a chart `V'` of `X` above `X ×_Y V`, and `AlgebraicGeometry.Space.chartPullback` is pullback
-  of regular functions along it.
-* `AlgebraicGeometry.Space.structureMapApp` is the structure map on sections over an étale
-  chart of `Y`, and `AlgebraicGeometry.Space.structureSharp` is the structure map
-  `f♯ : 𝒪_Y ⟶ f_*𝒪_X` itself.
-* `AlgebraicGeometry.Space.modulePushforward` is the direct image of `𝒪_X`-modules along `f`,
-  read as `𝒪_Y`-modules along `f♯`: Stacks 03D6, part (1) for the small étale sites, with no
-  hypothesis.
+* `DCAG.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans`: the morphism of sheaves of rings
+  induced by a natural transformation of functors between sheaves of sets.
+* `AlgebraicGeometry.Space.structureRingSheaf`, `AlgebraicGeometry.Space.structureSetSheaf`: the
+  structure sheaf as a sheaf of rings and as a sheaf of sets.
+* `AlgebraicGeometry.Space.ranProj`: the projections of the right Kan extension along the comparison
+  functor.
+* `AlgebraicGeometry.Space.chartBaseChangeMap`, `AlgebraicGeometry.Space.chartPullback`: the
+  morphism from a chart over `X ×_Y V` to `V`, and pullback of functions along it.
+* `AlgebraicGeometry.Space.structureMapApp`, `AlgebraicGeometry.Space.structureSharp`: the structure
+  map on sections and as a morphism of sheaves.
+* `AlgebraicGeometry.Space.modulePushforward`: the direct image of modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleComparisonRanIso`: the quasi-inverse of the comparison
-  equivalence of Stacks 03G1 is the right Kan extension along the comparison functor, both
-  being right adjoint to the comparison restriction.  This is what makes the sections of the
-  direct image a limit over the étale charts.
-* `AlgebraicGeometry.Space.chartProjection_structureMapApp` pins the structure map down: its
-  projection to the chart `V'` is pullback of functions along `V' ⟶ V`.  Together with
-  `AlgebraicGeometry.Space.chartProjection_ext`, which says that a section of the direct image
-  is determined by its chart projections, this characterizes `structureSharp` completely.
-
-## Implementation notes
-
-The sections of `f_*𝒪_X` over an étale chart `V` of `Y` carry the ring structure *transported*
-along the direct image, in the sense of `CategoryTheory.Sheaf.ringObjRing`, so the four
-homomorphism properties of the structure map are not formalities.  Each is proved by projecting
-to the étale charts of `X` above `X ×_Y V`, where
-`CategoryTheory.Sheaf.ringAddObj_naturality` and its siblings turn the transported operation
-into the transported operation of the sections functor, which
-`CategoryTheory.Sheaf.sectionsFunctor_map_ringAddHom` identifies with the honest one.  The
-projection used for this is `AlgebraicGeometry.Space.chartProjection`, built as a natural
-transformation of *sections functors* — restriction followed by the counit of the comparison
-adjunction — rather than as the bare cone projection, precisely so that those naturality
-lemmas apply to it; `AlgebraicGeometry.Space.chartProjection_app_apply` identifies it with the
-cone projection.
-
-`AlgebraicGeometry.Space.smallEtaleDirectImageRan` is the direct image of sheaves of sets with
-the `CategoryTheory.Functor.asEquivalence` quasi-inverse of the comparison replaced by
-`CategoryTheory.Functor.sheafPushforwardCocontinuous`.  The two are isomorphic, by uniqueness
-of right adjoints, but not equal — the former is `CategoryTheory.Functor.inv`, extracted from
-an `IsEquivalence` instance — so the structure map is built against the Kan extension form,
-where the pointwise limit is available, and transported to
-`AlgebraicGeometry.Space.structureRingSheafDirectImage` at the very end by
-`DCAG.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans`.
-
-What this file does not provide, but Stacks 03G8 asserts, is the morphism of ringed topoi
-itself.  That is built in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleRingedToposHom.lean` as
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom`, out of
-`AlgebraicGeometry.Space.smallToposMorphismTypeU`
-(`PropertiesOfAlgebraicSpaces/Spaces/SpacesEtaleEssentiallySmall.lean`), which is a
-`MorphismOfTopoi` and whose `preservesFiniteLimits` field is exactly the left exactness of the
-spaces-étale inverse image at the universe of the structure rings.
-
-The composition law for the structure map alone, `(g ≫ f)♯` versus `f♯` followed by `f_*(g♯)`,
-is `AlgebraicGeometry.Space.structureSharpRanSet_comp`, and its ringed-topoi form is
-`AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharp`; both are in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStructureMapComp.lean`.
+* `AlgebraicGeometry.Space.smallEtaleComparisonRanIso`: the inverse of the comparison equivalence is
+  the right Kan extension along the comparison functor.
+* `AlgebraicGeometry.Space.chartProjection_structureMapApp`: the projection of the structure map to
+  a chart is pullback of functions.
+* `AlgebraicGeometry.Space.chartProjection_ext`: a section of the direct image is determined by its
+  projections to the charts.
 
 ## References
 
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 * [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
+* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
+* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
@@ -126,8 +66,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ']
   (O : Sheaf K RingCat.{ww'})
 
-/-- A natural transformation between finite-product-preserving functors of sheaves of sets
-induces a morphism between the inverse images of a sheaf of rings along them. -/
+/-- The morphism between the images of a sheaf of rings `O` under two functors which preserve finite
+products, induced by a natural transformation of the functors. -/
 noncomputable def pullbackRingSheafMapOfNatTrans (θ : Φ ⟶ Φ') :
     pullbackRingSheaf J Φ O ⟶ pullbackRingSheaf J Φ' O where
   hom :=
@@ -139,8 +79,8 @@ noncomputable def pullbackRingSheafMapOfNatTrans (θ : Φ ⟶ Φ') :
         refine RingCat.hom_ext (RingHom.ext fun x ↦ ?_)
         exact NatTrans.naturality_apply (θ.app (ringSheaf O)).hom g x }
 
-/-- The morphism induced by a natural transformation is that transformation on underlying
-sheaves of sets. -/
+/-- The morphism `pullbackRingSheafMapOfNatTrans` is the natural transformation on sheaves of sets.
+-/
 @[simp]
 lemma ringSheafMap_pullbackRingSheafMapOfNatTrans (θ : Φ ⟶ Φ') :
     (sheafCompose J (forget RingCat.{ww})).map (pullbackRingSheafMapOfNatTrans J O θ) =
@@ -156,32 +96,23 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The spaces-étale direct image as a right Kan extension -/
+/-! ### The right Kan extension along the comparison functor -/
 
-/-- The comparison functor of Stacks 03G1 is cocontinuous. -/
-instance isCocontinuous_comparisonFunctor (X : AlgebraicSpaces B S hS) :
-    (comparisonFunctor B S hS X).IsCocontinuous
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) :=
-  (comparisonFunctor_specialCocontinuous B S hS X).1
-
-/-- Right Kan extensions of presheaves of sets valued in the universe of the structure rings
-exist along the comparison functor of Stacks 03G1. -/
+/-- Presheaves of sets have pointwise right Kan extensions along the comparison functor. -/
 instance hasPointwiseRightKanExtension_comparisonFunctor (X : AlgebraicSpaces B S hS)
     (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u) :
     (comparisonFunctor B S hS X).op.HasPointwiseRightKanExtension F :=
   fun _ ↦ inferInstance
 
-/-- The right Kan extension along the comparison functor of Stacks 03G1, on sheaves of sets
-valued in the universe of the structure rings: a quasi-inverse of the comparison equivalence
-whose sections are computed by a limit over the étale scheme charts. -/
+/-- The right Kan extension of sheaves of sets along the comparison functor. -/
 noncomputable abbrev smallEtaleComparisonRan (X : AlgebraicSpaces B S hS) :
     Sheaf (SmallEtale.topology B S hS X.1) (Type u) ⥤
       Sheaf (SpacesEtale.topology B S hS X) (Type u) :=
   (comparisonFunctor B S hS X).sheafPushforwardCocontinuous (Type u)
     (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
 
-/-- The quasi-inverse of the comparison equivalence of Stacks 03G1 is the right Kan extension
-along the comparison functor: both are right adjoint to the comparison restriction. -/
+/-- The inverse of the comparison equivalence is the right Kan extension along the comparison
+functor. -/
 noncomputable def smallEtaleComparisonRanIso (X : AlgebraicSpaces B S hS) :
     (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse ≅
       smallEtaleComparisonRan B S hS X :=
@@ -189,8 +120,8 @@ noncomputable def smallEtaleComparisonRanIso (X : AlgebraicSpaces B S hS) :
     ((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
       (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
 
-/-- The direct image of sheaves of sets on the small étale sites, with the quasi-inverse of the
-comparison equivalence replaced by the right Kan extension along the comparison functor. -/
+/-- The direct image of sheaves of sets, with the inverse of the comparison equivalence replaced by
+the right Kan extension. -/
 noncomputable def smallEtaleDirectImageRan (f : X ⟶ Y) :
     Sheaf (SmallEtale.topology B S hS X.1) (Type u) ⥤
       Sheaf (SmallEtale.topology B S hS Y.1) (Type u) :=
@@ -199,28 +130,24 @@ noncomputable def smallEtaleDirectImageRan (f : X ⟶ Y) :
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
     smallEtaleComparisonRestriction B S hS Y
 
-/-- The direct image of sheaves of sets is the right Kan extension form of itself. -/
+/-- The functor `smallEtaleDirectImageRan` is isomorphic to the direct image. -/
 noncomputable def smallEtaleDirectImageRanIso (f : X ⟶ Y) :
     smallEtaleDirectImage B S hS f ≅ smallEtaleDirectImageRan B S hS f :=
   Functor.isoWhiskerRight (smallEtaleComparisonRanIso B S hS X) _
 
-/-- The right Kan extension form of the direct image preserves finite products, being
-isomorphic to the direct image. -/
+/-- The functor `smallEtaleDirectImageRan` preserves finite products. -/
 instance smallEtaleDirectImageRan_preservesFiniteProducts (f : X ⟶ Y) :
     PreservesFiniteProducts (smallEtaleDirectImageRan B S hS f) :=
   ⟨fun _ ↦ preservesLimitsOfShape_of_natIso (smallEtaleDirectImageRanIso B S hS f)⟩
 
-/-! ### The chartwise pullback of regular functions -/
+/-! ### Pullback of functions to charts -/
 
-/-- The algebraic space `X ×_Y V`, étale over `X`, attached to an étale scheme chart `V`
-of `Y`. -/
+/-- The algebraic space `X ×_Y V`, étale over `X`, for an étale chart `V` of `Y`. -/
 noncomputable abbrev chartBaseChange (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     SpacesEtale B S hS X :=
   (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj V)
 
-/-- Given an étale scheme chart `V` of `Y` and an étale scheme chart of `X` over `X ×_Y V`,
-the induced morphism of the underlying objects of the big fppf site of `S`: the Yoneda
-preimage of the composite with the cartesian projection to `V`. -/
+/-- The morphism to `V` from an étale chart of `X` over `X ×_Y V`. -/
 noncomputable def chartBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶ (SmallEtale.toOver B S hS Y.1).obj V :=
@@ -228,8 +155,8 @@ noncomputable def chartBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (((SpacesEtale.toSpaces B S hS X).map j.hom.unop ≫
       (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)).hom)
 
-/-- The chartwise morphism is characterized by its Yoneda morphism, which is the composite of
-the given morphism with the cartesian projection. -/
+/-- The morphism `chartBaseChangeMap` represents the composite of the chart with the projection to
+`V`. -/
 theorem yoneda_map_chartBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     yoneda.map (chartBaseChangeMap B S hS f V j) =
@@ -237,15 +164,16 @@ theorem yoneda_map_chartBaseChangeMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
         (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V)).hom :=
   yoneda.map_preimage _
 
-/-- The Yoneda morphism of a chart morphism is the comparison functor's morphism of algebraic
-spaces, as an equality of morphisms of presheaves. -/
+/-- The comparison functor sends a morphism of étale charts to the morphism of the represented
+presheaves. -/
 theorem toSpaces_comparisonFunctor_map_hom (X : AlgebraicSpaces B S hS)
     {U V : SmallEtale B S hS X.1} (k : U ⟶ V) :
     ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map k)).hom =
       yoneda.map ((SmallEtale.toOver B S hS X.1).map k) :=
   eq_of_heq (comparisonFunctor_map B S hS X k)
 
-/-- The chartwise morphisms are compatible with morphisms of charts of `X` over `X ×_Y V`. -/
+/-- The morphisms `chartBaseChangeMap` are compatible with morphisms of étale charts of `X` over `X
+×_Y V`. -/
 theorem chartBaseChangeMap_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
     (φ : j₁ ⟶ j₂) :
@@ -258,10 +186,10 @@ theorem chartBaseChangeMap_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
   rw [Functor.map_comp, yoneda_map_chartBaseChangeMap, yoneda_map_chartBaseChangeMap, hw,
     Functor.map_comp, Category.assoc,
     ← toSpaces_comparisonFunctor_map_hom B S hS X φ.right.unop]
-  rfl
+  exact ObjectProperty.FullSubcategory.comp_hom _
+    ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map φ.right.unop)) _
 
-/-- The chartwise morphisms are compatible with morphisms of charts of `Y`: base changing a
-chart morphism of `Y` and composing is pulling back along it. -/
+/-- The morphisms `chartBaseChangeMap` are compatible with morphisms of étale charts of `Y`. -/
 theorem chartBaseChangeMap_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS f V₁)) (comparisonFunctor B S hS X).op) :
     chartBaseChangeMap B S hS f V₂
@@ -281,25 +209,24 @@ theorem chartBaseChangeMap_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1}
   change (((SpacesEtale.toSpaces B S hS X).map
       (j.hom.unop ≫ (spacesBaseChange B S hS f).functor.map
         ((comparisonFunctor B S hS Y).map m)) ≫ _)).hom = _
-  rw [Functor.map_comp, Category.assoc, hn]
-  rfl
+  rw [Functor.map_comp, Category.assoc, hn, ← Category.assoc]
+  exact ObjectProperty.FullSubcategory.comp_hom _ _
+    ((SpacesEtale.toSpaces B S hS Y).map ((comparisonFunctor B S hS Y).map m))
 
-/-! ### The structure map -/
+/-! ### The structure map on sections -/
 
-/-- The structure sheaf of an algebraic space as a sheaf of (not necessarily commutative)
-rings on its small étale site, in which its sheaves of modules are indexed. -/
+/-- The structure sheaf of an algebraic space as a sheaf of rings on the small étale site. -/
 noncomputable abbrev structureRingSheaf (X : AlgebraicSpaces B S hS) :
     Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
   (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
 
-/-- The sheaf of sets underlying the structure sheaf of an algebraic space. -/
+/-- The structure sheaf of an algebraic space as a sheaf of sets. -/
 noncomputable abbrev structureSetSheaf (X : AlgebraicSpaces B S hS) :
     Sheaf (SmallEtale.topology B S hS X.1) (Type u) :=
   (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).obj
     (structureRingSheaf B S hS X)
 
-/-- Pullback of regular functions from an étale chart `V` of `Y` to an étale chart of `X`
-over `X ×_Y V`. -/
+/-- Pullback of functions from an étale chart `V` of `Y` to an étale chart of `X` over `X ×_Y V`. -/
 noncomputable def chartPullback (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (structureSetSheaf B S hS Y).obj.obj (op V) ⟶
@@ -307,8 +234,8 @@ noncomputable def chartPullback (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
   (forget CommRingCat.{u}).map
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f V j)).op)
 
-/-- Regular functions pulled back along a morphism that factors as `b ≫ c` are pulled back along
-`c` and then `b`. -/
+/-- Pullback of functions along a composite `b ≫ c` is pullback along `c` followed by pullback along
+`b`. -/
 private theorem forget_map_Gamma_toScheme_op_of_eq_comp {P Q R : BigFppfOver B S hS}
     {a : P ⟶ R} {b : P ⟶ Q} {c : Q ⟶ R} (h : a = b ≫ c) :
     (forget CommRingCat.{u}).map (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map a).op) =
@@ -316,7 +243,7 @@ private theorem forget_map_Gamma_toScheme_op_of_eq_comp {P Q R : BigFppfOver B S
         (forget CommRingCat.{u}).map (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map b).op) := by
   rw [h, Functor.map_comp, op_comp, Functor.map_comp, Functor.map_comp]
 
-/-- Pullback of functions is compatible with morphisms of charts of `X` over `X ×_Y V`. -/
+/-- Pullback of functions is compatible with morphisms of étale charts of `X` over `X ×_Y V`. -/
 theorem chartPullback_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
     (φ : j₁ ⟶ j₂) :
@@ -325,8 +252,8 @@ theorem chartPullback_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
         (structureSetSheaf B S hS X).obj.map φ.right := by
   exact forget_map_Gamma_toScheme_op_of_eq_comp B S hS (chartBaseChangeMap_comp B S hS f V φ)
 
-/-- The cone of chartwise pullbacks of regular functions, whose limit is the sections of the
-direct image of the structure sheaf over `V`. -/
+/-- The cone given by the pullbacks of functions from `V` to the étale charts of `X` over `X ×_Y V`.
+-/
 noncomputable def chartPullbackCone (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     Cone (StructuredArrow.proj (op (chartBaseChange B S hS f V))
       (comparisonFunctor B S hS X).op ⋙ (structureSetSheaf B S hS X).obj) where
@@ -336,19 +263,81 @@ noncomputable def chartPullbackCone (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
       naturality := fun _ _ φ ↦
         (Category.id_comp _).trans (chartPullback_comp B S hS f V φ) }
 
-/-- The sections of the direct image of the structure sheaf of `X` over an étale chart `V`
-of `Y` are the limit of the sections of the structure sheaf of `X` over the étale charts of
-`X` above `X ×_Y V`. -/
+/-- Restriction to charts is left adjoint to the right Kan extension along the comparison
+functor. -/
+noncomputable abbrev comparisonAdjunction (X : AlgebraicSpaces B S hS) :
+    smallEtaleComparisonRestriction B S hS X ⊣ smallEtaleComparisonRan B S hS X :=
+  (comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
+    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+
+/-- The projection from the sections of the right Kan extension over `A` to the sections over an
+étale chart over `A`, natural in the sheaf. -/
+noncomputable def ranProj (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
+    (j : StructuredArrow (op A) (comparisonFunctor B S hS X).op) :
+    smallEtaleComparisonRan B S hS X ⋙
+        sectionsFunctor (SpacesEtale.topology B S hS X) (op A) ⟶
+      sectionsFunctor (SmallEtale.topology B S hS X.1) j.right :=
+  Functor.whiskerLeft (smallEtaleComparisonRan B S hS X) (sectionsRestrict j.hom) ≫
+    Functor.whiskerRight (comparisonAdjunction B S hS X).counit
+      (sectionsFunctor (SmallEtale.topology B S hS X.1) j.right)
+
+/-- The sections of the right Kan extension of `F` over `A` are the limit of the sections of `F`
+over the étale charts over `A`. -/
+noncomputable def ranIsLimit (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    IsLimit ((Functor.RightExtension.mk _
+      ((comparisonFunctor B S hS X).op.ranCounit.app F.obj)).coneAt (op A)) :=
+  (comparisonFunctor B S hS X).op.isPointwiseRightKanExtensionRanCounit F.obj (op A)
+
+/-- The map `ranProj` is the projection of the limit cone. -/
+theorem ranProj_app_apply (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (j : StructuredArrow (op A) (comparisonFunctor B S hS X).op)
+    (a : ((comparisonFunctor B S hS X).op.ran.obj F.obj).obj (op A)) :
+    (ranProj B S hS X A j).app F a =
+      ((Functor.RightExtension.mk _
+        ((comparisonFunctor B S hS X).op.ranCounit.app F.obj)).coneAt (op A)).π.app j a := by
+  have h : ((comparisonAdjunction B S hS X).counit.app F).hom =
+      (comparisonFunctor B S hS X).op.ranCounit.app F.obj := by
+    rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
+  exact congrArg (fun k ↦ k.app j.right
+    (((comparisonFunctor B S hS X).op.ran.obj F.obj).map j.hom a)) h
+
+/-- Two sections of the right Kan extension are equal if all their projections are equal. -/
+theorem ranProj_ext (X : AlgebraicSpaces B S hS) (A : SpacesEtale B S hS X)
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    {a b : ((comparisonFunctor B S hS X).op.ran.obj F.obj).obj (op A)}
+    (h : ∀ j, (ranProj B S hS X A j).app F a = (ranProj B S hS X A j).app F b) :
+    a = b :=
+  (Types.isLimitEquivSections (ranIsLimit B S hS X A F)).injective
+    (Subtype.ext (funext fun j ↦ (ranProj_app_apply B S hS X A F j a).symm.trans
+      ((h j).trans (ranProj_app_apply B S hS X A F j b))))
+
+/-- The projection of a restriction is the projection along the composite. -/
+theorem ranProj_map (X : AlgebraicSpaces B S hS) {A A' : SpacesEtale B S hS X} (n : A ⟶ A')
+    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (j : StructuredArrow (op A) (comparisonFunctor B S hS X).op)
+    (a : ((comparisonFunctor B S hS X).op.ran.obj F.obj).obj (op A')) :
+    (ranProj B S hS X A j).app F
+        (((comparisonFunctor B S hS X).op.ran.obj F.obj).map n.op a) =
+      (ranProj B S hS X A' (StructuredArrow.mk (n.op ≫ j.hom))).app F a :=
+  (ranProj_app_apply B S hS X A F j _).trans
+    ((congrArg (fun y ↦ ((comparisonFunctor B S hS X).op.ranCounit.app F.obj).app j.right y)
+      (Functor.map_comp_apply ((comparisonFunctor B S hS X).op.ran.obj F.obj)
+        n.op j.hom a).symm).trans
+      (ranProj_app_apply B S hS X A' F (StructuredArrow.mk (n.op ≫ j.hom)) a).symm)
+
+/-- The sections of the direct image of `𝒪_X` over an étale chart `V` of `Y` are the limit of the
+sections of `𝒪_X` over the étale charts of `X` over `X ×_Y V`. -/
 noncomputable def chartIsLimit (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     IsLimit ((Functor.RightExtension.mk _
       ((comparisonFunctor B S hS X).op.ranCounit.app
         (structureSetSheaf B S hS X).obj)).coneAt
       (op (chartBaseChange B S hS f V))) :=
-  (comparisonFunctor B S hS X).op.isPointwiseRightKanExtensionRanCounit
-    (structureSetSheaf B S hS X).obj (op (chartBaseChange B S hS f V))
+  ranIsLimit B S hS X (chartBaseChange B S hS f V) (structureSetSheaf B S hS X)
 
-/-- The structure map on sections over an étale chart `V` of `Y`: a regular function on `V` is
-sent to the family of its pullbacks to the étale charts of `X` above `X ×_Y V`. -/
+/-- The structure map on sections over an étale chart `V` of `Y`: it sends a function to the family
+of its pullbacks. -/
 noncomputable def structureMapApp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     (structureSetSheaf B S hS Y).obj.obj (op V) ⟶
       ((comparisonFunctor B S hS X).op.ran.obj
@@ -356,22 +345,16 @@ noncomputable def structureMapApp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
         (op (chartBaseChange B S hS f V)) :=
   (chartIsLimit B S hS f V).lift (chartPullbackCone B S hS f V)
 
-/-- The projection of the sections of the direct image over `V` to the sections of the
-structure sheaf of `X` over an étale chart above `X ×_Y V`, as a natural transformation of
-sections functors: restriction along the given morphism followed by the counit of the
-comparison adjunction. -/
+/-- The projection from the sections of the direct image over `V` to the sections over an étale
+chart of `X` over `X ×_Y V`, natural in the sheaf. -/
 noncomputable def chartProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     smallEtaleDirectImageRan B S hS f ⋙
         sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V) ⟶
       sectionsFunctor (SmallEtale.topology B S hS X.1) j.right :=
-  Functor.whiskerLeft (smallEtaleComparisonRan B S hS X) (sectionsRestrict j.hom) ≫
-    Functor.whiskerRight ((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit
-      (sectionsFunctor (SmallEtale.topology B S hS X.1) j.right)
+  ranProj B S hS X (chartBaseChange B S hS f V) j
 
-/-- The projection natural transformation is, on the structure sheaf, the projection of the
-limit cone. -/
+/-- On the structure sheaf, the map `chartProjection` is the projection of the limit cone. -/
 theorem chartProjection_app_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
@@ -380,21 +363,10 @@ theorem chartProjection_app_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
       ((Functor.RightExtension.mk _
         ((comparisonFunctor B S hS X).op.ranCounit.app
           (structureSetSheaf B S hS X).obj)).coneAt
-        (op (chartBaseChange B S hS f V))).π.app j a := by
-  have h : (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app
-        (structureSetSheaf B S hS X)).hom =
-      (comparisonFunctor B S hS X).op.ranCounit.app (structureSetSheaf B S hS X).obj := by
-    rw [Functor.sheafAdjunctionCocontinuous_counit_app_hom, Functor.ranAdjunction_counit]
-  change (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app
-        (structureSetSheaf B S hS X)).hom.app j.right
-      (((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).map j.hom a) = _
-  rw [h]
-  rfl
+        (op (chartBaseChange B S hS f V))).π.app j a :=
+  ranProj_app_apply B S hS X _ _ j a
 
-/-- The structure map followed by a chart projection is pullback of functions along the
-induced morphism of charts. -/
+/-- The projection of the structure map to a chart is pullback of functions. -/
 theorem chartProjection_structureMapApp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (g : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
@@ -405,35 +377,30 @@ theorem chartProjection_structureMapApp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1
   exact congrArg (fun φ ↦ φ g)
     ((chartIsLimit B S hS f V).fac (chartPullbackCone B S hS f V) j)
 
-/-- Pullback of regular functions along the induced morphism of charts, as a ring
-homomorphism. -/
+/-- Pullback of functions to a chart, as a ring homomorphism. -/
 noncomputable def chartPullbackRingHom (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (structureRingSheaf B S hS Y).obj.obj (op V) →+*
       (structureRingSheaf B S hS X).obj.obj j.right :=
   (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f V j)).op).hom
 
-/-- Sections over an étale chart `V` of `Y` of the direct image, as a functor of the sheaf
-on the small étale site of `X`. -/
+/-- The sections of the direct image over `V`, as a functor of the sheaf. -/
 noncomputable abbrev directImageSections (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     Sheaf (SmallEtale.topology B S hS X.1) (Type u) ⥤ Type u :=
   smallEtaleDirectImageRan B S hS f ⋙
     sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)
 
-/-- Two sections of the direct image over `V` agree as soon as all their chart projections
-agree: the sections are a limit over the charts. -/
+/-- Two sections of the direct image of `𝒪_X` over `V` are equal if all their projections are equal.
+-/
 theorem chartProjection_ext (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     {a b : ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
       (op (chartBaseChange B S hS f V))}
     (h : ∀ j, (chartProjection B S hS f V j).app (structureSetSheaf B S hS X) a =
       (chartProjection B S hS f V j).app (structureSetSheaf B S hS X) b) :
-    a = b := by
-  refine (Types.isLimitEquivSections (chartIsLimit B S hS f V)).injective
-    (Subtype.ext (funext fun j ↦ ?_))
-  exact (chartProjection_app_apply B S hS f V j a).symm.trans
-    ((h j).trans (chartProjection_app_apply B S hS f V j b))
+    a = b :=
+  ranProj_ext B S hS X _ _ h
 
-/-- The structure map on sections is additive for the transported addition. -/
+/-- The structure map on sections preserves addition. -/
 theorem structureMapApp_add (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (x y : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     structureMapApp B S hS f V (x + y) =
@@ -448,7 +415,7 @@ theorem structureMapApp_add (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (ringAddObj_naturality (structureRingSheaf B S hS X)
       (chartProjection B S hS f V j) _ _).symm
 
-/-- The structure map on sections is multiplicative for the transported multiplication. -/
+/-- The structure map on sections preserves multiplication. -/
 theorem structureMapApp_mul (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (x y : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     structureMapApp B S hS f V (x * y) =
@@ -463,7 +430,7 @@ theorem structureMapApp_mul (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (ringMulObj_naturality (structureRingSheaf B S hS X)
       (chartProjection B S hS f V j) _ _).symm
 
-/-- The structure map on sections preserves the zero section. -/
+/-- The structure map on sections preserves zero. -/
 theorem structureMapApp_zero (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     structureMapApp B S hS f V (0 : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) =
       ringZeroObj (structureRingSheaf B S hS X) (directImageSections B S hS f V) := by
@@ -474,7 +441,7 @@ theorem structureMapApp_zero (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     (ringZeroObj_naturality (structureRingSheaf B S hS X)
       (chartProjection B S hS f V j)).symm
 
-/-- The structure map on sections preserves the unit section. -/
+/-- The structure map on sections preserves one. -/
 theorem structureMapApp_one (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     structureMapApp B S hS f V (1 : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) =
       ringOneObj (structureRingSheaf B S hS X) (directImageSections B S hS f V) := by
@@ -485,8 +452,7 @@ theorem structureMapApp_one (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     (ringOneObj_naturality (structureRingSheaf B S hS X)
       (chartProjection B S hS f V j)).symm
 
-/-- Restricting a section of the direct image along a morphism of charts of `Y` and projecting
-to a chart of `X` is projecting to the base-changed chart. -/
+/-- The projection of a restriction is the projection to the chart over the larger base change. -/
 theorem chartProjection_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS f V₁)) (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
@@ -498,15 +464,10 @@ theorem chartProjection_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1} (m
       (chartProjection B S hS f V₂ (StructuredArrow.mk
         (((spacesBaseChange B S hS f).functor.map
           ((comparisonFunctor B S hS Y).map m)).op ≫ j.hom))).app
-        (structureSetSheaf B S hS X) a := by
-  rw [chartProjection_app_apply, chartProjection_app_apply]
-  simp only [Functor.RightExtension.coneAt_π_app, types_comp_apply, Functor.RightExtension.mk_left,
-    Functor.RightExtension.mk_hom, StructuredArrow.mk_right, StructuredArrow.mk_hom_eq_self,
-    ← Functor.map_comp_apply]
-  rfl
+        (structureSetSheaf B S hS X) a :=
+  ranProj_map B S hS X _ _ j a
 
-/-- Pullback of functions along a base-changed chart morphism is restriction followed by
-pullback. -/
+/-- Pullback of functions is compatible with restriction along morphisms of étale charts of `Y`. -/
 theorem chartPullback_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS f V₁)) (comparisonFunctor B S hS X).op)
     (x : ToType ((structureRingSheaf B S hS Y).obj.obj (op V₂))) :
@@ -517,7 +478,7 @@ theorem chartPullback_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1} (m :
   exact congrArg (fun φ ↦ φ x)
     (forget_map_Gamma_toScheme_op_of_eq_comp B S hS (chartBaseChangeMap_map B S hS f m j))
 
-/-- The structure map on sections is natural in the étale chart of `Y`. -/
+/-- The structure map on sections commutes with restriction. -/
 theorem structureMapApp_naturality (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1} (m : V₁ ⟶ V₂)
     (x : ToType ((structureRingSheaf B S hS Y).obj.obj (op V₂))) :
     structureMapApp B S hS f V₁ ((structureSetSheaf B S hS Y).obj.map m.op x) =
@@ -532,10 +493,8 @@ theorem structureMapApp_naturality (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS 
 
 /-! ### The structure map and the direct image of modules -/
 
-/-- The structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` as a morphism of sheaves of rings on the small
-étale site of `Y`, with the direct image taken in its right Kan extension form: on an étale
-chart `V` of `Y` it sends a regular function to the family of its pullbacks to the étale charts
-of `X` above `X ×_Y V`. -/
+/-- The structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` with values in the right Kan extension form of the direct
+image. -/
 noncomputable def structureSharpRan (f : X ⟶ Y) :
     structureRingSheaf B S hS Y ⟶
       pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
@@ -555,27 +514,15 @@ noncomputable def structureSharpRan (f : X ⟶ Y) :
         refine RingCat.hom_ext (RingHom.ext fun x ↦ ?_)
         exact structureMapApp_naturality B S hS f g.unop x }
 
-/-- **Stacks 03G8, the structure map.** For a morphism `f : X ⟶ Y` of algebraic spaces, the
-canonical homomorphism `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of sheaves of rings on the small étale site
-of `Y`. -/
+/-- The structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of a morphism of algebraic spaces. -/
 noncomputable def structureSharp (f : X ⟶ Y) :
     structureRingSheaf B S hS Y ⟶ structureRingSheafDirectImage B S hS f :=
   structureSharpRan B S hS f ≫
     pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
       (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv
 
-/-- **Stacks 03D6, part (1)**, unconditionally, and the direct-image half of Stacks 03LU: the
-direct image of `𝒪_X`-modules along a morphism of algebraic spaces, read as `𝒪_Y`-modules by
-restriction of scalars along the structure map.
-
-The inverse-image half of Stacks 03LU is
-`AlgebraicGeometry.Space.modulePullback`, and the adjunction is
-`AlgebraicGeometry.Space.modulePullbackAdjunction`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullback.lean`),
-whose right adjoint is
-this functor itself: the direct image of Stacks 03D6, part (1) attached to the morphism of small
-étale ringed topoi of Stacks 03G8 is identified with it by
-`AlgebraicGeometry.Space.modulePushforwardIso`. -/
+/-- The direct image of `𝒪_X`-modules along a morphism `f : X ⟶ Y` of algebraic spaces, as
+`𝒪_Y`-modules through the structure map. -/
 @[stacks 03LU "pushforward"]
 noncomputable def modulePushforward (f : X ⟶ Y) :
     Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=

@@ -2,41 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/PostnikovHeartResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
 public import Preliminaries.DerivedCategories.SequentialPostnikovSystems
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ShiftedDegreeZero
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 
 /-!
-# The Postnikov system of a resolution placed in degree zero
+# The Postnikov system of a resolution
 
-Let `C` be an abelian category and `⋯ ⟶ X₂ ⟶ X₁ ⟶ X₀` a complex in `D(C)` whose terms lie in
-the heart, i.e. have cohomology only in degree `0`, and whose complex of `H⁰`'s is exact in
-every positive degree, with `H⁰(X₀) ⟶ O` a cokernel of `H⁰(X₁) ⟶ H⁰(X₀)`. This is what a
-resolution `⋯ → M₁ → M₀ → O → 0` of an object of `C` becomes when each `Mᵢ` is placed in
-degree zero. For any sequential Postnikov system `Y₀, Y₁, …` of that complex the objects
-`Yₙ⟦n⟧` have cohomology only in degrees `-n` and `0`, and `H⁰(Yₙ⟦n⟧) ≅ O` for `n ≥ 1`.
-
-Consequently `Yₙ⟦n⟧` sits, for `n ≥ 1`, in a distinguished triangle
-`W ⟶ Yₙ⟦n⟧ ⟶ O[0] ⟶ W⟦1⟧` with `W` concentrated in degree `-n`. For the brutal truncations of
-the resolution this is the statement that `(Mₙ → ⋯ → M₀)` has cohomology `O` in degree `0` and
-`Ker(Mₙ → Mₙ₋₁)` in degree `-n`, which is how it is used in [Stacks, Section 0G07]; the proof
-here uses only the triangles of the Postnikov system and the long exact cohomology sequence, so
-it applies to every Postnikov system of the complex.
+Let `C` be an abelian category and `⋯ ⟶ X₂ ⟶ X₁ ⟶ X₀` a complex in `D(C)` whose terms have
+cohomology only in degree `0`. Suppose that `⋯ ⟶ H⁰(X₁) ⟶ H⁰(X₀) ⟶ O ⟶ 0` is exact, and let
+`Y₀, Y₁, …` be a sequential Postnikov system of the complex.
 
 ## Main results
 
-* `CategoryTheory.Triangulated.SequentialPostnikovSystem.isZero_homology_obj_of_lt_zero`,
-  `.isZero_homology_obj_of_lt`, `.isZero_homology_obj_of_pos_of_lt`: the vanishing of
-  `Hⁱ(Yₙ)` for `i < 0`, `i > n` and `0 < i < n`.
-* `CategoryTheory.Triangulated.SequentialPostnikovSystem.nonempty_homology_obj_iso`:
-  `Hⁿ(Yₙ) ≅ O` for `n ≥ 1`.
-* `CategoryTheory.Triangulated.SequentialPostnikovSystem.exists_distTriang_shift_obj`: the
-  triangle `W ⟶ Yₙ⟦n⟧ ⟶ O[0] ⟶ W⟦1⟧`.
+* `CategoryTheory.Triangulated.SequentialPostnikovSystem.isZero_homology_shift_obj`: `Yₙ⟦n⟧` has
+  cohomology only in degrees `-n` and `0`.
+* `CategoryTheory.Triangulated.SequentialPostnikovSystem.nonempty_homology_obj_iso`: `Hⁿ(Yₙ) ≅ O`
+  for `n ≥ 1`.
+* `CategoryTheory.Triangulated.SequentialPostnikovSystem.exists_distTriang_shift_obj`: for `n ≥ 1`
+  there is a distinguished triangle `W ⟶ Yₙ⟦n⟧ ⟶ O[0] ⟶ W⟦1⟧` with `W` in degree `-n`.
 
 ## References
 
@@ -56,13 +50,13 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
   {X : ℕ → DerivedCategory C} {d : ∀ n, X (n + 1) ⟶ X n}
   (P : SequentialPostnikovSystem X d)
 
-/-- The `n`-th triangle `Yₙ₊₁ ⟶ Xₙ₊₁ ⟶ Yₙ ⟶ Yₙ₊₁⟦1⟧` of the system. -/
+/-- The distinguished triangle `Yₙ₊₁ ⟶ Xₙ₊₁ ⟶ Yₙ ⟶ Yₙ₊₁⟦1⟧` of the system. -/
 abbrev triangle (n : ℕ) : Triangle (DerivedCategory C) :=
   Triangle.mk (P.π (n + 1)) (P.p n) (P.δ n)
 
 omit [HasDerivedCategory.{w} C] in
-/-- A map `q` through which a map `dₙ` with image `ker b` factors, along the kernel `a` of `b`, is
-an epimorphism. -/
+/-- Let `Y ⟶ Xn` be the kernel of `Xn ⟶ Xm` and `Z ⟶ Xn ⟶ Xm` exact. Then `Z ⟶ Y` is an epimorphism.
+-/
 private theorem epi_of_factor {Z Y Xn Xm : C} (a : Y ⟶ Xn) (b : Xn ⟶ Xm) (hab : a ≫ b = 0)
     [Mono a] (h₁ : (ShortComplex.mk a b hab).Exact) (dn : Z ⟶ Xn) (hdb : dn ≫ b = 0)
     (h₂ : (ShortComplex.mk dn b hdb).Exact) (q : Z ⟶ Y) (hq : q ≫ a = dn) : Epi q := by
@@ -77,7 +71,7 @@ private theorem epi_of_factor {Z Y Xn Xm : C} (a : Y ⟶ Xn) (b : Xn ⟶ Xm) (ha
   infer_instance
 
 omit [HasDerivedCategory.{w} C] in
-/-- `H⁰` of a complex is a complex. -/
+/-- The functor `H⁰` carries a complex to a complex. -/
 theorem _root_.CategoryTheory.Triangulated.homologyMap_comp_eq_zero [HasDerivedCategory.{w} C]
     {X : ℕ → DerivedCategory C} {d : ∀ n, X (n + 1) ⟶ X n} (hd : ∀ n, d (n + 1) ≫ d n = 0)
     (n : ℕ) :
@@ -85,7 +79,7 @@ theorem _root_.CategoryTheory.Triangulated.homologyMap_comp_eq_zero [HasDerivedC
       (DerivedCategory.homologyFunctor C 0).map (d n) = 0 := by
   rw [← Functor.map_comp, hd, Functor.map_zero]
 
-/-- `H⁰(Yₙ₊₁) ⟶ H⁰(Xₙ₊₁) ⟶ H⁰(Xₙ)` composes to zero. -/
+/-- The composition `H⁰(Yₙ₊₁) ⟶ H⁰(Xₙ₊₁) ⟶ H⁰(Xₙ)` is zero. -/
 theorem homologyMap_π_comp_eq_zero (n : ℕ) :
     (DerivedCategory.homologyFunctor C 0).map (P.π (n + 1)) ≫
       (DerivedCategory.homologyFunctor C 0).map (d n) = 0 := by
@@ -93,39 +87,75 @@ theorem homologyMap_π_comp_eq_zero (n : ℕ) :
     show P.π (n + 1) ≫ P.p n = 0 from comp_distTriang_mor_zero₁₂ _ (P.distinguished n),
     zero_comp, Functor.map_zero]
 
-/-- `Hⁱ(Y₀)` vanishes if `Hⁱ(X₀)` does. -/
+/-- If `Hⁱ(X₀) = 0`, then `Hⁱ(Y₀) = 0`. -/
 private theorem isZero_homology_obj_zero_of_isZero (i : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor C i).obj (X 0))) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj (P.obj 0)) :=
   h.of_iso ((DerivedCategory.homologyFunctor C i).mapIso (asIso (P.π 0)))
 
-/-- `Hⁱ(Yₙ₊₁)` vanishes if `Hⁱ⁻¹(Yₙ)` and `Hⁱ(Xₙ₊₁)` do. -/
+/-- If `Hⁱ⁻¹(Yₙ) = 0` and `Hⁱ(Xₙ₊₁) = 0`, then `Hⁱ(Yₙ₊₁) = 0`. -/
 private theorem isZero_homology_obj_succ_of_isZero (n : ℕ) (i : ℤ)
     (h₁ : IsZero ((DerivedCategory.homologyFunctor C (i - 1)).obj (P.obj n)))
     (h₂ : IsZero ((DerivedCategory.homologyFunctor C i).obj (X (n + 1)))) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj (P.obj (n + 1))) :=
   (DerivedCategory.HomologySequence.exact₁ (P.triangle n) (P.distinguished n) (i - 1) i
-    (by omega)).isZero_of_both_isZero h₁ h₂
+    (by lia)).isZero_of_both_isZero h₁ h₂
 
-/-- `Hⁱ(Yₙ⟦n⟧)` vanishes if `Hⁿ⁺ⁱ(Yₙ)` does. -/
+/-- If `Hⁿ⁺ⁱ(Yₙ) = 0`, then `Hⁱ(Yₙ⟦n⟧) = 0`. -/
 private theorem isZero_homology_shift_obj_of_isZero (n : ℕ) (i : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor C ((n : ℤ) + i)).obj (P.obj n))) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj ((P.obj n)⟦(n : ℤ)⟧)) :=
   h.of_iso ((DCAG.HomologyShift.homologyShiftIso C (n : ℤ) i ((n : ℤ) + i) rfl).app (P.obj n))
 
+/-- Let `n > 0` and let `Z` have cohomology only in degrees `-n` and `0`. Then there is a
+distinguished triangle `W ⟶ Z ⟶ H⁰(Z)[0] ⟶ W⟦1⟧` with `W` in degree `-n`. -/
+private theorem exists_distTriang_single (Z : DerivedCategory C) (n : ℤ) (hn : 0 < n) [Z.IsLE 0]
+    [Z.IsGE (-n)] (hZ : ∀ i : ℤ, -n < i → i < 0 →
+      IsZero ((DerivedCategory.homologyFunctor C i).obj Z)) :
+    ∃ T : Triangle (DerivedCategory C), T ∈ distTriang _ ∧ Nonempty (T.obj₂ ≅ Z) ∧
+      T.obj₁.IsLE (-n) ∧ T.obj₁.IsGE (-n) ∧ Nonempty (T.obj₃ ≅
+        (DerivedCategory.singleFunctor C 0).obj ((DerivedCategory.homologyFunctor C 0).obj Z)) := by
+  let t := DerivedCategory.TStructure.t (C := C)
+  let T := (t.triangleLEGE (-n) (-n + 1) rfl).obj Z
+  have hT : T ∈ distTriang _ := t.triangleLEGE_distinguished _ _ rfl Z
+  have : T.obj₃.IsGE (-n + 1) := inferInstanceAs (t.IsGE ((t.truncGE (-n + 1)).obj Z) (-n + 1))
+  have hi (i : ℤ) (hi : -n < i) : IsIso ((DerivedCategory.homologyFunctor C i).map T.mor₂) :=
+    DerivedCategory.isIso_homologyMap_truncGEπ_app (-n + 1) i (by lia) Z
+  have : T.obj₃.IsGE 0 := (DerivedCategory.isGE_iff _ _).2 fun i h ↦ by
+    by_cases h' : -n < i
+    · have := hi i h'
+      exact (hZ i h' h).of_iso (asIso ((DerivedCategory.homologyFunctor C i).map T.mor₂)).symm
+    · exact DerivedCategory.isZero_of_isGE _ (-n + 1) i (by lia)
+  have : T.obj₃.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i h ↦ by
+    have := hi i (by lia)
+    exact (DerivedCategory.isZero_of_isLE Z 0 i h).of_iso
+      (asIso ((DerivedCategory.homologyFunctor C i).map T.mor₂)).symm
+  obtain ⟨Y, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE T.obj₃ 0
+  have := hi 0 (by lia)
+  let e' := ((DerivedCategory.singleFunctorCompHomologyFunctorIso C 0).app Y).symm ≪≫
+    (DerivedCategory.homologyFunctor C 0).mapIso e.symm ≪≫
+      (asIso ((DerivedCategory.homologyFunctor C 0).map T.mor₂)).symm
+  refine ⟨T, hT, ⟨Iso.refl _⟩, inferInstanceAs (t.IsLE ((t.truncLE (-n)).obj Z) (-n)),
+    (DerivedCategory.isGE_iff _ _).2 fun i h ↦ ?_,
+    ⟨e ≪≫ (DerivedCategory.singleFunctor C 0).mapIso e'⟩⟩
+  exact (DerivedCategory.HomologySequence.exact₁ T hT (i - 1) i (by lia)).isZero_of_both_isZero
+    (DerivedCategory.isZero_of_isGE _ 0 (i - 1) (by lia))
+    (DerivedCategory.isZero_of_isGE Z (-n) i h)
+
 section Bounds
 
-/-- **Upper bound**: if every term lies in degrees `≤ m`, then `Yₙ` lies in degrees `≤ m + n`. -/
+/-- If every `Xₙ` has cohomology only in degrees `≤ m`, then `Yₙ` has cohomology only in degrees `≤
+m + n`. -/
 theorem isZero_homology_obj_of_lt_of_isLE (m : ℤ)
     (hX : ∀ (n : ℕ) (i : ℤ), m < i → IsZero ((DerivedCategory.homologyFunctor C i).obj (X n)))
     (n : ℕ) (i : ℤ) (hi : m + n < i) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj (P.obj n)) := by
   induction n generalizing i with
-  | zero => exact P.isZero_homology_obj_zero_of_isZero i (hX 0 i (by omega))
+  | zero => exact P.isZero_homology_obj_zero_of_isZero i (hX 0 i (by lia))
   | succ n ih =>
-    exact P.isZero_homology_obj_succ_of_isZero n i (ih (i - 1) (by omega)) (hX (n + 1) i (by omega))
+    exact P.isZero_homology_obj_succ_of_isZero n i (ih (i - 1) (by lia)) (hX (n + 1) i (by lia))
 
-/-- **Lower bound**: if every term lies in degrees `≥ a`, so does every `Yₙ`. -/
+/-- If every `Xₙ` has cohomology only in degrees `≥ a`, then so has every `Yₙ`. -/
 theorem isZero_homology_obj_of_lt_of_isGE (a : ℤ)
     (hX : ∀ (n : ℕ) (i : ℤ), i < a → IsZero ((DerivedCategory.homologyFunctor C i).obj (X n)))
     (n : ℕ) (i : ℤ) (hi : i < a) :
@@ -133,7 +163,7 @@ theorem isZero_homology_obj_of_lt_of_isGE (a : ℤ)
   induction n generalizing i with
   | zero => exact P.isZero_homology_obj_zero_of_isZero i (hX 0 i hi)
   | succ n ih =>
-    exact P.isZero_homology_obj_succ_of_isZero n i (ih (i - 1) (by omega)) (hX (n + 1) i hi)
+    exact P.isZero_homology_obj_succ_of_isZero n i (ih (i - 1) (by lia)) (hX (n + 1) i hi)
 
 end Bounds
 
@@ -143,27 +173,27 @@ variable (hX : ∀ (n : ℕ) (i : ℤ), i ≠ 0 →
   IsZero ((DerivedCategory.homologyFunctor C i).obj (X n)))
 include hX
 
-/-- **The cohomology of `Yₙ` vanishes in negative degrees.** -/
+/-- The cohomology of `Yₙ` is zero in negative degrees. -/
 theorem isZero_homology_obj_of_lt_zero (n : ℕ) (i : ℤ) (hi : i < 0) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj (P.obj n)) :=
-  P.isZero_homology_obj_of_lt_of_isGE 0 (fun n i hi => hX n i (by omega)) n i hi
+  P.isZero_homology_obj_of_lt_of_isGE 0 (fun n i hi ↦ hX n i (by lia)) n i hi
 
-/-- **The cohomology of `Yₙ` vanishes above degree `n`.** -/
+/-- The cohomology of `Yₙ` is zero in degrees `> n`. -/
 theorem isZero_homology_obj_of_lt (n : ℕ) (i : ℤ) (hi : (n : ℤ) < i) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj (P.obj n)) :=
-  P.isZero_homology_obj_of_lt_of_isLE 0 (fun n i hi => hX n i (by omega)) n i (by omega)
+  P.isZero_homology_obj_of_lt_of_isLE 0 (fun n i hi ↦ hX n i (by lia)) n i (by lia)
 
-/-- `H⁰(Yₙ) ⟶ H⁰(Xₙ)` is a monomorphism. -/
+/-- The morphism `H⁰(Yₙ) ⟶ H⁰(Xₙ)` is a monomorphism. -/
 theorem mono_homologyMap_π (n : ℕ) :
     Mono ((DerivedCategory.homologyFunctor C 0).map (P.π n)) := by
   cases n with
   | zero => infer_instance
   | succ n =>
     exact (DerivedCategory.HomologySequence.exact₁ (P.triangle n) (P.distinguished n)
-      (-1) 0 (by omega)).mono_g
-        ((P.isZero_homology_obj_of_lt_zero hX n (-1) (by omega)).eq_of_src _ _)
+      (-1) 0 (by lia)).mono_g
+        ((P.isZero_homology_obj_of_lt_zero hX n (-1) (by lia)).eq_of_src _ _)
 
-/-- `0 ⟶ H⁰(Yₙ₊₁) ⟶ H⁰(Xₙ₊₁) ⟶ H⁰(Xₙ)` is exact. -/
+/-- The sequence `H⁰(Yₙ₊₁) ⟶ H⁰(Xₙ₊₁) ⟶ H⁰(Xₙ)` is exact. -/
 theorem exact_homologyMap_π (n : ℕ) :
     (ShortComplex.mk ((DerivedCategory.homologyFunctor C 0).map (P.π (n + 1)))
       ((DerivedCategory.homologyFunctor C 0).map (d n))
@@ -191,44 +221,44 @@ variable (hd : ∀ n, d (n + 1) ≫ d n = 0)
     (homologyMap_comp_eq_zero hd n)).Exact)
 include hexact
 
-/-- For `n ≥ 1` the map `H⁰(Xₙ₊₁) ⟶ H⁰(Yₙ)` is an epimorphism. -/
+/-- The morphism `H⁰(Xₙ₊₂) ⟶ H⁰(Yₙ₊₁)` is an epimorphism. -/
 theorem epi_homologyMap_p (n : ℕ) :
     Epi ((DerivedCategory.homologyFunctor C 0).map (P.p (n + 1))) := by
   have := P.mono_homologyMap_π hX (n + 1)
   exact epi_of_factor _ _ _ (P.exact_homologyMap_π hX n) _ _ (hexact n) _
     (by rw [← Functor.map_comp, P.p_comp_π])
 
-/-- **The cohomology of `Yₙ` vanishes strictly between degrees `0` and `n`.** -/
+/-- The cohomology of `Yₙ` is zero in degrees `i` with `0 < i < n`. -/
 theorem isZero_homology_obj_of_pos_of_lt (n : ℕ) (i : ℤ) (hi₀ : 0 < i) (hi : i < n) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj (P.obj n)) := by
   induction n generalizing i with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
-    rcases eq_or_lt_of_le (show (1 : ℤ) ≤ i by omega) with rfl | hi₁
-    · obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    rcases eq_or_lt_of_le (show (1 : ℤ) ≤ i by lia) with rfl | hi₁
+    · obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by lia⟩
       have := P.epi_homologyMap_p hX hd hexact n
       have h₃ := DerivedCategory.HomologySequence.exact₃ (P.triangle (n + 1))
-        (P.distinguished (n + 1)) 0 1 (by omega)
+        (P.distinguished (n + 1)) 0 1 (by lia)
       exact (DerivedCategory.HomologySequence.exact₁ (P.triangle (n + 1))
-        (P.distinguished (n + 1)) 0 1 (by omega)).isZero_X₂ (h₃.epi_f_iff.1 this)
-        ((hX (n + 2) 1 (by omega)).eq_of_tgt _ _)
-    · exact P.isZero_homology_obj_succ_of_isZero n i (ih (i - 1) (by omega) (by omega))
-        (hX (n + 1) i (by omega))
+        (P.distinguished (n + 1)) 0 1 (by lia)).isZero_X₂ (h₃.epi_f_iff.1 this)
+        ((hX (n + 2) 1 (by lia)).eq_of_tgt _ _)
+    · exact P.isZero_homology_obj_succ_of_isZero n i (ih (i - 1) (by lia) (by lia))
+        (hX (n + 1) i (by lia))
 
 omit hexact in
-/-- `Hⁿ(Yₙ) ⟶ Hⁿ⁺¹(Yₙ₊₁)` is an isomorphism for `n ≥ 1`. -/
+/-- The morphism `Hⁿ(Yₙ) ⟶ Hⁿ⁺¹(Yₙ₊₁)` is an isomorphism for `n ≥ 1`. -/
 theorem isIso_homologySequenceδ (n : ℕ) (hn : 1 ≤ n) :
     IsIso (DerivedCategory.HomologySequence.δ (P.triangle n) (n : ℤ) ((n + 1 : ℕ) : ℤ)
-      (by omega)) := by
+      (by lia)) := by
   have : Mono (DerivedCategory.HomologySequence.δ (P.triangle n) (n : ℤ) ((n + 1 : ℕ) : ℤ)
-      (by omega)) :=
+      (by lia)) :=
     (DerivedCategory.HomologySequence.exact₃ (P.triangle n) (P.distinguished n) (n : ℤ)
-      ((n + 1 : ℕ) : ℤ) (Nat.cast_succ n).symm).mono_g ((hX (n + 1) n (by omega)).eq_of_src _ _)
+      ((n + 1 : ℕ) : ℤ) (Nat.cast_succ n).symm).mono_g ((hX (n + 1) n (by lia)).eq_of_src _ _)
   have : Epi (DerivedCategory.HomologySequence.δ (P.triangle n) (n : ℤ) ((n + 1 : ℕ) : ℤ)
-      (by omega)) :=
+      (by lia)) :=
     (DerivedCategory.HomologySequence.exact₁ (P.triangle n) (P.distinguished n) (n : ℤ)
       ((n + 1 : ℕ) : ℤ) (Nat.cast_succ n).symm).epi_f
-        ((hX (n + 1) ((n + 1 : ℕ) : ℤ) (by omega)).eq_of_tgt _ _)
+        ((hX (n + 1) ((n + 1 : ℕ) : ℤ) (by lia)).eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
 end Vanishing
@@ -242,14 +272,14 @@ variable (hX : ∀ (n : ℕ) (i : ℤ), i ≠ 0 →
   (hεexact : (ShortComplex.mk _ _ hε).Exact) [Epi ε]
 include hX hεexact
 
-/-- `H¹(Y₁) ≅ O`: both are cokernels of `H⁰(X₁) ⟶ H⁰(X₀)`. -/
+/-- The object `H¹(Y₁)` is isomorphic to `O`. -/
 private theorem nonempty_homology_obj_one_iso :
     Nonempty ((DerivedCategory.homologyFunctor C 1).obj (P.obj 1) ≅ O) := by
   have h₃ := DerivedCategory.HomologySequence.exact₃ (P.triangle 0) (P.distinguished 0) 0 1
-    (by omega)
-  have : Epi (DerivedCategory.HomologySequence.δ (P.triangle 0) 0 1 (by omega)) :=
+    (by lia)
+  have : Epi (DerivedCategory.HomologySequence.δ (P.triangle 0) 0 1 (by lia)) :=
     (DerivedCategory.HomologySequence.exact₁ (P.triangle 0) (P.distinguished 0) 0 1
-      (by omega)).epi_f ((hX 1 1 (by omega)).eq_of_tgt _ _)
+      (by lia)).epi_f ((hX 1 1 (by lia)).eq_of_tgt _ _)
   have hcomp : (DerivedCategory.homologyFunctor C 0).map (P.p 0) ≫
       (DerivedCategory.homologyFunctor C 0).map (P.π 0) ≫ ε = 0 := by
     rw [← Category.assoc, ← Functor.map_comp, P.p_comp_π, hε]
@@ -264,11 +294,11 @@ private theorem nonempty_homology_obj_one_iso :
   exact ⟨IsColimit.coconePointUniqueUpToIso h₃.gIsCokernel
     ((ShortComplex.exact_iff_of_epi_of_isIso_of_mono φ).2 hεexact).gIsCokernel⟩
 
-/-- **`Hⁿ(Yₙ) ≅ O` for `n ≥ 1`.** -/
+/-- For `n ≥ 1`, the object `Hⁿ(Yₙ)` is isomorphic to `O`. -/
 theorem nonempty_homology_obj_iso (n : ℕ) (hn : 1 ≤ n) :
     Nonempty ((DerivedCategory.homologyFunctor C n).obj (P.obj n) ≅ O) := by
   induction n with
-  | zero => omega
+  | zero => lia
   | succ n ih =>
     rcases Nat.eq_zero_or_pos n with rfl | hn'
     · exact P.nonempty_homology_obj_one_iso hX ε hε hεexact
@@ -289,97 +319,54 @@ variable (hX : ∀ (n : ℕ) (i : ℤ), i ≠ 0 →
     (homologyMap_comp_eq_zero hd n)).Exact)
 include hX hexact
 
-/-- `Hⁱ(Yₙ⟦n⟧) = Hⁿ⁺ⁱ(Yₙ)`. -/
+/-- The isomorphism `Hⁱ(Yₙ⟦n⟧) ≅ Hⁿ⁺ⁱ(Yₙ)`. -/
 abbrev homologyShiftObjIso (n : ℕ) (i j : ℤ) (h : (n : ℤ) + i = j) :
     (DerivedCategory.homologyFunctor C i).obj ((P.obj n)⟦(n : ℤ)⟧) ≅
       (DerivedCategory.homologyFunctor C j).obj (P.obj n) :=
   (DCAG.HomologyShift.homologyShiftIso C (n : ℤ) i j h).app (P.obj n)
 
-/-- **The cohomology of `Yₙ⟦n⟧` is concentrated in degrees `-n` and `0`.** -/
+/-- The object `Yₙ⟦n⟧` has cohomology only in degrees `-n` and `0`. -/
 theorem isZero_homology_shift_obj (n : ℕ) (i : ℤ) (hi : i ≠ 0) (hi' : i ≠ -(n : ℤ)) :
     IsZero ((DerivedCategory.homologyFunctor C i).obj ((P.obj n)⟦(n : ℤ)⟧)) := by
   refine P.isZero_homology_shift_obj_of_isZero n i ?_
   rcases lt_trichotomy ((n : ℤ) + i) 0 with h | h | h
   · exact P.isZero_homology_obj_of_lt_zero hX n _ h
-  · omega
-  · rcases lt_or_gt_of_ne (show (n : ℤ) + i ≠ n by omega) with h' | h'
+  · lia
+  · rcases lt_or_gt_of_ne (show (n : ℤ) + i ≠ n by lia) with h' | h'
     · exact P.isZero_homology_obj_of_pos_of_lt hX hd hexact n _ h h'
     · exact P.isZero_homology_obj_of_lt hX n _ h'
 
-/-- `Yₙ⟦n⟧` lies in degrees `≤ 0`. -/
+/-- The object `Yₙ⟦n⟧` lies in `D^{≤ 0}`. -/
 theorem isLE_shift_obj (n : ℕ) : ((P.obj n)⟦(n : ℤ)⟧).IsLE 0 := by
   rw [DerivedCategory.isLE_iff]
   intro i hi
-  exact P.isZero_homology_shift_obj hX hd hexact n i (by omega) (by omega)
+  exact P.isZero_homology_shift_obj hX hd hexact n i (by lia) (by lia)
 
-/-- `Yₙ⟦n⟧` lies in degrees `≥ -n`. -/
+/-- The object `Yₙ⟦n⟧` lies in `D^{≥ -n}`. -/
 theorem isGE_shift_obj (n : ℕ) : ((P.obj n)⟦(n : ℤ)⟧).IsGE (-(n : ℤ)) := by
   rw [DerivedCategory.isGE_iff]
   intro i hi
-  exact P.isZero_homology_shift_obj hX hd hexact n i (by omega) (by omega)
+  exact P.isZero_homology_shift_obj hX hd hexact n i (by lia) (by lia)
 
 variable {O : C} (ε : (DerivedCategory.homologyFunctor C 0).obj (X 0) ⟶ O)
   (hε : (DerivedCategory.homologyFunctor C 0).map (d 0) ≫ ε = 0)
   (hεexact : (ShortComplex.mk _ _ hε).Exact) [Epi ε]
 include hεexact
 
-/-- **For `n ≥ 1`, `Yₙ⟦n⟧` is an extension of `O[0]` by an object concentrated in degree `-n`**:
-there is a distinguished triangle `W ⟶ Yₙ⟦n⟧ ⟶ O[0] ⟶ W⟦1⟧` with `W ∈ D^{[-n, -n]}`. It is the
-truncation triangle `τ^{≤ -n} ⟶ 𝟭 ⟶ τ^{≥ -n+1}`, whose third vertex has cohomology only in
-degree `0`, where it is `H⁰(Yₙ⟦n⟧) = Hⁿ(Yₙ) ≅ O`. -/
+/-- For `n ≥ 1` there is a distinguished triangle `W ⟶ Yₙ⟦n⟧ ⟶ O[0] ⟶ W⟦1⟧` with `W` in degree `-n`.
+-/
 theorem exists_distTriang_shift_obj (n : ℕ) (hn : 1 ≤ n) :
     ∃ T : Triangle (DerivedCategory C), T ∈ distTriang _ ∧
       Nonempty (T.obj₂ ≅ (P.obj n)⟦(n : ℤ)⟧) ∧ T.obj₁.IsLE (-(n : ℤ)) ∧
         T.obj₁.IsGE (-(n : ℤ)) ∧
         Nonempty (T.obj₃ ≅ (DerivedCategory.singleFunctor C 0).obj O) := by
-  let t := DerivedCategory.TStructure.t (C := C)
-  let Z := (P.obj n)⟦(n : ℤ)⟧
-  have hZLE := P.isLE_shift_obj hX hd hexact n
-  have hZGE := P.isGE_shift_obj hX hd hexact n
-  let T := (t.triangleLEGE (-(n : ℤ)) (-(n : ℤ) + 1) rfl).obj Z
-  have hT : T ∈ distTriang _ := t.triangleLEGE_distinguished _ _ rfl Z
-  have h₃GE : T.obj₃.IsGE (-(n : ℤ) + 1) :=
-    inferInstanceAs (t.IsGE ((t.truncGE (-(n : ℤ) + 1)).obj Z) (-(n : ℤ) + 1))
-  have h₁LE : T.obj₁.IsLE (-(n : ℤ)) :=
-    inferInstanceAs (t.IsLE ((t.truncLE (-(n : ℤ))).obj Z) (-(n : ℤ)))
-  have hiso : ∀ j : ℤ, -(n : ℤ) < j →
-      IsIso ((DerivedCategory.homologyFunctor C j).map T.mor₂) := by
-    intro j hj
-    have : Mono ((DerivedCategory.homologyFunctor C j).map T.mor₂) :=
-      (DerivedCategory.HomologySequence.exact₂ T hT j).mono_g
-        ((DerivedCategory.isZero_of_isLE _ (-(n : ℤ)) j hj).eq_of_src _ _)
-    have : Epi ((DerivedCategory.homologyFunctor C j).map T.mor₂) :=
-      (DerivedCategory.HomologySequence.exact₃ T hT j (j + 1) rfl).epi_f
-        ((DerivedCategory.isZero_of_isLE _ (-(n : ℤ)) (j + 1) (by omega)).eq_of_tgt _ _)
-    exact isIso_of_mono_of_epi _
-  have h₃GE0 : T.obj₃.IsGE 0 := by
-    rw [DerivedCategory.isGE_iff]
-    intro i hi
-    by_cases hin : -(n : ℤ) < i
-    · have := hiso i hin
-      exact (P.isZero_homology_shift_obj hX hd hexact n i (by omega) (by omega)).of_iso
-        (asIso ((DerivedCategory.homologyFunctor C i).map T.mor₂)).symm
-    · exact DerivedCategory.isZero_of_isGE _ (-(n : ℤ) + 1) i (by omega)
-  have h₃LE0 : T.obj₃.IsLE 0 := by
-    rw [DerivedCategory.isLE_iff]
-    intro i hi
-    have := hiso i (by omega)
-    exact (DerivedCategory.isZero_of_isLE Z 0 i hi).of_iso
-      (asIso ((DerivedCategory.homologyFunctor C i).map T.mor₂)).symm
-  obtain ⟨Y, ⟨eY⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE T.obj₃ 0
+  have := P.isLE_shift_obj hX hd hexact n
+  have := P.isGE_shift_obj hX hd hexact n
+  obtain ⟨T, hT, e₂, hLE, hGE, ⟨e₃⟩⟩ := exists_distTriang_single ((P.obj n)⟦(n : ℤ)⟧) n (by lia)
+    fun i hi hi' ↦ P.isZero_homology_shift_obj hX hd hexact n i hi'.ne (by lia)
   obtain ⟨eO⟩ := P.nonempty_homology_obj_iso hX ε hε hεexact n hn
-  have := hiso 0 (by omega)
-  let eH : Y ≅ O :=
-    ((DerivedCategory.singleFunctorCompHomologyFunctorIso C 0).app Y).symm ≪≫
-      (DerivedCategory.homologyFunctor C 0).mapIso eY.symm ≪≫
-      (asIso ((DerivedCategory.homologyFunctor C 0).map T.mor₂)).symm ≪≫
-      P.homologyShiftObjIso n 0 n (by simp) ≪≫ eO
-  refine ⟨T, hT, ⟨Iso.refl _⟩, h₁LE, ?_, ⟨eY ≪≫ (DerivedCategory.singleFunctor C 0).mapIso eH⟩⟩
-  rw [DerivedCategory.isGE_iff]
-  intro i hi
-  exact (DerivedCategory.HomologySequence.exact₁ T hT (i - 1) i (by omega)).isZero_of_both_isZero
-      (DerivedCategory.isZero_of_isGE _ 0 (i - 1) (by omega))
-      (DerivedCategory.isZero_of_isGE Z (-(n : ℤ)) i hi)
+  exact ⟨T, hT, e₂, hLE, hGE, ⟨e₃ ≪≫ (DerivedCategory.singleFunctor C 0).mapIso
+    (P.homologyShiftObjIso n 0 n (by simp) ≪≫ eO)⟩⟩
 
 end Triangle
 

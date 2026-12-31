@@ -5,11 +5,22 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexCoverCriterion
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.ResidueField
+public import Preliminaries.ModulesOnSites.Sheaf.EtaSheafFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.FlatIdealTorsionFree
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
 public import Preliminaries.MoreOnAlgebra.Ext.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.AlongARingIsomorphism
-public import SchemeTheory.MoreOnFlatness.BlowUpSquare.GoodTripleLocallyFree
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
+public import Preliminaries.Topology.Dimension.DimensionFunction
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
+public import SchemeTheory.Divisors.DivisorFlatPullback.Basic
+public import SchemeTheory.Divisors.IdealSheafSections
+public import SchemeTheory.MoreOnFlatness.Divisors.EtaQuasicoherent
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeDescent.FlatFinitePresentation
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
 public import SchemeTheory.Schemes.Modules.ResidueFieldChart
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.SheafExt
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.Skyscraper
@@ -294,7 +305,8 @@ theorem isZero_restrictFunctor_derivedSheafExt_skyscraperObj (hx : IsClosed ({x}
       ((((DCAG.SheafOfModules.derivedSheafHom V.toScheme.sheaf).obj _).map_isZero
         (isZero_restrictFunctor_mapDerivedCategory_skyscraperObj x hx V hV)).of_iso
           (derivedSheafHomRestrictIso (skyscraperObj X x) (skyscraperObj X x) V.ι))).of_iso
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor V.ι) q).app
+    ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor V.ι)
+      q).app
       _).symm)
 
 variable [IsLocallyNoetherian X]
@@ -307,9 +319,9 @@ theorem annihilatedByKer_derivedSheafExt_skyscraperObj (hx : IsClosed ({x} : Set
     DCAG.ClosedImmersion.AnnihilatedByKer (X.fromSpecResidueField x)
       (DCAG.SheafOfModules.derivedSheafExt X.sheaf (skyscraperObj X x) (skyscraperObj X x) q) :=
   DCAG.ClosedImmersion.annihilatedByKer_fromSpecResidueField x hx _
-    (fun V hV ↦ DCAG.BlowUpComplexes.subsingleton_sections_of_isZero _ V
-      ((isZero_restrictFunctor_derivedSheafExt_skyscraperObj x hx V hV q).of_iso
-        ((RingedSpace.restrictModulesIsoRestrictFunctor X V).app _)))
+    (fun V hV ↦ V.ι_image_top ▸
+      DCAG.AlgebraicGeometry.FiniteTypeSubmodule.subsingleton_sections_of_isZero
+        (isZero_restrictFunctor_derivedSheafExt_skyscraperObj x hx V hV q) (⊤ : V.toScheme.Opens))
     (maximalIdeal_le_annihilator_stalk_derivedSheafExt_skyscraperObj x hx q)
 
 end Support

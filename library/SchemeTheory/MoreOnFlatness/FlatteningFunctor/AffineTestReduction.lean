@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FlatteningFunctor/AffineTestReduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Widesubcategory
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctors.FpqcDescent
 public import SchemeTheory.MoreOnFlatness.IsomorphismFunctorRepresentability
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
 
 /-!
-# Affine test schemes suffice for the isomorphism locus of a module map
+# The isomorphism locus of a module map is tested on affine schemes
 
-Let `f : X ⟶ S` be a morphism of schemes and `u : F ⟶ G` a homomorphism of quasi-coherent
-modules on `X`.  `DCAG.Flatness.ModuleMapBaseChangeSituation.isomorphismFunctor` is the
-subterminal functor on schemes over `S` recording where the base change of `u` becomes an
-isomorphism.
-
-A monomorphism `W ⟶ S` represents that functor as soon as it does so *on affine schemes over
-`S`*: the condition on an arbitrary `T` is tested on an affine open cover of `T`, where the
-factorizations through `W` exist by hypothesis and glue because `W ⟶ S` is a monomorphism, and
-conversely a factorization through `W` propagates the condition from `W` itself, which is settled
-on an affine open cover of `W`.  Both halves use that the isomorphism condition is Zariski local
-on the base, a special case of the fpqc sheaf property of Tag 05MJ.
+Let `u : F ⟶ G` be a homomorphism of quasi-coherent modules on a scheme `X` over `S`.
 
 ## Main results
 
 * `DCAG.Flatness.ModuleMapBaseChangeSituation.isIsomorphismAfterBaseChange_of_openCover`: the
-  isomorphism condition is Zariski local on the base.
-* `DCAG.Flatness.ModuleMapBaseChangeSituation.isoFactorizationCriterion_of_affineTests`: a
-  monomorphism into the base through which exactly the affine schemes making `u` an isomorphism
-  factor satisfies the factorization criterion on every scheme over the base.
+  condition that the base change of `u` to `T` is an isomorphism is Zariski local on `T`.
+* `DCAG.Flatness.ModuleMapBaseChangeSituation.isoFactorizationCriterion_of_affineTests`: let `Z ⟶ S`
+  be a monomorphism. If the base change of `u` to an affine scheme over `S` is an isomorphism
+  exactly when the scheme maps to `Z`, then this holds for all schemes over `S`.
 
 ## References
 
@@ -47,9 +41,8 @@ namespace DCAG.Flatness.ModuleMapBaseChangeSituation
 
 variable (D : ModuleMapBaseChangeSituation.{u})
 
-/-- A family of morphisms over the base into an object whose structure morphism is a
-monomorphism, indexed by an open cover of the source, glues to a single morphism over the base:
-two members agree on an overlap because they agree after composition with the monomorphism. -/
+/-- Let `W ⟶ S` be a monomorphism.  A scheme `T` over `S` maps to `W` if the members of an open
+cover do. -/
 theorem exists_comp_eq_of_openCover {S : Scheme.{u}} (T W : Over S) (hW : Mono W.hom)
     (𝒰 : T.left.OpenCover)
     (h : ∀ i, ∃ g : 𝒰.X i ⟶ W.left, g ≫ W.hom = 𝒰.f i ≫ T.hom) :
@@ -65,9 +58,8 @@ theorem exists_comp_eq_of_openCover {S : Scheme.{u}} (T W : Over S) (hW : Mono W
   refine ⟨𝒰.glueMorphisms g hc, Scheme.Cover.hom_ext 𝒰 _ _ fun i ↦ ?_⟩
   rw [← Category.assoc, 𝒰.ι_glueMorphisms g hc i, hg]
 
-/-- **The isomorphism condition after base change is Zariski local on the base.**  An open cover
-is in particular an fpqc covering, so this is a special case of the fpqc locality of Tag
-05MJ. -/
+/-- The condition that the base change of `u` to `T` is an isomorphism may be tested on an open
+cover of `T`. -/
 theorem isIsomorphismAfterBaseChange_of_openCover (T : Over D.S) (𝒰 : T.left.OpenCover)
     (h : ∀ i, D.IsIsomorphismAfterBaseChange (Over.mk (𝒰.f i ≫ T.hom))) :
     D.IsIsomorphismAfterBaseChange T :=
@@ -75,10 +67,8 @@ theorem isIsomorphismAfterBaseChange_of_openCover (T : Over D.S) (𝒰 : T.left.
       ⟨𝒰.toPreZeroHypercover,
         Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ 𝒰.mem₀⟩).2 h
 
-/-- **Affine test schemes suffice for the factorization criterion.**  If a monomorphism
-`i : Z ⟶ S` has the property that an *affine* scheme over `S` makes `u` an isomorphism exactly
-when its structure morphism factors through `i`, then the same holds for every scheme over
-`S`. -/
+/-- Let `i : Z ⟶ S` be a monomorphism.  If the base change of `u` to an affine scheme over `S` is an
+isomorphism exactly when the scheme maps to `Z`, then this holds for all schemes over `S`. -/
 theorem isoFactorizationCriterion_of_affineTests {Z : Scheme.{u}} (i : Z ⟶ D.S) (hi : Mono i)
     (h : ∀ T : Over D.S, IsAffine T.left →
       (D.IsIsomorphismAfterBaseChange T ↔ ∃ g : T.left ⟶ Z, g ≫ i = T.hom)) :
@@ -95,5 +85,3 @@ theorem isoFactorizationCriterion_of_affineTests {Z : Scheme.{u}} (i : Z ⟶ D.S
     (D.isIsomorphismAfterBaseChange_of_hom (Over.homMk (T.left.affineCover.f j) rfl) hT)
 
 end DCAG.Flatness.ModuleMapBaseChangeSituation
-
-end

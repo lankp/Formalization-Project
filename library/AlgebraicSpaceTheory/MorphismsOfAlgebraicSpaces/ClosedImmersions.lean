@@ -2,62 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/ClosedImmersions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Properties of a closed immersion of algebraic spaces
-
-A closed immersion of algebraic spaces over a scheme `S` is affine, finite and integral.
-
-For closed subspaces of an algebraic space: a closed subspace is a closed subspace of any
-subfunctor containing it; the scheme-theoretic intersection of two closed subspaces is their fibre
-product over the ambient space and is a closed subspace of each of them; and each of two closed
-subspaces is a closed subspace of their scheme-theoretic union.
+# Closed immersions of algebraic spaces
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isAffineHom_of_isClosedImmersion`: a closed immersion is affine.
 * `AlgebraicGeometry.Space.isFinite_of_isClosedImmersion`: a closed immersion is finite.
-* `CategoryTheory.Subfunctor.isPullback_inf`: the intersection of two subfunctors of a functor
-  to types is their fibre product over it.
-* `AlgebraicGeometry.Space.isClosedImmersion_homOfLe`: a closed subspace is a closed subspace
-  of every subfunctor containing it.
-
-## Implementation notes
-
-Affineness, finiteness and integrality all read off the same represented base change: the
-closed-immersion property supplies, for a test morphism from an affine scheme, a
-representing object of the site together with its projection, and that projection is a
-closed immersion of schemes with affine target, hence has affine source by
-`AlgebraicGeometry.isAffine_of_isAffineHom`. Integrality then follows from finiteness
-through Mathlib's instance from `AlgebraicGeometry.IsFinite` to
-`AlgebraicGeometry.IsIntegralHom`.
-
-The statements about closed immersions are given for an arbitrary morphism of presheaves on
-the big fppf site of `S`: the closed-immersion property already includes representability of
-its base changes, so no algebraic-space hypothesis is used.
-
-The Cartesian square of Stacks 0CZ0 is stated in the category of presheaves on the big fppf
-site of `S`, which is stronger than the source statement: the morphisms of algebraic spaces over
-`S` are the natural transformations of the underlying presheaves, so a Cartesian square of
-presheaves whose vertices are algebraic spaces is in particular one of algebraic spaces.
+* `CategoryTheory.Subfunctor.isPullback_inf`: the intersection of two subfunctors is their fibre
+  product.
+* `AlgebraicGeometry.Space.isClosedImmersion_homOfLe`: a closed subspace is a closed subspace of
+  every subfunctor that contains it.
+* `AlgebraicGeometry.Space.le_schemeTheoreticUnion_left`,
+  `AlgebraicGeometry.Space.le_schemeTheoreticUnion_right`: two closed subspaces are contained in
+  their scheme-theoretic union.
 
 ## References
 
 * [Stacks Project, Tag 07U2](https://stacks.math.columbia.edu/tag/07U2)
 * [Stacks Project, Tag 081Y](https://stacks.math.columbia.edu/tag/081Y)
-* [Stacks Project, Tag 0CYZ](https://stacks.math.columbia.edu/tag/0CYZ)
-* [Stacks Project, Tag 0CZ0](https://stacks.math.columbia.edu/tag/0CZ0)
-* [Stacks Project, Tag 0CZ1](https://stacks.math.columbia.edu/tag/0CZ1)
 -/
 
 @[expose] public section
@@ -68,8 +40,7 @@ universe w v u
 
 namespace AlgebraicGeometry.Space
 
-/-- The base change of a closed immersion along a map from an affine scheme is a closed immersion
-of schemes with affine source. -/
+/-- The base change of a closed immersion to an affine scheme is an affine closed subscheme. -/
 private theorem isAffine_and_isClosedImmersion_pullback
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y} (hf : IsClosedImmersion B S hS f)
@@ -109,8 +80,7 @@ end AlgebraicGeometry.Space
 
 namespace CategoryTheory.Subfunctor
 
-/-- The intersection of two subfunctors is their fibre product: the square formed by the two
-inclusions of `G ⊓ G'` and the inclusions of `G` and `G'` into the ambient functor is Cartesian. -/
+/-- The intersection of two subfunctors is their fibre product. -/
 theorem isPullback_inf {C : Type u} [Category.{v} C] {F : C ⥤ Type w} (G G' : Subfunctor F) :
     IsPullback (Subfunctor.homOfLe (inf_le_right : G ⊓ G' ≤ G'))
       (Subfunctor.homOfLe (inf_le_left : G ⊓ G' ≤ G)) G'.ι G.ι := by
@@ -150,7 +120,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Intersections and unions of closed subspaces -/
 
-/-- A closed subspace of an algebraic space is a closed subspace of any subfunctor containing
+/-- A closed subspace of an algebraic space is a closed subspace of every subfunctor that contains
 it. -/
 theorem isClosedImmersion_homOfLe (Z : ClosedSubspaces B S hS F) {U : Subfunctor F}
     (h : Z.1 ≤ U) :
@@ -159,15 +129,13 @@ theorem isClosedImmersion_homOfLe (Z : ClosedSubspaces B S hS F) {U : Subfunctor
     (IsPullback.of_horiz_isIso_mono (fst := 𝟙 Z.1.toFunctor) (snd := Subfunctor.homOfLe h)
       (f := Z.1.ι) (g := U.ι) ⟨by simp⟩) Z.2.2
 
-/-- The first of two closed subspaces of an algebraic space over `S` is contained in their
-scheme-theoretic union. -/
+/-- The first of two closed subspaces is contained in their scheme-theoretic union. -/
 theorem le_schemeTheoreticUnion_left (hF : IsAlgebraicSpace B S hS F)
     (Y Z : ClosedSubspaces B S hS F) :
     Y.1 ≤ (schemeTheoreticUnion B S hS F hF Y Z).1 :=
   le_sInf fun _ hW ↦ hW.2.1
 
-/-- The second of two closed subspaces of an algebraic space over `S` is contained in their
-scheme-theoretic union. -/
+/-- The second of two closed subspaces is contained in their scheme-theoretic union. -/
 theorem le_schemeTheoreticUnion_right (hF : IsAlgebraicSpace B S hS F)
     (Y Z : ClosedSubspaces B S hS F) :
     Z.1 ≤ (schemeTheoreticUnion B S hS F hF Y Z).1 :=

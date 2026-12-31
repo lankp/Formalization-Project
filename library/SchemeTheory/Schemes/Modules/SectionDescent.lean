@@ -9,11 +9,11 @@ public import Mathlib.AlgebraicGeometry.Morphisms.FlatDescent
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineDegreeZero.Modules
 public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.PicardSequenceSplitExact.DescentGluing
 public import SchemeTheory.DiscriminantsAndDifferents.TheDifferent.QuasiFiniteGorenstein
-public import SchemeTheory.MorphismsOfSchemes.DeRham.LineBundle.LaurentChartDictionary
 public import SchemeTheory.MorphismsOfSchemes.Support.SchemeTheoreticFlatPullback
 public import SchemeTheory.PropertiesOfSchemes.AmpleGlobalGeneration.Twist
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
 import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Affine
-import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated.Basic
+import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated
 
 /-!
 # Descent of sheaves supported on a section
@@ -49,12 +49,11 @@ variable {Z Z' P P' : Scheme.{u}}
 immersion `s` is the closed subscheme given by `s`. -/
 theorem schemeTheoreticSupport_eq_ker_of_iso_pushforward (s : Z ⟶ P) [IsClosedImmersion s]
     (F : P.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (L : Z.Modules)
-    (hL : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L)
     (e : F ≅ (pushforward s).obj L) : schemeTheoreticSupport F = s.ker := by
   have : DCAG.Ample.IsInvertibleModule Z L := hL
   have := DCAG.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule L
-  have hinv := (DCAG.Discriminant.isInvertible_iff_forall_module_invertible L).1
-    ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).2 hL)
+  have hinv := (DCAG.Discriminant.isInvertible_iff_forall_module_invertible L).1 hL
   refine Scheme.IdealSheafData.ext (funext fun U ↦ ?_)
   have := hinv ⟨s ⁻¹ᵁ U.1, U.2.preimage s⟩
   rw [schemeTheoreticSupport_ideal, Scheme.Hom.ker_apply,
@@ -89,8 +88,9 @@ theorem exists_isPullback_subschemeι_of_comap_eq_ker (t' : P' ⟶ P) (s' : Z' �
 morphism: the sheaf is finite locally free by [Stacks, Tag 05B2], and of rank one. -/
 theorem isInvertible_of_isInvertible_pullback (t : Z' ⟶ Z) [Flat t] [Surjective t]
     [QuasiCompact t] (L : Z.Modules) [hq : L.IsQuasicoherent]
-    (h : SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property ((pullback t).obj L)) :
-    SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L :=
+    (h : DCAG.SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property
+      ((pullback t).obj L)) :
+    DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L :=
   let 𝒰 : Z.Cover.{0} Scheme.fpqcPrecoverage :=
     { I₀ := PUnit
       X := fun _ ↦ Z'
@@ -98,9 +98,7 @@ theorem isInvertible_of_isInvertible_pullback (t : Z' ⟶ Z) [Flat t] [Surjectiv
       mem₀ := by
         have ht := t.singleton_mem_fpqcPrecoverage
         rwa [← Presieve.ofArrows_pUnit.{0}] at ht }
-  (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).1
-    (DCAG.Picard.isInvertible_of_pullback_fpqcCover L hq 𝒰
-      fun _ ↦ (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 h)
+  DCAG.Picard.isInvertible_of_pullback_fpqcCover L hq 𝒰 fun _ ↦ h
 
 /-- Let `t : Z' ⟶ Z` be flat, surjective and quasi-compact, `p : P ⟶ Z` quasi-compact and
 quasi-separated with base change `p' : P' ⟶ Z'`, and `F` a quasi-coherent sheaf on `P` whose
@@ -110,9 +108,10 @@ theorem isInvertible_pushforward_of_isPullback {t' : P' ⟶ P} {p' : P' ⟶ Z'} 
     {t : Z' ⟶ Z} (h : IsPullback t' p' p t) [Flat t] [Surjective t] [QuasiCompact t]
     [QuasiCompact p] [QuasiSeparated p] (F : P.Modules) [F.IsQuasicoherent]
     (s' : Z' ⟶ P') (hs' : s' ≫ p' = 𝟙 Z') (L' : Z'.Modules)
-    (hL' : SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property L')
+    (hL' : DCAG.SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property L')
     (e : (pullback t').obj F ≅ (pushforward s').obj L') :
-    SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property ((pushforward p).obj F) := by
+    DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
+      ((pushforward p).obj F) := by
   have := DCAG.AlgebraicGeometry.FlatBaseChange.isQuasicoherent_pushforward_of_qcqs p F
   have := DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_flat h F
   let f : (pullback t).obj ((pushforward p).obj F) ≅ L' :=
@@ -120,9 +119,7 @@ theorem isInvertible_pushforward_of_isPullback {t' : P' ⟶ P} {p' : P' ⟶ Z'} 
       (pushforward p').mapIso e ≪≫ (pushforwardComp s' p').app L' ≪≫
       (pushforwardCongr hs').app L' ≪≫ (pushforwardId Z').app L'
   exact isInvertible_of_isInvertible_pullback t _
-    ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1
-      (DCAG.Picard.isInvertible_of_iso f.symm
-        ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).2 hL')))
+    (DCAG.Picard.isInvertible_of_iso f.symm hL')
 
 /-- Let `t : Z' ⟶ Z` be flat, surjective and quasi-compact, `p : P ⟶ Z` quasi-compact and
 separated with base change `p' : P' ⟶ Z'`, and `F` a quasi-coherent sheaf of finite type on `P`
@@ -133,10 +130,10 @@ theorem exists_section_iso_pushforward_of_isPullback {t' : P' ⟶ P} {p' : P' �
     {t : Z' ⟶ Z} (h : IsPullback t' p' p t) [Flat t] [Surjective t] [QuasiCompact t]
     [QuasiCompact p] [IsSeparated p] (F : P.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     (s' : Z' ⟶ P') (hs' : s' ≫ p' = 𝟙 Z') (L' : Z'.Modules)
-    (hL' : SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property L')
+    (hL' : DCAG.SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property L')
     (e : (pullback t').obj F ≅ (pushforward s').obj L') :
     ∃ s : Z ⟶ P, s ≫ p = 𝟙 Z ∧ t ≫ s = s' ≫ t' ∧
-      SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property ((pushforward p).obj F) ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property ((pushforward p).obj F) ∧
       Nonempty (F ≅ (pushforward s).obj ((pushforward p).obj F)) := by
   have : Flat t' := MorphismProperty.of_isPullback h.flip inferInstance
   have : IsSeparated p' := MorphismProperty.of_isPullback h inferInstance

@@ -2,19 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/TermwiseTensorSingleIsoApp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
 import all Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
 
 /-!
 # The components of the termwise tensor comparison
 
-`DCAG.TorAmplitude.termwiseTensorSingleIso` identifies termwise tensoring by a module `M`
-with the total tensor product with `M` placed in degree `0`.  Its component at a complex is the
-inclusion `DCAG.TorAmplitude.tensorSingleInclusion` of the summands of bidegree `(n, 0)`.
+The isomorphism of `K ⊗ M` with `Tot(K ⊗ M[0])` is, in degree `n`, the inclusion of the summand of
+bidegree `(n, 0)`.
 
 ## Main results
 

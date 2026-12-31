@@ -2,33 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/Morphisms/Permanence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.Tactic.Basify
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
 public import Preliminaries.CommutativeAlgebra.Depth.FlatLocalHom
-public import Preliminaries.MoreOnAlgebra.Etale.Height
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
 public import Preliminaries.CommutativeAlgebra.Flat.ReducedFibres
 public import Preliminaries.CommutativeAlgebra.QuasiFinite.Dimension
-public import Mathlib.RingTheory.Unramified.LocalRing
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.Etale.Height
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
 
 /-!
 # Permanence properties of étale local homomorphisms
 
-An étale homomorphism of Noetherian local rings leaves the invariants of the local ring
-unchanged: it preserves Krull dimension and depth, and it preserves and reflects both
-reducedness and Cohen-Macaulayness.
+An étale homomorphism of Noetherian local rings leaves the invariants of the local ring unchanged:
+it preserves Krull dimension and depth, and it preserves and reflects both reducedness and
+Cohen-Macaulayness.
 
 ## Main results
 
-* `RingHom.depth_eq_of_isEtaleLocalHom`: the source and target of an étale local homomorphism
-  have equal depth.
+* `RingHom.depth_eq_of_isEtaleLocalHom`: an étale local homomorphism between Noetherian local rings
+  preserves depth.
 
 ## References
 
@@ -66,8 +70,7 @@ private lemma depth_quotient_maximalIdeal_eq_zero
             simp [Algebra.smul_def, Ideal.Quotient.eq_zero_iff_mem,
               IsLocalRing.mem_maximalIdeal, hmem f (by simp)]))
 
-/-- An étale local homomorphism between Noetherian local rings
-preserves depth. -/
+/-- An étale local homomorphism between Noetherian local rings preserves depth. -/
 @[stacks 039T]
 theorem depth_eq_of_isEtaleLocalHom
     {A : Type u} {B : Type v} [CommRing A] [CommRing B]

@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Quot.CurvesH01Inputs
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperNormalIntegralChart
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Quot.GlobalFunctionsChartPullback
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GlobalFunctionsOfScheme
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.EndGlobalFunctions
 
 /-!

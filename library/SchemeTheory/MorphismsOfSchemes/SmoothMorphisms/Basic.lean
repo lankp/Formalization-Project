@@ -2,35 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/SmoothMorphisms/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Defs
 public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Smooth morphisms of schemes are syntomic
+# Smooth morphisms are syntomic
 
-A smooth morphism of schemes is syntomic: around every point of the source one finds affine
-opens on which the morphism is given by a smooth ring map, and a smooth ring map is syntomic.
-
-The base change of a smooth morphism is smooth ([Stacks, Tag 01VB]); this is Mathlib's
-`AlgebraicGeometry.smooth_isStableUnderBaseChange`, registered here.
-
-## Main results
-
-* `AlgebraicGeometry.syntomic_of_smooth` states that every smooth morphism of schemes is
-  syntomic.
-
-## Implementation notes
-
-Smoothness is Mathlib's `AlgebraicGeometry.Smooth` class, and syntomicity is the pointwise
-predicate `AlgebraicGeometry.Syntomic`. The proof chooses an affine open of the target
-containing the image of the point and an affine open of the source inside its preimage, then
-transfers smoothness of the induced ring map to syntomicity.
+* `AlgebraicGeometry.syntomic_of_smooth`: a smooth morphism of schemes is syntomic.
 
 ## References
 

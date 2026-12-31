@@ -2,69 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NagataCompactification/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.ChowLemmaReduction
-public import SchemeTheory.LimitsOfSchemes.SeparatedFinitePresentationEmbedding
+public import SchemeTheory.LimitsOfSchemes.Descent.Finiteness.ClosedImmersionLimit
+public import SchemeTheory.LimitsOfSchemes.FiniteTypeLimitFinitePresentation.Basic
+public import SchemeTheory.LimitsOfSchemes.OverPullback
 public import SchemeTheory.MoreOnFlatness.NagataCompactification.NoetherianCase
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MoreOnFlatness.SubschemeLimitQcqs
 
 /-!
-# Nagata compactification over a quasi-compact quasi-separated base, by Noetherian approximation
-
-Let `S` be quasi-compact and quasi-separated and let `f : X ⟶ S` be separated and of finite type.
-**Nagata's compactification theorem** ([Stacks, Tag 0F41]) says that `X` has a compactification
-over `S`: `f` factors as a quasi-compact open immersion into a scheme proper over `S`.
-
-This file carries out the reduction of that statement to the Noetherian case, which is the same
-two-step reduction as in the Stacks proof of Chow's lemma over a quasi-compact quasi-separated
-base (`AlgebraicGeometry.hasChowModification_of_compactSpace_quasiSeparatedSpace`):
-
-1. replace `X` by a scheme `Y` that is separated and of finite **presentation** over `S` and into
-   which `X` closed-immerses ([Stacks, Tag 01ZJ]); compactifiability descends along a closed
-   immersion, by `AlgebraicGeometry.HasCompactification.of_isClosedImmersion`;
-2. write `S = lim Sᵢ` as a limit of Noetherian schemes with affine transition morphisms
-   ([Stacks, Tag 01ZA]), descend `Y` to a scheme `Yᵢ` of finite presentation over some `Sᵢ`
-   ([Stacks, Tag 01ZM] part (1)), pass to a later stage at which the descended morphism is
-   separated ([Stacks, Tag 01ZQ]), apply the Noetherian case there, and base change the
-   compactification back by
-   `AlgebraicGeometry.HasCompactification.of_isPullback`.
-
-The Noetherian case is `AlgebraicGeometry.hasCompactification_of_isNoetherian`, whose induction
-step is [Stacks, Tag 0F40].
+# Nagata compactification
 
 ## Main results
 
-* `AlgebraicGeometry.hasCompactification_of_finitePresentation`: a separated morphism of finite
-  presentation to a quasi-compact quasi-separated scheme is compactifiable.
-* `AlgebraicGeometry.hasCompactification_of_compactSpace_quasiSeparatedSpace`:
-  **[Stacks, Tag 0F41]**, Nagata's compactification theorem.
-
-## Implementation notes
-
-The three inputs of step 2 are stated in three different idioms, and the proof spends most of its
-length translating between them, exactly as
-`AlgebraicGeometry.hasChowModification_of_finitePresentation` does: [Stacks, Tag 01ZA]
-(`AlgebraicGeometry.exists_isLimit_finiteType`) produces a diagram indexed by the opposite of a
-directed preorder, [Stacks, Tag 01ZM] part (1)
-(`AlgebraicGeometry.LimitDescent.exists_isPullback_of_finitePresentation_of_essentiallySmall`) is
-phrased with `CategoryTheory.IsPullback`, and [Stacks, Tag 01ZQ]
-(`AlgebraicGeometry.exists_isSeparated_baseChange_of_isLimit`) is phrased with
-`CategoryTheory.Over.pullback`; the bridge between the last two is
-`AlgebraicGeometry.isSeparated_overPullback_map_left_iff`.
-
-Finite type is expressed, as elsewhere in this development, by `LocallyOfFiniteType` together
-with `QuasiCompact`, and "quasi-compact and quasi-separated scheme" by `CompactSpace` together
-with `QuasiSeparatedSpace`.
+* `AlgebraicGeometry.hasCompactification_of_compactSpace_quasiSeparatedSpace`: a separated morphism
+  of finite type to a quasi-compact and quasi-separated scheme has a compactification.
 
 ## References
 
-* [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
-* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
 * [Stacks Project, Tag 01ZA](https://stacks.math.columbia.edu/tag/01ZA)
 * [Stacks Project, Tag 01ZJ](https://stacks.math.columbia.edu/tag/01ZJ)
+* [Stacks Project, Tag 01ZM](https://stacks.math.columbia.edu/tag/01ZM)
+* [Stacks Project, Tag 01ZQ](https://stacks.math.columbia.edu/tag/01ZQ)
+* [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
 -/
 
 @[expose] public section
@@ -75,95 +37,57 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Nagata compactification for a morphism of finite presentation.** If `S` is quasi-compact
-and quasi-separated and `f : X ⟶ S` is separated and of finite presentation, then `X` has a
-compactification over `S`.
+/-- A separated morphism of finite presentation to a quasi-compact and quasi-separated scheme is a
+base change of a separated morphism of finite type to a Noetherian scheme. -/
+private theorem exists_isPullback_isNoetherian {X S : Scheme.{u}} (f : X ⟶ S)
+    [CompactSpace S] [QuasiSeparatedSpace S] [IsSeparated f] (hf : FinitePresentation f) :
+    ∃ (S₀ X₀ : Scheme.{u}) (f₀ : X₀ ⟶ S₀) (g : S ⟶ S₀) (p : X ⟶ X₀), IsNoetherian S₀ ∧
+      IsSeparated f₀ ∧ LocallyOfFiniteType f₀ ∧ QuasiCompact f₀ ∧ IsPullback p f f₀ g := by
+  obtain ⟨I, _, _, _, D, c, hD, hft, hqc, ⟨hc⟩, rfl⟩ := exists_isLimit_finiteType S
+  have {i j : Iᵒᵖ} (v : i ⟶ j) : IsAffineHom (D.map v) := hD v
+  have (i : Iᵒᵖ) : IsNoetherian (D.obj i) :=
+    have := hft i
+    have := hqc i
+    isNoetherian_of_locallyOfFiniteType_terminal_from _
+  obtain ⟨i, Y, p, g, hp, hpb⟩ :=
+    AlgebraicGeometry.LimitFPObjectDescent.exists_isPullback_of_finitePresentation D c hc f hf
+  have : LocallyOfFinitePresentation p := hp.1
+  have : QuasiCompact p := hp.2.1
+  have : IsNoetherian Y := isNoetherian_of_locallyOfFiniteType p
+  have hs : IsSeparated (pullback.snd p (c.π.app i)) := by
+    rw [← hpb.isoPullback.inv_comp_eq.mpr hpb.isoPullback_hom_snd.symm]
+    infer_instance
+  let q : Over.mk p ⟶ Over.mk (𝟙 (D.obj i)) := Over.homMk p (by simp)
+  have : IsSeparated ((Over.pullback (c.π.app i)).map q).left :=
+    (isSeparated_overPullback_map_left_iff _ p q).mpr hs
+  have : IsNoetherian (Over.mk p).left := inferInstanceAs (IsNoetherian Y)
+  have : IsNoetherian (Over.mk (𝟙 (D.obj i))).left := inferInstanceAs (IsNoetherian (D.obj i))
+  obtain ⟨j, w, hw⟩ :=
+    exists_isSeparated_baseChange_of_isLimit D c i (Over.mk p) (Over.mk (𝟙 (D.obj i))) q hc
+  rw [← c.w w] at hpb
+  exact ⟨D.obj j, _, pullback.snd p (D.map w), c.π.app j, _, inferInstance,
+    (isSeparated_overPullback_map_left_iff _ p q).mp hw, inferInstance, inferInstance,
+    IsPullback.of_right' hpb (IsPullback.of_hasPullback p (D.map w))⟩
 
-This is the second of the two reductions in the Stacks proof of [Stacks, Tag 0F41]. Write
-`S = lim Sᵢ` as a limit of schemes of finite type over the integers with affine transition
-morphisms ([Stacks, Tag 01ZA]); each `Sᵢ` is then Noetherian. Descend `X` to a scheme `Xᵢ` of
-finite presentation over some `Sᵢ` ([Stacks, Tag 01ZM] part (1)), and pass to a later stage at
-which the descended morphism is separated ([Stacks, Tag 01ZQ]). The Noetherian case applies
-there, and `f` is a base change of the morphism it applies to, so
-`AlgebraicGeometry.HasCompactification.of_isPullback` transports the conclusion back to `f`. -/
-@[sga "4 XVII 3.2.2" "(ii)", sga "7 XIII 2.1.6" "more general"]
+/-- A separated morphism of finite presentation to a quasi-compact and quasi-separated scheme has a
+compactification.  See also [SGA, 7 XIII 2.1.6]. -/
+@[sga "4 XVII 3.2.2" "(ii)"]
 theorem hasCompactification_of_finitePresentation {X S : Scheme.{u}} (f : X ⟶ S)
     [CompactSpace S] [QuasiSeparatedSpace S] [IsSeparated f] (hf : FinitePresentation f) :
     HasCompactification f := by
-  obtain ⟨I, hI, hInonempty, hIdirected, D, c, haffine, hfiniteType, hquasiCompact, ⟨hc⟩, hpt⟩ :=
-    exists_isLimit_finiteType S
-  subst hpt
-  let _ : Preorder I := hI
-  have : Nonempty I := hInonempty
-  have : IsDirected I (· ≤ ·) := hIdirected
-  have : ∀ {i j : Iᵒᵖ} (v : i ⟶ j), IsAffineHom (D.map v) := fun v => haffine v
-  have hnoeth : ∀ i : Iᵒᵖ, IsNoetherian (D.obj i) := fun i =>
-    isNoetherian_of_locallyOfFiniteType_terminalFrom _ (hfiniteType i) (hquasiCompact i)
-  have : ∀ i : Iᵒᵖ, CompactSpace (D.obj i) := fun i => have := hnoeth i; inferInstance
-  have : ∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i) := fun i => have := hnoeth i; inferInstance
-  obtain ⟨i, Y, p, g, hp, hpb⟩ :=
-    LimitDescent.exists_isPullback_of_finitePresentation_of_essentiallySmall D c hc f hf
-  have : LocallyOfFinitePresentation p := hp.1
-  have : QuasiCompact p := hp.2.1
-  have : IsNoetherian (D.obj i) := hnoeth i
-  have : IsNoetherian Y := isNoetherian_of_locallyOfFiniteType p
-  -- The base change of `p` to the limit is `f`, hence separated.
-  have hsep : IsSeparated (pullback.snd p (c.π.app i)) := by
-    have e : hpb.isoPullback.inv ≫ f = pullback.snd p (c.π.app i) := by
-      rw [Iso.inv_comp_eq]
-      exact hpb.isoPullback_hom_snd.symm
-    rw [← e]
-    infer_instance
-  -- Pass to a stage at which the descended morphism is itself separated.
-  let q : Over.mk p ⟶ Over.mk (𝟙 (D.obj i)) := Over.homMk p (by simp)
-  have : IsSeparated ((Over.pullback (c.π.app i)).map q).left :=
-    (isSeparated_overPullback_map_left_iff _ p q).mpr hsep
-  have : CompactSpace ((Over.mk p).left : Scheme.{u}) := inferInstanceAs (CompactSpace Y)
-  have : QuasiSeparatedSpace ((Over.mk p).left : Scheme.{u}) :=
-    inferInstanceAs (QuasiSeparatedSpace Y)
-  have : CompactSpace ((Over.mk (𝟙 (D.obj i))).left : Scheme.{u}) :=
-    inferInstanceAs (CompactSpace (D.obj i))
-  have : QuasiSeparatedSpace ((Over.mk (𝟙 (D.obj i))).left : Scheme.{u}) :=
-    inferInstanceAs (QuasiSeparatedSpace (D.obj i))
-  obtain ⟨j, w, hsepw⟩ :=
-    exists_isSeparated_baseChange_of_isLimit D c i (Over.mk p) (Over.mk (𝟙 (D.obj i))) q hc
-  have hsepj : IsSeparated (pullback.snd p (D.map w)) :=
-    (isSeparated_overPullback_map_left_iff _ p q).mp hsepw
-  -- Nagata compactification over the Noetherian base `D.obj j`.
-  have hq := FinitePresentation.of_isPullback (IsPullback.of_hasPullback p (D.map w)) hp
-  have : LocallyOfFinitePresentation (pullback.snd p (D.map w)) := hq.1
-  have : QuasiCompact (pullback.snd p (D.map w)) := hq.2.1
-  have : IsSeparated (pullback.snd p (D.map w)) := hsepj
-  have : IsNoetherian (D.obj j) := hnoeth j
-  have hcpt : HasCompactification (pullback.snd p (D.map w)) :=
-    hasCompactification_of_isNoetherian (pullback.snd p (D.map w))
-  -- `f` is the base change of that morphism along the `j`-th leg of the cone.
-  have hw : c.π.app j ≫ D.map w = c.π.app i := c.w w
-  rw [← hw] at hpb
-  exact HasCompactification.of_isPullback
-    (IsPullback.of_right' hpb (IsPullback.of_hasPullback p (D.map w))) hcpt
+  obtain ⟨S₀, X₀, f₀, g, p, _, _, _, _, h⟩ := exists_isPullback_isNoetherian f hf
+  exact HasCompactification.of_isPullback h (hasCompactification_of_isNoetherian f₀)
 
-/-- **Nagata compactification (Stacks Project, Tag 0F41).** Let `S` be a quasi-compact and
-quasi-separated scheme and let `f : X ⟶ S` be a separated morphism of finite type. Then `X` has a
-compactification over `S`: `f` factors as a quasi-compact open immersion of `X` into a scheme
-proper over `S`.
-
-[Stacks, Tag 01ZJ] factors `f` through a closed immersion into a separated morphism of finite
-presentation, and compactifiability descends along a closed immersion. -/
-@[stacks 0F41,
-  sga "4 XVII 3.2.2" "more general",
-  sga "4 XVII 3.2.3" "(iii), special case",
-  sga "4½ Th_finitude 2.8" "more general",
-  sga "7 XIII 2.1.6" "more general"]
+/-- Let `S` be a quasi-compact and quasi-separated scheme and `f : X ⟶ S` separated and of finite
+type.  Then `X` has a compactification over `S`.  See also [SGA, 4 XVII 3.2.2], [SGA, 4 XVII 3.2.3],
+[SGA, 4½ Th_finitude 2.8], [SGA, 7 XIII 2.1.6]. -/
+@[stacks 0F41]
 theorem hasCompactification_of_compactSpace_quasiSeparatedSpace {X S : Scheme.{u}} (f : X ⟶ S)
     [CompactSpace S] [QuasiSeparatedSpace S] [IsSeparated f] [LocallyOfFiniteType f]
     [QuasiCompact f] : HasCompactification f := by
-  obtain ⟨Y, g, i, hsep, hfp, hclosed, hcomm⟩ :=
+  obtain ⟨Y, g, i, _, hg, _, rfl⟩ :=
     exists_isClosedImmersion_into_isSeparated_finitePresentation f
-  have : IsSeparated g := hsep
-  have : IsClosedImmersion i := hclosed
-  have : QuasiCompact g := hfp.2.1
-  exact HasCompactification.of_isClosedImmersion' hcomm
-    (hasCompactification_of_finitePresentation g hfp)
+  have : QuasiCompact g := hg.2.1
+  exact HasCompactification.of_isClosedImmersion i (hasCompactification_of_finitePresentation g hg)
 
 end AlgebraicGeometry

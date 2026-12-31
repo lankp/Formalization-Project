@@ -2,32 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/PushforwardAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Basic
 public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
 
 /-!
-# The direct image of a sheaf of graded algebras along a morphism of schemes
-
-For a morphism of schemes `p : X ⟶ S` and a sheaf `A` of graded `𝒪_X`-algebras, this file
-constructs the direct image `p_*A` as a sheaf of graded `𝒪_S`-algebras, with homogeneous pieces
-the direct images `p_*(A_n)`.
+# The direct image of a sheaf of graded algebras
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.PushforwardGradedAlgebra.pushforwardMul`: the multiplication of
-  `p_*A`, as an `𝒪_S`-bilinear map of the direct images.
-* `DCAG.AlgebraicGeometry.PushforwardGradedAlgebra.pushforwardOne`: the unit of `p_*A`.
-* `DCAG.AlgebraicGeometry.PushforwardGradedAlgebra.pushforwardGradedAlgebra`: `p_*A` as a
-  `SheafOfModules.GradedAlgebra S.ringCatSheaf`.
+* `DCAG.AlgebraicGeometry.PushforwardGradedAlgebra.pushforwardGradedAlgebra`: the graded algebra
+  `p_*A` with pieces `p_*(A_n)`, for a morphism of schemes `p : X ⟶ S`.
 
 ## Main results
 
-* `isCommutative_pushforwardGradedAlgebra` and
-  `vanishesInNegativeDegrees_pushforwardGradedAlgebra`: commutativity and concentration in
-  nonnegative degrees are inherited by the direct image.
+* `DCAG.AlgebraicGeometry.PushforwardGradedAlgebra.isCommutative_pushforwardGradedAlgebra`: `p_*A`
+  is commutative if `A` is.
 
 ## References
 
@@ -50,10 +44,7 @@ universe u
 variable {X S : Scheme.{u}} (p : X ⟶ S)
   (A : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf)
 
-/-! ### The multiplication and the unit of the direct image -/
-
-/-- **The multiplication of `p_*A`**: over an open `U` of `S` it is the multiplication of `A`
-over `p ⁻¹ᵁ U`. -/
+/-- The multiplication of `p_*A`, over `U` the multiplication of `A` over `p⁻¹U`. -/
 def pushforwardMul (i j : ℤ) :
     SheafOfModules.BilinearMap.{u, u, u, u, u}
       ((Scheme.Modules.pushforward p).obj (A.piece i))
@@ -64,16 +55,13 @@ def pushforwardMul (i j : ℤ) :
   map_smul_right U _ x y := (A.mul i j).map_smul_right (op (p ⁻¹ᵁ U.unop)) _ x y
   naturality f x y := (A.mul i j).naturality ((Opens.map p.base).op.map f) x y
 
-/-- **The unit of `p_*A`**: the unit of `A`, read over the inverse images of the opens of `S`. -/
+/-- The unit of `p_*A`. -/
 def pushforwardOne :
     ((Scheme.Modules.pushforward p).obj (A.piece 0)).sections :=
   PresheafOfModules.sectionsMk (fun U ↦ A.one.eval (op (p ⁻¹ᵁ U.unop)))
     (fun {_ _} f ↦ PresheafOfModules.sections_property A.one ((Opens.map p.base).op.map f))
 
-/-! ### The direct image as a sheaf of graded algebras -/
-
-/-- **The direct image `p_*A` of a sheaf of graded algebras along a morphism of schemes**, with
-homogeneous pieces the direct images `p_*(A_n)`. -/
+/-- The direct image `p_*A` of a sheaf of graded algebras, with pieces `p_*(A_n)`. -/
 def pushforwardGradedAlgebra : SheafOfModules.GradedAlgebra.{u, u} S.ringCatSheaf where
   piece n := (Scheme.Modules.pushforward p).obj (A.piece n)
   mul i j := pushforwardMul p A i j
@@ -82,13 +70,9 @@ def pushforwardGradedAlgebra : SheafOfModules.GradedAlgebra.{u, u} S.ringCatShea
   one_mul i U x := A.one_mul i (op (p ⁻¹ᵁ U.unop)) x
   mul_one i U x := A.mul_one i (op (p ⁻¹ᵁ U.unop)) x
 
-/-! ### Commutativity and concentration in nonnegative degrees -/
-
-/-- **Commutativity is inherited by the direct image.** -/
+/-- If `A` is commutative, so is `p_*A`. -/
 theorem isCommutative_pushforwardGradedAlgebra (hcomm : IsCommutative A) :
     IsCommutative (pushforwardGradedAlgebra p A) :=
   fun i j U a b ↦ hcomm i j (op (p ⁻¹ᵁ U.unop)) a b
 
 end DCAG.AlgebraicGeometry.PushforwardGradedAlgebra
-
-end

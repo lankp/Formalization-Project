@@ -6,20 +6,10 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerComparison
 public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExact
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorDualEndomorphism
-public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseAlgebras
 public import Preliminaries.CommutativeAlgebra.ExteriorPower.BaseChange
-public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 public import Preliminaries.ModulesOnSites.Sheaf.DualBasisRetract
-public import Preliminaries.SheavesOfModules.LocallyFree
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorBifunctorStalk
 public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerProdSheaf
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerStalk
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.FundamentalClassDeterminant
 
 /-!

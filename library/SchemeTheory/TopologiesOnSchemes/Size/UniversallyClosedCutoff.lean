@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Size/UniversallyClosedCutoff.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Colimit.Ring
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
 public import Mathlib.Algebra.MvPolynomial.Cardinal
 public import Mathlib.AlgebraicGeometry.Cover.Directed
 public import Preliminaries.Tags.StacksAttribute
@@ -13,54 +16,17 @@ public import SchemeTheory.LimitsOfSchemes.UniversallyClosedTest
 public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# Universal closedness is tested inside the size cutoff of a big fppf site
+# Universally closed morphisms in a big fppf site
 
-`AlgebraicGeometry.UniversallyClosed` asks that *every* base change of a morphism of schemes be
-a closed map, with no bound on the size of the base. A big fppf site `B` in the sense of
-**Stacks 021A** contains only schemes below a cardinal cutoff, so a condition formulated inside
-such a site — for instance the point-set closedness of **Stacks 03HI**, whose quantifier runs
-over algebraic spaces over `S` — a priori gives closedness of a *restricted* class of base
-changes only. This file closes that gap: for a morphism between two schemes inside `B`,
-closedness of the base changes along morphisms from schemes inside `B` already implies
-universal closedness.
+A morphism of schemes in a big fppf site is universally closed if its base changes to the schemes of
+the site are closed.
 
 ## Main results
 
-* `AlgebraicGeometry.universallyClosed_of_bounded_closed_baseChanges`: the size-cutoff bridge.
-* `AlgebraicGeometry.affineCoverPolynomial_size_lt`: the polynomial algebra on the affine opens of
-  a scheme inside a big fppf site, over a ring whose spectrum is inside that site, again has
-  spectrum inside it. This is what puts the test scheme of the closedness argument — the affine
-  space whose coordinates are indexed by a cover of the source — inside the site, both here and
-  for the same argument at the level of algebraic spaces.
-* `AlgebraicGeometry.BigFppfSite.contains_affineSpace`: relative affine `n`-space over a scheme
-  inside the site is again inside the site.
-
-## Implementation notes
-
-The hypothesis is applied three times, to three bases that are all inside `B` because the
-cutoff is a strong limit closed under fibre products and countable coproducts.
-
-* Along the identity of the target, giving that the morphism is itself a closed map.
-* Along the spectrum of a residue field of the target composed with the coordinate inclusion
-  into a polynomial algebra over it, indexed by an affine cover of the corresponding fibre.
-  This gives that the fibre is quasi-compact, by the affine-cover argument of
-  `compactSpace_of_affineCoverPolynomial_closed`. With the previous point, the morphism is a
-  proper map of topological spaces and in particular quasi-compact as a morphism of schemes.
-* Along the projection of affine `n`-space over the target, for every `n`. With quasi-compactness
-  in hand, **Stacks 05JX** turns that into universal closedness.
-
-The size estimates are the ones collected in `Preliminaries.SetTheory.Cutoff`:
-`AlgebraicGeometry.Scheme.size_Spec_lt_of_mk_le` and
-`AlgebraicGeometry.Scheme.size_Spec_lt_of_finiteType` for spectra of rings,
-`AlgebraicGeometry.Scheme.size_pullback_lt` for fibre products,
-`AlgebraicGeometry.Scheme.size_sigmaObj_lt` for coproducts, and
-`AlgebraicGeometry.Scheme.size_le_of_mono_quasiCompact` for the residue field spectrum.
-
-## References
-
-* [Stacks Project, Tag 03XD](https://stacks.math.columbia.edu/tag/03XD)
-* [Stacks Project, Tag 05JX](https://stacks.math.columbia.edu/tag/05JX)
-* [Stacks Project, Tag 021A](https://stacks.math.columbia.edu/tag/021A)
+* `AlgebraicGeometry.affineCoverPolynomial_size_lt`,
+  `AlgebraicGeometry.BigFppfSite.contains_affineSpace`: certain affine spaces over schemes of the
+  site are in the site.
+* `AlgebraicGeometry.universallyClosed_of_bounded_closed_baseChanges`: the criterion.
 -/
 
 @[expose] public section
@@ -73,11 +39,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism to the spectrum of a field has compact source as soon as its base change to the
-affine space indexed by an affine cover of that source is a closed map: the complement of the
-union, over the index set, of the intersection of a coordinate basic open with the
-corresponding cover member is closed, and its image misses a suitable point, which forces
-finitely many cover members to suffice. -/
+/-- A scheme `X` over a field is quasi-compact if the base change of its structure morphism to the
+affine space with one coordinate for each affine open of `X` is closed. -/
 private theorem compactSpace_of_affineCoverPolynomial_closed
     {K : Type u} [Field K] {X : Scheme.{u}} (f : X ⟶ Spec (.of K))
     (hclosed : IsClosedMap
@@ -139,21 +102,13 @@ private theorem compactSpace_of_affineCoverPolynomial_closed
     basicOpen_zero] at hi₁
   exact hi₁.elim
 
--- The cardinal estimates across the coproduct and polynomial ring need extra reduction steps.
-/-- The polynomial algebra over a ring `K` on the affine opens of a scheme `X` inside the site
-has spectrum inside the site: the disjoint union of `X` and `Spec K` is in the site, both
-cardinalities are bounded by its size, and the cutoff is a strong limit.
-
-This is what makes the test scheme of the closedness argument of **Stacks 04XW** — affine space
-over the base whose coordinates are indexed by an affine cover of the source — an object of the
-site, so that a closedness condition quantified inside the site applies to it. It is used both
-by `AlgebraicGeometry.universallyClosed_of_bounded_closed_baseChanges` below, for schemes, and
-by `AlgebraicGeometry.Space.isQuasiCompact_of_universallyClosed`, for algebraic spaces. -/
+/-- Let `X` and `Spec K` be in a big fppf site. The affine space over `K` with one coordinate for
+each affine open of `X` is in the site. -/
 theorem affineCoverPolynomial_size_lt (B : BigFppfSite.{u})
     {X : Scheme.{u}} (hX : X.size < B.cutoff)
     (K : Type u) [CommRing K] (hK : (Spec (.of K)).size < B.cutoff) :
     (Spec (.of (MvPolynomial X.directedAffineCover.I₀ K))).size < B.cutoff := by
-  let A : ULift.{u} WalkingPair → Scheme.{u} := fun i => i.down.casesOn X (Spec (.of K))
+  let A : ULift.{u} WalkingPair → Scheme.{u} := fun i ↦ i.down.casesOn X (Spec (.of K))
   let Wsum : Scheme := ∐ A
   have hWsum : Wsum.size < B.cutoff := by
     apply Scheme.size_sigmaObj_lt B.aleph0_lt_cutoff B.aleph0_lt_cutoff_cof
@@ -185,10 +140,7 @@ theorem affineCoverPolynomial_size_lt (B : BigFppfSite.{u})
   exact Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
     (CommRingCat.of (MvPolynomial X.directedAffineCover.I₀ K)) hW hpoly
 
-/-- **Affine `n`-space over a scheme inside the site is inside the site.** It is the fibre
-product of that scheme with the spectrum of a polynomial ring over `ℤ` in `n` variables, which
-is of finite type over `Spec ℤ`, and the cutoff is a strong prelimit closed under fibre
-products. -/
+/-- Affine `n`-space over a scheme in a big fppf site is in the site. -/
 theorem BigFppfSite.contains_affineSpace (B : BigFppfSite.{u})
     {X : Scheme.{u}} (hX : B.Contains X) (n : ℕ) :
     B.Contains (AffineSpace (ULift.{u} (Fin n)) X) := by
@@ -202,21 +154,16 @@ theorem BigFppfSite.contains_affineSpace (B : BigFppfSite.{u})
   change (pullback (terminal.from X) (terminal.from (Spec (.of A)))).size < B.cutoff
   exact Scheme.size_pullback_lt _ _ hX hA
 
-/-- If the base change of `f` along `g` is a closed map, so is the second projection of any
-pullback square on `f` and `g`. -/
+/-- If one base change of `f` along `g` is a closed map, so is every base change of `f` along
+`g`. -/
 private theorem isClosedMap_of_isPullback {X Y Z P : Scheme.{u}} {f : X ⟶ Y} {g : Z ⟶ Y}
     {a : P ⟶ X} {b : P ⟶ Z} (sq : IsPullback a b f g)
     (h : IsClosedMap (pullback.snd f g)) : IsClosedMap b := by
   rw [← sq.isoIsPullback_hom_snd _ _ (IsPullback.of_hasPullback f g)]
   exact h.comp (sq.isoIsPullback _ _ (IsPullback.of_hasPullback f g)).hom.isClosedMap
 
-/-- **The size-cutoff bridge.** A morphism of schemes *inside* a big fppf site is universally
-closed as soon as its base changes along morphisms from schemes inside that site are closed
-maps — even though `AlgebraicGeometry.UniversallyClosed` quantifies over base changes by *all*
-schemes.
-
-This is what makes a point-set closedness condition quantified over algebraic spaces over `S`,
-as in **Stacks 03HI**, strong enough to give Mathlib's `UniversallyClosed`. -/
+/-- A morphism `X ⟶ Y` of schemes in a big fppf site is universally closed if its base changes along
+all morphisms `Z ⟶ Y`, for `Z` in the site, are closed. -/
 theorem universallyClosed_of_bounded_closed_baseChanges
     (B : BigFppfSite.{u}) {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hX : B.Contains X) (hY : B.Contains Y)
@@ -236,8 +183,8 @@ theorem universallyClosed_of_bounded_closed_baseChanges
       Spec.map (CommRingCat.ofHom (MvPolynomial.C : K →+* MvPolynomial F.directedAffineCover.I₀ K))
     have hq : B.Contains (Spec (.of (MvPolynomial F.directedAffineCover.I₀ K))) :=
       affineCoverPolynomial_size_lt B hF K hK
-    have hclosedPoly : IsClosedMap (pullback.snd (pullback.snd f fy) q) := by
-      exact isClosedMap_of_isPullback ((IsPullback.of_hasPullback _ q).paste_horiz
+    have hclosedPoly : IsClosedMap (pullback.snd (pullback.snd f fy) q) :=
+      isClosedMap_of_isPullback ((IsPullback.of_hasPullback _ q).paste_horiz
         (IsPullback.of_hasPullback f fy)) (hclosed _ hq (q ≫ fy))
     have : CompactSpace F :=
       compactSpace_of_affineCoverPolynomial_closed (pullback.snd f fy) hclosedPoly
@@ -246,7 +193,7 @@ theorem universallyClosed_of_bounded_closed_baseChanges
   have hproper : IsProperMap (f : X → Y) :=
     (isProperMap_iff_isClosedMap_and_compact_fibers).2
       ⟨f.continuous, hclosedF, hcompactFiber⟩
-  have : QuasiCompact f := ⟨fun _ _ hK => hproper.isCompact_preimage hK⟩
+  have : QuasiCompact f := ⟨fun _ _ hK ↦ hproper.isCompact_preimage hK⟩
   have htest : ∀ n : ℕ, IsClosedMap (AffineSpace.map (ULift.{u} (Fin n)) f) := by
     intro n
     let Z := AffineSpace (ULift.{u} (Fin n)) Y
@@ -257,5 +204,3 @@ theorem universallyClosed_of_bounded_closed_baseChanges
   exact ((universallyClosed_tfae f).out 3 1).mp htest
 
 end AlgebraicGeometry
-
-end

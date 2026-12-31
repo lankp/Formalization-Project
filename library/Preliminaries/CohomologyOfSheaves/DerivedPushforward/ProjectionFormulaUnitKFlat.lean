@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaUnitKFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,114 +11,25 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFor
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComplexCoherence
 
 /-!
-# The right-unitor coherence of [Stacks, Tag 079U], and [Stacks, Tag 08EU] at `K = 𝒪_Y[0]`
+# Derived pullback is compatible with the right unit constraints
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  This file discharges the
-right-unitor coherence of the comparison of [Stacks, Tag 079U] — the last hypothesis of the base
-case of [Stacks, Tag 08EU] — and with it proves that base case unconditionally.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The comparison
+`Lf^*(K ⊗^L L) ⟶ Lf^* K ⊗^L Lf^* L` is compatible with an isomorphism `Lf^* O_Y ≅ O_X` and the right
+unit constraints. For K-flat complexes this is the statement on complexes of modules.
 
-`DCAG.Cohomology.DerivedProjectionFormula.rightUnitorCoherence_of_kFlat` had reduced the
-coherence to its value at `QK` for a **K-flat** complex `K`, and
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_rightUnitor` proves the
-corresponding statement **at the level of complexes**, with no hypothesis.  What was missing was
-the localization bridge between the two.  This file is that bridge.
+## Main definitions
+
+* `DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso`: the isomorphism
+  `Lf^* O_Y ≅ O_X`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedProjectionFormula.derivedPullbackUnitIso`: the canonical unit
-  comparison `ν : Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`, built from `Lf^*(QM) ⟶ Q(f^*M)` at the K-flat complex
-  `𝒪_Y[0]` and the complex-level unit comparison of `f^*`.  This is the `ν` the complex-level
-  coherence is stated with, hence the one at which the coherence below is provable.
-* `DCAG.Cohomology.DerivedProjectionFormula.rightUnitorCoherence_app_q_of_kFlat`: **the
-  right-unitor coherence at a K-flat representative** — the hypothesis `h` of
-  `rightUnitorCoherence_of_kFlat`, discharged.  This is the shared lemma: it is what both
-  [Stacks, Tag 0B54] and [Stacks, Tag 0GM7] need.
-* `DCAG.Cohomology.DerivedProjectionFormula.rightUnitorCoherence_unitObject`: the same
-  coherence at **every** object of `D(𝒪_Y)`, with no hypothesis — the `hcoh` of
-  `isIso_projectionFormulaMap_unitObject`.
-
-## Which right unitor this is about
-
-The library carries **two** right unit constraints for `⊗^𝐋_{𝒪_Z}` with no identification
-between them proved anywhere:
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitIso` (pointwise, read on a ringed
-space as `DCAG.RingedSpace.derivedTensorRightUnitIso`) and
-`…DerivedTensorProduct.rightUnitorNatIso` (natural, read as
-`DCAG.RingedSpace.derivedTensorRightUnitorNatIso`).
-
-Everything here is about the **natural** one, `rightUnitorNatIso`.  That is forced, not chosen:
-the reduction `rightUnitorCoherence_of_kFlat` consumes the naturality of the unitor on both `X`
-and `Y`, and the pointwise isomorphism carries none.  It is also what makes the computation
-possible, since `…rightUnitorNatIso_hom_app_q` evaluates the natural unitor at an image `QK`
-and the pointwise one has no such formula.  A consumer holding `rightUnitIso` instead cannot use
-these statements until that identification is proved; it is not proved below.
-
-## How the bridge works, and what it did not need
-
-The chain is: at a K-flat `K` the comparison of [Stacks, Tag 079U] is
-`DCAG.Cohomology.DerivedPullbackTensor.modelComparison`
-(`pullbackTensorComparison_app_q_of_kFlat`), which is the left comparison followed by the
-**inverse** of the right one.  The two are discharged separately — `leftComparison_comp_rho` and
-`whiskerUnit_rightUnitor_comp_natTrans` — and what glues them is that the comparison
-`Lf^*(QK) ⟶ Q(f^*K)` is invertible at a K-flat `K`
-(`DCAG.Cohomology.DerivedPullbackTensor.isIso_derivedPullbackNatTrans_app`), which is the only
-place K-flatness of `K` is used.  The complex-level coherence enters at exactly one point,
-`whiskerUnit_comp_rightUnitor_q`.
-
-**Three of the four identifications that the note on `rightUnitorCoherence_of_kFlat` listed as
-owed are not needed, because they hold by `rfl`.**  That note is wrong on this point, and it
-mattered: the first of them was described there as something that "must be pushed through both
-slots of the comparison by its bifunctorial naturality", which would have been a substantial
-construction.  In fact
-
-* `singleUnit Y = DerivedCategory.Q.obj (unitComplex …)` by `rfl` — this is Mathlib's
-  `DerivedCategory.Q_obj_single_obj`, and `DerivedCategory.singleFunctorIsoCompQ`, which the note
-  proposed transporting along, is literally `Iso.refl`;
-* `𝟙_ (CochainComplex …) = unitComplex …` by `rfl`;
-* `(tensorComplexRightUnitorNatIso …).app K |>.hom = (ρ_ K).hom` by `rfl`
-  (`tensorComplexRightUnitorNatIso_app_hom` below).
-
-So only the fourth — specializing `ν`, which `derivedPullbackUnitIso` does — was real work, and
-the remaining difficulty was not mathematical but the seam described next.
-
-## Implementation notes
-
-**Two spellings of the structure sheaf, and what they cost.**  The structure sheaf of a ringed
-space is `TopCat.Sheaf CommRingCat X.carrier`, while the derived tensor product is indexed by a
-`CategoryTheory.Sheaf` for the canonical topology.  The two are the same type, but `TopCat.Sheaf`
-is a `def`, so a goal mentioning both is not type-correct at `implicit` transparency: `rw` reports
-that it cannot find a pattern the goal visibly contains, and `dsimp` silently does nothing.  The
-`attribute [local implicit_reducible] TopCat.Sheaf` below is what makes the rewrites of this file
-fire at all.  Where even that is not enough, the step is supplied as a **generic lemma applied by
-unification** with every object a variable — `map_map_inv_cancel`, `assoc_middle`,
-`assoc_map_comp₃`, `uncurry_whisker_merge` — which is the move this directory prescribes for the
-seams of a composite.
-
-**No enlarged heartbeat budget.**  `uncurry_whisker_merge` exists for this reason.  Done inline,
-its step is `rw [Functor.map_comp]` against a functor built from the derived tensor product, the
-derived pullback and `Functor.uncurry`, and matching `?F.map (?a ≫ ?b)` there exhausts the
-default budget inside `isDefEq`; pinning the functor explicitly does not help, because the
-metavariables remain.  Against the rigid left-hand side of that lemma the same step is immediate.
-
-## What this does *not* finish
-
-In `DCAG.Cohomology.ProjectionFormulaPerfect`, the theorem
-`isIso_projectionFormulaMap_of_isStrictlyPerfect_of_singleUnit`
-asks its `hunit` for invertibility at `𝒪_Y[i]` for **every** `i : ℤ`, not only at `i = 0`.  The
-base case proved here is the `i = 0` case, so it does not on its own discharge that `hunit`.
-What is still owed there is the passage from `𝒪_Y[0]` to `𝒪_Y[i]`, which is a shift statement —
-`𝒪_Y[i] ≅ 𝒪_Y[0]⟦-i⟧` is `…singleUnitShiftIso` — and not a unitor statement; nothing in this
-file bears on it.
+* `DCAG.Cohomology.DerivedProjectionFormula.rightUnitorCoherence_unitObject`: the compatibility.
 
 ## References
 
-* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 0FPQ](https://stacks.math.columbia.edu/tag/0FPQ)
-* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
+* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 -/
 
 @[expose] public noncomputable section
@@ -139,19 +51,6 @@ attribute [local instance] monoidalModules symmetricModules monoidalPreadditiveM
   monoidalClosedModules hasTensorModules monoidalComplexes
   modulePullback_preservesAntidiagonalCoproducts abelianModulesSheafTensor liftMonoidal
 
--- The structure sheaf of a ringed space is named `TopCat.Sheaf CommRingCat X.carrier`, while the
--- derived tensor product is indexed by a `CategoryTheory.Sheaf` for the canonical topology.  The
--- two are the same type, but `TopCat.Sheaf` is a `def`, so a goal mentioning both is not
--- type-correct at `implicit` transparency; without this attribute `rw [Category.assoc]` reports
--- that it cannot find the pattern `?f ≫ ?g ≫ ?h` that the goal visibly contains, and `dsimp`
--- silently does nothing.
--- `structureSheafRing` is `@[instance_reducible]`, so it unfolds at `implicit` transparency
--- already, and its reduct stops at an explicit-constructor projection;
--- `DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf` — the spelling the derived tensor product is
--- named at — is semireducible and reduces to a constructor over `X.sheaf.obj ⋙ forget₂ _ _`.
--- That definition and the last two Mathlib ones are the gap between the two spellings, and
--- without all three the two `instCategoryDerivedCategory` instances on `D(𝒪_X)` are not
--- recognised as equal.
 attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
   DCAG.KFlat.modulePullback CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf DCAG.SheafOfModules.Tensor.ringSheaf
@@ -165,10 +64,7 @@ variable [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Cancelling an isomorphism against its inverse under two successive functors, in arbitrary
-categories.  Stated generically and applied by unification: at the objects below the composite
-crosses two spellings of the structure sheaf of `X`, and there `rw [Category.assoc]` reports
-that it cannot find the pattern `?f ≫ ?g ≫ ?h` that the goal visibly contains. -/
+/-- Two functors carry an isomorphism followed by its inverse to the identity. -/
 private lemma map_map_inv_cancel {C D E : Type*} [Category C] [Category D] [Category E]
     (F : C ⥤ D) (G : D ⥤ E) {A B : C} (e : A ⟶ B) [IsIso e] {Z : E}
     (k : G.obj (F.obj B) ⟶ Z) :
@@ -179,52 +75,48 @@ private lemma map_map_inv_cancel {C D E : Type*} [Category C] [Category D] [Cate
 omit [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- The K-flatness of `f^*𝒪_Y[0]`. -/
+/-- The complex `f^* O_Y` in degree zero is K-flat. -/
 private theorem kFlat_pullback_unit :
     AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat X
-      ((pullbackComplex f).obj (unitComplex (DCAG.RingedSpace.toRingedSite Y))) :=
+      ((pullbackComplex f).obj (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y))) :=
   DCAG.SheafOfModules.KFlatPullback.kFlat_modulePullback f _
-    (DCAG.SheafOfModules.isKFlat_single_unit (DCAG.RingedSpace.toRingedSite Y).O)
+    (DCAG.SheafOfModules.isKFlat_single_unit (AlgebraicGeometry.RingedSpace.toRingedSite Y).O)
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- **Naturality of the right K-flat comparison along the unit comparison of `f^*`.**  This is
-the `comparisonRight_naturality` field at the identity of `A` and at `ε`, whose left factor
-collapses; both `𝒪_X[0]` and `f^*𝒪_Y[0]` are K-flat, so both comparisons exist. -/
+/-- The comparison `A ⊗^L K ≅ Tot(A ⊗ K)` for K-flat `K` is natural along `f^* O_Y ≅ O_X`. -/
 private theorem comparisonRight_comp_whiskerLeft_epsilon
     (A : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X) ℤ) :
     ((canonicalDerivedTensorProduct X.sheaf).comparisonRight A
-          (unitComplex (DCAG.RingedSpace.toRingedSite X))
+          (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite X))
           (DCAG.SheafOfModules.isKFlat_single_unit
-            (DCAG.RingedSpace.toRingedSite X).O)).hom ≫
+            (AlgebraicGeometry.RingedSpace.toRingedSite X).O)).hom ≫
         DerivedCategory.Q.map (A ◁ ε (pullbackComplex f)) =
       ((canonicalDerivedTensorProduct X.sheaf).tensor.obj (DerivedCategory.Q.obj A)).map
           (DerivedCategory.Q.map (ε (pullbackComplex f))) ≫
         ((canonicalDerivedTensorProduct X.sheaf).comparisonRight A
-            ((pullbackComplex f).obj (unitComplex (DCAG.RingedSpace.toRingedSite Y)))
+            ((pullbackComplex f).obj (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y)))
             (kFlat_pullback_unit f)).hom := by
   have h := (canonicalDerivedTensorProduct X.sheaf).comparisonRight_naturality (𝟙 A)
     (ε (pullbackComplex f))
-    (DCAG.SheafOfModules.isKFlat_single_unit (DCAG.RingedSpace.toRingedSite X).O)
+    (DCAG.SheafOfModules.isKFlat_single_unit (AlgebraicGeometry.RingedSpace.toRingedSite X).O)
     (kFlat_pullback_unit f)
   rw [DerivedCategory.Q.map_id, CategoryTheory.Functor.map_id, NatTrans.id_app,
     Category.id_comp] at h
   exact h.symm
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- **The canonical map to the total tensor complex against `f^*𝒪_Y[0]`, expressed at the unit
-complex of `X`.**  Transporting the right K-flat comparison along `ε` and cancelling `ε` against
-its inverse leaves the comparison at `f^*𝒪_Y[0]`, which is the canonical map because that
-complex is K-flat. -/
+/-- The canonical morphism `A ⊗^L f^* O_Y ⟶ Tot(A ⊗ f^* O_Y)` is given by the one for `O_X`, under
+`f^* O_Y ≅ O_X`. -/
 private theorem toTensor_pullback_unit_eq
     (A : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X) ℤ) :
     (canonicalDerivedTensorProduct X.sheaf).toTensor A
-        ((pullbackComplex f).obj (unitComplex (DCAG.RingedSpace.toRingedSite Y))) =
+        ((pullbackComplex f).obj (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y))) =
       ((canonicalDerivedTensorProduct X.sheaf).tensor.obj (DerivedCategory.Q.obj A)).map
           (DerivedCategory.Q.map (inv (ε (pullbackComplex f)))) ≫
         ((canonicalDerivedTensorProduct X.sheaf).comparisonRight A
-              (unitComplex (DCAG.RingedSpace.toRingedSite X))
+              (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite X))
               (DCAG.SheafOfModules.isKFlat_single_unit
-                (DCAG.RingedSpace.toRingedSite X).O)).hom ≫
+                (AlgebraicGeometry.RingedSpace.toRingedSite X).O)).hom ≫
           DerivedCategory.Q.map (A ◁ ε (pullbackComplex f)) := by
   rw [comparisonRight_comp_whiskerLeft_epsilon f A]
   exact ((canonicalDerivedTensorProduct X.sheaf).toTensor_eq_comparisonRight A _
@@ -233,36 +125,28 @@ private theorem toTensor_pullback_unit_eq
       ((canonicalDerivedTensorProduct X.sheaf).tensor.obj (DerivedCategory.Q.obj A))
       (ε (pullbackComplex f)) _).symm
 
-/-- Bracketing the first three factors of a four-fold composite.  Stated generically and applied
-by unification, for the reason given on `map_map_inv_cancel`. -/
+/-- A bracketing of a composite of four morphisms. -/
 private lemma assoc_middle {C : Type*} [Category C] {A B D E Z : C} (a : A ⟶ B) (b : B ⟶ D)
     (c : D ⟶ E) (d : E ⟶ Z) : a ≫ b ≫ c ≫ d = (a ≫ b ≫ c) ≫ d := by
   simp only [Category.assoc]
 
-/-- Reassociation of a composite whose last factor is the functor image of a triple composite.
-Stated generically and applied by unification, for the reason given on `map_map_inv_cancel`. -/
+/-- A bracketing of a composite whose last factor is the image of a composite of three morphisms. -/
 private lemma assoc_map_comp₃ {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {W V : D} {A B Z T : C} (a : W ⟶ V) (b : V ⟶ F.obj A) (c : A ⟶ B) (d : B ⟶ Z) (e : Z ⟶ T) :
     a ≫ b ≫ F.map (c ≫ d ≫ e) = (a ≫ b ≫ F.map c) ≫ F.map d ≫ F.map e := by
   simp only [F.map_comp, Category.assoc]
 
-/-- The right unitor of the total tensor complex is the monoidal right unitor.  True by
-definition; recorded so that the statements above, which are spelled at
-`tensorComplexRightUnitorNatIso`, can be rewritten into the spelling of the complex-level
-coherence, which is spelled at `ρ_`. -/
+/-- The isomorphism `Tot(K ⊗ O_Z) ≅ K` is the right unit constraint of the category of complexes. -/
 private lemma tensorComplexRightUnitorNatIso_app_hom (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
-    ((tensorComplexRightUnitorNatIso (DCAG.RingedSpace.toRingedSite Z)).app K).hom =
+    ((tensorComplexRightUnitorNatIso (AlgebraicGeometry.RingedSpace.toRingedSite Z)).app K).hom =
       (ρ_ K).hom := rfl
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- **The right unit constraint of `⊗^𝐋_{𝒪_X}` at the image of a pullback complex, carried to
-the total tensor complex on `Y`.**  This is where the complex-level coherence of
-[Stacks, Tag 079U] enters: the right unitor at `Q(f^*K)` is the right K-flat comparison followed
-by `Q` of the right unitor of complexes, and that unitor is rewritten by
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_rightUnitor`. -/
+/-- The right unit constraint of `D(O_X)` at `f^* K`, in terms of the right unit constraint of
+complexes on `Y`. -/
 private theorem whiskerUnit_comp_rightUnitor_q
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     ((canonicalDerivedTensorProduct X.sheaf).tensor.obj
@@ -271,19 +155,18 @@ private theorem whiskerUnit_comp_rightUnitor_q
         (DCAG.RingedSpace.derivedTensorRightUnitorNatIso X).hom.app
           (DerivedCategory.Q.obj ((pullbackComplex f).obj K)) =
       ((canonicalDerivedTensorProduct X.sheaf).toTensor ((pullbackComplex f).obj K)
-            ((pullbackComplex f).obj (unitComplex (DCAG.RingedSpace.toRingedSite Y)))) ≫
+            ((pullbackComplex f).obj (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y))))
+              ≫
         DerivedCategory.Q.map
             (pullbackTensorComplexIsoOfIsIso f K
-              (unitComplex (DCAG.RingedSpace.toRingedSite Y))).inv ≫
+              (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y))).inv ≫
           DerivedCategory.Q.map ((pullbackComplex f).map (ρ_ K).hom) := by
   rw [derivedTensorRightUnitorNatIso_hom_app_q X ((pullbackComplex f).obj K),
     tensorComplexRightUnitorNatIso_app_hom X ((pullbackComplex f).obj K),
     pullbackTensorComplexIso_rightUnitor f K, toTensor_pullback_unit_eq f]
   exact assoc_map_comp₃ DerivedCategory.Q _ _ _ _ _
 
-/-- `DCAG.RingedSpace.derivedTensorRightUnitor_naturality` with the unitor written as a
-component of the natural transformation rather than as the `hom` of a component.  The two are
-the same term; the restatement is what lets `rw` use it in the goals below. -/
+/-- The right unit constraint of the derived category is natural. -/
 private lemma rightUnitor_naturality' (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -303,8 +186,7 @@ private lemma uncurry_map_id_prod {C D E : Type*} [Category C] [Category D] [Cat
       (F.obj A).map g := by
   rw [Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
 
-/-- A morphism of a product category whose first component is an identity, followed by one whose
-second component is an identity. -/
+/-- In a product category, `(1, g) ≫ (f, 1) = (f, g)`. -/
 private lemma id_prod_comp_prod_id {C D : Type*} [Category C] [Category D] {A A' : C}
     {B B' : D} (a : A ⟶ A') (b : B ⟶ B') :
     ((𝟙 A ×ₘ b) : ((A, B) : C × D) ⟶ (A, B')) ≫ (a ×ₘ 𝟙 B') = (a ×ₘ b) := by
@@ -316,16 +198,7 @@ private lemma prod_split_right {C D : Type*} [Category C] [Category D] {A A' : C
     ((a ×ₘ (b ≫ b')) : ((A, B) : C × D) ⟶ (A', B'')) = (a ×ₘ b) ≫ (𝟙 A' ×ₘ b') := by
   rw [prod_comp, Category.comp_id]
 
-/-- **Merging a whiskering by a composite with a whiskering on the other side.**  The two
-whiskerings of the uncurried bifunctor compose to the whiskering by the pair, and the second
-factor of the composite is then peeled off as a map of the fixed-left-argument functor.
-
-Stated generically, with every object and morphism a variable.  This is the step the concrete
-goal below needs, and at the concrete terms — where the bifunctor is the derived tensor product
-of a ringed space — `rw [Functor.map_comp]` exhausts the heartbeat budget inside `isDefEq`:
-the pattern `?F.map (?a ≫ ?b)` has to be matched against a functor built from the derived tensor
-product, the derived pullback and `Functor.uncurry`.  Applied by unification against this
-lemma's rigid left-hand side, the same step is immediate. -/
+/-- For a bifunctor `F`, the composite `F(A, b ≫ b') ≫ F(a, B'')` is `F(a, b) ≫ F(A', b')`. -/
 private lemma uncurry_whisker_merge {C D E : Type*} [Category C] [Category D] [Category E]
     (F : C ⥤ D ⥤ E) {A A' : C} {B B' B'' : D} (a : A ⟶ A') (b : B ⟶ B') (b' : B' ⟶ B'') :
     (Functor.uncurry.obj F).map ((𝟙 A ×ₘ (b ≫ b')) : ((A, B) : C × D) ⟶ (A, B'')) ≫
@@ -335,8 +208,7 @@ private lemma uncurry_whisker_merge {C D E : Type*} [Category C] [Category D] [C
   rw [← Functor.map_comp, id_prod_comp_prod_id, prod_split_right, Functor.map_comp,
     uncurry_map_id_prod]
 
-/-- The right unitor read as the `hom` of a component rather than as a component of the `hom`.
-True by definition; both spellings occur among the imported statements. -/
+/-- A component of the right unit constraint, as an isomorphism and as a morphism. -/
 private lemma rightUnitor_app_hom (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -345,10 +217,8 @@ private lemma rightUnitor_app_hom (Z : RingedSpace.{u, u})
     ((DCAG.RingedSpace.derivedTensorRightUnitorNatIso Z).app W).hom =
       (DCAG.RingedSpace.derivedTensorRightUnitorNatIso Z).hom.app W := rfl
 
-/-- **The right unit constraint of `⊗^𝐋_{𝒪_Z}` at the image of a complex, as the canonical map
-to the total tensor complex followed by `Q` of the right unitor of complexes.**  This is
-`derivedTensorRightUnitorNatIso_hom_app_q` with the right K-flat comparison replaced by the
-canonical map, which is legitimate because `𝒪_Z[0]` is K-flat. -/
+/-- For a complex `K`, the right unit constraint `K ⊗^L O_Z ⟶ K` is the canonical morphism to
+`Tot(K ⊗ O_Z)`, followed by the right unit constraint of complexes. -/
 private theorem rightUnitor_hom_app_q_toTensor (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -356,34 +226,28 @@ private theorem rightUnitor_hom_app_q_toTensor (Z : RingedSpace.{u, u})
     (DCAG.RingedSpace.derivedTensorRightUnitorNatIso Z).hom.app
         (DerivedCategory.Q.obj K) =
       (canonicalDerivedTensorProduct Z.sheaf).toTensor K
-          (unitComplex (DCAG.RingedSpace.toRingedSite Z)) ≫
+          (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Z)) ≫
         DerivedCategory.Q.map (ρ_ K).hom := by
   rw [derivedTensorRightUnitorNatIso_hom_app_q Z K, tensorComplexRightUnitorNatIso_app_hom Z K,
     (canonicalDerivedTensorProduct Z.sheaf).toTensor_eq_comparisonRight K _
-      (DCAG.SheafOfModules.isKFlat_single_unit (DCAG.RingedSpace.toRingedSite Z).O)]
+      (DCAG.SheafOfModules.isKFlat_single_unit (AlgebraicGeometry.RingedSpace.toRingedSite Z).O)]
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- **The left comparison of [Stacks, Tag 079U] against the unit, followed by the right unitor
-of complexes, is the derived pullback of the right unitor.**  The left comparison is the derived
-pullback of the canonical map to the total tensor complex followed by the comparison
-`Lf^*(QM) ⟶ Q(f^*M)`, and that comparison is natural; at a K-flat `K` it is invertible, which is
-what lets it be cancelled. -/
+/-- The morphism `Lf^*(K ⊗^L O_Y) ⟶ f^* Tot(K ⊗ O_Y)`, followed by the right unit constraint of
+complexes, is the derived pullback of the right unit constraint followed by `Lf^* K ⟶ f^* K`. -/
 private theorem leftComparison_comp_rho
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
-    (leftComparison f).app (K, unitComplex (DCAG.RingedSpace.toRingedSite Y)) ≫
+    (leftComparison f).app (K, unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y)) ≫
         DerivedCategory.Q.map ((pullbackComplex f).map (ρ_ K).hom) =
       (derivedPullback f).map
           ((DCAG.RingedSpace.derivedTensorRightUnitorNatIso Y).hom.app
             (DerivedCategory.Q.obj K)) ≫
         (derivedPullbackNatTrans f).app K := by
-  -- The naturality of `Lf^*(QM) ⟶ Q(f^*M)` at the right unitor of complexes, with the source of
-  -- the unitor spelled as the total complex of the pair rather than as a monoidal product; the
-  -- two are the same complex, and this is the spelling `leftComparison` presents.
   have hnat : (derivedPullback f).map (DerivedCategory.Q.map (ρ_ K).hom) ≫
         (derivedPullbackNatTrans f).app K =
       (derivedPullbackNatTrans f).app
           ((totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor Y.sheaf)).obj
-            (K, unitComplex (DCAG.RingedSpace.toRingedSite Y))) ≫
+            (K, unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y))) ≫
         DerivedCategory.Q.map ((pullbackComplex f).map (ρ_ K).hom) :=
     (derivedPullbackNatTrans f).naturality (ρ_ K).hom
   have hρ : (derivedPullback f).map
@@ -391,7 +255,7 @@ private theorem leftComparison_comp_rho
           (DerivedCategory.Q.obj K)) =
       (derivedPullback f).map
           ((canonicalDerivedTensorProduct Y.sheaf).toTensor K
-            (unitComplex (DCAG.RingedSpace.toRingedSite Y))) ≫
+            (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y))) ≫
         (derivedPullback f).map (DerivedCategory.Q.map (ρ_ K).hom) := by
     rw [rightUnitor_hom_app_q_toTensor Y K]
     exact (derivedPullback f).map_comp _ _
@@ -399,41 +263,33 @@ private theorem leftComparison_comp_rho
   dsimp only [leftComparison, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.whiskerLeft_app, derivedToTensorNatTrans]
   simp only [Category.assoc]
-  rw [← hnat]
-  rfl
+  exact congrArg
+    ((derivedPullback f).map ((canonicalDerivedTensorProduct Y.sheaf).toTensor K _) ≫ ·) hnat.symm
 
-/-- **The canonical unit comparison `Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]` built from the comparison
-`Lf^*(QM) ⟶ Q(f^*M)` and the complex-level unit comparison of `f^*`.**
-
-`𝒪_Y[0]` is K-flat, so the first is invertible there; the second is the lax unit of the monoidal
-lift of `f^*` to complexes, invertible because that lift is monoidal rather than merely lax.
-This is the unit comparison the complex-level coherence of [Stacks, Tag 079U] is stated with,
-and the one at which the coherence below is therefore provable. -/
+/-- The isomorphism `Lf^* O_Y ≅ f^* O_Y ≅ O_X`. The first isomorphism holds since `O_Y` is
+K-flat. -/
 def derivedPullbackUnitIso :
     (derivedPullback f).obj (singleUnit Y) ≅ singleUnit X :=
   (@asIso _ _ _ _ ((DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans f).app
-        (unitComplex (DCAG.RingedSpace.toRingedSite Y)))
+        (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y)))
       (DCAG.Cohomology.DerivedPullbackTensor.isIso_derivedPullbackNatTrans_app f _
         (DCAG.SheafOfModules.isKFlat_single_unit
-          (DCAG.RingedSpace.toRingedSite Y).O))) ≪≫
+          (AlgebraicGeometry.RingedSpace.toRingedSite Y).O))) ≪≫
     (DerivedCategory.Q.mapIso (@asIso _ _ _ _
       (ε (DCAG.Cohomology.DerivedPullbackTensor.pullbackComplex f)) inferInstance)).symm
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- The canonical unit comparison, written out. -/
+/-- The morphism of `derivedPullbackUnitIso` is a composite of two morphisms. -/
 private lemma derivedPullbackUnitIso_hom :
     (derivedPullbackUnitIso f).hom =
-      (derivedPullbackNatTrans f).app (unitComplex (DCAG.RingedSpace.toRingedSite Y)) ≫
+      (derivedPullbackNatTrans f).app (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y)) ≫
         DerivedCategory.Q.map (inv (ε (pullbackComplex f))) := by
   dsimp only [derivedPullbackUnitIso, Iso.trans_hom, asIso_hom, Iso.symm_hom,
     Functor.mapIso_inv, asIso_inv]
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- **The right comparison of [Stacks, Tag 079U] against the unit accounts for the unit
-comparison and the right unitor on `X`.**  Both sides are read after the comparison
-`Lf^*(QK) ⟶ Q(f^*K)`, which is where `whiskerUnit_comp_rightUnitor_q` — and with it the
-complex-level coherence — is applied; no invertibility is used, so no K-flatness of `K` is
-needed here. -/
+/-- The isomorphism `Lf^* O_Y ≅ O_X`, followed by the right unit constraint of `D(O_X)` and
+`Lf^* K ⟶ f^* K`, in terms of the right unit constraint of complexes on `Y`. -/
 private theorem whiskerUnit_rightUnitor_comp_natTrans
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (Functor.uncurry.obj (derivedTensorProductFunctor X.sheaf)).map
@@ -445,7 +301,7 @@ private theorem whiskerUnit_rightUnitor_comp_natTrans
         (DCAG.RingedSpace.derivedTensorRightUnitorNatIso X).hom.app
             ((derivedPullback f).obj (DerivedCategory.Q.obj K)) ≫
           (derivedPullbackNatTrans f).app K =
-      (rightComparison f).app (K, unitComplex (DCAG.RingedSpace.toRingedSite Y)) ≫
+      (rightComparison f).app (K, unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y)) ≫
         DerivedCategory.Q.map ((pullbackComplex f).map (ρ_ K).hom) := by
   have hnat := rightUnitor_naturality' X
     (W := (derivedPullback f).obj (DerivedCategory.Q.obj K))
@@ -459,27 +315,9 @@ private theorem whiskerUnit_rightUnitor_comp_natTrans
   apply assoc_middle
 
 open DCAG.Cohomology.DerivedPullbackTensor in
-/-- **The right-unitor coherence of the comparison of [Stacks, Tag 079U] at a K-flat
-representative.**  For a K-flat complex `K` of `𝒪_Y`-modules, the comparison
-
-`Lf^*(QK ⊗^𝐋_{𝒪_Y} 𝒪_Y[0]) ⟶ Lf^*(QK) ⊗^𝐋_{𝒪_X} Lf^*(𝒪_Y[0])`,
-
-followed by `𝟙 ⊗ ν` for the canonical unit comparison `ν` of `derivedPullbackUnitIso` and by the
-right unitor on `X`, is the derived pullback of the right unitor on `Y`.
-
-This is the hypothesis `h` of
-`DCAG.Cohomology.DerivedProjectionFormula.rightUnitorCoherence_of_kFlat`, discharged.  The
-unitor is the one carried by
-`DCAG.RingedSpace.derivedTensorRightUnitorNatIso`, that is
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.rightUnitorNatIso` — **not**
-`…rightUnitIso`, with which the library proves no identification.
-
-The proof is the localization bridge from the complex-level coherence
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_rightUnitor`.  At a K-flat `K`
-the comparison is `DCAG.Cohomology.DerivedPullbackTensor.modelComparison`, which is the left
-comparison followed by the inverse of the right one; the two are handled by
-`leftComparison_comp_rho` and `whiskerUnit_rightUnitor_comp_natTrans`, and what glues them is
-that `Lf^*(QK) ⟶ Q(f^*K)` is invertible at a K-flat `K`. -/
+/-- For a K-flat complex `K`, the comparison `Lf^*(K ⊗^L O_Y) ⟶ Lf^* K ⊗^L Lf^* O_Y`, followed by
+`Lf^* O_Y ≅ O_X` and the right unit constraint, is the derived pullback of the right unit
+constraint. -/
 theorem rightUnitorCoherence_app_q_of_kFlat
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K) :
@@ -498,11 +336,11 @@ theorem rightUnitorCoherence_app_q_of_kFlat
   have := isIso_derivedPullbackNatTrans_app f K hK
   have hcmp : (pullbackTensorComparison f).app (DerivedCategory.Q.obj K, singleUnit Y) =
       (DCAG.Cohomology.DerivedPullbackTensor.modelComparison f K
-        (unitComplex (DCAG.RingedSpace.toRingedSite Y)) hK
+        (unitComplex (AlgebraicGeometry.RingedSpace.toRingedSite Y)) hK
         (DCAG.SheafOfModules.isKFlat_single_unit
-          (DCAG.RingedSpace.toRingedSite Y).O)).hom :=
+          (AlgebraicGeometry.RingedSpace.toRingedSite Y).O)).hom :=
     pullbackTensorComparison_app_q_of_kFlat f K _ hK
-      (DCAG.SheafOfModules.isKFlat_single_unit (DCAG.RingedSpace.toRingedSite Y).O)
+      (DCAG.SheafOfModules.isKFlat_single_unit (AlgebraicGeometry.RingedSpace.toRingedSite Y).O)
   rw [rightUnitor_app_hom X, rightUnitor_app_hom Y, hcmp]
   refine (cancel_mono ((derivedPullbackNatTrans f).app K)).1 ?_
   dsimp only [modelComparison, Iso.trans_hom, asIso_hom, Iso.symm_hom, asIso_inv]
@@ -510,15 +348,9 @@ theorem rightUnitorCoherence_app_q_of_kFlat
   rw [whiskerUnit_rightUnitor_comp_natTrans f K, IsIso.inv_hom_id_assoc]
   exact leftComparison_comp_rho f K
 
-/-- **The right-unitor coherence of the comparison of [Stacks, Tag 079U], at every object of
-`D(𝒪_Y)`, with no hypothesis.**  This is `rightUnitorCoherence_app_q_of_kFlat` fed to
-`DCAG.Cohomology.DerivedProjectionFormula.rightUnitorCoherence_of_kFlat`, which upgrades the
-coherence from K-flat representatives to all of `D(𝒪_Y)` by essential surjectivity of the K-flat
-objects, [Stacks, Tag 06YS].
-
-This is the hypothesis `hcoh` of
-`DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_unitObject`, discharged
-at the unit comparison `derivedPullbackUnitIso`. -/
+/-- Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. For every `Z` in `D(O_Y)`, the
+comparison `Lf^*(Z ⊗^L O_Y) ⟶ Lf^* Z ⊗^L Lf^* O_Y`, followed by `Lf^* O_Y ≅ O_X` and the right unit
+constraint, is the derived pullback of the right unit constraint. -/
 theorem rightUnitorCoherence_unitObject
     (Z : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) :
     (pullbackTensorComparison f).app (Z, singleUnit Y) ≫

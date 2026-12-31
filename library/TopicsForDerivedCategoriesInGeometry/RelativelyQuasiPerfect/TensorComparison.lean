@@ -97,6 +97,20 @@ the adjoint of `δ : F (G E ⊗ K) ⟶ F G E ⊗ F K` followed by the counit in 
 def projectionMapRight (E : D) (K : C) : G.obj E ⊗ K ⟶ G.obj (E ⊗ F.obj K) :=
   adj.homEquiv _ _ (δ F (G.obj E) K ≫ adj.counit.app E ▷ F.obj K)
 
+/-- `projectionMapRight` as a transpose. -/
+theorem projectionMapRight_eq (E : D) (K : C) :
+    projectionMapRight adj E K =
+      adj.homEquiv _ _ (δ F (G.obj E) K ≫ adj.counit.app E ▷ F.obj K) :=
+  rfl
+
+/-- `F` of the projection map, followed by the counit, is `δ` followed by the counit in the first
+factor. -/
+@[reassoc]
+theorem map_projectionMapRight_comp_counit (E : D) (K : C) :
+    F.map (projectionMapRight adj E K) ≫ adj.counit.app (E ⊗ F.obj K) =
+      δ F (G.obj E) K ≫ adj.counit.app E ▷ F.obj K :=
+  (adj.homEquiv_counit ..).symm.trans (Equiv.symm_apply_apply _ _)
+
 /-- The projection map with the factor on the right is natural in the pushed-forward
 variable. -/
 theorem projectionMapRight_naturality_left {E E' : D} (g : E ⟶ E') (K : C) :
@@ -300,6 +314,10 @@ theorem homEquiv_symm_tensorComparison (G₀ B : C) :
 def interchange (A K E : D) : (A ⊗ K) ⊗ E ≅ (A ⊗ E) ⊗ K :=
   α_ A K E ≪≫ whiskerLeftIso A (β_ K E) ≪≫ (α_ A E K).symm
 
+/-- `interchange` in terms of the associator and the braiding. -/
+theorem interchange_hom (A K E : D) :
+    (interchange A K E).hom = (α_ A K E).hom ≫ A ◁ (β_ K E).hom ≫ (α_ A E K).inv := rfl
+
 /-- The interchange is natural in the first factor. -/
 @[reassoc]
 theorem interchange_hom_naturality_left {A A' : D} (g : A ⟶ A') (K E : D) :
@@ -348,15 +366,12 @@ theorem projectionMapRight_cap (X : D) (K K' : C) (e : K ⊗ K' ⟶ 𝟙_ C) :
     projectionMapRight adj X K ▷ K' ≫ projectionMapRight adj (X ⊗ F.obj K) K' ≫
         G.map ((α_ X (F.obj K) (F.obj K')).hom ≫ X ◁ (μ F K K' ≫ F.map e ≫ η F) ≫ (ρ_ X).hom) =
       (α_ (G.obj X) K K').hom ≫ G.obj X ◁ e ≫ (ρ_ (G.obj X)).hom := by
-  have hP (Z : D) (L : C) : F.map (projectionMapRight adj Z L) ≫ adj.counit.app _ =
-      δ F (G.obj Z) L ≫ adj.counit.app Z ▷ F.obj L :=
-    (adj.homEquiv_counit ..).symm.trans (Equiv.symm_apply_apply _ _)
   have hc {Z Z' : D} (g : Z ⟶ Z') : F.map (G.map g) ≫ adj.counit.app Z' = adj.counit.app Z ≫ g :=
     adj.counit.naturality g
   apply (adj.homEquiv _ _).symm.injective
   rw [adj.homEquiv_counit, adj.homEquiv_counit, F.map_comp, F.map_comp, Category.assoc,
-    Category.assoc, hc, reassoc_of% (hP (X ⊗ F.obj K) K'), ← δ_natural_left_assoc,
-    ← comp_whiskerRight_assoc, hP]
+    Category.assoc, hc, map_projectionMapRight_comp_counit_assoc, ← δ_natural_left_assoc,
+    ← comp_whiskerRight_assoc, map_projectionMapRight_comp_counit]
   exact oplax_cap F (adj.counit.app X) K K' e
 
 /-- **The projection formula for `G (- ⊗ E)`**: `G ((A ⊗ F K) ⊗ E) ≅ G (A ⊗ E) ⊗ K`, the interchange

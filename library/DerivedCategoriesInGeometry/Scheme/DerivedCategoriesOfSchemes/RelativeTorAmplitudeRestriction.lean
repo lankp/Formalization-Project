@@ -2,88 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeTorAmplitudeRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkComposition
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBaseChange
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherentTriangle
-public import Preliminaries.CohomologyOfSheaves.RestrictPseudoCoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tor.IndependenceFlatModule
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Locality
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictPushforward
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
 public import Preliminaries.MoreOnAlgebra.Homology.PseudoCoherent
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.AlongARingIsomorphism
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
+public import Preliminaries.SheavesOfModules.ClosedImmersion.DerivedPushforwardComparison
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import SchemeTheory.MorphismsOfSchemes.Pullback.StalkCartesian
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Restriction to an open and shifting preserve the hypotheses on `K₀` and `L₀`
+# Restriction to an open and shift of relatively perfect objects
 
-Stacks 0DHX is read at a pair `(K₀, L₀)` of objects of the derived category of the fixed stage,
-with `K₀` pseudo-coherent and `L₀` of finite Tor dimension over the base. The induction of Stacks
-08DR which reduces Stacks 0DI7 to that affine input moves the pair twice: it restricts both
-objects to an open subscheme of the fixed stage, and — because the Mayer--Vietoris step is a five
-lemma, which at degree `n` consumes degrees `n ± 1` — it shifts the second object by an arbitrary
-integer. This file shows both hypotheses survive both moves.
+Tor amplitude relative to a base passes to open subschemes, because the stalk maps of an open
+immersion are isomorphisms. Pseudo-coherence passes to open subspaces and to shifts.
 
-Tor amplitude over the base is stalkwise, and the stalk maps of an open immersion are
-isomorphisms; that is what makes restriction along an open immersion cheaper than a general base
-change, which needs a cartesian square and Tor independence
-(`AlgebraicGeometry.derivedPullback_hasTorAmplitudeOver`). Shifting a cochain complex by `n`
-reindexes its terms, so an amplitude interval `[a, b]` becomes `[a - n, b - n]`: the predicate
-records the interval, not merely its finiteness, so the shift statements carry that bookkeeping.
+## Main definitions
+
+* `ModuleCat.extendRestrictScalarsSelfIso`
+* `ModuleCat.extendRestrictScalarsCompIso`
 
 ## Main results
 
-* `AlgebraicGeometry.hasTorAmplitudeOver_derivedPullback_of_isOpenImmersion`: Tor amplitude over
-  the base is inherited by the derived pullback along an open immersion, over the composed base
-  morphism.
-* `AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedRestrictModules`: pseudo-coherence,
-  in the unbounded sense, is inherited by the derived restriction to an open subspace.
-* `AlgebraicGeometry.RingedSpace.IsPseudoCoherent.shift` and
-  `DCAG.PseudoCoherence.IsPseudoCoherent.shift`: pseudo-coherence in the unbounded sense
-  is stable under shifting, on a ringed space and over a ring.
-* `DCAG.TorAmplitude.hasTorAmplitudeCanonicalLift_shift` and
-  `DCAG.TorAmplitude.hasTorAmplitudeCanonicalLift_restrictScalars_extendScalars`: the two
-  ring-level transfers the geometric statements rest on.
-* `ModuleCat.extendRestrictScalarsSelfIso`: extending and then restricting scalars along a ring
-  isomorphism is the identity functor.
-
-## Implementation notes
-
-`ModuleCat.extendRestrictScalarsSelfIso` and `ModuleCat.extendRestrictScalarsCompIso` belong
-upstream next to `ModuleCat.restrictExtendScalarsSelfIso`, which is the opposite composite; they
-are carried here because that file is outside the subtree this module was written in.
-
-The transfer at a stalk is stated as a lemma about three abstract ring maps `σ`, `ρ`, `τ` with
-`τ = ρ ∘ σ` rather than about the stalk maps themselves. The reason is that `(j ≫ f).base y` and
-`f.base (j.base y)` are definitionally but not reducibly equal, so a goal which mentions both
-spellings of the base ring is not type-correct at `instances` transparency and the `Additive`
-instances of `CategoryTheory.Functor.mapHomologicalComplexCompIso` fail to synthesize. Taking
-the rings abstractly pays that crossing once, in the application.
-
-The proof of the restriction statement follows `derivedPullback_hasTorAmplitudeOver` step for
-step: a K-flat representative is chosen, on which derived pullback is degreewise pullback
-(`DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat`), and the relative stalk complex of the
-degreewise pullback at `y` is identified with the one downstairs at `j(y)`. K-flatness is used
-only for that first identification — the stalk step needs no flatness, because
-`DCAG.ModuleSkyscraper.pullbackStalkIso` turns the stalk of the pullback into an extension of
-scalars along `j.stalkMap y`, which an open immersion makes invertible.
-
-The pseudo-coherence statements are the unbounded forms of the `m`-bounded ones:
-`AlgebraicGeometry.RingedSpace.IsPseudoCoherent` asks for *one* complex representative which is
-`m`-pseudo-coherent for every `m`, so it is not the conjunction over `m` of
-`AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom` and does not follow formally from it. They
-are stated for `AlgebraicGeometry.RingedSpace.derivedRestrictModules`, the spelling of the
-`m`-bounded statements; the identification of that functor with derived pullback along the open
-immersion is a separate comparison.
+* `AlgebraicGeometry.hasTorAmplitudeOver_derivedPullback_of_isOpenImmersion`
+* `AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedRestrictModules`
+* `AlgebraicGeometry.RingedSpace.IsPseudoCoherent.shift`
 
 ## References
 
 * [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
 * [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
-* [Stacks Project, Tag 0C0V](https://stacks.math.columbia.edu/tag/0C0V)
 * [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
-* [Stacks Project, Tag 064Q](https://stacks.math.columbia.edu/tag/064Q)
 * [Stacks Project, Tag 08CB](https://stacks.math.columbia.edu/tag/08CB)
 -/
 
@@ -102,8 +78,7 @@ namespace ModuleCat
 
 variable {R S : Type u} [CommRing R] [CommRing S]
 
-/-- **Along a ring isomorphism, restriction of scalars undoes extension of scalars.** This is the
-composite opposite to `ModuleCat.restrictExtendScalarsSelfIso`. -/
+/-- Extension and then restriction of scalars along a ring isomorphism is the identity. -/
 public def extendRestrictScalarsSelfIso (e : R ≃+* S) :
     extendScalars.{u, u, u} e.toRingHom ⋙ restrictScalars.{u} e.toRingHom ≅
       𝟭 (ModuleCat.{u} R) :=
@@ -113,8 +88,8 @@ public def extendRestrictScalarsSelfIso (e : R ≃+* S) :
       (e.symm.toRingHom.comp e.toRingHom) rfl).symm ≪≫
     restrictScalarsId'.{u} _ (by ext x; simp)
 
-/-- Extending scalars along a ring isomorphism `e` and then restricting along `τ = e ∘ σ` is
-restricting along `σ`. -/
+/-- Let `τ = e ∘ σ` with `e` an isomorphism. Extension of scalars along `e` and then restriction
+along `τ` is restriction along `σ`. -/
 public def extendRestrictScalarsCompIso {A B : Type u} [CommRing A] [CommRing B]
     (σ : R →+* A) (τ : R →+* B) (e : A ≃+* B) (hτ : τ = e.toRingHom.comp σ) :
     extendScalars.{u, u, u} e.toRingHom ⋙ restrictScalars.{u} τ ≅ restrictScalars.{u} σ :=
@@ -126,7 +101,7 @@ public def extendRestrictScalarsCompIso {A B : Type u} [CommRing A] [CommRing B]
 
 end ModuleCat
 
-/-- Shifting commutes with `Q`: an isomorphism `Q K ≅ E` gives `Q (K⟦n⟧) ≅ E⟦n⟧`. -/
+/-- If `K` represents `E`, then `K⟦n⟧` represents `E⟦n⟧`. -/
 private def shiftQIso {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     {K : CochainComplex C ℤ} {E : DerivedCategory C} (e : DerivedCategory.Q.obj K ≅ E) (n : ℤ) :
     DerivedCategory.Q.obj (K⟦n⟧) ≅ E⟦n⟧ :=
@@ -140,16 +115,15 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.TorAmplitude
 
-/-- Tor amplitude of the lift of an object of `D(R)` depends only on its isomorphism class. -/
+/-- Tor amplitude is invariant under isomorphism. -/
 public theorem hasTorAmplitudeCanonicalLift_of_iso {R : Type u} [CommRing R]
     {K L : DerivedCategory (ModuleCat.{u} R)} (e : K ≅ L) (a b : ℤ)
     (hK : HasTorAmplitudeCanonicalLift.{u, u, u} K a b) :
     HasTorAmplitudeCanonicalLift.{u, u, u} L a b :=
   hasTorAmplitudeCanonical_of_iso ((moduleLift.{u, u, u} R).mapDerivedCategory.mapIso e) a b hK
 
-/-- **Tor amplitude over a ring is unchanged by extending scalars along an isomorphism.** If
-`τ = ρ ∘ σ` with `ρ` the ring map of an isomorphism `e`, then extending scalars along `ρ` and
-restricting along `τ` has the Tor amplitude over the source of `σ` of restriction along `σ`. -/
+/-- Let `τ = ρ ∘ σ` with `ρ` an isomorphism. If the restriction of a complex along `σ` has Tor
+amplitude in `[a, b]`, then so has its extension along `ρ`, restricted along `τ`. -/
 public theorem hasTorAmplitudeCanonicalLift_restrictScalars_extendScalars
     {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     (σ : R →+* A) (ρ : A →+* B) (τ : R →+* B) (e : A ≃+* B)
@@ -175,15 +149,13 @@ variable {X S V : Scheme.{u}} (f : X ⟶ S) (j : V ⟶ X)
 
 variable [IsOpenImmersion j]
 
-/-- The germ map of an open immersion at a point, as an isomorphism of rings. -/
+/-- The stalk map of an open immersion, as an isomorphism of rings. -/
 public def stalkRingEquivOfIsOpenImmersion (y : V) :
     X.presheaf.stalk (j.base y) ≃+* V.presheaf.stalk y :=
   (asIso (j.stalkMap y)).commRingCatIsoToRingEquiv
 
-/-- At a point of an open subscheme, the relative stalk complex of the degreewise pullback of a
-complex inherits the Tor amplitude of the relative stalk complex downstairs: the stalk of the
-pullback is an extension of scalars along the germ map of the open immersion (Stacks 0098), which
-is invertible, so restricting scalars to the base undoes it. -/
+/-- Let `j : V ⟶ X` be an open immersion. If the relative stalk complex of `K` at `j(y)` has Tor
+amplitude in `[a, b]`, then so has that of `j^*K` at `y`. -/
 public theorem relativeStalkAmplitude_pullback_of_isOpenImmersion
     (K : CochainComplex X.Modules ℤ) (a b : ℤ) (y : V)
     (hamp : HasTorAmplitudeCanonicalLift.{u, u, u}
@@ -201,13 +173,8 @@ public theorem relativeStalkAmplitude_pullback_of_isOpenImmersion
     (((ModuleCat.restrictScalars ((j ≫ f).stalkMap y).hom).mapHomologicalComplex
       (ComplexShape.up ℤ)).mapIso (pullbackRelativeStalkObjIso j y K).symm)) a b hring
 
-/-- **Tor amplitude over the base is inherited by the derived pullback along an open
-immersion.** If an object of `D(𝒪_X)` has Tor amplitude in `[a, b]` relative to `f : X ⟶ S`, its
-derived pullback to an open subscheme `V` of `X` has Tor amplitude in `[a, b]` relative to the
-composite `V ⟶ X ⟶ S`.
-
-Unlike the Tor-independent base change of Stacks 0C0V, no cartesian square and no Tor
-independence are needed: the germ maps of an open immersion are isomorphisms. -/
+/-- Let `j : V ⟶ X` be an open immersion. If `E` has Tor amplitude in `[a, b]` relative to
+`f : X ⟶ S`, then `Lj^*E` has relative to `j ≫ f`. -/
 public theorem hasTorAmplitudeOver_derivedPullback_of_isOpenImmersion
     (E : DerivedCategory X.Modules) (a b : ℤ) (hE : HasTorAmplitudeOver f E a b) :
     HasTorAmplitudeOver (j ≫ f)
@@ -222,7 +189,7 @@ public theorem hasTorAmplitudeOver_derivedPullback_of_isOpenImmersion
   refine ⟨((Scheme.Modules.pullback j).mapHomologicalComplex (ComplexShape.up ℤ)).obj K,
     ⟨(DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat j.toLRSHom.toShHom K hK).symm ≪≫
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
-        j.toLRSHom.toShHom).mapIso eK⟩, fun y => ?_⟩
+        j.toLRSHom.toShHom).mapIso eK⟩, fun y ↦ ?_⟩
   exact relativeStalkAmplitude_pullback_of_isOpenImmersion f j K a b y
     (relativeStalkAmplitude_of_derivedIso f a b (e₀ ≪≫ eK.symm) hK₀ (j.base y))
 
@@ -238,27 +205,21 @@ open StrictlyPerfect
 
 variable {X : RingedSpace.{u, u}}
 
-/-- **The restriction of a pseudo-coherent complex to an open subspace is pseudo-coherent.** The
-unbounded form of `AlgebraicGeometry.RingedSpace.isPseudoCoherentComplexFrom_restrictComplex`. -/
+/-- The restriction of a pseudo-coherent complex to an open subspace is pseudo-coherent. -/
 public theorem isPseudoCoherentComplex_restrictComplex
     (K : CochainComplex (OXMod.{u, u} X) ℤ) (hK : IsPseudoCoherentComplex K)
     (W : Opens X.carrier) : IsPseudoCoherentComplex (restrictComplex K W) :=
-  fun m => isPseudoCoherentComplexFrom_restrictComplex K m (hK m) W
+  fun m ↦ isPseudoCoherentComplexFrom_restrictComplex K m (hK m) W
 
-/-- **Pseudo-coherence of a complex is stable under shifting in either direction.** The unbounded
-form of `AlgebraicGeometry.RingedSpace.IsPseudoCoherentComplexFrom.shift`. -/
+/-- A shift of a pseudo-coherent complex is pseudo-coherent. -/
 @[sga "6 I 2.5" "a), special case"]
 public theorem IsPseudoCoherentComplex.shift {K : CochainComplex (OXMod.{u, u} X) ℤ}
     (hK : IsPseudoCoherentComplex K) (n : ℤ) : IsPseudoCoherentComplex (K⟦n⟧) :=
-  fun m => by simpa using (hK (m + n)).shift n
+  fun m ↦ by simpa using (hK (m + n)).shift n
 
 variable [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 
-/-- **The derived restriction of a pseudo-coherent object to an open subspace is
-pseudo-coherent.** The unbounded form of
-`AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_derivedRestrictModules`: a pseudo-coherent
-complex representing `E` restricts to a pseudo-coherent complex, and it represents the derived
-restriction of `E`. -/
+/-- The restriction of a pseudo-coherent object to an open subspace is pseudo-coherent. -/
 public theorem isPseudoCoherent_derivedRestrictModules
     [∀ V : Opens X.carrier,
       HasDerivedCategory.{d'} (OXMod.{u, u} (X.restrict V.isOpenEmbedding))]
@@ -268,7 +229,7 @@ public theorem isPseudoCoherent_derivedRestrictModules
   exact ⟨restrictComplex K W, isPseudoCoherentComplex_restrictComplex K hK W,
     ⟨(derivedRestrictModulesObjQIso X W K).symm ≪≫ (derivedRestrictModules X W).mapIso e⟩⟩
 
-/-- **Pseudo-coherence on a ringed space is stable under shifting in either direction.** -/
+/-- A shift of a pseudo-coherent object is pseudo-coherent. -/
 public theorem IsPseudoCoherent.shift {E : DerivedCategory (OXMod.{u, u} X)}
     (hE : IsPseudoCoherent E) (n : ℤ) : IsPseudoCoherent (E⟦n⟧) := by
   obtain ⟨K, hK, ⟨e⟩⟩ := hE

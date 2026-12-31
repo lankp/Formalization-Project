@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/RestrictionEquivalenceRelation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -69,15 +69,15 @@ theorem isEquivalenceRelation_iff_mono_prodLift {R U : Over S} (t s : R ⟶ U) :
 
 variable (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects)
 
-/-- **The target and source of a restriction are jointly monic.** If the target and source maps
+/-- The target and source of a restriction are jointly monic. If the target and source maps
 of `G` are an internal equivalence relation, then the target and source maps of the canonical
 arrow scheme of the restriction of `G` along `g` are jointly monic, for any `g`. -/
 theorem mono_prodLift_restrictionTarget_restrictionSource
     [IsEquivalenceRelation G.target G.source] :
     Mono (prod.lift (restrictionTarget G g) (restrictionSource G g)) := by
-  have _ : Mono (groupoidPreRelation G) :=
+  have : Mono (groupoidPreRelation G) :=
     ((isEquivalenceRelation_iff_mono_prodLift G.target G.source).1 inferInstance).1
-  have _ : Mono (PreRelation.restrict (groupoidPreRelation G) g) :=
+  have : Mono (PreRelation.restrict (groupoidPreRelation G) g) :=
     inferInstanceAs (Mono (pullback.fst (prod.map g g) (groupoidPreRelation G)))
   rw [← restrictionIso_relation G g]
   infer_instance
@@ -88,7 +88,7 @@ monomorphism. -/
 theorem mono_groupoidPreRelation_restriction (R : GroupoidScheme.Restriction G g)
     [IsEquivalenceRelation G.target G.source] :
     Mono (groupoidPreRelation R.groupoid) := by
-  have _ := mono_prodLift_restrictionTarget_restrictionSource G g
+  have := mono_prodLift_restrictionTarget_restrictionSource G g
   have h : groupoidPreRelation R.groupoid = eqToHom R.arrows_eq ≫
       prod.lift (restrictionTarget G g) (restrictionSource G g) ≫
         prod.map (eqToHom R.objects_eq.symm) (eqToHom R.objects_eq.symm) := by
@@ -98,11 +98,11 @@ theorem mono_groupoidPreRelation_restriction (R : GroupoidScheme.Restriction G g
 
 /-! ### The restriction is again an equivalence relation -/
 
-/-- **Restricting a groupoid preserves being an equivalence relation.** If the target and
+/-- Restricting a groupoid preserves being an equivalence relation. If the target and
 source maps of `G` are an internal equivalence relation then so are those of any groupoid
 scheme realizing the restriction of `G` along `g`, in particular those of
 `AlgebraicGeometry.GroupoidScheme.restrict`. -/
-theorem restriction_isEquivalenceRelation (R : GroupoidScheme.Restriction G g)
+instance restriction_isEquivalenceRelation (R : GroupoidScheme.Restriction G g)
     [IsEquivalenceRelation G.target G.source] :
     IsEquivalenceRelation R.groupoid.target R.groupoid.source :=
   (isEquivalenceRelation_iff_mono_prodLift R.groupoid.target R.groupoid.source).2

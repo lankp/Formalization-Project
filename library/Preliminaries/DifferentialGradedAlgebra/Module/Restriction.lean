@@ -2,39 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Abelian.Basic
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.ProductCoproduct
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.AbelianComplete
 
 /-!
 # Restriction of scalars for differential graded modules
 
-A homomorphism `φ : A → B` of differential graded algebras over a commutative ring `R` — an
-`R`-algebra map preserving the grading and commuting with the differentials — makes every right
-differential graded `B`-module into a right differential graded `A`-module, without changing its
-underlying module, its grading or its differential.
+A homomorphism `φ : A → B` of differential graded algebras makes every right differential graded
+`B`-module into a right differential graded `A`-module with the same underlying module, grading and
+differential.
 
 ## Main definitions
 
 * `DifferentialGradedAlgebra.Hom`: a homomorphism of differential graded algebras.
 * `DifferentialGradedModule.restrictScalars`: restriction of a differential graded module along
   such a homomorphism.
-
-## Implementation notes
-
-The restriction keeps the underlying module and differential and composes the right action with
-the opposite of the algebra homomorphism; the compatibility of the `R`-module structure with the
-new action is inherited from the old one because `φ` is an `R`-algebra map. The definition is
-implicitly reducible so clients can compute its underlying module, grading and differential.
-
-This module is also where the two definitions of Section 22.3 are registered: the differential
-graded algebra itself (Tag 061V), which `DifferentialGradedAlgebra` is, and its homomorphisms
-(Tag 061X), defined here.
 
 ## References
 
@@ -82,7 +68,7 @@ def restrictScalars (φ : A.Hom B) (N : DifferentialGradedModule B) :
       d := N.d
       d_comp_d := N.d_comp_d
       d_mem := N.d_mem
-      smul_mem := fun n m x a hx ha =>
+      smul_mem := fun n m x a hx ha ↦
         N.smul_mem n m x (φ.toAlgebraHom a) hx (φ.map_grading m a ha)
       leibniz := by
         intro n m x a hx ha

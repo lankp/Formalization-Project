@@ -2,48 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/SmallEtaleStandardCoverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import Preliminaries.SitesAndSheaves.Continuous.CoveringPullbacks
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.EtaleCohomology.Topologies.StandardRefinement
+public import SchemeTheory.LimitsOfSchemes.CofilteredLimits.Basic
 public import SchemeTheory.LimitsOfSchemes.Descending.InfiniteProducts
+public import SchemeTheory.TopologiesOnSchemes.Smooth.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Zariski.StandardCovering
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Standard coverings as covering sieves of the small étale site
+# Standard étale coverings in the small étale site
 
-Let `S` be a scheme and let `S_étale` be its small étale site, Mathlib's
-`AlgebraicGeometry.Scheme.Etale` with the topology `AlgebraicGeometry.Scheme.smallEtaleTopology`.
-This file relates the *standard* étale coverings of [Stacks, Tag 03X9] — finite families of
-affines over an affine, each member étale — to the covering sieves of that site, in both
-directions:
-
-* a standard étale covering of the scheme underlying an object `U` of `S_étale` lifts to a
-  family in `S_étale` and generates a covering sieve of `U`;
-* every covering sieve of an object with affine total space contains such a lifted standard
-  covering, by [Stacks, Tag 03XA].
-
-It also verifies, for these coverings, the hypotheses of the Čech-vanishing criterion
-`DCAG.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero_of_functor` other than the
-Čech vanishing itself.
+A standard étale covering is a finite jointly surjective family of étale morphisms of affine
+schemes. In the small étale site of a scheme `S`, those of an object `U` with affine total space are
+cofinal among its coverings.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsSmallEtaleStandardCovering`: a family in the small étale site whose
-  underlying family of schemes is a standard étale covering of an affine.
-* `AlgebraicGeometry.smallEtaleStandardHypercover`: the family in the small étale site
-  attached to a family of étale morphisms into the scheme underlying an object.
+* `AlgebraicGeometry.IsSmallEtaleStandardCovering`: a family in the small étale site that is a
+  standard étale covering of schemes.
+* `AlgebraicGeometry.smallEtaleStandardHypercover`: the family in the small étale site given by
+  étale morphisms to the total space of an object.
 
 ## Main results
 
-* `AlgebraicGeometry.IsSmallEtaleStandardCovering.sieve₀_mem_smallEtaleTopology`: a lifted
-  standard étale covering generates a covering sieve of the small étale site.
-* `AlgebraicGeometry.exists_isSmallEtaleStandardCovering_sieve₀_le` and
-  `AlgebraicGeometry.smallEtaleStandardCoverings_cofinal`: every covering sieve of an object with
-  affine total space contains a lifted standard étale covering.
+* `AlgebraicGeometry.IsSmallEtaleStandardCovering.sieve₀_mem_smallEtaleTopology`: such a family
+  generates a covering sieve.
+* `AlgebraicGeometry.exists_isSmallEtaleStandardCovering_sieve₀_le`: each covering sieve of an
+  object with affine total space contains one.
 
 ## References
 
@@ -63,35 +57,32 @@ variable (S : Scheme.{u})
 
 /-! ### Standard coverings in the small étale site -/
 
-/-- A family in the small étale site of `S` is a *small-étale-standard* covering when its
-target has affine total space and the family of schemes underlying it is a standard étale
-covering of that total space. -/
-public def IsSmallEtaleStandardCovering {U : S.Etale} (E : PreZeroHypercover.{v} U) : Prop :=
+/-- A family in the small étale site whose target has affine total space and whose family of schemes
+is a standard étale covering. -/
+def IsSmallEtaleStandardCovering {U : S.Etale} (E : PreZeroHypercover.{v} U) : Prop :=
   ∃ h : IsAffine U.left,
     @IsStandardCovering .etale U.left h E.I₀ (fun i ↦ (E.X i).left) (fun i ↦ (E.f i).left)
 
-/-- The target of a small-étale-standard covering, and each of its members, has affine total
-space. -/
-public theorem IsSmallEtaleStandardCovering.isAffine {U : S.Etale}
+/-- The target and the members of a standard étale covering have affine total space. -/
+theorem IsSmallEtaleStandardCovering.isAffine {U : S.Etale}
     {E : PreZeroHypercover.{v} U} (h : IsSmallEtaleStandardCovering S E) :
     IsAffine U.left ∧ ∀ i, IsAffine (E.X i).left := by
   obtain ⟨hU, hstd⟩ := h
   let := hU
   exact ⟨hU, hstd.affine_source⟩
 
-/-- A small-étale-standard covering of an object of the small étale site generates a covering
-sieve of that object. -/
+/-- A standard étale covering generates a covering sieve. -/
 @[sga "4 VII 1.2" "special case"]
-public theorem IsSmallEtaleStandardCovering.sieve₀_mem_smallEtaleTopology {U : S.Etale}
+theorem IsSmallEtaleStandardCovering.sieve₀_mem_smallEtaleTopology {U : S.Etale}
     (E : PreZeroHypercover.{v} U) (h : IsSmallEtaleStandardCovering S E) :
     E.sieve₀ ∈ Scheme.smallEtaleTopology S U := by
   obtain ⟨hU, hstd⟩ := h
   rw [PreZeroHypercover.sieve₀, Scheme.ofArrows_mem_smallEtaleTopology_iff]
   exact hstd.jointly_surjective
 
-/-- The family in the small étale site attached to a family of étale morphisms into the scheme
-underlying an object `U`: its members are the sources, étale over `S` through `U`. -/
-public def smallEtaleStandardHypercover {U : S.Etale} {I : Type v} {V : I → Scheme.{u}}
+/-- The family in the small étale site given by étale morphisms to the total space of an object `U`.
+-/
+def smallEtaleStandardHypercover {U : S.Etale} {I : Type v} {V : I → Scheme.{u}}
     (g : ∀ i, V i ⟶ U.left) (hg : ∀ i, Etale (g i)) : PreZeroHypercover.{v} U where
   I₀ := I
   X i := haveI := hg i; Scheme.Etale.mk (g i ≫ U.hom)
@@ -99,28 +90,27 @@ public def smallEtaleStandardHypercover {U : S.Etale} {I : Type v} {V : I → Sc
 
 /-- The total space of the `i`-th member of `smallEtaleStandardHypercover S g hg` is `V i`. -/
 @[simp]
-public theorem smallEtaleStandardHypercover_X_left {U : S.Etale} {I : Type v}
+theorem smallEtaleStandardHypercover_X_left {U : S.Etale} {I : Type v}
     {V : I → Scheme.{u}} (g : ∀ i, V i ⟶ U.left) (hg : ∀ i, Etale (g i)) (i : I) :
     ((smallEtaleStandardHypercover S g hg).X i).left = V i := rfl
 
 /-- The morphism of schemes underlying the `i`-th map of `smallEtaleStandardHypercover S g hg`
 is `g i`. -/
 @[simp]
-public theorem smallEtaleStandardHypercover_f_left {U : S.Etale} {I : Type v}
+theorem smallEtaleStandardHypercover_f_left {U : S.Etale} {I : Type v}
     {V : I → Scheme.{u}} (g : ∀ i, V i ⟶ U.left) (hg : ∀ i, Etale (g i)) (i : I) :
     ((smallEtaleStandardHypercover S g hg).f i).left = g i := rfl
 
-/-- The family attached to a standard étale covering of the scheme underlying an object is a
-small-étale-standard covering. -/
-public theorem isSmallEtaleStandardCovering_smallEtaleStandardHypercover {U : S.Etale}
+/-- The family of a standard étale covering of schemes is a standard étale covering in the small
+étale site. -/
+theorem isSmallEtaleStandardCovering_smallEtaleStandardHypercover {U : S.Etale}
     [hU : IsAffine U.left] {I : Type v} {V : I → Scheme.{u}} {g : ∀ i, V i ⟶ U.left}
     (hg : IsStandardCovering .etale V g) :
     IsSmallEtaleStandardCovering S (smallEtaleStandardHypercover S g fun i ↦ hg.standard i) :=
   ⟨hU, hg⟩
 
-/-- Every covering sieve of an object of the small étale site with affine total space contains
-a small-étale-standard covering. -/
-public theorem exists_isSmallEtaleStandardCovering_sieve₀_le {U : S.Etale}
+/-- Each covering sieve of an object with affine total space contains a standard étale covering. -/
+theorem exists_isSmallEtaleStandardCovering_sieve₀_le {U : S.Etale}
     (hU : IsAffine U.left) {R : Sieve U} (hR : R ∈ Scheme.smallEtaleTopology S U) :
     ∃ E : PreZeroHypercover.{u} U, IsSmallEtaleStandardCovering S E ∧ E.sieve₀ ≤ R := by
   classical
@@ -159,14 +149,14 @@ public theorem exists_isSmallEtaleStandardCovering_sieve₀_le {U : S.Etale}
     (Scheme.Etale.forget S).map_injective (CategoryTheory.Over.OverMorphism.ext hleft)
   exact heq ▸ R.downward_closed hcR a
 
-/-! ### The data of the Čech-vanishing criterion -/
+/-! ### Finite wide pullbacks -/
 
-/-- The small étale site has finite wide pullbacks: it has finite limits. -/
-public instance hasFiniteWidePullbacks_etale : HasFiniteWidePullbacks S.Etale :=
+/-- The small étale site has finite wide pullbacks. -/
+instance hasFiniteWidePullbacks_etale : HasFiniteWidePullbacks S.Etale :=
   hasFiniteWidePullbacks_of_hasFiniteLimits _
 
-/-- The slice of all schemes over `S` has finite wide pullbacks: it has finite limits. -/
-public instance hasFiniteWidePullbacks_over : HasFiniteWidePullbacks (Over S) :=
+/-- The category of schemes over `S` has finite wide pullbacks. -/
+instance hasFiniteWidePullbacks_over : HasFiniteWidePullbacks (Over S) :=
   hasFiniteWidePullbacks_of_hasFiniteLimits _
 
 end AlgebraicGeometry

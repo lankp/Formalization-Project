@@ -7,17 +7,6 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Module.Projective
-public import Mathlib.Basic.Countable.Small
-public import Mathlib.GroupTheory.GroupAction.Ring
-public import Mathlib.LinearAlgebra.Dual.Basis
-public import Mathlib.RingTheory.Finiteness.Basic
-public import Mathlib.RingTheory.Finiteness.Cardinality
-public import Mathlib.RingTheory.Ideal.Defs
-public import Mathlib.Logic.Small.Basic
-public import Mathlib.Logic.Small.Set
 public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 import SchemeTheory.Divisors.DivisorFlatPullback.Basic
 import SchemeTheory.Divisors.RelativeAssassinTwo.AffineOpen
@@ -25,7 +14,6 @@ public import SchemeTheory.GroupoidSchemes.IdealSheafComap
 public import SchemeTheory.MorphismsOfSchemes.Support.SchemeTheoretic
 import SchemeTheory.Schemes.PullbackSections.Affine
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
-public import SchemeTheory.Divisors.Meromorphic.AffineSections
 
 /-!
 # Almost exactness of pullback to a blowup

@@ -2,44 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/SectionOpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Etale
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.ModulesOnSites.IdealSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.IdealSheafAffine
+public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
 
 /-!
-# Sections of unramified morphisms of algebraic spaces
+# Sections of unramified morphisms
 
-A section `s : V ⟶ P` of a morphism `p : P ⟶ V` of algebraic spaces over `S` is an open
-immersion as soon as `p` is unramified, and in particular as soon as `p` is étale. This
-complements the family of Stacks 03KP, whose entries record that a section is a monomorphism,
-representable, locally of finite type, locally quasi-finite and separated with no hypothesis on
-`p`, an immersion when `p` is locally separated and a closed immersion when `p` is separated.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isOpenImmersion_of_isUnramified_of_section`: a section of an
-  unramified morphism of algebraic spaces over `S` is an open immersion.
-* `AlgebraicGeometry.Space.isOpenImmersion_of_isEtale_of_section`: a section of an étale
-  morphism of algebraic spaces over `S` is an open immersion.
-
-## Implementation notes
-
-The proof is the one the 03KP family uses. A section of `p` is, as an object of the arrow
-category, the comparison `V ×[P] P ⟶ V ×[V] P` of two fibre products, which is
-`AlgebraicGeometry.Space.arrowIsoMapDescSection`; that comparison is a base change of the
-relative diagonal of `p` by the magic diagram of Stacks 03KN; the relative diagonal of an
-unramified morphism is an open immersion by part (1) of Stacks 05W1; and being an open immersion
-is stable under base change, being a relatively representable property.
-
-Nothing is carried as an extra hypothesis: the algebraic-space hypotheses on `P` and on `V` are
-exactly the ones part (1) of Stacks 05W1 asks for, and no hypothesis at all is needed on the
-section.
+A section of an unramified morphism of algebraic spaces is an open immersion. In particular this
+holds for étale morphisms.
 
 ## References
 
@@ -60,20 +65,17 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {P V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A section of an unramified morphism of algebraic spaces over `S` is an open immersion: it is
-the comparison of two fibre products, hence a base change of the relative diagonal of the
-morphism, which is an open immersion. -/
+/-- A section of an unramified morphism of algebraic spaces is an open immersion. -/
 theorem isOpenImmersion_of_isUnramified_of_section
     (hP : IsAlgebraicSpace B S hS P) (hV : IsAlgebraicSpace B S hS V) (p : P ⟶ V)
     (hp : IsUnramified B S hS p) (s : V ⟶ P) (hs : s ≫ p = 𝟙 V) :
     IsOpenImmersion B S hS s :=
   (MorphismProperty.arrow_mk_iso_iff _ (arrowIsoMapDescSection B S hS p s hs)).1
-    (presheaf_of_isPullback B S hS (isPullback_mapDesc B S hS s (𝟙 P) p)
+    (presheaf_of_isPullback B S hS (pullback_map_diagonal_isPullback s (𝟙 P) p)
       (isOpenImmersion_diagonal_of_isUnramified B S hS hP hV p hp))
 
-/-- A section of an étale morphism of algebraic spaces over `S` is an open immersion, an étale
-morphism being unramified. -/
-@[ega "IV 17.9.3" "more general"]
+/-- A section of an étale morphism of algebraic spaces is an open immersion. See also [EGA, IV
+17.9.3]. -/
 theorem isOpenImmersion_of_isEtale_of_section
     (hP : IsAlgebraicSpace B S hS P) (hV : IsAlgebraicSpace B S hS V) (p : P ⟶ V)
     (hp : IsEtale B S hS p) (s : V ⟶ P) (hs : s ≫ p = 𝟙 V) :

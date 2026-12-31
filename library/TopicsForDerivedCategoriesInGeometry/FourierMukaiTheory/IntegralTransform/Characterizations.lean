@@ -42,6 +42,12 @@ theorem spanTransform_obj {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁
     (K : D B S hS W) (E : D B S hS Y₁) :
     (spanTransform p q K).obj E = (push q).obj (tensorObj ((pull p).obj E) K) := rfl
 
+/-- The integral transform with kernel `K` on `Y₁ ×_S Y₂` is the transform along the two
+projections. -/
+theorem transform_eq {Y₁ Y₂ : AlgebraicSpaces B S hS} (K : D B S hS (fibreProduct Y₁ Y₂)) :
+    transform K = spanTransform (proj₁ Y₁ Y₂) (proj₂ Y₁ Y₂) K :=
+  rfl
+
 /-- At each object the isomorphism from `spanTransform p q K` to the composite of its three functors
 is the identity. -/
 @[simp]

@@ -2,36 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposModulesComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp
-public import Preliminaries.SitesAndSheaves.RingedLocalization.RingedToposHomModules
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 
 /-!
-# The scalar action of a direct image of modules, read through an arbitrary functor
+# Scalar multiplication on direct and inverse images
 
-The scalar action on the inverse image and on the direct image of a sheaf of modules along a
-morphism of ringed topoi, transported along an arbitrary finite-product-preserving functor to
-types, and the underlying sheaf of sets of a composite of two direct images of modules.
+Let `P` be a functor from sheaves of sets to types that preserves finite products. The image under
+`P` of the sheaf of sets of a sheaf of modules has a scalar multiplication.
 
 ## Main results
 
-* `DCAG.Sheaves.ToposPullback.moduleSMulObj_pullbackModuleObj`: the action on an inverse
-  image of a sheaf of modules, transported along a functor `P`, is the action on the original
-  module transported along `Φ ⋙ P`.
-* `DCAG.Sheaves.RingedToposModules.moduleSMulObj_pushforwardModules`: the action on a direct
-  image along a morphism of ringed topoi, transported along `P`, is the action on the original
-  module transported along `f_* ⋙ P`, with the scalar carried along the direct-image form
-  `f♯ : O_D ⟶ f_*O_C` of the structure map.
-
-## Implementation notes
-
-`moduleSheaf_pushforwardModules_comp` chains three instances of
-`DCAG.Sheaves.RingedToposModules.moduleSheaf_pushforwardModules` rather than closing by `rfl`:
-the direct unification of the two sides exhausts the default heartbeat budget, because it
-unfolds `AlgebraicGeometry.RingedToposHom.fSharpInverseImage` on both sides.
+* `DCAG.Sheaves.ToposPullback.moduleSMulObj_pullbackModuleObj`: the scalar multiplication for an
+  inverse image.
+* `DCAG.Sheaves.RingedToposModules.moduleSMulObj_pushforwardModules`: the scalar multiplication for
+  a direct image.
 
 ## References
 
@@ -59,9 +48,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   (O : Sheaf K RingCat.{ww'}) (G : SheafOfModules.{ww'} O)
 
-/-- The action on the inverse image of a sheaf of modules along `Φ`, transported to the image of
-a finite-product-preserving functor `P` to types, is the action on the original module
-transported along `Φ ⋙ P`. -/
+/-- The scalar multiplication on the image under `P` of the inverse image along `Φ` is that on the
+image under `Φ ⋙ P`. -/
 lemma moduleSMulObj_pullbackModuleObj (P : Sheaf J (Type ww) ⥤ Type t)
     [PreservesFiniteProducts P]
     (r : P.obj (Φ.obj (Sheaf.ringSheaf O))) (m : P.obj (Φ.obj (Sheaf.moduleSheaf O G))) :
@@ -72,6 +60,24 @@ lemma moduleSMulObj_pullbackModuleObj (P : Sheaf J (Type ww) ⥤ Type t)
     (Φ ⋙ P).map (Sheaf.moduleSMulHom O G) (Functor.prodObjMk (P := Φ ⋙ P) r m)
   refine Eq.symm (Eq.trans (congrArg
     (fun n ↦ P.map n (Functor.prodObjMk (P := Φ ⋙ P) r m)) (moduleSMul_map_aux' J Φ O G)) ?_)
+  refine Eq.trans (P.map_comp_apply _ _ _) ?_
+  congr 1
+  rw [Functor.map_prodComparison_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk]
+
+omit [J.HasSheafCompose (forget RingCat.{ww})] in
+/-- The addition of an inverse image of a sheaf of modules, read through a further
+finite-product-preserving functor `P` to types, is the addition of the original module read
+through `Φ ⋙ P`. -/
+lemma moduleAddObj_pullbackModuleObj (P : Sheaf J (Type ww) ⥤ Type t)
+    [PreservesFiniteProducts P]
+    (x y : P.obj (Φ.obj (Sheaf.moduleSheaf O G))) :
+    Sheaf.moduleAddObj (pullbackRingSheaf J Φ O) (pullbackModuleObj J Φ O G) P x y =
+      Sheaf.moduleAddObj O G (Φ ⋙ P) x y := by
+  have : PreservesFiniteProducts (Φ ⋙ P) := inferInstance
+  change P.map _ (Functor.prodObjMk x y) =
+    (Φ ⋙ P).map (Sheaf.moduleAddHom O G) (Functor.prodObjMk (P := Φ ⋙ P) x y)
+  refine Eq.symm (Eq.trans (congrArg
+    (fun n ↦ P.map n (Functor.prodObjMk (P := Φ ⋙ P) x y)) (moduleAdd_map_aux' J Φ O G)) ?_)
   refine Eq.trans (P.map_comp_apply _ _ _) ?_
   congr 1
   rw [Functor.map_prodComparison_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk]
@@ -94,10 +100,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
   (f : RingedToposHom X Y)
 
-/-- The action on the direct image of a sheaf of modules along a morphism of ringed topoi,
-transported to the image of a finite-product-preserving functor `P` to types, is the action on
-the original module transported along `f_* ⋙ P`, with the scalar carried along the direct-image
-form `f♯ : O_D ⟶ f_*O_C` of the structure map. -/
+/-- The scalar multiplication on the image under `P` of the direct image is that on the image under
+`f_* ⋙ P`, composed with `O_D ⟶ f_*O_C`. -/
 lemma moduleSMulObj_pushforwardModules
     (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (P : Sheaf Y.J (Type w') ⥤ Type t) [PreservesFiniteProducts P]

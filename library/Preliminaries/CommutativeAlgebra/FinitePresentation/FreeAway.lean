@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FinitePresentation/FreeAway.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -61,7 +61,7 @@ Let `S` be an `R`-algebra, `M` an `S`-module and `f ∈ R`.
 
 @[expose] public section
 
-@[expose] public section
+section
 
 namespace DCAG.FinitePresentation.FreeAwayModels
 
@@ -92,14 +92,14 @@ private theorem free_of_ringEquiv (e : A ≃+* B) (φ : N₁ ≃+ N₂)
     (hφ : ∀ (a : A) (x : N₁), φ (a • x) = e a • φ x) [Module.Free A N₁] : Module.Free B N₂ := by
   classical
   set b := Module.Free.chooseBasis A N₁
-  refine Module.Free.of_basis (Module.Basis.mk (v := fun i => φ (b i)) ?_ ?_)
+  refine Module.Free.of_basis (Module.Basis.mk (v := fun i ↦ φ (b i)) ?_ ?_)
   · rw [linearIndependent_iff']
     intro t g hg i hi
     have h0 : ∑ j ∈ t, e.symm (g j) • b j = 0 := by
       apply φ.injective
       rw [map_sum, map_zero]
       simpa [hφ] using hg
-    simpa using linearIndependent_iff'.mp b.linearIndependent t (fun j => e.symm (g j)) h0 i hi
+    simpa using linearIndependent_iff'.mp b.linearIndependent t (fun j ↦ e.symm (g j)) h0 i hi
   · intro x _
     have h := mem_span_image hφ (Set.range b) (b.mem_span (φ.symm x))
     rwa [← Set.range_comp, φ.apply_symm_apply] at h
@@ -118,14 +118,14 @@ private theorem finitePresentation_of_ringEquiv (e : A ≃+* B) (φ : N₁ ≃+ 
     intro a x
     ext i
     simp [hψdef, Finsupp.mapRange.addEquiv_apply]
-  set q := Finsupp.linearCombination B (fun i => φ (s i)) with hq
+  set q := Finsupp.linearCombination B (fun i ↦ φ (s i)) with hq
   have hcomm : ∀ x : Fin n →₀ A, q (ψ x) = φ (p x) := by
     intro x
     induction x using Finsupp.induction_linear with
     | zero => simp [hq, hp]
     | add x y hx hy => simp [map_add, hx, hy]
     | single i a => simp [hq, hp, hψdef, Finsupp.mapRange.addEquiv_apply, hφ]
-  have hqsurj : Function.Surjective q := fun y => by
+  have hqsurj : Function.Surjective q := fun y ↦ by
     obtain ⟨x, rfl⟩ := (φ.surjective.comp hpsurj) y
     exact ⟨ψ x, hcomm x⟩
   refine Module.finitePresentation_of_surjective q hqsurj ?_
@@ -168,11 +168,9 @@ section Key
 
 variable {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup M] [Module S M]
 
-/-- The four conditions of 051U are independent of the models chosen for the three localizations:
-if `(R₁, S₁, M₁)` and `(R₂, S₂, M₂)` both localize `R`, `R → S` and `M` at the powers of `f`,
-the conditions for the first tuple imply those for the second. Applied twice, this is
-`Algebra.isFinitePresentationFreeAway_iff`. -/
-private theorem keyMp (f : R)
+/-- If the four conditions of `Algebra.IsFinitePresentationFreeAway` hold for one choice of the
+localizations `R_f`, `S_f` and `M_f`, they hold for every other. -/
+private theorem isFinitePresentationFreeAway_transfer (f : R)
     (R₁ : Type*) [CommRing R₁] [Algebra R R₁] [IsLocalization.Away f R₁]
     (S₁ : Type*) [CommRing S₁] [Algebra R S₁] [Algebra S S₁] [Algebra R₁ S₁]
       [IsScalarTower R S S₁] [IsScalarTower R R₁ S₁]
@@ -206,8 +204,8 @@ private theorem keyMp (f : R)
   -- `eM` is semilinear along `eS`, not merely `S`-linear.
   have hM : ∀ (x : S₁) (m : M₁), eM (x • m) = eS x • eM m := by
     let : Module S₂ M₁ := Module.compHom M₁ (eS.symm : S₂ →+* S₁)
-    have hsmul : ∀ (y : S₂) (m : M₁), y • m = eS.symm y • m := fun _ _ => rfl
-    have : IsScalarTower S S₂ M₁ := ⟨fun s y m => by
+    have hsmul : ∀ (y : S₂) (m : M₁), y • m = eS.symm y • m := fun _ _ ↦ rfl
+    have : IsScalarTower S S₂ M₁ := ⟨fun s y m ↦ by
       rw [hsmul, hsmul, Algebra.smul_def, map_mul, AlgEquiv.commutes, mul_smul, algebraMap_smul]⟩
     have key := (eM.toLinearMap.extendScalarsOfIsLocalization
       (Submonoid.powers (algebraMap R S f)) S₂).map_smul
@@ -232,22 +230,15 @@ end DCAG.FinitePresentation.FreeAwayModels
 
 end
 
-@[expose] public section
-
 open TensorProduct
 
 namespace Algebra
 
-/-- **Stacks 051U**. Let `R → S` be a ring map, let `M` be an `S`-module and let `f : R`. The
-condition `Algebra.IsFinitePresentationFreeAway R S M f` says that, after inverting `f`, the ring
-`S_f` is of finite presentation as an `R_f`-algebra, the module `M_f` is of finite presentation as
-an `S_f`-module, and `S_f` and `M_f` are free as `R_f`-modules. The localizations are the
-canonical ones: `R_f = Localization.Away f`, `S_f` is the localization of `S` at the image of the
-powers of `f`, and `M_f = S_f ⊗[S] M`; by `Algebra.isFinitePresentationFreeAway_iff` the four
-properties may be tested on any other models. -/
-@[stacks 051U "The condition of the source's display, as a predicate on `f`, with the canonical
-models of the localizations; `M_f` is the base change `S_f ⊗[S] M`."]
-public def IsFinitePresentationFreeAway (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
+/-- **Stacks 051U.** Let `R → S` be a ring map, `M` an `S`-module and `f ∈ R`. The `R_f`-algebra
+`S_f` and the `S_f`-module `M_f` are of finite presentation, and `S_f` and `M_f` are free over
+`R_f`. -/
+@[stacks 051U]
+def IsFinitePresentationFreeAway (R S M : Type*) [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module S M] (f : R) : Prop :=
   Algebra.FinitePresentation (Localization.Away f)
       (Localization (algebraMapSubmonoid S (Submonoid.powers f))) ∧
@@ -259,14 +250,8 @@ public def IsFinitePresentationFreeAway (R S M : Type*) [CommRing R] [CommRing S
       (Localization (algebraMapSubmonoid S (Submonoid.powers f)) ⊗[S] M)
 
 open DCAG.FinitePresentation.FreeAwayModels in
-/-- The condition 051U may be tested on arbitrary models of the three localizations: if `Rf` is a
-localization of `R` at the powers of `f`, `Sf` a localization of `S` at the powers of the image of
-`f` whose `Rf`-algebra structure is the localization of `R → S`, and `l : M →ₗ[S] Mf` a
-localization of `M` at the powers of the image of `f`, whose `Rf`-action is the restriction of its
-`Sf`-action, then `Algebra.IsFinitePresentationFreeAway R S M f` holds exactly when `Sf` is of
-finite presentation over `Rf`, `Mf` is of finite presentation over `Sf`, and `Sf` and `Mf` are
-free over `Rf`. -/
-public theorem isFinitePresentationFreeAway_iff {R S M : Type*} [CommRing R] [CommRing S]
+/-- `Algebra.IsFinitePresentationFreeAway` may be tested on any models of the localizations. -/
+theorem isFinitePresentationFreeAway_iff {R S M : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [AddCommGroup M] [Module S M] (f : R)
     (Rf : Type*) [CommRing Rf] [Algebra R Rf] [IsLocalization.Away f Rf]
     (Sf : Type*) [CommRing Sf] [Algebra R Sf] [Algebra S Sf] [Algebra Rf Sf]
@@ -288,9 +273,7 @@ public theorem isFinitePresentationFreeAway_iff {R S M : Type*} [CommRing R] [Co
     rw [isLocalizedModule_iff_isBaseChange (Submonoid.powers (algebraMap R S f))
       (Localization (Algebra.algebraMapSubmonoid S (Submonoid.powers f)))]
     exact TensorProduct.isBaseChange S M _
-  exact ⟨keyMp f _ _ _ (TensorProduct.mk S _ M 1) Rf Sf Mf l,
-    keyMp f Rf Sf Mf l _ _ _ (TensorProduct.mk S _ M 1)⟩
+  exact ⟨isFinitePresentationFreeAway_transfer f _ _ _ (TensorProduct.mk S _ M 1) Rf Sf Mf l,
+    isFinitePresentationFreeAway_transfer f Rf Sf Mf l _ _ _ (TensorProduct.mk S _ M 1)⟩
 
 end Algebra
-
-end

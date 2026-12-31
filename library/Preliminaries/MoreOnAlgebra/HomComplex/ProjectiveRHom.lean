@@ -2,63 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/HomComplex/ProjectiveRHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.HomToInjectiveSingle
 public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
 
 /-!
-# Derived Hom out of a bounded above complex of projectives
+# `RHom` out of a bounded above complex of projective modules
 
-Let `R` be a commutative ring. For a bounded above cochain complex `P` of projective `R`-modules
-and an arbitrary cochain complex `L`, the `R`-linear Hom complex `Hom^•(P, L)` represents the
-derived internal Hom `RHom(P, L)` of [stacks 0A63]: there is an isomorphism
-`RHom(P, L) ≅ Hom^•(P, L)` in `D(R)`, natural in both variables for the functorial maps of Hom
-complexes, which on a K-injective target is the defining K-injective comparison of the derived
-tensor--Hom adjunction.
-
-This is the *bifunctor* form of [stacks 0A66]. It is a different statement from the cohomological
-form proved in `Preliminaries.MoreOnAlgebra.HomComplex.RHom`: there the comparison is an isomorphism
-of
-abelian groups `Hⁿ(Hom^•(P, L)) ≃+ Hom_{D(R)}(P, L⟦n⟧)` for each `n`, here it is an isomorphism of
-*objects of the derived category* compatible with the fixed adjunction, which is what consumers
-that manipulate `RHom` as an object -- duality for perfect complexes, for instance -- require.
-Neither form implies the other formally, so both belong to the covering set of the tag.
+`R` is a commutative ring.  For a bounded above complex `P` of projective `R`-modules and any
+complex `L`, the Hom complex `Hom^•(P, L)` represents `RHom(P, L)`.
 
 ## Main definitions
 
-* `DCAG.DerivedHom.ProjectiveHomComparison`: the comparison isomorphisms, their naturality
-  for `DCAG.HomComplex.TensorHomComparison.HomCxMap`, and their compatibility with
-    `DerivedHomData.homIso`.
+* `DCAG.DerivedHom.ProjectiveHomComparison`: isomorphisms `RHom(P, L) ≅ Hom^•(P, L)`, natural in `P`
+  and `L`, that are the comparison of the derived tensor-Hom adjunction for K-injective `L`.
+* `DCAG.DerivedHom.projectiveHomComparison`: the comparison, through a K-injective resolution
+  of `L`.
+* `DCAG.DerivedHom.projectiveHomComparisonULift`: the same with a free universe for the modules.
 
 ## Main results
 
-* `DCAG.DerivedHom.projectiveHomComparison` ([stacks 0A66]): the canonical comparison with
-  the fixed derived internal-Hom bifunctor of [stacks 0A63], for bounded above projective sources
-  and arbitrary targets.
-* `DCAG.DerivedHom.projectiveHomComparisonULift` ([stacks 0A66]): the same comparison in an
-  independently chosen module universe, over the canonically isomorphic lifted scalar ring.
-* `DCAG.DerivedHom.ProjectiveHomComparison.resolution_comparison`: the comparison square
-  for a map to a K-injective target, which is how the comparison is computed.
-
-## Implementation notes
-
-The comparison is constructed from the K-injective comparison `DerivedHomData.homIso` of the fixed
-adjunction by transporting along a K-injective resolution of the target; that this is legitimate
-is the statement that `Hom^•(P, -)` preserves quasi-isomorphisms for `P` K-projective, which is
-proved here through the explicit cohomology classes of Hom complexes. Because the construction
-uses a chosen resolution, its value is opaque (`no_expose`) and everything one needs to know about
-it is in the three fields of `ProjectiveHomComparison`.
-
-The existing monoidal constructions on complexes force the ring and module universes to agree, so
-as in [stacks 0A63] the lifted ring `ULift R` provides the version with an independently chosen
-module universe.
+* `DCAG.DerivedHom.postcomp_quasiIso_of_isKProjective`: `Hom^•(P, -)` preserves quasi-isomorphisms
+  for `P` K-projective.
+* `DCAG.DerivedHom.ProjectiveHomComparison.resolution_comparison`: the comparison and a map to a
+  K-injective complex.
 
 ## References
 
-* [Stacks Project, Tag 0A63](https://stacks.math.columbia.edu/tag/0A63)
-* [Stacks Project, Tag 0A66](https://stacks.math.columbia.edu/tag/0A66)
+* [Stacks: Tag 0A63](https://stacks.math.columbia.edu/tag/0A63)
+* [Stacks: Tag 0A66](https://stacks.math.columbia.edu/tag/0A66)
 -/
 
 @[expose] public noncomputable section
@@ -89,7 +68,7 @@ structure ProjectiveHomComparison (R : Type u) [CommRing R]
     (derivedHomAdjunction (R := R)).hom.map
           ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g) ≫
         (iso P' L' d').hom =
-      (iso P L d).hom ≫ DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L
+      (iso P L d).hom ≫ DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.map P P' L
         L' f g)
   /-- On a K-injective target this is the defining comparison of 0A63. -/
   iso_eq_homIso (P I : CochainComplex (ModuleCat.{u} R) ℤ) (d : ℤ)
@@ -106,7 +85,7 @@ theorem resolution_comparison (e : ProjectiveHomComparison R)
     (P L I : CochainComplex (ModuleCat.{u} R) ℤ) (d : ℤ)
     [P.IsStrictlyLE d] [∀ i, Projective (P.X i)] [I.IsKInjective] (f : L ⟶ I) :
     (e.iso P L d).hom ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L I (𝟙 P) f) =
+        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.map P P L I (𝟙 P) f) =
       (derivedHomAdjunction (R := R)).hom.map
           (𝟙 (Opposite.op (DerivedCategory.Q.obj P)), DerivedCategory.Q.map f) ≫
         ((derivedHomAdjunction (R := R)).homIso P I).hom := by
@@ -115,13 +94,12 @@ theorem resolution_comparison (e : ProjectiveHomComparison R)
 
 end ProjectiveHomComparison
 
-private abbrev Cx (R : Type u) [CommRing R] := CochainComplex (ModuleCat.{u} R) ℤ
+open CochainComplex HomComplex DCAG.HomComplex.TensorHomMap
 
-open CochainComplex HomComplex
-
-private lemma postcomp_quasiIso_of_isKProjective {R : Type u} [CommRing R]
-    {P L L' : Cx R} [P.IsKProjective] (f : L ⟶ L') [QuasiIso f] :
-    QuasiIso (DCAG.HomComplex.TensorHomMap.postcomp R P L L' f) := by
+/-- `Hom^•(P, -)` preserves quasi-isomorphisms for `P` K-projective. -/
+lemma postcomp_quasiIso_of_isKProjective {R : Type u} [CommRing R]
+    {P L L' : CochainComplex (ModuleCat.{u} R) ℤ} [P.IsKProjective] (f : L ⟶ L') [QuasiIso f] :
+    QuasiIso (postcomp R P L L' f) := by
   rw [DCAG.DerivedHom.Construction.homComplex_quasiIso_iff]
   intro n
   apply (Function.Bijective.of_comp_iff' (CohomologyClass.toHom_bijective P L' n) _).1
@@ -136,234 +114,115 @@ private lemma postcomp_quasiIso_of_isKProjective {R : Type u} [CommRing R]
     DCAG.DerivedHom.Construction.homClassesMap_postcomp_toHom] using
     (hP _ hf).comp (CohomologyClass.toHom_bijective P L n)
 
-set_option backward.isDefEq.respectTransparency false in
-private lemma homCxMap_eq_precomp_postcomp {R : Type u} [CommRing R]
-    (P P' L L' : Cx R) (f : P' ⟶ P) (g : L ⟶ L') :
-    DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L L' f g =
-      DCAG.HomComplex.TensorHomMap.precomp R P' P L f ≫ DCAG.HomComplex.TensorHomMap.postcomp R
-        P' L L' g := by
-  ext n : 1
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  apply Cochain.ext
-  intro p q hpq
-  change (DCAG.HomComplex.TensorHomComparison.HomCxMapDeg P P' L L' f g n z).v p q hpq =
-    (((Cochain.ofHom f).comp z (zero_add n)).comp (Cochain.ofHom g) (add_zero n)).v p q hpq
-  rw [DCAG.HomComplex.TensorHomComparison.HomCxMapDeg_v]
-  simp only [Cochain.comp_zero_cochain_v, Cochain.zero_cochain_comp_v,
-    Cochain.ofHom_v, Category.assoc]
+section Comparison
 
-set_option backward.isDefEq.respectTransparency false in
-private lemma homCxMap_id_left {R : Type u} [CommRing R]
-    (P L L' : Cx R) (g : L ⟶ L') :
-    DCAG.HomComplex.TensorHomComparison.HomCxMap P P L L' (𝟙 P) g =
-      DCAG.HomComplex.TensorHomMap.postcomp R P L L' g := by
-  ext n : 1
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro z
-  apply Cochain.ext
-  intro p q hpq
-  change (DCAG.HomComplex.TensorHomComparison.HomCxMapDeg P P L L' (𝟙 P) g n z).v p q hpq =
-    (z.comp (Cochain.ofHom g) (add_zero n)).v p q hpq
-  rw [DCAG.HomComplex.TensorHomComparison.HomCxMapDeg_v]
-  simp only [Cochain.comp_zero_cochain_v, Cochain.ofHom_v,
-    HomologicalComplex.id_f, Category.id_comp]
+variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 
-private lemma homCxMap_quasiIso {R : Type u} [CommRing R]
-    (P : Cx R) [P.IsKProjective] {L I : Cx R} (i : L ⟶ I) [QuasiIso i] :
-    QuasiIso (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L I (𝟙 P) i) := by
-  rw [homCxMap_id_left]
-  exact postcomp_quasiIso_of_isKProjective i
-
-private def homTargetFunctor {R : Type u} [CommRing R] (P : Cx R) : Cx R ⥤ Cx R where
-  obj L := HomComplexR R P L
-  map {L L'} g := DCAG.HomComplex.TensorHomComparison.HomCxMap P P L L' (𝟙 P) g
-  map_id L := DCAG.HomComplex.TensorHomComparison.HomCxMap_id P L
-  map_comp f g := by rw [← DCAG.HomComplex.TensorHomComparison.HomCxMap_comp, Category.id_comp]
-
-private lemma homTargetFunctor_inverts {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P : Cx R) [P.IsKProjective] :
-    (HomologicalComplex.quasiIso (ModuleCat R) (.up ℤ)).IsInvertedBy
-      (homTargetFunctor P ⋙ DerivedCategory.Q) := by
-  intro L L' g hg
-  have : QuasiIso g := hg
-  exact (DerivedCategory.isIso_Q_map_iff_quasiIso (ModuleCat R) _).mpr (homCxMap_quasiIso P g)
-
-/-- After localization, postcomposition depends only on the derived morphism. -/
-private lemma Q_homCxMap_eq {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P : Cx R) [P.IsKProjective]
-    {L L' : Cx R} (f g : L ⟶ L') (h : DerivedCategory.Q.map f = DerivedCategory.Q.map g) :
-    DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L L' (𝟙 P) f) =
-      DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L L' (𝟙 P) g) := by
-  let F := homTargetFunctor P ⋙ DerivedCategory.Q (C := ModuleCat R)
-  let e := Localization.fac F (homTargetFunctor_inverts P) DerivedCategory.Q
+/-- For `P` K-projective, `Hom^•(P, f)` depends in the derived category only on the image
+of `f`. -/
+private lemma Q_postcomp_eq (P : CochainComplex (ModuleCat.{u} R) ℤ) [P.IsKProjective]
+    {L L' : CochainComplex (ModuleCat.{u} R) ℤ} (f g : L ⟶ L')
+    (h : DerivedCategory.Q.map f = DerivedCategory.Q.map g) :
+    DerivedCategory.Q.map (postcomp R P L L' f) = DerivedCategory.Q.map (postcomp R P L L' g) := by
+  let F : CochainComplex (ModuleCat.{u} R) ℤ ⥤ DerivedCategory (ModuleCat.{u} R) :=
+    MonoidalClosed.homComplexFunctor P ⋙ DerivedCategory.Q
+  have hF : (HomologicalComplex.quasiIso (ModuleCat R) (.up ℤ)).IsInvertedBy F := fun _ _ g hg ↦
+    have : QuasiIso g := hg
+    (DerivedCategory.isIso_Q_map_iff_quasiIso (ModuleCat R) _).2
+      (postcomp_quasiIso_of_isKProjective g)
+  let e := Localization.fac F hF DerivedCategory.Q
   change F.map f = F.map g
-  apply (cancel_epi (e.hom.app L)).1
-  rw [← e.hom.naturality f, ← e.hom.naturality g]
-  change (Localization.lift F (homTargetFunctor_inverts P) DerivedCategory.Q).map
-      (DerivedCategory.Q.map f) ≫ _ =
-    (Localization.lift F (homTargetFunctor_inverts P) DerivedCategory.Q).map
-      (DerivedCategory.Q.map g) ≫ _
-  rw [h]
+  rw [← cancel_epi (e.hom.app L), ← e.hom.naturality f, ← e.hom.naturality g]
+  exact congr((Localization.lift F hF DerivedCategory.Q).map $h ≫ _)
 
-private structure InjectiveResolution {R : Type u} [CommRing R] (L : Cx R) where
-  I : Cx R
-  ι : L ⟶ I
-  quasiIso : QuasiIso ι
-  isKInjective : I.IsKInjective
+private instance (P : CochainComplex (ModuleCat.{u} R) ℤ) [P.IsKProjective]
+    {L L' : CochainComplex (ModuleCat.{u} R) ℤ} (f : L ⟶ L') [QuasiIso f] :
+    IsIso (DerivedCategory.Q.map (postcomp R P L L' f)) :=
+  (DerivedCategory.isIso_Q_map_iff_quasiIso (ModuleCat R) _).2
+    (postcomp_quasiIso_of_isKProjective f)
 
-attribute [local instance] InjectiveResolution.quasiIso InjectiveResolution.isKInjective
+/-- The K-injective resolution through which the comparison is defined. -/
+private def resolution (L : CochainComplex (ModuleCat.{u} R) ℤ) :
+    CochainComplex (ModuleCat.{u} R) ℤ :=
+  (exists_quasiIso_isKInjective L).choose
 
-private def injectiveResolution {R : Type u} [CommRing R] (L : Cx R) :
-    InjectiveResolution L := Classical.choice (by
-  obtain ⟨I, i, hi, hI⟩ := CochainComplex.exists_quasiIso_isKInjective L
-  exact ⟨⟨I, i, hi, hI⟩⟩)
+private def ι (L : CochainComplex (ModuleCat.{u} R) ℤ) : L ⟶ resolution L :=
+  (exists_quasiIso_isKInjective L).choose_spec.choose
 
-private def comparisonIso {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P L : Cx R) [P.IsKProjective] :
+private instance (L : CochainComplex (ModuleCat.{u} R) ℤ) : QuasiIso (ι L) :=
+  (exists_quasiIso_isKInjective L).choose_spec.choose_spec.1
+
+private instance (L : CochainComplex (ModuleCat.{u} R) ℤ) : (resolution L).IsKInjective :=
+  (exists_quasiIso_isKInjective L).choose_spec.choose_spec.2
+
+private def comparisonIso (P L : CochainComplex (ModuleCat.{u} R) ℤ) [P.IsKProjective] :
     (derivedHomAdjunction (R := R)).hom.obj
         (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L) ≅
-      DerivedCategory.Q.obj (HomComplexR R P L) := by
-  let r := injectiveResolution L
-  haveI := homCxMap_quasiIso P r.ι
-  exact (derivedHomAdjunction (R := R)).hom.mapIso
-      (Iso.prod (Iso.refl _) (asIso (DerivedCategory.Q.map r.ι))) ≪≫
-    (derivedHomAdjunction (R := R)).homIso P r.I ≪≫
-    (asIso (DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L r.I (𝟙 P)
-      r.ι))).symm
+      DerivedCategory.Q.obj (HomComplexR R P L) :=
+  (derivedHomAdjunction (R := R)).hom.mapIso
+      (Iso.prod (Iso.refl _) (asIso (DerivedCategory.Q.map (ι L)))) ≪≫
+    (derivedHomAdjunction (R := R)).homIso P (resolution L) ≪≫
+    (asIso (DerivedCategory.Q.map (postcomp R P L (resolution L) (ι L)))).symm
 
-/-- The chosen comparison commutes with its chosen resolution map. -/
-private lemma comparisonIso_resolution {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P L : Cx R) [P.IsKProjective] :
-    (comparisonIso P L).hom ≫ DerivedCategory.Q.map
-        (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L (injectiveResolution L).I (𝟙 P)
-          (injectiveResolution L).ι) =
+private lemma comparisonIso_hom_postcomp (P L : CochainComplex (ModuleCat.{u} R) ℤ)
+    [P.IsKProjective] :
+    (comparisonIso P L).hom ≫ DerivedCategory.Q.map (postcomp R P L (resolution L) (ι L)) =
       (derivedHomAdjunction (R := R)).hom.map
-          (𝟙 (Opposite.op (DerivedCategory.Q.obj P)),
-            DerivedCategory.Q.map (injectiveResolution L).ι) ≫
-        ((derivedHomAdjunction (R := R)).homIso P (injectiveResolution L).I).hom := by
-  have := homCxMap_quasiIso P (injectiveResolution L).ι
+          (𝟙 (Opposite.op (DerivedCategory.Q.obj P)), DerivedCategory.Q.map (ι L)) ≫
+        ((derivedHomAdjunction (R := R)).homIso P (resolution L)).hom := by
   simp [comparisonIso]
 
-private lemma homIso_naturality {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] {P P' I I' : Cx R}
-    [I.IsKInjective] [I'.IsKInjective] (f : P' ⟶ P) (g : I ⟶ I') :
-    (derivedHomAdjunction (R := R)).hom.map
-        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g) ≫
-      ((derivedHomAdjunction (R := R)).homIso P' I').hom =
-    ((derivedHomAdjunction (R := R)).homIso P I).hom ≫
-      DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' I I' f g) := by
-  rw [homCxMap_eq_precomp_postcomp]
-  exact (derivedHomAdjunction (R := R)).homIso_naturality f g
-
-set_option backward.isDefEq.respectTransparency false in
-private lemma comparisonIso_eq_homIso {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P I : Cx R)
+private lemma comparisonIso_eq_homIso (P I : CochainComplex (ModuleCat.{u} R) ℤ)
     [P.IsKProjective] [I.IsKInjective] :
     comparisonIso P I = (derivedHomAdjunction (R := R)).homIso P I := by
-  have := homCxMap_quasiIso P (injectiveResolution I).ι
   apply Iso.ext
-  apply (cancel_mono (DerivedCategory.Q.map
-    (DCAG.HomComplex.TensorHomComparison.HomCxMap P P I (injectiveResolution I).I (𝟙 P)
-      (injectiveResolution I).ι))).1
-  rw [comparisonIso_resolution]
-  simpa only [DerivedCategory.Q.map_id P, op_id] using
-    homIso_naturality (𝟙 P) (injectiveResolution I).ι
+  rw [← cancel_mono (DerivedCategory.Q.map (postcomp R P I (resolution I) (ι I))),
+    comparisonIso_hom_postcomp]
+  have := (derivedHomAdjunction (R := R)).homIso_naturality (𝟙 P) (ι I)
+  rwa [precomp_id, Category.id_comp, DerivedCategory.Q.map_id, op_id] at this
 
-set_option backward.isDefEq.respectTransparency false in
-private lemma comparisonIso_naturality {R : Type u} [CommRing R]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (P P' L L' : Cx R)
+private lemma comparisonIso_naturality (P P' L L' : CochainComplex (ModuleCat.{u} R) ℤ)
     [P.IsKProjective] [P'.IsKProjective] (f : P' ⟶ P) (g : L ⟶ L') :
     (derivedHomAdjunction (R := R)).hom.map
-        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g) ≫
-      (comparisonIso P' L').hom =
-    (comparisonIso P L).hom ≫ DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap
-      P P' L L' f g) := by
-  let r := injectiveResolution L
-  let s := injectiveResolution L'
-  let H := (derivedHomAdjunction (R := R)).hom
-  obtain ⟨k, hk⟩ := (Construction.Q_map_surjective_of_isKInjective r.I s.I)
-    (inv (DerivedCategory.Q.map r.ι) ≫ DerivedCategory.Q.map g ≫ DerivedCategory.Q.map s.ι)
-  have hsq : DerivedCategory.Q.map (r.ι ≫ k) = DerivedCategory.Q.map (g ≫ s.ι) := by
+        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g) ≫ (comparisonIso P' L').hom =
+      (comparisonIso P L).hom ≫ DerivedCategory.Q.map (map P P' L L' f g) := by
+  obtain ⟨k, hk⟩ := DerivedCategory.Q_map_surjective_of_isKInjective (resolution L) (resolution L')
+    (inv (DerivedCategory.Q.map (ι L)) ≫ DerivedCategory.Q.map g ≫ DerivedCategory.Q.map (ι L'))
+  have hsq : DerivedCategory.Q.map (ι L ≫ k) = DerivedCategory.Q.map (g ≫ ι L') := by
     simp only [Functor.map_comp, hk, IsIso.hom_inv_id_assoc]
-  have hhom := congrArg
-    (fun z => DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L L f (𝟙
-      L)) ≫ z)
-    (Q_homCxMap_eq P' (r.ι ≫ k) (g ≫ s.ι) hsq)
-  simp only [← Functor.map_comp, ← DCAG.HomComplex.TensorHomComparison.HomCxMap_comp,
-    Category.id_comp] at hhom
-  have hD : H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj L') from
-        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g)) ≫
-        H.map (show (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj L') ⟶
-          (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj s.I) from
-        (𝟙 _, DerivedCategory.Q.map s.ι)) =
-      H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj r.I) from
-        (𝟙 _, DerivedCategory.Q.map r.ι)) ≫
-        H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj r.I) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj s.I) from
-        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map k)) := by
-    rw [← Functor.map_comp, ← Functor.map_comp]
-    congr 1
-    refine Prod.ext (by simp) ?_
-    change DerivedCategory.Q.map g ≫ DerivedCategory.Q.map s.ι =
-      DerivedCategory.Q.map r.ι ≫ DerivedCategory.Q.map k
-    simpa only [← Functor.map_comp] using hsq.symm
-  have := homCxMap_quasiIso P' s.ι
-  apply (cancel_mono (DerivedCategory.Q.map
-    (DCAG.HomComplex.TensorHomComparison.HomCxMap P' P' L' s.I (𝟙 P') s.ι))).1
-  calc
-    _ = H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj L') from
-        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g)) ≫
-        H.map (show (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj L') ⟶
-          (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj s.I) from
-        (𝟙 _, DerivedCategory.Q.map s.ι)) ≫
-        ((derivedHomAdjunction (R := R)).homIso P' s.I).hom := by
-      rw [Category.assoc, comparisonIso_resolution]
-    _ = H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj r.I) from
-        (𝟙 _, DerivedCategory.Q.map r.ι)) ≫
-        H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj r.I) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj s.I) from
-        ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map k)) ≫
-        ((derivedHomAdjunction (R := R)).homIso P' s.I).hom := by
-      rw [← Category.assoc, hD, Category.assoc]
-    _ = H.map (show (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L) ⟶
-          (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj r.I) from
-        (𝟙 _, DerivedCategory.Q.map r.ι)) ≫
-        ((derivedHomAdjunction (R := R)).homIso P r.I).hom ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' r.I s.I f k) :=
-          by
-      rw [homIso_naturality f k]
-    _ = (comparisonIso P L).hom ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P L r.I (𝟙 P) r.ι) ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' r.I s.I f k) :=
-          by
-      simpa only [Category.assoc] using congrArg
-        (fun z => z ≫ DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' r.I
-          s.I f k))
-        (comparisonIso_resolution P L).symm
-    _ = (comparisonIso P L).hom ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L s.I f (r.ι ≫
-          k)) := by
-      rw [← Functor.map_comp, ← DCAG.HomComplex.TensorHomComparison.HomCxMap_comp,
-        Category.comp_id]
-    _ = (comparisonIso P L).hom ≫
-        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L s.I f (g ≫
-          s.ι)) := by
-      rw [hhom]
-    _ = _ := by
-      rw [Category.assoc, ← Functor.map_comp, ← DCAG.HomComplex.TensorHomComparison.HomCxMap_comp,
-        Category.id_comp]
+  let A (L : CochainComplex (ModuleCat.{u} R) ℤ) :=
+    (Opposite.op (DerivedCategory.Q.obj P), DerivedCategory.Q.obj L)
+  let A' (L : CochainComplex (ModuleCat.{u} R) ℤ) :=
+    (Opposite.op (DerivedCategory.Q.obj P'), DerivedCategory.Q.obj L)
+  have hD : (derivedHomAdjunction (R := R)).hom.map (show A L ⟶ A' L' from
+          ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map g)) ≫
+        (derivedHomAdjunction (R := R)).hom.map (show A' L' ⟶ A' (resolution L') from
+          (𝟙 _, DerivedCategory.Q.map (ι L'))) =
+      (derivedHomAdjunction (R := R)).hom.map (show A L ⟶ A (resolution L) from
+          (𝟙 _, DerivedCategory.Q.map (ι L))) ≫
+        (derivedHomAdjunction (R := R)).hom.map (show A (resolution L) ⟶ A' (resolution L') from
+          ((DerivedCategory.Q.map f).op, DerivedCategory.Q.map k)) := by
+    rw [← Functor.map_comp, ← Functor.map_comp, prod_comp, prod_comp, ← Functor.map_comp,
+      ← Functor.map_comp, hsq, Category.comp_id, Category.id_comp]
+  have hn : _ ≫ ((derivedHomAdjunction (R := R)).homIso P' (resolution L')).hom = _ :=
+    (derivedHomAdjunction (R := R)).homIso_naturality f k
+  have hc : precomp R P' P L f ≫ postcomp R P' L _ (ι L ≫ k) =
+      postcomp R P L _ (ι L) ≫ precomp R P' P _ f ≫ postcomp R P' _ _ k := by
+    rw [postcomp_comp, ← Category.assoc, precomp_postcomp, Category.assoc]
+  rw [← cancel_mono (DerivedCategory.Q.map (postcomp R P' L' (resolution L') (ι L'))),
+    Category.assoc, comparisonIso_hom_postcomp]
+  refine (Category.assoc _ _ _).symm.trans (congr($hD ≫ _).trans ?_)
+  refine (Category.assoc _ _ _).trans (congr(_ ≫ $hn).trans ?_)
+  refine (Category.assoc _ _ _).symm.trans
+    (congr($((comparisonIso_hom_postcomp P L).symm) ≫ _).trans ?_)
+  rw [Category.assoc, ← Functor.map_comp, ← hc, Functor.map_comp, Q_postcomp_eq P' _ _ hsq,
+    ← Functor.map_comp, postcomp_comp, map, ← precomp_postcomp, Category.assoc,
+      ← Functor.map_comp, Category.assoc]
 
-/-- **Stacks 0A66.** A bounded-above complex of projective modules computes the derived
-internal Hom against every target complex. The comparison is natural in both variables,
-recovers the defining K-injective model, and hence is the comparison induced by a
-K-injective resolution in the proof of the source lemma. -/
+end Comparison
+
+/-- **Stacks 0A66**.  For a bounded above complex `P` of projective modules, `Hom^•(P, L)`
+represents `RHom(P, L)`. -/
 @[stacks 0A66, no_expose]
 def projectiveHomComparison {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] : ProjectiveHomComparison R where
@@ -378,8 +237,8 @@ def projectiveHomComparison {R : Type u} [CommRing R]
     let := CochainComplex.isKProjective_of_projective P d
     exact comparisonIso_eq_homIso P I
 
-/-- The comparison of Stacks 0A66 in an independently chosen module universe. The lifted
-ring is canonically isomorphic to `R`, and retains all naturality and model comparisons. -/
+/-- **Stacks 0A66**, with a free universe for the modules, over the ring `ULift R`.  It is an
+abbreviation: a case of `projectiveHomComparison`. -/
 @[stacks 0A66]
 abbrev projectiveHomComparisonULift {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{max u v} (ULift.{v} R))] :
@@ -387,5 +246,3 @@ abbrev projectiveHomComparisonULift {R : Type u} [CommRing R]
   projectiveHomComparison
 
 end DCAG.DerivedHom
-
-end

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapLocal
 public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomModuleBaseChange
 
@@ -103,6 +105,16 @@ def extensionIsoOfKFlat :
   haveI := isIso_comparison_app f hW
   (asIso ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app W)).symm ≪≫
     (totalDerivedExtensionScalars.{u, u, u} f).functor.mapIso (restrictIsoOfQuasiIso f w)
+
+/-- The isomorphism `B ⊗[A] W ≅ B ⊗ᴸ_A N` is the inverse of the morphism from the derived to the
+termwise extension of scalars of `W`, followed by the derived extension of scalars of `w`. -/
+lemma extensionIsoOfKFlat_hom :
+    haveI := isIso_comparison_app f hW
+    (extensionIsoOfKFlat f hW w).hom =
+      (asIso ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app W)).inv ≫
+        (totalDerivedExtensionScalars.{u, u, u} f).functor.map (DerivedCategory.Q.map w ≫
+          (ModuleCat.restrictScalars.{u, u, u} f).mapDerivedCategoryFactors.inv.app N) :=
+  rfl
 
 /-- The diagram chase in the proof of `extensionIsoOfKFlat_hom_comp_counit`. -/
 private lemma extensionIsoOfKFlat_hom_comp_counit_diagram {𝒟 : Type*} [Category* 𝒟] {X Y Z T X' : 𝒟}

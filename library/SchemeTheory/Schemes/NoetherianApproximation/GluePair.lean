@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NoetherianApproximation/GluePair.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -14,27 +14,23 @@ public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 /-!
 # Glueing two schemes along a common open subscheme
 
-Given open immersions `f : W ⟶ X` and `g : W ⟶ Y`, the scheme `gluePair f g` is obtained by
-glueing `X` and `Y` along `W`. It is the colimit of the two-legged wide span diagram `W ⟶ X`,
-`W ⟶ Y`; this diagram is locally directed, so the colimit exists and is covered by the images of
-its legs.
+Let `f : W ⟶ X` and `g : W ⟶ Y` be open immersions of schemes. The scheme `gluePair f g` is `X` and
+`Y` glued along `W`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.gluePair`: the glued scheme.
-* `AlgebraicGeometry.Scheme.gluePairInl`, `AlgebraicGeometry.Scheme.gluePairInr`: the two open
-  immersions into it.
-* `AlgebraicGeometry.Scheme.gluePairDesc`: the morphism out of the glueing determined by a
-  pair of morphisms agreeing on `W`.
+* `AlgebraicGeometry.Scheme.gluePair`: the glued scheme, with the open immersions
+  `AlgebraicGeometry.Scheme.gluePairInl` and `AlgebraicGeometry.Scheme.gluePairInr`.
+* `AlgebraicGeometry.Scheme.gluePairDesc`: the morphism from it given by morphisms from `X` and `Y`
+  which agree on `W`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.gluePair_opensRange_sup`: the two legs cover the glueing.
-* `AlgebraicGeometry.Scheme.gluePair_hom_ext`: morphisms out of the glueing are determined by
-  their restrictions to the two legs.
-* `AlgebraicGeometry.Scheme.compactSpace_gluePair` and
-  `AlgebraicGeometry.Scheme.locallyOfFiniteType_terminal_from_gluePair`: the glueing of two
-  quasi-compact schemes of finite type over the terminal scheme is again such.
+* `AlgebraicGeometry.Scheme.gluePair_opensRange_sup`: `X` and `Y` cover the glued scheme.
+* `AlgebraicGeometry.Scheme.gluePair_hom_ext`: a morphism from it is determined on `X` and `Y`.
+* `AlgebraicGeometry.Scheme.compactSpace_gluePair`,
+  `AlgebraicGeometry.Scheme.locallyOfFiniteType_terminal_from_gluePair`: quasi-compactness and
+  finite type.
 
 ## References
 
@@ -158,10 +154,6 @@ lemma compactSpace_gluePair [CompactSpace X] [CompactSpace Y] :
   exact (isCompact_range (gluePairInl f g).continuous).union
     (isCompact_range (gluePairInr f g).continuous)
 
-private lemma isZariskiLocalAtSource_of_hasRingHomProperty (P : MorphismProperty Scheme.{u})
-    {Q : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop}
-    [HasRingHomProperty P Q] : IsZariskiLocalAtSource P := inferInstance
-
 /-- The glueing of two schemes locally of finite type over the terminal scheme is locally of
 finite type over the terminal scheme. -/
 lemma locallyOfFiniteType_terminal_from_gluePair
@@ -174,8 +166,7 @@ lemma locallyOfFiniteType_terminal_from_gluePair
       rw [h]; infer_instance
     · cases b <;> assumption
   have : IsZariskiLocalAtSource @LocallyOfFiniteType :=
-    isZariskiLocalAtSource_of_hasRingHomProperty @LocallyOfFiniteType
-      (Q := @RingHom.FiniteType)
+    HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.FiniteType)
   refine IsZariskiLocalAtSource.of_iSup_eq_top (P := @LocallyOfFiniteType)
     (fun i ↦ (colimit.ι (gluePairDiagram f g) i).opensRange) ?_ fun i ↦ ?_
   · refine top_unique fun x _ ↦ ?_

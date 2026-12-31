@@ -2,60 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalStrictBifunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.ShortExact
 public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.ModulesOnSites.Sheaf.TensorEncodings
+public import Preliminaries.ModulesOnSites.Sheaf.RingPresheaf
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
 
 /-!
-# The structural morphisms of the strict monoidal structure are the maps of the 0GMW bifunctor
-
-`DCAG.SheafOfModules.Strict.monoidalCategory` is the monoidal structure on sheaves of
-`𝒪`-modules whose tensor product is the tensor product sheaf of Tag 01CA on the nose, and
-`DCAG.SheafOfModules.Tensor.sheafTensor` is that same tensor product read as a
-bifunctor, the spelling Tag 0GMW and the comparison of Tag 03EL are stated in. The two agree on
-objects by `rfl` (`DCAG.SheafOfModules.TensorEncodings.tensorSheafBifunctor_obj_eq_tensorSheaf`).
-This file records that they agree on *morphisms* too: the tensor product of two morphisms and
-each of the two whiskerings of the strict structure are the action of the bifunctor on the
-corresponding pair.
-
-The reason this is wanted separately from
-`DCAG.SheafOfModules.Strict.tensorHom_eq_sheafifyMap`, which is the same fact with the target
-spelled as a sheafification, is that a naturality square of a natural transformation *of the
-bifunctor* — `DCAG.SheafOfModules.pullbackTensorIso` is the motivating example — comes out
-phrased by the native component and inner maps, and a monoidal coherence is phrased by `◁` and `▷`.
-These three lemmas are what turn one into the other.
-
-## Main results
-
-* `DCAG.SheafOfModules.Strict.tensorHom_eq_tensorSheafBifunctor_map`: `a ⊗ₘ b` is the action of
-  the 0GMW bifunctor on `(a, b)`.
-* `DCAG.SheafOfModules.Strict.whiskerLeft_eq_tensorSheafBifunctor_map` and
-  `DCAG.SheafOfModules.Strict.whiskerRight_eq_tensorSheafBifunctor_map`: the two whiskerings are
-  its action on `(𝟙, b)` and on `(a, 𝟙)`.
-
-## Implementation notes
-
-The strict structure is indexed by a presheaf of commutative rings together with a sheaf
-condition, and the bifunctor by a sheaf of commutative rings; the statements here are written at
-the second, with the first supplied by
-`DCAG.SheafOfModules.TensorEncodings.isSheaf_structureRingPresheaf`, and the defeq check of
-`:=` crosses the boundary once per lemma. This is the discipline of
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsMonoidal`: the two sheaves of rings
-are equal by proof irrelevance but not syntactically, so a statement is declared at one spelling
-and never left to instance search at the other.
-
-The monoidal structure is named by a `@[instance_reducible] local instance` rather than by
-`@`-application, because the three statements are about the notation `⊗ₘ`, `◁` and `▷`; it is not
-exported, for the reason `Strict.monoidalCategory` is not an instance.
+# Tensor products of morphisms in the strict monoidal structure
 
 ## References
 
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
 -/
 
 @[expose] public noncomputable section
@@ -71,47 +33,35 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   (O : Sheaf J CommRingCat.{w})
 
-/-- The strict monoidal structure of Tag 01CA on sheaves of `O`-modules, named at the spelling
-`DCAG.SheafOfModules.Tensor.ringSheaf` of the sheaf of rings so that the
-notation `⊗ₘ`, `◁` and `▷` below refers to it. Deliberately **not** an instance, for the reason
-`DCAG.SheafOfModules.Strict.monoidalCategory` is not one: sheaves of modules also carry the
-localized structure of `DCAG.SheafOfModules.monoidalCategory`, and a client which wants this
-one says so with `attribute [local instance]`. -/
+/-- The strict monoidal structure on sheaves of modules. -/
 @[instance_reducible]
 def monoidalUnderlyingRingSheaf :
     MonoidalCategory (_root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf O)) :=
-  monoidalCategory O.obj (TensorEncodings.isSheaf_structureRingPresheaf O)
+  monoidalCategory O.obj (isSheaf_ringPresheaf O)
 
-/-- The braiding of the strict monoidal structure of Tag 01CA on sheaves of `O`-modules, named at
-the spelling `AlgebraicGeometry.SheafOfModules.underlyingRingSheafOfSite` of the sheaf of rings so
-that the notation `β_` refers to it. Deliberately **not** an instance, for the reason
-`DCAG.SheafOfModules.Strict.monoidalUnderlyingRingSheaf` is not one: a client which wants this
-braiding says so with `attribute [local instance]`, having activated the monoidal structure the
-same way. -/
+/-- The braiding of the strict monoidal structure. -/
 @[instance_reducible]
 def braidedUnderlyingRingSheaf :
     letI := monoidalUnderlyingRingSheaf O
     BraidedCategory (_root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf O)) :=
-  braidedCategory O.obj (TensorEncodings.isSheaf_structureRingPresheaf O)
+  braidedCategory O.obj (isSheaf_ringPresheaf O)
 
 attribute [local instance] monoidalUnderlyingRingSheaf
 
 variable {F F' G G' : _root_.SheafOfModules.{w}
   (DCAG.SheafOfModules.Tensor.ringSheaf O)}
 
-/-- **The tensor product of two morphisms in the strict monoidal structure is the action of the
-tensor bifunctor of Tag 0GMW on the pair.** -/
+/-- The tensor product of two morphisms is that of `sheafTensor`. -/
 theorem tensorHom_eq_tensorSheafBifunctor_map (a : F ⟶ F') (b : G ⟶ G') :
     a ⊗ₘ b =
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).map a).app G ≫
         ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).obj F').map b :=
-  (tensorHom_eq_sheafifyMap O.obj (TensorEncodings.isSheaf_structureRingPresheaf O) a b).trans
+  (tensorHom_eq_sheafifyMap O.obj (isSheaf_ringPresheaf O) a b).trans
     (DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map O a b).symm
 
-/-- **Left whiskering in the strict monoidal structure is the action of the tensor bifunctor of
-Tag 0GMW on `(𝟙, b)`.** -/
+/-- The tensor product `F ⊗ b` is that of `sheafTensor`. -/
 theorem whiskerLeft_eq_tensorSheafBifunctor_map (F : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf O)) (b : G ⟶ G') :
     F ◁ b =
@@ -120,8 +70,7 @@ theorem whiskerLeft_eq_tensorSheafBifunctor_map (F : _root_.SheafOfModules.{w}
   (MonoidalCategory.id_tensorHom F b).symm.trans
     (tensorHom_eq_tensorSheafBifunctor_map O (𝟙 F) b)
 
-/-- **Right whiskering in the strict monoidal structure is the action of the tensor bifunctor of
-Tag 0GMW on `(a, 𝟙)`.** -/
+/-- The tensor product `a ⊗ G` is that of `sheafTensor`. -/
 theorem whiskerRight_eq_tensorSheafBifunctor_map (a : F ⟶ F')
     (G : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
@@ -132,5 +81,3 @@ theorem whiskerRight_eq_tensorSheafBifunctor_map (a : F ⟶ F')
     (tensorHom_eq_tensorSheafBifunctor_map O a (𝟙 G))
 
 end DCAG.SheafOfModules.Strict
-
-end

@@ -69,9 +69,6 @@ namespace DCAG.PreferredEquivalence
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -121,15 +118,15 @@ theorem pec_of_iso
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (h : PEC X) : PEC Y := by
   let U := emptySubspace Y
-  have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySpace Y
+  have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySubspace Y
   have hsq : IsElementaryDistinguishedSquare B S hS Y.2 U.1 e.hom :=
     (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) Y.2 U.1 U.2 X.2
       e.hom (Space.isOpenImmersion_of_isIso B S hS e.hom)
       (fun y _ ↦ pointsMap_surjective_of_isIso B S hS e.hom y)
   have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor :=
     isQuasiCompactSpace_emptySubspace Y
-  have hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.1.toFunctor :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal U.2.1 hYqs
+  have hUqs : IsAbsolutelyQuasiSeparated B S hS U.1.toFunctor :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS U.2.1 hYqs
       (isQuasiSeparated_of_mono B S hS U.1.ι inferInstance)
   exact pec_of_isElementaryDistinguishedSquare
     hsq hYqc hYqs hUqc hUqs hXqc hXqs (pec_of_isEmpty _ hUe) h
@@ -139,14 +136,13 @@ theorem pec_of_iso
 theorem pec_of_isAffineSpace
     (Y : AlgebraicSpaces B S hS)
     (hYa : IsAffineSpace B S hS Y.1) : PEC Y := by
-  have hYqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hYa
+  have hYqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hYa
   have hYqc := hYa.isQuasiCompactSpace
   obtain ⟨U, hU, ⟨e⟩⟩ := hYa
   have hUqc : IsQuasiCompactSpace B S hS (Affine.space U).1 :=
     isQuasiCompact_yoneda_of_compact B S hS U inferInstance
   exact pec_of_iso (X := Affine.space U) e.symm hUqc
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS
-      B.contains_terminal U hU)
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS U hU)
     hYqc hYqs (pec_of_forall_isClosed hUqc fun T hT hTc ↦ stdInPreferredClass_space U T hT hTc)
 
 /-- **Lemma A.9** (`lem:preferred_eq_class`).  Any quasi-compact quasi-separated algebraic space
@@ -161,7 +157,7 @@ theorem pec_of_qcqs
   refine qcqs_induction_of_isElementaryDistinguishedSquare PEC pec_of_iso pec_of_isEmpty
     (fun Y V Uo f hsq hYqc hYqs hUqc hUqs hVa hU ↦ ?_) X hXqc hXqs
   exact pec_of_isElementaryDistinguishedSquare hsq hYqc hYqs hUqc hUqs hVa.isQuasiCompactSpace
-    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hVa) hU
+    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hVa) hU
     (pec_of_isAffineSpace (edsEtale B S hS hsq) hVa)
 
 /-- **The coaisle of a compact generator is bounded below uniformly**: for `X` quasi-compact

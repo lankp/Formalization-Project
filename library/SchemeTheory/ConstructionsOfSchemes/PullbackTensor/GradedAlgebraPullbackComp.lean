@@ -2,36 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PullbackTensor/GradedAlgebraPullbackComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Morphism.TwistAlgebra
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import SchemeTheory.ConstructionsOfSchemes.Morphism.TwistAlgebra
 
 /-!
-# Pseudofunctoriality of the pullback of a sheaf of graded algebras on schemes
+# Inverse images of a graded algebra along a composite
 
-For morphisms of schemes `k : X ⟶ Y` and `h : Y ⟶ Z` and a sheaf `G` of `ℤ`-graded
-`𝒪_Z`-algebras, `DCAG.RingedSpace.pullbackGradedAlgebra` gives `k^*h^*G` and `(k ≫ h)^*G`. This
-file identifies them as sheaves of graded algebras, degreewise by the pseudofunctoriality
-isomorphism `AlgebraicGeometry.Scheme.Modules.pullbackComp k h`, and likewise `f^*G` with `f'^*G`
-for `f = f'` by `AlgebraicGeometry.Scheme.Modules.pullbackCongr`. Both identifications preserve the
-units, by the general fact that an isomorphism of sheaves of graded algebras does.
+Let `k : X ⟶ Y` and `h : Y ⟶ Z` be morphisms of schemes and `𝒜` a graded algebra on `Z`. The
+isomorphism `k^*h^* ≅ (k ≫ h)^*` of functors gives an isomorphism of graded algebras
+`k^*h^*𝒜 ≅ (k ≫ h)^*𝒜`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.GradedAlgebraPullbackComp.pullbackGradedAlgebraCompIso`:
-  `k^*h^*G ≅ (k ≫ h)^*G`.
-* `DCAG.AlgebraicGeometry.GradedAlgebraPullbackComp.pullbackGradedAlgebraCongrIso`:
-  `f^*G ≅ f'^*G` for `f = f'`.
+* `DCAG.AlgebraicGeometry.GradedAlgebraPullbackComp.pullbackGradedAlgebraCompIso`: this isomorphism.
+* `DCAG.AlgebraicGeometry.GradedAlgebraPullbackComp.pullbackGradedAlgebraCongrIso`: the isomorphism
+  `f^*𝒜 ≅ f'^*𝒜` for `f = f'`.
 
 ## Main results
 
-* `SheafOfModules.GradedAlgebra.iso_hom_app_one_eval`: an isomorphism of sheaves of graded
-  algebras carries the unit to the unit.
-* `DCAG.AlgebraicGeometry.GradedAlgebraPullbackComp.mulSheaf_comp_pullbackComp`: the
-  multiplicativity of `pullbackComp`, at the level of morphisms.
+* `SheafOfModules.GradedAlgebra.iso_hom_app_one_eval`: an isomorphism of graded algebras respects
+  the unit.
+* `DCAG.AlgebraicGeometry.GradedAlgebraPullbackComp.mulSheaf_comp_pullbackComp`: the isomorphism
+  `k^*h^* ≅ (k ≫ h)^*` respects the multiplication.
 
 ## References
 
@@ -52,23 +50,21 @@ namespace SheafOfModules.GradedAlgebra
 variable {C : Type*} [Category C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   {A B : GradedAlgebra.{u, u} R}
 
-/-- A homomorphism of sheaves of graded algebras carries heterogeneously equal sections of two
-pieces whose degrees are equal to heterogeneously equal sections. -/
+/-- Let `f` be a homomorphism of graded algebras and `n = m`. Sections of degree `n` and `m` that
+are equal along `n = m` have images that are equal along `n = m`. -/
 theorem heq_hom_app (f : A ⟶ B) {n m : ℤ} (h : n = m) (U : Cᵒᵖ) {a : (A.piece n).val.obj U}
     {b : (A.piece m).val.obj U} (hab : HEq a b) :
     HEq ((f.app n).val.app U a) ((f.app m).val.app U b) := by
   subst h
   rw [eq_of_heq hab]
 
-/-- An isomorphism of sheaves of graded algebras carries the unit section to the unit section. -/
+/-- An isomorphism of graded algebras sends the unit to the unit. -/
 theorem iso_hom_app_one_eval (e : A ≅ B) (U : Cᵒᵖ) :
     (e.hom.app 0).val.app U (A.one.eval U) = B.one.eval U := by
   set u := (e.hom.app 0).val.app U (A.one.eval U)
   set x := (e.inv.app 0).val.app U (B.one.eval U)
-  have hx : (e.hom.app 0).val.app U x = B.one.eval U := by
-    change ((e.inv ≫ e.hom).app 0).val.app U (B.one.eval U) = _
-    rw [e.inv_hom_id]
-    rfl
+  have hx : (e.hom.app 0).val.app U x = B.one.eval U :=
+    congrArg (fun f : B ⟶ B ↦ (f.app 0).val.app U (B.one.eval U)) e.inv_hom_id
   have h2 : HEq ((e.hom.app (0 + 0)).val.app U ((A.mul 0 0).app U (A.one.eval U) x))
       ((e.hom.app 0).val.app U x) := heq_hom_app e.hom (zero_add 0) U (A.one_mul 0 U x)
   rw [e.hom.map_mul 0 0 U, hx] at h2
@@ -83,8 +79,8 @@ open DCAG.AlgebraicGeometry.RelativeProjMapTwist DCAG.AlgebraicGeometry.TwistMul
 variable {X Y Z : Scheme.{u}}
   (G : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf Z.toRingedSpace))
 
-/-- The pseudofunctoriality isomorphism `k^*h^* ≅ (k ≫ h)^*` intertwines the multiplications of
-`k^*h^*G` and `(k ≫ h)^*G`, as morphisms out of the tensor product sheaf. -/
+/-- The isomorphism `k^*h^* ≅ (k ≫ h)^*` commutes with the multiplications of `k^*h^*𝒜` and
+`(k ≫ h)^*𝒜`, as morphisms from the tensor product. -/
 theorem mulSheaf_comp_pullbackComp (k : X ⟶ Y) (h : Y ⟶ Z) (i j : ℤ) :
     SheafOfModules.GradedAlgebra.mulSheaf (pullbackGradedAlgebra k.toLRSHom.toShHom
         (pullbackGradedAlgebra h.toLRSHom.toShHom G)) i j ≫
@@ -100,8 +96,8 @@ theorem mulSheaf_comp_pullbackComp (k : X ⟶ Y) (h : Y ⟶ Z) (i j : ℤ) :
   exact mul_pullbackComp k h _
 
 omit G in
-/-- A degreewise family of morphisms between sheaves of graded algebras on a scheme that commutes
-with the multiplications `mulSheaf` preserves products of homogeneous local sections. -/
+/-- A family of morphisms between the pieces of two graded algebras that commutes with the
+multiplications as morphisms from the tensor products respects the products of local sections. -/
 theorem map_mul_of_mulSheaf_comp_tensorSheafMap {W : Scheme.{u}}
     {A B : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf W.toRingedSpace)}
     (e : ∀ n : ℤ, A.piece n ⟶ B.piece n) (i j : ℤ)
@@ -115,26 +111,26 @@ theorem map_mul_of_mulSheaf_comp_tensorSheafMap {W : Scheme.{u}}
       (B.mul i j).app U ((e i).val.app U x) ((e j).val.app U y) := by
   refine Eq.trans (congrArg (Hom.app (e (i + j)).val U)
     (SheafOfModules.GradedAlgebra.mulSheaf_unit A i j U x y).symm) ?_
-  refine Eq.trans (congrArg (fun φ => Hom.app (SheafOfModules.Hom.val φ) U
+  refine Eq.trans (congrArg (fun φ ↦ Hom.app (SheafOfModules.Hom.val φ) U
     ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y))) hsq) ?_
   refine Eq.trans (congrArg (Hom.app (SheafOfModules.GradedAlgebra.mulSheaf B i j).val U)
     (DCAG.RingedSpace.tensorSheaf_map_unit_tmul W.toRingedSpace (e i) (e j) U x y)) ?_
   exact SheafOfModules.GradedAlgebra.mulSheaf_unit B i j U _ _
 
-/-- `k^*h^*G ≅ (k ≫ h)^*G` as sheaves of graded algebras, degreewise the pseudofunctoriality
-isomorphism `Scheme.Modules.pullbackComp k h`. -/
+/-- The isomorphism of graded algebras `k^*h^*𝒜 ≅ (k ≫ h)^*𝒜`, given in each degree by
+`k^*h^* ≅ (k ≫ h)^*`. -/
 def pullbackGradedAlgebraCompIso (k : X ⟶ Y) (h : Y ⟶ Z) :
     pullbackGradedAlgebra k.toLRSHom.toShHom (pullbackGradedAlgebra h.toLRSHom.toShHom G) ≅
       pullbackGradedAlgebra (k ≫ h).toLRSHom.toShHom G :=
   SheafOfModules.GradedAlgebra.isoOfPieceIso
-    (fun n => (Scheme.Modules.pullbackComp k h).app (G.piece n))
-    (fun i j U x y => map_mul_of_mulSheaf_comp_tensorSheafMap
+    (fun n ↦ (Scheme.Modules.pullbackComp k h).app (G.piece n))
+    (fun i j U x y ↦ map_mul_of_mulSheaf_comp_tensorSheafMap
       (A := pullbackGradedAlgebra k.toLRSHom.toShHom (pullbackGradedAlgebra h.toLRSHom.toShHom G))
       (B := pullbackGradedAlgebra (k ≫ h).toLRSHom.toShHom G)
-      (fun n => (Scheme.Modules.pullbackComp k h).hom.app (G.piece n)) i j
+      (fun n ↦ (Scheme.Modules.pullbackComp k h).hom.app (G.piece n)) i j
       (mulSheaf_comp_pullbackComp G k h i j) U x y)
 
-/-- The comparison `k^*h^*G ≅ (k ≫ h)^*G` preserves the units. -/
+/-- The isomorphism `k^*h^*𝒜 ≅ (k ≫ h)^*𝒜` sends the unit to the unit. -/
 theorem pullbackGradedAlgebraCompIso_one_eval (k : X ⟶ Y) (h : Y ⟶ Z)
     (U : (Opens X.carrier)ᵒᵖ) :
     ((Scheme.Modules.pullbackComp k h).hom.app (G.piece 0)).val.app U
@@ -143,15 +139,14 @@ theorem pullbackGradedAlgebraCompIso_one_eval (k : X ⟶ Y) (h : Y ⟶ Z)
       (pullbackGradedAlgebra (k ≫ h).toLRSHom.toShHom G).one.eval U :=
   SheafOfModules.GradedAlgebra.iso_hom_app_one_eval (pullbackGradedAlgebraCompIso G k h) U
 
-/-- `f^*G ≅ f'^*G` for `f = f'` as sheaves of graded algebras, degreewise
-`Scheme.Modules.pullbackCongr`. -/
+/-- The isomorphism of graded algebras `f^*𝒜 ≅ f'^*𝒜` for `f = f'`. -/
 def pullbackGradedAlgebraCongrIso {f f' : X ⟶ Z} (hff : f = f') :
     pullbackGradedAlgebra f.toLRSHom.toShHom G ≅ pullbackGradedAlgebra f'.toLRSHom.toShHom G :=
   SheafOfModules.GradedAlgebra.isoOfPieceIso
-    (fun n => (Scheme.Modules.pullbackCongr hff).app (G.piece n))
-    (fun i j U x y => by subst hff; rfl)
+    (fun n ↦ (Scheme.Modules.pullbackCongr hff).app (G.piece n))
+    (fun i j U x y ↦ by subst hff; rfl)
 
-/-- The comparison `f^*G ≅ f'^*G` preserves the units. -/
+/-- The isomorphism `f^*𝒜 ≅ f'^*𝒜` sends the unit to the unit. -/
 theorem pullbackGradedAlgebraCongrIso_one_eval {f f' : X ⟶ Z} (hff : f = f')
     (U : (Opens X.carrier)ᵒᵖ) :
     ((Scheme.Modules.pullbackCongr hff).hom.app (G.piece 0)).val.app U

@@ -2,101 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/Complex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Ulift
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.CategoryTheory.Abelian.Injective.Dimension
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.RingTheory.LocalProperties.Injective
-public import Mathlib.RingTheory.Localization.Submodule
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Coherent.Basic
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeMap
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomComplexChangeOfRings
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ModelRestrictScalars
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexChangeOfRings
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelRestrictScalars
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.BaseChangeMap
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ProjectionFormula
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexAdjunction
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelCriterion
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
+public import Preliminaries.MoreOnAlgebra.TensorComplex.TensorUnitIso
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsHomology
 
 /-!
 # Dualizing complexes
 
-A dualizing complex over a Noetherian commutative ring `A` is an object `K` of the derived
-category of `A`-modules which has finite injective dimension, has finite cohomology modules,
-and for which the scalar homothety `A → RHom_A(K, K)` is a quasi-isomorphism. This file sets
-up that definition and proves that the property is preserved by localization.
-
-For a bounded complex of injectives `I` representing `K`, the Hom complex `Hom•_A(I, I)`
-computes `RHom_A(K, K)`, so the third condition is expressed as the quasi-isomorphism
-property of an explicit chain map `homothety I` out of the complex concentrated in degree
-zero at `A`. Localization is treated for an abstract localization `IsLocalization S B`
-rather than for the chosen model `Localization S`: the derived extension of scalars
-transports a bounded injective representative to a bounded injective representative over
-`B`, finiteness of cohomology is flat base change of finite modules, and the homothety
-condition transports along the base-change isomorphism for derived Hom.
+A dualizing complex over a Noetherian commutative ring `A` is an object `K` of the derived category
+of `A`-modules that has finite injective dimension and finite cohomology modules and for which the
+homothety `A → RHom_A(K, K)` is a quasi-isomorphism. The third condition is a condition on the
+bounded complexes `I` of injective modules that represent `K`: the chain map
+`A[0] → Hom•_A(I, I)` is a quasi-isomorphism. The property is preserved by localization.
 
 ## Main definitions
 
-* `Dualizing.liftedEndomorphismComplex` is the universe-lifted Hom complex of a
-  representative.
-* `Dualizing.homothety` is the canonical scalar homothety map to the endomorphism complex
-  of a representative.
-* `Dualizing.IsDerivedHomothetyQuasiIso` says that this map is a quasi-isomorphism for
-  bounded injective representatives.
-* `Dualizing.IsDualizingComplex` is the predicate of being a dualizing complex.
+* `Dualizing.homothety`: the homothety `A[0] → Hom•_A(I, I)` of a complex.
+* `Dualizing.IsDerivedHomothetyQuasiIso`: `A → RHom_A(K, K)` is a quasi-isomorphism.
+* `Dualizing.IsDualizingComplex`: the dualizing complexes.
 
 ## Main results
 
-* `Dualizing.homComplex_represents_derivedHom` identifies the cohomology of the Hom complex
-  of a bounded-below injective representative with derived morphisms.
-* `Dualizing.isDualizingComplex_localization` says that localization preserves dualizing
-  complexes.
-* `Dualizing.quasiIso_homothety_of_rankOne` reduces the homothety condition to rank one of the
-  zeroth endomorphism module together with vanishing in the other degrees; the hypothesis is an
-  arbitrary `R`-linear equivalence `(HomComplexR R J J).homology 0 ≃ₗ[R] R`, with no
-  compatibility clause.
+* `Dualizing.homComplex_represents_derivedHom`: the cohomology of `Hom•_A(I, I)`, for a bounded
+  below complex `I` of injective modules, consists of the maps `I → I⟦n⟧` in the derived category.
+* `Dualizing.quasiIso_homothety_of_rankOne`: the homothety is a quasi-isomorphism if the cohomology
+  of `Hom•(J, J)` is isomorphic to `R` in degree zero and vanishes in the other degrees.
+* `Dualizing.isDualizingComplex_localization`: localizations of dualizing complexes are dualizing.
 
 ## Implementation notes
 
-The derived category of `A`-modules is an **instance argument**: `IsDualizingComplex`,
-`IsDerivedHomothetyQuasiIso` and `homComplex_represents_derivedHom` each take
-`[HasDerivedCategory.{w} (ModuleCat.{v} A)]`, rather than fixing the model with a file-level
-`attribute [local instance] HasDerivedCategory.standard`. Nothing in the definition needs the
-standard model: `DCAG.InjectiveDimension.HasFiniteInjectiveDimension`,
-`DerivedCategory.homologyFunctor` and `DerivedCategory.Q` are all model-generic. A statement
-proved for the standard model says nothing about another model, because `HasDerivedCategory` is
-`CategoryTheory.MorphismProperty.HasLocalization`, a *data*-carrying class, so two routes to it
-give genuinely different types of `DerivedCategory`.
-
-`Dualizing.isDualizingComplex_localization` goes through
-`DCAG.PseudoCoherence.derivedExtensionScalars`,
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` and
-`DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange`, each of which is pinned at the
-standard model, so the localization section uses the standard model as a local instance and its
-statements are standard-model ones.
-
-`DCAG.InjectiveDimension.HasFiniteInjectiveDimension` supplies the notion of finite
-injective dimension from Tag 0A5S: its witness is a bounded complex of injectives
-representing the given derived object. For such a representative `I`,
-`homComplex_represents_derivedHom` shows that its Hom complex represents `RHom_A(K, K)`.
-The map `homothety I` is the actual chain map from the complex concentrated in degree zero
-at `A`, sending `a` to `a • 𝟙 I`; both source and target are universe-lifted to a common
-category of additive commutative groups. Thus `QuasiIso (homothety I)` is precisely the
-source's canonical quasi-isomorphism condition, not merely a characterization by the
-resulting cohomology groups. The three fields of `IsDualizingComplex` correspond
-respectively to parts (1), (2), and (3) of the source definition.
+The definitions hold for every model of the derived category. The localization theorem is stated for
+the standard model `HasDerivedCategory.standard`, for which the derived extension of scalars is
+defined.
 
 ## References
 
@@ -114,8 +69,8 @@ open CategoryTheory
 
 universe v u w
 
-/-- The additive endomorphism complex of `I`, lifted to a universe containing both its
-groups of cochains and the base ring. -/
+/-- The endomorphism complex of `I`, lifted to a universe containing both its groups of cochains and
+the base ring. It is an abbreviation, since the lemmas on complexes apply to it. -/
 noncomputable abbrev liftedEndomorphismComplex {A : Type u} [CommRing A]
     (I : CochainComplex (ModuleCat.{v} A) ℤ) : CochainComplex AddCommGrpCat.{max u v} ℤ :=
   ((AddCommGrpCat.uliftFunctor.{u, v}).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -172,8 +127,9 @@ theorem homComplex_represents_derivedHom {A : Type u} [CommRing A]
 
 /-- The canonical map `A → RHom_A(K, K)` is a quasi-isomorphism.
 
-For every bounded injective representative `I` of `K`, the Hom complex of `I` computes
-the derived Hom, so this is stated as the quasi-isomorphism property of `homothety I`. -/
+This is the condition that `homothety I` is a quasi-isomorphism for every bounded complex `I` of
+injective modules that represents `K`; the Hom complex of `I` computes the derived Hom. It is an
+abbreviation, since it is used as a function of `I`. -/
 abbrev IsDerivedHomothetyQuasiIso {A : Type u} [CommRing A]
     [HasDerivedCategory.{w} (ModuleCat.{v} A)]
     (K : DerivedCategory (ModuleCat.{v} A)) : Prop :=
@@ -183,8 +139,8 @@ abbrev IsDerivedHomothetyQuasiIso {A : Type u} [CommRing A]
 
 /-- A dualizing complex over a Noetherian commutative ring is a derived object of finite
 injective dimension whose cohomology modules are finite and whose homothety map to its derived
-endomorphism complex is a quasi-isomorphism. -/
-@[stacks 0A7B, sga "5 I 1.7" "affine/ring case"]
+endomorphism complex is a quasi-isomorphism. See also [SGA, 5 I 1.7]. -/
+@[stacks 0A7B]
 structure IsDualizingComplex {A : Type u} [CommRing A] [IsNoetherianRing A]
     [HasDerivedCategory.{w} (ModuleCat.{v} A)]
     (K : DerivedCategory (ModuleCat.{v} A)) : Prop where
@@ -221,10 +177,10 @@ noncomputable def cochainAddEquivOfFullyFaithful
         ((Φ.mapHomologicalComplex (ComplexShape.up ℤ)).obj L) n where
   toFun z := z.map Φ
   invFun z := CochainComplex.HomComplex.Cochain.mk
-    (fun p q hpq => Φ.preimage (z.v p q hpq))
-  left_inv z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq =>
+    (fun p q hpq ↦ Φ.preimage (z.v p q hpq))
+  left_inv z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq ↦
     Φ.preimage_map (z.v p q hpq)
-  right_inv z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq =>
+  right_inv z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq ↦
     Φ.map_preimage (z.v p q hpq)
   map_add' z z' := CochainComplex.HomComplex.Cochain.map_add z z' Φ
 
@@ -241,13 +197,13 @@ noncomputable def cochainULiftLinearEquiv
   let U := ModuleCat.uliftFunctor.{w, v} R
   let e := cochainAddEquivOfFullyFaithful U K L n
   let f : ULift.{w, v} (CochainComplex.HomComplex.Cochain K L n) →ₗ[R] _ := {
-    toFun := fun z => e z.down
+    toFun := fun z ↦ e z.down
     map_add' := by intro z z'; simp
-    map_smul' r z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq =>
+    map_smul' r z := CochainComplex.HomComplex.Cochain.ext _ _ fun p q hpq ↦
       U.map_smul r (z.down.v p q hpq) }
   exact LinearEquiv.ofBijective f
-    ⟨fun z z' h => ULift.ext (e.injective h),
-      fun z => ⟨ULift.up (e.symm z), e.apply_symm_apply z⟩⟩
+    ⟨fun z z' h ↦ ULift.ext (e.injective h),
+      fun z ↦ ⟨ULift.up (e.symm z), e.apply_symm_apply z⟩⟩
 
 /-- Universe lifting commutes with the module-valued Hom complex. -/
 noncomputable def homComplexULiftIso
@@ -259,7 +215,7 @@ noncomputable def homComplexULiftIso
           (ComplexShape.up ℤ)).obj K)
         (((ModuleCat.uliftFunctor.{w, v} R).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj L) :=
-  HomologicalComplex.Hom.isoOfComponents (fun n => (cochainULiftLinearEquiv K L n).toModuleIso)
+  HomologicalComplex.Hom.isoOfComponents (fun n ↦ (cochainULiftLinearEquiv K L n).toModuleIso)
 
 /-- Restriction along a ring equivalence commutes with the module-valued Hom complex. -/
 noncomputable def homComplexRestrictScalarsIso
@@ -273,14 +229,13 @@ noncomputable def homComplexRestrictScalarsIso
         (((ModuleCat.restrictScalars.{v} e.toRingHom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I) := by
   let F := ModuleCat.restrictScalars.{v} e.toRingHom
-  haveI : F.Additive := inferInstance
   apply HomologicalComplex.Hom.isoOfComponents
-    (fun n => by
+    (fun n ↦ by
       let h := cochainAddEquivOfFullyFaithful F I I n
       let f : F.obj ((CochainComplex.HomComplexR R I I).X n) →ₗ[S] _ := {
-        toFun := fun z => h z
+        toFun := fun z ↦ h z
         map_add' := h.map_add
-        map_smul' _ _ := CochainComplex.HomComplex.Cochain.ext _ _ fun _ _ _ => rfl }
+        map_smul' _ _ := CochainComplex.HomComplex.Cochain.ext _ _ fun _ _ _ ↦ rfl }
       exact (LinearEquiv.ofBijective f h.bijective).toModuleIso)
 
 /-- Direct universe lifting agrees with two successive universe lifts. -/
@@ -304,7 +259,7 @@ noncomputable def uliftCompComplexIso
       (((ModuleCat.uliftFunctor.{u, v} R).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj I)) := by
   apply HomologicalComplex.Hom.isoOfComponents
-    (fun i => (uliftCompLinearEquiv (I.X i)).toModuleIso)
+    (fun i ↦ (uliftCompLinearEquiv (I.X i)).toModuleIso)
 
 /-- Conjugation by a complex isomorphism identifies its endomorphism complexes. -/
 noncomputable def homComplexCongrIso
@@ -330,9 +285,9 @@ private theorem bijective_algebraMap_end_of_linearEquiv
     (e : R ≃ₗ[R] End X) : Function.Bijective (algebraMap R (End X)) := by
   by_cases h : Subsingleton R
   · have : Subsingleton (End X) := Equiv.subsingleton e.symm.toEquiv
-    exact ⟨fun x y _ => Subsingleton.elim x y, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
+    exact ⟨fun x y _ ↦ Subsingleton.elim x y, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
   · let : Nontrivial R := not_subsingleton_iff_nontrivial.mp h
-    let : Module.Free R (End X) := Module.Free.of_equiv' inferInstance e
+    have : Module.Free R (End X) := Module.Free.of_equiv' inferInstance e
     have hrank : Module.finrank R (End X) = 1 :=
       (Module.nonempty_linearEquiv_iff_finrank_eq_one).mp ⟨e⟩
     exact Module.Free.bijective_algebraMap_of_finrank_eq_one hrank
@@ -361,7 +316,7 @@ noncomputable def homologyZeroEndAddEquiv
   let f : (DerivedCategory.Qh.obj (q.obj J) ⟶
       DerivedCategory.Qh.obj (q.obj (J⟦(0 : ℤ)⟧))) →+
       (DerivedCategory.Q.obj J ⟶ DerivedCategory.Q.obj J) := {
-    toFun := fun x => eSrc.inv ≫ x ≫ eTgt.hom
+    toFun := fun x ↦ eSrc.inv ≫ x ≫ eTgt.hom
     map_zero' := by simp
     map_add' := by intro x y; simp }
   let eEnd : (DerivedCategory.Qh.obj (q.obj J) ⟶
@@ -380,7 +335,27 @@ private noncomputable def cyclesCocycle {R : Type u} [CommRing R]
     (ConcreteCategory.congr_hom
       (HomologicalComplex.iCycles_d (CochainComplex.HomComplexR R J J) n (n + 1)) z)
 
-private theorem forgetHomologyπ {R : Type u} [CommRing R]
+/-- The comparison `V(H(S)) ≅ H(V(S))` is compatible with the projections from the cycles. -/
+private theorem map_homologyπ_comp_mapHomologyIso_inv {C D : Type*} [Category* C] [Category* D]
+    [HasZeroMorphisms C] [HasZeroMorphisms D] (S : ShortComplex C) [S.HasHomology] (V : C ⥤ D)
+    [V.PreservesZeroMorphisms] [V.PreservesLeftHomologyOf S] [(S.map V).HasHomology] :
+    V.map S.homologyπ ≫ (S.mapHomologyIso V).inv =
+      (S.mapCyclesIso V).inv ≫ (S.map V).homologyπ := by
+  let h := S.leftHomologyData
+  have hπ : S.homologyπ ≫ h.homologyIso.hom = h.π := by
+    rw [h.homologyπ_comp_homologyIso_hom, (cancel_mono h.i).mp
+      (h.cyclesIso_hom_comp_i.trans (Category.id_comp h.i).symm)]
+    exact Category.id_comp _
+  have hV : V.map S.homologyπ ≫ V.map h.homologyIso.hom = (h.map V).π :=
+    (V.map_comp _ _).symm.trans (congrArg V.map hπ)
+  have hinv : (S.mapHomologyIso V).inv = V.map h.homologyIso.hom ≫ (h.map V).homologyIso.inv :=
+    congrArg Iso.inv (h.mapHomologyIso_eq V)
+  rw [hinv]
+  exact (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ (h.map V).homologyIso.inv) hV).trans (h.map V).π_comp_homologyIso_inv)
+
+/-- The class of a cycle of `Hom•(J, J)` is the class of the cocycle that it defines. -/
+private theorem homologyAddEquiv_homologyπ {R : Type u} [CommRing R]
     (J : CochainComplex (ModuleCat.{v} R) ℤ) (n : ℤ)
     (z : (CochainComplex.HomComplexR R J J).cycles n) :
     (CochainComplex.HomComplex.homologyAddEquiv J J n)
@@ -388,52 +363,17 @@ private theorem forgetHomologyπ {R : Type u} [CommRing R]
         (forget₂ (ModuleCat.{v} R) AddCommGrpCat)).inv).hom
           (((CochainComplex.HomComplexR R J J).homologyπ n).hom z)) =
       CochainComplex.HomComplex.CohomologyClass.mk (cyclesCocycle J n z) := by
-  let H := CochainComplex.HomComplexR R J J
+  let S := (CochainComplex.HomComplexR R J J).sc n
   let V := forget₂ (ModuleCat.{v} R) AddCommGrpCat
   let h := CochainComplex.HomComplex.leftHomologyData J J n
-  let h₀ := (H.sc n).leftHomologyData
-  let hV := h₀.map V
-  have hh : h₀.cyclesIso.hom = 𝟙 _ :=
-    (cancel_mono h₀.i).mp (h₀.cyclesIso_hom_comp_i.trans (Category.id_comp h₀.i).symm)
-  have hmap : ((H.sc n).mapHomologyIso V).inv =
-      V.map h₀.homologyIso.hom ≫ hV.homologyIso.inv :=
-    congrArg Iso.inv (h₀.mapHomologyIso_eq V)
-  have hπι : (H.sc n).homologyπ ≫ h₀.homologyIso.hom = h₀.π :=
-    h₀.homologyπ_comp_homologyIso_hom.trans
-      ((congrArg (fun f : (H.sc n).cycles ⟶ h₀.K => f ≫ h₀.π) hh).trans
-        (Category.id_comp h₀.π))
-  have hstep₁ : V.map (H.sc n).homologyπ ≫ ((H.sc n).mapHomologyIso V).inv =
-      V.map (H.sc n).homologyπ ≫ V.map h₀.homologyIso.hom ≫ hV.homologyIso.inv :=
-    congrArg (fun f => V.map (H.sc n).homologyπ ≫ f) hmap
-  have hstep₂ :
-      V.map (H.sc n).homologyπ ≫ V.map h₀.homologyIso.hom ≫ hV.homologyIso.inv =
-        V.map ((H.sc n).homologyπ ≫ h₀.homologyIso.hom) ≫ hV.homologyIso.inv :=
-    (Category.assoc _ _ _).symm.trans
-      (congrArg (fun f => f ≫ hV.homologyIso.inv)
-        (V.map_comp (H.sc n).homologyπ h₀.homologyIso.hom).symm)
-  have hstep₃ :
-      V.map ((H.sc n).homologyπ ≫ h₀.homologyIso.hom) ≫ hV.homologyIso.inv =
-        hV.cyclesIso.inv ≫ ((H.sc n).map V).homologyπ :=
-    (congrArg (fun g => V.map g ≫ hV.homologyIso.inv) hπι).trans
-      hV.π_comp_homologyIso_inv
-  have hπeq := hstep₁.trans (hstep₂.trans hstep₃)
-  have hπ := ConcreteCategory.congr_hom hπeq z
-  change ((H.sc n).mapHomologyIso V).inv.hom ((H.homologyπ n).hom z) =
-    ((J.HomComplex J).homologyπ n).hom (hV.cyclesIso.inv.hom z) at hπ
-  rw [hπ]
-  have hπ' := ConcreteCategory.congr_hom
-    (ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom _ h)
-      (hV.cyclesIso.inv.hom z)
-  change _ = CochainComplex.HomComplex.CohomologyClass.mk
-    (h.cyclesIso.hom.hom (hV.cyclesIso.inv.hom z)) at hπ'
-  refine hπ'.trans ?_
-  congr 1
-  apply Subtype.ext
-  have h₁ := ConcreteCategory.congr_hom h.cyclesIso_hom_comp_i
-    (hV.cyclesIso.inv.hom z)
-  have h₂ := ConcreteCategory.congr_hom hV.cyclesIso_inv_comp_iCycles z
-  exact h₁.trans h₂
+  refine (congrArg _ (ConcreteCategory.congr_hom
+    (map_homologyπ_comp_mapHomologyIso_inv S V) z)).trans ?_
+  refine (ConcreteCategory.congr_hom h.homologyπ_comp_homologyIso_hom
+    ((S.mapCyclesIso V).inv.hom z)).trans (congrArg _ (Subtype.ext ?_))
+  exact (ConcreteCategory.congr_hom h.cyclesIso_hom_comp_i ((S.mapCyclesIso V).inv.hom z)).trans
+    (ConcreteCategory.congr_hom (S.leftHomologyData.map V).cyclesIso_inv_comp_iCycles z)
 
+/-- A cocycle of degree zero, read as a map to `J⟦0⟧`, is the chain map that it defines. -/
 private theorem equivHomShift_zero {R : Type u} [CommRing R]
     {J : CochainComplex (ModuleCat.{v} R) ℤ}
     (z : CochainComplex.HomComplex.Cocycle J J 0) :
@@ -445,6 +385,8 @@ private theorem equivHomShift_zero {R : Type u} [CommRing R]
     CochainComplex.HomComplex.Cochain.rightShift_v,
     CochainComplex.shiftFunctorZero_hom_app_f]
 
+/-- The class of a cycle of `Hom•(J, J)` goes to the endomorphism of `J` in the derived category
+given by its chain map. -/
 private theorem homologyZeroEndAddEquiv_π {R : Type u} [CommRing R]
     (J : CochainComplex (ModuleCat.{v} R) ℤ) [J.IsKInjective]
     (z : (CochainComplex.HomComplexR R J J).cycles 0) :
@@ -460,7 +402,7 @@ private theorem homologyZeroEndAddEquiv_π {R : Type u} [CommRing R]
     ((η.app (J⟦(0 : ℤ)⟧)).hom ≫ DerivedCategory.Q.map
       ((shiftFunctorZero (CochainComplex (ModuleCat.{v} R) ℤ) ℤ).hom.app J))) = _
   congr 1
-  rw [forgetHomologyπ, CochainComplex.HomComplex.CohomologyClass.toHom_mk]
+  rw [homologyAddEquiv_homologyπ, CochainComplex.HomComplex.CohomologyClass.toHom_mk]
   have hnat := (DerivedCategory.quotientCompQhIso (ModuleCat.{v} R)).hom.naturality
     (CochainComplex.HomComplex.Cocycle.equivHomShift.symm (cyclesCocycle J 0 z))
   change DerivedCategory.Qh.map
@@ -489,10 +431,8 @@ noncomputable def homologyZeroEndLinearEquiv {R : Type u} [CommRing R]
         ext i : 1
         change (((CochainComplex.HomComplexR R J J).iCycles 0).hom (r • z)).v i i _ =
           r • (((CochainComplex.HomComplexR R J J).iCycles 0).hom z).v i i _
-        have hsmul : ((CochainComplex.HomComplexR R J J).iCycles 0).hom (r • z) =
-            r • ((CochainComplex.HomComplexR R J J).iCycles 0).hom z := map_smul _ r z
-        rw [hsmul]
-        rfl
+        exact congrArg (fun c ↦ c.v i i (add_zero i))
+          (map_smul ((CochainComplex.HomComplexR R J J).iCycles 0).hom r z)
       rw [heq, Functor.map_smul]
       rfl }
 
@@ -512,6 +452,28 @@ noncomputable def moduleScalarHomothety {R : Type u} [CommRing R]
         (x.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 J)) = 0
       simp)
 
+/-- A map from a single complex to `K` is determined on cycles by its value in the degree of the
+single object. -/
+private theorem singleObjCyclesSelfIso_inv_comp_cyclesMap_iCycles {C : Type*} [Category* C]
+    [Preadditive C] [HasZeroObject C] [CategoryWithHomology C] {M : C} {K : CochainComplex C ℤ}
+    {i : ℤ} (φ : M ⟶ K.X i) (hφ : ∀ j, (ComplexShape.up ℤ).Rel i j → φ ≫ K.d i j = 0) :
+    (HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) i M).inv ≫
+      HomologicalComplex.cyclesMap (HomologicalComplex.mkHomFromSingle φ hφ) i ≫ K.iCycles i =
+        φ := by
+  simp
+
+/-- A map from a single complex to `K` is given on homology by its value on cycles. -/
+private theorem singleObjHomologySelfIso_inv_comp_homologyMap {C : Type*} [Category* C]
+    [Preadditive C] [HasZeroObject C] [CategoryWithHomology C] {M : C} {K : CochainComplex C ℤ}
+    {i : ℤ} (f : (HomologicalComplex.single C (ComplexShape.up ℤ) i).obj M ⟶ K) :
+    (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) i M).inv ≫
+      HomologicalComplex.homologyMap f i =
+        (HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) i M).inv ≫
+          HomologicalComplex.cyclesMap f i ≫ K.homologyπ i := by
+  rw [← HomologicalComplex.homologyπ_naturality,
+    HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ_assoc]
+
+/-- The scalar homothety sends a scalar to the class of its multiplication on `J`. -/
 private theorem moduleScalarHomothety_homology_zero {R : Type u} [CommRing R]
     (J : CochainComplex (ModuleCat.{max u v} R) ℤ) [J.IsKInjective]
     (x : ULift.{max u v} R) :
@@ -520,57 +482,24 @@ private theorem moduleScalarHomothety_homology_zero {R : Type u} [CommRing R]
         ((HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0
           (ModuleCat.of R (ULift.{max u v} R))).inv.hom x)) =
       algebraMap R (End (DerivedCategory.Q.obj J)) x.down := by
-  let H := CochainComplex.HomComplexR R J J
   let M := ModuleCat.of R (ULift.{max u v} R)
-  let eC := HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) 0 M
-  let eH := HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M
-  let z := (HomologicalComplex.cyclesMap (moduleScalarHomothety J) 0).hom (eC.inv.hom x)
-  have hmap : (HomologicalComplex.homologyMap (moduleScalarHomothety J) 0).hom
-      (eH.inv.hom x) = (H.homologyπ 0).hom z := by
-    have heq := congrArg (fun f => eC.inv ≫ f)
-      (HomologicalComplex.homologyπ_naturality (moduleScalarHomothety J) 0)
-    change eC.inv ≫
-      ((HomologicalComplex.single (ModuleCat.{max u v} R)
-        (ComplexShape.up ℤ) 0).obj M).homologyπ 0 ≫
-        HomologicalComplex.homologyMap (moduleScalarHomothety J) 0 = _ at heq
-    rw [← Category.assoc, HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ] at heq
-    exact ConcreteCategory.congr_hom heq x
-  have hz : cyclesCocycle J 0 z =
-      CochainComplex.HomComplex.Cocycle.ofHom (x.down • 𝟙 J) := by
-    apply Subtype.ext
-    have heq := congrArg (fun f => eC.inv ≫ f)
-      (HomologicalComplex.cyclesMap_i (moduleScalarHomothety J) 0)
-    have hx := ConcreteCategory.congr_hom heq x
-    change (H.iCycles 0).hom z = _ at hx
-    change (H.iCycles 0).hom z = _
-    rw [hx]
-    have heq' : eC.inv ≫
-        (((CochainComplex.singleFunctor (ModuleCat.{max u v} R) 0).obj M).iCycles 0) ≫
-          (moduleScalarHomothety J).f 0 =
-        ModuleCat.ofHom ((LinearMap.smulRight (LinearMap.id : R →ₗ[R] R)
-          (CochainComplex.HomComplex.Cochain.ofHom (𝟙 J))).comp
-            (ULift.moduleEquiv (R := R)).toLinearMap) := by
-      change eC.inv ≫
-        ((HomologicalComplex.single (ModuleCat.{max u v} R)
-          (ComplexShape.up ℤ) 0).obj M).iCycles 0 ≫ _ = _
-      rw [← Category.assoc, HomologicalComplex.singleObjCyclesSelfIso_inv_iCycles]
-      have hf : (moduleScalarHomothety J).f 0 =
-          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (0 : ℤ) M).hom ≫
-            ModuleCat.ofHom ((LinearMap.smulRight (LinearMap.id : R →ₗ[R] R)
-              (CochainComplex.HomComplex.Cochain.ofHom (𝟙 J))).comp
-                (ULift.moduleEquiv (R := R)).toLinearMap) :=
-        HomologicalComplex.mkHomFromSingle_f _ _
-      rw [hf]
-      exact Iso.inv_hom_id_assoc _ _
-    change _ = CochainComplex.HomComplex.Cochain.ofHom (x.down • 𝟙 J)
-    rw [show _ = x.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 J) from
-      ConcreteCategory.congr_hom heq' x]
-    apply CochainComplex.HomComplex.Cochain.ext
-    intro i j hij
-    obtain rfl : j = i := by omega
+  let z := (HomologicalComplex.cyclesMap (moduleScalarHomothety J) 0).hom
+    ((HomologicalComplex.singleObjCyclesSelfIso (ComplexShape.up ℤ) 0 M).inv.hom x)
+  have hz : cyclesCocycle J 0 z = CochainComplex.HomComplex.Cocycle.ofHom (x.down • 𝟙 J) := by
+    have hi : ((CochainComplex.HomComplexR R J J).iCycles 0).hom z =
+        x.down • CochainComplex.HomComplex.Cochain.ofHom (𝟙 J) :=
+      ConcreteCategory.congr_hom (singleObjCyclesSelfIso_inv_comp_cyclesMap_iCycles (M := M)
+        (K := CochainComplex.HomComplexR R J J) (i := 0) _ _) x
+    refine Subtype.ext (hi.trans ?_)
+    refine CochainComplex.HomComplex.Cochain.ext _ _ fun i j hij ↦ ?_
+    obtain rfl : j = i := by lia
     rfl
-  change homologyZeroEndAddEquiv J
-    ((HomologicalComplex.homologyMap (moduleScalarHomothety J) 0).hom (eH.inv.hom x)) = _
+  have hmap : (HomologicalComplex.homologyMap (moduleScalarHomothety J) 0).hom
+      ((HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M).inv.hom x) =
+        ((CochainComplex.HomComplexR R J J).homologyπ 0).hom z :=
+    ConcreteCategory.congr_hom
+      (singleObjHomologySelfIso_inv_comp_homologyMap (moduleScalarHomothety J)) x
+  change homologyZeroEndAddEquiv J _ = _
   rw [hmap, homologyZeroEndAddEquiv_π, hz,
     CochainComplex.HomComplex.Cocycle.homOf_ofHom_eq_self, Functor.map_smul,
     CategoryTheory.Functor.map_id]
@@ -612,7 +541,7 @@ theorem quasiIso_homothety_iff_moduleScalarHomothety {R : Type u} [CommRing R]
   let eLift : (V.mapHomologicalComplex (ComplexShape.up ℤ)).obj H ≅
       liftedEndomorphismComplex J :=
     HomologicalComplex.Hom.isoOfComponents
-      (fun n => (AddEquiv.ulift.symm :
+      (fun n ↦ (AddEquiv.ulift.symm :
         CochainComplex.HomComplex.Cochain J J n ≃+
           ULift.{u} (CochainComplex.HomComplex.Cochain J J n)).toAddCommGrpIso)
   let eS := (Functor.mapCochainComplexSingleFunctor V 0).app
@@ -623,7 +552,7 @@ theorem quasiIso_homothety_iff_moduleScalarHomothety {R : Type u} [CommRing R]
     apply HomologicalComplex.from_single_hom_ext
     ext x
     rfl
-  refine ⟨fun h => ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have hmap : (V.mapHomologicalComplex (ComplexShape.up ℤ)).map (moduleScalarHomothety J) =
         eS.hom ≫ homothety J ≫ eLift.inv := by
       rw [← hEq]
@@ -661,7 +590,7 @@ private theorem isStrictlyGE_map_obj {R : Type*} {S : Type*} [Category R] [Categ
     (K : CochainComplex R ℤ) (a : ℤ) [K.IsStrictlyGE a] :
     CochainComplex.IsStrictlyGE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) a := by
   rw [CochainComplex.isStrictlyGE_iff]
-  exact fun i hi => F.map_isZero ((CochainComplex.isStrictlyGE_iff K a).mp ‹_› i hi)
+  exact fun i hi ↦ F.map_isZero ((CochainComplex.isStrictlyGE_iff K a).mp ‹_› i hi)
 
 /-- A bounded-below injective representative computes mixed-universe derived internal Hom. -/
 noncomputable def derivedInternalHomModelIso
@@ -678,16 +607,16 @@ noncomputable def derivedInternalHomModelIso
   let E := DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence.{u, max u v} R
   let J : CochainComplex (ModuleCat.{max u v} S) ℤ :=
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
-  haveI : J.IsStrictlyGE a := by
+  have : J.IsStrictlyGE a := by
     rw [CochainComplex.isStrictlyGE_iff]
     intro i hi
     exact Functor.map_isZero F ((CochainComplex.isStrictlyGE_iff I a).mp hGE i hi)
-  haveI : ∀ i, Injective (J.X i) := by
+  have : ∀ i, Injective (J.X i) := by
     intro i
     change Injective (F.obj (I.X i))
-    let : Injective (I.X i) := hInj i
+    have : Injective (I.X i) := hInj i
     infer_instance
-  haveI : J.IsKInjective := CochainComplex.isKInjective_of_injective J a
+  have : J.IsKInjective := CochainComplex.isKInjective_of_injective J a
   let eJ : E.functor.obj (DerivedCategory.Q.obj I) ≅ DerivedCategory.Q.obj J :=
     F.mapDerivedCategoryFactors.app I
   let eH := DCAG.DerivedHom.BaseChange.homModelIso J J eJ eJ
@@ -771,14 +700,17 @@ noncomputable def firstLiftHomothety {R : Type u} [CommRing R]
           (ComplexShape.up ℤ)).obj I) :=
   liftedModuleHomothety I ≫ (homComplexULiftIso.{u, v, u} I I).hom
 
+/-- If the homothety of `I` is a quasi-isomorphism, then so is `firstLiftHomothety I`. -/
 private theorem firstLiftHomothety_quasiIso {R : Type u} [CommRing R]
     (I : CochainComplex (ModuleCat.{v} R) ℤ)
     (hI : QuasiIso (homothety I)) :
     QuasiIso (firstLiftHomothety I) := by
-  unfold firstLiftHomothety
-  let : QuasiIso (liftedModuleHomothety I) := quasiIso_liftedModuleHomothety I hI
-  infer_instance
+  have : QuasiIso (liftedModuleHomothety I) := quasiIso_liftedModuleHomothety I hI
+  exact inferInstanceAs
+    (QuasiIso (liftedModuleHomothety I ≫ (homComplexULiftIso.{u, v, u} I I).hom))
 
+/-- If the homothety of `I` is a quasi-isomorphism, then so is its image under a second universe
+lift. -/
 private theorem secondLiftHomothety_quasiIso {R : Type u} [CommRing R]
     (I : CochainComplex (ModuleCat.{v} R) ℤ)
     (hI : QuasiIso (homothety I)) :
@@ -840,36 +772,22 @@ theorem small_base_from_dualizing {A : Type u} [CommRing A] [IsNoetherianRing A]
   obtain ⟨I, hGE, hLE, hIinj, hIrep⟩ := hAmp
   obtain ⟨e⟩ := hIrep
   have hQI := hK.homothetyQuasiIso I ⟨e.symm⟩ hIinj ⟨a, b, hGE, hLE⟩
-  let H := HomologicalComplex.homologyMap (homothety I) 0
-  have hIso : IsIso H :=
+  have : IsIso (HomologicalComplex.homologyMap (homothety I) 0) :=
     (quasiIsoAt_iff_isIso_homologyMap (homothety I) 0).mp (hQI.quasiIsoAt 0)
-  let AS := AddCommGrpCat.of (ULift.{v} A)
-  let e0 := HomologicalComplex.singleObjHomologySelfIso
-    (ComplexShape.up ℤ) 0 AS
-  let target := (liftedEndomorphismComplex I).homology 0
-  let f : ULift.{v} A → target := fun x => H.hom (e0.inv.hom x)
-  have hf : Function.Injective f := by
-    intro x y hxy
-    have hxy' : e0.inv.hom x = e0.inv.hom y :=
-      (ConcreteCategory.isIso_iff_bijective H).1 hIso |>.1 hxy
-    exact ((ConcreteCategory.isIso_iff_bijective e0.inv).1
-      (by infer_instance : IsIso e0.inv)).1 hxy'
-  let HC := CochainComplex.HomComplex I I
   let F := AddCommGrpCat.uliftFunctor.{u, v}
-  let eC := (HC.sc 0).mapHomologyIso F
-  have hsmallF : Small.{v} (F.obj (HC.sc 0).homology) := by
-    let : Small.{v} (HC.sc 0).homology := inferInstance
-    exact small_of_surjective (f := fun x => (ULift.up x)) ULift.up_surjective
-  have hsmallTarget : Small.{v} target := by
-    change Small.{v} ((HC.sc 0).map F).homology
-    let : Small.{v} (F.obj (HC.sc 0).homology) := hsmallF
-    exact small_of_injective (f := eC.hom.hom)
-      ((ConcreteCategory.isIso_iff_bijective eC.hom).1 (by infer_instance)).1
-  let : Small.{v} target := hsmallTarget
-  have hsmallULift : Small.{v} (ULift.{v} A) := small_of_injective hf
-  exact small_of_injective (f := fun x : A => (⟨x⟩ : ULift.{v} A))
-    fun _ _ h => congrArg ULift.down h
+  let H := CochainComplex.HomComplex I I
+  let g : AddCommGrpCat.of (ULift.{v} A) ⟶ F.obj (H.homology 0) :=
+    (HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 _).inv ≫
+      HomologicalComplex.homologyMap (homothety I) 0 ≫ ((H.sc 0).mapHomologyIso F).hom
+  have : IsIso g := IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' ‹_› (Iso.isIso_hom _))
+  have hg : Function.Injective g.hom :=
+    ((ConcreteCategory.isIso_iff_bijective g).mp inferInstance).1
+  have : Small.{v} (F.obj (H.homology 0)) :=
+    small_of_surjective (f := fun x : H.homology 0 ↦ ULift.up x) ULift.up_surjective
+  exact small_of_injective (f := fun x : A ↦ g.hom ⟨x⟩) fun _ _ h ↦ congrArg ULift.down (hg h)
 
+/-- Let `B` be a localization of the Noetherian ring `A`. The base change to `B` of an injective
+`A`-module is injective, also after a lift of the universe. -/
 private theorem localized_extension_injective {A : Type u} {B : Type w}
     [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A]
     (S : Submonoid A) [IsLocalization S B] [Small.{v} A]
@@ -880,10 +798,10 @@ private theorem localized_extension_injective {A : Type u} {B : Type w}
   let F := ModuleCat.extendScalars.{u, w, max v u w} (algebraMap A B)
   let T := TensorProduct A B (M : Type v)
   have hT : Module.Injective B T := by
-    let : Module.Injective A (M : Type v) :=
+    have : Module.Injective A (M : Type v) :=
       (Module.injective_iff_injective_object A M).mpr inferInstance
     let f : M →ₗ[A] TensorProduct A B (M : Type v) := TensorProduct.mk A B M 1
-    let : IsLocalizedModule S f :=
+    have : IsLocalizedModule S f :=
       IsLocalization.tensorProduct_isLocalizedModule (S := S) (A := B) (M := M)
     exact Module.injective_of_isLocalizedModule S f
   let : Small.{max u w v} B := inferInstance
@@ -897,14 +815,14 @@ private theorem localized_extension_injective {A : Type u} {B : Type w}
     (ULift.moduleEquiv (R := A)).symm
   let e := (ULift.moduleEquiv (R := B)).trans
     (TensorProduct.AlgebraTensorModule.congr eB eM)
-  let eIso : ModuleCat.of B (ULift.{max u w, max w v} T) ≅
+  let pageXIso : ModuleCat.of B (ULift.{max u w, max w v} T) ≅
       F.obj (U.obj M) := by
     change ModuleCat.of B (ULift.{max u w, max w v} T) ≅
       ModuleCat.of B (TensorProduct A B_A (ULift.{max u w, v} (M : Type v)))
     exact e.toModuleIso
   let : Injective (ModuleCat.of B (ULift.{max u w, max w v} T)) :=
     (Module.injective_iff_injective_object B (ULift.{max u w, max w v} T)).mp hLift
-  exact Injective.of_iso eIso inferInstance
+  exact Injective.of_iso pageXIso inferInstance
 
 /-- The cohomology modules of the universe lift of a dualizing complex are finite. -/
 private theorem finite_homology_lift {A : Type u} [CommRing A] [IsNoetherianRing A]
@@ -924,6 +842,7 @@ private theorem finite_homology_lift {A : Type u} [CommRing A] [IsNoetherianRing
     simpa only [Functor.comp_obj] using hfinite
   exact Module.Finite.equiv eU.toLinearEquiv.symm
 
+/-- The universe lift of a dualizing complex is pseudo-coherent. -/
 private theorem lifted_pseudoCoherent {A : Type u} {B : Type w} [CommRing A] [CommRing B]
     [IsNoetherianRing A] (K : DerivedCategory (ModuleCat.{v} A))
     (hK : IsDualizingComplex K) :
@@ -951,6 +870,7 @@ private theorem lifted_pseudoCoherent {A : Type u} {B : Type w} [CommRing A] [Co
   exact (DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
     KU 0 (ULift.{max (max u v) w} A)).2.1.mpr ⟨hboundU, finite_homology_lift K hK⟩
 
+/-- The cohomology modules of the localization of a dualizing complex are finite. -/
 private theorem finiteCohomology_localization {A : Type u} {B : Type w}
     [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A]
     (S : Submonoid A) [IsLocalization S B]
@@ -982,6 +902,8 @@ private theorem finiteCohomology_localization {A : Type u} {B : Type w}
     simpa only [Functor.comp_obj, M] using hExt
   exact Module.Finite.equiv eH.toLinearEquiv.symm
 
+/-- The derived extension of scalars along a localization is computed by the extension of scalars of
+any complex. -/
 private theorem localized_extension_model {A : Type u} {B : Type w}
     [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A]
     (S : Submonoid A) [IsLocalization S B]
@@ -1009,7 +931,7 @@ private theorem localized_extension_model {A : Type u} {B : Type w}
   infer_instance
 
 /-- Extension of scalars along `A → B` carries the universe-lifted scalar module `A` to `B`. -/
-noncomputable def localized_baseModuleEquiv {A : Type u} {B : Type w}
+noncomputable def localizedBaseModuleEquiv {A : Type u} {B : Type w}
     [CommRing A] [CommRing B] [Algebra A B] :
     ((ModuleCat.extendScalars.{u, w, max v u w} (algebraMap A B)).obj
       ((ModuleCat.uliftFunctor.{w, max u v} A).obj
@@ -1018,17 +940,152 @@ noncomputable def localized_baseModuleEquiv {A : Type u} {B : Type w}
   letI : IsScalarTower A B B_A :=
     IsScalarTower.of_algebraMap_smul (by intro r x; rfl)
   let eB : B_A ≃ₗ[B] B := {
-    toFun := fun x => x
-    invFun := fun x => x
-    left_inv := fun _ => rfl
-    right_inv := fun _ => rfl
-    map_add' := fun _ _ => rfl
+    toFun := fun x ↦ x
+    invFun := fun x ↦ x
+    left_inv := fun _ ↦ rfl
+    right_inv := fun _ ↦ rfl
+    map_add' := fun _ _ ↦ rfl
     map_smul' := by intro a x; rfl }
   let eM : ULift.{w, max u v} (ULift.{v} A) ≃ₗ[A] A :=
     (ULift.moduleEquiv (R := A)).trans (ULift.moduleEquiv (R := A))
   change TensorProduct A B_A (ULift.{w, max u v} (ULift.{v} A)) ≃ₗ[B] B
   exact (TensorProduct.AlgebraTensorModule.congr eB eM).trans
     (TensorProduct.AlgebraTensorModule.rid A B B)
+
+/-- If `RHom_B(L, L)` is a module isomorphic to `B` in degree zero, then the homothety `B →
+RHom_B(L, L)` is a quasi-isomorphism. -/
+private theorem isDerivedHomothetyQuasiIso_of_iso_single {B : Type u} [CommRing B]
+    {L : DerivedCategory (ModuleCat.{max u v} B)} (M : ModuleCat.{max u v} B) (eM : M ≃ₗ[B] B)
+    (e : (DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max u v} B).obj (Opposite.op L, L) ≅
+      DerivedCategory.Q.obj
+        ((CochainComplex.singleFunctor (ModuleCat.{max u v} B) 0).obj M)) :
+    IsDerivedHomothetyQuasiIso L := by
+  rintro J ⟨eJ⟩ hJ ⟨c, d, hGE, _⟩
+  let H := CochainComplex.HomComplexR B J J
+  let eH : DerivedCategory.Q.obj H ≅ DerivedCategory.Q.obj
+      ((CochainComplex.singleFunctor (ModuleCat.{max u v} B) 0).obj M) :=
+    (derivedInternalHomModelIso.{u, v} J c hGE hJ).symm ≪≫
+      (DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max u v} B).mapIso
+        (eJ.symm.op.prod eJ) ≪≫ e
+  let eHn (n : ℤ) : H.homology n ≅
+      ((CochainComplex.singleFunctor (ModuleCat.{max u v} B) 0).obj M).homology n :=
+    ((DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} B) n).app H).symm ≪≫
+      (DerivedCategory.homologyFunctor (ModuleCat.{max u v} B) n).mapIso eH ≪≫
+      (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} B) n).app _
+  have : J.IsKInjective := CochainComplex.isKInjective_of_injective J c
+  exact quasiIso_homothety_of_rankOne J
+    ((eHn 0 ≪≫ HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 M
+      ).toLinearEquiv.trans eM)
+    fun n hn ↦ (HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ) 0 M n hn).of_iso
+      (eHn n)
+
+/-- If `K` is a dualizing complex over `A`, then `RHom_A(K, K)` is `A` in degree zero. -/
+private theorem nonempty_derivedHom_self_iso {A : Type u} [CommRing A] [IsNoetherianRing A]
+    (K : DerivedCategory (ModuleCat.{v} A)) (hK : IsDualizingComplex K) :
+    letI KU := (ModuleCat.uliftFunctor.{max u w} A).mapDerivedCategory.obj K
+    letI R := ((ModuleCat.uliftFunctor.{w, max u v} A).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj
+        ((CochainComplex.singleFunctor (ModuleCat.{max u v} A) 0).obj (.of A (ULift.{v} A)))
+    Nonempty ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max v u w} A).obj
+      (Opposite.op KU, KU) ≅ DerivedCategory.Q.obj R) := by
+  let U := ModuleCat.uliftFunctor.{max u w} A
+  obtain ⟨a, b, I, hGE, hLE, hI, ⟨eI⟩⟩ := hK.finiteInjectiveDimension
+  let Iu : CochainComplex (ModuleCat.{max v u w} A) ℤ :=
+    (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
+  let eK : U.mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj Iu :=
+    U.mapDerivedCategory.mapIso eI ≪≫ U.mapDerivedCategoryFactors.app I
+  have := small_base_from_dualizing K hK
+  have hIu (i : ℤ) : Injective (Iu.X i) := by
+    have := hI i
+    change Injective (U.obj (I.X i))
+    infer_instance
+  have : QuasiIso (sourceHomothetyAtCommonUniverse.{u, v, w} I) :=
+    sourceHomothetyAtCommonUniverse_quasiIso I
+      (hK.homothetyQuasiIso I ⟨eI.symm⟩ hI ⟨a, b, hGE, hLE⟩)
+  exact ⟨(DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max v u w} A).mapIso
+      (eK.symm.op.prod eK) ≪≫
+    derivedInternalHomModelIso.{u, max v w} Iu a (isStrictlyGE_map_obj U I a) hIu ≪≫
+      (asIso (DerivedCategory.Q.map (sourceHomothetyAtCommonUniverse.{u, v, w} I))).symm⟩
+
+/-- The universe lift of a dualizing complex is bounded below. -/
+private theorem exists_isGE_lift {A : Type u} [CommRing A] [IsNoetherianRing A]
+    (K : DerivedCategory (ModuleCat.{v} A)) (hK : IsDualizingComplex K) :
+    ∃ a : ℤ, ((ModuleCat.uliftFunctor.{max u w} A).mapDerivedCategory.obj K).IsGE a := by
+  let U := ModuleCat.uliftFunctor.{max u w} A
+  obtain ⟨a, _, I, _, _, _, ⟨eI⟩⟩ := hK.finiteInjectiveDimension
+  let Iu : CochainComplex (ModuleCat.{max v u w} A) ℤ :=
+    (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
+  have : Iu.IsStrictlyGE a := isStrictlyGE_map_obj U I a
+  have : (DerivedCategory.Q.obj Iu).IsGE a :=
+    (DerivedCategory.isGE_Q_obj_iff Iu a).mpr inferInstance
+  let eK : U.mapDerivedCategory.obj K ≅ DerivedCategory.Q.obj Iu :=
+    U.mapDerivedCategory.mapIso eI ≪≫ U.mapDerivedCategoryFactors.app I
+  exact ⟨a, DerivedCategory.TStructure.t.isGE_of_iso eK.symm a⟩
+
+/-- For a localization `B` of `A`, the base change of `RHom_A(K, K)` to `B` is
+`RHom_B(K ⊗ B, K ⊗ B)` if `K` is dualizing. -/
+private theorem nonempty_derivedHom_self_localization_iso {A : Type u} {B : Type w}
+    [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A] (S : Submonoid A)
+    [IsLocalization S B] (K : DerivedCategory (ModuleCat.{v} A)) (hK : IsDualizingComplex K) :
+    letI KU := (ModuleCat.uliftFunctor.{max u w} A).mapDerivedCategory.obj K
+    letI D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, w, v}
+      (algebraMap A B)
+    Nonempty (D.functor.obj ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max v u w} A).obj
+        (Opposite.op KU, KU)) ≅
+      (DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{w, max v u w} B).obj
+        (Opposite.op (D.functor.obj KU), D.functor.obj KU)) := by
+  let U := ModuleCat.uliftFunctor.{max u w} A
+  let KU := U.mapDerivedCategory.obj K
+  let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, w, v}
+    (algebraMap A B)
+  have hf : (algebraMap A B).Flat := RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat B S)
+  let F := ModuleCat.extendScalars.{u, w, max v u w} (algebraMap A B)
+  have : F.IsLeftAdjoint :=
+    (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} (algebraMap A B)).isLeftAdjoint
+  have : (ModuleCat.restrictScalars.{max v u w, u, w} (algebraMap A B)).IsRightAdjoint :=
+    (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} (algebraMap A B)).isRightAdjoint
+  have : (ModuleCat.restrictScalars.{max v u w, u, w} (algebraMap A B)).IsLeftAdjoint :=
+    (ModuleCat.restrictCoextendScalarsAdj.{max v u w, u, w} (algebraMap A B)).isLeftAdjoint
+  have : F.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    (by change PreservesFiniteColimits F; infer_instance)
+  let α : DerivedCategory.Q ⋙ D.functor ⟶
+    F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q := D.comparison
+  have : D.functor.IsLeftDerivedFunctor α (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ)) :=
+    inferInstanceAs (D.functor.IsLeftDerivedFunctor D.comparison _)
+  have := DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange.{u, w, max v u w}
+    (algebraMap A B) D.functor α KU KU
+    (Or.inr (Or.inr (Or.inl ⟨hf, lifted_pseudoCoherent (B := B) K hK, exists_isGE_lift K hK⟩)))
+  exact ⟨asIso (DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange.{u, w, max v u w}
+    (algebraMap A B) D.functor α KU KU)⟩
+
+/-- For a localization `B` of `A`, the homothety `B → RHom_B(K ⊗ B, K ⊗ B)` is a quasi-isomorphism
+if `K` is dualizing. -/
+private theorem isDerivedHomothetyQuasiIso_localization {A : Type u} {B : Type w}
+    [CommRing A] [CommRing B] [Algebra A B] [IsNoetherianRing A] (S : Submonoid A)
+    [IsLocalization S B] (K : DerivedCategory (ModuleCat.{v} A)) (hK : IsDualizingComplex K) :
+    IsDerivedHomothetyQuasiIso
+      ((DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap A B)).obj K) := by
+  let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, w, v}
+    (algebraMap A B)
+  let F := ModuleCat.extendScalars.{u, w, max v u w} (algebraMap A B)
+  have : F.IsLeftAdjoint :=
+    (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} (algebraMap A B)).isLeftAdjoint
+  have : F.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    (by change PreservesFiniteColimits F; infer_instance)
+  obtain ⟨eA⟩ := nonempty_derivedHom_self_iso.{u, v, w} K hK
+  obtain ⟨eB⟩ := nonempty_derivedHom_self_localization_iso (B := B) S K hK
+  let U := ModuleCat.uliftFunctor.{w, max u v} A
+  let M := ModuleCat.of A (ULift.{v} A)
+  let R := (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+    ((CochainComplex.singleFunctor (ModuleCat.{max u v} A) 0).obj M)
+  have := localized_extension_model.{u, v, w} (B := B) S R
+  exact isDerivedHomothetyQuasiIso_of_iso_single.{w, max u v} (F.obj (U.obj M))
+    localizedBaseModuleEquiv.{u, v, w}
+    (eB.symm ≪≫ D.functor.mapIso eA ≪≫
+      asIso (D.comparison.app R) ≪≫
+      DerivedCategory.Q.mapIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
+          ((Functor.mapCochainComplexSingleFunctor U 0).app M) ≪≫
+        (Functor.mapCochainComplexSingleFunctor F 0).app (U.obj M)))
 
 /-- The derived extension of a dualizing complex along a localization is a dualizing complex
 over the localized ring. -/
@@ -1039,155 +1096,28 @@ theorem isDualizingComplex_localization {A : Type u} {B : Type w} [CommRing A] [
     @IsDualizingComplex (A := B) inferInstance
       (IsLocalization.isNoetherianRing S B inferInstance) inferInstance
       ((DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap A B)).obj K) := by
-  let : Small.{v} A := small_base_from_dualizing K hK
-  let : IsNoetherianRing B := IsLocalization.isNoetherianRing S B inferInstance
+  have : Small.{v} A := small_base_from_dualizing K hK
+  have : IsNoetherianRing B := IsLocalization.isNoetherianRing S B inferInstance
   let U := ModuleCat.uliftFunctor.{max u w} A
-  let KU := U.mapDerivedCategory.obj K
   let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, w, v}
     (algebraMap A B)
-  obtain ⟨a, b, I, hGE, hLE, hIinj, ⟨eI⟩⟩ := hK.finiteInjectiveDimension
-  let Iu : CochainComplex (ModuleCat.{max v u w} A) ℤ :=
-    (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
   let F := ModuleCat.extendScalars.{u, w, max v u w} (algebraMap A B)
-  let : F.IsLeftAdjoint :=
+  have : F.IsLeftAdjoint :=
     (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} (algebraMap A B)).isLeftAdjoint
   have : F.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
     (by change PreservesFiniteColimits F; infer_instance)
-  have hIuGE : Iu.IsStrictlyGE a := isStrictlyGE_map_obj U I a
-  let IB : CochainComplex (ModuleCat.{max v u w} B) ℤ :=
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj Iu
-  have hcomp : IsIso (D.comparison.app Iu) := localized_extension_model S Iu
-  let eU : U.mapDerivedCategory.obj (DerivedCategory.Q.obj I) ≅
-      DerivedCategory.Q.obj Iu := U.mapDerivedCategoryFactors.app I
-  let eK : KU ≅ DerivedCategory.Q.obj Iu :=
-    U.mapDerivedCategory.mapIso eI ≪≫ eU
-  let eB : (DCAG.PseudoCoherence.derivedExtensionScalars
-      (algebraMap A B)).obj K ≅ DerivedCategory.Q.obj IB :=
-    D.functor.mapIso eK ≪≫ @asIso _ _ _ _ (D.comparison.app Iu) hcomp
-  refine ⟨⟨a, b, IB, ?_, ?_, ?_, ⟨eB⟩⟩, ?_, ?_⟩
-  · exact isStrictlyGE_map_obj F Iu a
-  · change IB.IsStrictlyLE b
-    rw [CochainComplex.isStrictlyLE_iff]
-    intro i hi
-    have hzero := (CochainComplex.isStrictlyLE_iff I b).mp hLE i hi
-    simpa [IB, Iu] using Functor.map_isZero F
-      (Functor.map_isZero U hzero)
-  · intro i
-    change Injective (F.obj (U.obj (I.X i)))
-    exact localized_extension_injective S (I.X i)
-  · exact finiteCohomology_localization S K hK
-  · have hKUge : KU.IsGE a := by
-      have hIQge' : (DerivedCategory.Q.obj Iu).IsGE a :=
-        (DerivedCategory.isGE_Q_obj_iff Iu a).2 (inferInstance : Iu.IsGE a)
-      exact DerivedCategory.TStructure.t.isGE_of_iso eK.symm a
-    let hf : (algebraMap A B).Flat :=
-      RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat B S)
-    have hpc : DCAG.PseudoCoherence.IsPseudoCoherent KU :=
-      lifted_pseudoCoherent (A := A) (B := B) K hK
-    let F0 := CochainComplex.DerivedTensor.extensionScalars.{u, w, v} (algebraMap A B)
-    have : F0.PreservesHomology :=
-      CochainComplex.DerivedTensor.extensionScalars_preservesHomology.{u, w, v}
-        (algebraMap A B) hf
-    have : PreservesFiniteLimits F0 := F0.preservesFiniteLimits_of_preservesHomology
-    let eComp :
-        CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexGeneral.{u, v, w}
-        (algebraMap A B) ≅
-        F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
-      eqToIso rfl
-    let α : DerivedCategory.Q ⋙ D.functor ⟶
-        F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
-      D.comparison ≫ eComp.hom
-    have hLD : D.functor.IsLeftDerivedFunctor α
-        (HomologicalComplex.quasiIso (ModuleCat.{max v u w} A) (ComplexShape.up ℤ)) := by
-      have hright := Functor.IsLeftDerivedFunctor.isRightKanExtension D.functor
-        D.comparison
-        (HomologicalComplex.quasiIso (ModuleCat.{max v u w} A) (ComplexShape.up ℤ))
-      constructor
-      exact (Functor.isRightKanExtension_iff_of_iso₂ D.comparison α eComp
-        (Iso.refl D.functor) (by simp [α])).mp hright
-    let : D.functor.IsLeftDerivedFunctor α
-        (HomologicalComplex.quasiIso (ModuleCat.{max v u w} A) (ComplexShape.up ℤ)) := hLD
-    let : (ModuleCat.extendScalars.{u, w, max v u w} (algebraMap A B)).IsLeftAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} (algebraMap A B)).isLeftAdjoint
-    let : (ModuleCat.restrictScalars.{max v u w, u, w} (algebraMap A B)).IsRightAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w}
-        (algebraMap A B)).isRightAdjoint
-    let : (ModuleCat.restrictScalars.{max v u w, u, w} (algebraMap A B)).IsLeftAdjoint :=
-      (ModuleCat.restrictCoextendScalarsAdj.{max v u w, u, w}
-        (algebraMap A B)).isLeftAdjoint
-    have hbc : IsIso (DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange.{u, w, max v u w}
-        (algebraMap A B) D.functor α KU KU) :=
-      DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange.{u, w, max v u w}
-        (algebraMap A B) D.functor α KU KU
-        (Or.inr (Or.inr (Or.inl ⟨hf, hpc, ⟨a, hKUge⟩⟩)))
-    have hIuInj : ∀ i, Injective (Iu.X i) := by
-      intro i
-      change Injective (U.obj (I.X i))
-      let : Injective (I.X i) := hIinj i
-      infer_instance
-    have hSourceQI : QuasiIso (sourceHomothetyAtCommonUniverse.{u, v, w} I) :=
-      sourceHomothetyAtCommonUniverse_quasiIso I
-        (hK.homothetyQuasiIso I ⟨eI.symm⟩ hIinj ⟨a, b, hGE, hLE⟩)
-    let HRA := DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max v u w} A
-    let R₀ := ((ModuleCat.uliftFunctor.{w, max u v} A).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj
-        ((CochainComplex.singleFunctor (ModuleCat.{max u v} A) 0).obj
-          (ModuleCat.of A (ULift.{v} A)))
-    let eSource : HRA.obj (Opposite.op KU, KU) ≅ DerivedCategory.Q.obj R₀ :=
-      HRA.mapIso (eK.symm.op.prod eK) ≪≫
-        derivedInternalHomModelIso.{u, max v w} Iu a hIuGE hIuInj ≪≫
-          (asIso (DerivedCategory.Q.map
-            (sourceHomothetyAtCommonUniverse.{u, v, w} I))).symm
-    have hcompR₀ : IsIso (D.comparison.app R₀) := localized_extension_model S R₀
-    let : IsIso (D.comparison.app R₀) := hcompR₀
-    let HRB := DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{w, max v u w} B
-    let eTarget : HRB.obj (Opposite.op (D.functor.obj KU), D.functor.obj KU) ≅
-        DerivedCategory.Q.obj ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj R₀) :=
-      (asIso (DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange.{u, w, max v u w}
-        (algebraMap A B) D.functor α KU KU)).symm ≪≫
-        D.functor.mapIso eSource ≪≫
-          @asIso _ _ _ _ (D.comparison.app R₀) hcompR₀
-    let U₂ := ModuleCat.uliftFunctor.{w, max u v} A
-    let M₁ := ModuleCat.of A (ULift.{v} A)
-    let eSingle : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj R₀ ≅
-        (CochainComplex.singleFunctor (ModuleCat.{max v u w} B) 0).obj
-          (F.obj (U₂.obj M₁)) :=
-      (F.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
-          ((Functor.mapCochainComplexSingleFunctor U₂ 0).app M₁) ≪≫
-        (Functor.mapCochainComplexSingleFunctor F 0).app (U₂.obj M₁)
-    let eTargetSingle := eTarget ≪≫ DerivedCategory.Q.mapIso eSingle
-    intro J hJ hJinj hJbound
-    obtain ⟨c, d, hJGE, hJLE⟩ := hJbound
-    let eJ : DerivedCategory.Q.obj J ≅ D.functor.obj KU := Classical.choice hJ
-    let eJHom : HRB.obj (Opposite.op (DerivedCategory.Q.obj J), DerivedCategory.Q.obj J) ≅
-        HRB.obj (Opposite.op (D.functor.obj KU), D.functor.obj KU) :=
-      HRB.mapIso (eJ.symm.op.prod eJ)
-    let eJModel :
-        HRB.obj (Opposite.op (DerivedCategory.Q.obj J), DerivedCategory.Q.obj J) ≅
-        DerivedCategory.Q.obj (CochainComplex.HomComplexR B J J) :=
-      derivedInternalHomModelIso.{w, max v u} J c hJGE hJinj
-    let eJSingle : DerivedCategory.Q.obj (CochainComplex.HomComplexR B J J) ≅
-        DerivedCategory.Q.obj
-          ((CochainComplex.singleFunctor (ModuleCat.{max v u w} B) 0).obj
-            (F.obj (U₂.obj M₁))) :=
-      eJModel.symm ≪≫ eJHom ≪≫ eTargetSingle
-    let HJ := CochainComplex.HomComplexR B J J
-    let MB := F.obj (U₂.obj M₁)
-    let SB := (CochainComplex.singleFunctor (ModuleCat.{max v u w} B) 0).obj MB
-    let eHn (n : ℤ) : HJ.homology n ≅ SB.homology n :=
-      ((DerivedCategory.homologyFunctorFactors (ModuleCat.{max v u w} B) n).app HJ).symm ≪≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{max v u w} B) n).mapIso eJSingle ≪≫
-        (DerivedCategory.homologyFunctorFactors (ModuleCat.{max v u w} B) n).app SB
-    let eH₀B : (HJ.homology 0) ≃ₗ[B] B :=
-      (eHn 0 ≪≫ HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 MB
-        ).toLinearEquiv.trans (localized_baseModuleEquiv.{u, v, w})
-    have hHjZero (n : ℤ) (hn : n ≠ 0) : IsZero (HJ.homology n) :=
-      (HomologicalComplex.isZero_single_obj_homology (ComplexShape.up ℤ) 0 MB n hn).of_iso
-        (eHn n)
-    let : J.IsStrictlyGE c := hJGE
-    let : ∀ i, Injective (J.X i) := hJinj
-    let : J.IsKInjective := CochainComplex.isKInjective_of_injective J c
-    exact quasiIso_homothety_of_rankOne J eH₀B hHjZero
+  refine ⟨?_, finiteCohomology_localization S K hK, isDerivedHomothetyQuasiIso_localization S K hK⟩
+  obtain ⟨a, b, I, _, hLE, _, ⟨eI⟩⟩ := hK.finiteInjectiveDimension
+  let Iu : CochainComplex (ModuleCat.{max v u w} A) ℤ :=
+    (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
+  have := isStrictlyGE_map_obj U I a
+  have := localized_extension_model.{u, v, w} (B := B) S Iu
+  let eIu := asIso (D.comparison.app Iu)
+  refine ⟨a, b, (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj Iu, isStrictlyGE_map_obj F Iu a,
+    ?_, fun i ↦ localized_extension_injective S (I.X i),
+    ⟨D.functor.mapIso (U.mapDerivedCategory.mapIso eI ≪≫ U.mapDerivedCategoryFactors.app I) ≪≫ eIu⟩⟩
+  exact (CochainComplex.isStrictlyLE_iff _ b).mpr fun i hi ↦ F.map_isZero
+    (U.map_isZero ((CochainComplex.isStrictlyLE_iff I b).mp hLE i hi))
 
 end Localization
 

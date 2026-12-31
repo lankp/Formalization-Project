@@ -2,56 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/MonoidalClosed.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.Presheaf.Tensor
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Submodule
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
-public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
+public import Mathlib.CategoryTheory.Localization.Monoidal.Basic
 public import Mathlib.CategoryTheory.Sites.SheafHom
+public import Preliminaries.ModulesOnSites.Presheaf.Tensor
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 
 /-!
-# The internal hom of presheaves of modules, and monoidality of module sheafification
+# The internal Hom of the monoidal category of presheaves of modules
 
-Let `R₀ : Cᵒᵖ ⥤ CommRingCat` be a presheaf of commutative rings. The category
-`PresheafOfModules (R₀ ⋙ forget₂ CommRingCat RingCat)` carries a symmetric monoidal structure
-whose tensor product is computed sectionwise, and `SheafOfModules` is the localization of
-`PresheafOfModules` at the class `J.W.inverseImage (PresheafOfModules.toPresheaf _)` of
-morphisms which are local isomorphisms of the underlying presheaves of abelian groups. To
-transport the monoidal structure along that localization one needs that class to be *monoidal*,
-i.e. stable under whiskering. That statement is not provable sectionwise, because tensoring is
-not left exact; and the monoidality of `J.W` for presheaves of abelian groups does not transfer,
-because `toPresheaf` is not a monoidal functor (its tensor product is over `ℤ`, while the module
-tensor product is over `R₀`).
-
-We prove the monoidality by constructing the internal hom of presheaves of modules, showing that
-it is a sheaf whenever its target is, and running the argument through the tensor–hom
-adjunction, as `Mathlib/CategoryTheory/Sites/Monoidal.lean` does for `Sheaf J A`.
+Let `R₀` be a presheaf of commutative rings on a category.
 
 ## Main definitions
 
-* `PresheafOfModules.coind M H`: for a presheaf of modules `M` and a presheaf of abelian groups
-  `H`, the presheaf of modules `U ↦ Hom(M|_U, H|_U)` of additive maps; its underlying presheaf
-  of types is `presheafHom`.
-* `PresheafOfModules.ihom M N`: the internal hom, the sub-presheaf of modules of
-  `coind M N.presheaf` consisting of the `R₀`-linear families.
-* `PresheafOfModules.ihomHomEquiv`: the adjunction bijection `(M ⊗ L ⟶ N) ≃ (L ⟶ ihom M N)`.
+* `PresheafOfModules.ihom`: the internal Hom of two presheaves of `R₀`-modules, whose sections over
+  `X` are the linear morphisms on the slice over `X`.
+* `PresheafOfModules.ihomHomEquiv`: the bijection between the morphisms `M ⊗ L ⟶ N` and the
+  morphisms from `L` to the internal Hom of `M` and `N`.
 
 ## Main results
 
-* `PresheafOfModules.isSheaf_ihom`: the underlying presheaf of `ihom M N` is a sheaf whenever
-  that of `N` is: linearity of a section is a local condition, and the ambient object is a sheaf.
-* `PresheafOfModules.curry_naturality_left`: the adjunction bijection is natural in `L`.
-* `PresheafOfModules.W_inverseImage_toPresheaf_eq_isLocal`: the localizing class of module
-  sheafification is the class of morphisms left-orthogonal to the presheaves of modules whose
-  underlying presheaf is a sheaf. This module-level reformulation makes the internal-hom
-  argument available.
-* `PresheafOfModules.isMonoidal_W_inverseImage_toPresheaf`: this class is monoidal.
+* `PresheafOfModules.isSheaf_ihom`: if `N` is a sheaf, then so is the internal Hom.
+* `PresheafOfModules.isMonoidal_W_inverseImage_toPresheaf`: the morphisms of presheaves of modules
+  that are isomorphisms after sheafification are stable under the tensor product.
 -/
 
 @[expose] public section
@@ -186,8 +165,7 @@ lemma coindRestrict_smul {X Y : Cᵒᵖ} (f : X ⟶ Y) (r : R₀.obj X) (θ : co
   rw [coindRestrict_app, coindSMul_app, coindSMul_app, coindRestrict_app]
   congr 2
   change (R₀.map ((Over.map f.unop).obj Z.unop).hom.op) r = _
-  rw [← CategoryTheory.comp_apply, ← R₀.map_comp]
-  rfl
+  simp
 
 /-- The presheaf of abelian groups underlying `coind`. -/
 noncomputable def coindPresheaf : Cᵒᵖ ⥤ AddCommGrpCat.{max u v w} where
@@ -290,8 +268,7 @@ def ihomSubfunctor : Subfunctor (presheafHom M.presheaf N.presheaf) where
 
 variable {J : GrothendieckTopology C}
 
-/-- Linearity of a section of `coind M N.presheaf` is a local property, as soon as the
-underlying presheaf of `N` is a sheaf. -/
+/-- Linearity of a section of `coind M N.presheaf` is a local property if `N` is a sheaf. -/
 lemma isLinearSection_of_sieveOfSection_mem (hN : Presheaf.IsSheaf J N.presheaf) {X : Cᵒᵖ}
     (θ : coindSections M N.presheaf X)
     (hS : (ihomSubfunctor M N).sieveOfSection θ ∈ J X.unop) :
@@ -312,7 +289,7 @@ lemma isLinearSection_of_sieveOfSection_mem (hN : Presheaf.IsSheaf J N.presheaf)
     ← Category.assoc (θ.app Y), ← hnat, Category.assoc, ← h1]
   exact M.smul_map_assoc _ _ _
 
-/-- The underlying presheaf of `ihom M N` is a sheaf as soon as that of `N` is. -/
+/-- If `N` is a sheaf, then so is `ihom M N`. -/
 lemma isSheaf_ihom (hN : Presheaf.IsSheaf J N.presheaf) :
     Presheaf.IsSheaf J (ihom M N).presheaf := by
   refine isSheaf_of_forget_eq (G := (ihomSubfunctor M N).toFunctor) rfl ?_
@@ -377,7 +354,6 @@ restriction of `l`. -/
     (curryApp α l).app Y m
       = α.app (op Y.unop.left) (m ⊗ₜ (L.restrictₛₗ Y.unop.hom.op l)) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The section `curryApp α l` is linear. -/
 lemma isLinearSection_curryApp (α : M ⊗ L ⟶ N) {X : Cᵒᵖ} (l : L.obj X) :
     IsLinearSection M N (curryApp α l) := fun Y r ↦ by
@@ -407,7 +383,6 @@ lemma curryApp_add (α : M ⊗ L ⟶ N) {X : Cᵒᵖ} (l₁ l₂ : L.obj X) :
     ((congrArg (fun x ↦ m ⊗ₜ x) (map_add (L.restrictₛₗ Y.unop.hom.op) l₁ l₂)).trans
       (TensorProduct.tmul_add m _ _))).trans h2
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `curryApp α` commutes with scalar multiplication. -/
 lemma curryApp_smul (α : M ⊗ L ⟶ N) {X : Cᵒᵖ} (r : R₀.obj X) (l : L.obj X) :
     curryApp α (r • l) = r • curryApp α l := by
@@ -580,9 +555,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
   [HasWeakSheafify J AddCommGrpCat.{max u v w}]
 
-/-- The class of morphisms of presheaves of modules whose underlying morphism of presheaves of
-abelian groups is in `J.W` is exactly the class of morphisms which are left-orthogonal to the
-presheaves of modules whose underlying presheaf is a sheaf. -/
+/-- The morphisms of presheaves of modules that are isomorphisms after sheafification are those that
+are left orthogonal to the sheaves. -/
 lemma W_inverseImage_toPresheaf_eq_isLocal :
     J.W.inverseImage (toPresheaf.{max u v w} R.obj) =
       ObjectProperty.isLocal (fun N : PresheafOfModules.{max u v w} R.obj =>
@@ -593,9 +567,8 @@ lemma W_inverseImage_toPresheaf_eq_isLocal :
   ext N
   exact ⟨fun ⟨F, hF⟩ ↦ hF ▸ F.isSheaf, fun h ↦ ⟨⟨N, h⟩, rfl⟩⟩
 
-/-- A morphism `f : M₁ ⟶ M₂` of presheaves of modules has underlying morphism in `J.W` if and
-only if precomposition with `f` is bijective on morphisms into every presheaf of modules whose
-underlying presheaf is a sheaf. -/
+/-- A morphism `f` of presheaves of modules is an isomorphism after sheafification if and only if
+composition with `f` is bijective on the morphisms into every sheaf. -/
 lemma W_inverseImage_toPresheaf_iff {M₁ M₂ : PresheafOfModules.{max u v w} R.obj} (f : M₁ ⟶ M₂) :
     J.W.inverseImage (toPresheaf.{max u v w} R.obj) f ↔
       ∀ (N : PresheafOfModules.{max u v w} R.obj), Presheaf.IsSheaf J N.presheaf →
@@ -615,9 +588,7 @@ lemma W_inverseImage_toPresheaf_iff'
         Presheaf.IsSheaf J N.presheaf → Function.Bijective (fun (g : M₂ ⟶ N) ↦ f ≫ g) :=
   W_inverseImage_toPresheaf_iff (DCAG.SheafOfModules.Tensor.ringSheaf S) f
 
-/-- Left whiskering by a presheaf of modules preserves the class of morphisms whose underlying
-morphism of presheaves of abelian groups is in `J.W`. A sectionwise proof fails, since
-tensoring is not left exact; the proof goes through the internal-hom adjunction instead. -/
+/-- If `g` is an isomorphism after sheafification, then so is `M ◁ g`. -/
 lemma W_inverseImage_toPresheaf_whiskerLeft
     [J.HasSheafCompose (forget₂ CommRingCat RingCat.{max u v w})]
     (M : PresheafOfModules.{max u v w} (S.obj ⋙ forget₂ CommRingCat RingCat))
@@ -634,10 +605,8 @@ lemma W_inverseImage_toPresheaf_whiskerLeft
     (((W_inverseImage_toPresheaf_iff' S g).1 hg (ihom M N) (isSheaf_ihom M N hN)).comp
       ihomHomEquiv.bijective)
 
-/-- The class of morphisms of presheaves of modules over a sheaf of commutative rings which are
-local isomorphisms of the underlying presheaves of abelian groups is monoidal. This is the input
-needed to transport the symmetric monoidal structure on `PresheafOfModules` along module
-sheafification. -/
+/-- The morphisms of presheaves of modules that are isomorphisms after sheafification are stable
+under the tensor product. -/
 instance isMonoidal_W_inverseImage_toPresheaf
     [J.HasSheafCompose (forget₂ CommRingCat RingCat.{max u v w})] :
     (J.W.inverseImage

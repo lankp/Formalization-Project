@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.PropertiesOfSchemes.Serre
+public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+import SchemeTheory.Divisors.FlatBaseChange
+import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
+import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
 public import Preliminaries.CommutativeAlgebra.KummerAlgebra.Defs
 public import SchemeTheory.Divisors.FittingIdeals.Basic
 public import SchemeTheory.Divisors.StrictNormalCrossings.Defs
@@ -135,7 +142,7 @@ theorem isPartOfRegularParametersAt_of_ideal_eq_span (hY : IsRegular Y)
     · exact absurd (Ideal.eq_top_of_isUnit_mem _ ho u.isUnit) (U.2.primeIdealOf _).isPrime.ne_top
     · refine ⟨t, rfl, specializes_iff_mem_closure.2 ?_⟩
       exact (notMem_basicOpen_iff_of_ideal_eq_span (ha t) hxU).1
-        ((U.2.mem_basicOpen_iff_notMem_primeIdealOf _ hxU).not_left.2 ho)
+        ((U.2.mem_basicOpen_iff_notMem_primeIdealOf _ ⟨x, hxU⟩).not_left.2 ho)
   choose t ht1 ht2 using h1
   refine isPartOfRegularParametersAt_of_embedding (C := Y.presheaf.stalk x) _ _ hrs
     ⟨fun o ↦ e ⟨⟨(t o).1, (t o).2.1⟩, ht2 o⟩, fun o o' h ↦ ?_⟩ fun o ↦ ?_
@@ -175,7 +182,7 @@ private theorem exists_specializes_of_prime [IsLocallyNoetherian Y] {U : Y.Opens
     rwa [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at this
   · rw [← hU.height_primeIdealOf hxU, hx']
     exact (IsLocalization.height_under p.primeCompl _).trans hq1
-  · rw [(hU.mem_basicOpen_iff_notMem_primeIdealOf f hxU).not_left, hx']
+  · rw [(hU.mem_basicOpen_iff_notMem_primeIdealOf f ⟨x, hxU⟩).not_left, hx']
     exact Ideal.mem_comap.trans Ideal.mem_span_singleton
 
 /-- **The factorization in the local ring.**  Let the prime elements $\xi_t$ of

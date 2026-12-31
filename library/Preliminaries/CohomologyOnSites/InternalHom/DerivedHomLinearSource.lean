@@ -8,6 +8,8 @@ module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomTriangulated
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexFunctoriality
+import all Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
 
 /-!
 # Derived internal Hom is linear over the structure sheaf in its contravariant variable
@@ -61,9 +63,9 @@ lemma homMap_globalSectionToEnd_left
   rintro ⟨U⟩
   ext s : 2
   apply ((sheafHomComplex X A B).sectionsEquiv U n).injective
-  rw [homMap_f, sectionsEquiv_homMapHom]
+  rw [homMap_f, sectionsEquiv_homDegreeMap]
   refine Cochain.ext _ _ fun p q hpq => ?_
-  refine sliceHom_ext X fun W g x => ?_
+  refine over_hom_ext X fun W g x => ?_
   have hcomp : ∀ {P Q R : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)}
       (φ : P ⟶ Q) (ψ : Q ⟶ R) (V : (Over U)ᵒᵖ) (y : P.val.obj V),
       ((φ ≫ ψ).val.app V) y = (ψ.val.app V) ((φ.val.app V) y) := fun _ _ _ _ => rfl
@@ -146,8 +148,7 @@ theorem derivedSheafHom_map_globalSectionToEnd_source
           𝟙 (DerivedCategory.Q.obj C) := fun C => by
       rw [Functor.Linear.map_smul, CategoryTheory.Functor.map_id]
     refine eq_smul_id_of_mono (c := (derivedSheafHomComparison X A₀ (kInjectiveModel X N)).hom) ?_
-    rw [← hQ A₀, derivedSheafHomComparison_naturality_id,
-      ← DCAG.Cohomology.InternalHom.homMap_eq_sheafHomComplexMap]
+    rw [← hQ A₀, derivedSheafHomComparison_naturality_id]
     simp only [homMap_globalSectionToEnd_left, hQ]
   exact map_op_smul_id_of_iso ((derivedSheafHomBifunctor X).flip.obj M) _
     (DerivedCategory.Q.objObjPreimageIso A) (hmodel (DerivedCategory.Q.objPreimage A) M)

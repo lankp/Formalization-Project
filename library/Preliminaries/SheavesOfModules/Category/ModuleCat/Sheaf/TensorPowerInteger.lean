@@ -2,128 +2,138 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerInteger.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Fppf
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import Preliminaries.CommutativeAlgebra.Ideal.GoingUpGoingDown.Defs
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.Categories.Functor.Bifunctor
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The canonical multiplication on the integer tensor powers of an invertible object
 
-Let `L` be an invertible object of a monoidal category `D`, in the sense that tensoring on the
-right by `L` is an autoequivalence `e = - ⊗ L`. Its integer tensor powers are
-`L^{⊗ n} = (e ^ n).obj (𝟙_ D)`, and Tag 01CU asserts that they carry canonical multiplication
-isomorphisms `L^{⊗ n} ⊗ L^{⊗ m} ≅ L^{⊗ (n + m)}` which are normalised by the unit and
-associativity constraints of the monoidal category and by the defining iteration in degree
-`(n, 1)`. This file constructs that multiplication and proves those normalisations, for an
-arbitrary monoidal category, and then specialises them to sheaves of modules, where the monoidal
-structure is the one of
-`Preliminaries.ModulesOnSites.Sheaf.MonoidalStrict` whose tensor product is the tensor
-product sheaf of Tag 01CA.
-
-The whole development rests on two inputs which are proved elsewhere: the addition law
-`CategoryTheory.Equivalence.powAdd` for the integer powers of an autoequivalence together with its
-cocycle identity `powAdd_assoc` (in `Preliminaries.Categories.Equivalence.Pow`), and the
-coherence of the tensor product sheaf (in
-`Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence`). What this file adds is the
-bridge between the two: the comparison `powFunctorIso` identifying the `n`-fold iterate of
-`- ⊗ L` with `- ⊗ L^{⊗ n}`, and the three inductions on the exponent which turn statements about
-composites of functors into statements about tensor products of objects.
-
 ## Main definitions
 
-The general development lives in `DCAG.MonoidalCategory`, the sheaf-theoretic specialisation in
-`DCAG.SheafOfModules.TensorPower`.
-
-* `DCAG.MonoidalCategory.pow`: the `n`th tensor power `L^{⊗ n}` of an invertible object, for
-  `n : ℤ`.
-* `DCAG.MonoidalCategory.powSuccIso`: the successor comparison `L^{⊗ n} ⊗ L ≅ L^{⊗ p}` for
-  `n + 1 = p`.
-* `DCAG.MonoidalCategory.powFunctorIso`: **tensoring `n` times by `L` is tensoring once by
-  `L^{⊗ n}`**, `(e ^ n).functor ≅ - ⊗ L^{⊗ n}`. This is the comparison the whole file turns on.
-* `DCAG.MonoidalCategory.mul` and `DCAG.SheafOfModules.TensorPower.mulIso`: **the canonical
-  multiplication** `L^{⊗ n} ⊗ L^{⊗ m} ≅ L^{⊗ p}` for `n + m = p`.
-* `DCAG.MonoidalCategory.powOneIso`, `powLeftUnitor`, `powRightUnitor`, `powAppOne`,
-  `powAppUnit`: the unit constraints and the values of `powFunctorIso` at the exponents `0` and
-  `1`, named so that their ascribed types use the tensor-power spelling; see the implementation
-  notes.
-* `DCAG.MonoidalCategory.mulConj` and `mulFunctorConj`: the two sides of the key compatibility,
-  the multiplication and the addition law read as comparisons of right-tensor functors.
+* `DCAG.MonoidalCategory.tensorRightMapIso`: Transport of right-tensoring along an isomorphism of
+  the tensor factor.
+* `DCAG.MonoidalCategory.cancelRightEquiv`: Cancellation of an equivalence composed on the right.
+* `DCAG.MonoidalCategory.tensorRightEquiv`: the autoequivalence given by tensoring on the right by
+  an invertible object.
+* `DCAG.MonoidalCategory.pow`: the `n`th tensor power of an invertible object, for `n : ℤ`.
+* `DCAG.MonoidalCategory.powSuccFunctorIso`: the successor comparison `(e ^ n).functor ⋙ - ⊗ L ≅ (e
+  ^ p).functor` for the iterated autoequivalence `e = tensorRightEquiv L`, where `n + 1 = p`.
+* `DCAG.MonoidalCategory.powSuccIso`: the successor comparison for tensor powers.
+* `DCAG.MonoidalCategory.powStepIso`: tensoring on the right by `L^{⊗ (n+1)}` is tensoring by `L^{⊗
+  n}` and then by `L`.
+* `DCAG.MonoidalCategory.powFunctorIsoNat`: the comparison `(e ^ k).functor ≅ - ⊗ L^{⊗ k}` at a
+  natural exponent `k`, where `e = tensorRightEquiv L`.
+* `DCAG.MonoidalCategory.powFunctorIsoPred`: One step down in the exponent, by cancelling the
+  equivalence `- ⊗ L`.
+* `DCAG.MonoidalCategory.powFunctorIsoNegSucc`: the comparison `(e ^ n).functor ≅ - ⊗ L^{⊗ n}` at a
+  negative exponent `n = -(k + 1)`, where `e = tensorRightEquiv L`.
+* `DCAG.MonoidalCategory.powFunctorIso`: tensoring `n` times by `L` is tensoring once by `L^{⊗ n}`.
+* `DCAG.MonoidalCategory.powFunctorIsoApp`: `powFunctorIso` evaluated at an object, with its target
+  written as a tensor product.
+* `DCAG.MonoidalCategory.powAddIso`: the addition law for the iterated autoequivalence, evaluated at
+  the unit.
+* `DCAG.MonoidalCategory.mul`: the multiplication isomorphism of the integer tensor powers.
+* `DCAG.MonoidalCategory.powOneIso`: the first tensor power is `L`, via the left unit constraint.
+* `DCAG.MonoidalCategory.powRightUnitor`: the right unit constraint, with the unit written as the
+  zeroth tensor power.
+* `DCAG.MonoidalCategory.powLeftUnitor`: the left unit constraint, with the unit written as the
+  zeroth tensor power.
+* `DCAG.MonoidalCategory.powAppOne`: `powFunctorIso` at the exponent one, with its source written as
+  a tensor product.
+* `DCAG.MonoidalCategory.powAppUnit`: `powFunctorIso` at the tensor unit, with its source written as
+  the tensor power.
+* `DCAG.MonoidalCategory.powAddZeroLeftIso`: the addition law at left exponent zero, with both ends
+  written as the tensor power.
+* `DCAG.MonoidalCategory.mulConj`: the multiplication, conjugated into a comparison of the two
+  right-tensor functors.
+* `DCAG.MonoidalCategory.mulFunctorConj`: the addition law for the iterated autoequivalence,
+  conjugated the same way.
+* `DCAG.MonoidalCategory.mulConjStep`: the conjugation by which the two sides of the key
+  compatibility both recurse.
 
 ## Main results
 
-* `DCAG.MonoidalCategory.powFunctorIso_succ`: **the uniform recursion.** `powFunctorIso` is
-  built by two separate recursions, upwards from the exponent `0` and downwards from it, but it
-  satisfies one and the same one-step recursion at *every* integer exponent. All three inductions
-  below are run against this single statement rather than against the two constructions.
-* `DCAG.MonoidalCategory.mul_zero_right` and `mul_one_right`: multiplication by the zeroth power
-  on the right is the right unit constraint, and multiplication by the first power is the
-  successor comparison of the defining iteration. The latter is the normalisation which removes
-  the cocycle ambiguity from the multiplication.
-* `DCAG.MonoidalCategory.powAppUnit_hom` and `mul_zero_left`: **multiplication by the zeroth
-  power on the left is the left unit constraint.** This is an induction on the exponent whose two
-  one-step cases are both `leftUnitor_powSucc`, itself the unit coherence `leftUnitor_tensor`
-  together with naturality of the left unit constraint.
-* `DCAG.MonoidalCategory.mul_succ_hom`: **the multiplication satisfies the one-step recursion in
-  its right exponent**, which is the precise content of the assertion in Tag 01CU that
-  associativity determines the multiplication in every degree from its value in degree `(n, 1)`.
-* `DCAG.MonoidalCategory.mulConj_eq`: **the key compatibility.** The multiplication, read as a
-  comparison of right-tensor functors, *is* the addition law for the powers of `- ⊗ L`. It is an
-  induction on the exponent whose one-step cases are `mulConj_succ` and `mulFunctorConj_succ`,
-  and whose residual coherence is `conj_step_mul` (the pentagon) and `conj_step_functor`
-  (`whisker_exchange` and naturality of the associativity constraint).
-* `DCAG.MonoidalCategory.mul_assoc`: **associativity of the multiplication**, against the
-  associativity constraint of the monoidal category. It is the cocycle identity
-  `CategoryTheory.Equivalence.powAdd_assoc` read through `mulConj_eq`.
-* `DCAG.SheafOfModules.TensorPower.tensorRightFunctor_eq` and `tensorPower_eq_pow`: the
-  right-tensor functor and the integer tensor powers of Tag 01CU *are* those of the invertible
-  object `L` in the monoidal category of sheaves of modules, so the general development above is
-  a development about Tag 01CU and not merely an analogue of one.
-
-## Implementation notes
-
-What is *forced*. Every statement here is at the level of objects, morphisms and the equivalence
-API, and none computes on sections. That is forced twice over: for `n < 0` the power `e ^ n`
-applies a *chosen* quasi-inverse, so it has no description in terms of objects, let alone
-sections; and the associativity and unit constraints of the tensor product sheaf come from
-sheafification and have no sectionwise formula either. The universes are those of
-`Preliminaries.ModulesOnSites.Sheaf.Monoidal`: the site `C : Type u` with
-`Category.{v} C` is arbitrary, while the ring sheaf and the modules share the single universe `w`,
-because Mathlib's monoidal structure on presheaves of modules is stated only in that form.
-**Nothing is narrowed**; in particular no `GrothendieckTopology.HasSheafCompose` hypothesis is
-used, and invertibility is taken in the form `(tensorRight L).IsEquivalence`, which
-`isEquivalence_tensorRight_iff` identifies with the hypothesis of
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPower`.
-
-What is *chosen*: the **spelling discipline**, and it is not cosmetic. `pow L 0` is definitionally
-`𝟙_ D`, `pow L 1` is definitionally `𝟙_ D ⊗ L`, and `((tensorRight L).asEquivalence ^ 1).functor`
-is definitionally `tensorRight L` — but none of these is definitional *syntactically*, and a
-composite mixing two such spellings is not type-correct at `implicit` transparency, after which
-`rw` and `simp` refuse to fire on it with no error that names the cause. Every constraint
-occurring at a literal exponent is therefore given a name whose ascribed type uses the
-tensor-power spelling (`powOneIso`, `powLeftUnitor`, `powRightUnitor`, `powAppOne`, `powAppUnit`,
-`powSuccFunctorIso`), each proof works at the level of morphisms rather than of isomorphisms
-(where a rewrite cannot change the ambient type), and the one place where the reduced spelling is
-needed — the pure coherence residue at the exponents `0` and `1` — is reached by `change` and then
-discharged by the `monoidal` tactic.
-
-Also *chosen*: the exponents are carried as an explicit target together with an equation
-(`mul L n m p (h : n + m = p)` rather than `mul L n m` landing in `pow L (n + m)`). This is the
-`shiftFunctorAdd'` idiom of `CategoryTheory.Shift.Basic`, inherited from
-`Preliminaries.Categories.Equivalence.Pow`, and it is what keeps the associativity statement
-free of reindexing isomorphisms: in this form `mul_assoc` has no transport in it at all.
-
-The commutativity normalisation of Tag 01CU — that the multiplication agrees with itself after the
-symmetry constraint — is **not** proved here. It is not a consequence of the symmetric monoidal
-axioms: in a general symmetric monoidal category an invertible object only satisfies `β² = 1`, with
-super vector spaces as the counterexample, so the normalisation needs the rank-one local structure
-of an invertible sheaf of modules. That input is available, as
-`DCAG.Algebra.Category.ModuleCat.Sheaf.TensorPowerConstraints.braidingScalar_eq_id`, which
-gives the symmetry constraint on `L^{⊗ n} ⊗ L^{⊗ n}` for every `n`; what is missing is the
-two-variable induction, from the diagonal to the off-diagonal degrees, which consumes
-`DCAG.SheafOfModules.tensorSheafBraiding_hexagon_forward` and `mul_assoc` at each step.
+* `DCAG.MonoidalCategory.tensorRightMapIso_hom_app`: the component of `tensorRightMapIso i` at `X`
+  is `X ◁ i.hom`.
+* `DCAG.MonoidalCategory.tensorRightMapIso_inv_app`: the inverse component of `tensorRightMapIso i`
+  at `X` is `X ◁ i.inv`.
+* `DCAG.MonoidalCategory.map_cancelRightEquiv_hom_app`: Applying `F` to a component of
+  `cancelRightEquiv F i` recovers the component of `i`.
+* `DCAG.MonoidalCategory.isoWhiskerRight_cancelRightEquiv`: Whiskering `cancelRightEquiv F i` on the
+  right by `F` recovers `i`.
+* `DCAG.MonoidalCategory.pow_functor_congr`: equal autoequivalences have equal integer powers.
+* `DCAG.MonoidalCategory.powFunctorIso_succ`: the uniform recursion for `powFunctorIso`, valid at
+  every integer exponent.
+* `DCAG.MonoidalCategory.powAppOne_eq`: the first-power comparison: `L^{⊗ 1}` sits inside the tensor
+  product via the left unit constraint of `L`.
+* `DCAG.MonoidalCategory.mul_zero_right`: multiplication by the zeroth power on the right is the
+  right unit constraint.
+* `DCAG.MonoidalCategory.mul_one_right_eq`: multiplication by the first power, unfolded as
+  `powAppOne` followed by the successor comparison.
+* `DCAG.MonoidalCategory.mul_one_right`: multiplication by the first power is the successor
+  comparison of the defining iteration.
+* `DCAG.MonoidalCategory.leftUnitor_powSucc`: the left unit constraint of a tensor power through the
+  successor comparison.
+* `DCAG.MonoidalCategory.powAddZeroLeftIso_eq`: the addition law at left exponent zero is the
+  identity isomorphism.
+* `DCAG.MonoidalCategory.mul_zero_left_eq`: multiplication by the zeroth power on the left, unfolded
+  as the inverse of `powAppUnit` followed by `powAddZeroLeftIso`.
+* `DCAG.MonoidalCategory.mul_zero_left`: multiplication by the zeroth power on the left is the left
+  unit constraint.
+* `DCAG.MonoidalCategory.powFunctorIsoApp_succ_inv`: the component recursion for the inverse of
+  `powFunctorIsoApp`.
+* `DCAG.MonoidalCategory.powAdd_succ_right`: the recursion of the addition law in its right
+  exponent.
+* `DCAG.MonoidalCategory.conj_step_functor`: Pure coherence, with two generic morphisms: the
+  conjugation identity behind the recursion of `mulFunctorConj`.
+* `DCAG.MonoidalCategory.conj_step_mul`: Pure coherence, with two generic morphisms: the conjugation
+  identity behind the recursion of `mulConj`.
+* `DCAG.MonoidalCategory.powAdd_zero_right_app`: the component of the addition law at right exponent
+  zero is the identity.
+* `DCAG.MonoidalCategory.powFunctorIsoApp_inv_naturality`: Naturality of the inverse of
+  `powFunctorIsoApp` in the object.
+* `DCAG.MonoidalCategory.powAdd_assoc_app`: the cocycle identity
+  `CategoryTheory.Equivalence.powAdd_assoc`, evaluated at an object.
+* `DCAG.MonoidalCategory.powAddIso_assoc`: the cocycle identity for the addition law, evaluated at
+  the unit.
+* `DCAG.MonoidalCategory.mulConj_succ`: the recursion of `mulConj` in its right exponent.
+* `DCAG.MonoidalCategory.mulFunctorConj_succ`: the recursion of `mulFunctorConj` in its right
+  exponent.
+* `DCAG.MonoidalCategory.mulConj_eq`: the key compatibility.
+* `DCAG.MonoidalCategory.mul_assoc`: Associativity of the canonical multiplication, against the
+  associativity constraint of the monoidal category.
+* `DCAG.SheafOfModules.TensorPower.tensorRightFunctor_eq`: the right-tensor functor is that of the
+  monoidal structure.
+* `DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRight_iff`: tensoring on the right by `L` is
+  an equivalence if and only if `L` is invertible in the monoidal category.
+* `DCAG.SheafOfModules.TensorPower.tensorPower_eq_pow`: the integer tensor powers of `L` are those
+  of the invertible object `L` of the monoidal category.
 
 ## References
 
@@ -161,8 +171,8 @@ omit [MonoidalCategory D] in
 /-- Cancellation of an equivalence composed on the right. -/
 noncomputable def cancelRightEquiv (F : D ⥤ D) [F.IsEquivalence] {P Q : D ⥤ D}
     (i : P ⋙ F ≅ Q ⋙ F) : P ≅ Q :=
-  NatIso.ofComponents (fun X => F.preimageIso (i.app X))
-    (fun {X Y} f => F.map_injective (by
+  NatIso.ofComponents (fun X ↦ F.preimageIso (i.app X))
+    (fun {X Y} f ↦ F.map_injective (by
       rw [F.map_comp, F.map_comp, Functor.preimageIso_hom,
         Functor.preimageIso_hom, Functor.map_preimage, Functor.map_preimage]
       exact i.hom.naturality f))
@@ -184,8 +194,7 @@ theorem isoWhiskerRight_cancelRightEquiv (F : D ⥤ D) [F.IsEquivalence] {P Q : 
   exact map_cancelRightEquiv_hom_app F i X
 
 omit [MonoidalCategory D] in
-/-- Equal autoequivalences have equal integer powers. The two `IsEquivalence` arguments are
-propositions, so after substituting the equality they are definitionally equal. -/
+/-- Equal autoequivalences have equal integer powers. -/
 theorem pow_functor_congr {F G : D ⥤ D} [F.IsEquivalence] [G.IsEquivalence] (h : F = G) (n : ℤ) :
     (F.asEquivalence ^ n).functor = (G.asEquivalence ^ n).functor := by
   subst h
@@ -220,8 +229,8 @@ noncomputable def powStepIso (n p : ℤ) (h : n + 1 = p) :
         CategoryTheory.MonoidalCategory.tensorRight L :=
   (tensorRightMapIso (powSuccIso L n p h)).symm ≪≫ tensorRightTensor (pow L n) L
 
-/-- The comparison `(e ^ k).functor ≅ - ⊗ L^{⊗ k}` at a natural exponent `k`, where
-`e = tensorRightEquiv L`. -/
+/-- The comparison `(e ^ k).functor ≅ - ⊗ L^{⊗ k}` at a natural exponent `k`, where `e =
+tensorRightEquiv L`. -/
 noncomputable def powFunctorIsoNat : (k : ℕ) →
     (((tensorRightEquiv L) ^ (Int.ofNat k)).functor ≅
       CategoryTheory.MonoidalCategory.tensorRight (pow L (Int.ofNat k)))
@@ -240,8 +249,8 @@ noncomputable def powFunctorIsoPred (n p : ℤ) (h : n + 1 = p)
   cancelRightEquiv (CategoryTheory.MonoidalCategory.tensorRight L)
     (powSuccFunctorIso L n p h ≪≫ x ≪≫ powStepIso L n p h)
 
-/-- The comparison `(e ^ n).functor ≅ - ⊗ L^{⊗ n}` at a negative exponent `n = -(k + 1)`, where
-`e = tensorRightEquiv L`. -/
+/-- The comparison `(e ^ n).functor ≅ - ⊗ L^{⊗ n}` at a negative exponent `n = -(k + 1)`, where `e =
+tensorRightEquiv L`. -/
 noncomputable def powFunctorIsoNegSucc : (k : ℕ) →
     (((tensorRightEquiv L) ^ (Int.negSucc k)).functor ≅
       CategoryTheory.MonoidalCategory.tensorRight (pow L (Int.negSucc k)))
@@ -255,7 +264,7 @@ noncomputable def powFunctorIso : (n : ℤ) →
   | Int.ofNat k => powFunctorIsoNat L k
   | Int.negSucc k => powFunctorIsoNegSucc L k
 
-/-- **The uniform recursion for `powFunctorIso`**, valid at every integer exponent. -/
+/-- The uniform recursion for `powFunctorIso`, valid at every integer exponent. -/
 theorem powFunctorIso_succ (n p : ℤ) (h : n + 1 = p) :
     powFunctorIso L p =
       (powSuccFunctorIso L n p h).symm ≪≫
@@ -263,18 +272,18 @@ theorem powFunctorIso_succ (n p : ℤ) (h : n + 1 = p) :
           (CategoryTheory.MonoidalCategory.tensorRight L) ≪≫
         (powStepIso L n p h).symm := by
   by_cases hn : 0 ≤ n
-  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by omega⟩
-    obtain rfl : p = ((k + 1 : ℕ) : ℤ) := by omega
+  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = (k : ℤ) := ⟨n.toNat, by lia⟩
+    obtain rfl : p = ((k + 1 : ℕ) : ℤ) := by lia
     rfl
-  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = Int.negSucc k := ⟨(-n - 1).toNat, by omega⟩
+  · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = Int.negSucc k := ⟨(-n - 1).toNat, by lia⟩
     have hp : powFunctorIso L (Int.negSucc k) =
         powFunctorIsoPred L (Int.negSucc k) p h (powFunctorIso L p) := by
       cases k with
       | zero =>
-          obtain rfl : p = (0 : ℤ) := by omega
+          obtain rfl : p = (0 : ℤ) := by lia
           rfl
       | succ j =>
-          obtain rfl : p = Int.negSucc j := by omega
+          obtain rfl : p = Int.negSucc j := by lia
           rfl
     rw [hp, powFunctorIsoPred, isoWhiskerRight_cancelRightEquiv]
     simp [Iso.trans_assoc]
@@ -289,17 +298,14 @@ noncomputable def powAddIso (n m p : ℤ) (h : n + m = p) :
     ((tensorRightEquiv L) ^ m).functor.obj (pow L n) ≅ pow L p :=
   (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) n m p h).app (𝟙_ D)
 
-/-- **The multiplication isomorphism of the integer tensor powers.** -/
+/-- The multiplication isomorphism of the integer tensor powers. -/
 noncomputable def mul (n m p : ℤ) (h : n + m = p) : pow L n ⊗ pow L m ≅ pow L p :=
   (powFunctorIsoApp L m (pow L n)).symm ≪≫ powAddIso L n m p h
 
-/-! ### Ascribed spellings of the unit constraints
+/-! ### The unit constraints in the degrees `0` and `1`
 
-`pow L 0` is definitionally `𝟙_ D` and `pow L 1` is definitionally `𝟙_ D ⊗ L`, but neither is
-syntactically so; likewise `((tensorRightEquiv L) ^ 1).functor.obj X` is definitionally `X ⊗ L`.
-Mixing two such spellings in one composite produces a term which is not type-correct at `implicit`
-transparency, and then `rw` and `simp` silently refuse to fire on it. Every constraint occurring at
-a literal exponent is therefore given a name whose ascribed type uses the tensor-power spelling. -/
+`pow L 0` is `𝟙_ D` and `pow L 1` is `𝟙_ D ⊗ L` by unfolding, not syntactically; the constraints are
+named with their types in terms of `pow`. -/
 
 /-- The first tensor power is `L`, via the left unit constraint. -/
 noncomputable def powOneIso : pow L 1 ≅ L := λ_ L
@@ -324,7 +330,7 @@ theorem powFunctorIsoApp_succ_hom (n p : ℤ) (h : n + 1 = p) (X : D) :
   simp [powFunctorIsoApp]
 
 /-- The first-power comparison: `L^{⊗ 1}` sits inside the tensor product via the left unit
-constraint of `L`. It is the triangle identity. -/
+constraint of `L`. -/
 theorem powAppOne_eq (X : D) : powAppOne L X = whiskerLeftIso X (powOneIso L).symm := by
   apply Iso.ext
   change (powFunctorIsoApp L 1 X).hom = X ◁ (powOneIso L).inv
@@ -347,7 +353,7 @@ theorem powAddIso_zero_left_hom (n : ℤ) (h : 0 + n = n) :
   (NatTrans.congr_app (congrArg Iso.hom
     (CategoryTheory.Equivalence.powAdd_zero_left (tensorRightEquiv L) n)) (𝟙_ D)).trans rfl
 
-/-- **Multiplication by the zeroth power on the right is the right unit constraint.** -/
+/-- Multiplication by the zeroth power on the right is the right unit constraint. -/
 theorem mul_zero_right (n : ℤ) (h : n + 0 = n) :
     mul L n 0 n h = powRightUnitor L (pow L n) := by
   apply Iso.ext
@@ -356,13 +362,12 @@ theorem mul_zero_right (n : ℤ) (h : n + 0 = n) :
   rw [powAddIso_zero_right_hom]
   simp
 
-/-- Multiplication by the first power, unfolded as `powAppOne` followed by the successor
-comparison. -/
+/-- Multiplication by the first power, unfolded as `powAppOne` followed by the successor comparison.
+-/
 theorem mul_one_right_eq (n p : ℤ) (h : n + 1 = p) :
     mul L n 1 p h = (powAppOne L (pow L n)).symm ≪≫ powSuccIso L n p h := rfl
 
-/-- **Multiplication by the first power is the successor comparison** of the defining
-iteration. -/
+/-- Multiplication by the first power is the successor comparison of the defining iteration. -/
 theorem mul_one_right (n p : ℤ) (h : n + 1 = p) :
     mul L n 1 p h = whiskerLeftIso (pow L n) (powOneIso L) ≪≫ powSuccIso L n p h := by
   rw [mul_one_right_eq, powAppOne_eq]
@@ -373,16 +378,14 @@ theorem mul_one_right (n p : ℤ) (h : n + 1 = p) :
 noncomputable def powAppUnit (n : ℤ) : pow L n ≅ pow L 0 ⊗ pow L n :=
   powFunctorIsoApp L n (pow L 0)
 
-/-- The component recursion at the tensor unit, in the tensor-power spelling. -/
+/-- The recursion for the component at the tensor unit. -/
 theorem powAppUnit_succ_hom (n p : ℤ) (h : n + 1 = p) :
     (powAppUnit L p).hom =
       (powSuccIso L n p h).inv ≫ ((powAppUnit L n).hom ▷ L) ≫
         (α_ (pow L 0) (pow L n) L).hom ≫ (pow L 0 ◁ (powSuccIso L n p h).hom) :=
   powFunctorIsoApp_succ_hom L n p h (pow L 0)
 
-/-- The one-step identity behind the left unit normalisation: the left unit constraint of a tensor
-power, read through the successor comparison. It is `leftUnitor_tensor` together with naturality of
-the left unit constraint. -/
+/-- The left unit constraint of a tensor power through the successor comparison. -/
 theorem leftUnitor_powSucc (n p : ℤ) (h : n + 1 = p) :
     ((powLeftUnitor L (pow L n)).inv ▷ L) ≫ (α_ (pow L 0) (pow L n) L).hom ≫
         (pow L 0 ◁ (powSuccIso L n p h).hom) =
@@ -408,10 +411,8 @@ private theorem powAppUnit_hom_iff (n p : ℤ) (h : n + 1 = p) :
     rw [H, key]
     simp
 
-/-- **The left unit normalisation, in its functorial form**: `powFunctorIso` at the tensor unit is
-the inverse of the left unit constraint of the tensor power. This is the single statement to which
-the left unit normalisation of Tag 01CU reduces, and it is an induction on the exponent whose two
-one-step cases are both `leftUnitor_powSucc`. -/
+/-- The left unit normalisation, in its functorial form: `powFunctorIso` at the tensor unit is the
+inverse of the left unit constraint of the tensor power. -/
 theorem powAppUnit_hom (n : ℤ) :
     (powAppUnit L n).hom = (powLeftUnitor L (pow L n)).inv := by
   induction n using Int.induction_on with
@@ -420,7 +421,7 @@ theorem powAppUnit_hom (n : ℤ) :
       exact MonoidalCategory.unitors_inv_equal.symm
   | succ i ih =>
       exact (powAppUnit_hom_iff L i (i + 1) rfl).2 ih
-  | pred i ih => exact (powAppUnit_hom_iff L (-(i : ℤ) - 1) (-(i : ℤ)) (by omega)).1 ih
+  | pred i ih => exact (powAppUnit_hom_iff L (-(i : ℤ) - 1) (-(i : ℤ)) (by lia)).1 ih
 
 /-- The addition law at left exponent zero, with both ends written as the tensor power. -/
 noncomputable def powAddZeroLeftIso (n : ℤ) (h : 0 + n = n) : pow L n ≅ pow L n :=
@@ -430,12 +431,12 @@ noncomputable def powAddZeroLeftIso (n : ℤ) (h : 0 + n = n) : pow L n ≅ pow 
 theorem powAddZeroLeftIso_eq (n : ℤ) (h : 0 + n = n) : powAddZeroLeftIso L n h = Iso.refl _ :=
   Iso.ext (powAddIso_zero_left_hom L n h)
 
-/-- Multiplication by the zeroth power on the left, unfolded as the inverse of `powAppUnit`
-followed by `powAddZeroLeftIso`. -/
+/-- Multiplication by the zeroth power on the left, unfolded as the inverse of `powAppUnit` followed
+by `powAddZeroLeftIso`. -/
 theorem mul_zero_left_eq (n : ℤ) (h : 0 + n = n) :
     mul L 0 n n h = (powAppUnit L n).symm ≪≫ powAddZeroLeftIso L n h := rfl
 
-/-- **Multiplication by the zeroth power on the left is the left unit constraint.** -/
+/-- Multiplication by the zeroth power on the left is the left unit constraint. -/
 theorem mul_zero_left (n : ℤ) (h : 0 + n = n) :
     mul L 0 n n h = powLeftUnitor L (pow L n) := by
   rw [mul_zero_left_eq, powAddZeroLeftIso_eq, Iso.trans_refl]
@@ -455,22 +456,21 @@ theorem powFunctorIsoApp_succ_inv (n p : ℤ) (h : n + 1 = p) (X : D) :
     powFunctorIsoApp_succ_hom L n p h X]
   simp
 
-/-- **The addition law satisfies the one-step recursion in its right exponent.** It is the cocycle
-identity `CategoryTheory.Equivalence.powAdd_assoc` at right exponent one. -/
+/-- The recursion of the addition law in its right exponent. -/
 theorem powAdd_succ_right (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k')
     (ht : t + 1 = t') (X : D) :
     ((CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k t h).hom.app X ▷ L) ≫
         (powSuccFunctorIso L t t' ht).hom.app X =
       (powSuccFunctorIso L k k' hk).hom.app (((tensorRightEquiv L) ^ m).functor.obj X) ≫
         (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k' t'
-          (by omega)).hom.app X := by
+          (by lia)).hom.app X := by
   have hassoc := CategoryTheory.Equivalence.powAdd_assoc (tensorRightEquiv L) m k 1 t k' t' h hk ht
   exact NatTrans.congr_app (congrArg Iso.hom hassoc) X
 
 /-- The inverted form of `powAdd_succ_right`: the addition law at right exponent `k + 1`. -/
 private theorem powAdd_succ_right_inv_app (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k')
     (ht : t + 1 = t') (X : D) :
-    (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k' t' (by omega)).hom.app X =
+    (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k' t' (by lia)).hom.app X =
       (powSuccFunctorIso L k k' hk).inv.app (((tensorRightEquiv L) ^ m).functor.obj X) ≫
         ((CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k t h).hom.app X ▷ L) ≫
           (powSuccFunctorIso L t t' ht).hom.app X := by
@@ -482,16 +482,12 @@ addition law. -/
 theorem mul_hom (n m p : ℤ) (h : n + m = p) :
     (mul L n m p h).hom = (powFunctorIsoApp L m (pow L n)).inv ≫ (powAddIso L n m p h).hom := rfl
 
-/-- **The canonical multiplication satisfies the one-step recursion in its right exponent.** This
-is the precise sense in which, as Tag 01CU puts it, the value of the multiplication in degree
-`(n, 1)` together with associativity determines it in every degree: the recursion identifies
-`L^{⊗ m} ⊗ L^{⊗ (k+1)} ≅ L^{⊗ (t+1)}` with the composite
-`L^{⊗ m} ⊗ (L^{⊗ k} ⊗ L) ≅ (L^{⊗ m} ⊗ L^{⊗ k}) ⊗ L ≅ L^{⊗ t} ⊗ L ≅ L^{⊗ (t+1)}`. -/
+/-- The recursion of the multiplication in its right exponent. -/
 theorem mul_succ_hom (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k') (ht : t + 1 = t') :
-    (mul L m k' t' (by omega)).hom =
+    (mul L m k' t' (by lia)).hom =
       (pow L m ◁ (powSuccIso L k k' hk).inv) ≫ (α_ (pow L m) (pow L k) L).inv ≫
         ((mul L m k t h).hom ▷ L) ≫ (powSuccIso L t t' ht).hom := by
-  have hP : (powAddIso L m k' t' (by omega)).hom =
+  have hP : (powAddIso L m k' t' (by lia)).hom =
       (powSuccFunctorIso L k k' hk).inv.app (pow L m) ≫
         ((powAddIso L m k t h).hom ▷ L) ≫ (powSuccIso L t t' ht).hom :=
     powAdd_succ_right_inv_app L m k t k' t' h hk ht (𝟙_ D)
@@ -501,8 +497,7 @@ theorem mul_succ_hom (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k') (ht :
 /-! ### The key compatibility, and associativity -/
 omit [(CategoryTheory.MonoidalCategory.tensorRight L).IsEquivalence] in
 /-- Pure coherence, with two generic morphisms: the conjugation identity behind the recursion of
-`mulFunctorConj`. It is `whisker_exchange` followed by naturality of the associativity constraint
-in its first variable. -/
+`mulFunctorConj`. -/
 @[reassoc]
 theorem conj_step_functor {W Y A B' : D} (g : W ⟶ Y) (f : B' ⟶ A ⊗ L) :
     (g ▷ B') ≫ (Y ◁ f) ≫ (α_ Y A L).inv =
@@ -511,7 +506,7 @@ theorem conj_step_functor {W Y A B' : D} (g : W ⟶ Y) (f : B' ⟶ A ⊗ L) :
 
 omit [(CategoryTheory.MonoidalCategory.tensorRight L).IsEquivalence] in
 /-- Pure coherence, with two generic morphisms: the conjugation identity behind the recursion of
-`mulConj`. It is the pentagon together with naturality of the associativity constraint. -/
+`mulConj`. -/
 @[reassoc]
 theorem conj_step_mul {X B A A' T : D} (f : A' ⟶ A ⊗ L) (u : B ⊗ A ⟶ T) :
     (α_ X B A').hom ≫ (X ◁ (B ◁ f)) ≫ (X ◁ (α_ B A L).inv) ≫ (X ◁ (u ▷ L)) ≫
@@ -540,7 +535,7 @@ theorem powAdd_assoc_app (n m k p t s : ℤ) (h₁ : n + m = p) (h₂ : m + k = 
         (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) p k s h₃).hom.app X =
       (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k t h₂).hom.app
           (((tensorRightEquiv L) ^ n).functor.obj X) ≫
-        (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) n t s (by omega)).hom.app X :=
+        (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) n t s (by lia)).hom.app X :=
   NatTrans.congr_app (congrArg Iso.hom
     (CategoryTheory.Equivalence.powAdd_assoc (tensorRightEquiv L) n m k p t s h₁ h₂ h₃)) X
 
@@ -549,7 +544,7 @@ theorem powAddIso_assoc (n m k p t s : ℤ) (h₁ : n + m = p) (h₂ : m + k = t
     ((tensorRightEquiv L) ^ k).functor.map (powAddIso L n m p h₁).hom ≫
         (powAddIso L p k s h₃).hom =
       (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) m k t h₂).hom.app (pow L n) ≫
-        (powAddIso L n t s (by omega)).hom :=
+        (powAddIso L n t s (by lia)).hom :=
   powAdd_assoc_app L n m k p t s h₁ h₂ h₃ (𝟙_ D)
 
 /-- The multiplication, conjugated into a comparison of the two right-tensor functors. -/
@@ -569,10 +564,10 @@ noncomputable def mulConjStep (m k k' : ℤ) (hk : k + 1 = k') (X : D) :
     ((X ⊗ pow L m) ⊗ pow L k) ⊗ L ≅ (X ⊗ pow L m) ⊗ pow L k' :=
   α_ (X ⊗ pow L m) (pow L k) L ≪≫ whiskerLeftIso (X ⊗ pow L m) (powSuccIso L k k' hk)
 
-/-- The one-step recursion of `mulConj` in its right exponent. -/
+/-- The recursion of `mulConj` in its right exponent. -/
 theorem mulConj_succ (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k') (ht : t + 1 = t')
     (X : D) :
-    mulConj L m k' t' (by omega) X =
+    mulConj L m k' t' (by lia) X =
       (mulConjStep L m k k' hk X).inv ≫ (mulConj L m k t h X ▷ L) ≫
         (powSuccFunctorIso L t t' ht).hom.app X := by
   rw [mulConj, mul_succ_hom L m k t k' t' h hk ht, powFunctorIsoApp_succ_inv L t t' ht X,
@@ -582,10 +577,10 @@ theorem mulConj_succ (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k') (ht :
   rw [← whiskerLeft_comp_assoc X (powSuccIso L t t' ht).hom (powSuccIso L t t' ht).inv,
     Iso.hom_inv_id, whiskerLeft_id, Category.id_comp, conj_step_mul_assoc]
 
-/-- The one-step recursion of `mulFunctorConj` in its right exponent. -/
+/-- The recursion of `mulFunctorConj` in its right exponent. -/
 theorem mulFunctorConj_succ (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k')
     (ht : t + 1 = t') (X : D) :
-    mulFunctorConj L m k' t' (by omega) X =
+    mulFunctorConj L m k' t' (by lia) X =
       (mulConjStep L m k k' hk X).inv ≫ (mulFunctorConj L m k t h X ▷ L) ≫
         (powSuccFunctorIso L t t' ht).hom.app X := by
   have hP' := powAdd_succ_right_inv_app L m k t k' t' h hk ht X
@@ -596,17 +591,13 @@ theorem mulFunctorConj_succ (m k t k' t' : ℤ) (h : m + k = t) (hk : k + 1 = k'
     Iso.hom_inv_id_app_assoc]
   rw [conj_step_functor_assoc]
 
-/-- **The key compatibility.** The multiplication isomorphism, read as a comparison of right-tensor
-functors, is the addition law for the powers of the autoequivalence `- ⊗ L`. Everything else about
-the multiplication follows from this: it is what lets the cocycle identity
-`CategoryTheory.Equivalence.powAdd_assoc`, a statement about composites of functors, be read as
-associativity of the multiplication. -/
+/-- The key compatibility. -/
 theorem mulConj_eq (m k : ℤ) : ∀ (t : ℤ) (h : m + k = t) (X : D),
     mulConj L m k t h X = mulFunctorConj L m k t h X := by
   induction k using Int.induction_on with
   | zero =>
       intro t h X
-      obtain rfl : t = m := by omega
+      obtain rfl : t = m := by lia
       have hz : (CategoryTheory.Equivalence.powAdd (tensorRightEquiv L) t 0 t h).hom.app X =
           𝟙 (((tensorRightEquiv L) ^ t).functor.obj X) :=
         powAdd_zero_right_app L t h X
@@ -620,33 +611,32 @@ theorem mulConj_eq (m k : ℤ) : ∀ (t : ℤ) (h : m + k = t) (X : D),
       simp
   | succ i ih =>
       intro t' h X
-      rw [mulConj_succ L m i (t' - 1) (i + 1) t' (by omega) rfl (by omega) X,
-        mulFunctorConj_succ L m i (t' - 1) (i + 1) t' (by omega) rfl (by omega) X,
-        ih (t' - 1) (by omega) X]
+      rw [mulConj_succ L m i (t' - 1) (i + 1) t' (by lia) rfl (by lia) X,
+        mulFunctorConj_succ L m i (t' - 1) (i + 1) t' (by lia) rfl (by lia) X,
+        ih (t' - 1) (by lia) X]
   | pred i ih =>
       intro t h X
-      have key := ih (t + 1) (by omega) X
-      rw [mulConj_succ L m (-(i : ℤ) - 1) t (-(i : ℤ)) (t + 1) h (by omega) rfl X,
-        mulFunctorConj_succ L m (-(i : ℤ) - 1) t (-(i : ℤ)) (t + 1) h (by omega) rfl X] at key
+      have key := ih (t + 1) (by lia) X
+      rw [mulConj_succ L m (-(i : ℤ) - 1) t (-(i : ℤ)) (t + 1) h (by lia) rfl X,
+        mulFunctorConj_succ L m (-(i : ℤ) - 1) t (-(i : ℤ)) (t + 1) h (by lia) rfl X] at key
       rw [Iso.cancel_iso_inv_left] at key
       rw [cancel_mono] at key
       exact (CategoryTheory.MonoidalCategory.tensorRight L).map_injective key
 
-/-- **Associativity of the canonical multiplication**, against the associativity constraint of the
-monoidal category. It is the cocycle identity for the integer powers of the autoequivalence
-`- ⊗ L` read through `mulConj_eq`. -/
+/-- Associativity of the canonical multiplication, against the associativity constraint of the
+monoidal category. -/
 theorem mul_assoc (n m k p t s : ℤ) (h₁ : n + m = p) (h₂ : m + k = t) (h₃ : p + k = s) :
     ((mul L n m p h₁).hom ▷ pow L k) ≫ (mul L p k s h₃).hom =
       (α_ (pow L n) (pow L m) (pow L k)).hom ≫ (pow L n ◁ (mul L m k t h₂).hom) ≫
-        (mul L n t s (by omega)).hom := by
+        (mul L n t s (by lia)).hom := by
   have hK := mulConj_eq L m k t h₂ (pow L n)
   have hR : (α_ (pow L n) (pow L m) (pow L k)).hom ≫ (pow L n ◁ (mul L m k t h₂).hom) ≫
-      (mul L n t s (by omega)).hom =
-      mulConj L m k t h₂ (pow L n) ≫ (powAddIso L n t s (by omega)).hom := by
+      (mul L n t s (by lia)).hom =
+      mulConj L m k t h₂ (pow L n) ≫ (powAddIso L n t s (by lia)).hom := by
     rw [mulConj, mul_hom L n t s]
     simp only [Category.assoc]
   have hL : ((mul L n m p h₁).hom ▷ pow L k) ≫ (mul L p k s h₃).hom =
-      mulFunctorConj L m k t h₂ (pow L n) ≫ (powAddIso L n t s (by omega)).hom := by
+      mulFunctorConj L m k t h₂ (pow L n) ≫ (powAddIso L n t s (by lia)).hom := by
     rw [mul_hom L n m p, mul_hom L p k s, mulFunctorConj, comp_whiskerRight, Category.assoc,
       powFunctorIsoApp_inv_naturality_assoc]
     simp only [Category.assoc]
@@ -671,21 +661,19 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
 
-/-- **The right-tensor functor of Tag 01CU is the right-tensor functor of the monoidal structure
-whose tensor product is the tensor product sheaf.** The two agree on objects by definition; on
-morphisms this is `DCAG.SheafOfModules.whiskerRight_eq_sheafify_map`. -/
+/-- The right-tensor functor is that of the monoidal structure. -/
 theorem tensorRightFunctor_eq : (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).flip.obj L =
     CategoryTheory.MonoidalCategory.tensorRight L := by
-  refine CategoryTheory.Functor.ext (fun X => rfl) (fun X Y f => ?_)
+  refine CategoryTheory.Functor.ext (fun X ↦ rfl) (fun X Y f ↦ ?_)
   change ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
         L).map f = 𝟙 _ ≫ (CategoryTheory.MonoidalCategory.tensorRight L).map f ≫ 𝟙 _
   rw [Category.id_comp, Category.comp_id]
   exact (DCAG.SheafOfModules.whiskerRight_eq_sheafify_map O hO f L).symm
 
-/-- Invertibility of `L` in the sense used by Tag 01CU is invertibility in the sense of the
-monoidal structure. -/
+/-- Tensoring on the right by `L` is an equivalence if and only if `L` is invertible in the monoidal
+category. -/
 theorem isEquivalence_tensorRight_iff :
     (CategoryTheory.MonoidalCategory.tensorRight L).IsEquivalence ↔
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
@@ -693,14 +681,14 @@ theorem isEquivalence_tensorRight_iff :
           L).IsEquivalence :=
   Iff.of_eq (congrArg Functor.IsEquivalence (tensorRightFunctor_eq O hO L)).symm
 
-/-- **The integer tensor powers of Tag 01CU are the integer tensor powers of the invertible object
-`L` in the monoidal category of sheaves of modules.** -/
+/-- The integer tensor powers of `L` are those of the invertible object `L` of the monoidal
+category. -/
 theorem tensorPower_eq_pow [((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp J O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
         L).IsEquivalence]
     [(CategoryTheory.MonoidalCategory.tensorRight L).IsEquivalence] (n : ℤ) :
     tensorPower O hO L n = pow L n :=
-  congrArg (fun F => Functor.obj F (SheafOfModules.unit
+  congrArg (fun F ↦ Functor.obj F (SheafOfModules.unit
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)))
     (@DCAG.MonoidalCategory.pow_functor_congr _ _ _ _ ‹_› ‹_› (tensorRightFunctor_eq O hO L) n)
 

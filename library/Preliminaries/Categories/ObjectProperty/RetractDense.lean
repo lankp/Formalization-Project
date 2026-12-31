@@ -56,6 +56,12 @@ theorem Retract.exists_biprod_iso [HasZeroObject C] [HasShift C ℤ] [Preadditiv
 
 namespace ObjectProperty
 
+/-- The full subcategory of the objects with property `P` is dense if and only if the closure of `P`
+under retracts is everything. -/
+theorem isRetractDense_iff_retractClosure_eq_top (P : ObjectProperty C) :
+    P.IsRetractDense ↔ P.retractClosure = ⊤ :=
+  .rfl
+
 /-- The full subcategory of the objects with property `P` is dense if and only if every object is a
 retract of an object with property `P`. -/
 theorem isRetractDense_iff (P : ObjectProperty C) :

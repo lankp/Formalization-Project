@@ -2,36 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsMono.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A monomorphism is injective on points (Stacks 06RV)
-
-A monomorphism of presheaves on the big fppf site of `S` induces an injective map on the sets
-of equivalence classes of field-valued points of Tag 03BU. In particular this holds for a
-monomorphism of algebraic spaces over `S`.
-
-## Main definitions
-
-No new definitions are introduced.
+# Monomorphisms of algebraic spaces are injective on points
 
 ## Main results
 
-* `AlgebraicGeometry.Space.pointsMap_injective_of_mono`: **Stacks 06RV**.
-
-## Implementation notes
-
-The proof uses only the monomorphism property, not the algebraic-space conditions, so the
-statement is for arbitrary presheaves. Two field-valued points of the source whose images have
-a common extension already have one: the common extension of the images is a scheme-valued
-point of the target over which both images agree, and pulling the first point back along it
-gives a field-valued point of the source which, by injectivity of the monomorphism on sections,
-also receives the second.
+* `AlgebraicGeometry.Space.pointsMap_injective_of_mono`: a monomorphism is injective on points.
 
 ## References
 
@@ -46,8 +28,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- Two field-valued points of the source of a monomorphism whose images have a common
-extension have a common extension themselves. -/
+/-- Two field-valued points of the source of a monomorphism have a common extension if their images
+have one. -/
 private theorem hasCommonExtension_of_map
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -67,8 +49,7 @@ private theorem hasCommonExtension_of_map
   exact ((f.naturality_apply i.op p.value).trans hi).trans
     ((f.naturality_apply j.op q.value).trans hj).symm
 
-/-- **Stacks 06RV.** A monomorphism induces an injective map on equivalence classes of
-field-valued points. -/
+/-- **Stacks 06RV.** A monomorphism is injective on equivalence classes of field-valued points. -/
 @[stacks 06RV]
 theorem pointsMap_injective_of_mono
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

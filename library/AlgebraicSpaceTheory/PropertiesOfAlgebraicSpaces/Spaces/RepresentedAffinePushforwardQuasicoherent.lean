@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffinePushforwardQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -10,17 +10,15 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Represente
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAffinePushforward
 
 /-!
-# The direct image along an affine morphism of represented algebraic spaces is quasi-coherent
+# Quasi-coherence of the direct image along an affine morphism of schemes
 
-Let `g : T' ⟶ T` be a morphism of the big fppf category over `S` whose underlying morphism of
-schemes is affine.  The direct image of modules along the morphism of representable algebraic
-spaces `g` represents preserves quasi-coherence.
+Let `g : T' ⟶ T` be a morphism of the big fppf site over `S` whose morphism of schemes is affine.
+The direct image of modules along the morphism of algebraic spaces represented by `g` preserves
+quasi-coherence.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_representedSpaceMap`: the
-  direct image of modules along a morphism of representable algebraic spaces with affine
-  underlying morphism of schemes preserves quasi-coherence.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_representedSpaceMap`
 
 ## References
 
@@ -40,15 +38,15 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
-/-- The morphism of schemes that `AlgebraicGeometry.SmallEtale.schemeHom` attaches to `g` in the
-associated big étale site is the morphism of schemes underlying `g`. -/
+/-- The morphism of schemes attached to `g` in the big étale site associated with the big fppf site
+is the one underlying `g`. -/
 theorem schemeHom_associatedBigEtaleSite :
     _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) g.left =
       (BigFppfOver.toScheme B S hS).map g :=
   rfl
 
-/-- The direct image of modules along a morphism of representable algebraic spaces whose
-underlying morphism of schemes is affine preserves quasi-coherence. -/
+/-- The direct image of a quasi-coherent module along a morphism of represented algebraic spaces is
+quasi-coherent if the morphism of schemes is affine. -/
 theorem isQuasicoherentOnSite_modulePushforward_representedSpaceMap
     [_root_.AlgebraicGeometry.IsAffineHom (_root_.AlgebraicGeometry.SmallEtale.schemeHom
       (associatedBigEtaleSite B) g.left)]

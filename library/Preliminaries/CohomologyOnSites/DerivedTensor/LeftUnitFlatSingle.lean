@@ -2,33 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/LeftUnitFlatSingle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorBraiding
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorUnitors
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
-public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatSingleTensor
-public import Preliminaries.CohomologyOnSites.DerivedTensor.IdealActionVanishing
-public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentative
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtLocalToGlobal
 public import Mathlib.Algebra.Category.Grp.Limits
-public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfDerivedHoms
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ConnectivityOnABasis
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
+public import Mathlib.CategoryTheory.Sites.Spaces
+public import Mathlib.Geometry.RingedSpace.Basic
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestrictionNaturality
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ConnectivityOnABasis
+public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.TwoOpens
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedExtOnAnOpen
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ConstraintNaturality
+public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatSingleTensor
+public import Preliminaries.CohomologyOnSites.DerivedTensor.IdealActionVanishing
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
+public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorBraiding
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorUnitors
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZeroExact
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.CategoryTheory.Sites.Spaces
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtLocalToGlobal
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestrictionNaturality
-public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.TwoOpens
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PushforwardStructureSheaf
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
 # The left unit constraint against the flat-single identification

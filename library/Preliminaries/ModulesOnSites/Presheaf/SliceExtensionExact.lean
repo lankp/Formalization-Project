@@ -2,73 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/SliceExtensionExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
-public import Mathlib.Algebra.Category.ModuleCat.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import Mathlib.Algebra.Category.ModuleCat.Products
-public import Mathlib.Algebra.DirectSum.Module
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.Limits.ExactFunctor
-import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
+public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
 
 /-!
-# Extension of presheaves of modules from a slice category is exact
+# The extension by zero of presheaves of modules is exact
 
-Let `O` be a presheaf of rings on a category `C` and let `U` be an object of `C`. Stacks 03EJ,
-following Sites, Remark 0494, records that restriction of presheaves of modules to the slice
-category `C/U` has a left adjoint `j_{U!}` and a right adjoint `j_{U*}`, and that `j_{U!}` is
-exact. This file proves the exactness.
-
-Exactness of `j_{U!}` is not formal: a left adjoint always preserves colimits, so the only
-content is that `j_{U!}` preserves finite *limits*. The argument used here is the standard one
-for a functor between abelian categories: an additive functor that preserves monomorphisms and
-cokernels preserves homology, and a functor that preserves homology preserves finite limits. All
-three of additivity, preservation of cokernels and preservation of colimits come from the
-adjunction; preservation of monomorphisms is where the explicit direct-sum formula for `j_{U!}`
-is needed.
-
-That formula is `DCAG.Sites.OverModules.extensionPresheaf`: the sections of
-`j_{U!} M` over `X` are `∐_{p : X ⟶ U} M(X/p)`. On that description `j_{U!} f` is the coproduct
-of the components of `f`, so it is a monomorphism as soon as each component is — a coproduct of
-injective maps of modules is injective, which is Grothendieck's axiom AB4 for `ModuleCat` and is
-proved here by transporting the coproduct to a `DirectSum`.
-
-Finally the statement is about an *arbitrary* left adjoint of restriction, the one packaged in a
-`PresheafModuleAdjunctionsOver`; uniqueness of left adjoints transports exactness from the
-direct-sum model to it.
+Let `O` be a presheaf of rings on a category and `U` an object.
 
 ## Main results
 
-* `DCAG.Sites.OverModules.mono_sigmaMap`: a coproduct of monomorphisms of modules is a
-  monomorphism.
-* `DCAG.Sites.OverModules.extensionFunctor_map_app_eq`: `j_{U!} f` is, on sections over `X`,
-  the coproduct of the components of `f` at the objects of `C/U` over `X`.
-* `DCAG.Sites.OverModules.extensionFunctor_preservesMonos`: `j_{U!}` preserves
-  monomorphisms.
-
-## Implementation notes
-
-`mono_sigmaMap` is stated with the module universe in the form `max v t` for an index type in
-`Type v`, because `ModuleCat.coprodIsoDirectSum` is: the direct sum of a `v`-indexed family of
-modules only lives in the same universe as the modules when that universe dominates `v`. The
-repo already has `DCAG.Sites.ExtensionByZero.mono_sigmaMap`, which is the same statement with
-every universe collapsed to one and is proved from the `AB4` instance of `ModuleCat`; that
-instance needs the ring, the index type and the modules in a single universe, so it does not
-apply here, where the ring universe `w` is independent of the others. The two should be merged
-once a single statement covers both.
-
-For the same reason `extensionFunctor_preservesMonos` is stated at module universe `max v t`
-rather than at a universe variable constrained only by `UnivLE`: `UnivLE.{v, a}` makes the index
-type `a`-small but does not make `a` dominate `v` as a level, which is what the direct-sum
-comparison needs.
+* `DCAG.Sites.OverModules.extensionFunctor_preservesMonos`: extension by zero from the slice over
+  `U` preserves monomorphisms.
 
 ## References
 
@@ -86,9 +38,7 @@ universe v u w m t a
 
 section Coproducts
 
-/-- A coproduct of monomorphisms of modules is a monomorphism: Grothendieck's axiom AB4 for
-`ModuleCat`, in the form of the map of coproducts induced by a family of maps, and with the
-ring, the index type and the modules in three independent universes. -/
+/-- A coproduct of monomorphisms of modules is a monomorphism. -/
 lemma mono_sigmaMap {R : Type w} [Ring R] {ι : Type v}
     {A B : ι → ModuleCat.{max v t, w} R} [HasCoproduct A] [HasCoproduct B]
     (p : ∀ i, A i ⟶ B i) (hp : ∀ i, Mono (p i)) : Mono (Limits.Sigma.map p) := by

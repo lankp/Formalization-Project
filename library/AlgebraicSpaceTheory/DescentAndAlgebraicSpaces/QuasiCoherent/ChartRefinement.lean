@@ -2,186 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/ChartRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DiagonalProperTFAE
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteMorphismProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Unramified
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.RelativeDiagonalMonomorphism
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOfPullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcomp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleTopos
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.Zariski
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import Preliminaries.Categories.FiberedCategory.OfPresheaf
-public import Preliminaries.Categories.FiberedInGroupoids.Representability.Criterion
-public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
-public import Preliminaries.Categories.TwoFibreProductOver
-public import Preliminaries.Categories.FiberedInGroupoidsEquiv
-public import Mathlib.CategoryTheory.Adjunction.Basic
-public import Mathlib.CategoryTheory.FiberedCategory.HomLift
-public import Mathlib.CategoryTheory.Category.ULift
-public import Mathlib.CategoryTheory.FiberedCategory.Fibered
-public import Preliminaries.Categories.FibredOneMorphism
-public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
-public import Mathlib.Tactic.CategoryTheory.Bicategory.Basic
-public import Mathlib.CategoryTheory.FiberedCategory.Fiber
-public import Preliminaries.Categories.FiberedInGroupoids.Representability.EquivalenceOverComp
-public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.CategoryTheory.Comma.Over.Basic
-public import Preliminaries.Categories.FiberedInGroupoids
-public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionFibre
-public import Preliminaries.Categories.FiberedCategory.SliceAsElements
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Preliminaries.Categories.FiberedInGroupoids.DiscretePresheaf
-public import Preliminaries.Categories.FiberedInGroupoids.OfPresheaf
-public import Mathlib.CategoryTheory.Groupoid.Discrete
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentableByAlgebraicSpaces
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBase
-public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
-public import Preliminaries.Categories.FiberedCategory.Strictification
-public import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
-public import Mathlib.Algebra.Group.End
-public import Mathlib.CategoryTheory.Sites.Over
-public import Mathlib.CategoryTheory.Sites.Pullback
-public import Mathlib.CategoryTheory.Subobject.Basic
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothMorphismProperty
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrict
-public import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
-public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
-public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionInverseImage
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
-public import Preliminaries.Stacks.FiberedCategory.Inertia
-public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
-public import Mathlib.CategoryTheory.Sites.Grothendieck
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBaseRestriction
 public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Unramified
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
-public import SchemeTheory.TopologiesOnSchemes.Fppf
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
-public import Mathlib.CategoryTheory.Limits.Types.Limits
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.Cancellation
-public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.Zariski
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Mathlib.RingTheory.Noetherian.Nilpotent
+public import Preliminaries.Categories.FiberedCategory.CategoryOfElements
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
+public import Preliminaries.Categories.FiberedInGroupoids.Split
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
 public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
-public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
-public import SchemeTheory.Descent.FpqcLocalAtTarget
 public import SchemeTheory.Descent.LocalOnTarget.Unramified
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
-public import SchemeTheory.Descent.FpqcQuasiFinite
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteMorphismProperty
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Stacks.TwoFibreProductAlgebraicStack
-public import Preliminaries.Categories.TwoFibreProduct.OverDiagonalBaseChange
-public import Mathlib.CategoryTheory.MorphismProperty.Representable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDiagonalProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DiagonalProperTFAE
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedRepresentable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.RelativeDiagonalMonomorphism
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Scheme
 
 /-!
-# Refining an étale chart of an algebraic space by an étale covering
+# Refinements of étale charts by étale coverings
 
-Let `X` be an algebraic space over a scheme `S` and let `(f i : Y i ⟶ X)` be a family of algebraic
-spaces over `X` whose members are étale and which is jointly surjective on points, for instance an
-étale covering or a Zariski covering. A chart `W` of the small étale site of `X` is then covered by
-charts of the members: for every `i` the fibre product `Y i ×_X W` is an algebraic space, an étale
-scheme chart `T i` of it maps étale to `Y i` and over `W`, and the resulting family of charts of
-`X` generates a covering sieve of `W`.
+Let `fᵢ : Yᵢ ⟶ X` be étale morphisms of algebraic spaces that are jointly surjective.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartFibreProduct` is the fibre product `Y ×_X W` of an algebraic space
-  over `X` with a chart of `X`, with `chartFibreProductFst` and `chartFibreProductSnd` its two
-  projections.
-* `AlgebraicGeometry.Space.refinedChart` is the chart of `Y` attached to an étale chart of
-  `Y ×_X W`, and `AlgebraicGeometry.Space.refinedChartMap` is the morphism of charts of `X` that it
-  induces into `W` after postcomposition with `f`.
+* `AlgebraicGeometry.Space.chartFibreProduct`: the fibre product of a morphism `Y ⟶ X` and an étale
+  chart of `X`.
+* `AlgebraicGeometry.Space.refinedChart`: the étale chart of `Y` given by an étale chart of this
+  fibre product.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isEtale_chartFibreProductFst`: the first projection of `Y ×_X W` is
-  étale.
-* `AlgebraicGeometry.Space.exists_refinement_of_jointlySurjective`: a family of étale morphisms
-  which is jointly surjective on points refines every chart of `X`, in the sense that charts of the
-  members generate a covering sieve of it.
-* `AlgebraicGeometry.Space.exists_refinement_of_isEtaleCovering` and
-  `AlgebraicGeometry.Space.exists_refinement_of_isZariskiCovering`: the same for an étale covering
-  and for a Zariski covering.
-
-## References
-
-* [Stacks Project, Tag 041E](https://stacks.math.columbia.edu/tag/041E)
-* [Stacks Project, Tag 041G](https://stacks.math.columbia.edu/tag/041G)
-* [Stacks Project, Tag 03ED](https://stacks.math.columbia.edu/tag/03ED)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
-* [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
+* `AlgebraicGeometry.Space.exists_refinement_of_jointlySurjective`: every étale chart of `X` has a
+  covering by étale charts of the `Yᵢ`.
 -/
 
 @[expose] public noncomputable section
@@ -291,7 +163,7 @@ theorem exists_refinement_of_jointlySurjective (hf : ∀ i, IsEtale B S hS (f i)
     (W : SmallEtale B S hS X.1) :
     ∃ (V : ∀ i, SmallEtale B S hS (Yi i).1)
       (q : ∀ i, (smallEtalePostcomp B S hS (f i) (hf i)).obj (V i) ⟶ W),
-      Sieve.ofArrows (fun i => (smallEtalePostcomp B S hS (f i) (hf i)).obj (V i)) q ∈
+      Sieve.ofArrows (fun i ↦ (smallEtalePostcomp B S hS (f i) (hf i)).obj (V i)) q ∈
         SmallEtale.topology B S hS X.1 W := by
   classical
   choose T a hasurj haetale using fun i ↦
@@ -305,7 +177,7 @@ theorem exists_refinement_of_jointlySurjective (hf : ∀ i, IsEtale B S hS (f i)
     surjective_pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W) x
   obtain ⟨i, y, hy⟩ :=
     hsurj (pointsMap B S hS _ (chartToSpace B S hS X W).hom w)
-  obtain ⟨z, hz, -⟩ := exists_point_of_isPullback_presheaf B S hS
+  obtain ⟨z, hz, -⟩ := exists_points_of_isPullback B S hS
     (isPullback_chartFibreProduct B S hS W (f i)).flip w y hy.symm
   obtain ⟨t, ht⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS
     (chartFibreProduct B S hS W (f i)).1 (chartFibreProduct B S hS W (f i)).property
@@ -320,17 +192,17 @@ theorem exists_refinement_of_jointlySurjective (hf : ∀ i, IsEtale B S hS (f i)
         ((congrArg (pointsMap B S hS (chartFibreProduct B S hS W (f i)).1
             (chartFibreProductSnd B S hS W (f i))) ht).trans hz))
   refine ⟨_, _, Sieve.ofArrows_mk _ _ i, pointsToScheme B S hS (T i) t, ?_⟩
-  exact (pointsToScheme_pointsMap B S hS ((SmallEtale.toOver B S hS X.1).map
+  exact (pointsToScheme_pointsMap_yoneda B S hS ((SmallEtale.toOver B S hS X.1).map
       (refinedChartMap B S hS W (f i) (hf i) (a i) (hae i))) t).symm.trans
     ((congrArg (pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W)) key).trans hw)
 
 /-- An étale covering of `X` refines every chart of the small étale site of `X`. -/
 theorem exists_refinement_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
+    (hcov : IsEtaleCovering B S hS (fun i ↦ (Yi i).1) (fun i ↦ (f i).hom))
     (W : SmallEtale B S hS X.1) :
     ∃ (V : ∀ i, SmallEtale B S hS (Yi i).1)
       (q : ∀ i, (smallEtalePostcomp B S hS (f i) (hcov.etale i)).obj (V i) ⟶ W),
-      Sieve.ofArrows (fun i => (smallEtalePostcomp B S hS (f i) (hcov.etale i)).obj (V i)) q ∈
+      Sieve.ofArrows (fun i ↦ (smallEtalePostcomp B S hS (f i) (hcov.etale i)).obj (V i)) q ∈
         SmallEtale.topology B S hS X.1 W :=
   exists_refinement_of_jointlySurjective B S hS Yi f hcov.etale
     (fun x ↦ Set.mem_iUnion.1 (hcov.jointly_surjective.symm ▸ Set.mem_univ x)) W

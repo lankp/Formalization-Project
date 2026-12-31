@@ -2,21 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechOfSheavesOfModules/ModuleValuedComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.Algebra.Homology.ShortComplex.Abelian
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
-public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.Topology.Sheaves.Flasque
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
-public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The module-valued Čech complex of a sheaf of modules
@@ -42,54 +36,6 @@ underlying an injective sheaf of modules is flasque.
   flasque.
 * `cechComplexFunctorOfCover_obj`: the functorial Čech complex has `cechComplex` as its
   object part.
-
-## Implementation notes
-
-The cover is viewed in the slice category over the open it covers. Consequently all terms
-of the Čech complex and all its differentials are linear over the ring of sections on that
-open. This is the module-valued complex used in the canonical comparison from Čech
-cohomology to derived sections. The universes of the space, structure ring, modules, and
-cover are separate; the cover universe is small relative to the module universe so that
-its products exist.
-
-The Čech complex is built functorially, as the composite of `sectionsPresheafFunctor` with
-Mathlib's `cechComplexFunctor`, so that its `map_id` and `map_comp` are those of a functor
-composition rather than hand-supplied. `cechComplexFunctorOfCover_obj` identifies its
-object part with `cechComplex`. The functorial form is what an effaceability argument for
-derived sections consumes: it needs the complex as a functor on sheaves of modules, not
-merely objectwise.
-
-Neither half of Stacks Tag 01EP is proved here, so no declaration in this file carries the
-tag. The positive-degree vanishing for an injective sheaf of modules reduces to the Čech
-acyclicity of flasque abelian sheaves (Stacks Tag 09SZ), which this development does not
-yet have; `underlying_isFlasque` supplies the flasqueness input that reduction needs. The
-degree-zero identification of Čech cohomology with sections is not proved here either.
-
-### Degree zero
-
-The degree-zero statement is that restriction to the cover induces a unique isomorphism
-from sections on `V` to `(cechComplex V U hU I).homology 0` compatible with the inclusion
-into opcycles. Its proof exhibits the restriction map as a kernel of the first Čech
-differential, and *that mathematics is now proved*, in
-`DCAG.Ch20.Sec17.Tag01EPZero`: `CechSheaf.isIso_kernelLift_cechAugmentation` is the
-kernel statement, `isLimit_augmentedKernelFork` its `IsLimit (KernelFork …)` form, and
-`CechSheaf.homologyZeroIso` the resulting isomorphism.
-
-The obstruction this paragraph used to describe — that the proof manipulates `X 0` and
-`X 1` against the cosimplicial power objects `_ ^⦋0⦌` and `_ ^⦋1⦌`, which are definitionally
-but not syntactically equal, so that nothing matches without
-`backward.isDefEq.respectTransparency` — was real, and the way out was the reformulation it
-anticipated rather than the option. The augmentation is stated on the side the complex is
-*built* on, where it is literally the Čech `lift` of the restriction maps; the whole argument
-is then elementwise through the `mcomp`/`mmk`/`md` layer, so `X n` is never matched against
-`_ ^⦋n⦌` at all.
-
-What remains is not the kernel argument but a change of scalars. The tag's degree-zero clause
-is stated about `SheafOfModules.evaluation R (op V)`, whereas the augmentation above lives on
-`sectionsPresheaf V I` at the terminal object of the slice. Those carry the same underlying
-group, with `R(V)`-actions differing by restriction of scalars along a map that is provably
-but not syntactically the identity; `ModuleCat.restrictScalarsId'App` is the intended
-comparison.
 
 ## References
 

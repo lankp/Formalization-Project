@@ -48,7 +48,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X}
@@ -76,20 +75,20 @@ theorem isIso_pull_smallEtalePushforwardTrace_comp (hg : IsQcqsHom g)
     (hC : AlgebraicSpace.Perf X C.obj)
     (hvC : AlgebraicSpace.Perf Y ((pull v).obj ((pushQc g hg.qc hg.qs).obj C).obj))
     (h : IsIso (qcHomPullbackMap v adjZ adjY ((pushQc g hg.qc hg.qs).obj C) E)) :
-    IsIso ((pull v).map (smallEtalePushforwardTrace B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
+    IsIso ((pull v).map (smallEtalePushforwardTrace g hg.srcQc hg.srcQs hg.tgtQs
       C E) ≫
       smallEtaleDerivedPullbackSheafHomMap v ((derivedModulePushforward B S hS g).obj C.obj)
         E.obj) := by
   let P := (pushQc g hg.qc hg.qs).obj C
-  let T := smallEtalePushforwardTrace B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs C E
+  let T := smallEtalePushforwardTrace g hg.srcQc hg.srcQs hg.tgtQs C E
   let H := (push g).obj (sheafHomObj C.obj
-    ((quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs).obj E).obj)
+    ((quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs).obj E).obj)
   have hH : AlgebraicSpace.Dqc Z H :=
     ((pushQc g hg.qc hg.qs).obj ⟨_, sheafHomObj_mem_Dqc_of_perfect hC
-    ((quasicoherentDerivedRightAdjoint B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs).obj
+    ((quasicoherentDerivedRightAdjoint g hg.srcQc hg.srcQs hg.tgtQs).obj
       E).property⟩).property
   have h₁ : IsIso (QZ.map T) :=
-    isIso_coherator_map_smallEtalePushforwardTrace B.contains_terminal g hg.srcQc hg.srcQs hg.tgtQs
+    isIso_coherator_map_smallEtalePushforwardTrace g hg.srcQc hg.srcQs hg.tgtQs
       adjZ C E
   have h₂ : IsIso (adjZ.counit.app H) := isIso_counit_app_of_mem adjZ hH
   have h₃ : IsIso (adjY.counit.app (sheafHomObj ((pull v).obj P.obj) ((pull v).obj E.obj))) :=
@@ -124,7 +123,7 @@ theorem isIso_upperTimesBaseChange_app_of_perf_pull_push (sq : IsPullback u f g 
   have hf := isQcqsHom_of_isPullback sq hg hYqc hYqs
   have hTor := torIndependent_of_isFlat g hvf
   obtain ⟨M, hMc, hMgen⟩ :=
-    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS B.contains_terminal X hg.srcQc
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS X hg.srcQc
       hg.srcQs
   have hM := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hg.srcQc hg.srcQs M).1 hMc
   obtain ⟨a, -, ha, -⟩ := exists_isGE_isLE_of_isPerfect hg.srcQc M.obj hM
@@ -144,7 +143,7 @@ theorem isIso_upperTimesBaseChange_app_of_perf_pull_push (sq : IsPullback u f g 
       (coheratorAdj Y hYqc hYqs) M E hM (hperf M hMc)
       (isIso_qcHomPullbackMap_of_isFlat_of_perf_pull v _ _ hvf hYqc hZqc hg.tgtQs _ hP
         (hperf M hMc) E))
-    (isIso_smallEtalePushforwardTrace_of_isPerfect B.contains_terminal f hf.srcQc hf.srcQs hYqs _ _
+    (isIso_smallEtalePushforwardTrace_of_isPerfect f hf.srcQc hf.srcQs hYqs _ _
       hYqc huM
       (RingedSite.IsPerfect.of_iso _ (hperf M hMc) (@asIso _ _ _ _ _ hbc)))
     (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect u _ hM _)

@@ -9,6 +9,7 @@ public import Preliminaries.DerivedCategories.Functors.TwoStepTriangle.Defs
 public import Preliminaries.DerivedCategories.SingleDegree
 public import Preliminaries.DerivedCategories.Triangulated.TriangleConj
 public import Preliminaries.DerivedCategories.TruncationHomology
+import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
 
 /-!
 # Objects of the derived category with cohomology in degrees `-1` and `0`
@@ -49,11 +50,11 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 open TStructure (t)
 
 /-- A morphism from an object in degrees `≤ n` to an object in degrees `≥ n` is determined by the
-map it induces on `Hⁿ` (AxiomMath's `hom_eq_zero_of_isLE_isGE`). -/
+map it induces on `Hⁿ` (AxiomMath's
+`DerivedCategory.bijective_homologyFunctor_map_of_isLE_of_isGE`). -/
 lemma hom_ext_of_homologyFunctor_map {X Y : DerivedCategory C} (n : ℤ) [X.IsLE n] [Y.IsGE n]
     {f g : X ⟶ Y} (h : (homologyFunctor C n).map f = (homologyFunctor C n).map g) : f = g :=
-  sub_eq_zero.1 (hom_eq_zero_of_isLE_isGE X Y n (f - g)
-    ((Functor.map_sub _).trans (sub_eq_zero.2 h)))
+  (bijective_homologyFunctor_map_of_isLE_of_isGE X Y n).1 h
 
 /-- The isomorphism `X ≅ M[-n]` of an isomorphism `φ : Hⁿ(X) ≅ M` induces `φ` on `Hⁿ`. -/
 @[reassoc]
@@ -147,7 +148,8 @@ lemma homologyFunctor_map_twoStepTriangle_mor₂ :
       ((show X ⟶ _ from (t.truncGEπ 0).app X) ≫ (truncGEZeroIso X h₀).hom) ≫
         (singleFunctorCompHomologyFunctorIso C 0).hom.app A₀ = h₀.hom := by
     rw [Functor.map_comp, assoc, truncGEZeroIso,
-      homologyFunctor_map_isoSingleFunctorOfHomologyIso_hom, Iso.trans_hom, Iso.symm_hom]
+      homologyFunctor_map_isoSingleFunctorOfHomologyIso_hom, Iso.trans_hom, Iso.symm_hom,
+      ← homologyTruncGEIso_hom _ _ _ le_rfl]
     exact (homologyTruncGEIso X 0 0 le_rfl).hom_inv_id_assoc h₀.hom
   exact key
 
@@ -157,6 +159,13 @@ def twoStepConnectingHom :
     (singleFunctor C 0).obj A₀ ⟶ ((singleFunctor C 0).obj A₁)⟦(2 : ℤ)⟧ :=
   (twoStepTriangle X h₀ h₁).mor₃ ≫
     (shiftFunctorAdd' (DerivedCategory C) (1 : ℤ) 1 2 (by lia)).inv.app _
+
+/-- The connecting morphism is the third morphism of the truncation triangle, up to the
+identification of `A₁[1][1]` with `A₁[2]`. -/
+lemma twoStepConnectingHom_eq :
+    twoStepConnectingHom X h₀ h₁ = (twoStepTriangle X h₀ h₁).mor₃ ≫
+      (shiftFunctorAdd' (DerivedCategory C) (1 : ℤ) 1 2 (by lia)).inv.app _ :=
+  rfl
 
 end TwoStep
 

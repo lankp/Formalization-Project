@@ -2,186 +2,89 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/ProjectiveBundleFormula/FreeTower/IntegralModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.Hyperplane
-public import Mathlib.AlgebraicGeometry.AffineSpace
-public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
-public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import SchemeTheory.ChowHomologyAndChernClasses.RationalEquivalenceDefs
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.Order.KrullDimension
-public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.RingTheory.OrderOfVanishing.Basic
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.AlgebraicGeometry.Birational.RationalMap
-public import Mathlib.AlgebraicGeometry.Limits
-public import SchemeTheory.Divisors.Chow.Vocabulary.PrincipalCycle
-public import SchemeTheory.ChowHomologyAndChernClasses.GysinConstruction.IntegralComponent
-public import Mathlib.FieldTheory.FinTrdeg
-public import SchemeTheory.ChowHomologyAndChernClasses.Vocabulary
-public import Mathlib.Topology.Spectral.Prespectral
-public import Mathlib.Algebra.BigOperators.Finprod
-public import Mathlib.Topology.LocallyFinsupp
-public import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Mathlib.Topology.LocallyFinite
-public import Preliminaries.Topology.Dimension.Codimension
-public import Preliminaries.Topology.Dimension.SpecializingSurjection
-public import SchemeTheory.Divisors.Chow.GysinConstruction.ZeroScheme
-public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSchemePullback.Basic
-public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSections
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.RelativeDimension
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import SchemeTheory.MorphismsOfSchemes.FiniteType.DimensionFormula
-public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition.Basic
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
-public import SchemeTheory.ChowHomologyAndChernClasses.PrincipalDivisorPushforward.StalkTransport
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernComponent.Trivialization
-public import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicSectionPullback
-public import SchemeTheory.ChowHomologyAndChernClasses.PrincipalDivisorPullback
-public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
-public import SchemeTheory.Schemes.FibreResidueField
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackInvertible.Basic
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicCascade.Quasicoherent
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import Mathlib.Topology.Sheaves.Stalks
-public import Mathlib.Algebra.Category.Grp.Colimits
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
-public import Mathlib.Algebra.Category.Grp.Limits
-public import Mathlib.Algebra.Module.LocalizedModule.Basic
-public import Mathlib.Algebra.Regular.SMul
-public import SchemeTheory.Divisors.AssociatedPoints.AffineLocalization
-public import SchemeTheory.Divisors.AssociatedPoints.Reduced
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.Topology.Sheaves.CommRingCat
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Mathlib.Topology.Sheaves.Presheaf
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.Algebra.Category.Ring.Limits
-public import SchemeTheory.Divisors.Meromorphic.MeromorphicSections
-public import Mathlib.RingTheory.Localization.BaseChange
-public import SchemeTheory.Divisors.MeromorphicStalk.ModuleStalk
-public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
-public import Preliminaries.ModulesOnSites.DifferentialsComparisonMap
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernCap42.DivisorOfSection
-public import SchemeTheory.ChowHomologyAndChernClasses.RationalEquivalence.FlatPullbackPrincipalDivisor
-public import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.GenericFibre
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
-public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import SchemeTheory.Schemes.IdealSheafEqToHom
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
-public import SchemeTheory.Varieties.Defs.Fibre
-public import SchemeTheory.Descent.FpqcLocalAtTarget
-public import SchemeTheory.MoreOnMorphisms.Basic
-public import SchemeTheory.Varieties.Defs.Dimension.Components
-public import Preliminaries.Topology.Dimension.LocalKrullDim
-public import SchemeTheory.Divisors.ZeroSchemeData
-public import SchemeTheory.Divisors.Picard.RelativeEffectiveCartier
-public import SchemeTheory.Divisors.RegularSectionCorrespondence
-public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
-public import SchemeTheory.Divisors.ClassifyingMorphism
-public import SchemeTheory.Divisors.EffectiveCartier.UFDExtensionInvertibleGlobal
-public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
-public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundle.FlatAndRelativeDimension
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceNoetherian.Basic
-public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
-public import SchemeTheory.DeRhamCohomology.DeRham.CoordinateBlowupFormsDirectImage
-public import SchemeTheory.Divisors.RegularSectionIntegral
-public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
+public import Preliminaries.CommutativeAlgebra.TensorProduct
+public import Preliminaries.DifferentialGradedSheaves.DeRham.Complex.ExteriorAlgebraComparison
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorAlgebraPullbackIso
+public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackStalk
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundle.Flat
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveBundleFormula.FreeTower.TautologicalTuple
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
 public import SchemeTheory.CohomologyOfSchemes.HypersurfaceCohomology
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.StandardAffineChart
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceZero
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceNoetherian.Basic
+public import SchemeTheory.DeRhamCohomology.DeRham.ProjectiveSpaceZero
+public import SchemeTheory.Divisors.CartierCentre
+public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
+public import SchemeTheory.Divisors.EffectiveCartier.UFDExtensionInvertibleGlobal
+public import SchemeTheory.Divisors.ProjectiveBundle.Proper
+public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
+public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.MoreOnMorphisms.BaseChangeFiberMap
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.Differentials.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.Differentials.FormallyUnramified
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafQuasicoherent
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import SchemeTheory.Varieties.Curve.SectionDegree
-public import SchemeTheory.PropertiesOfSchemes.NonvanishingSpelling.Basic
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
 
 /-!
-# Projective space over the integers is a projective tower
+# Projective space over the integers
 
-`ℙⁿ_ℤ = Proj ℤ[T₀, …, Tₙ] ⟶ Spec ℤ`, with its twisting sheaf `𝒪(1)`, is a projective tower of
-fibre dimension `n` in the sense of `DCAG.Chow.IsProjectiveTower`, and so is `ℙⁿ_S ⟶ S`, with
-the pullback of `𝒪(1)`, over every scheme `S`.
+`ℙⁿ_ℤ = Proj ℤ[T₀, …, Tₙ]` is integral, and it is flat, proper and of finite type over the spectrum
+of `ℤ`.
+
+## Main definitions
+
+* `DCAG.Chow.FreeTower.projectiveSpaceOverTerminalIso`: `ℙⁿ` over the terminal scheme is the
+  integral model.
+
+## Main results
+
+* `DCAG.Chow.FreeTower.isIntegral_projectiveSpaceAtUniverse`: `ℙⁿ_ℤ` is integral.
+* `DCAG.Chow.FreeTower.locallyOfFiniteType_terminal_from`: `ℙⁿ_ℤ ⟶ Spec ℤ` is locally of finite
+  type.
+* `DCAG.Chow.FreeTower.flat_terminal_from`: `ℙⁿ_ℤ ⟶ Spec ℤ` is flat.
+* `DCAG.Chow.FreeTower.isProper_terminal_from`: `ℙⁿ_ℤ ⟶ Spec ℤ` is proper.
 
 ## References
 
-* [Stacks Project, Tag 02TX](https://stacks.math.columbia.edu/tag/02TX)
-* [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
-* [Stacks Project, Tag 02OR](https://stacks.math.columbia.edu/tag/02OR)
+* [Stacks Project, Tag 01ND](https://stacks.math.columbia.edu/tag/01ND)
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open DCAG.ProjectiveSpaceModuli DCAG.ProjectiveFromSections
-open DCAG.AmpleProjectiveImmersion DCAG.TwistPullbackPinned DCAG.SectionsToProjectiveSpace
 
 universe u
 
 namespace DCAG.Chow.FreeTower
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-/-! ### The integral model -/
 
 attribute [local implicit_reducible] AlgebraicGeometry.projectiveSpaceAtUniverse
 
@@ -219,5 +122,3 @@ instance isProper_terminal_from : IsProper (terminal.from (projectiveSpaceAtUniv
   infer_instance
 
 end DCAG.Chow.FreeTower
-
-end

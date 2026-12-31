@@ -5,14 +5,21 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Basic
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Noetherian
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Perfect
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PerfectMorphism
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PseudoCoherentMorphism
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDiagramCofinal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.HasFiniteTorDimension
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.LerayForUnboundedSections
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexFromSingle
+public import Preliminaries.Injectives.Ext.SpectralSequenceIntoFunctoriality
+public import Preliminaries.Injectives.KInjective.RightAdjointOfExact
+public import Preliminaries.MoreOnAlgebra.PerfectPresentation
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
 public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.AffineLocal
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.Noetherian
 
@@ -90,9 +97,9 @@ theorem _root_.AlgebraicGeometry.Space.HasFiniteTorDimension.hasFiniteTorDimensi
   have hftd := h.hasFiniteTorDimensionRingHom (openSub V W.1) (openSub U W'.1)
     (ObjectProperty.homMk (yoneda.map (openSubHom V W.1) ≫ b))
     (ObjectProperty.homMk (yoneda.map (openSubHom U W'.1) ≫ a)) (openSubMap g W'.1 W.1 e)
-    (isEtale_of_presheafEtale B S hS _
+    (isEtale_of_presheaf_etale B S hS
       (etale_comp_of_scheme B S hS _ b (etale_toScheme_map_openSubHom B S hS V W.1) hb))
-    (isEtale_of_presheafEtale B S hS _
+    (isEtale_of_presheaf_etale B S hS
       (etale_comp_of_scheme B S hS _ a (etale_toScheme_map_openSubHom B S hS U W'.1) ha))
     (by
       ext1
@@ -130,11 +137,11 @@ theorem isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension {X Y : AlgebraicS
 algebraic spaces which is locally of finite type and of finite Tor dimension, with `Y` Noetherian,
 is perfect. -/
 theorem isPerfect_of_hasFiniteTorDimension
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS B.contains_terminal Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS Y.1)
     (hft : IsLocallyOfFiniteType B S hS f.hom) (h : HasFiniteTorDimension f) :
     Space.IsPerfect B S hS f.hom :=
   isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension f
-    ((isPseudoCoherent_iff_isLocallyOfFiniteType B S hS X.2 Y.2 hY.2.2 f.hom).2 hft) h
+    ((isPseudoCoherent_iff_isLocallyOfFiniteType B S hS Y.2 hY.2.2 f.hom).2 hft) h
 
 /-- **Stacks 0687 / 069C for algebraic spaces**, the other direction: a perfect morphism of
 algebraic spaces has finite Tor dimension.  On a commuting square of affine étale charts the
@@ -155,7 +162,7 @@ theorem hasFiniteTorDimension_of_isPerfect {X Y : AlgebraicSpaces B S hS} (f : X
 locally of finite type, with `Y` Noetherian, is perfect if and only if it has finite Tor
 dimension. -/
 theorem isPerfect_iff_hasFiniteTorDimension
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS B.contains_terminal Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS Y.1)
     (hft : IsLocallyOfFiniteType B S hS f.hom) :
     Space.IsPerfect B S hS f.hom ↔ HasFiniteTorDimension f :=
   ⟨hasFiniteTorDimension_of_isPerfect f, isPerfect_of_hasFiniteTorDimension f hY hft⟩

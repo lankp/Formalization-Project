@@ -2,75 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/DescentDatumStepFourFive.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.DescendedRingOpenSubset
 public import SchemeTheory.Descent.DescentDatumAlgebraPushout
 
 /-!
-# Steps 4 and 5 of the proof of Stacks 0APK over an affine base, from the geometry
+# The descent datum on the ring of functions of an invariant subset
 
-Let `f : X ⟶ S` be a flat morphism of affine schemes, let `D` be a descent datum relative to `f`
-with underlying scheme `V` quasi-separated, and let `E ⊆ V` be an intersection of a nonempty
-family of quasi-compact opens, invariant under the gluing isomorphism `φ` set-theoretically.
-Write `R = Γ(S, ⊤)`, `A = Γ(X, ⊤)` and `C = Γ(E, 𝒪_V|_E)`.
-
-Step 4 of the proof of [Stacks, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK) produces from
-this an `R`-algebra `R'` together with an isomorphism `χ : R' ⊗_R A → C` of `A`-algebras, and step
-5 descends an open subscheme of `Spec C` to one of `Spec R'`. Both are proved algebraically —
-`AlgebraicGeometry.ModuleCat.isPushout_descentInvariants_of_isPushout` and
-`AlgebraicGeometry.ModuleCat.exists_subalgebra_isPushout_and_existsUnique_opens_preimage_eq` — and
-`SchemeTheory.Descent.DescentDatumAlgebraPushout` supplies their four pieces of
-geometric input. This file joins the two, so that the conclusion of steps 4 and 5 is available
-*from the geometry*.
-
-Exactly two hypotheses remain. The first is faithful flatness of `R ⟶ A`, which in the situation
-of Tag 0APK is part of the reduction to the affine case. The second is the coassociativity
-condition `hkey` on the unit of `ψ`: that is the cocycle condition for `φ` transported to `ψ`,
-which the source of Tag 0APK performs with "details omitted", and it is *not* derived here.
+Let `f : X ⟶ S` be a morphism of affine schemes, `(V, φ)` a descent datum relative to `f`, and `E` a
+subset of `V`. We write `A = Γ(X)`, `R = Γ(S)`, and `C` for the ring of functions on `E`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentDatum.descentAlgebraTransition` : the isomorphism
-  `ψ : C ⊗_R A ≃ₐ[R] A ⊗_R C` of `A ⊗_R A`-algebras that the gluing isomorphism of the descent
-  datum induces on the rings of functions. This is the `ψ` of the source of Tag 0APK.
+* `AlgebraicGeometry.DescentDatum.descentAlgebraTransition`: the isomorphism
+  `C ⊗[R] A ≃ₐ[R] A ⊗[R] C` given by `φ`.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentDatum.isPushout_descentInvariants_of_cocycle` : **step 4 of the proof
-  of Stacks 0APK over an affine base, from the geometry.** `C` is the base change to `A` of the
-  `R`-subalgebra of `ψ`-invariants, which is the isomorphism `χ` of the source.
-
-## Implementation notes
-
-`AlgebraicGeometry.DescentDatum.descentAlgebraTransition` exists so that `hkey` can be stated
-against a name rather than against the five-argument application of
-`AlgebraicGeometry.ModuleCat.algebraTransitionOfPushout` that it unfolds to; the two theorems then
-hold by `exact`, which crosses that unfolding.
-
-The algebra structures on `A` over `R` and on `C` over `A` and over `R` are hypotheses rather than
-instances, with the three equations identifying each `algebraMap` with the geometric morphism it
-is meant to be; see the implementation notes of
-`SchemeTheory.Descent.DescentDatumAlgebraPushout`. A consumer installs them with
-`RingHom.toAlgebra` on `f.appTop`, on `D.over.hom.appTop ≫ topToSubset E`, and on their composite.
-
-The open subscheme of `Spec C` that step 5 is applied to in the proof of Tag 0APK is the image
-`j(W)` of the invariant *open* `W` of step 3, which is available as
-`AlgebraicGeometry.subsetΓSpecOpens`; what is not available, and is the reason this file stops at
-an implication, is the compatibility of its two preimages. See the implementation notes of
-`SchemeTheory.Descent.IntersectionOpenImage`.
-
-No tag is placed. Tag 0APK is stated for arbitrary fpqc covering families and this is the affine
-single-morphism case; Tag 023N is module-only mathematics and must not be placed on an algebra
-statement; Tag 03N0 is already carried elsewhere.
+* `AlgebraicGeometry.DescentDatum.isPushout_descentInvariants_of_cocycle`: if it satisfies the
+  cocycle condition, then `C` is the base change of its ring of invariants.
 
 ## References
 
 * [Stacks Project, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK)
-* [Stacks Project, Tag 023G](https://stacks.math.columbia.edu/tag/023G)
-* [Stacks Project, Tag 023N](https://stacks.math.columbia.edu/tag/023N)
-* [Stacks Project, Tag 03N0](https://stacks.math.columbia.edu/tag/03N0)
 -/
 
 @[expose] public section
@@ -96,13 +54,8 @@ variable {S X : Scheme.{u}} {f : X ⟶ S} (D : DescentDatum f) (E : Set D.over.l
       D.over.hom.appTop ≫ D.over.left.topToSubset E)
     [IsAffine S] [IsAffine X] [Flat f] [QuasiSeparatedSpace D.over.left]
 
-/-- **The isomorphism `ψ` of step 4 of the proof of
-[Stacks, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK).**  The gluing isomorphism of a
-descent datum induces, through the two instances of Stacks 0APJ, an isomorphism
-```
-ψ : Γ(E, 𝒪_V|_E) ⊗_{Γ(S, ⊤)} Γ(X, ⊤) ≃ₐ Γ(X, ⊤) ⊗_{Γ(S, ⊤)} Γ(E, 𝒪_V|_E)
-```
-of `Γ(X, ⊤) ⊗_{Γ(S, ⊤)} Γ(X, ⊤)`-algebras. -/
+/-- The isomorphism `C ⊗[R] A ≃ₐ[R] A ⊗[R] C` over `A ⊗[R] A` given by the gluing isomorphism, for
+`f` flat and `E` an invariant intersection of quasi-compact open subsets. -/
 def descentAlgebraTransition {I : Type u} [Nonempty I] (U : I → D.over.left.Opens)
     (hU : ∀ i, IsCompact (U i : Set D.over.left)) (hE : E = ⋂ i, (U i : Set D.over.left))
     (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
@@ -127,14 +80,8 @@ variable [Module.FaithfullyFlat ↥Γ(S, ⊤) ↥Γ(X, ⊤)] {I : Type u} [Nonem
       ⇑D.transitionPullbackIso.inv ⁻¹' (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E))
 
 include hRA hRC hAC in
-/-- **Step 4 of the proof of [Stacks, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK) over an
-affine base, from the geometry.**  If the unit of
-`AlgebraicGeometry.DescentDatum.descentAlgebraTransition` is coassociative — which is the cocycle
-condition for the gluing isomorphism of the datum, transported to `ψ` — then `Γ(E, 𝒪_V|_E)` is the
-base change to `Γ(X, ⊤)` of the `Γ(S, ⊤)`-subalgebra of `ψ`-invariants.
-
-That subalgebra is the ring called `R'` in the source, and the pushout property is its isomorphism
-`χ : R' ⊗_R A → Γ(E, 𝒪_V|_E)` of `A`-algebras. -/
+/-- Let `R → A` be faithfully flat. If the unit of `descentAlgebraTransition` is coassociative, then
+`C` is the base change to `A` of its `R`-subalgebra of invariants. -/
 theorem isPushout_descentInvariants_of_cocycle
     (hkey : ∀ c : ↥(D.over.left.sectionsRingOnSubset E),
       LinearMap.lTensor ↥Γ(X, ⊤)
@@ -160,7 +107,3 @@ theorem isPushout_descentInvariants_of_cocycle
 end DescentDatum
 
 end AlgebraicGeometry
-
-end
-
-end

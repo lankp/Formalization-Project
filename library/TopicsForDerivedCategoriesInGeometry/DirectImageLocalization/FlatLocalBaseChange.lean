@@ -70,8 +70,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -165,7 +163,7 @@ theorem ptsMap_representedSpaceMap_eq_iff [IsLocalRing R] [IsLocalRing R']
     ptsMap (representedSpaceMap B S hS c) s = x ↔ s = x' := by
   have h : e.hom (pointsToScheme B S hS T (ptsMap (representedSpaceMap B S hS c) s)) =
       PrimeSpectrum.comap (algebraMap R R') (e'.hom (pointsToScheme B S hS T' s)) :=
-    (congrArg e.hom (pointsToScheme_pointsMap B S hS c s)).trans congr($hc _)
+    (congrArg e.hom (pointsToScheme_pointsMap_yoneda B S hS c s)).trans congr($hc _)
   rw [← (injective_pointsToScheme B S hS T).eq_iff, ← e.schemeIsoToHomeo.injective.eq_iff,
     ← (injective_pointsToScheme B S hS T').eq_iff, ← e'.schemeIsoToHomeo.injective.eq_iff]
   refine Eq.congr h (pointsToScheme_eq_closedPoint_of_isClosedPt e hx) |>.trans

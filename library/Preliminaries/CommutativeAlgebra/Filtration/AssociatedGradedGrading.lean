@@ -2,53 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Filtration/AssociatedGradedGrading.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.GradedAlgebra.Radical
 public import Preliminaries.CommutativeAlgebra.DirectSum.ExternalGrading
 public import Preliminaries.CommutativeAlgebra.Filtration.AssociatedGraded
 
 /-!
-# The internal grading of the associated graded ring, and its degree-zero part
+# The grading of the associated graded ring
 
-`AssociatedGraded.gradedRing I` is the associated graded ring `Gr_I(A) = ⨁_{n ≥ 0} Iⁿ/Iⁿ⁺¹` of an
-ideal `I` of a commutative ring `A`, built as an *external* direct sum carrying a
-`DirectSum.GCommRing` structure. Every statement about a graded ring that mentions homogeneous
-ideals — `Ideal.IsHomogeneous`, `HomogeneousIdeal.irrelevant`, `ProjectiveSpectrum`, and so
-`AlgebraicGeometry.Proj` — is instead stated for Mathlib's *internal* picture `GradedRing 𝒜`,
-for a family `𝒜` of additive subgroups decomposing the ring.
-
-This file supplies the internal grading, as the images of the structure maps
-(`DCAG.ExternalGrading.summand`), and identifies its degree-zero part: the canonical ring map
-`A → (Gr_I(A))₀` is surjective with kernel `I`, so `(Gr_I(A))₀ = A/I`. It also records when
-`Gr_I(A)` is the zero ring, which is exactly when `I = A`.
-
-The degree-zero identification is what makes the structure morphism
-`AlgebraicGeometry.Proj.toSpecZero` of `Proj (Gr_I(A))` a morphism to `Spec(A/I)`, which is the
-form in which it appears in [Stacks, Tag 0GA6].
+Let `Gr_I(A) = ⨁ Iⁿ/Iⁿ⁺¹`. Its part of degree `0` is `A/I`, and `Gr_I(A) = 0` if and only if
+`I = A`.
 
 ## Main definitions
 
-* `AssociatedGraded.grading`: the internal grading of `Gr_I(A)`, as a family
-  `ℕ → AddSubgroup (Gr_I(A))`. The `GradedRing` instance for it is
-  `DCAG.ExternalGrading.gradedRing`.
+* `AssociatedGraded.grading`: the grading of `Gr_I(A)` by additive subgroups, as Mathlib's
+  `GradedRing` needs it.
 * `AssociatedGraded.gradeZeroMk`: the class in degree `0` of an element of `A`.
 
 ## Implementation notes
 
-`grading` is an `abbrev` rather than a `def` so that instance search unfolds it and finds
-`DCAG.ExternalGrading.gradedRing`; with a `def` the `GradedRing` instance has to be supplied as
-a term at every use.
-
-`instAddSubgroupClassGradedRing` repeats Mathlib's `AddSubgroup.instAddSubgroupClass` at this one
-ring, at raised priority. It is not redundant: once the ambient import set is large, instance
-search no longer finds `AddSubgroupClass (AddSubgroup (Gr_I(A))) (Gr_I(A))` on its own, while
-`AddSubmonoidClass` is still found — so `GradedRing (grading I)` and `Proj (grading I)` elaborate
-but `SetLike.GradeZero.instCommRing`, `integerGrading` and the twisting sheaves do not. Supplying
-it here makes the degree-zero ring structure, and everything downstream of it, available to any
-module importing this one.
+`grading` is an `abbrev`, so that instance search finds `DCAG.ExternalGrading.gradedRing`.
+`instAddSubgroupClassGradedRing` repeats Mathlib's instance for this ring with higher priority,
+since instance search does not find it when many modules are imported.
 
 ## References
 
@@ -68,16 +47,12 @@ universe u
 
 variable {A : Type u} [CommRing A] (I : Ideal A)
 
-/-- **The internal grading of the associated graded ring `Gr_I(A) = ⨁_{n ≥ 0} Iⁿ/Iⁿ⁺¹`**: the
-degree-`n` piece is the image of the `n`-th structure map of the direct sum. The `GradedRing`
-instance is `DCAG.ExternalGrading.gradedRing`, which applies because
-`AssociatedGraded.gradedCommRing` makes the family of pieces a `DirectSum.GCommRing`. -/
+/-- The grading of `Gr_I(A) = ⨁ Iⁿ/Iⁿ⁺¹` by the images of the summands. -/
 abbrev grading : ℕ → AddSubgroup (gradedRing I) :=
-  DCAG.ExternalGrading.summand (fun n => piece (M := A) I n)
+  DCAG.ExternalGrading.summand (fun n ↦ piece (M := A) I n)
 
 /-- `AddSubgroup (Gr_I(A))` is a class of additive subgroups of `Gr_I(A)`. See the implementation
-notes: this is Mathlib's instance, restated at raised priority because instance search stops
-finding it once the ambient import set is large. -/
+notes. -/
 instance (priority := 10000) instAddSubgroupClassGradedRing :
     AddSubgroupClass (AddSubgroup (gradedRing I)) (gradedRing I) :=
   AddSubgroup.instAddSubgroupClass
@@ -85,7 +60,7 @@ instance (priority := 10000) instAddSubgroupClassGradedRing :
 /-- The image of an element of `Iⁿ/Iⁿ⁺¹` under the `n`-th structure map lies in the degree-`n`
 piece of the grading. -/
 theorem of_mem_grading {n : ℕ} (a : piece (M := A) I n) :
-    DirectSum.of (fun k => piece (M := A) I k) n a ∈ grading I n :=
+    DirectSum.of (fun k ↦ piece (M := A) I k) n a ∈ grading I n :=
   DCAG.ExternalGrading.of_mem_summand n a
 
 /-- The class in degree `0` of an element of `A`. Every element of `A` lies in `I⁰ = A`, so this
@@ -98,5 +73,3 @@ theorem gradeZeroMk_eq_zero_iff (a : A) : gradeZeroMk I a = 0 ↔ a ∈ I := by
   simp
 
 end AssociatedGraded
-
-end

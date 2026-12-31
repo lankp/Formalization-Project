@@ -2,27 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleRankOne/Unconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
-public import Preliminaries.ModulesOnSites.Sheaf.Invertible
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
 
 /-!
-# A locally trivial sheaf of modules is invertible
-
-Let `𝒪` be a presheaf of commutative rings on a site whose underlying presheaf of rings is a
-sheaf, and let `L` be a sheaf of `𝒪`-modules which is locally isomorphic to the structure sheaf.
-Then `L` is invertible; no hypothesis on the stalks is needed.
+# Sections that trivialize a sheaf of modules
 
 ## Main results
 
-* `DCAG.SheafOfModules.exists_smulSectionMap_bijective_of_over_iso_unit`: a trivialization of
-  `L` over `U` provides a section of `L` over `U` by which multiplication is bijective over the
-  whole slice site.
+* `DCAG.SheafOfModules.exists_smulSectionMap_bijective_of_over_iso_unit`: an isomorphism between the
+  restriction of `L` to `V` and the structure sheaf gives a section of `L` over `V` such that
+  multiplication with it is bijective.
 
 ## References
 
@@ -59,9 +85,7 @@ theorem app_hom_left_inverse {U : C}
     (g.val.app W).hom ((f.val.app W).hom x) = x := by
   simpa using congrArg (fun (ν : A ⟶ A) => (ν.val.app W).hom x) h
 
-/-- **A trivialization of `L` over `U` is multiplication by a section.** If `L|_U` is isomorphic
-to the structure sheaf of the slice site, then there is a section `e` of `L` over `U` for which
-`c ↦ c • e|_V` is bijective over every object `V` of `C/U`. -/
+/-- A trivialization of `L` over `U` is multiplication by a section. -/
 theorem exists_smulSectionMap_bijective_of_over_iso_unit {U : C}
     (ε : L.over U ≅ SheafOfModules.unit ((DCAG.SheafOfModules.TensorSheafification.structureSheaf
       𝒪 h𝒪).over U)) :

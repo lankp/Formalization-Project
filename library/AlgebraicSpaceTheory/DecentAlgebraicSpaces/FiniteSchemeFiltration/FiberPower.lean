@@ -2,743 +2,474 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/FiniteSchemeFiltration/FiberPower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionSurjectiveOnPointsIso
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation.Surjective
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.SchemeStratification
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.UniversallyBoundedFibres
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableImpliesReasonable
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ZariskiLocallyQuasiSeparatedVeryReasonable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Etale
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPointOpen
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartFinitePoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSeparated
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleImageSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotient
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientSeparated
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.SetTheory.Coverings
-public import Preliminaries.SheavesOfModules.LocallyFree
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.SigmaPoints
-public import SchemeTheory.GroupoidSchemes.Basic
-public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
-public import SchemeTheory.GroupoidSchemes.Spaces.EquivalenceRelations
-public import SchemeTheory.MoreOnMorphisms.Morphisms.Affine.QuasiAffineQuasiFinite
-public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.EtaleUniversallyBounded
-public import SchemeTheory.MorphismsOfSchemes.FiniteCoproduct
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
-public import SchemeTheory.MorphismsOfSchemes.Limits.DescendingMorphisms.EtaleUnramified
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
-public import SchemeTheory.TopologiesOnSchemes.Fppf
-import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueDegreeBound
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductAlgebraic
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSiteObject
 
 /-!
-# Fibre powers of an étale chart of an algebraic space
+# Fibre powers of a representable morphism and the locus of distinct coordinates
 
-Compactness and atlas facts for quasi-compact algebraic spaces and for quotients by finite
-locally free equivalence relations, and the `(n + 1)`-fold fibre power of a represented map
-over an algebraic space: its projections, the permutation action of the symmetric group on
-the coordinates, the coordinate diagonals and the open locus of pairwise distinct coordinates.
+Let `f : h_U ⟶ X` be a representable morphism of presheaves. Its `(n + 1)`-fold fibre power
+`U ×_X ⋯ ×_X U` is represented by an object with `n + 1` projections to `U`. On the big fppf site of
+a scheme `S`, for `f` with open and closed diagonal, the locus where the `n + 1` coordinates are
+pairwise distinct is an open and closed subscheme `W_n` of the fibre power, on which the symmetric
+group acts freely over `X`.
 
-This is the first part of
-`StacksFrontier.AlgebraicGeometry.Spaces.Decent.FiniteSchemeFiltration`.
+## Main definitions
+
+* `AlgebraicGeometry.Space.fiberPower`, `AlgebraicGeometry.Space.fiberPowerProjection`: the fibre
+  powers and their projections
+* `AlgebraicGeometry.Space.distinctFiberPower`, `AlgebraicGeometry.Space.distinctFiberPowerCoord`,
+  `AlgebraicGeometry.Space.distinctFiberPowerHom`: the locus `W_n`, its projections to `U` and its
+  morphism to `X`
+* `AlgebraicGeometry.Space.distinctFiberPowerAut`: the action of the symmetric group on `W_n`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.compact_of_isQuasiCompact_yoneda`: an object of the
-  site representing a quasi-compact algebraic space has compact underlying scheme.
+* `AlgebraicGeometry.Space.exists_lift_distinctFiberPower`: the universal property of `W_n`
+* `AlgebraicGeometry.Space.exists_distinctFiberPowerAut_eq_or_exists_lift`: two points of `W_n` over
+  one point of `X` are conjugate under the symmetric group, or there is a point of `W_{n + 1}` over
+  that point
+
+## References
+
+* [Stacks Project, Tag 07S9](https://stacks.math.columbia.edu/tag/07S9)
 -/
 
 @[expose] public noncomputable section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits
 
-universe u v u₁ v₁
+universe u
 
 namespace AlgebraicGeometry.Space
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem size_le_of_surjective_flat_locallyOfFinitePresentation
-    {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (hf : Flat f) (hfp : LocallyOfFinitePresentation f) (hs : Surjective f) :
-    Y.size ≤ X.size := by
-  let E : FppfCovering.{0} Y :=
-    ⟨PUnit, fun _ ↦ X, fun _ ↦ f, fun _ ↦ hf, fun _ ↦ hfp,
-      fun y ↦ by obtain ⟨x, hx⟩ := hs.surj y; exact ⟨PUnit.unit, x, hx⟩⟩
-  have hE : _root_.AlgebraicGeometry.IsFpqcCovering E.X E.f := by
-    refine ⟨E.flat, ?_⟩
-    intro U hU
-    obtain ⟨n, a, A, hA, hc⟩ := E.exists_finite_affineOpens_cover ⟨U, hU⟩
-    refine ⟨n, a, A, hA, ?_, hc.symm⟩
-    intro i
-    rw [← hc]
-    exact fun x hx ↦ Set.mem_iUnion.mpr ⟨i, hx⟩
-  exact Scheme.size_le_of_fpqc_factorsThrough f E.X E.f hE
-    (fun _ ↦ ⟨𝟙 X, Category.id_comp f⟩)
+section FiberPower
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem reasonable_of_quasiSeparated
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X)
-    (hqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ X) :
-    AlgebraicGeometry.Space.IsReasonableSpace B S hS X := by
-  have hzlqs :=
-    AlgebraicGeometry.Space.isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated
-      B S hS X hZ hX hqs
-  have hvr :=
-    AlgebraicGeometry.Space.isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated
-      B S hS hZ X hX hzlqs
-  exact AlgebraicGeometry.Space.isReasonableSpace_of_isVeryReasonableSpace
-    B S hS X hX hvr
+/-! ### Fibre powers in a category -/
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem exists_affine_etale_atlas_of_quasiCompact
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X)
-    (hqc : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X) :
-    ∃ (U : AlgebraicGeometry.BigFppfOver B S hS) (f : yoneda.obj U ⟶ X),
-      IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U) ∧
-      (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-        (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf f ∧
-      AlgebraicGeometry.Space.IsEtale B S hS f :=
-  (AlgebraicGeometry.Space.isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover
-    B S hS X hX).mp hqc
+variable {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C} (f : yoneda.obj U ⟶ X)
+  (hf : yoneda.relativelyRepresentable f)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem compactSpace_of_surjective_continuous
-    {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
-    [CompactSpace α] (f : α → β) (hf : Function.Surjective f)
-    (hcont : Continuous f) : CompactSpace β := by
-  have himage : IsCompact (Set.range f) := isCompact_range hcont
-  have hrange : Set.range f = Set.univ := Set.range_eq_univ.mpr hf
-  exact ⟨by rw [← hrange]; exact himage⟩
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem compactSpace_of_finiteFlatQuotient
-    {S : Scheme.{u}} {G : DCAG.Groupoids.GroupoidScheme S}
-    (Q : DCAG.Groupoids.FiniteFlatQuotient G)
-    (hG : CompactSpace G.objects.left) : CompactSpace Q.space.left := by
-  let : CompactSpace G.objects.left := hG
-  exact compactSpace_of_surjective_continuous Q.quotientMap.left.base
-    Q.surjective.surj (by fun_prop)
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- The quotient of a finite locally free equivalence relation each of whose nonempty closed
-subsets contains a point with affine-contained orbit, chosen from Stacks 07S6. -/
-noncomputable def finiteFlatQuotientOfAffineOrbits
-    {S : Scheme.{u}} (G : DCAG.Groupoids.GroupoidScheme S)
-    [DCAG.Morphisms.IsFiniteLocallyFree G.source.left]
-    [DCAG.Morphisms.IsFiniteLocallyFree G.target.left]
-    (hrel : IsEquivalenceRelation G.target G.source)
-    (horbit : ∀ Z : Set G.objects.left, IsClosed Z → Z.Nonempty →
-      ∃ x ∈ Z, ∃ W : G.objects.left.Opens,
-        IsAffineOpen W ∧ ∀ r : G.arrows.left,
-          G.source.left.base r = x → G.target.left.base r ∈ W) :
-    DCAG.Groupoids.FiniteFlatQuotient G := by
-  letI := hrel
-  refine (AlgebraicGeometry.Space.nonempty_finiteFlatQuotient_of_affineOrbits G ?_).some
-  intro Z hZclosed hZnonempty
-  obtain ⟨x, hxZ, W, hWaff, hWorbit⟩ := horbit Z hZclosed hZnonempty
-  refine ⟨x, hxZ, W, hWaff, ?_⟩
-  rintro _ ⟨r, hr, rfl⟩
-  exact hWorbit r hr
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem exists_affineOpen_containing_finiteOrbit
-    {U Y : Scheme.{u}}
-    {G : Type*} [Group G] [Finite G] (a : G →* Aut U)
-    (f : U ⟶ Y) [_root_.AlgebraicGeometry.IsSeparated f] [LocallyOfFiniteType f]
-    [LocallyQuasiFinite f] [IsAffine Y]
-    (Z : Set U) (hnonempty : Z.Nonempty) :
-    ∃ x ∈ Z, ∃ W : U.Opens, IsAffineOpen W ∧
-      ∀ g : G, ((a g).asIso.hom.base x) ∈ W := by
-  obtain ⟨x, hx⟩ := hnonempty
-  let orbit : Set U := Set.range (fun g : G ↦ (a g).asIso.hom.base x)
-  have horbit : orbit.Finite := Set.finite_range _
-  obtain ⟨W, hW, hcontains⟩ :=
-    AlgebraicGeometry.exists_isAffineOpen_containing_finite_of_locallyQuasiFinite f horbit
-  refine ⟨x, hx, W, hW, ?_⟩
-  intro g
-  exact hcontains ⟨g, rfl⟩
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- An object of the big fppf site over `S` whose represented presheaf is a quasi-compact
-algebraic space has compact underlying scheme. -/
-theorem compact_of_isQuasiCompact_yoneda
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : AlgebraicGeometry.BigFppfOver B S hS)
-    (hT : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (yoneda.obj T)) :
-    CompactSpace ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T) := by
-  rcases hT with ⟨U, p, hcompact, hsurj, hetale⟩
-  let q := AlgebraicGeometry.BigFppfOver.toScheme B S hS
-  let m : U ⟶ T := yoneda.preimage p
-  have hpm : yoneda.map m = p := yoneda.map_preimage p
-  have hm : Surjective (q.map m) :=
-    hsurj.property (𝟙 (yoneda.obj T)) (𝟙 (yoneda.obj U)) m (by
-      simpa [hpm] using (IsPullback.of_id_fst : IsPullback (𝟙 (yoneda.obj U))
-        (yoneda.map m) (yoneda.map m) (𝟙 (yoneda.obj T))))
-  let : CompactSpace (q.obj U) := hcompact
-  let : CompactSpace (q.obj T) :=
-    compactSpace_of_surjective_continuous (q.map m).base hm.surj (by fun_prop)
-  infer_instance
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem compact_represented_pullback
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U V : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (g : yoneda.obj V ⟶ X)
-    (hf : yoneda.relativelyRepresentable f)
-    (hqc : AlgebraicGeometry.Space.IsQuasiCompact B S hS f)
-    (hV : CompactSpace ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V)) :
-    CompactSpace ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj (hf.pullback g)) := by
-  have hp := hqc (yoneda.obj V) (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V)
-    (isQuasiCompact_yoneda_of_compact B S hS V hV) g
-  exact compact_of_isQuasiCompact_yoneda B S hS _
-    (isQuasiCompactSpace_of_iso B S hS (hf.isPullback g).flip.isoPullback.symm hp)
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- The `(n + 1)`-fold fibre power of a represented map, with its map to the base. -/
-noncomputable def fiberPower
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f) :
-    ℕ → Σ V : C, yoneda.obj V ⟶ X
+/-- The `(n + 1)`-fold fibre power of a representable morphism `f : h_U ⟶ X`, with its morphism to
+`X`. -/
+def fiberPower : ℕ → Σ V : C, yoneda.obj V ⟶ X
   | 0 => ⟨U, f⟩
   | n + 1 =>
-      let P := fiberPower f hf n
+      let P := fiberPower n
       ⟨hf.pullback P.2, hf.fst P.2 ≫ f⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- Projection from a fibre power to its oldest factor. -/
-noncomputable def fiberPowerBaseProjection
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f) :
-    (n : ℕ) → (fiberPower f hf n).1 ⟶ U
-  | 0 => 𝟙 U
-  | n + 1 => hf.snd (fiberPower f hf n).2 ≫ fiberPowerBaseProjection f hf n
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem etale_separated_fiberPowerBaseProjection
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (he : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf f)
-    (hs : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsSeparated.{u} : MorphismProperty Scheme.{u})
-      (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf f)
-    (n : ℕ) :
-    Etale ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (fiberPowerBaseProjection f hf n)) ∧
-    _root_.AlgebraicGeometry.IsSeparated ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (fiberPowerBaseProjection f hf n)) := by
-  let q := AlgebraicGeometry.BigFppfOver.toScheme B S hS
-  induction n with
-  | zero =>
-      change Etale (q.map (𝟙 U)) ∧ _root_.AlgebraicGeometry.IsSeparated (q.map (𝟙 U))
-      rw [q.map_id]
-      exact ⟨inferInstance, inferInstance⟩
-  | succ n ih =>
-      have : Etale (q.map (hf.snd (fiberPower f hf n).2)) :=
-        he.property _ _ _ (hf.isPullback _)
-      have : _root_.AlgebraicGeometry.IsSeparated (q.map (hf.snd (fiberPower f hf n).2)) :=
-        hs.property _ _ _ (hf.isPullback _)
-      have := ih.1
-      have := ih.2
-      change Etale (q.map (hf.snd (fiberPower f hf n).2 ≫ fiberPowerBaseProjection f hf n)) ∧
-        _root_.AlgebraicGeometry.IsSeparated
-          (q.map (hf.snd (fiberPower f hf n).2 ≫ fiberPowerBaseProjection f hf n))
-      rw [q.map_comp]
-      exact ⟨inferInstance, inferInstance⟩
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-noncomputable def fiberPowerProjection
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f) :
-    (n : ℕ) → Fin (n + 1) → ((fiberPower f hf n).1 ⟶ U)
+/-- The `i`-th projection of the `(n + 1)`-fold fibre power of `f : h_U ⟶ X` to `U`. -/
+def fiberPowerProjection : (n : ℕ) → Fin (n + 1) → ((fiberPower f hf n).1 ⟶ U)
   | 0, _ => 𝟙 U
   | n + 1, i => Fin.cases (hf.fst' (fiberPower f hf n).2)
-      (fun j => hf.snd (fiberPower f hf n).2 ≫ fiberPowerProjection f hf n j) i
+      (fun j ↦ hf.snd (fiberPower f hf n).2 ≫ fiberPowerProjection n j) i
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem fiberPowerProjection_comp
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (i : Fin (n + 1)) :
+/-- Each projection of the fibre power to `U`, followed by `f`, is the morphism to `X`. -/
+theorem fiberPowerProjection_comp (n : ℕ) (i : Fin (n + 1)) :
     yoneda.map (fiberPowerProjection f hf n i) ≫ f = (fiberPower f hf n).2 := by
   induction n with
   | zero => simp [fiberPowerProjection, fiberPower]
   | succ n ih =>
-      refine Fin.cases ?_ (fun j ↦ ?_) i
-      · change yoneda.map (hf.fst' (fiberPower f hf n).2) ≫ f = _
-        rw [hf.map_fst']
-        rfl
-      · change yoneda.map (hf.snd (fiberPower f hf n).2 ≫
-          fiberPowerProjection f hf n j) ≫ f = hf.fst (fiberPower f hf n).2 ≫ f
-        rw [Functor.map_comp, Category.assoc, ih]
-        exact (hf.w _).symm
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · exact congrArg (· ≫ f) (hf.map_fst' _)
+    · refine (congrArg (· ≫ f) (yoneda.map_comp _ _)).trans ((Category.assoc _ _ _).trans ?_)
+      rw [ih]
+      exact (hf.w _).symm
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem fiberPower_hom_ext
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) {V : C} {a b : V ⟶ (fiberPower f hf n).1}
-    (h : ∀ i, a ≫ fiberPowerProjection f hf n i =
-      b ≫ fiberPowerProjection f hf n i) : a = b := by
+/-- Two morphisms to a fibre power with the same projections are equal. -/
+theorem fiberPower_hom_ext (n : ℕ) {V : C} {a b : V ⟶ (fiberPower f hf n).1}
+    (h : ∀ i, a ≫ fiberPowerProjection f hf n i = b ≫ fiberPowerProjection f hf n i) : a = b := by
   induction n with
-  | zero =>
-      have h0 := h 0
-      change a ≫ 𝟙 U = b ≫ 𝟙 U at h0
-      exact (Category.comp_id a).symm.trans (h0.trans (Category.comp_id b))
+  | zero => exact (Category.comp_id a).symm.trans ((h 0).trans (Category.comp_id b))
   | succ n ih =>
-      apply hf.hom_ext'
-      · exact h 0
-      · apply ih
-        intro i
-        have hi := h i.succ
-        change a ≫ (hf.snd (fiberPower f hf n).2 ≫ fiberPowerProjection f hf n i) =
-          b ≫ (hf.snd (fiberPower f hf n).2 ≫ fiberPowerProjection f hf n i) at hi
-        exact (Category.assoc _ _ _).trans (hi.trans (Category.assoc _ _ _).symm)
+    exact hf.hom_ext' (h 0) (ih fun i ↦
+      (Category.assoc _ _ _).trans ((h i.succ).trans (Category.assoc _ _ _).symm))
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-noncomputable def fiberPowerLift
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U V : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (g : yoneda.obj V ⟶ X) (a : Fin (n + 1) → (V ⟶ U))
+/-- Morphisms `a₀, …, aₙ : V ⟶ U` with the same composite with `f` define a morphism to the fibre
+power. -/
+theorem exists_fiberPower_lift (n : ℕ) {V : C} (g : yoneda.obj V ⟶ X) (a : Fin (n + 1) → (V ⟶ U))
     (ha : ∀ i, yoneda.map (a i) ≫ f = g) :
-    {l : V ⟶ (fiberPower f hf n).1 //
-      yoneda.map l ≫ (fiberPower f hf n).2 = g ∧
-      ∀ i, l ≫ fiberPowerProjection f hf n i = a i} := by
+    ∃ l : V ⟶ (fiberPower f hf n).1, ∀ i, l ≫ fiberPowerProjection f hf n i = a i := by
   induction n with
   | zero =>
-      refine ⟨a 0, ha 0, ?_⟩
-      intro i
-      have : i = 0 := Fin.eq_zero i
-      subst i
-      exact Category.comp_id _
+    exact ⟨a 0, fun i ↦ (Category.comp_id _).trans (congrArg a (Fin.fin_one_eq_zero i).symm)⟩
   | succ n ih =>
-      let l := ih (fun i ↦ a i.succ) (fun i ↦ ha i.succ)
-      let m := hf.lift' (a 0) l.1 ((ha 0).trans l.2.1.symm)
-      refine ⟨m, ?_, ?_⟩
-      · change yoneda.map m ≫ hf.fst (fiberPower f hf n).2 ≫ f = g
-        simpa [m, Functor.relativelyRepresentable.lift', ← Category.assoc] using ha 0
-      · intro i
-        refine Fin.cases ?_ (fun j ↦ ?_) i
-        · change m ≫ hf.fst' (fiberPower f hf n).2 = _
-          exact hf.lift'_fst _ _ _
-        · change m ≫ (hf.snd (fiberPower f hf n).2 ≫
-            fiberPowerProjection f hf n j) = _
-          rw [← Category.assoc, Functor.relativelyRepresentable.lift'_snd]
-          exact l.2.2 j
+    obtain ⟨l, hl⟩ := ih (fun i ↦ a i.succ) fun i ↦ ha i.succ
+    have hw : yoneda.map (a 0) ≫ f = yoneda.map l ≫ (fiberPower f hf n).2 := by
+      rw [← fiberPowerProjection_comp f hf n 0, ← Category.assoc, ← Functor.map_comp, hl, ha, ha]
+    refine ⟨hf.lift' (a 0) l hw, Fin.cases (hf.lift'_fst _ _ hw) fun j ↦ ?_⟩
+    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (hf.lift'_snd _ _ hw)).trans (hl j))
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-noncomputable def fiberPowerPermute
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) :
-    (fiberPower f hf n).1 ⟶ (fiberPower f hf n).1 :=
-  (fiberPowerLift f hf n (fiberPower f hf n).2
-    (fun i ↦ fiberPowerProjection f hf n (σ i))
-    (fun i ↦ fiberPowerProjection_comp f hf n (σ i))).1
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem fiberPowerPermute_projection
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
-    fiberPowerPermute f hf n σ ≫ fiberPowerProjection f hf n i =
-      fiberPowerProjection f hf n (σ i) :=
-  (fiberPowerLift f hf n (fiberPower f hf n).2 _ _).2.2 i
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem fiberPowerPermute_comp_base
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) :
-    yoneda.map (fiberPowerPermute f hf n σ) ≫ (fiberPower f hf n).2 =
-      (fiberPower f hf n).2 :=
-  (fiberPowerLift f hf n (fiberPower f hf n).2 _ _).2.1
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem fiberPowerPermute_injective
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U V : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (a : V ⟶ (fiberPower f hf n).1)
-    (ha : Function.Injective (fun i => a ≫ fiberPowerProjection f hf n i)) :
-    Function.Injective (fun σ => a ≫ fiberPowerPermute f hf n σ) := by
-  intro σ τ h
-  apply Equiv.ext
-  intro i
-  apply ha
-  have hi := congrArg (fun k ↦ k ≫ fiberPowerProjection f hf n i) h
-  simpa only [Category.assoc, fiberPowerPermute_projection] using hi
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem fiberPowerPermute_comp
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (σ τ : Equiv.Perm (Fin (n + 1))) :
-    fiberPowerPermute f hf n σ ≫ fiberPowerPermute f hf n τ =
-      fiberPowerPermute f hf n (τ.trans σ) := by
-  apply fiberPower_hom_ext f hf n
-  intro i
-  simp [Category.assoc, fiberPowerPermute_projection]
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private noncomputable def fiberPowerPermutationIso
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) :
-    (fiberPower f hf n).1 ≅ (fiberPower f hf n).1 where
-  hom := fiberPowerPermute f hf n σ
-  inv := fiberPowerPermute f hf n σ.symm
-  hom_inv_id := by
-    apply fiberPower_hom_ext f hf n
-    intro i
-    simp [Category.assoc, fiberPowerPermute_projection]
-  inv_hom_id := by
-    apply fiberPower_hom_ext f hf n
-    intro i
-    simp [Category.assoc, fiberPowerPermute_projection]
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem compact_fiberPower
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (hqc : AlgebraicGeometry.Space.IsQuasiCompact B S hS f)
-    (hU : CompactSpace ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U)) (n : ℕ) :
-    CompactSpace ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj
-      (fiberPower f hf n).1) := by
+/-- Let `P` be a property of morphisms that is stable under composition. If `f : h_U ⟶ X` has `P`,
+then so does the morphism from each fibre power to `X`. -/
+theorem property_fiberPower (P : MorphismProperty C) [P.IsStableUnderComposition]
+    (hP : P.presheaf f) (n : ℕ) :
+    P.presheaf (fiberPower f hf n).2 := by
+  have := P.relative_isStableUnderBaseChange (F := yoneda)
   induction n with
-  | zero => exact hU
+  | zero => exact hP
   | succ n ih =>
-      exact compact_represented_pullback B S hS f (fiberPower f hf n).2 hf hqc ih
+    have h : P.presheaf (yoneda.map (hf.snd (fiberPower f hf n).2) ≫ (fiberPower f hf n).2) :=
+      P.presheaf.comp_mem _ _ (P.presheaf.of_isPullback (hf.isPullback _) hP) ih
+    change P.presheaf (hf.fst (fiberPower f hf n).2 ≫ f)
+    rwa [hf.w]
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-noncomputable def fiberPowerPair
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (i j : Fin (n + 1)) : yoneda.obj (fiberPower f hf n).1 ⟶ pullback f f :=
+/-- Let `P` be a property of morphisms that is stable under composition and holds for identities. If
+`f : h_U ⟶ X` has `P`, then so do the projections of the fibre powers. -/
+theorem property_fiberPowerProjection (P : MorphismProperty C) [P.IsMultiplicative]
+    (hP : P.presheaf f) (n : ℕ)
+    (i : Fin (n + 1)) : P (fiberPowerProjection f hf n i) := by
+  induction n with
+  | zero => exact P.id_mem U
+  | succ n ih =>
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · exact (property_fiberPower f hf P hP n).property f _ _ (hf.isPullback' _).flip
+    · exact P.comp_mem _ _ (hP.property _ _ _ (hf.isPullback _)) (ih j)
+
+/-- The morphism from a fibre power to `h_U ×_X h_U` given by the `i`-th and the `j`-th projection.
+-/
+def fiberPowerPair [HasPullback f f] (n : ℕ) (i j : Fin (n + 1)) : yoneda.obj
+    (fiberPower f hf n).1 ⟶ pullback f f :=
   pullback.lift (yoneda.map (fiberPowerProjection f hf n i))
     (yoneda.map (fiberPowerProjection f hf n j))
     ((fiberPowerProjection_comp f hf n i).trans (fiberPowerProjection_comp f hf n j).symm)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- The first coordinate of the pair map of a fibre power is the first of the two
-projections. -/
-theorem fiberPowerPair_fst
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (i j : Fin (n + 1)) :
-    fiberPowerPair f hf n i j ≫ pullback.fst f f =
-      yoneda.map (fiberPowerProjection f hf n i) :=
+/-- The first component of the pair of two projections of a fibre power. -/
+@[reassoc (attr := simp)]
+theorem fiberPowerPair_fst [HasPullback f f] (n : ℕ) (i j : Fin (n + 1)) :
+    fiberPowerPair f hf n i j ≫ pullback.fst f f = yoneda.map (fiberPowerProjection f hf n i) :=
   pullback.lift_fst _ _ _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- The second coordinate of the pair map of a fibre power is the second of the two
-projections. -/
-theorem fiberPowerPair_snd
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (i j : Fin (n + 1)) :
-    fiberPowerPair f hf n i j ≫ pullback.snd f f =
-      yoneda.map (fiberPowerProjection f hf n j) :=
+/-- The second component of the pair of two projections of a fibre power. -/
+@[reassoc (attr := simp)]
+theorem fiberPowerPair_snd [HasPullback f f] (n : ℕ) (i j : Fin (n + 1)) :
+    fiberPowerPair f hf n i j ≫ pullback.snd f f = yoneda.map (fiberPowerProjection f hf n j) :=
   pullback.lift_snd _ _ _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem fiberPowerPermute_pair
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) (i j : Fin (n + 1)) :
-    yoneda.map (fiberPowerPermute f hf n σ) ≫ fiberPowerPair f hf n i j =
-      fiberPowerPair f hf n (σ i) (σ j) := by
-  apply pullback.hom_ext <;>
-    simp only [fiberPowerPair, Category.assoc, pullback.lift_fst, pullback.lift_snd,
-      ← Functor.map_comp, fiberPowerPermute_projection]
+/-- A morphism to a fibre power factors through the inverse image of the diagonal of `f` under the
+`i`-th and the `j`-th projection if and only if its `i`-th and its `j`-th coordinate agree. -/
+theorem exists_comp_snd_fiberPowerPair_iff [HasPullback f f]
+    (hd : yoneda.relativelyRepresentable (pullback.diagonal f)) (n : ℕ) (i j : Fin (n + 1)) {T : C}
+    (g : T ⟶ (fiberPower f hf n).1) :
+    (∃ l : T ⟶ hd.pullback (fiberPowerPair f hf n i j), l ≫ hd.snd (fiberPowerPair f hf n i j) =
+      g) ↔
+      g ≫ fiberPowerProjection f hf n i = g ≫ fiberPowerProjection f hf n j := by
+  constructor
+  · rintro ⟨l, rfl⟩
+    have h := hd.w (fiberPowerPair f hf n i j)
+    have h₁ := congrArg (· ≫ pullback.fst f f) h
+    have h₂ := congrArg (· ≫ pullback.snd f f) h
+    simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd, fiberPowerPair_fst,
+      fiberPowerPair_snd, ← Functor.map_comp] at h₁ h₂
+    rw [Category.assoc, Category.assoc, yoneda.map_injective (h₁.symm.trans h₂)]
+  · intro hij
+    refine ⟨hd.lift (yoneda.map (g ≫ fiberPowerProjection f hf n i)) g (pullback.hom_ext ?_ ?_),
+      hd.lift_snd _ _ _⟩
+    · simp
+    · simpa using congrArg yoneda.map hij
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private noncomputable def coordinateDiagonalPermute
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (hd : yoneda.relativelyRepresentable (pullback.diagonal f))
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) (i j : Fin (n + 1)) :
-    hd.pullback (fiberPowerPair f hf n (σ i) (σ j)) ⟶
-      hd.pullback (fiberPowerPair f hf n i j) :=
-  hd.lift (hd.fst (fiberPowerPair f hf n (σ i) (σ j)))
-    (hd.snd (fiberPowerPair f hf n (σ i) (σ j)) ≫ fiberPowerPermute f hf n σ)
-    (by rw [Functor.map_comp, Category.assoc, fiberPowerPermute_pair]; exact hd.w _)
+end FiberPower
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem coordinateDiagonalPermute_snd
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (hd : yoneda.relativelyRepresentable (pullback.diagonal f))
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) (i j : Fin (n + 1)) :
-    coordinateDiagonalPermute f hf hd n σ i j ≫ hd.snd (fiberPowerPair f hf n i j) =
-      hd.snd (fiberPowerPair f hf n (σ i) (σ j)) ≫ fiberPowerPermute f hf n σ :=
-  hd.lift_snd _ _ _
+/-! ### The locus of distinct coordinates -/
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem isClopen_coordinateDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (ho : AlgebraicGeometry.Space.IsOpenImmersion B S hS (pullback.diagonal f))
-    (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f))
-    (n : ℕ) (i j : Fin (n + 1)) :
-    IsClopen (Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (ho.rep.snd (fiberPowerPair f hf n i j))).base) := by
-  let k := fiberPowerPair f hf n i j
-  let d := (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (ho.rep.snd k)
-  have : AlgebraicGeometry.IsOpenImmersion d := ho.property_snd k
-  have : AlgebraicGeometry.IsClosedImmersion d :=
-    hc.property k (ho.rep.fst k) (ho.rep.snd k) (ho.rep.isPullback k)
-  exact ⟨d.isClosedEmbedding.isClosed_range, d.isOpenEmbedding.isOpen_range⟩
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+  {U T : BigFppfOver B S hS} (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
+  (ho : IsOpenImmersion B S hS (pullback.diagonal f))
+  (hc : IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem preimage_range_represented_pullback
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {f : X ⟶ Y} (hf : yoneda.relativelyRepresentable f)
-    {U V : AlgebraicGeometry.BigFppfOver B S hS}
-    (g : yoneda.obj U ⟶ Y) (g' : yoneda.obj V ⟶ Y)
-    (k : V ⟶ U) (hk : yoneda.map k ≫ g = g') :
-    ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map k) ⁻¹'
-      Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (hf.snd g)) =
-        Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (hf.snd g')) := by
-  let m := hf.lift (hf.fst g') (hf.snd g' ≫ k) (by
-    rw [CategoryTheory.Functor.map_comp, Category.assoc, hk]
-    exact hf.w g')
-  have hm₁ : yoneda.map m ≫ hf.fst g = hf.fst g' := hf.lift_fst _ _ _
-  have hm₂ : m ≫ hf.snd g = hf.snd g' ≫ k := hf.lift_snd _ _ _
-  have hp : IsPullback (yoneda.map m) (yoneda.map (hf.snd g'))
-      (yoneda.map (hf.snd g)) (yoneda.map k) := by
-    apply IsPullback.of_right (t := hf.isPullback g)
-    · rw [hm₁, hk]
-      exact hf.isPullback g'
-    · simpa only [← CategoryTheory.Functor.map_comp] using congrArg yoneda.map hm₂
-  have hp' : IsPullback m (hf.snd g') (hf.snd g) k :=
-    hp.of_map yoneda hm₂
-  exact (AlgebraicGeometry.range_snd_of_isPullback
-    (hp'.map (AlgebraicGeometry.BigFppfOver.toScheme B S hS))).symm
+include hc in
+/-- The locus in a fibre power where the `i`-th and the `j`-th coordinate agree is open and closed.
+-/
+theorem isClopen_coordinateDiagonal (i j : Fin (n + 1)) :
+    IsClopen
+      (Set.range ((BigFppfOver.toScheme B S hS).map (ho.rep.snd (fiberPowerPair f hf n i j)))) := by
+  have : _root_.AlgebraicGeometry.IsOpenImmersion
+    ((BigFppfOver.toScheme B S hS).map (ho.rep.snd (fiberPowerPair f hf n i j))) :=
+      ho.property_snd _
+  have : _root_.AlgebraicGeometry.IsClosedImmersion
+    ((BigFppfOver.toScheme B S hS).map (ho.rep.snd (fiberPowerPair f hf n i j))) :=
+    hc.property _ _ _ (ho.rep.isPullback _)
+  exact ⟨(Scheme.Hom.isClosedEmbedding _).isClosed_range,
+    (Scheme.Hom.isOpenEmbedding _).isOpen_range⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem fiberPower_snd_pair
-    {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (n : ℕ) (i j : Fin (n + 1)) :
-    yoneda.map (hf.snd (fiberPower f hf n).2) ≫ fiberPowerPair f hf n i j =
-      fiberPowerPair f hf (n + 1) i.succ j.succ := by
-  apply pullback.hom_ext
-  · rw [Category.assoc, fiberPowerPair_fst]
-    exact (yoneda.map_comp _ _).symm.trans
-      (fiberPowerPair_fst f hf (n + 1) i.succ j.succ).symm
-  · rw [Category.assoc, fiberPowerPair_snd]
-    exact (yoneda.map_comp _ _).symm.trans
-      (fiberPowerPair_snd f hf (n + 1) i.succ j.succ).symm
-
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-/-- The complement of the coordinate diagonals in a fibre power. -/
-noncomputable def distinctFiberPowerLocus
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (ho : AlgebraicGeometry.Space.IsOpenImmersion B S hS (pullback.diagonal f))
-    (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ) :
-    ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj (fiberPower f hf n).1).Opens :=
+/-- The open subscheme of a fibre power where the coordinates are pairwise distinct. -/
+def distinctFiberPowerLocus : ((BigFppfOver.toScheme B S hS).obj (fiberPower f hf n).1).Opens :=
   ⟨(⋃ ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2},
-      Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-        (ho.rep.snd (fiberPowerPair f hf n ij.1.1 ij.1.2))).base)ᶜ,
-    (isClopen_iUnion_of_finite
-      (fun ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2} ↦
-      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.1.1 ij.1.2)).compl.isOpen⟩
+      Set.range
+        ((BigFppfOver.toScheme B S hS).map (ho.rep.snd (fiberPowerPair f hf n ij.1.1 ij.1.2))))ᶜ,
+    (isClopen_iUnion_of_finite fun ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2} ↦
+      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.1.1 ij.1.2).compl.isOpen⟩
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem mapsTo_distinctFiberPowerLocus_snd
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (ho : AlgebraicGeometry.Space.IsOpenImmersion B S hS (pullback.diagonal f))
-    (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ) :
-    Set.MapsTo ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (hf.snd (fiberPower f hf n).2))
-      (distinctFiberPowerLocus B S hS f hf ho hc (n + 1)).1
-      (distinctFiberPowerLocus B S hS f hf ho hc n).1 := by
-  intro x hx hbad
-  obtain ⟨⟨⟨i, j⟩, hij⟩, hbad⟩ := Set.mem_iUnion.mp hbad
-  apply hx
-  refine Set.mem_iUnion.mpr ⟨⟨(i.succ, j.succ), fun h ↦ hij (Fin.succ_injective _ h)⟩, ?_⟩
-  have heq := preimage_range_represented_pullback B S hS ho.rep
-    (fiberPowerPair f hf n i j) (fiberPowerPair f hf (n + 1) i.succ j.succ)
-    (hf.snd (fiberPower f hf n).2) (fiberPower_snd_pair f hf n i j)
-  exact heq ▸ hbad
+/-- The scheme `W_n` of `n + 1` pairwise distinct points of `U` over one point of `X`. -/
+def distinctFiberPower : BigFppfOver B S hS :=
+  openSiteObject B S hS (fiberPower f hf n).1 (distinctFiberPowerLocus B S hS f hf ho hc n)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem compact_distinctFiberPowerLocus
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (hqc : AlgebraicGeometry.Space.IsQuasiCompact B S hS f)
-    (hU : CompactSpace ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U))
-    (ho : AlgebraicGeometry.Space.IsOpenImmersion B S hS (pullback.diagonal f))
-    (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ) :
-    CompactSpace (distinctFiberPowerLocus B S hS f hf ho hc n).toScheme := by
-  have := compact_fiberPower B S hS f hf hqc hU n
-  apply isCompact_iff_compactSpace.mp
-  exact (isClopen_iUnion_of_finite
-    (fun ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2} ↦
-      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.1.1 ij.1.2)).compl.isClosed.isCompact
+/-- The inclusion of `W_n` into the fibre power. -/
+def distinctFiberPowerι : distinctFiberPower B S hS f hf ho hc n ⟶ (fiberPower f hf n).1 :=
+  openSiteObjectHom B S hS _ _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem mapsTo_coordinateDiagonal
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (hd : yoneda.relativelyRepresentable (pullback.diagonal f))
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) (i j : Fin (n + 1)) :
-    Set.MapsTo
-      ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (fiberPowerPermute f hf n σ))
-      (Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-        (hd.snd (fiberPowerPair f hf n (σ i) (σ j)))))
-      (Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-        (hd.snd (fiberPowerPair f hf n i j)))) := by
-  rintro _ ⟨y, rfl⟩
-  refine ⟨((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-    (coordinateDiagonalPermute f hf hd n σ i j)) y, ?_⟩
-  have h := congrArg ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map)
-    (coordinateDiagonalPermute_snd f hf hd n σ i j)
-  simpa only [Functor.map_comp, Scheme.Hom.comp_apply] using
-    congrArg (fun k ↦ k y) h
+/-- The inclusion of `W_n` into the fibre power is an open immersion. -/
+theorem isOpenImmersion_map_distinctFiberPowerι :
+    _root_.AlgebraicGeometry.IsOpenImmersion
+      ((BigFppfOver.toScheme B S hS).map (distinctFiberPowerι B S hS f hf ho hc n)) :=
+  inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion
+    (distinctFiberPowerLocus B S hS f hf ho hc n).ι)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-private theorem mapsTo_coordinateDiagonals
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (hd : yoneda.relativelyRepresentable (pullback.diagonal f))
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) :
-    Set.MapsTo
-      ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (fiberPowerPermute f hf n σ))
-      (⋃ ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2},
-        Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-          (hd.snd (fiberPowerPair f hf n ij.1.1 ij.1.2))))
-      (⋃ ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2},
-        Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-          (hd.snd (fiberPowerPair f hf n ij.1.1 ij.1.2)))) := by
-  intro x hx
-  obtain ⟨⟨⟨i, j⟩, hij⟩, hx⟩ := Set.mem_iUnion.mp hx
-  refine Set.mem_iUnion.mpr ⟨⟨(σ.symm i, σ.symm j),
-    fun h ↦ hij (σ.symm.injective h)⟩, ?_⟩
-  apply mapsTo_coordinateDiagonal B S hS f hf hd n σ (σ.symm i) (σ.symm j)
-  exact (congrArg₂ (fun a b ↦ x ∈ Set.range
-    ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (hd.snd (fiberPowerPair f hf n a b))))
-    (σ.apply_symm_apply i) (σ.apply_symm_apply j)).mpr hx
+/-- The image of `W_n` in the fibre power is the locus of distinct coordinates. -/
+theorem range_map_distinctFiberPowerι :
+    Set.range ((BigFppfOver.toScheme B S hS).map (distinctFiberPowerι B S hS f hf ho hc n)) =
+      distinctFiberPowerLocus B S hS f hf ho hc n :=
+  Scheme.Opens.range_ι _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for pullbacks of presheaves on the big fppf site times out at the default limit
-theorem mapsTo_distinctFiberPowerLocus
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U : AlgebraicGeometry.BigFppfOver B S hS}
-    (f : yoneda.obj U ⟶ X) (hf : yoneda.relativelyRepresentable f)
-    (ho : AlgebraicGeometry.Space.IsOpenImmersion B S hS (pullback.diagonal f))
-    (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f))
-    (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) :
-    Set.MapsTo
-      ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (fiberPowerPermute f hf n σ))
-      (distinctFiberPowerLocus B S hS f hf ho hc n)
-      (distinctFiberPowerLocus B S hS f hf ho hc n) := by
-  intro x hx hσx
-  have h := mapsTo_coordinateDiagonals B S hS f hf ho.rep n σ.symm hσx
-  have he := congrArg ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map)
-    (fiberPowerPermutationIso f hf n σ).hom_inv_id
-  have hx' : ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-      (fiberPowerPermute f hf n σ.symm))
-      (((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (fiberPowerPermute f hf n σ)) x) =
-      x := by
-    dsimp only [fiberPowerPermutationIso] at he
-    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id] at he
-    exact congrArg (fun k ↦ k.base x) he
-  exact hx (hx' ▸ h)
+/-- The `i`-th projection `W_n ⟶ U`. -/
+def distinctFiberPowerCoord (i : Fin (n + 1)) : distinctFiberPower B S hS f hf ho hc n ⟶ U :=
+  distinctFiberPowerι B S hS f hf ho hc n ≫ fiberPowerProjection f hf n i
+
+/-- The morphism from `W_n` to `X`. -/
+def distinctFiberPowerHom : yoneda.obj (distinctFiberPower B S hS f hf ho hc n) ⟶ X :=
+  yoneda.map (distinctFiberPowerι B S hS f hf ho hc n) ≫ (fiberPower f hf n).2
+
+/-- Each projection `W_n ⟶ U`, followed by `f`, is the morphism to `X`. -/
+theorem map_distinctFiberPowerCoord_comp (i : Fin (n + 1)) :
+    yoneda.map (distinctFiberPowerCoord B S hS f hf ho hc n i) ≫ f = distinctFiberPowerHom B S hS f
+      hf ho hc n := by
+  rw [distinctFiberPowerCoord, Functor.map_comp, Category.assoc, fiberPowerProjection_comp,
+    distinctFiberPowerHom]
+
+/-- Two morphisms to `W_n` with the same coordinates are equal. -/
+theorem distinctFiberPower_hom_ext {a b : T ⟶ distinctFiberPower B S hS f hf ho hc n}
+    (h : ∀ i, a ≫ distinctFiberPowerCoord B S hS f hf ho hc n i = b ≫ distinctFiberPowerCoord B S hS
+      f hf ho hc n i) :
+    a = b := by
+  have := isOpenImmersion_map_distinctFiberPowerι B S hS f hf ho hc n
+  have : Mono (distinctFiberPowerι B S hS f hf ho hc n) :=
+    Functor.mono_of_mono_map (BigFppfOver.toScheme B S hS) inferInstance
+  refine (cancel_mono (distinctFiberPowerι B S hS f hf ho hc n)).1
+    (fiberPower_hom_ext f hf n fun i ↦ ?_)
+  simpa only [distinctFiberPowerCoord, Category.assoc] using h i
+
+variable {n}
+
+/-- A morphism from a nonempty scheme to a fibre power whose image lies in the locus of distinct
+coordinates has pairwise distinct coordinates. -/
+private theorem injective_comp_fiberPowerProjection
+    (hT : Nonempty ((BigFppfOver.toScheme B S hS).obj T))
+    {g : T ⟶ (fiberPower f hf n).1}
+    (hg : ∀ x, (BigFppfOver.toScheme B S hS).map g x ∈ distinctFiberPowerLocus B S hS f hf ho hc n)
+    :
+    Function.Injective fun i ↦ g ≫ fiberPowerProjection f hf n i := by
+  intro i j hij
+  by_contra hne
+  obtain ⟨x⟩ := hT
+  obtain ⟨l, hl⟩ := (exists_comp_snd_fiberPowerPair_iff f hf ho.rep n i j g).2 hij
+  refine hg x (Set.mem_iUnion.2 ⟨⟨(i, j), hne⟩, (BigFppfOver.toScheme B S hS).map l x, ?_⟩)
+  rw [← hl, Functor.map_comp, Scheme.Hom.comp_apply]
+
+/-- A morphism from a scheme with at most one point to a fibre power that has pairwise distinct
+coordinates has its image in the locus of distinct coordinates. -/
+private theorem mem_distinctFiberPowerLocus_of_injective
+    (hT : Subsingleton ((BigFppfOver.toScheme B S hS).obj T))
+    {g : T ⟶ (fiberPower f hf n).1} (hg : Function.Injective fun i ↦ g ≫ fiberPowerProjection f hf n
+      i)
+    (x : (BigFppfOver.toScheme B S hS).obj T) :
+    (BigFppfOver.toScheme B S hS).map g x ∈ distinctFiberPowerLocus B S hS f hf ho hc n := by
+  intro hx
+  obtain ⟨⟨⟨i, j⟩, hij⟩, y, hy⟩ := Set.mem_iUnion.1 hx
+  obtain ⟨l, hl⟩ := BigFppfOver.exists_factor_of_range_le (ho.rep.snd (fiberPowerPair f hf n i j))
+    (ho.property_snd _) g (by rintro _ ⟨z, rfl⟩; exact ⟨y, by rw [hy, hT.elim x z]⟩)
+  exact hij (hg ((exists_comp_snd_fiberPowerPair_iff f hf ho.rep n i j g).1 ⟨l, hl⟩))
+
+/-- The coordinates of a morphism from a nonempty scheme to `W_n` are pairwise distinct. -/
+theorem injective_comp_distinctFiberPowerCoord (hT : Nonempty ((BigFppfOver.toScheme B S hS).obj T))
+    (g : T ⟶ distinctFiberPower B S hS f hf ho hc n) :
+    Function.Injective fun i ↦ g ≫ distinctFiberPowerCoord B S hS f hf ho hc n i := by
+  have h := injective_comp_fiberPowerProjection B S hS f hf ho hc hT 
+    (g := g ≫ distinctFiberPowerι B S hS f hf ho hc n) fun x ↦ by
+      rw [Functor.map_comp, Scheme.Hom.comp_apply]
+      exact (range_map_distinctFiberPowerι B S hS f hf ho hc n).le ⟨_, rfl⟩
+  simpa only [distinctFiberPowerCoord, Category.assoc] using h
+
+/-- Morphisms `a₀, …, aₙ : T ⟶ U` with the same composite with `f` define a morphism to `W_n` if
+every point of `T` lies in the image of a scheme with at most one point on which `a₀, …, aₙ` are
+pairwise distinct. -/
+theorem exists_lift_distinctFiberPower (g : yoneda.obj T ⟶ X) (a : Fin (n + 1) → (T ⟶ U))
+    (ha : ∀ i, yoneda.map (a i) ≫ f = g)
+    (hinj : ∀ x : (BigFppfOver.toScheme B S hS).obj T, ∃ (T' : BigFppfOver B S hS) (t : T' ⟶ T),
+      Subsingleton ((BigFppfOver.toScheme B S hS).obj T') ∧
+      x ∈ Set.range ((BigFppfOver.toScheme B S hS).map t) ∧ Function.Injective fun i ↦ t ≫ a i) :
+    ∃ l : T ⟶ distinctFiberPower B S hS f hf ho hc n,
+      ∀ i, l ≫ distinctFiberPowerCoord B S hS f hf ho hc n i = a i := by
+  obtain ⟨m, hm⟩ := exists_fiberPower_lift f hf n g a ha
+  obtain ⟨l, hl⟩ := BigFppfOver.exists_factor_of_range_le
+    (distinctFiberPowerι B S hS f hf ho hc n)
+    (isOpenImmersion_map_distinctFiberPowerι B S hS f hf ho hc n) m (by
+      rintro _ ⟨x, rfl⟩
+      obtain ⟨T', t, hT', ⟨y, rfl⟩, ht⟩ := hinj x
+      have h := mem_distinctFiberPowerLocus_of_injective B S hS f hf ho hc hT' (g := t ≫ m)
+        (by simpa only [Category.assoc, hm] using ht) y
+      rw [Functor.map_comp, Scheme.Hom.comp_apply] at h
+      exact (range_map_distinctFiberPowerι B S hS f hf ho hc n).ge h)
+  exact ⟨l, fun i ↦ by rw [distinctFiberPowerCoord, ← Category.assoc, hl, hm]⟩
+
+variable (n)
+
+/-- Let `P` be a property of morphisms of schemes that is stable under composition and holds for
+open immersions. If `f : h_U ⟶ X` has `P`, then so do the projections `W_n ⟶ U`. -/
+theorem property_map_distinctFiberPowerCoord (P : MorphismProperty Scheme.{u}) [P.IsMultiplicative]
+    (hopen : @_root_.AlgebraicGeometry.IsOpenImmersion.{u} ≤ P)
+    (hP : (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf f) (i : Fin (n + 1)) :
+    P ((BigFppfOver.toScheme B S hS).map (distinctFiberPowerCoord B S hS f hf ho hc n i)) := by
+  rw [distinctFiberPowerCoord, Functor.map_comp]
+  exact P.comp_mem _ _ (hopen _ (isOpenImmersion_map_distinctFiberPowerι B S hS f hf ho hc n))
+    (property_fiberPowerProjection f hf _ hP n i)
+
+/-- If `f : h_U ⟶ X` is étale, then so is `W_n ⟶ X`. -/
+theorem presheaf_etale_distinctFiberPowerHom
+    (hf' : (MorphismProperty.inverseImage (@Etale.{u}) (BigFppfOver.toScheme B S hS)).presheaf f) :
+    (MorphismProperty.inverseImage (@Etale.{u}) (BigFppfOver.toScheme B S hS)).presheaf
+      (distinctFiberPowerHom B S hS f hf ho hc n) := by
+  have := isOpenImmersion_map_distinctFiberPowerι B S hS f hf ho hc n
+  exact etale_comp_of_scheme B S hS _ _ (inferInstanceAs (Etale
+    ((BigFppfOver.toScheme B S hS).map (distinctFiberPowerι B S hS f hf ho hc n))))
+    (property_fiberPower f hf _ hf' n)
+
+/-- If `U` and `f : h_U ⟶ X` are quasi-compact, then so is `W_n`. -/
+theorem compactSpace_distinctFiberPower (hqc : IsQuasiCompact B S hS f)
+    (hU : CompactSpace ((BigFppfOver.toScheme B S hS).obj U)) :
+    CompactSpace ((BigFppfOver.toScheme B S hS).obj (distinctFiberPower B S hS f hf ho hc n)) := by
+  have h (n : ℕ) : CompactSpace ((BigFppfOver.toScheme B S hS).obj (fiberPower f hf n).1) := by
+    induction n with
+    | zero => exact hU
+    | succ n ih =>
+      exact compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
+        ((hqc _ (isAlgebraicSpace_yoneda B S hS _) (isQuasiCompactSpace_yoneda_obj B S hS ih)
+          _).of_iso B S hS
+          (hf.isPullback (fiberPower f hf n).2).flip.isoPullback.symm)
+  have := h n
+  exact isCompact_iff_compactSpace.1 (isClopen_iUnion_of_finite
+    fun ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2} ↦
+      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.1.1 ij.1.2).compl.isClosed.isCompact
+
+variable {n} in
+/-- An injective map from the coordinates of `W_n` to those of `W_m` is given by a morphism
+`W_m ⟶ W_n`. -/
+theorem exists_comp_distinctFiberPowerCoord_eq {m : ℕ} (σ : Fin (n + 1) ↪ Fin (m + 1)) :
+    ∃ s : distinctFiberPower B S hS f hf ho hc m ⟶ distinctFiberPower B S hS f hf ho hc n,
+      ∀ i, s ≫ distinctFiberPowerCoord B S hS f hf ho hc n i = distinctFiberPowerCoord B S hS f hf
+        ho hc m (σ i) := by
+  refine exists_lift_distinctFiberPower B S hS f hf ho hc _
+    (fun i ↦ distinctFiberPowerCoord B S hS f hf ho hc m (σ i))
+    (fun i ↦ map_distinctFiberPowerCoord_comp B S hS f hf ho hc m (σ i)) fun x ↦ ?_
+  have hx : x ∈ Set.range
+    ((BigFppfOver.toScheme B S hS).map (schemePointRepresentative B S hS _ x).siteHom) :=
+    ⟨IsLocalRing.closedPoint _, schemePointRepresentative_point B S hS _ x⟩
+  exact ⟨_, _, subsingleton_toScheme_siteObject B S hS _ _, hx,
+    (injective_comp_distinctFiberPowerCoord B S hS f hf ho hc
+      (Set.range_nonempty_iff_nonempty.1 ⟨x, hx⟩) _).comp
+      σ.injective⟩
+
+/-! ### The action of the symmetric group -/
+
+/-- The action of the symmetric group on `W_n` by permutation of the coordinates. -/
+def distinctFiberPowerAut : Equiv.Perm (Fin (n + 1)) →* Aut
+    (distinctFiberPower B S hS f hf ho hc n) :=
+  (Aut.unitsEndEquivAut _).toMonoidHom.comp (MonoidHom.toHomUnits
+    { toFun := fun σ ↦ .of (exists_comp_distinctFiberPowerCoord_eq B S hS f hf ho hc
+      (σ⁻¹ : Equiv.Perm _).toEmbedding).choose
+      map_one' := End.ext (distinctFiberPower_hom_ext B S hS f hf ho hc n fun i ↦
+        ((exists_comp_distinctFiberPowerCoord_eq B S hS f hf ho hc
+          (1⁻¹ : Equiv.Perm (Fin (n + 1))).toEmbedding).choose_spec i).trans
+          (Category.id_comp _).symm)
+      map_mul' := fun σ τ ↦ End.ext (distinctFiberPower_hom_ext B S hS f hf ho hc n fun i ↦ by
+        rw [End.mul_asHom, Category.assoc,
+          (exists_comp_distinctFiberPowerCoord_eq B S hS f hf ho hc
+            (σ⁻¹ : Equiv.Perm _).toEmbedding).choose_spec,
+          (exists_comp_distinctFiberPowerCoord_eq B S hS f hf ho hc
+            (τ⁻¹ : Equiv.Perm _).toEmbedding).choose_spec,
+          (exists_comp_distinctFiberPowerCoord_eq B S hS f hf ho hc
+            ((σ * τ)⁻¹ : Equiv.Perm _).toEmbedding).choose_spec, mul_inv_rev]
+        rfl) })
+
+/-- The `i`-th coordinate after the action of `σ` is the coordinate with the index `σ⁻¹ i`. -/
+theorem distinctFiberPowerAut_comp_coord (σ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
+    (distinctFiberPowerAut B S hS f hf ho hc n σ).asIso.hom ≫ distinctFiberPowerCoord B S hS f hf ho
+    hc n i =
+      distinctFiberPowerCoord B S hS f hf ho hc n (σ⁻¹ i) :=
+  (exists_comp_distinctFiberPowerCoord_eq B S hS f hf ho hc
+    (σ⁻¹ : Equiv.Perm _).toEmbedding).choose_spec i
+
+/-- The symmetric group acts on `W_n` over `X`. -/
+theorem map_distinctFiberPowerAut_comp_hom (σ : Equiv.Perm (Fin (n + 1))) :
+    yoneda.map (distinctFiberPowerAut B S hS f hf ho hc n σ).asIso.hom ≫ distinctFiberPowerHom B S
+    hS f hf ho hc n =
+      distinctFiberPowerHom B S hS f hf ho hc n := by
+  rw [← map_distinctFiberPowerCoord_comp B S hS f hf ho hc n 0, ← Category.assoc,
+    ← Functor.map_comp,
+    distinctFiberPowerAut_comp_coord, map_distinctFiberPowerCoord_comp,
+      map_distinctFiberPowerCoord_comp]
+
+/-- The symmetric group acts freely on the morphisms from a nonempty scheme to `W_n`. -/
+theorem injective_comp_distinctFiberPowerAut (hT : Nonempty ((BigFppfOver.toScheme B S hS).obj T))
+    (g : T ⟶ distinctFiberPower B S hS f hf ho hc n) :
+    Function.Injective fun σ ↦ g ≫ (distinctFiberPowerAut B S hS f hf ho hc n σ).asIso.hom := by
+  intro σ τ h
+  refine inv_injective (Equiv.ext fun i ↦ injective_comp_distinctFiberPowerCoord B S hS f hf ho hc
+    hT g ?_)
+  have hi := congrArg (· ≫ distinctFiberPowerCoord B S hS f hf ho hc n i) h
+  simpa only [Category.assoc, distinctFiberPowerAut_comp_coord] using hi
+
+/-- Let `T` be a scheme with exactly one point and let `a, b : T ⟶ W_n` have the same image in `X`.
+Then `a` and `b` are conjugate under the symmetric group, or the morphism from `T` to `X` lifts to
+`W_{n + 1}`. -/
+theorem exists_distinctFiberPowerAut_eq_or_exists_lift
+    (hT : Subsingleton ((BigFppfOver.toScheme B S hS).obj T))
+    (hT' : Nonempty ((BigFppfOver.toScheme B S hS).obj T))
+    (a b : T ⟶ distinctFiberPower B S hS f hf ho hc n)
+    (hab : yoneda.map a ≫ distinctFiberPowerHom B S hS f hf ho hc n =
+      yoneda.map b ≫ distinctFiberPowerHom B S hS f hf ho hc n) :
+    (∃ σ, a ≫ (distinctFiberPowerAut B S hS f hf ho hc n σ).asIso.hom = b) ∨
+    ∃ l : T ⟶ distinctFiberPower B S hS f hf ho hc (n + 1),
+      yoneda.map l ≫ distinctFiberPowerHom B S hS f hf ho hc (n + 1) =
+        yoneda.map a ≫ distinctFiberPowerHom B S hS f hf ho hc n := by
+  have ha := injective_comp_distinctFiberPowerCoord B S hS f hf ho hc hT' a
+  have hcomp (c : T ⟶ distinctFiberPower B S hS f hf ho hc n) (i : Fin (n + 1)) :
+      yoneda.map (c ≫ distinctFiberPowerCoord B S hS f hf ho hc n i) ≫ f =
+        yoneda.map c ≫ distinctFiberPowerHom B S hS f hf ho hc n := by
+    rw [Functor.map_comp, Category.assoc, map_distinctFiberPowerCoord_comp]
+  by_cases h : ∀ i, ∃ j, a ≫ distinctFiberPowerCoord B S hS f hf ho hc n j =
+      b ≫ distinctFiberPowerCoord B S hS f hf ho hc n i
+  · choose c hc' using h
+    have hc'' : Function.Injective c := fun i j hij ↦
+      injective_comp_distinctFiberPowerCoord B S hS f hf ho hc hT' b (by
+        simp only [← hc', hij])
+    refine .inl ⟨(Equiv.ofBijective c (Finite.injective_iff_bijective.1 hc''))⁻¹,
+      distinctFiberPower_hom_ext B S hS f hf ho hc n fun i ↦ ?_⟩
+    rw [Category.assoc, distinctFiberPowerAut_comp_coord, inv_inv]
+    exact hc' i
+  · obtain ⟨i, hi⟩ := not_forall.1 h
+    obtain ⟨l, hl⟩ := exists_lift_distinctFiberPower B S hS f hf ho hc (n := n + 1)
+      (yoneda.map a ≫ distinctFiberPowerHom B S hS f hf ho hc n)
+      (Fin.cons (b ≫ distinctFiberPowerCoord B S hS f hf ho hc n i)
+        fun j ↦ a ≫ distinctFiberPowerCoord B S hS f hf ho hc n j)
+      (Fin.cases ((hcomp b i).trans hab.symm) (hcomp a)) fun x ↦ ⟨T, 𝟙 T, hT, ⟨x, by simp⟩, by
+        simpa only [Category.id_comp] using
+          Fin.cons_injective_of_injective (by rintro ⟨j, hj⟩; exact hi ⟨j, hj⟩) ha⟩
+    refine .inr ⟨l, ?_⟩
+    rw [← map_distinctFiberPowerCoord_comp B S hS f hf ho hc (n + 1) 0, ← Category.assoc,
+      ← Functor.map_comp, hl]
+    exact (hcomp b i).trans hab.symm
 
 end AlgebraicGeometry.Space
 

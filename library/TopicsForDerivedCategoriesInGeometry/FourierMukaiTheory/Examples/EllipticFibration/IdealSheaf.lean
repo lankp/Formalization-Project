@@ -5,11 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsColimit
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforwardRightExact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSharpInverseImage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureMapSurjective
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.SingleModule
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardHigherDirectImages
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedOfExactFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnitValue
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Coherence
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.ConeKernel
@@ -61,7 +65,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Algebra
 namespace DCAG.Examples.Elliptic
 
 open DCAG.AlgebraicSpace DCAG.IntegralTransform.Elliptic
-
 
 /-! ### Two generators of a Hom set over an endomorphism ring -/
 
@@ -138,8 +141,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -242,8 +243,10 @@ theorem exists_structureUnit_eq (hg : IsClosedImmersion B S hS g.hom) :
   have := RingedToposHom.isIso_pullbackUnitStructureMap φ
   -- `g^♯` is the transpose of the isomorphism `g^*𝒪_Y ≅ 𝒪_X`
   have key : IntegralTransform.Elliptic.structureMap g =
-      adj.homEquiv _ _ (RingedToposHom.pullbackUnitStructureMap φ) ≫ ι.hom.app _ :=
-    congrArg (· ≫ ι.hom.app _) (RingedToposHom.homEquiv_pullbackUnitStructureMap φ).symm
+      adj.homEquiv _ _ (RingedToposHom.pullbackUnitStructureMap φ) ≫ ι.hom.app _ := by
+    rw [structureMap_eq]
+    exact congrArg (· ≫ ι.hom.app _) (RingedToposHom.homEquiv_pullbackUnitStructureMap φ).symm
+  rw [structureUnit_eq]
   exact exists_iso_map_comp_eq (pullPushAdj g) (DerivedCategory.singleFunctor _ 0)
     (DerivedCategory.singleFunctor _ 0) (modulePushforward B S hS g) (singlePushIso g hg)
     (pullStructureIso g) (IntegralTransform.Elliptic.structureMap g)

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/UniversalHomeomorphism/Reduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,29 +10,15 @@ public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integr
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The reduction of a scheme is universally homeomorphic to the scheme
+# The reduction of a scheme and universal homeomorphisms
 
-The canonical closed immersion from the reduction of a scheme to the scheme is a universal
-homeomorphism.
-
-## Main results
-
-* `AlgebraicGeometry.universalHomeomorphism_nilradical_subschemeι`: the canonical morphism from
-  the reduction of a scheme is a universal homeomorphism.
-
-## Implementation notes
-
-The reduction is the closed subscheme cut out by the nilradical ideal sheaf. The criterion
-`AlgebraicGeometry.universalHomeomorphism_iff_integral_universallyInjective_surjective` reduces
-the claim to surjectivity, which holds because
-`AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι` identifies the range of the inclusion
-with the support of the ideal sheaf and `AlgebraicGeometry.Scheme.support_nilradical` identifies
-that support with the whole space. The conclusion is an instance, so it is available to any use
-of the canonical map.
+* `AlgebraicGeometry.universalHomeomorphism_nilradical_subschemeι`: the closed immersion of the
+  reduction of a scheme is a universal homeomorphism.
 
 ## References
 
 * [Stacks Project, Tag 054M](https://stacks.math.columbia.edu/tag/054M)
+* [EGA IV, Proposition 2.4.8]
 -/
 
 @[expose] public section
@@ -41,8 +27,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The reduction of a scheme is universally homeomorphic to the scheme through its canonical
-closed immersion. -/
+/-- **Stacks 054M.** The closed immersion of the reduction of a scheme is a universal homeomorphism.
+-/
 @[stacks 054M, ega "IV 2.4.8" "(ii) univ. homeo"]
 instance universalHomeomorphism_nilradical_subschemeι (X : Scheme.{u}) :
     UniversalHomeomorphism X.nilradical.subschemeι :=

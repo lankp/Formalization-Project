@@ -2,69 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FaithfullyFlatExtendScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseShortExact
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
+public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseShortExact
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Extension of scalars along a locally faithfully flat morphism reflects the zero sheaf
-
-Let `θ : A₁ ⟶ A₂` be a morphism of presheaves of commutative rings on a site `(C, J)` whose
-underlying presheaves of rings are sheaves, and let
-`DCAG.Sheaves.RingedToposModules.extendScalars` be the associated extension of scalars
-`Mod(A₁) ⥤ Mod(A₂)` of Stacks 03CZ, which is the sectionwise tensor product
-`V ↦ A₂(V) ⊗_{A₁(V)} M(V)` followed by sheafification.
-
-Flatness of `θ` makes that functor left exact
-(`DCAG.Sheaves.RingedToposModules.extendScalars_preservesFiniteLimits`).  This module records
-what *faithful* flatness buys instead: the functor reflects the zero object, i.e.
-`A₂ ⊗_{A₁} M = 0` forces `M = 0`.  As with the flatness criterion of Stacks 0GN1, faithful
-flatness is only asked for *locally*: every object of the site is required to have a covering
-whose members `V` have `A₂(V)` faithfully flat over `A₁(V)`.  That hypothesis is
-`DCAG.Sheaves.RingedToposModules.LocallyFaithfullyFlat`.
-
-The argument is the one of commutative algebra, run objectwise and glued by the site.  Over a
-member `V` of the covering, `M(V) ⟶ A₂(V) ⊗_{A₁(V)} M(V)`, `x ↦ 1 ⊗ x`, is injective — this is
-Mathlib's `Module.FaithfullyFlat.tensorProduct_mk_injective` — so the unit of the presheaf-level
-change-of-rings adjunction is *locally* injective.  Sheafification units are locally injective
-unconditionally, and the unit of the sheaf-level adjunction
-`DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction` is the composite of the two
-(`DCAG.Sheaves.RingedToposModules.forget_map_extendRestrictScalarsAdjunction_unit_app`), hence
-locally injective.  A locally injective morphism whose source is a sheaf is injective on
-sections, so that unit is a monomorphism; and a monomorphism into a zero object forces the
-source to be zero.
-
-## Main definitions
-
-* `DCAG.Sheaves.RingedToposModules.LocallyFaithfullyFlat`: every object of the site has a
-  covering whose members `V` have `A₂(V)` faithfully flat over `A₁(V)`.
-
-## Main results
-
-* `DCAG.Sheaves.RingedToposModules.isLocallyInjective_changeOfRingsAdjunction_unit_app`: the
-  presheaf-level unit `P ⟶ A₂ ⊗_{p,A₁} P` is locally injective.
-
-## Implementation notes
-
-The covering in `LocallyFaithfullyFlat` is given as a family of arrows whose generated sieve
-belongs to the topology, which is how
-`DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification_of_locally_objectwise_flat`
-phrases "there exists a covering" for the flatness criterion of Stacks 0GN1, so that the two
-hypotheses are supplied by one and the same covering datum.
-
-Faithful flatness of the sections map is asked for in the `RingHom.FaithfullyFlat` spelling,
-matching the `RingHom.Flat` spelling in which the flatness criterion asks for flatness.
-
-## References
-
-* [Stacks Project, Tag 03CZ](https://stacks.math.columbia.edu/tag/03CZ)
-* [Stacks Project, Tag 0GN1](https://stacks.math.columbia.edu/tag/0GN1)
+# Extension of scalars along a locally faithfully flat morphism
 -/
 
 @[expose] public section
@@ -79,20 +71,13 @@ universe w v u
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 variable {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
 
-/-- **`θ` is locally faithfully flat**: every object of the site has a covering family whose
-members `V` have `A₂(V)` faithfully flat over `A₁(V)`.
-
-This is the faithful-flatness counterpart of the hypothesis of the flatness criterion of
-Stacks 0GN1, and is phrased with the same covering datum: a family of arrows whose generated
-sieve is a covering sieve. -/
-public def LocallyFaithfullyFlat : Prop :=
+/-- Each object has a covering by objects `V` with `A₂(V)` faithfully flat over `A₁(V)`. -/
+def LocallyFaithfullyFlat : Prop :=
   ∀ U : C, ∃ (I : Type (max u v)) (X : I → C) (f : ∀ i, X i ⟶ U),
     Sieve.ofArrows X f ∈ J U ∧ ∀ i, ((θ.app (op (X i))).hom).FaithfullyFlat
 
-/-- **Over an object at which `θ` is faithfully flat, `x ↦ 1 ⊗ x` is injective.**  This is
-Mathlib's `Module.FaithfullyFlat.tensorProduct_mk_injective` read at the sections of the unit of
-the change-of-rings adjunction of Stacks 03CU. -/
-public theorem injective_changeOfRingsAdjunction_unit_app_app (V : Cᵒᵖ)
+/-- If `A₂(V)` is faithfully flat over `A₁(V)`, then `P(V) → A₂(V) ⊗ P(V)` is injective. -/
+theorem injective_changeOfRingsAdjunction_unit_app_app (V : Cᵒᵖ)
     (hV : ((θ.app V).hom).FaithfullyFlat) (P : PresheafOfModules.{w} (ringPresheaf A₁)) :
     Function.Injective (((changeOfRingsAdjunction θ).unit.app P).app V).hom := by
   let : Algebra (A₁.obj V) (A₂.obj V) := (θ.app V).hom.toAlgebra
@@ -103,12 +88,8 @@ public theorem injective_changeOfRingsAdjunction_unit_app_app (V : Cᵒᵖ)
     changeOfRingsAdjunction_unit_app_apply] at hab
   exact Module.FaithfullyFlat.tensorProduct_mk_injective (A := A₁.obj V) (B := A₂.obj V) _ hab
 
-/-- **The unit `P ⟶ A₂ ⊗_{p,A₁} P` of the change-of-rings adjunction of Stacks 03CU is locally
-injective** when `θ` is locally faithfully flat: over the members of the covering supplied by
-the hypothesis it is injective, by
-`DCAG.Sheaves.RingedToposModules.injective_changeOfRingsAdjunction_unit_app_app`, and
-restriction to a covering family is what local injectivity asks for. -/
-public theorem isLocallyInjective_changeOfRingsAdjunction_unit_app
+/-- If `θ` is locally faithfully flat, then `P ⟶ A₂ ⊗ P` is locally injective. -/
+theorem isLocallyInjective_changeOfRingsAdjunction_unit_app
     (hθ : LocallyFaithfullyFlat J θ) (P : PresheafOfModules.{w} (ringPresheaf A₁)) :
     Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf _).map ((changeOfRingsAdjunction θ).unit.app P)) := by
@@ -134,26 +115,16 @@ variable {O : Cᵒᵖ ⥤ CommRingCat.{w}} (a : O ⟶ A₁)
 variable (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- A morphism of presheaves of commutative rings whose target has a sheaf of rings underlying
-it, read as a morphism into that sheaf of rings.  Stating it at this type is what lets the sheaf
-of rings be solved for from the shape of the type, so that
-`PresheafOfModules.sheafification` and `PresheafOfModules.sheafificationAdjunction` can be
-applied to it. -/
-public abbrev ringMapToCommRingSheaf : ringPresheaf O ⟶ (commRingSheaf J A₁ h₁).obj :=
+/-- A morphism to a presheaf of rings that is a sheaf, as one to the sheaf. -/
+abbrev ringMapToCommRingSheaf : ringPresheaf O ⟶ (commRingSheaf J A₁ h₁).obj :=
   Functor.whiskerRight a (forget₂ CommRingCat.{w} RingCat.{w})
 
 variable [Presheaf.IsLocallyInjective J (ringMapToCommRingSheaf J a h₁)]
   [Presheaf.IsLocallySurjective J (ringMapToCommRingSheaf J a h₁)]
 
-/-- **Restriction of scalars along a locally bijective morphism of presheaves of rings is fully
-faithful on sheaves of modules**, read as a statement about `Hom`-subsingletons.
-
-`A₁` being an associated sheaf of `O` makes
-`DCAG.Sheaves.RingedToposModules.ringMapToCommRingSheaf` locally bijective, so sheafification
-of presheaves of `O`-modules is left adjoint to the underlying presheaf of `O`-modules of a sheaf
-of `A₁`-modules with a counit that is an isomorphism; a right adjoint with invertible counit is
-fully faithful. -/
-public theorem subsingleton_hom_forget_restrictScalars
+/-- Restriction of scalars along a locally bijective morphism of presheaves of rings gives no new
+morphisms: if there is one morphism `M ⟶ W` only, then so for the restrictions. -/
+theorem subsingleton_hom_forget_restrictScalars
     (M W : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) (hsub : Subsingleton (M ⟶ W)) :
     Subsingleton
       ((SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙
@@ -165,32 +136,9 @@ public theorem subsingleton_hom_forget_restrictScalars
       (ringMapToCommRingSheaf J a h₁)).fullyFaithfulROfIsIsoCounit.homEquiv
         (X := M) (Y := W)).symm hsub
 
-/-- **Extension of scalars reflects the zero sheaf when faithful flatness is only available over
-a comparison presheaf.**  Let `a : O ⟶ A₁` exhibit `A₁` as an associated sheaf of a presheaf of
-commutative rings `O` — so `a` is locally bijective — and suppose the *composite*
-`O ⟶ A₁ ⟶ A₂` is locally faithfully flat.  Then `A₂ ⊗_{A₁} M = 0` forces `M = 0`.
-
-This is the form in which the hypothesis is actually available for the canonical morphism from
-the small étale site of a scheme to its small Zariski site: there faithful flatness of the
-sections map holds over `𝒪_S(f(V))`, the comparison presheaf whose associated sheaf is
-`ε⁻¹𝒪_{S_Zar}`, and *not* objectwise over `ε⁻¹𝒪_{S_Zar}` itself, whose sections are a
-sheafification value and strictly larger in general.  It is the faithful-flatness counterpart of
-the detour that
-`DCAG.SheafOfModules.FlatSheafification.isFlat_sheafification_of_locally_objectwise_flat`
-takes for the flatness criterion of Stacks 0GN1.
-
-`DCAG.Sheaves.RingedToposModules.isZero_of_isZero_extendScalars_obj` is this statement with
-`O = A₁` and `a` the identity.
-
-The proof does not compare the two tensor products.  The vanishing of `A₂ ⊗_{A₁} M` makes every
-morphism out of `M` into a restriction of scalars of a sheaf of `A₂`-modules zero, and
-restriction of scalars along `a` is fully faithful
-(`DCAG.Sheaves.RingedToposModules.subsingleton_hom_forget_restrictScalars`), so every morphism
-of presheaves of `O`-modules out of `M` into such a sheaf is zero as well.  Applied to the unit
-`M ⟶ A₂ ⊗_{p,O} M` of the presheaf-level change of rings along the composite, followed by a
-sheafification unit, this says that a *locally injective* morphism out of `M` vanishes, which
-forces the sections of `M` to be singletons, `M` being separated. -/
-public theorem isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp
+/-- Let `a : O ⟶ A₁` be locally bijective and `θ ∘ a` locally faithfully flat. Then `M` is zero if
+its extension of scalars along `θ` is. -/
+theorem isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp
     (hσ : LocallyFaithfullyFlat J (a ≫ θ))
     (M : SheafOfModules.{w} (commRingSheaf J A₁ h₁))
     (h : IsZero ((extendScalars J θ h₁ h₂).obj M)) : IsZero M := by
@@ -219,10 +167,9 @@ public theorem isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp
     ((PresheafOfModules.toPresheaf (ringPresheaf O)).map_comp _ _).symm
   have hgli := (Presheaf.isLocallyInjective_iff_of_fac J fac).2
     (isLocallyInjective_changeOfRingsAdjunction_unit_app J (a ≫ θ) hσ P)
-  have hinj : ∀ (V : Cᵒᵖ), Function.Injective ((0 : M ⟶ W).val.app V) := by
-    intro V x y _
+  have hinj : ∀ (V : Cᵒᵖ), Function.Injective ((0 : M ⟶ W).val.app V) := fun V x y _ ↦ by
     refine M.isSheaf.isSeparated _ _ (hgli.equalizerSieve_mem x y ?_) x y
-      (fun _ _ hf => by exact hf)
+      (fun _ _ hf ↦ by exact hf)
     rw [hsubP.elim g 0]
     simp
     rfl
@@ -233,5 +180,3 @@ public theorem isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp
 end ComparisonPresheaf
 
 end DCAG.Sheaves.RingedToposModules
-
-end

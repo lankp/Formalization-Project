@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/BaseChangeSquareMates.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,24 +11,11 @@ public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.Categories.Adjunction.ConjugateNaturality
 
 /-!
-# Transposes, pastings and conjugates of the base change map of a square of adjunctions
+# Transposes, pastings and conjugates of a base change map
 
-For a square of adjunctions `Lf ⊣ Rf`, `Lf' ⊣ Rf'` with comparisons `Lg ⋙ Lf' ≅ Lc ≅ Lf ⋙ Lg'`,
-`DCAG.CategoryTheory.BaseChange.map` is the base change map `Lg (Rf K) ⟶ Rf' (Lg' K)`. This
-file records how it interacts with transposes, with pasting of squares, with the comparison of
-internal homs, and with conjugation of the right adjoints.
-
-## Main results
-
-* `DCAG.CategoryTheory.BaseChange.homEquiv_symm_map_comp_map` and
-  `DCAG.CategoryTheory.BaseChange.isIso_homEquiv_symm_map_comp_map`: the transpose of `Lg u`
-  followed by the base change map, and its invertibility.
-* `DCAG.CategoryTheory.BaseChange.twoSquare_eq_mateEquiv_symm_conjugateEquiv`: the base change
-  2-square as a mate of a conjugate.
-* `DCAG.CategoryTheory.BaseChange.isIso_map_iff_of_iso`,
-  `DCAG.CategoryTheory.BaseChange.isIso_map_of_isIso_counit_app`: invertibility criteria.
-* `DCAG.CategoryTheory.BaseChange.map_comp_adjunction`: the base change map of a pasted square.
--/
+Properties of the base change map `DCAG.CategoryTheory.BaseChange.map : Lg (Rf K) ⟶ Rf' (Lg' K)` of
+a square of adjunctions: its transposes, its behaviour under pasting of squares, and conjugation of
+the right adjoints. -/
 
 @[expose] public section
 
@@ -35,9 +23,8 @@ open CategoryTheory
 
 namespace DCAG.CategoryTheory
 
-/-- Let `adj : L ⊣ R` and `adj' : L' ⊣ R'` be adjunctions and `e : R' ≅ R`.  Then `L` and `L'`
-are two left adjoints of `R`, compared by `CategoryTheory.Adjunction.leftAdjointUniq`, and the
-conjugate of that comparison is `e.hom`. -/
+/-- For adjunctions `L ⊣ R` and `L' ⊣ R'` and `e : R' ≅ R`, the comparison of the left adjoints `L`
+and `L'` of `R` has conjugate `e.hom`. -/
 theorem conjugateEquiv_leftAdjointUniq_ofNatIsoRight_hom'
     {C : Type*} {D : Type*} [Category C] [Category D]
     {L L' : C ⥤ D} {R R' : D ⥤ C} (adj : L ⊣ R) (adj' : L' ⊣ R') (e : R' ≅ R) :
@@ -70,11 +57,8 @@ variable {A : Type u₁} {B : Type u₂} {A' : Type u₃} {B' : Type u₄}
   {Lg : A ⥤ A'} {Lg' : B ⥤ B'} {Lc : A ⥤ B'}
   (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
 
-/-- **The base change map turns a map with invertible transpose into one.**  If
-`u : P ⟶ Rf K` has invertible transpose `Lf P ⟶ K` under `Lf ⊣ Rf`, then
-`Lg u ≫ (base change map at K) : Lg P ⟶ Rf' (Lg' K)` has invertible transpose under `Lf' ⊣ Rf'`:
-it is the comparison of the two composites around the square followed by `Lg'` of the transpose
-of `u`. -/
+/-- For `u : P ⟶ Rf K`, the transpose of `Lg u` followed by the base change map at `K` is the
+comparison of the two composites of left adjoints followed by `Lg'` of the transpose of `u`. -/
 theorem homEquiv_symm_map_comp_map {P : A} {K : B} (u : P ⟶ Rf.obj K) :
     (adjf'.homEquiv (Lg.obj P) (Lg'.obj K)).symm (Lg.map u ≫ map adjf adjf' eg ef K) =
       eg.hom.app P ≫ ef.inv.app P ≫ Lg'.map ((adjf.homEquiv P K).symm u) := by
@@ -87,30 +71,24 @@ theorem homEquiv_symm_map_comp_map {P : A} {K : B} (u : P ⟶ Rf.obj K) :
   simp only [Category.assoc]
   rw [← reassoc_of% h2]
 
-/-- **The base change map as a horizontal mate.**  When the horizontal functors also have right
-adjoints `pg ⊣ qg`, `pg' ⊣ qg'`, the base change map `qf ⋙ pg ⟶ pg' ⋙ qf'` (the mate across the
-vertical adjunctions of the comparison of the two composites of left adjoints) is the mate
-across the horizontal adjunctions of the conjugate comparison `qg' ⋙ qf ⟶ qf' ⋙ qg` of the two
-composites of right adjoints. -/
+/-- If the horizontal functors have right adjoints too, the base change map is the mate across the
+horizontal adjunctions of the conjugate comparison of the two composites of right adjoints. -/
 theorem twoSquare_eq_mateEquiv_symm_conjugateEquiv {Rg : A' ⥤ A} {Rg' : B' ⥤ B}
     (ag : Lg ⊣ Rg) (ag' : Lg' ⊣ Rg') :
     twoSquare adjf adjf' eg ef = (mateEquiv ag' ag).symm (TwoSquare.mk _ _ _ _
       (conjugateEquiv (adjf.comp ag') (ag.comp adjf') (pullbackComparison eg ef))) :=
   (mateEquiv ag' ag).eq_symm_apply.2 <| by
     ext K
-    exact congrArg (fun t => NatTrans.app t K)
+    exact congrArg (fun t ↦ NatTrans.app t K)
       (iterated_mateEquiv_conjugateEquiv adjf adjf' ag ag' (pullbackComparison eg ef))
 
-/-- **Invertibility of the base change map is invariant under isomorphism of the object**, in
-both directions: the base change map is the component of a natural transformation. -/
+/-- Whether the base change map at `K` is invertible depends on `K` only up to isomorphism. -/
 theorem isIso_map_iff_of_iso {K K' : B} (e : K ≅ K') :
     IsIso (map adjf adjf' eg ef K) ↔ IsIso (map adjf adjf' eg ef K') :=
   NatTrans.isIso_app_iff_of_iso (twoSquare adjf adjf' eg ef) e
 
-/-- **The base change map is invertible where the counit and the unit are.**  If the counit of
-`Lf ⊣ Rf` is invertible at `K` and the unit of `Lf' ⊣ Rf'` at `Lg (Rf K)`, the base change map at
-`K` is invertible: it is that unit followed by `Rf'` of its transpose, which is the counit up to
-the comparison of the two composites. -/
+/-- The base change map at `K` is invertible if the counit of `Lf ⊣ Rf` at `K` and the unit of
+`Lf' ⊣ Rf'` at `Lg (Rf K)` are. -/
 theorem isIso_map_of_isIso_counit_app (K : B) [IsIso (adjf.counit.app K)]
     [IsIso (adjf'.unit.app (Lg.obj (Rf.obj K)))] : IsIso (map adjf adjf' eg ef K) := by
   rw [map_eq, Adjunction.homEquiv_unit]
@@ -124,12 +102,8 @@ variable {C : Type u₅} {C' : Type u₆} [Category.{v₅} C] [Category.{v₆} C
   {L₁ : A ⥤ C} {R₁ : C ⥤ A} {L₃ : C ⥤ B} {R₃ : B ⥤ C} {L₂ : A' ⥤ C'} {R₂ : C' ⥤ A'}
   {L₄ : C' ⥤ B'} {R₄ : B' ⥤ C'} {H : C ⥤ C'} {Lc' : C ⥤ B'}
 
-/-- **Pasting of base change maps along composite adjunctions.**  Let the left adjoints of the
-square factor as `L₁ ⋙ L₃` and `L₂ ⋙ L₄` through a middle functor `H`, with comparisons `eα` of
-the first square and `eg'`, `ef'` of the second, pasted to a comparison of the outer square.  Then
-the base change map of the outer square at `K` is the base change map of the first square at
-`R₃ K` followed by `R₂` of the base change map of the second square at `K`.
-This is `CategoryTheory.mateEquiv_hcomp`. -/
+/-- The base change map of the pasting of two squares: at `K`, it is that of the first square at
+`R₃ K` followed by `R₂` of that of the second square at `K`. -/
 theorem map_comp_adjunction (a₁ : L₁ ⊣ R₁) (a₃ : L₃ ⊣ R₃) (a₂ : L₂ ⊣ R₂) (a₄ : L₄ ⊣ R₄)
     (eα : Lg ⋙ L₂ ≅ L₁ ⋙ H) (eg' : H ⋙ L₄ ≅ Lc') (ef' : L₃ ⋙ Lg' ≅ Lc') (K : B) :
     map (a₁.comp a₃) (a₂.comp a₄)
@@ -156,11 +130,9 @@ section Conjugate
 variable {L₂ L₅ : A ⥤ B'} {R₂ R₅ : B' ⥤ A} {ι : Type t} {Lk : ι → (A ⥤ B')} {Rk : ι → (B' ⥤ A)}
   {Rg : A' ⥤ A} {Rg' : B' ⥤ B}
 
-/-- Let the two composites of left adjoints around the square be compared with left adjoints
-`L₂`, `L₅` of composites of right adjoints through comparisons `pc`, `pc'`, and these with a
-family of left adjoints `Lk k` through comparisons `tc`, `tc'` of right adjoints, all induced by
-uniqueness of left adjoints; let `k₁ = k₂`.  Then the conjugate of the resulting comparison of the
-two composites of left adjoints is the composite of the comparisons of right adjoints. -/
+/-- Let the two composites of left adjoints be compared through left adjoints `L₂`, `L₅` and a
+family `Lk`, by comparisons `pc`, `tc`, `pc'`, `tc'` of the right adjoints, and let `k₁ = k₂`. The
+conjugate of the resulting comparison is the composite of the comparisons of right adjoints. -/
 theorem conjugateEquiv_pullbackComparison_leftAdjointUniq (ag : Lg ⊣ Rg) (ag' : Lg' ⊣ Rg')
     (a₂ : L₂ ⊣ R₂) (a₅ : L₅ ⊣ R₅) (ak : ∀ k, Lk k ⊣ Rk k) {k₁ k₂ : ι} (hk : k₁ = k₂)
     (pc : R₂ ≅ Rf' ⋙ Rg) (tc : R₂ ≅ Rk k₂) (pc' : R₅ ≅ Rg' ⋙ Rf) (tc' : R₅ ≅ Rk k₁) :
@@ -185,10 +157,8 @@ theorem conjugateEquiv_pullbackComparison_leftAdjointUniq (ag : Lg ⊣ Rg) (ag' 
   simp only [pullbackComparison, Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv,
     eqToIso_refl, Iso.refl_inv, Category.id_comp, Category.assoc, leftAdjointUniq_inv]
 
-/-- A component of a mate is invertible as soon as the same component of the mate, across two
-other adjunctions with the same right adjoints, of the same 2-cell is: the right adjoints and the
-vertical functors are allowed to differ by equalities, the two mates then differ by the
-comparisons of left adjoints. -/
+/-- A component of a mate is invertible if that of the mate of the same 2-cell across two other
+adjunctions is, where the right adjoints and the vertical functors are equal. -/
 theorem isIso_mateEquiv_symm_app_of_eq {Mg : A ⥤ A'} {Sg : A' ⥤ A} {Mg' : B ⥤ B'}
     {Sg' : B' ⥤ B} {Tf : B ⥤ A} {Tf' : B' ⥤ A'} (ag : Lg ⊣ Rg) (bg : Mg ⊣ Sg) (ag' : Lg' ⊣ Rg')
     (bg' : Mg' ⊣ Sg') (hg : Rg = Sg) (hg' : Rg' = Sg') (hf : Rf = Tf) (hf' : Rf' = Tf')
@@ -204,15 +174,10 @@ theorem isIso_mateEquiv_symm_app_of_eq {Mg : A ⥤ A'} {Sg : A' ⥤ A} {Mg' : B 
     Functor.whiskerLeft_app, Functor.whiskerRight_app]
   infer_instance
 
-/-- **Invertibility of the base change morphism at one object, transported to another choice of
-adjunctions.**
-Suppose the comparisons of the two composites of left adjoints around the square are induced,
-as in `conjugateEquiv_pullbackComparison_leftAdjointUniq`, by comparisons `pc`, `tc`, `pc'`,
-`tc'` of right adjoints, and let `bg`, `bg'` be adjunctions of the horizontal functors whose
-right adjoints, like those of the vertical functors and of the family, agree with the given
-ones up to equality.  If the mate across `bg`, `bg'` of the comparison `mc' ≫ mc⁻¹` of composite
-right adjoints, built from the same data, is invertible, then so is the base change map at
-every object. -/
+/-- Let the comparisons of the two composites of left adjoints be induced by comparisons of right
+adjoints, as in `conjugateEquiv_pullbackComparison_leftAdjointUniq`, and let `bg` and `bg'` be
+adjunctions of the horizontal functors with equal right adjoints. The base change map at an object
+is invertible if the mate across `bg` and `bg'` of the comparison `mc' ≫ mc⁻¹` is. -/
 theorem isIso_map_of_isIso_mateEquiv_symm_app (ag : Lg ⊣ Rg) (ag' : Lg' ⊣ Rg')
     (a₂ : L₂ ⊣ R₂) (a₅ : L₅ ⊣ R₅) (ak : ∀ k, Lk k ⊣ Rk k) {k₁ k₂ : ι} (hk : k₁ = k₂)
     (pc : R₂ ≅ Rf' ⋙ Rg) (tc : R₂ ≅ Rk k₂) (pc' : R₅ ≅ Rg' ⋙ Rf) (tc' : R₅ ≅ Rk k₁)

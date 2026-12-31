@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowCoreflection
 public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategorySingleFunctorShift
@@ -164,6 +165,13 @@ induced by a morphism `c : A ⟶ F(B)`. -/
 def singleToMapSingle {A : C₂} {B : C₁} (c : A ⟶ F.obj B) (n : ℤ) :
     (singleFunctor C₂ n).obj A ⟶ F.mapDerivedCategory.obj ((singleFunctor C₁ n).obj B) :=
   (singleFunctor C₂ n).map c ≫ (F.mapDerivedCategorySingleFunctor n).inv.app B
+
+/-- The morphism `A[-n] ⟶ F(B[-n])` of `c` is `c[-n]` followed by the isomorphism
+`F(B)[-n] ≅ F(B[-n])`. -/
+lemma singleToMapSingle_eq {A : C₂} {B : C₁} (c : A ⟶ F.obj B) (n : ℤ) :
+    F.singleToMapSingle c n =
+      (singleFunctor C₂ n).map c ≫ (F.mapDerivedCategorySingleFunctor n).inv.app B :=
+  rfl
 
 /-- The morphism `A[-n] ⟶ F(B[-n])` of `c : A ⟶ F(B)` induces `c` on `Hⁿ`. -/
 lemma homologyFunctor_map_singleToMapSingle {A : C₂} {B : C₁} (c : A ⟶ F.obj B) (n : ℤ) :

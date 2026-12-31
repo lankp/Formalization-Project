@@ -2,39 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/SubsheafGlueProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.SubsheafRange
-public import SchemeTheory.PropertiesOfSchemes.RestrictLocality
 
 /-!
-# The submodule glued across a two-element open cover is of finite type and quasi-coherent
+# Restrictions of the intersection of two submodules
 
-Let `F` be an `𝒪_X`-module and let `X = W ∪ V` be a cover by two opens. Let `B` and `C` be
-submodules of `F` in the sense of `SheafOfModules.Submodule` such that `B` is contained in `C`
-over `W` and `C` is contained in `B` over `V`. Their sectionwise intersection `inter B C` then
-agrees with `B` over `W` and with `C` over `V`, so its restriction to `W` is isomorphic to that
-of `B` and its restriction to `V` is isomorphic to that of `C`. Since being of finite type and
-being quasi-coherent are local on an open cover, `inter B C` inherits each of those properties
-from `B` over `W` and `C` over `V`.
+Let `B` and `C` be submodules of a module `F` on a scheme.
 
-This is the step of the proof of [Stacks, Tag 01PF] in which a finite type quasi-coherent
-submodule given on a quasi-compact open and one given on an affine open are combined into one
-over the union; `inter B C` is what the source writes as the glued submodule.
+## Main results
 
-## Implementation notes
-
-The two hypotheses are one-sided on purpose. In the intended application `C` is the push
-`DCAG.AlgebraicGeometry.Subsheaf.push V N` of a submodule `N` of `F.restrict V.ι`, which
-constrains a section only over `V` and is therefore *not* contained in `B` away from `V`; and
-`B` is a quasi-coherent extension of the given submodule from `W`, which agrees with `C` only
-over `W ⊓ V` and hence, `C` being a push, over all of `W`.
-
-The two-element cover is indexed by `Bool` so that the cover-locality statements, which take a
-family of opens, apply directly.
+* `DCAG.AlgebraicGeometry.Subsheaf.isIso_restrict_inclusion_inf_left`: if `B` is contained in `C`
+  over `W`, then the inclusion of the intersection in `B` is an isomorphism on `W`.
+* `DCAG.AlgebraicGeometry.Subsheaf.isIso_restrict_inclusion_inf_right`: if `C` is contained in `B`
+  over `V`, then the inclusion of the intersection in `C` is an isomorphism on `V`.
 
 ## References
 
@@ -51,19 +36,20 @@ namespace DCAG.AlgebraicGeometry.Subsheaf
 
 variable {X : Scheme.{u}} {F : X.Modules}
 
-/-- The restriction to `W` of the inclusion of the glued submodule into `B` is an isomorphism. -/
+/-- If `B` is contained in `C` over the opens of `W`, then the inclusion of their intersection in
+`B` is an isomorphism on `W`. -/
 lemma isIso_restrict_inclusion_inf_left {W : X.Opens} (B C : SheafOfModules.Submodule F)
     (h1 : ∀ T : X.Opens, T ≤ W → B.obj (op T) ≤ C.obj (op T)) :
     IsIso ((Scheme.Modules.restrictFunctor W.ι).map
-      (inclusion (N := inter B C) (N' := B) (fun _ => inf_le_left))) :=
-  isIso_restrict_inclusion W _ fun _ hT => (inter_obj_of_le_left W B C h1 hT).ge
+      (inclusion (N := inter B C) (N' := B) (fun _ ↦ inf_le_left))) :=
+  isIso_restrict_inclusion W _ fun _ hT ↦ (inter_obj_of_le_left W B C h1 hT).ge
 
-/-- The restriction to `V` of the inclusion of the glued submodule into `C` is an
-isomorphism. -/
+/-- If `C` is contained in `B` over the opens of `V`, then the inclusion of their intersection in
+`C` is an isomorphism on `V`. -/
 lemma isIso_restrict_inclusion_inf_right {V : X.Opens} (B C : SheafOfModules.Submodule F)
     (h2 : ∀ T : X.Opens, T ≤ V → C.obj (op T) ≤ B.obj (op T)) :
     IsIso ((Scheme.Modules.restrictFunctor V.ι).map
-      (inclusion (N := inter B C) (N' := C) (fun _ => inf_le_right))) :=
-  isIso_restrict_inclusion V _ fun _ hT => (inter_obj_of_le_right V B C h2 hT).ge
+      (inclusion (N := inter B C) (N' := C) (fun _ ↦ inf_le_right))) :=
+  isIso_restrict_inclusion V _ fun _ hT ↦ (inter_obj_of_le_right V B C h2 hT).ge
 
 end DCAG.AlgebraicGeometry.Subsheaf

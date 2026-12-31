@@ -2,46 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/Derived/Locality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.MayerVietoris
-public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineBaseReduction
-public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusResolution
-public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.MayerVietoris
 
 /-!
-# The derived base change map is an isomorphism locally on the base
+# The derived base change morphism is local on the base
 
-Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a commutative square of schemes with `g` and `g'` flat. This file proves that the base change
-map `β : g^* Rf_* ⟶ Rf'_* (g')^*` of [Stacks, Tag 02N7] is invertible at a module `ℱ` as soon as,
-for the members `U` of an open cover of `S`, the base change map of the square obtained by
-restricting the base to `U` and to `g⁻¹(U)` is invertible at `ℱ|_{f⁻¹(U)}`.
-
-This is the opening reduction of the proof of [Stacks, Tag 02KH]: "part (1) is local on `S'` and
-hence we may assume `S` and `S'` are affine".
+Let `f ∘ g' = g ∘ f'` be a cartesian square of schemes with `g` flat, and `ℱ` a module on the source
+of `f`.  If the derived base change morphism is an isomorphism at `ℱ` for the restrictions of the
+square to the members of an open cover of `S`, then it is an isomorphism at `ℱ`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_schemeBaseChange_restrictSquare`: the base
-  change map of the square restricting a morphism over an open of its target is an isomorphism.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_of_isIso_pullback_cover`: a morphism of
-  `D⁺(𝒪_S)` is invertible as soon as its pullbacks to the members of an open cover of `S` are.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_schemeBaseChange_of_cover_base`: the
-  locality statement.
+* `isIso_schemeBaseChange_restrictSquare`: the morphism for the inclusion of an open is an
+  isomorphism.
+* `isIso_of_isIso_pullback_cover`: isomorphisms in `D⁺(𝒪_S)` are detected on an open cover.
+* `isIso_schemeBaseChange_pasteBase_iff_left`, `isIso_schemeBaseChange_pasteBase_iff_right`: the
+  morphism for two squares side by side.
+* `isIso_schemeBaseChange_of_cover_base`: the statement above.
 
 ## References
 
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 02N7](https://stacks.math.columbia.edu/tag/02N7)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02KH, 02N7
 -/
 
 @[expose] public noncomputable section
@@ -55,8 +41,6 @@ namespace DCAG.AlgebraicGeometry.FlatBaseChangeDerived
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
-
 attribute [local instance] abelianModules enoughInjectivesModules
 
 /-- Pullback of sheaves of modules along a morphism of schemes is right exact. -/
@@ -70,15 +54,8 @@ section RestrictSquare
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
 
-/-- **The base change map of a restriction square is an isomorphism.** For a morphism `f` and an
-open `V` of its target, the square
-```
-f⁻¹(V) --⊂--> X
-  |f|_V       |f
-  V ----⊂---> S
-```
-has invertible base change map `(Rf_* -)|_V ⟶ R(f|_V)_* (-|_{f⁻¹(V)})`: restriction to an open
-commutes with direct images on the nose, and restriction preserves injective modules. -/
+/-- Let `f : X ⟶ S` be a morphism and `V` an open of `S`.  Then
+`(Rf_* -)|_V ⟶ R(f|_V)_* (-|_{f⁻¹(V)})` is an isomorphism. -/
 theorem isIso_schemeBaseChange_restrictSquare :
     IsIso (schemeBaseChange f (f ∣_ V) V.ι (f ⁻¹ᵁ V).ι
       (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V)) := by
@@ -91,8 +68,8 @@ theorem isIso_schemeBaseChange_restrictSquare :
   have := DCAG.Cohomology.RelativeMayerVietoris.modulePullback_preservesInjectiveObjects
     (f ⁻¹ᵁ V).ι.toLRSHom.toShHom
   exact DCAG.Cohomology.ProperBaseChange.isIso_baseChangeDerived _ _ _ _ _
-    (fun _ _ => inferInstance) _
-    (fun M hM =>
+    (fun _ _ ↦ inferInstance) _
+    (fun M hM ↦
       have := Functor.PreservesInjectiveObjects.injective_obj
         (F := modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom) hM
       CategoryTheory.Functor.rightAcyclic_of_injective _ _)
@@ -106,14 +83,13 @@ section Paste
 variable {X X' X'' S S' S'' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {f'' : X'' ⟶ S''}
   {g : S' ⟶ S} {g' : X' ⟶ X} {h : S'' ⟶ S'} {h' : X'' ⟶ X'}
 
-/-- The identification of the pullback along a composite with the composite of the pullbacks, in
-the spelling of sheaves of modules on the underlying ringed spaces. -/
+/-- The isomorphism `h^* g^* ≅ (h ≫ g)^*` of functors on modules. -/
 def pullbackCompIso (h : S'' ⟶ S') (g : S' ⟶ S) :
     modulePullback g.toLRSHom.toShHom ⋙ modulePullback h.toLRSHom.toShHom ≅
       modulePullback (h ≫ g).toLRSHom.toShHom :=
   Scheme.Modules.pullbackComp h g
 
-/-- **The base change morphisms paste along the base**, at a module. -/
+/-- The base change morphisms of two squares side by side compose, at a module. -/
 theorem baseChangeNatTrans_pasteBase_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h)
     (M : X.Modules) :
     (Scheme.Modules.pullbackComp h g).hom.app ((Scheme.Modules.pushforward f).obj M) ≫
@@ -122,15 +98,14 @@ theorem baseChangeNatTrans_pasteBase_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h'
       (Scheme.Modules.pushforward f'').map ((Scheme.Modules.pullbackComp h' g').inv.app M) =
     (Scheme.Modules.pullback h).map ((AffinePushforward.baseChangeNatTrans w₁).app M) ≫
       (AffinePushforward.baseChangeNatTrans w₂).app ((Scheme.Modules.pullback g').obj M) := by
-  have hM := congrArg (fun w => NatTrans.app w M)
+  have hM := congrArg (fun w ↦ NatTrans.app w M)
     (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.baseChangeSquare_pasteBase w₁ w₂)
   simp only [DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.natTrans_baseChangeSquare,
     TwoSquare.whiskerRight_app, TwoSquare.whiskerLeft_app] at hM
   rw [hM]
   simp [TwoSquare.vComp]
 
-/-- **The underived base change maps paste along the base**, in the spelling of
-`DCAG.Cohomology.BaseChange.pasteTrans`. -/
+/-- The base change morphisms for modules of two squares side by side compose. -/
 theorem schemeModuleBaseChange_pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h) :
     Functor.whiskerLeft (modulePushforward f.toLRSHom.toShHom) (pullbackCompIso h g).hom ≫
       schemeModuleBaseChange f f'' (h ≫ g) (h' ≫ g')
@@ -142,17 +117,58 @@ theorem schemeModuleBaseChange_pasteBase (w₁ : g' ≫ f = f' ≫ g) (w₂ : h'
       (modulePullback g.toLRSHom.toShHom) (modulePullback g'.toLRSHom.toShHom)
       (modulePullback h.toLRSHom.toShHom) (modulePullback h'.toLRSHom.toShHom)
       (schemeModuleBaseChange f f' g g' w₁) (schemeModuleBaseChange f' f'' h h' w₂) := by
-  refine NatTrans.ext (funext fun M => ?_)
+  refine NatTrans.ext (funext fun M ↦ ?_)
   rw [moduleBaseChange_eq, moduleBaseChange_eq, moduleBaseChange_eq]
   exact baseChangeNatTrans_pasteBase_app w₁ w₂ M
+
+variable [Flat g] [Flat g'] [Flat h] [Flat h'] (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h)
+  (A : DerivedCategory.Plus (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
+
+/-- Let the base change morphism of the second of two squares side by side be an isomorphism.  Then
+the one of the rectangle is an isomorphism at `A` if and only if the inverse image of the one of the
+first square is. -/
+theorem isIso_schemeBaseChange_pasteBase_iff_left (h₂ : IsIso (schemeBaseChange f' f'' h h' w₂)) :
+    IsIso ((schemeBaseChange f f'' (h ≫ g) (h' ≫ g')
+        (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase w₁ w₂)).app A) ↔
+      IsIso ((modulePullback h.toLRSHom.toShHom).rightDerivedFunctorPlus.map
+        ((schemeBaseChange f f' g g' w₁).app A)) :=
+  have {A B : Scheme.{u}} (j : A ⟶ B) [Flat j] :
+      PreservesFiniteLimits (modulePullback j.toLRSHom.toShHom) :=
+    preservesFiniteLimits_pullback j
+  have {A B : Scheme.{u}} (j : A ⟶ B) [Flat j] :
+      PreservesFiniteColimits (modulePullback j.toLRSHom.toShHom) :=
+    preservesFiniteColimits_pullback j
+  (DCAG.Cohomology.BaseChange.isIso_derived_app_iff_paste _ _ _ _ _ _ _ _ _
+    (pullbackCompIso h g) (pullbackCompIso h' g') _
+    (schemeModuleBaseChange_pasteBase w₁ w₂) A).trans
+  (DCAG.Cohomology.BaseChange.isIso_derived_paste_app_iff_left _ _ _ _ _ _ _ _ _ h₂ A)
+
+/-- Let the base change morphism of the first of two squares side by side be an isomorphism at `A`.
+Then the one of the rectangle is an isomorphism at `A` if and only if the one of the second square
+is an isomorphism at the inverse image of `A`. -/
+theorem isIso_schemeBaseChange_pasteBase_iff_right
+    (h₁ : IsIso ((schemeBaseChange f f' g g' w₁).app A)) :
+    IsIso ((schemeBaseChange f f'' (h ≫ g) (h' ≫ g')
+        (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase w₁ w₂)).app A) ↔
+      IsIso ((schemeBaseChange f' f'' h h' w₂).app
+        ((modulePullback g'.toLRSHom.toShHom).rightDerivedFunctorPlus.obj A)) :=
+  have {A B : Scheme.{u}} (j : A ⟶ B) [Flat j] :
+      PreservesFiniteLimits (modulePullback j.toLRSHom.toShHom) :=
+    preservesFiniteLimits_pullback j
+  have {A B : Scheme.{u}} (j : A ⟶ B) [Flat j] :
+      PreservesFiniteColimits (modulePullback j.toLRSHom.toShHom) :=
+    preservesFiniteColimits_pullback j
+  (DCAG.Cohomology.BaseChange.isIso_derived_app_iff_paste _ _ _ _ _ _ _ _ _
+    (pullbackCompIso h g) (pullbackCompIso h' g') _
+    (schemeModuleBaseChange_pasteBase w₁ w₂) A).trans
+  (DCAG.Cohomology.BaseChange.isIso_derived_paste_app_iff_right _ _ _ _ _ _ _ _ _ A h₁)
 
 end Paste
 
 /-! ### Invertibility in `D⁺` is local -/
 
-/-- **A morphism of `D⁺(𝒪_S)` is invertible as soon as its pullbacks to the members of an open
-cover of `S` are.** Invertibility is detected on cohomology sheaves, pullback to an open commutes
-with cohomology sheaves, and invertibility of a morphism of sheaves is local. -/
+/-- A morphism of `D⁺(𝒪_S)` is an isomorphism if its inverse images on the members of an open cover
+are. -/
 theorem isIso_of_isIso_pullback_cover {S : Scheme.{u}}
     {A B : DerivedCategory.Plus (_root_.SheafOfModules.{u} (structureSheafRing S.toRingedSpace))}
     (φ : A ⟶ B) {ι : Type*} (V : ι → S.Opens) (hV : IsOpenCover V)
@@ -160,7 +176,7 @@ theorem isIso_of_isIso_pullback_cover {S : Scheme.{u}}
     IsIso φ := by
   rw [DerivedCategory.Plus.isIso_iff]
   intro n
-  refine DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict _ V hV (fun i => ?_)
+  refine AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_restrict _ V hV (fun i ↦ ?_)
   have := preservesFiniteLimits_pullback (V i).ι
   have := preservesFiniteColimits_pullback (V i).ι
   have h₁ : IsIso ((DerivedCategory.Plus.homologyFunctor _ n).map
@@ -203,9 +219,8 @@ variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {g : S' ⟶ S} 
   (H : IsPullback g' f' f g) [Flat g] [Flat g']
 
 include H in
-/-- **Locality on the base.** The base change map of a cartesian square with `g` flat is
-invertible at an `𝒪_X`-module `ℱ` as soon as, for the members `U` of an open cover of `S`, the
-base change map of the square restricted over `U` and `g⁻¹(U)` is invertible at `ℱ|_{f⁻¹(U)}`. -/
+/-- In a cartesian square with `g` flat, the derived base change morphism is an isomorphism at `ℱ`,
+if it is for the restrictions to the members of an open cover of `S`. -/
 theorem isIso_schemeBaseChange_of_cover_base {ι : Type*} (U : ι → S.Opens) (hU : IsOpenCover U)
     (F : _root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (h : ∀ i, IsIso ((schemeBaseChange (f ∣_ U i) (f' ∣_ g ⁻¹ᵁ U i)
@@ -218,87 +233,23 @@ theorem isIso_schemeBaseChange_of_cover_base {ι : Type*} (U : ι → S.Opens) (
         ((modulePullback (f ⁻¹ᵁ U i).ι.toLRSHom.toShHom).obj F)))) :
     IsIso ((schemeBaseChange f f' g g' H.w).app
       ((DerivedCategory.Plus.singleFunctor _ 0).obj F)) := by
-  refine isIso_of_isIso_pullback_cover _ (fun i => g ⁻¹ᵁ U i) (hU.comap g.base.hom) (fun i => ?_)
+  refine isIso_of_isIso_pullback_cover _ (fun i ↦ g ⁻¹ᵁ U i) (hU.comap g.base.hom) (fun i ↦ ?_)
   let V := U i
   let W := g ⁻¹ᵁ V
-  let X₀ := (DerivedCategory.Plus.singleFunctor
-    (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) 0).obj F
-  let gV := g.resLE V W le_rfl
-  let gV' := g'.resLE (f ⁻¹ᵁ V) (f' ⁻¹ᵁ W)
-    (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.preimage_le_of_comm H.w le_rfl)
-  have hV := DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.restrictBasesSquare H.w V
-    (le_refl W)
-  have hfl : ∀ {A B : Scheme.{u}} (j : A ⟶ B) [Flat j],
-      PreservesFiniteLimits (modulePullback j.toLRSHom.toShHom) :=
-    fun j _ => preservesFiniteLimits_pullback j
-  have hfc : ∀ {A B : Scheme.{u}} (j : A ⟶ B) [Flat j],
-      PreservesFiniteColimits (modulePullback j.toLRSHom.toShHom) :=
-    fun j _ => preservesFiniteColimits_pullback j
+  have hV := DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.restrictBasesSquare H.w V (le_refl W)
+  have hf := DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V
+  have hf' := DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f' W
   -- the rectangle over `W ⟶ S' ⟶ S`
-  have hA := (DCAG.Cohomology.BaseChange.isIso_derived_paste_app_iff_left
-    (modulePushforward f.toLRSHom.toShHom) (modulePushforward f'.toLRSHom.toShHom)
-    (modulePushforward (f' ∣_ W).toLRSHom.toShHom)
-    (modulePullback g.toLRSHom.toShHom) (modulePullback g'.toLRSHom.toShHom)
-    (modulePullback W.ι.toLRSHom.toShHom) (modulePullback (f' ⁻¹ᵁ W).ι.toLRSHom.toShHom)
-    (schemeModuleBaseChange f f' g g' H.w)
-    (schemeModuleBaseChange f' (f' ∣_ W) W.ι (f' ⁻¹ᵁ W).ι
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f' W))
-    (isIso_schemeBaseChange_restrictSquare f' W) X₀)
-  have hR₁ := (DCAG.Cohomology.BaseChange.isIso_derived_app_iff_paste
-    (modulePushforward f.toLRSHom.toShHom) (modulePushforward f'.toLRSHom.toShHom)
-    (modulePushforward (f' ∣_ W).toLRSHom.toShHom)
-    (modulePullback g.toLRSHom.toShHom) (modulePullback g'.toLRSHom.toShHom)
-    (modulePullback W.ι.toLRSHom.toShHom) (modulePullback (f' ⁻¹ᵁ W).ι.toLRSHom.toShHom)
-    (schemeModuleBaseChange f f' g g' H.w)
-    (schemeModuleBaseChange f' (f' ∣_ W) W.ι (f' ⁻¹ᵁ W).ι
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f' W))
-    (pullbackCompIso W.ι g) (pullbackCompIso (f' ⁻¹ᵁ W).ι g')
-    (schemeModuleBaseChange f (f' ∣_ W) (W.ι ≫ g) ((f' ⁻¹ᵁ W).ι ≫ g')
-      (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase H.w
-        (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f' W)))
-    (schemeModuleBaseChange_pasteBase H.w
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f' W)) X₀)
-  -- the rectangle over `W ⟶ V ⟶ S`
-  have hB₁ : IsIso ((schemeBaseChange f (f ∣_ V) V.ι (f ⁻¹ᵁ V).ι
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V)).app X₀) :=
-    have := isIso_schemeBaseChange_restrictSquare f V
-    inferInstance
-  have hB := (DCAG.Cohomology.BaseChange.isIso_derived_paste_app_iff_right
-    (modulePushforward f.toLRSHom.toShHom) (modulePushforward (f ∣_ V).toLRSHom.toShHom)
-    (modulePushforward (f' ∣_ W).toLRSHom.toShHom)
-    (modulePullback V.ι.toLRSHom.toShHom) (modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom)
-    (modulePullback gV.toLRSHom.toShHom) (modulePullback gV'.toLRSHom.toShHom)
-    (schemeModuleBaseChange f (f ∣_ V) V.ι (f ⁻¹ᵁ V).ι
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V))
-    (schemeModuleBaseChange (f ∣_ V) (f' ∣_ W) gV gV' hV) X₀ hB₁)
-  have hR₂ := (DCAG.Cohomology.BaseChange.isIso_derived_app_iff_paste
-    (modulePushforward f.toLRSHom.toShHom) (modulePushforward (f ∣_ V).toLRSHom.toShHom)
-    (modulePushforward (f' ∣_ W).toLRSHom.toShHom)
-    (modulePullback V.ι.toLRSHom.toShHom) (modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom)
-    (modulePullback gV.toLRSHom.toShHom) (modulePullback gV'.toLRSHom.toShHom)
-    (schemeModuleBaseChange f (f ∣_ V) V.ι (f ⁻¹ᵁ V).ι
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V))
-    (schemeModuleBaseChange (f ∣_ V) (f' ∣_ W) gV gV' hV)
-    (pullbackCompIso gV V.ι) (pullbackCompIso gV' (f ⁻¹ᵁ V).ι)
-    (schemeModuleBaseChange f (f' ∣_ W) (gV ≫ V.ι) (gV' ≫ (f ⁻¹ᵁ V).ι)
-      (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase
-        (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V) hV))
-    (schemeModuleBaseChange_pasteBase
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V) hV) X₀)
-  have hC := isIso_schemeBaseChange_congr (f := f) (f' := f' ∣_ W)
-    (Scheme.Hom.resLE_comp_ι g le_rfl).symm
-    (Scheme.Hom.resLE_comp_ι g' _).symm
-    (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase H.w
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f' W))
-    (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase
-      (DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare f V) hV) X₀
-  have hD : IsIso ((schemeBaseChange (f ∣_ V) (f' ∣_ W) gV gV' hV).app
-      ((modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom).rightDerivedFunctorPlus.obj X₀)) :=
-    DCAG.Cohomology.RestrictionCover.isIso_app_of_iso _ (pullbackSingleIso (f ⁻¹ᵁ V).ι F) (h i)
-  exact hA.1 (hR₁.1 (hC.2 (hR₂.2 (hB.2 hD))))
+  refine (isIso_schemeBaseChange_pasteBase_iff_left H.w hf' _
+    (isIso_schemeBaseChange_restrictSquare f' W)).1 ?_
+  -- it is the rectangle over `W ⟶ V ⟶ S`
+  refine (isIso_schemeBaseChange_congr (Scheme.Hom.resLE_comp_ι g le_rfl).symm
+    (Scheme.Hom.resLE_comp_ι g' _).symm _
+    (DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pasteBase hf hV) _).2 ?_
+  have := isIso_schemeBaseChange_restrictSquare f V
+  refine (isIso_schemeBaseChange_pasteBase_iff_right hf hV _ inferInstance).2 ?_
+  exact DCAG.Cohomology.RestrictionCover.isIso_app_of_iso _ (pullbackSingleIso (f ⁻¹ᵁ V).ι F) (h i)
 
 end LocalityBase
 
 end DCAG.AlgebraicGeometry.FlatBaseChangeDerived
-
-end

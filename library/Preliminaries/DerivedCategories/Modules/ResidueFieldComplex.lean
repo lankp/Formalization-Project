@@ -57,7 +57,7 @@ omit [P.IsTriangulated] in
 /-- A complex with zero differential lies in a localizing subcategory if its terms do. -/
 theorem prop_Q_obj_of_d_eq_zero (C : CochainComplex (ModuleCat.{u} R) ℤ) (hC : ∀ i j, C.d i j = 0)
     (hP : ∀ i, P ((singleFunctor _ i).obj (C.X i))) : P (Q.obj C) := by
-  have := derivedCategory_Q_preservesCoproductsOfShape_of_enoughInjectives
+  have := DerivedCategory.preservesColimitsOfShape_discrete_Q_of_enoughInjectives
     (ModuleCat.{u} R) ℤ
   have : P.IsClosedUnderColimitsOfShape (Discrete ℤ) :=
     .of_equivalence (Discrete.equivalence Equiv.ulift.{u})
@@ -86,7 +86,8 @@ theorem prop_singleFunctor_of_residueField (p : Ideal R) [p.IsPrime]
           (LinearMap.ext fun x ↦ by simp)
       ext x
       simpa using LinearMap.congr_fun h (e x)
-  have := derivedCategory_Q_preservesCoproductsOfShape_of_enoughInjectives (ModuleCat.{u} R) ι
+  have := DerivedCategory.preservesColimitsOfShape_discrete_Q_of_enoughInjectives
+    (ModuleCat.{u} R) ι
   have hK : P ((singleFunctor _ i).obj K) :=
     P.prop_of_iso (((singleFunctors _).shiftIso (-i) i 0 (neg_add_cancel i)).app K)
       (P.le_shift (-i) _ hκ)

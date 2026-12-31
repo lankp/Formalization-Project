@@ -2,81 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteFiniteTypeLocality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceSums
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Locality of the sectionwise finite-type condition
-
-The sectionwise finite-type condition `PresheafOfModules.IsFiniteType` is local in every
-variable, and the cokernel clause of Stacks 01BY (3) needs three of those localities which the
-kernel and direct-sum clauses did not.  They are collected here, with no reference to cokernels
-or to sheaves of modules, because each is a statement about an arbitrary presheaf of modules on
-an arbitrary site.
-
-## Main results
-
-* `DCAG.SheafOfModules.isFiniteType_of_locallySurjective`: **the target of a sectionwise
-  locally surjective map out of a presheaf of modules of finite type is of finite type.**  This
-  is how a quotient inherits finite type: a generating family maps to a generating family, by
-  `DCAG.SheafOfModules.generates_of_locallySurjective`.
-* `DCAG.SheafOfModules.isFiniteType_of_locallyMem`: **a presheaf of modules with a
-  finite-type subpresheaf each of whose sections lies locally in it is of finite type.**  This
-  is the keystone of the cokernel clause: the comparison of the relations among a family of
-  sections of a cokernel with the relations among a lift of that family is an inclusion whose
-  quotient is only locally trivial, and this lemma is what makes such an inclusion enough.
-* `DCAG.SheafOfModules.imageSubmodule` and
-  `DCAG.SheafOfModules.isFiniteType_imageSubmodule`: the sectionwise image of a map of
-  presheaves of modules, and the fact that the image of a presheaf of modules of finite type is
-  of finite type.
-* `DCAG.SheafOfModules.isFiniteType_relations_of_cover`: **finite type of the presheaf of
-  relations among a finite family of sections over `U` may be tested on the members of a
-  covering sieve of `U`.**  A section of a cokernel lifts only locally, so the relations clause
-  of coherence can only be proved over the members of a covering sieve, and this is what
-  assembles those proofs.
-
-## Implementation notes
-
-**Why `isFiniteType_of_locallyMem` is a corollary of the locally surjective statement.**  Being
-locally in a submodule is exactly local surjectivity of the inclusion of that submodule, so the
-keystone is `isFiniteType_of_locallySurjective` applied to
-`PresheafOfModules.Submodule.ι`; no second induction is needed.
-
-**Local surjectivity is stated on sections.**  The hypothesis of
-`generates_of_locallySurjective` is spelled out as "every section of the target restricts, on a
-covering sieve, into the image", rather than through `Presheaf.IsLocallySurjective`.  That keeps
-the lemma free of the sheafification hypotheses which the comparison of epimorphisms with
-locally surjective maps needs, and it is the form in which both of its uses supply it: for a
-quotient of sheaves of modules the hypothesis comes from
-`DCAG.SheafOfModules.LocalCokernel.locallySurjective_of_epi`, and for a submodule it is the
-membership hypothesis itself.
-
-**The two localizations of the quotient statement are composed by `exists_cover_comb_of_bind`.**
-A section of the target is locally in the image, and a section of the source is locally a
-combination of the generators, so the covering sieve witnessing generation in the target is the
-bind of the two.
-
-**How the relations presheaf is compared across a slice.**  For `g : V ⟶ U` the relations among
-the restricted family `g⁻¹t` and the relations among `t` are *the same* submodule of the module
-of coefficient tuples at every object `Z` of the slice over `V`, read once over `Z` and once
-over `Z` seen in the slice over `U` through `Over.map g`; that is `relations_ker_eq_of_eq`,
-and the comparison `relCast` is the identity on coefficients.  The transport of
-`PresheafOfModules.Generates` across it, `generates_relations_overMap`, is then a computation
-with `Sieve.overEquiv` and with `relations_comb_val`.
-
-**Why the coefficient computations are done with `Eq.trans` and never with `rw`.** The sections
-of `PresheafOfModules.relations M s` at an object are a subtype of a module of coefficient
-tuples, and the two spellings are defeq but not type-correct at `implicit` transparency, so
-`rw` and `simp only` refuse to fire on a goal of that shape.  Every equation here is therefore
-stated as its own lemma — `relations_comb_val` — and composed with `Eq.trans`.
+# Finite type is a local condition
 
 ## References
 
-* [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
@@ -90,10 +35,7 @@ universe u v w m
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {S : Cᵒᵖ ⥤ RingCat.{w}}
 
-/-! ### Quotients -/
-
-/-- A linear combination of images of restricted sections is the image of the corresponding
-linear combination, by naturality of the map. -/
+/-- A morphism of presheaves of modules respects linear combinations of restricted sections. -/
 private theorem sum_smul_map_eq {A B : PresheafOfModules.{m} S} (φ : A ⟶ B) {U Z : C}
     (f : Z ⟶ U) {n : ℕ} (s : Fin n → A.obj (op U)) (a : Fin n → S.obj (op Z))
     (z : A.obj (op Z)) (ha : ∑ i, a i • A.restrictₛₗ f.op (s i) = z) :
@@ -103,10 +45,7 @@ private theorem sum_smul_map_eq {A B : PresheafOfModules.{m} S} (φ : A ⟶ B) {
   refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ ?_) h
   exact congrArg (fun y ↦ a i • y) (PresheafOfModules.naturality_apply φ f.op (s i)).symm
 
-/-- **A generating family maps to a generating family along a sectionwise locally surjective
-map.**  A section of the target is, on a covering sieve, the image of a section of the source,
-which is in turn locally a combination of the given generators; the two localizations are
-composed by `exists_cover_comb_of_bind`. -/
+/-- A locally surjective morphism takes a generating family to a generating family. -/
 theorem generates_of_locallySurjective {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
     (hφ : ∀ (V : C) (x : B.obj (op V)), ∃ T : Sieve V, T ∈ J V ∧
       ∀ (W : C) (g : W ⟶ V), T g →
@@ -128,9 +67,7 @@ theorem generates_of_locallySurjective {A B : PresheafOfModules.{m} S} (φ : A �
     ((PresheafOfModules.naturality_apply φ k.op y).trans
       ((congrArg (B.restrictₛₗ k.op) hy).trans (restrict_restrict g k x)))
 
-/-- **The target of a sectionwise locally surjective map out of a presheaf of modules of finite
-type is of finite type.**  The same covering family works, with the images of the generators as
-generators. -/
+/-- The target of a locally surjective morphism from a presheaf of finite type is of finite type. -/
 theorem isFiniteType_of_locallySurjective {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
     (hφ : ∀ (V : C) (x : B.obj (op V)), ∃ T : Sieve V, T ∈ J V ∧
       ∀ (W : C) (g : W ⟶ V), T g →
@@ -142,18 +79,8 @@ theorem isFiniteType_of_locallySurjective {A B : PresheafOfModules.{m} S} (φ : 
   obtain ⟨n, s, hs⟩ := hgen i
   exact ⟨n, fun j ↦ φ.app (op (U i)) (s j), generates_of_locallySurjective φ hφ s hs⟩
 
-/-- **A presheaf of modules with a subpresheaf of finite type each of whose sections lies
-locally in it is of finite type.**
-
-This is the form in which a comparison of presheaves of modules that is an inclusion with
-locally trivial quotient — rather than an isomorphism — still transports finite type, and it is
-what the cokernel clause of Stacks 01BY (3) needs: the relations among a finite family of
-sections of a sheaf cokernel contain the relations coming from a lift of that family, and
-contain them with locally trivial quotient only, because a sheaf cokernel kills a section only
-locally.
-
-It is a corollary of `isFiniteType_of_locallySurjective`: lying locally in a submodule is
-exactly local surjectivity of the inclusion of that submodule. -/
+/-- A presheaf of modules whose sections lie locally in a submodule of finite type is of finite
+type. -/
 theorem isFiniteType_of_locallyMem {M : PresheafOfModules.{m} S} (N : M.Submodule)
     (hloc : ∀ (V : C) (x : M.obj (op V)), ∃ T : Sieve V, T ∈ J V ∧
       ∀ (W : C) (g : W ⟶ V), T g → M.restrictₛₗ g.op x ∈ N.obj (op W))
@@ -164,19 +91,14 @@ theorem isFiniteType_of_locallyMem {M : PresheafOfModules.{m} S} (N : M.Submodul
       obtain ⟨T, hT, hmem⟩ := hloc V x
       exact ⟨T, hT, fun W g hg ↦ ⟨⟨_, hmem W g hg⟩, rfl⟩⟩) hN
 
-/-! ### Images -/
-
-/-- The sectionwise image of a map of presheaves of modules, as a submodule of the target: the
-family of images is stable under restriction because the map is natural. -/
+/-- The image of a morphism of presheaves of modules. -/
 noncomputable def imageSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B) : B.Submodule where
   obj X := LinearMap.range (φ.app X).hom
   map {X Y} f := by
     rintro y ⟨z, rfl⟩
     exact ⟨A.map f z, PresheafOfModules.naturality_apply φ f z⟩
 
-/-- A generating family maps to a generating family of the sectionwise image.  Unlike
-`generates_of_locallySurjective` this needs no localization at all: a section of the image is
-*globally* the image of a section of the source. -/
+/-- The images of generators generate the image. -/
 theorem generates_imageSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
     {U : C} {n : ℕ} (s : Fin n → A.obj (op U))
     (hs : PresheafOfModules.Generates J A s) :
@@ -192,7 +114,7 @@ theorem generates_imageSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
   exact (sum_smul_map_eq φ _ s a _ ha).trans
     ((PresheafOfModules.naturality_apply φ g.op z).trans (congrArg (B.restrictₛₗ g.op) hz))
 
-/-- **The sectionwise image of a presheaf of modules of finite type is of finite type.** -/
+/-- The image of a presheaf of modules of finite type is of finite type. -/
 theorem isFiniteType_imageSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ B)
     (hA : PresheafOfModules.IsFiniteType J A) :
     PresheafOfModules.IsFiniteType J (imageSubmodule φ).toPresheafOfModules := by
@@ -201,11 +123,7 @@ theorem isFiniteType_imageSubmodule {A B : PresheafOfModules.{m} S} (φ : A ⟶ 
   obtain ⟨n, s, hs⟩ := hgen i
   exact ⟨n, _, generates_imageSubmodule φ s hs⟩
 
-/-! ### The relations presheaf is local on the base -/
-
-/-- The relations among a family of sections restricted along `g` and the relations among the
-family itself are the same submodule of the module of coefficient tuples, whenever the two
-arrows to the base agree. -/
+/-- The relations among restrictions of sections depend on the composed arrow only. -/
 private theorem relations_ker_eq_of_eq {Q : PresheafOfModules.{m} S} {U : C} {n : ℕ}
     (t : Fin n → Q.obj (op U)) {Y V : C} {g : V ⟶ U} {a : Y ⟶ V} {b : Y ⟶ U}
     (hab : a ≫ g = b) :
@@ -218,16 +136,14 @@ private theorem relations_ker_eq_of_eq {Q : PresheafOfModules.{m} S} {U : C} {n 
   funext j
   rw [restrict_restrict g a (t j), hab]
 
-/-- A section of the relations presheaf of a restricted family, read as a section of the
-relations presheaf of the original family. -/
+/-- A relation among the restrictions along `g`, as one among the sections. -/
 private def relCast {Q : PresheafOfModules.{m} S} {U : C} {n : ℕ}
     (t : Fin n → Q.obj (op U)) {V : C} (g : V ⟶ U) (Z : Over V)
     (z : (PresheafOfModules.relations Q (fun j ↦ Q.restrictₛₗ g.op (t j))).obj (op Z)) :
     (PresheafOfModules.relations Q t).obj (op ((Over.map g).obj Z)) :=
   ⟨z.val, relations_ker_eq_of_eq t (g := g) (a := Z.hom) (b := Z.hom ≫ g) rfl ▸ z.2⟩
 
-/-- A section of the relations presheaf of a family, read as a section of the relations presheaf
-of the family restricted along `g`. -/
+/-- A relation among the sections, as one among their restrictions along `g`. -/
 private def relCastSymm {Q : PresheafOfModules.{m} S} {U : C} {n : ℕ}
     (t : Fin n → Q.obj (op U)) {V : C} (g : V ⟶ U) (Y : Over U) (a : Y.left ⟶ V)
     (hab : a ≫ g = Y.hom) (z : (PresheafOfModules.relations Q t).obj (op Y)) :
@@ -235,12 +151,7 @@ private def relCastSymm {Q : PresheafOfModules.{m} S} {U : C} {n : ℕ}
       (fun j ↦ Q.restrictₛₗ g.op (t j))).obj (op (Over.mk a)) :=
   ⟨z.val, (relations_ker_eq_of_eq t (g := g) (a := a) hab).symm ▸ z.2⟩
 
-/-- The coefficients of a linear combination of restricted sections of a relations presheaf.
-
-Stating this as its own lemma is what makes the coefficient computations possible: the sections
-of a relations presheaf at an object are a subtype of a module of coefficient tuples, and the
-two spellings are defeq but not type-correct at `implicit` transparency, so `rw` refuses to fire
-on a goal of that shape.  Every use of this lemma is through `Eq.trans`. -/
+/-- The coefficients of a linear combination of relations. -/
 theorem relations_comb_val {M : PresheafOfModules.{m} S} {U : C} {n : ℕ}
     (s : Fin n → M.obj (op U)) {X Y : (Over U)ᵒᵖ} (φ : X ⟶ Y) {q : ℕ}
     (b : Fin q → S.obj (op Y.unop.left))
@@ -251,10 +162,8 @@ theorem relations_comb_val {M : PresheafOfModules.{m} S} {U : C} {n : ℕ}
   exact Finset.sum_congr rfl fun l _ ↦ congrArg (fun y ↦ b l * y)
     (relations_coe_restrict s φ (z l) j)
 
-/-- Generation of the relations presheaf of a restricted family, read on the larger slice.  At
-every object the two presheaves have the same coefficient tuples as sections, and a covering
-sieve of an object of one slice is a covering sieve of the corresponding object of the other by
-`Sieve.overEquiv`. -/
+/-- Generators of the relations among the restrictions along `g` generate the relations among the
+sections. -/
 private theorem generates_relations_overMap (Q : PresheafOfModules.{m} S) {U : C} {n : ℕ}
     (t : Fin n → Q.obj (op U)) {V : C} (g : V ⟶ U) {Z : Over V} {q : ℕ}
     (c : Fin q → (PresheafOfModules.relations Q
@@ -279,17 +188,8 @@ private theorem generates_relations_overMap (Q : PresheafOfModules.{m} S) {U : C
   exact Eq.trans (relations_comb_val t (h ≫ f).op a _ j)
     (Eq.trans h1 (relations_coe_restrict t h.op x j).symm)
 
-/-- **Finite type of the presheaf of relations among a finite family of sections over `U` is
-local on `U`.**  If the relations among the family restricted along every arrow of a covering
-sieve of `U` form a presheaf of finite type on the corresponding slice site, then so do the
-relations among the family itself.
-
-This is what lets the relations clause of coherence be proved only over the members of a
-covering sieve, which is all that a construction producing a *local* description of a family of
-sections — a lift of a family of sections of a sheaf cokernel, say — can offer.  The covering
-family of the slice over `U` is assembled from the inner covering families by
-`generates_relations_overMap`, and it covers because a covering family of covering families
-covers. -/
+/-- If the relations among the restrictions of sections to each member of a covering are of finite
+type, then so are the relations among the sections. -/
 @[ega "0 5.3.1" "Locality of condition b)"]
 theorem isFiniteType_relations_of_cover (Q : PresheafOfModules.{m} S) {U : C} {n : ℕ}
     (t : Fin n → Q.obj (op U)) {S₀ : Sieve U} (hS₀ : S₀ ∈ J U)
@@ -324,5 +224,3 @@ theorem isFiniteType_relations_of_cover (Q : PresheafOfModules.{m} S) {U : C} {n
     exact ⟨q, _, generates_relations_overMap Q t g c hc⟩
 
 end DCAG.SheafOfModules
-
-end

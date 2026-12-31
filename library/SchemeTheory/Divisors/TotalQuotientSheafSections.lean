@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Meromorphic/TotalQuotientSheafSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,48 +13,16 @@ public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
 /-!
 # Sections of the sheaf of total quotient rings are locally fractions
 
-The sheaf of total quotient rings is the *sheafification* of the presheaf which localizes each
-ring of sections at the sections whose germs are everywhere nonzerodivisors. Consequently a
-section of that sheaf over an open set is **not** in general a single fraction; it is only
-locally one. This file records exactly that: around each point of `U`, every section `t` over
-`U` has an open neighbourhood `V ⊆ U` and sections `a`, `b` of the structure sheaf over
-`V` with `b` a nonzerodivisor, becoming a unit in the total quotient sheaf, such that
-`t|_V * b = a` there — that is, `t|_V = a / b`.
+The sheaf of total quotient rings of a scheme is the sheafification of the presheaf that localizes
+each ring of sections at the sections whose germs are nonzerodivisors. Around each point of an open
+`U`, a section `t` over `U` is on a neighbourhood `V ⊆ U` a fraction `a / b`, with `a`, `b` sections
+of the structure sheaf over `V` and `b` a nonzerodivisor that is a unit in the total quotient sheaf.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_nonZeroDivisors_of_mem_submonoidPresheafOfStalk`: for a *sheaf* of
-  rings, a section whose germ at every point of an open set is a nonzerodivisor is itself a
-  nonzerodivisor in the ring of sections over that open set.
-* `AlgebraicGeometry.exists_nhds_mul_toTotalQuotientSheaf_eq`: the denominator form of the
-  local description, with the denominator exhibited in the denominator submonoid of the total
-  quotient presheaf.
-* `AlgebraicGeometry.Scheme.exists_isAffineOpen_nhds_isFraction_totalQuotientSheaf`: for a
-  scheme the neighbourhood may in addition be taken affine.
-
-## Implementation notes
-
-The proof is in three independent steps, none of which needs any hypothesis on the space, the
-sheaf, or the open set.
-
-Sheafification is locally surjective: `CategoryTheory.Presheaf.imageSieve_mem` applied to
-`CategoryTheory.toSheafify` produces a covering sieve of opens on which `t` is in the image of
-the total quotient presheaf, and membership in `Opens.grothendieckTopology` is literally the
-statement that those opens cover `U`.
-
-Over each such open the total quotient presheaf is a localization of the sections of the
-structure sheaf at the denominator submonoid — by construction, not by a comparison theorem —
-so `IsLocalization.surj` and `IsLocalization.map_units` supply the numerator, the denominator
-and the unit.
-
-That a denominator is a nonzerodivisor is a separate, purely sheaf-theoretic point: if
-`b * s = 0` then every germ of `s` vanishes, hence `s = 0` by `TopCat.Presheaf.section_ext`.
-No affineness is used, so `b` is a nonzerodivisor over an arbitrary open set, not merely over
-an affine one.
-
-Shrinking the neighbourhood is harmless, by `AlgebraicGeometry.mul_toTotalQuotientSheaf_eq_of_le`
-together with the restriction-stability built into `TopCat.Presheaf.SubmonoidPresheaf`; this is
-what allows the neighbourhood to be taken affine on a scheme.
+* `AlgebraicGeometry.mem_nonZeroDivisors_of_mem_submonoidPresheafOfStalk`
+* `AlgebraicGeometry.exists_nhds_mul_toTotalQuotientSheaf_eq`
+* `AlgebraicGeometry.Scheme.exists_isAffineOpen_nhds_isFraction_totalQuotientSheaf`
 
 ## References
 
@@ -73,11 +42,9 @@ namespace AlgebraicGeometry
 
 variable {X : TopCat.{u}}
 
-/-- **Stacks 02AR part (6), the denominators are nonzerodivisors.** For a sheaf of commutative
-rings, a section over an open set whose germ at every point of that open set is a nonzerodivisor
-is itself a nonzerodivisor in the ring of sections. This is the inclusion of the denominator
-submonoid `S_U` of the total quotient presheaf into the nonzerodivisors, and it needs no
-hypothesis on the open set. -/
+/-- For a sheaf of commutative rings, a section over an open set whose germ at every point of that
+open set is a nonzerodivisor is itself a nonzerodivisor in the ring of sections ([Stacks, Tag 02AR
+(6)]). -/
 @[stacks 02AR "total_quotient_sheaf"]
 theorem mem_nonZeroDivisors_of_mem_submonoidPresheafOfStalk
     (O : TopCat.Sheaf CommRingCat.{u} X) {U : Opens X} {b : O.presheaf.obj (op U)}
@@ -148,12 +115,8 @@ theorem mul_toTotalQuotientSheaf_eq_of_le (O : TopCat.Sheaf CommRingCat.{u} X)
     fun y => NatTrans.naturality_apply (toTotalQuotientSheaf O).hom (homOfLE hWV).op y
   rw [hnat, hnat, ← map_mul, h]
 
-/-- **Sections of the total quotient sheaf are locally fractions.** Around every point of `U`
-there is an open neighbourhood `V ⊆ U` and sections `a`, `b` over `V`, with `b` a denominator,
-such that `t|_V * b = a` in the total quotient sheaf over `V`.
-
-The sheaf of total quotient rings is a sheafification, so `t` itself need not be a fraction
-over `U`; this local statement is the correct replacement. -/
+/-- Around every point of `U` there is an open neighbourhood `V ⊆ U` and sections `a`, `b` over `V`,
+with `b` a denominator, such that `t|_V * b = a` in the total quotient sheaf over `V`. -/
 theorem exists_nhds_mul_toTotalQuotientSheaf_eq (O : TopCat.Sheaf CommRingCat.{u} X)
     {U : Opens X} (t : (totalQuotientSheaf O).presheaf.obj (op U)) {x : X} (hx : x ∈ U) :
     ∃ (V : Opens X) (hVU : V ≤ U), x ∈ V ∧
@@ -178,9 +141,9 @@ theorem exists_nhds_mul_toTotalQuotientSheaf_eq (O : TopCat.Sheaf CommRingCat.{u
   refine ⟨V, hVU, hxV, a, b, hb, ?_⟩
   rw [toTotalQuotientSheaf_app_apply, toTotalQuotientSheaf_app_apply, ← hz, ← map_mul, hab]
 
-/-- **Sections of the sheaf of total quotient rings of a scheme are locally fractions, on affine
-opens.** Around every point of `U` there is an *affine* open neighbourhood `V ⊆ U` and sections
-`a`, `b ∈ Γ(X, V)` with `b` a nonzerodivisor becoming a unit, such that `t|_V * b = a`. -/
+/-- Let `t` be a section over `U` of the sheaf of total quotient rings of a scheme. Every point of
+`U` has an affine open neighbourhood `V ⊆ U` with sections `a`, `b ∈ Γ(X, V)` such that `b` is a
+nonzerodivisor, becomes a unit, and `t|_V * b = a`. -/
 theorem Scheme.exists_isAffineOpen_nhds_isFraction_totalQuotientSheaf (Y : Scheme.{u})
     {U : Y.Opens} (t : Y.totalQuotientSheaf.presheaf.obj (op U)) {x : Y} (hx : x ∈ U) :
     ∃ (V : Y.Opens) (hVU : V ≤ U), IsAffineOpen V ∧ x ∈ V ∧

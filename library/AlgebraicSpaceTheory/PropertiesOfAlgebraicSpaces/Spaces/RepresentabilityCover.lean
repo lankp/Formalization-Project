@@ -2,45 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentabilityCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductDecomposition
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchematicLocus
 
 /-!
-# Representability which remembers the covering
+# Representability with the covering
 
-A sheaf `F` on the big fppf site of `S` which carries a Zariski covering by representable open
-subfunctors `f i : yoneda.obj (X i) ⟶ F` is representable (Stacks 01JJ). This file records the
-covering of the representing object as well: `F` is represented by an object `Y` of the site,
-through an isomorphism `e : F ≅ yoneda.obj Y`, together with open immersions `g i : X i ⟶ Y`
-whose images cover the scheme underlying `Y` and which satisfy `f i ≫ e.hom = yoneda.map (g i)`.
+A representable presheaf on the big fppf site over `S` with a Zariski covering by representable open
+subfunctors is represented by an object of the site which they cover by open immersions.
 
 ## Main results
 
 * `CategoryTheory.Subfunctor.exists_mem_range_app_of_sigmaDesc`: a section of a coproduct of
-  presheaves lands, under the coproduct morphism, in the range of one of the components.
-* `AlgebraicGeometry.exists_representing_cover_of_isRepresentable`: a sheaf which is
-  representable *and* carries a Zariski covering by representable open subfunctors is
-  represented by an object of the site which the charts cover by open immersions.
-* `AlgebraicGeometry.exists_representing_cover_over_of_isRepresentable`: the same over a test
-  object, which also produces the projection of the representing object to the test object.
-* `AlgebraicGeometry.isPullback_of_representing_cover_over` and
-  `AlgebraicGeometry.isPullback_toScheme_of_representing_cover_over`: a piece of the covering
-  is a base change of the glued projection, as soon as the chart it came from is a base change
-  of the structure morphism.
-* `AlgebraicGeometry.exists_representing_cover_over_of_zariskiCover`: its relative form over a
-  test object.
-* `AlgebraicGeometry.Space.exists_charts_sheafify_iSup`: the charts of the sheafified union of
-  a family of representable open subspaces, with their openness and their joint local
-  surjectivity.
+  presheaves maps into the range of one of the components.
+* `AlgebraicGeometry.exists_representing_cover_of_isRepresentable`: the representing object and its
+  covering.
+* `AlgebraicGeometry.exists_representing_cover_over_of_isRepresentable`,
+  `AlgebraicGeometry.exists_representing_cover_over_of_zariskiCover`: the same over an object `T` of
+  the site.
+* `AlgebraicGeometry.isPullback_of_representing_cover_over`: a member of the covering is the base
+  change of the representing object if the subfunctor is.
 
 ## References
 
 * [Stacks Project, Tag 01JJ](https://stacks.math.columbia.edu/tag/01JJ)
-* [Stacks Project, Tag 03JH](https://stacks.math.columbia.edu/tag/03JH)
 -/
 
 @[expose] public section
@@ -53,17 +42,17 @@ namespace CategoryTheory.Subfunctor
 
 variable {C : Type u} [Category.{v} C] {F : Cᵒᵖ ⥤ Type w}
 
-/-- A section of a coproduct of presheaves lands, under the morphism which the coproduct
-induces out of a family `f`, in the range of one of the `f i`. -/
+/-- A section of a coproduct of presheaves maps under `Sigma.desc f` into the range of one of the `f
+i`. -/
 theorem exists_mem_range_app_of_sigmaDesc {I : Type*} {G : I → Cᵒᵖ ⥤ Type w}
     (f : ∀ i, G i ⟶ F) [HasCoproduct G] (c : Cᵒᵖ) (t : (∐ G).obj c) :
     ∃ i, (Sigma.desc f).app c t ∈ Set.range ((f i).app c) := by
-  have hfac : (Sigma.desc fun i => lift (f i) (le_iSup (fun j => range (f j)) i)) ≫
+  have hfac : (Sigma.desc fun i ↦ lift (f i) (le_iSup (fun j ↦ range (f j)) i)) ≫
       (⨆ i, range (f i)).ι = Sigma.desc f :=
-    Sigma.hom_ext _ _ fun i => by rw [Sigma.ι_comp_desc_assoc, lift_ι, Sigma.ι_comp_desc]
+    Sigma.hom_ext _ _ fun i ↦ by rw [Sigma.ι_comp_desc_assoc, lift_ι, Sigma.ι_comp_desc]
   have hmem : (Sigma.desc f).app c t ∈ (⨆ i, range (f i)).obj c := by
     rw [← hfac]
-    exact ((Sigma.desc fun i => lift (f i) (le_iSup (fun j => range (f j)) i)).app c t).property
+    exact ((Sigma.desc fun i ↦ lift (f i) (le_iSup (fun j ↦ range (f j)) i)).app c t).property
   simpa [iSup_obj] using hmem
 
 end CategoryTheory.Subfunctor
@@ -72,14 +61,31 @@ namespace AlgebraicGeometry
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Reading the covering off representability -/
+/-! ### The covering of a representing object -/
 
-/-- A presheaf `F` on the big fppf category over
-`S` which carries a Zariski covering by representable open subfunctors — relatively
-representable open immersions `f i : yoneda.obj (X i) ⟶ F` whose coproduct maps onto `F`
-locally — and which *is* representable, is represented by an object `Y` of the category whose
-underlying scheme is covered by the images of open immersions `g i`, one for each chart, and
-each chart is identified with its piece of that covering by `f i ≫ e.hom = yoneda.map (g i)`. -/
+/-- Morphisms `g i : X i ⟶ Y` of the site which are jointly locally surjective for the fppf topology
+are jointly surjective on points. -/
+private theorem exists_mem_range_of_isLocallySurjective {ι : Type u} {X : ι → BigFppfOver B S hS}
+    {Y : BigFppfOver B S hS} (g : ∀ i, X i ⟶ Y)
+    (hg : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
+      (Sigma.desc fun i ↦ yoneda.map (g i))) (y : (BigFppfOver.toScheme B S hS).obj Y) :
+    ∃ i, y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (g i)) := by
+  have hR := Presheaf.imageSieve_mem (BigFppfOver.topology B S hS)
+    (Sigma.desc fun i ↦ yoneda.map (g i)) (U := op Y) (𝟙 Y)
+  obtain ⟨c, h, ⟨t, ht⟩, z, hz⟩ := BigFppfOver.exists_mem_arrows_mem_range B S hS hR y
+  obtain ⟨i, hi⟩ := Subfunctor.exists_mem_range_app_of_sigmaDesc _ (op c) t
+  rw [ht] at hi
+  obtain ⟨m, hm⟩ := hi
+  have hm' : m ≫ g i = h := by
+    simpa only [yoneda_obj_obj, yoneda_map_app, yoneda_obj_map, Quiver.Hom.unop_op,
+      TypeCat.hom_ofHom, TypeCat.Fun.coe_mk, Category.comp_id] using hm
+  refine ⟨i, (BigFppfOver.toScheme B S hS).map m z, ?_⟩
+  rwa [← Scheme.Hom.comp_apply, ← Functor.map_comp, hm']
+
+/-- Let `F` be a representable presheaf on the big fppf site over `S` with a jointly locally
+surjective family of open immersions `f i : yoneda.obj (X i) ⟶ F`.  Then `F` is represented by an
+object `Y` of the site, and the `f i` correspond to jointly surjective open immersions `g i : X i ⟶
+Y`. -/
 theorem exists_representing_cover_of_isRepresentable
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {ι : Type u} {X : ι → BigFppfOver B S hS}
     (f : ∀ i, yoneda.obj (X i) ⟶ F) (hf : ∀ i, Space.IsOpenImmersion B S hS (f i))
@@ -90,44 +96,25 @@ theorem exists_representing_cover_of_isRepresentable
       (∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (g i))) ∧
       ∀ y : (BigFppfOver.toScheme B S hS).obj Y,
         ∃ i, y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (g i)) := by
-  obtain ⟨Y, ⟨e⟩⟩ : ∃ Y : BigFppfOver B S hS, Nonempty (F ≅ yoneda.obj Y) :=
-    ⟨F.reprX, ⟨F.reprW.symm⟩⟩
-  refine ⟨Y, e, fun i => yoneda.preimage (f i ≫ e.hom), fun i => (yoneda.map_preimage _).symm,
-    fun i => ?_, ?_⟩
-  · have h1 : Space.IsOpenImmersion B S hS (yoneda.map (yoneda.preimage (f i ≫ e.hom))) := by
-      rw [yoneda.map_preimage]
+  let e : F ≅ yoneda.obj F.reprX := F.reprW.symm
+  have hg (i : ι) : yoneda.map (yoneda.preimage (f i ≫ e.hom)) = f i ≫ e.hom :=
+    yoneda.map_preimage _
+  refine ⟨F.reprX, e, fun i ↦ yoneda.preimage (f i ≫ e.hom), fun i ↦ (hg i).symm, fun i ↦ ?_,
+    exists_mem_range_of_isLocallySurjective B S hS _ ?_⟩
+  · have h : Space.IsOpenImmersion B S hS (yoneda.map (yoneda.preimage (f i ≫ e.hom))) := by
+      rw [hg]
       exact MorphismProperty.RespectsIso.postcomp _ e.hom (f i) (hf i)
-    have h2 : (MorphismProperty.inverseImage
-        (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS)) (yoneda.preimage (f i ≫ e.hom)) :=
-      MorphismProperty.of_relative_map (F := yoneda) h1
-    exact h2
-  · intro y
-    have hd : (Sigma.desc fun i => yoneda.map (yoneda.preimage (f i ≫ e.hom))) =
+    exact MorphismProperty.of_relative_map (F := yoneda)
+      (P := (@AlgebraicGeometry.IsOpenImmersion.{u}).inverseImage (BigFppfOver.toScheme B S hS)) h
+  · have hd : (Sigma.desc fun i ↦ yoneda.map (yoneda.preimage (f i ≫ e.hom))) =
         Sigma.desc f ≫ e.hom :=
-      Sigma.hom_ext _ _ fun i => by
-        rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc_assoc, yoneda.map_preimage]
-    have hls : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-        (Sigma.desc fun i => yoneda.map (yoneda.preimage (f i ≫ e.hom))) := by
-      rw [hd]
-      infer_instance
-    have hR := Presheaf.imageSieve_mem (BigFppfOver.topology B S hS)
-      (Sigma.desc fun i => yoneda.map (yoneda.preimage (f i ≫ e.hom))) (U := op Y) (𝟙 Y)
-    obtain ⟨c, h, ⟨t, ht⟩, z, hz⟩ := BigFppfOver.exists_mem_arrows_mem_range B S hS hR y
-    obtain ⟨i, hi⟩ := Subfunctor.exists_mem_range_app_of_sigmaDesc _ (op c) t
-    rw [ht] at hi
-    obtain ⟨m, hm⟩ := hi
-    have hm' : m ≫ yoneda.preimage (f i ≫ e.hom) = h := by
-      simpa only [yoneda_obj_obj, yoneda_map_app, yoneda_obj_map, Quiver.Hom.unop_op,
-        TypeCat.hom_ofHom, TypeCat.Fun.coe_mk, Category.comp_id] using hm
-    refine ⟨i, (BigFppfOver.toScheme B S hS).map m z, ?_⟩
-    rwa [← Scheme.Hom.comp_apply, ← Functor.map_comp, hm']
+      Sigma.hom_ext _ _ fun i ↦ by rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc_assoc, hg]
+    rw [hd]
+    infer_instance
 
-/-- A presheaf `F` with a morphism `π : F ⟶ yoneda.obj T` which is representable and carries
-a Zariski covering by representable open subfunctors `f i` is represented by an object `Y` of
-the site, through `e : F ≅ yoneda.obj Y`, together with a projection `p : Y ⟶ T` with
-`e.inv ≫ π = yoneda.map p`, and the charts cover `Y` by open immersions `g i` with
-`f i ≫ e.hom = yoneda.map (g i)` and `yoneda.map (g i ≫ p) = f i ≫ π`. -/
+/-- Let `F` be a representable presheaf over `yoneda.obj T` with a jointly locally surjective family
+of open immersions `f i : yoneda.obj (X i) ⟶ F`.  Then `F` is represented by an object `Y` over `T`,
+and the `f i` correspond to jointly surjective open immersions `g i : X i ⟶ Y` over `T`. -/
 theorem exists_representing_cover_over_of_isRepresentable
     {T : BigFppfOver B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : F ⟶ yoneda.obj T)
     {ι : Type u} {X : ι → BigFppfOver B S hS}
@@ -144,13 +131,12 @@ theorem exists_representing_cover_over_of_isRepresentable
   obtain ⟨Y, e, g, hfg, hgopen, hgcov⟩ :=
     exists_representing_cover_of_isRepresentable B S hS f hf hsurj hrep
   refine ⟨Y, e, yoneda.preimage (e.inv ≫ π), g, (yoneda.map_preimage _).symm, hfg,
-    fun i => ?_, hgopen, hgcov⟩
+    fun i ↦ ?_, hgopen, hgcov⟩
   rw [Functor.map_comp, ← hfg, yoneda.map_preimage, Category.assoc, Iso.hom_inv_id_assoc]
 
-/-- In the situation of `AlgebraicGeometry.exists_representing_cover_over_of_isRepresentable`,
-suppose the chart `f : yoneda.obj V ⟶ F` is the base change of a morphism `u : T' ⟶ T` of the
-site along the structure morphism `π`. Then the piece `g : V ⟶ Y` of the covering of the
-representing object is the base change of the glued projection `p : Y ⟶ T` along `u`. -/
+/-- Let `F` over `yoneda.obj T` be represented by `p : Y ⟶ T`, and let `f : yoneda.obj V ⟶ F`
+correspond to `g : V ⟶ Y`.  If `f` is the base change of `u : T' ⟶ T`, then `g` is the base change
+of `u` along `p`. -/
 theorem isPullback_of_representing_cover_over
     {T T' Y V : BigFppfOver B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {π : F ⟶ yoneda.obj T} {e : F ≅ yoneda.obj Y} {p : Y ⟶ T}
@@ -163,8 +149,8 @@ theorem isPullback_of_representing_cover_over
   rw [hfg, hp] at h0
   exact IsPullback.of_map_of_faithful yoneda h0
 
-/-- In the situation of `AlgebraicGeometry.isPullback_of_representing_cover_over`, the
-underlying morphism of schemes of `g` is the base change of that of `p` along that of `u`. -/
+/-- The square of schemes given by `AlgebraicGeometry.isPullback_of_representing_cover_over` is
+cartesian. -/
 theorem isPullback_toScheme_of_representing_cover_over
     {T T' Y V : BigFppfOver B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {π : F ⟶ yoneda.obj T} {e : F ≅ yoneda.obj Y} {p : Y ⟶ T}
@@ -175,15 +161,12 @@ theorem isPullback_toScheme_of_representing_cover_over
       ((BigFppfOver.toScheme B S hS).map p) ((BigFppfOver.toScheme B S hS).map u) :=
   (isPullback_of_representing_cover_over B S hS hp hfg hpb).map (BigFppfOver.toScheme B S hS)
 
-/-! ### Tag 01JJ over the big fppf site of a scheme, with its covering -/
+/-! ### Zariski coverings of a sheaf over an object of the site -/
 
-/-- A sheaf `F` for the fppf topology with a morphism `π : F ⟶ yoneda.obj T`, which carries a
-Zariski covering by representable open subfunctors `f i`, is represented by an object `Y` of
-the site, through `e : F ≅ yoneda.obj Y`, together with a projection `p : Y ⟶ T` with
-`e.inv ≫ π = yoneda.map p`, and the charts cover `Y` by open immersions `g i` with
-`f i ≫ e.hom = yoneda.map (g i)` and `yoneda.map (g i ≫ p) = f i ≫ π`, provided
-(`hcontains`) any scheme carrying a jointly surjective family of open immersions from the
-charts is contained in the site. -/
+/-- Let `F` be a sheaf over `yoneda.obj T` with a jointly locally surjective family of open
+immersions `f i : yoneda.obj (X i) ⟶ F`, such that every scheme covered by open immersions from the
+`X i` lies in the site.  Then `F` is represented by an object `Y` over `T`, and the `f i` correspond
+to jointly surjective open immersions `g i : X i ⟶ Y` over `T`. -/
 theorem exists_representing_cover_over_of_zariskiCover
     {T : BigFppfOver B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ yoneda.obj T)
@@ -200,63 +183,10 @@ theorem exists_representing_cover_over_of_zariskiCover
       (∀ i, IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (g i))) ∧
       ∀ y : (BigFppfOver.toScheme B S hS).obj Y,
         ∃ i, y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (g i)) := by
-  obtain ⟨Z, q, k, hk, -, hcov, hiso⟩ := hasZariskiGluing B S hS F hF X f hf hsurj
+  obtain ⟨Z, q, k, hk, -, hcov, hiso⟩ :=
+    exists_scheme_of_zariskiCover B S hS hF X f hf hsurj
   exact exists_representing_cover_over_of_isRepresentable B S hS π f hf hsurj
     (Functor.IsRepresentable.mk' (hiso (hcontains Z k hk hcov)).some.symm)
-
-/-! ### The sheafified union of representable open subspaces, with its covering -/
-
-namespace Space
-
-/-- The charts of the sheafification of a union of representable open subspaces: the
-representing objects of the members of the family, mapping into the sheafification, with the
-identification of each chart with the member it represents, the openness of each chart, and
-their joint local surjectivity. -/
-theorem exists_charts_sheafify_iSup {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {ι : Type u} (X : ι → Subfunctor F) (hXopen : ∀ i, IsOpenImmersion B S hS (X i).ι)
-    (hXrep : ∀ i, (X i).toFunctor.IsRepresentable) :
-    ∃ (T : ι → BigFppfOver B S hS) (w : ∀ i, yoneda.obj (T i) ≅ (X i).toFunctor)
-      (f : ∀ i, yoneda.obj (T i) ⟶
-        ((⨆ i, X i).sheafify (BigFppfOver.topology B S hS)).toFunctor),
-      (∀ i, f i ≫ ((⨆ i, X i).sheafify (BigFppfOver.topology B S hS)).ι =
-        (w i).hom ≫ (X i).ι) ∧
-      (∀ i, IsOpenImmersion B S hS (f i)) ∧
-      Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (Sigma.desc f) := by
-  have hle : ∀ i, X i ≤ (⨆ j, X j).sheafify (BigFppfOver.topology B S hS) :=
-    fun i => (le_iSup X i).trans ((⨆ j, X j).le_sheafify _)
-  obtain ⟨T, w, f, hfL⟩ : ∃ (T : ι → BigFppfOver B S hS)
-      (w : ∀ i, yoneda.obj (T i) ≅ (X i).toFunctor)
-      (f : ∀ i, yoneda.obj (T i) ⟶
-        ((⨆ j, X j).sheafify (BigFppfOver.topology B S hS)).toFunctor),
-      ∀ i, f i ≫ ((⨆ j, X j).sheafify (BigFppfOver.topology B S hS)).ι =
-        (w i).hom ≫ (X i).ι :=
-    ⟨fun i => (X i).toFunctor.reprX, fun i => (X i).toFunctor.reprW,
-      fun i => (X i).toFunctor.reprW.hom ≫ Subfunctor.homOfLe (hle i),
-      fun i => by rw [Category.assoc, Subfunctor.homOfLe_ι]⟩
-  refine ⟨T, w, f, hfL, fun i => ?_, ?_⟩
-  · refine MorphismProperty.presheaf_of_comp_mono _
-      (m := ((⨆ j, X j).sheafify (BigFppfOver.topology B S hS)).ι) ?_
-    rw [hfL i]
-    exact MorphismProperty.RespectsIso.precomp _ (w i).hom (X i).ι (hXopen i)
-  · refine ⟨fun {W} s => (BigFppfOver.topology B S hS).superset_covering ?_ s.2⟩
-    intro W' h hh
-    simp only [Subfunctor.sieveOfSection_apply, Subfunctor.iSup_obj, Set.mem_iUnion] at hh
-    obtain ⟨i, hi⟩ := hh
-    obtain ⟨v, hv⟩ : ∃ v : (X i).toFunctor.obj (op W'), v.1 = F.map h.op s.1 :=
-      ⟨⟨F.map h.op s.1, hi⟩, rfl⟩
-    obtain ⟨t, ht⟩ : ∃ t : (yoneda.obj (T i)).obj (op W'), (w i).hom.app (op W') t = v :=
-      ⟨(w i).inv.app (op W') v, by simp⟩
-    refine ⟨(Sigma.ι (fun j => yoneda.obj (T j)) i).app (op W') t, Subtype.ext ?_⟩
-    rw [← NatTrans.comp_app_apply, Sigma.ι_comp_desc]
-    have h2 : (((f i).app (op W') t).1 : F.obj (op W')) =
-        ((w i).hom ≫ (X i).ι).app (op W') t := by
-      rw [← hfL i]
-      rfl
-    rw [h2]
-    simp only [NatTrans.comp_app, types_comp_apply, Subfunctor.ι_app, ht]
-    exact hv
-
-end Space
 
 end AlgebraicGeometry
 

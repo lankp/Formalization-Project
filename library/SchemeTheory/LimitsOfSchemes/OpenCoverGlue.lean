@@ -2,62 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LimitApproxClose/OpenCoverGlue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.CutOut
+public import SchemeTheory.LimitsOfSchemes.LimitApproxFunctor.Glue
 
 /-!
-# A scheme is the glueing of two covering opens along their intersection
+# A scheme as the glueing of two covering opens
 
-Let `U₁` and `U₂` be opens of a scheme `S` with `U₁ ⊔ U₂ = ⊤`.  Then the canonical morphism from
-the glueing of `U₁` and `U₂` along `U₁ ⊓ U₂` to `S` is an isomorphism.
+If two opens `U₁` and `U₂` cover a scheme `S`, the canonical morphism from the glueing of `U₁` and
+`U₂` along `U₁ ⊓ U₂` to `S` is an isomorphism.
 
-This is the statement that the upper right square in the proof of Tag 07RN is a pushout.
-Through this isomorphism a morphism out of the glueing is given by
-`AlgebraicGeometry.Scheme.gluePairDesc`, whose condition is a single equation, rather than by
-`glueMorphisms` over `AlgebraicGeometry.Scheme.openCoverOfIsOpenCover`, whose condition is one
-equation for every ordered pair of members of the cover.
+## Main definitions
 
-## Main results
-
-* `AlgebraicGeometry.Scheme.gluePairOpensHom` is the canonical morphism, by
-  `AlgebraicGeometry.Scheme.gluePairDesc` of the two inclusions; its single condition is that
-  both restrictions of the inclusion of the intersection agree, which is
-  `AlgebraicGeometry.Scheme.homOfLE_ι` twice.
-
-* `AlgebraicGeometry.Scheme.injective_gluePairOpensHom`: the canonical morphism is injective.
-  A point of the glueing is on one of the two legs, and two points on *different* legs with the
-  same image in `S` lie over a point of the intersection, which the glueing has already identified
-  (`AlgebraicGeometry.Scheme.gluePairInl_eq_gluePairInr_iff`).
-
-* `AlgebraicGeometry.Scheme.isOpenImmersion_gluePairOpensHom` is then Mathlib's
-  `AlgebraicGeometry.IsOpenImmersion.of_forall_source_exists` on the two legs, over each of which
-  the morphism is an inclusion of an open; and
-  `AlgebraicGeometry.Scheme.opensRange_gluePairOpensHom` computes its image as `U₁ ⊔ U₂`.
-
-* `AlgebraicGeometry.Scheme.gluePairOpensIso` is the isomorphism: the morphism is an open
-  immersion onto its image, the image is `⊤`, and `AlgebraicGeometry.Scheme.isoOfEq` with
-  `AlgebraicGeometry.Scheme.topIso` carry that to `S`.
-  `AlgebraicGeometry.Scheme.gluePairOpensIso_hom` records that the forward direction is the
-  canonical morphism itself.
-
-## Implementation notes
-
-* `AlgebraicGeometry.Scheme.homOfLE` is defined through `IsOpenImmersion.lift`, so its action on
-  a point is **not** reduced by reflexivity.  Mathlib's `AlgebraicGeometry.Scheme.homOfLE_apply`
-  is the equation that moves a point through a restriction, and every step here that does so goes
-  through it.
-
-* Membership in the image of a morphism is an existential over the source, so the two inclusions
-  of `AlgebraicGeometry.Scheme.opensRange_gluePairOpensHom` are proved pointwise; no rewrite
-  reaches inside one.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01JA](https://stacks.math.columbia.edu/tag/01JA)
+* `AlgebraicGeometry.Scheme.gluePairOpensHom`: the canonical morphism.
+* `AlgebraicGeometry.Scheme.gluePairOpensIso`: the isomorphism.
 -/
 
 @[expose] public section
@@ -100,7 +60,7 @@ lemma gluePairOpensHom_inr_apply (q : (U₂ : Scheme.{u})) :
     gluePairOpensHom S U₁ U₂ (gluePairInr _ _ q) = q.1 :=
   congrArg (fun k : (U₂ : Scheme.{u}) ⟶ S ↦ k q) (gluePairInr_gluePairOpensHom S U₁ U₂)
 
-/-- **Two points of the two opens with the same image are already identified in the glueing.** -/
+/-- Two points of the two opens with the same image are identified in the glueing. -/
 lemma gluePairInl_eq_gluePairInr_of_val_eq (p : (U₁ : Scheme.{u})) (q : (U₂ : Scheme.{u}))
     (hpq : p.1 = q.1) :
     gluePairInl (S.homOfLE (inf_le_left : U₁ ⊓ U₂ ≤ U₁))
@@ -113,9 +73,7 @@ lemma gluePairInl_eq_gluePairInr_of_val_eq (p : (U₁ : Scheme.{u})) (q : (U₂ 
   · exact Scheme.homOfLE_apply _ _
   · exact (Scheme.homOfLE_apply _ _).trans hpq
 
-/-- **The canonical morphism from the glueing of two opens is injective.**  Two points on
-different legs with the same image lie over a point of the intersection, which the glueing has
-already identified. -/
+/-- The canonical morphism from the glueing of two opens is injective. -/
 lemma injective_gluePairOpensHom : Function.Injective (gluePairOpensHom S U₁ U₂) := by
   have hcross := gluePairInl_eq_gluePairInr_of_val_eq S U₁ U₂
   intro t t' htt
@@ -138,7 +96,7 @@ instance isOpenImmersion_gluePairOpensHom : IsOpenImmersion (gluePairOpensHom S 
     rw [gluePairInr_gluePairOpensHom]
     infer_instance
 
-/-- **The image of the canonical morphism from the glueing of two opens is their union.** -/
+/-- The image of the canonical morphism from the glueing of two opens is their union. -/
 lemma opensRange_gluePairOpensHom : (gluePairOpensHom S U₁ U₂).opensRange = U₁ ⊔ U₂ := by
   refine le_antisymm (fun x hx ↦ ?_) (fun x hx ↦ ?_)
   · obtain ⟨t, rfl⟩ := hx
@@ -149,22 +107,20 @@ lemma opensRange_gluePairOpensHom : (gluePairOpensHom S U₁ U₂).opensRange = 
     · exact ⟨gluePairInl _ _ ⟨x, h⟩, gluePairOpensHom_inl_apply S U₁ U₂ ⟨x, h⟩⟩
     · exact ⟨gluePairInr _ _ ⟨x, h⟩, gluePairOpensHom_inr_apply S U₁ U₂ ⟨x, h⟩⟩
 
-/-- **A scheme is the glueing of two covering opens along their intersection.**  This is the
-pushout square of the Stacks proof of Tag 07RN. -/
+/-- A scheme is the glueing of two covering opens along their intersection. -/
 noncomputable def gluePairOpensIso (h : U₁ ⊔ U₂ = ⊤) :
     gluePair (S.homOfLE (inf_le_left : U₁ ⊓ U₂ ≤ U₁))
         (S.homOfLE (inf_le_right : U₁ ⊓ U₂ ≤ U₂)) ≅ S :=
   (gluePairOpensHom S U₁ U₂).isoOpensRange ≪≫
     S.isoOfEq ((opensRange_gluePairOpensHom S U₁ U₂).trans h) ≪≫ S.topIso
 
-/-- The forward direction of `AlgebraicGeometry.Scheme.gluePairOpensIso` is the canonical
-morphism. -/
+/-- The isomorphism `gluePairOpensIso` is given by the canonical morphism. -/
 @[simp]
 lemma gluePairOpensIso_hom (h : U₁ ⊔ U₂ = ⊤) :
     (gluePairOpensIso S U₁ U₂ h).hom = gluePairOpensHom S U₁ U₂ := by
   simp [gluePairOpensIso]
 
-/-- **The first open is the preimage of the image of the first leg.** -/
+/-- The first open is the preimage of the image of the first leg. -/
 lemma preimage_gluePairOpensHom_left :
     gluePairOpensHom S U₁ U₂ ⁻¹ᵁ U₁ =
       (gluePairInl (S.homOfLE (inf_le_left : U₁ ⊓ U₂ ≤ U₁))
@@ -179,7 +135,7 @@ lemma preimage_gluePairOpensHom_left :
     rw [gluePairOpensHom_inl_apply]
     exact p.2
 
-/-- **The second open is the preimage of the image of the second leg.** -/
+/-- The second open is the preimage of the image of the second leg. -/
 lemma preimage_gluePairOpensHom_right :
     gluePairOpensHom S U₁ U₂ ⁻¹ᵁ U₂ =
       (gluePairInr (S.homOfLE (inf_le_left : U₁ ⊓ U₂ ≤ U₁))

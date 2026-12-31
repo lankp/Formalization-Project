@@ -91,24 +91,38 @@ def diagonalBaseChangeBarComplexMap :
     (Algebra.TensorProduct.map g.toAlgHom g.toAlgHom).toRingHom (extensionTensorMap_comp_map g)
     (diagonalBarResolutionMap g.toAlgHom)
 
+/-- The components of the morphism of tensored bar complexes are induced by those of the morphism of
+bar resolutions. -/
+lemma diagonalBaseChangeBarComplexMap_f (n : ℕ) : (diagonalBaseChangeBarComplexMap g).f n =
+    extendScalarsCompMap (extensionTensorMap P) (extensionTensorMap P')
+      (Algebra.TensorProduct.map g.toAlgHom g.toAlgHom).toRingHom (extensionTensorMap_comp_map g)
+      ((diagonalBarResolutionMap g.toAlgHom).f n) :=
+  extendScalarsCompMapComplex_f ..
+
 /-- In degree zero, the morphism of tensored bar complexes is the identity of `R ⊗[k] R`. -/
 lemma diagonalBaseChangeBarComplexMap_f_zero_mk (w : R ⊗[k] R) (x : P.Ring ⊗[k] P.Ring) :
     (diagonalBaseChangeBarComplexMap g).f 0
         (ExtendScalars.mk (extensionTensorMap P) w (barZero k P.Ring x)) =
       ExtendScalars.mk (extensionTensorMap P') w
         (barZero k P'.Ring (Algebra.TensorProduct.map g.toAlgHom g.toAlgHom x)) :=
-  (extendScalarsCompMap_mk _ _ _ (extensionTensorMap_comp_map g) _ w _).trans
-    (congrArg (ExtendScalars.mk _ w) (diagonalBarObjMap_barZero g.toAlgHom x))
+  (ConcreteCategory.congr_hom (diagonalBaseChangeBarComplexMap_f g 0) _).trans <|
+    (extendScalarsCompMap_mk _ _ _ (extensionTensorMap_comp_map g) _ w _).trans
+      (congrArg (ExtendScalars.mk _ w)
+        ((ConcreteCategory.congr_hom (diagonalBarResolutionMap_f g.toAlgHom 0) _).trans
+          (diagonalBarObjMap_barZero g.toAlgHom x)))
 
 /-- In degree one, the morphism of tensored bar complexes sends the cycle
 $1 \otimes a \otimes 1$ to $1 \otimes g(a) \otimes 1$. -/
 lemma diagonalBaseChangeBarComplexMap_f_one_conormalCycle (a : P.Ring) :
     (diagonalBaseChangeBarComplexMap g).f 1 (conormalCycle P a) =
-      conormalCycle P' (g.toAlgHom a) :=
-  (extendScalarsCompMap_mk _ _ _ (extensionTensorMap_comp_map g) _ 1 _).trans
-    (congrArg (ExtendScalars.mk _ 1)
-      ((diagonalBarObjMap_barOne g.toAlgHom 1 (a ⊗ₜ[k] 1)).trans
-        (congrArg₂ (barOne k P'.Ring) (map_one _) (by simp))))
+      conormalCycle P' (g.toAlgHom a) := by
+  rw [conormalCycle_eq, conormalCycle_eq]
+  exact (ConcreteCategory.congr_hom (diagonalBaseChangeBarComplexMap_f g 1) _).trans <|
+    (extendScalarsCompMap_mk _ _ _ (extensionTensorMap_comp_map g) _ 1 _).trans
+      (congrArg (ExtendScalars.mk _ 1)
+        ((ConcreteCategory.congr_hom (diagonalBarResolutionMap_f g.toAlgHom 1) _).trans
+          ((diagonalBarObjMap_barOne g.toAlgHom 1 (a ⊗ₜ[k] 1)).trans
+            (congrArg₂ (barOne k P'.Ring) (map_one _) (by simp)))))
 
 section Object
 

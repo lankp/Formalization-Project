@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FlatLocalHom
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
 public import Preliminaries.CommutativeAlgebra.Depth.AlgebraMap

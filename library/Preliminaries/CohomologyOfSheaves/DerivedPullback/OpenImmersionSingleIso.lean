@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/OpenImmersionSingleIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,20 +11,17 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRes
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 
 /-!
-# The derived pullback along an open immersion on classes of complexes and on single complexes
+# The derived pullback along an open immersion on complexes and on modules
 
-Pullback of sheaves of modules along an open immersion of ringed spaces is exact, so its left
-derived functor is the functor it induces on derived categories
-(`DCAG.Cohomology.DerivedOpenImmersion.derivedPullbackOpenImmersionIso`). This file reads that
-identification on the class of a complex and on a module placed in a single degree, shifted or
-not.
+Let `i : X ⟶ Y` be an open immersion of ringed spaces. The derived pullback of a complex is its
+degreewise pullback.
 
-## Main results
+## Main definitions
 
-* `DCAG.Cohomology.DerivedOpenImmersion.derivedPullbackOpenImmersionComplexIso`:
-  `Li^*(Q A) ≅ Q(i^*A)`.
-* `DCAG.Cohomology.DerivedOpenImmersion.derivedPullbackOpenImmersionSingleIso`:
-  `Li^*(A[j]) ≅ (i^*A)[j]`, with no flatness asked of `A`.
+* `DCAG.Cohomology.DerivedOpenImmersion.derivedPullbackOpenImmersionComplexIso`: the isomorphism
+  `Li^*(Q A) ≅ Q(i^* A)` for a complex `A`.
+* `DCAG.Cohomology.DerivedOpenImmersion.derivedPullbackOpenImmersionSingleIso`: the case of a module
+  placed in one degree.
 -/
 
 @[expose] public noncomputable section
@@ -43,17 +41,8 @@ section OpenImmersion
 
 variable {X Y : RingedSpace.{u, u}} (i : X ⟶ Y) [SheafedSpace.IsOpenImmersion i]
 
-/-- **`Li^*(Q A) ≅ Q(i^*A)`**: the derived pullback along an open immersion of ringed spaces of
-the class of a cochain complex is the class of its degreewise pullback.
-
-`derivedPullbackOpenImmersionIso` says the derived pullback is the functor the degreewise pullback
-induces on derived categories, and `CategoryTheory.Functor.mapDerivedCategoryFactors` says that
-functor takes the class of a complex to the class of the degreewise image.
-
-`DCAG.Cohomology.ProjectionFormulaPerfect.derivedPullbackRestrictComplexIso` is the same
-statement for the particular open immersion `X.ofRestrict U.isOpenEmbedding`, written with
-`AlgebraicGeometry.RingedSpace.restrictComplex`; this is the form for an arbitrary open immersion,
-which is what a base change taken as a genuine fibre product produces. -/
+/-- For an open immersion `i` of ringed spaces and a complex `A` of modules, the isomorphism
+`Li^*(Q A) ≅ Q(i^* A)`. -/
 def derivedPullbackOpenImmersionComplexIso
     (A : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ) :
     (derivedPullback i).obj (DerivedCategory.Q.obj A) ≅
@@ -62,22 +51,8 @@ def derivedPullbackOpenImmersionComplexIso
   (derivedPullbackOpenImmersionIso i).app _ ≪≫
     (modulePullback i).mapDerivedCategoryFactors.app A
 
-/-- **`Li^*(A[j]) ≅ (i^*A)[j]`**: the derived pullback along an open immersion of ringed spaces of
-a module placed in the degree `j` is its degreewise pullback placed in the degree `j`.
-
-No flatness is asked of `A`, and the degree is arbitrary: pullback along an open immersion is
-exact, so `derivedPullbackOpenImmersionComplexIso` presents the derived pullback of the single
-complex as the class of its degreewise pullback, and
-`HomologicalComplex.singleMapHomologicalComplex` identifies that with the single complex of the
-pullback.
-
-`DCAG.Cohomology.FlatSingleDerivedPullback.derivedPullbackSingleIso` and
-`derivedPullbackSingleIsoOfFlat` of
-`Scheme/DerivedCategoriesOfSchemes/PullbackPushforwardTensor.lean` are the
-same statement for an arbitrary morphism of ringed spaces, respectively of schemes, at the cost
-of flatness of `A` and only in degree zero: there the route is the K-flatness of `A[0]`, which
-is what flatness buys, whereas here the exactness of `i^*` does the work and the module is
-unconstrained. -/
+/-- For an open immersion `i` of ringed spaces and a module `A` placed in degree `j`, the derived
+pullback is `i^* A` placed in degree `j`. -/
 def derivedPullbackOpenImmersionSingleIso (j : ℤ)
     (A : SheafOfModules.{u} (structureSheafRing Y)) :
     (derivedPullback i).obj

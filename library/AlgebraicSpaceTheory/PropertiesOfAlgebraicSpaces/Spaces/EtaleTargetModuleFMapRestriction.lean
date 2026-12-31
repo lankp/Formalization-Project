@@ -2,95 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleTargetModuleFMapRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomDescent
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.PairChartNaturality
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartBaseChangeEtaleSquareComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleImageData
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackCompCoherence
 
 /-!
-# Linear maps of sections along a composite with an étale second factor
+# Morphisms of modules along a composite with an étale second factor
 
-Let `a : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` of a big fppf site `B` and
-let `p : Y ⟶ Z` be an **étale** morphism which is relatively representable.  A linear map of
-sections `AlgebraicGeometry.Space.ModuleFMap` along `a ≫ p` from an `𝒪_X`-module `N` to an
-`𝒪_Z`-module `M` restricts to one along `a` from `N` to the étale restriction `M|_Y`: a diagram
-of étale scheme charts over `a` becomes one over `a ≫ p` by postcomposing its chart of `Y` with
-`p`, and the sections of `M|_Y` over a chart of `Y` are the sections of `M` over that composite
-chart.
-
-This file shows that restriction is a **bijection**.  The content is cofinality of the chart
-diagrams over `a ≫ p` whose chart of `Z` comes from a chart of `Y`: a diagram over `a ≫ p` with
-chart `W` of `Z` is dominated by the diagram with chart `W ×_Z Y`, which is a chart of `Y`, since
-the vertical morphism of the diagram and the structure morphism of its chart of `X` composed with
-`a` factor through that fibre product.
-
-For `a` the identity the statement is the hom-set bijection of the adjunction between étale
-restriction of modules and the direct image, in the chartwise form of Stacks 03G4.
+Let `a : X ⟶ Y` be a morphism of algebraic spaces and `p : Y ⟶ Z` a representable étale morphism.
+Let `N` be an `𝒪_X`-module and `M` an `𝒪_Z`-module. Morphisms from `M` to `N` along `a ≫ p`
+correspond to morphisms from `M|_Y` to `N` along `a`: every chart diagram over `a ≫ p` with chart
+`W` of `Z` factors through the chart `W ×_Z Y` of `Y`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.ChartDiagram.postcompTarget`: a diagram of charts over `a`, with its
-  chart of `Y` postcomposed with `p`, is a diagram over `a ≫ p`.
-* `AlgebraicGeometry.Space.etaleBaseChangeChart` and
-  `AlgebraicGeometry.Space.etaleBaseChangeChartMap`: the base change along `p` of a chart of `Z`
-  and of a morphism of charts of `Z`, which are `AlgebraicGeometry.Space.smallBaseChange` on
-  objects and on morphisms (`AlgebraicGeometry.Space.etaleBaseChangeChart_eq` and
-  `AlgebraicGeometry.Space.etaleBaseChangeChartMap_eq` are `rfl`), written reducibly.
-* `AlgebraicGeometry.Space.etaleChartProjection`: the cartesian projection of that base change
-  to the original chart, read as a morphism of charts of `Z`.
-* `AlgebraicGeometry.Space.ChartDiagram.baseChangeTarget`: a diagram of charts over `a ≫ p`,
-  with its chart of `Z` replaced by the base change along `p`, is a diagram over `a`.
-* `AlgebraicGeometry.Space.etaleChartGraph`: the graph section of a chart of `Y` into the base
-  change along `p` of its postcomposition; it splits the projection.
-* `AlgebraicGeometry.Space.moduleFMapEtaleRestrict` and
-  `AlgebraicGeometry.Space.moduleFMapEtaleExtend`: the restriction of linear maps of sections
-  and its inverse.
+* `AlgebraicGeometry.Space.ChartDiagram.postcompTarget`: a chart diagram over `a` as a chart diagram
+  over `a ≫ p`.
+* `AlgebraicGeometry.Space.ChartDiagram.baseChangeTarget`: the base change along `p` of a chart
+  diagram over `a ≫ p`.
+* `AlgebraicGeometry.Space.moduleFMapEtaleRestrict`,
+  `AlgebraicGeometry.Space.moduleFMapEtaleExtend`: the two directions of the correspondence.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.moduleFMapEtaleRestrict_app_baseChangeTarget`: **the values of a
-  linear map of sections along `a ≫ p` are determined by its restriction** — its value at a
-  diagram is the value of the restriction at the base-changed diagram, applied to the
-  restriction of the section along the projection.
-
-## Implementation notes
-
-The scalars need no transport.  Postcomposition of charts leaves the underlying object of the big
-fppf site unchanged, so the ring of regular functions on a chart of `Y` is the ring of regular
-functions on its postcomposition, the sections of `M|_Y` over a chart of `Y` *are* the sections
-of `M` over its postcomposition, and the two scalar actions agree definitionally.  The pullback
-of regular functions along a chart diagram depends only on the vertical morphism of the diagram,
-which `AlgebraicGeometry.Space.ChartDiagram.postcompTarget` does not change, so the four fields
-of the restriction are the four fields of the given linear map of sections with nothing rewritten.
-
-For the inverse the vertical morphism does change — it becomes the lift to the fibre product —
-and the semilinearity field needs the pullback of regular functions along the lift, after the one
-along the projection, to be the pullback along the original vertical morphism.  That is
-functoriality of global regular functions, isolated as
-`AlgebraicGeometry.Space.chartDiagramPullback_comp_apply`.
-
-Three elaboration constraints shape the proofs, none needing a raised limit.
-
-*The base change of charts is taken reducibly.*  `AlgebraicGeometry.Space.smallBaseChange` is a
-functor built from the universal property of the fibre product, and at `implicit` transparency
-the underlying object of its value is not seen to be that fibre product; a goal about the lift
-into it is then not type-correct and `rw` refuses it.  So the base change of a chart and of a
-morphism of charts are restated here as reducible definitions, with `rfl` lemmas identifying them
-with `AlgebraicGeometry.Space.smallBaseChange`, and every universal-property rewrite is performed
-on the lift itself.
-
-*The chart diagrams of the two constructions are reducible*, for the same reason: a statement
-mentioning the vertical morphism of a constructed diagram is type-correct only once the chart of
-`X` it starts from is seen to be the chart of `X` of the diagram it came from.
-
-*The fields of the inverse are proved in term mode.*  Their statements mention sections of a
-module over the chart of a constructed diagram, and the identification of the index category of
-the small étale ringed site with the small étale site is again semireducible, so `rw` declines
-goals of that shape; `Eq.trans` and `congrArg` do not care.
+* `AlgebraicGeometry.Space.bijective_moduleFMapEtaleRestrict`: the statement above.
 
 ## References
 
@@ -112,14 +55,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS}
 
-/-! ### Restrictions of sections, on the underlying presheaf -/
-
-/-- Restricting sections along `φ` and then along `ψ` is restricting along `φ ≫ ψ`.  This is
-functoriality of the underlying presheaf of abelian groups; the module-level restrictions land in
-two different restrictions of scalars, so they are not composed directly. -/
-alias val_map_comp_apply := compCoherence_val_map_comp_apply
-
-/-- Restricting sections along the identity does nothing. -/
+/-- The restriction of sections along the identity is the identity. -/
 theorem val_map_id_apply {W : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS W.1 W.2)
     (V : SmallEtale B S hS W.1) (x : M.val.obj (op V)) :
     M.val.map (𝟙 V).op x = x :=
@@ -130,14 +66,7 @@ theorem toOver_map_eq {W : AlgebraicSpaces B S hS} {U V : SmallEtale B S hS W.1}
     (SmallEtale.toOver B S hS W.1).map i = i.hom.left :=
   rfl
 
-/-! ### Pullback of regular functions along a composite of vertical morphisms -/
-
-/-- Pullback of regular functions along a chart diagram depends only on the vertical morphism of
-the diagram, and is functorial in it: pulling back along `ψ` and then along `φ` is pulling back
-along `φ ≫ ψ`.
-
-Stated on sections, and for two morphisms of the big fppf site alone, so that it applies to any
-two chart diagrams whose vertical morphisms compose. -/
+/-- The pullback of functions along `ψ` and then along `φ` is the pullback along `φ ≫ ψ`. -/
 theorem chartDiagramPullback_comp_apply {U V W : BigFppfOver B S hS} (φ : U ⟶ V) (ψ : V ⟶ W)
     (r : (Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj W)))) :
     ((forget₂ CommRingCat.{u} RingCat.{u}).map
@@ -155,14 +84,8 @@ section Restrict
 variable (a : X ⟶ Y) (p : Y ⟶ Z) (hp : IsEtale B S hS p.hom)
     (hrep : yoneda.relativelyRepresentable p.hom)
 
-/-! ### Chart diagrams over a composite with an étale second factor -/
-
-/-- **A diagram of étale scheme charts over `a`, with its chart of `Y` postcomposed with the
-étale morphism `p`, is a diagram over `a ≫ p`.**  The vertical morphism and the underlying
-object of the chart of `Y` are unchanged.
-
-Reducible, so that the vertical morphism of the diagram it produces is seen to start at the
-chart of `X` of the given one. -/
+/-- A chart diagram over `a` as a chart diagram over `a ≫ p`: the chart of `Y` is composed with
+`p`. -/
 abbrev ChartDiagram.postcompTarget (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
     ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom where
   U := e.U
@@ -172,17 +95,12 @@ abbrev ChartDiagram.postcompTarget (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
     change e.U.1.hom ≫ a.hom ≫ p.hom = yoneda.map e.g ≫ e.V.1.hom ≫ p.hom
     rw [← Category.assoc, e.comm, Category.assoc]
 
-/-! ### The base change of a chart of `Z` along `p`, reducibly -/
-
-/-- The base change along `p` of an étale chart of `Z`: the fibre product of the chart with `Y`
-over `Z`, which is an étale chart of `Y`.  This is
-`AlgebraicGeometry.Space.smallBaseChange` on objects, written reducibly. -/
+/-- The base change `W ×_Z Y` along `p` of an étale chart `W` of `Z`, as an étale chart of `Y`. -/
 noncomputable abbrev etaleBaseChangeChart (W : SmallEtale B S hS Z.1) : SmallEtale B S hS Y.1 :=
   ⟨CostructuredArrow.mk (hrep.fst W.1.hom),
     isEtaleChart_representablePullback B S hS p hrep W⟩
 
-/-- The base change along `p` of a morphism of étale charts of `Z`: the lift to the fibre
-products.  This is `AlgebraicGeometry.Space.smallBaseChange` on morphisms, written reducibly. -/
+/-- The base change along `p` of a morphism of étale charts of `Z`. -/
 noncomputable abbrev etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
     etaleBaseChangeChart B S hS p hrep W' ⟶ etaleBaseChangeChart B S hS p hrep W :=
   ObjectProperty.homMk (CostructuredArrow.homMk
@@ -191,22 +109,19 @@ noncomputable abbrev etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j :
     (hrep.lift_fst (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
       (representablePullback_lift_cond B S hS p hrep j)))
 
-/-- The lift underlying the base change of a morphism of charts of `Z`. -/
+/-- The morphism underlying `etaleBaseChangeChartMap` is the lift to the fibre product. -/
 theorem toOver_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
     (SmallEtale.toOver B S hS Y.1).map (etaleBaseChangeChartMap B S hS p hrep j) =
       hrep.lift (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
         (representablePullback_lift_cond B S hS p hrep j) :=
   rfl
 
-/-- The projection of the base change along `p` of an étale chart of `Z` to that chart, read as
-a morphism of charts of `Z` out of the postcomposition of the base change: the cartesian
-projection of the fibre product, whose triangle over `Z` is the commutation of the cartesian
-square. -/
+/-- The projection `W ×_Z Y ⟶ W` as a morphism of étale charts of `Z`. -/
 noncomputable abbrev etaleChartProjection (W : SmallEtale B S hS Z.1) :
     (smallEtalePostcomp B S hS p hp).obj (etaleBaseChangeChart B S hS p hrep W) ⟶ W :=
   ObjectProperty.homMk (CostructuredArrow.homMk (hrep.snd W.1.hom) (hrep.w W.1.hom).symm)
 
-/-- **The projections are natural in the chart of `Z`.** -/
+/-- The projection `W ×_Z Y ⟶ W` is natural in the chart `W`. -/
 theorem etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
     etaleChartProjection B S hS p hp hrep W' ≫ j =
       (smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j) ≫
@@ -215,23 +130,15 @@ theorem etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' �
     (hrep.lift_snd (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
       (representablePullback_lift_cond B S hS p hrep j)).symm)
 
-/-! ### The base-changed diagram -/
-
-/-- The compatibility making the vertical morphism of
-`AlgebraicGeometry.Space.ChartDiagram.baseChangeTarget` well defined: the structure morphism of
-the chart of `X` composed with `a`, and the vertical morphism of the diagram, agree over `Z`. -/
+/-- The structure morphism of the chart of `X` composed with `a` and the vertical morphism of the
+diagram agree over `Z`. -/
 theorem baseChangeTarget_lift_cond (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) :
     (D.U.1.hom ≫ a.hom) ≫ p.hom = yoneda.map D.g ≫ D.V.1.hom := by
   rw [Category.assoc]
   exact D.comm
 
-/-- **A diagram of étale scheme charts over `a ≫ p`, with its chart of `Z` replaced by the base
-change along `p`, is a diagram over `a`.**  Its vertical morphism is the lift to the fibre
-product of the vertical morphism of the given diagram and of the structure morphism of its chart
-of `X` composed with `a`.
-
-Reducible, for the reason recorded at
-`AlgebraicGeometry.Space.ChartDiagram.postcompTarget`. -/
+/-- The chart diagram over `a` that a chart diagram over `a ≫ p` defines: the chart `W` of `Z` is
+replaced by `W ×_Z Y`. -/
 noncomputable abbrev ChartDiagram.baseChangeTarget
     (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) :
     ChartDiagram B S hS X.1 Y.1 a.hom where
@@ -241,8 +148,8 @@ noncomputable abbrev ChartDiagram.baseChangeTarget
   comm := (hrep.lift_fst (D.U.1.hom ≫ a.hom) D.g
     (baseChangeTarget_lift_cond B S hS a p D)).symm
 
-/-- The vertical morphism of the base-changed diagram, followed by the projection, is the
-vertical morphism of the given diagram. -/
+/-- The vertical morphism of the base change of a diagram, composed with the projection, is the
+vertical morphism of the diagram. -/
 theorem baseChangeTarget_g_comp_projection
     (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) :
     (D.baseChangeTarget B S hS a p hrep).g ≫
@@ -250,10 +157,7 @@ theorem baseChangeTarget_g_comp_projection
       D.g :=
   hrep.lift_snd (D.U.1.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D)
 
-/-- **The morphism of base-changed diagrams attached to a morphism of diagrams over `a ≫ p`.**
-Both sides are morphisms into a fibre product, so they agree as soon as their composites with
-the two projections do: with the projection to `Y` by the universal property, and with the
-projection to the chart of `Z` by the compatibility of the given morphism of diagrams. -/
+/-- A morphism of chart diagrams over `a ≫ p` defines a morphism of their base changes. -/
 theorem baseChangeTarget_g_naturality (D D' : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom)
     (i : D'.U ⟶ D.U) (j : D'.V ⟶ D.V)
     (hcond : (SmallEtale.toOver B S hS X.1).map i ≫ D.g =
@@ -277,10 +181,7 @@ theorem baseChangeTarget_g_naturality (D D' : ChartDiagram B S hS X.1 Z.1 (a ≫
       hrep.lift_snd (D'.U.1.hom ≫ a.hom) D'.g (baseChangeTarget_lift_cond B S hS a p D')]
     exact hcond
 
-/-! ### The graph section -/
-
-/-- The compatibility making the graph section well defined: the structure morphism of a chart
-of `Y` and the identity agree over `Z`. -/
+/-- The structure morphism of a chart of `Y` and the identity agree over `Z`. -/
 theorem etaleChartGraph_cond (W : SmallEtale B S hS Y.1) :
     W.1.hom ≫ p.hom =
       yoneda.map (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W)) ≫
@@ -290,8 +191,7 @@ theorem etaleChartGraph_cond (W : SmallEtale B S hS Y.1) :
       (yoneda.map_id ((SmallEtale.toOver B S hS Y.1).obj W))).trans
     (Category.id_comp (W.1.hom ≫ p.hom))).symm
 
-/-- The graph section of an étale chart of `Y` into the base change along `p` of its
-postcomposition: the lift of the structure morphism of the chart and of the identity. -/
+/-- The graph `W ⟶ W ×_Z Y` of an étale chart `W` of `Y`. -/
 noncomputable abbrev etaleChartGraph (W : SmallEtale B S hS Y.1) :
     W ⟶ etaleBaseChangeChart B S hS p hrep ((smallEtalePostcomp B S hS p hp).obj W) :=
   ObjectProperty.homMk (CostructuredArrow.homMk
@@ -300,9 +200,7 @@ noncomputable abbrev etaleChartGraph (W : SmallEtale B S hS Y.1) :
     (hrep.lift_fst W.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W))
       (etaleChartGraph_cond B S hS p hp W)))
 
-/-- **The graph section splits the projection.**  Both sides are morphisms of charts of `Z`, so
-they agree as soon as their underlying morphisms of the big fppf site do, and that is the second
-component of the universal property of the fibre product. -/
+/-- The graph `W ⟶ W ×_Z Y` is a section of the projection. -/
 theorem etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1) :
     (smallEtalePostcomp B S hS p hp).map (etaleChartGraph B S hS p hp hrep W) ≫
         etaleChartProjection B S hS p hp hrep ((smallEtalePostcomp B S hS p hp).obj W) =
@@ -311,9 +209,8 @@ theorem etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1) :
     (hrep.lift_snd W.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W))
       (etaleChartGraph_cond B S hS p hp W)))
 
-/-- **The base-changed diagram of a postcomposed diagram is dominated by the diagram itself**,
-through the graph section: the lift of the postcomposed diagram is the vertical morphism of the
-diagram followed by the graph section. -/
+/-- For a chart diagram `e` over `a`, the vertical morphism of the base change of `e.postcompTarget`
+is that of `e` followed by the graph. -/
 theorem baseChangeTarget_postcompTarget_g (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
     ((e.postcompTarget B S hS a p hp).baseChangeTarget B S hS a p hrep).g =
       e.g ≫ (SmallEtale.toOver B S hS Y.1).map (etaleChartGraph B S hS p hp hrep e.V) :=
@@ -340,17 +237,10 @@ theorem baseChangeTarget_postcompTarget_g (e : ChartDiagram B S hS X.1 Y.1 a.hom
               (etaleChartGraph_cond B S hS p hp e.V)).symm)
           (Category.assoc e.g _ _).symm)))
 
-/-! ### Restriction of linear maps of sections -/
-
 variable (N : Modules.{u, u} B S hS X.1 X.2) (M : Modules.{u, u} B S hS Z.1 Z.2)
 
-/-- **The restriction of a linear map of sections along `a ≫ p` to one along `a`**: its value at
-a diagram over `a` is its value at the diagram over `a ≫ p` obtained by postcomposing the chart
-of `Y` with `p`.
-
-All four fields are the four fields of the given linear map of sections at the postcomposed
-diagrams: postcomposition leaves the underlying objects of the charts, hence the sections, the
-rings of regular functions and the vertical pullback of regular functions, unchanged. -/
+/-- The restriction of a morphism along `a ≫ p` from `M` to `N` to a morphism along `a` from `M|_Y`
+to `N`. -/
 def moduleFMapEtaleRestrict (ξ : ModuleFMap B S hS (a ≫ p) N M) :
     ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M) where
   app e := ξ.app (e.postcompTarget B S hS a p hp)
@@ -359,13 +249,8 @@ def moduleFMapEtaleRestrict (ξ : ModuleFMap B S hS (a ≫ p) N M) :
   map_add e := ξ.map_add (e.postcompTarget B S hS a p hp)
   map_smul e := ξ.map_smul (e.postcompTarget B S hS a p hp)
 
-/-- **The values of a linear map of sections along `a ≫ p` are determined by its restriction.**
-At a diagram `D` over `a ≫ p` the value on a section `s` is the value of the restriction at the
-base-changed diagram, applied to the restriction of `s` along the projection.
-
-This is the naturality of the linear map of sections for the morphism of diagrams which is the
-identity on the chart of `X` and the projection on the chart of `Z`; what it needs is that the
-lift to the fibre product, followed by the projection, is the vertical morphism of `D`. -/
+/-- The value of a morphism along `a ≫ p` at a chart diagram is determined by the value of its
+restriction at the base change of the diagram. -/
 theorem moduleFMapEtaleRestrict_app_baseChangeTarget (ξ : ModuleFMap B S hS (a ≫ p) N M)
     (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) (s : M.val.obj (op D.V)) :
     (moduleFMapEtaleRestrict B S hS a p hp N M ξ).app (D.baseChangeTarget B S hS a p hrep)
@@ -379,8 +264,7 @@ theorem moduleFMapEtaleRestrict_app_baseChangeTarget (ξ : ModuleFMap B S hS (a 
   · exact val_map_id_apply B S hS N D.U (ξ.app D s)
 
 include hrep in
-/-- **The restriction of linear maps of sections is injective.**  Every value of a linear map of
-sections along `a ≫ p` is a value of its restriction. -/
+/-- A morphism along `a ≫ p` is determined by its restriction. -/
 theorem moduleFMapEtaleRestrict_injective :
     Function.Injective (moduleFMapEtaleRestrict B S hS a p hp N M) := by
   intro ξ ξ' h
@@ -391,19 +275,17 @@ theorem moduleFMapEtaleRestrict_injective :
     ζ.app (D.baseChangeTarget B S hS a p hrep)
       (M.val.map (etaleChartProjection B S hS p hp hrep D.V).op s)) h
 
-/-! ### The inverse -/
-
-/-- Restricting a section along a morphism of charts of `Z` and then along the projection is
-restricting it along the composite. -/
-theorem val_map_comp_etaleChartProjection {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+/-- The restriction of a section along `j : W' ⟶ W` and then along the projection is the restriction
+along the composite. -/
+private theorem val_map_comp_etaleChartProjection {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map (etaleChartProjection B S hS p hp hrep W').op (M.val.map j.op s) =
       M.val.map (etaleChartProjection B S hS p hp hrep W' ≫ j).op s :=
-  val_map_comp_apply B S hS M j (etaleChartProjection B S hS p hp hrep W') s
+  compCoherence_val_map_comp_apply B S hS M j (etaleChartProjection B S hS p hp hrep W') s
 
-/-- The two composites of the naturality square of the projections restrict a section the same
-way. -/
-theorem val_map_etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+/-- The two composites in the naturality square of the projection give the same restriction of
+sections. -/
+private theorem val_map_etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map (etaleChartProjection B S hS p hp hrep W' ≫ j).op s =
       M.val.map ((smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j) ≫
@@ -412,22 +294,21 @@ theorem val_map_etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (
         (etaleBaseChangeChart B S hS p hrep W') ⟶ W ↦ M.val.map m.op s)
     (etaleChartProjection_naturality B S hS p hp hrep j)
 
-/-- Restricting a section along the projection and then along the postcomposed base change of a
-morphism of charts of `Z` is restricting it along the composite. -/
-theorem val_map_comp_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+/-- The restriction of a section along the projection and then along the base change of `j` is the
+restriction along the composite. -/
+private theorem val_map_comp_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j) ≫
           etaleChartProjection B S hS p hp hrep W).op s =
       M.val.map ((smallEtalePostcomp B S hS p hp).map
           (etaleBaseChangeChartMap B S hS p hrep j)).op
         (M.val.map (etaleChartProjection B S hS p hp hrep W).op s) :=
-  (val_map_comp_apply B S hS M (etaleChartProjection B S hS p hp hrep W)
+  (compCoherence_val_map_comp_apply B S hS M (etaleChartProjection B S hS p hp hrep W)
     ((smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j)) s).symm
 
-/-- Restricting a section of the étale restriction of `M` along the base change of a morphism of
-charts of `Z` is restricting it along the postcomposition of that base change.  This is
-`AlgebraicGeometry.Space.QuasiCoherentDescent.etaleModulePullback_val_map_apply`. -/
-theorem val_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+/-- The restriction of a section of `M|_Y` along the base change of `j` is the restriction of the
+section of `M`. -/
+private theorem val_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map
           (etaleBaseChangeChartMap B S hS p hrep j)).op
@@ -439,13 +320,9 @@ theorem val_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' �
     (etaleBaseChangeChartMap B S hS p hrep j)
     (M.val.map (etaleChartProjection B S hS p hp hrep W).op s)).symm
 
-/-- **Restricting a section along a morphism of charts of `Z` and then along the projection is
-restricting it along the projection and then along the base change of that morphism**, the latter
-read as a restriction of the étale restriction of `M`.
-
-The four steps are kept apart: each is one definitional identification, and asking for them at
-once exhausts the heartbeat budget. -/
-theorem val_map_etaleChartProjection_comm {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+/-- The restriction of a section along `j : W' ⟶ W` and then along the projection is the restriction
+along the projection and then along the base change of `j`. -/
+private theorem val_map_etaleChartProjection_comm {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map (etaleChartProjection B S hS p hp hrep W').op (M.val.map j.op s) =
       ((etaleModulePullback B S hS p hp).obj M).val.map
@@ -456,10 +333,7 @@ theorem val_map_etaleChartProjection_comm {W W' : SmallEtale B S hS Z.1} (j : W'
         (val_map_comp_etaleBaseChangeChartMap B S hS p hp hrep M j s))).trans
     (val_map_etaleBaseChangeChartMap B S hS p hp hrep M j s)
 
-/-- **The extension is compatible with étale restriction of both charts.**  The morphism of
-base-changed diagrams is `AlgebraicGeometry.Space.baseChangeTarget_g_naturality`, and the two
-restrictions of the section agree by
-`AlgebraicGeometry.Space.val_map_etaleChartProjection_comm`. -/
+/-- The values of `moduleFMapEtaleExtend` are natural in the chart diagram. -/
 theorem etaleExtend_naturality
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
     (D D' : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) (i : D'.U ⟶ D.U) (j : D'.V ⟶ D.V)
@@ -479,8 +353,7 @@ theorem etaleExtend_naturality
       (baseChangeTarget_g_naturality B S hS a p hrep D D' i j hcond)
       (M.val.map (etaleChartProjection B S hS p hp hrep D.V).op s))
 
-/-- **The extension is additive**: the restriction of sections and the given linear map of
-sections are. -/
+/-- The values of `moduleFMapEtaleExtend` are additive. -/
 theorem etaleExtend_add
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
     (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) (s t : M.val.obj (op D.V)) :
@@ -495,10 +368,8 @@ theorem etaleExtend_add
       ((M.val.map (etaleChartProjection B S hS p hp hrep D.V).op).hom.map_add s t))
     (η.map_add (D.baseChangeTarget B S hS a p hrep) _ _)
 
-/-- **The extension is semilinear over the vertical pullback of regular functions of the given
-diagram**: the restriction of sections is semilinear over restriction of regular functions, the
-given linear map of sections is semilinear over the pullback along the lift, and pulling back
-along the lift after the projection is pulling back along the vertical morphism. -/
+/-- The values of `moduleFMapEtaleExtend` are semilinear over the pullback of functions along the
+diagram. -/
 theorem etaleExtend_smul
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
     (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom)
@@ -525,12 +396,8 @@ theorem etaleExtend_smul
               (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m).op)) r)
             (baseChangeTarget_g_comp_projection B S hS a p hp hrep D)))))
 
-/-- **The extension of a linear map of sections along `a` to one along `a ≫ p`**: its value at a
-diagram over `a ≫ p` is the value of the given map at the base-changed diagram, applied to the
-restriction of the section along the projection.
-
-This is the only possible value, by
-`AlgebraicGeometry.Space.moduleFMapEtaleRestrict_app_baseChangeTarget`. -/
+/-- The extension of a morphism along `a` from `M|_Y` to `N` to a morphism along `a ≫ p` from `M` to
+`N`: a section over `W` is restricted to `W ×_Z Y` and then mapped. -/
 noncomputable def moduleFMapEtaleExtend
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M)) :
     ModuleFMap B S hS (a ≫ p) N M where
@@ -540,12 +407,9 @@ noncomputable def moduleFMapEtaleExtend
   map_add D s t := etaleExtend_add B S hS a p hp hrep N M η D s t
   map_smul D r s := etaleExtend_smul B S hS a p hp hrep N M η D r s
 
-/-! ### The restriction of the extension -/
-
-/-- Restricting a section of the étale restriction of `M` along the graph section is restricting
-it along the postcomposition of the graph section.  This is
-`AlgebraicGeometry.Space.QuasiCoherentDescent.etaleModulePullback_val_map_apply`. -/
-theorem val_map_etaleChartGraph (W : SmallEtale B S hS Y.1)
+/-- The restriction of a section of `M|_Y` along the graph is the restriction of the section of
+`M`. -/
+private theorem val_map_etaleChartGraph (W : SmallEtale B S hS Y.1)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     ((etaleModulePullback B S hS p hp).obj M).val.map
           (etaleChartGraph B S hS p hp hrep W).op
@@ -560,9 +424,9 @@ theorem val_map_etaleChartGraph (W : SmallEtale B S hS Y.1)
     (M.val.map (etaleChartProjection B S hS p hp hrep
       ((smallEtalePostcomp B S hS p hp).obj W)).op t)
 
-/-- Restricting a section along the projection and then along the postcomposed graph section is
-restricting it along the composite. -/
-theorem val_map_comp_etaleChartGraph (W : SmallEtale B S hS Y.1)
+/-- The restriction of a section along the projection and then along the graph is the restriction
+along the composite. -/
+private theorem val_map_comp_etaleChartGraph (W : SmallEtale B S hS Y.1)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map
           (etaleChartGraph B S hS p hp hrep W)).op
@@ -572,13 +436,13 @@ theorem val_map_comp_etaleChartGraph (W : SmallEtale B S hS Y.1)
             (etaleChartGraph B S hS p hp hrep W) ≫
           etaleChartProjection B S hS p hp hrep
             ((smallEtalePostcomp B S hS p hp).obj W)).op t :=
-  val_map_comp_apply B S hS M
+  compCoherence_val_map_comp_apply B S hS M
     (etaleChartProjection B S hS p hp hrep ((smallEtalePostcomp B S hS p hp).obj W))
     ((smallEtalePostcomp B S hS p hp).map (etaleChartGraph B S hS p hp hrep W)) t
 
-/-- The composite of the postcomposed graph section with the projection restricts a section the
-way the identity does, the graph section splitting the projection. -/
-theorem val_map_etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1)
+/-- The restriction of a section along the composite of the graph and the projection is the
+restriction along the identity. -/
+private theorem val_map_etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map
             (etaleChartGraph B S hS p hp hrep W) ≫
@@ -589,8 +453,8 @@ theorem val_map_etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1)
       (smallEtalePostcomp B S hS p hp).obj W ↦ M.val.map m.op t)
     (etaleChartGraph_comp_projection B S hS p hp hrep W)
 
-/-- **The graph section cancels the projection on sections.** -/
-theorem val_map_etaleChartGraph_cancel (W : SmallEtale B S hS Y.1)
+/-- The restriction of a section along the projection and then along the graph is the section. -/
+private theorem val_map_etaleChartGraph_cancel (W : SmallEtale B S hS Y.1)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     ((etaleModulePullback B S hS p hp).obj M).val.map
           (etaleChartGraph B S hS p hp hrep W).op
@@ -602,18 +466,17 @@ theorem val_map_etaleChartGraph_cancel (W : SmallEtale B S hS Y.1)
         (val_map_etaleChartGraph_comp_projection B S hS p hp hrep M W t))).trans
     (val_map_id_apply B S hS M ((smallEtalePostcomp B S hS p hp).obj W) t)
 
-/-- The morphism of diagrams which is the identity on the chart of `X` and the graph section on
-the chart of `Y`, from the given diagram to the base change of its postcomposition. -/
-theorem baseChangeTarget_postcompTarget_cond (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
+/-- The identity of the chart of `X` and the graph define a morphism from a chart diagram `e` over
+`a` to the base change of `e.postcompTarget`. -/
+private theorem baseChangeTarget_postcompTarget_cond (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
     (SmallEtale.toOver B S hS X.1).map (𝟙 e.U) ≫
         ((e.postcompTarget B S hS a p hp).baseChangeTarget B S hS a p hrep).g =
       e.g ≫ (SmallEtale.toOver B S hS Y.1).map (etaleChartGraph B S hS p hp hrep e.V) := by
   rw [CategoryTheory.Functor.map_id, Category.id_comp]
   exact baseChangeTarget_postcompTarget_g B S hS a p hp hrep e
 
-/-- The restriction of the extension, on sections: the value at the base change of the
-postcomposed diagram, applied to the restriction of the section along the projection. -/
-theorem moduleFMapEtaleRestrict_moduleFMapEtaleExtend_app
+/-- The values of the restriction of the extension. -/
+private theorem moduleFMapEtaleRestrict_moduleFMapEtaleExtend_app
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
     (e : ChartDiagram B S hS X.1 Y.1 a.hom)
     (t : ((etaleModulePullback B S hS p hp).obj M).val.obj (op e.V)) :
@@ -624,10 +487,7 @@ theorem moduleFMapEtaleRestrict_moduleFMapEtaleExtend_app
           ((smallEtalePostcomp B S hS p hp).obj e.V)).op t) :=
   rfl
 
-/-- **The restriction of the extension is the given linear map of sections.**  The graph section
-splits the projection, so the two restrictions of sections cancel, and the morphism of diagrams
-which is the identity on the chart of `X` and the graph section on the chart of `Y` carries the
-value at the base change of the postcomposed diagram to the value at the given one. -/
+/-- The restriction of the extension of a morphism is the morphism. -/
 theorem moduleFMapEtaleRestrict_moduleFMapEtaleExtend
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M)) :
     moduleFMapEtaleRestrict B S hS a p hp N M
@@ -647,13 +507,8 @@ theorem moduleFMapEtaleRestrict_moduleFMapEtaleExtend
             (val_map_etaleChartGraph_cancel B S hS p hp hrep M e.V t)))))
 
 include hrep in
-/-- **Restriction of linear maps of sections along a composite with an étale second factor is a
-bijection.**  A linear map of sections along `a ≫ p` from `N` to `M` is exactly a linear map of
-sections along `a` from `N` to the étale restriction of `M`.
-
-For `a` the identity this is the hom-set bijection of the adjunction between étale restriction of
-modules and the direct image; in the form stated it is what describes a morphism out of a
-pullback of an étale restriction. -/
+/-- Let `p` be a representable étale morphism. Morphisms from `M` to `N` along `a ≫ p` correspond to
+morphisms from `M|_Y` to `N` along `a`. -/
 theorem bijective_moduleFMapEtaleRestrict :
     Function.Bijective (moduleFMapEtaleRestrict B S hS a p hp N M) :=
   ⟨moduleFMapEtaleRestrict_injective B S hS a p hp hrep N M,
@@ -663,5 +518,3 @@ theorem bijective_moduleFMapEtaleRestrict :
 end Restrict
 
 end AlgebraicGeometry.Space
-
-end

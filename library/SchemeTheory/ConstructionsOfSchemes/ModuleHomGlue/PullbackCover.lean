@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleHomGlue/PullbackCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
@@ -11,25 +12,25 @@ public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
 /-!
 # Glueing morphisms of inverse images along an open cover
 
-Let `M` and `N` be sheaves of modules on a scheme `T` and let `V i` be a family of opens covering
-`T`. A family of morphisms `φ i : (V i)^* M ⟶ (V i)^* N` of the inverse images along the
-inclusions, whose restrictions to every open `W` contained in two members agree, comes from
-exactly one morphism `M ⟶ N`; if every `φ i` is an isomorphism, so is the glued morphism.
+Let `V i` be opens covering a scheme `T`, and `M`, `N` modules on `T`.  Morphisms
+`M|_{V i} ⟶ N|_{V i}` that agree on every open contained in two of the `V i` come from a unique
+morphism `M ⟶ N`.
 
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.ModuleHomGlue.pullbackRestrictLocal`: the restriction of a morphism of
-  inverse images along the inclusion of an open `V'` to a smaller open `W`.
+  inverse images to a smaller open.
 * `DCAG.AlgebraicGeometry.ModuleHomGlue.glueOfCover`: the glued morphism.
 * `DCAG.AlgebraicGeometry.ModuleHomGlue.glueIsoOfCover`: the glued isomorphism.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.pullbackRestrictLocal_pullback_map`: restricting the
-  inverse image of a global morphism gives its inverse image along the smaller open.
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_pullback_cover`: morphisms of
-  inverse images along the inclusions of an open cover, agreeing on the opens contained in two
-  members, glue uniquely.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_pullback_cover`: existence and
+  uniqueness of the glued morphism.
+
+## References
+
+* [Stacks Project, Tag 01XL](https://stacks.math.columbia.edu/tag/01XL)
 -/
 
 @[expose] public noncomputable section
@@ -43,9 +44,8 @@ universe u
 
 variable {T : Scheme.{u}} {M N : T.Modules}
 
-/-- **The restriction of a morphism of inverse images to a smaller open.** For `W ≤ V'` and
-`ψ : V'^* M ⟶ V'^* N`, the morphism `W^* M ⟶ W^* N` obtained by pulling `ψ` back along the
-inclusion `W ⟶ V'` and identifying the composite inclusion with that of `W`. -/
+/-- The restriction to an open `W ≤ V'` of a morphism `M|_{V'} ⟶ N|_{V'}`, the modules being
+restricted by inverse image. -/
 def pullbackRestrictLocal (W : T.Opens) {V' : T.Opens} (hW : W ≤ V')
     (ψ : (Scheme.Modules.pullback V'.ι).obj M ⟶ (Scheme.Modules.pullback V'.ι).obj N) :
     (Scheme.Modules.pullback W.ι).obj M ⟶ (Scheme.Modules.pullback W.ι).obj N :=
@@ -55,8 +55,8 @@ def pullbackRestrictLocal (W : T.Opens) {V' : T.Opens} (hW : W ≤ V')
     (Scheme.Modules.pullbackComp (T.homOfLE hW) V'.ι).hom.app N ≫
     (Scheme.Modules.pullbackCongr (T.homOfLE_ι hW)).hom.app N
 
-/-- Conjugating the inverse image of `Φ` along `g` by the comparison isomorphisms for `k ≫ g = g'`
-gives the inverse image of `Φ` along `g'`. -/
+/-- For `k ≫ g = g'`, the inverse image of `g^*Φ` along `k` is `g'^*Φ`, up to the canonical
+isomorphisms. -/
 private theorem pullbackCongr_comp_pullback_map (Φ : M ⟶ N) {Z Z' : Scheme.{u}} {g : Z ⟶ T}
     {g' : Z' ⟶ T} (k : Z' ⟶ Z) (hk : k ≫ g = g') :
     (Scheme.Modules.pullbackCongr hk).inv.app M ≫ (Scheme.Modules.pullbackComp k g).inv.app M ≫
@@ -67,8 +67,7 @@ private theorem pullbackCongr_comp_pullback_map (Φ : M ⟶ N) {Z Z' : Scheme.{u
     Iso.inv_hom_id_app_assoc, (Scheme.Modules.pullbackCongr hk).hom.naturality,
     Iso.inv_hom_id_app_assoc]
 
-/-- **Restricting the inverse image of a global morphism** to a smaller open gives its inverse
-image along the smaller open. -/
+/-- The restriction of `Φ|_{V'}` to `W ≤ V'` is `Φ|_W`. -/
 theorem pullbackRestrictLocal_pullback_map (Φ : M ⟶ N) {W V' : T.Opens} (hW : W ≤ V') :
     pullbackRestrictLocal W hW ((Scheme.Modules.pullback V'.ι).map Φ) =
       (Scheme.Modules.pullback W.ι).map Φ :=
@@ -87,10 +86,9 @@ theorem pullbackRestrictLocal_id {W V' : T.Opens} (hW : W ≤ V') :
     pullbackRestrictLocal (M := M) W hW (𝟙 _) = 𝟙 _ := by
   simpa only [CategoryTheory.Functor.map_id] using pullbackRestrictLocal_pullback_map (𝟙 M) hW
 
-/-- If the restrictions of `φ₁` and `φ₂` agree on every open contained in `V₁` and `V₂`, then
-`ofPullback V₁.ι φ₁` and `ofPullback V₂.ι φ₂` have the same local component over every open `W`
-of `T` that is the image of an open of `V₁` and of an open of `V₂`. -/
-theorem localApp_ofPullback_eq_of_pullbackRestrictLocal_eq {V₁ V₂ : T.Opens}
+/-- If `φ₁` and `φ₂` have the same restriction to every open contained in `V₁` and `V₂`, the
+attached morphisms of restrictions have the same component on every such open. -/
+private theorem localApp_ofPullback_eq_of_pullbackRestrictLocal_eq {V₁ V₂ : T.Opens}
     (φ₁ : (Scheme.Modules.pullback V₁.ι).obj M ⟶ (Scheme.Modules.pullback V₁.ι).obj N)
     (φ₂ : (Scheme.Modules.pullback V₂.ι).obj M ⟶ (Scheme.Modules.pullback V₂.ι).obj N)
     (hφ : ∀ (W : T.Opens) (h₁ : W ≤ V₁) (h₂ : W ≤ V₂),
@@ -104,8 +102,8 @@ theorem localApp_ofPullback_eq_of_pullbackRestrictLocal_eq {V₁ V₂ : T.Opens}
     (T.homOfLE hW₂) (T.homOfLE_ι hW₂) φ₁ φ₂ (pullbackRestrictLocal W hW₁ φ₁) rfl
     (hφ W hW₁ hW₂).symm h₁ h₂ (W.ι_image_top)
 
-/-- Open immersions whose images cover `T` and morphisms of inverse images whose local components
-agree on overlaps glue uniquely. -/
+/-- Morphisms of inverse images along open immersions that cover `T`, with equal components on the
+overlaps, come from a unique morphism. -/
 private theorem existsUnique_hom_of_localApp_ofPullback_eq {ι : Type u} {Z : ι → Scheme.{u}}
     (g : ∀ i, Z i ⟶ T) [∀ i, IsOpenImmersion (g i)]
     (hg : ⨆ i, g i ''ᵁ (⊤ : (Z i).Opens) = ⊤)
@@ -124,28 +122,25 @@ section Cover
 
 variable {ι : Type u} (V : ι → T.Opens)
 
-/-- If the opens `V i` cover `T`, the images of their top opens under the inclusions have
-supremum `⊤`. -/
+/-- If the opens `V i` cover `T`, their images in `T` have supremum `⊤`. -/
 theorem iSup_ι_image_top_eq_top (hV : ∀ t : T, ∃ i, t ∈ V i) :
     ⨆ i, (V i).ι ''ᵁ (⊤ : (V i).toScheme.Opens) = ⊤ := by
   refine eq_top_iff.mpr fun t _ ↦ ?_
   obtain ⟨i, hi⟩ := hV t
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, by rwa [Scheme.Opens.ι_image_top]⟩
 
-/-- **Morphisms of inverse images along the inclusions of an open cover glue uniquely.** A family
-`φ i : (V i)^* M ⟶ (V i)^* N` whose restrictions to every open `W` contained in two members `V i`,
-`V j` agree is the family of inverse images of exactly one morphism `M ⟶ N`. -/
+/-- If the opens `V i` cover `T`, morphisms `φ i : M|_{V i} ⟶ N|_{V i}` that agree on every open
+contained in two of the `V i` come from a unique morphism `M ⟶ N`. -/
 theorem existsUnique_hom_of_pullback_cover (hV : ∀ t : T, ∃ i, t ∈ V i)
     (φ : ∀ i, (Scheme.Modules.pullback (V i).ι).obj M ⟶ (Scheme.Modules.pullback (V i).ι).obj N)
     (hφ : ∀ i j (W : T.Opens) (hi : W ≤ V i) (hj : W ≤ V j),
       pullbackRestrictLocal W hi (φ i) = pullbackRestrictLocal W hj (φ j)) :
-    ∃! Φ : M ⟶ N, ∀ i, (Scheme.Modules.pullback (V i).ι).map Φ = φ i := by
-  exact existsUnique_hom_of_localApp_ofPullback_eq (fun i ↦ (V i).ι) (iSup_ι_image_top_eq_top V hV)
+    ∃! Φ : M ⟶ N, ∀ i, (Scheme.Modules.pullback (V i).ι).map Φ = φ i :=
+  existsUnique_hom_of_localApp_ofPullback_eq (fun i ↦ (V i).ι) (iSup_ι_image_top_eq_top V hV)
     φ fun i j W₁ W₂ W h₁ h₂ ↦
       localApp_ofPullback_eq_of_pullbackRestrictLocal_eq (φ i) (φ j) (hφ i j) W₁ W₂ W h₁ h₂
 
-/-- Two morphisms `M ⟶ N` with the same inverse images along the inclusions of an open cover are
-equal. -/
+/-- Two morphisms `M ⟶ N` are equal if their restrictions to the members of an open cover are. -/
 theorem hom_ext_of_pullbackCover (hV : ∀ t : T, ∃ i, t ∈ V i) {Φ Φ' : M ⟶ N}
     (h : ∀ i, (Scheme.Modules.pullback (V i).ι).map Φ =
       (Scheme.Modules.pullback (V i).ι).map Φ') : Φ = Φ' :=
@@ -154,8 +149,8 @@ theorem hom_ext_of_pullbackCover (hV : ∀ t : T, ∃ i, t ∈ V i) {Φ Φ' : M 
       rw [pullbackRestrictLocal_pullback_map, pullbackRestrictLocal_pullback_map])).unique
     (fun _ ↦ rfl) (fun i ↦ (h i).symm)
 
-/-- **The glued morphism** of a family of morphisms of inverse images along the inclusions of an
-open cover, agreeing on the opens contained in two members. -/
+/-- The morphism `M ⟶ N` glued from morphisms on the members of an open cover that agree on every
+open contained in two of them. -/
 def glueOfCover (hV : ∀ t : T, ∃ i, t ∈ V i)
     (φ : ∀ i, (Scheme.Modules.pullback (V i).ι).obj M ⟶ (Scheme.Modules.pullback (V i).ι).obj N)
     (hφ : ∀ i j (W : T.Opens) (hi : W ≤ V i) (hj : W ≤ V j),
@@ -167,7 +162,7 @@ variable (hV : ∀ t : T, ∃ i, t ∈ V i)
   (hφ : ∀ i j (W : T.Opens) (hi : W ≤ V i) (hj : W ≤ V j),
     pullbackRestrictLocal W hi (φ i) = pullbackRestrictLocal W hj (φ j))
 
-/-- The inverse image of the glued morphism along a member of the cover is the given morphism. -/
+/-- The restriction of the glued morphism to `V i` is `φ i`. -/
 theorem pullback_map_glueOfCover (i : ι) :
     (Scheme.Modules.pullback (V i).ι).map (glueOfCover V hV φ hφ) = φ i :=
   (existsUnique_hom_of_pullback_cover V hV φ hφ).exists.choose_spec i
@@ -190,7 +185,8 @@ theorem pullbackRestrictLocal_inv {W V' : T.Opens} (hW : W ≤ V')
 
 omit hV in
 include hφ in
-/-- The inverses of a compatible family of isomorphisms are compatible. -/
+/-- If isomorphisms on the members of a cover agree on every open contained in two of them, so do
+their inverses. -/
 theorem inv_compatible [∀ i, IsIso (φ i)] (i j : ι) (W : T.Opens) (hi : W ≤ V i)
     (hj : W ≤ V j) :
     pullbackRestrictLocal W hi (inv (φ i)) = pullbackRestrictLocal W hj (inv (φ j)) := by
@@ -198,8 +194,8 @@ theorem inv_compatible [∀ i, IsIso (φ i)] (i j : ι) (W : T.Opens) (hi : W �
   congr 1
   exact hφ i j W hi hj
 
-/-- **The glued isomorphism** of a family of isomorphisms of inverse images along the inclusions
-of an open cover, agreeing on the opens contained in two members. -/
+/-- The isomorphism `M ≅ N` glued from isomorphisms on the members of an open cover that agree on
+every open contained in two of them. -/
 def glueIsoOfCover [∀ i, IsIso (φ i)] : M ≅ N where
   hom := glueOfCover V hV φ hφ
   inv := glueOfCover V hV (fun i ↦ inv (φ i)) (inv_compatible V φ hφ)
@@ -213,5 +209,3 @@ def glueIsoOfCover [∀ i, IsIso (φ i)] : M ≅ N where
 end Cover
 
 end DCAG.AlgebraicGeometry.ModuleHomGlue
-
-end

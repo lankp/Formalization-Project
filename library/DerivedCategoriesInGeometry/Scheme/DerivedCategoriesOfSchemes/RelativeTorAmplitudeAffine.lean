@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.DerivedCategories.MappingConeDegreewiseIso
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.SingleOfCanonical
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineEssentialSurjectivity
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatOpcycles
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
 public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.AffineLocal
 
@@ -76,8 +79,8 @@ theorem hasFiniteTorDimension_unit_specMap_iff {R A : Type u} [CommRing R] [Comm
   refine exists₂_congr fun a b ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · exact BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e' a b
       ((hasTorAmplitude_relativeComplex_iff R A _ a b).1
-        (DCAG.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso h e.symm))
-  · exact DCAG.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso
+        (DCAG.Cohomology.TorAmplitude.HasTorAmplitude.of_iso.{u, u + 1} h e.symm))
+  · exact DCAG.Cohomology.TorAmplitude.HasTorAmplitude.of_iso.{u, u + 1}
       ((hasTorAmplitude_relativeComplex_iff R A _ a b).2
         (BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e'.symm a b h)) e
 

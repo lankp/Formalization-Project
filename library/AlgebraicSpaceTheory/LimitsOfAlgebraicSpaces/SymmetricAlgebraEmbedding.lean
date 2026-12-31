@@ -6,10 +6,13 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.SectionsFilteredColimit
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ProjectiveBundle.Basic
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjPoint.ShrinkComparison
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjQuadruplesBaseChangeProj
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.QuasiAffineClosedInFinitePresentationQcqs
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.Main
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ZariskiMainTheoremQuasiFinite
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.QuasiFiniteNormalization
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SymmetricSpecPoints
 public import Preliminaries.ModulesOnSites.Sheaf.DirectSumSeparated
@@ -54,8 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 quasi-affine. -/
 theorem isQuasiAffineHom_of_isQuasiAffine_source
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-    (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal X)
+    (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS X)
     {T : BigFppfOver B S hS} (hT : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T))
     (α : yoneda.obj T ⟶ X) : IsQuasiAffineHom B S hS α := by
   have hTs := isAlgebraicSpace_yoneda B S hS T
@@ -67,7 +69,7 @@ theorem isQuasiAffineHom_of_isQuasiAffine_source
   have hwqa : IsQuasiAffineHom B S hS w :=
     isQuasiAffineHom_of_isQuasiFinite_isSeparated hWs hX
       ⟨isLocallyQuasiFinite_of_isEtale B S hS hX hwe,
-        isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal hX hqs
+        isQuasiCompact_of_isQuasiCompactSpace B S hS hX hqs
           (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hW) w⟩
       (isSeparated_of_scheme_isSeparated B S hS inferInstance w)
   -- `T ×_X W` is quasi-affine over `T`, so it is a quasi-affine scheme
@@ -84,16 +86,6 @@ theorem isQuasiAffineHom_of_isQuasiAffine_source
   refine key.1 ⟨W, w, P, e ≪≫ pullbackSymmetry α w, hws,
     (isEtale_iff_presheaf_of_yoneda B S hS w).1 hwe, ?_⟩
   exact isQuasiAffineHom_of_isQuasiAffine _ hPT hW
-
-/-- A quasi-affine morphism is quasi-separated. -/
-theorem isQuasiSeparated_of_isQuasiAffineHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQuasiAffineHom B S hS f.hom) : IsQuasiSeparated B S hS f.hom := by
-  have h := ((isQuasiAffineHom_tfae_of_isAlgebraicSpace Y.2 X.2 f.hom).out 2 1).1 hf
-  refine (isQuasiSeparated_iff_presheaf B S hS f.hom Y.2 X.2 h.rep).2
-    (MorphismProperty.relative_monotone (MorphismProperty.monotone_inverseImage _
-      fun _ _ k hk ↦ ?_) _ h)
-  have : _root_.AlgebraicGeometry.IsQuasiAffineHom k := hk
-  exact inferInstanceAs (QuasiSeparated k)
 
 /-! ### The size of the symmetric algebra -/
 
@@ -144,8 +136,7 @@ from it (AxiomMath's `exists_isFilteredColimit_isFinitePresentationOnSite`, Stac
 theorem exists_isImmersion_symmetricSpec
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqa : IsQuasiAffineHom B S hS f.hom) (hft : IsFiniteType B S hS f.hom)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS X.1) :
     ∃ (G : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hG : G.IsQuasicoherentOnSite)
       (hfp : SheafOfModules.IsFinitePresentationOnSite G)
       (g : Over.mk f ⟶ (symmetricSpec G hG
@@ -157,10 +148,10 @@ theorem exists_isImmersion_symmetricSpec
     AlgebraSheaf.underlyingModule (pushforwardAlgebra B S hS (Over.mk f))
   have hF : F.IsQuasicoherentOnSite :=
     isQuasicoherent_pushforwardAlgebra B S hS (Over.mk f) hft.2
-      (isQuasiSeparated_of_isQuasiAffineHom f hfqa)
+      (isQuasiSeparated_of_isQuasiAffineHom B S hS f hfqa)
   -- `f_*𝒪_Y` is the filtered colimit of modules `D.obj i` of finite presentation
   obtain ⟨I, _, _, D, φ, hfp, ⟨hc⟩⟩ :=
-    exists_isFilteredColimit_isFinitePresentationOnSite B S hS B.contains_terminal X.2 hqc hqs F hF
+    exists_isFilteredColimit_isFinitePresentationOnSite B S hS X.2 hqc hqs F hF
   -- the finitely many sections `s` come from one of them
   let s' : Finset (F.val.obj (op U)) := s
   obtain ⟨i, hi⟩ := exists_subset_range_val_app_of_isColimit X U hU hc s'.finite_toSet

@@ -2,52 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/KoszulRegularIdealSheaf/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.RingTheory.Regular.RegularSequence
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.Integer
 public import Preliminaries.MoreOnAlgebra.FlatBaseChange
-public import Preliminaries.MoreOnAlgebra.Relations
 
 /-!
-# Koszul-regularity of a sequence is local on the base
+# Koszul-regular sequences and localization
 
-Let `A` be a commutative ring and `f : Fin r → A` a finite sequence.  Koszul-regularity of `f`
-is the vanishing of `Hᵢ(K_•(f))` for every `i ≠ 0`; written out, it says that for every `n` the
-degree-`n` Koszul cycles are Koszul boundaries,
+A ring map `A ⟶ B` induces `⋀ⁿ(Aʳ) ⟶ ⋀ⁿ(Bʳ)`, compatibly with the Koszul differentials. For a
+localization of `A` it is the localization map.
 
-`ker (d : ⋀ⁿ⁺¹(Aʳ) → ⋀ⁿ(Aʳ)) ≤ range (d : ⋀ⁿ⁺²(Aʳ) → ⋀ⁿ⁺¹(Aʳ))`.
+## Main definitions
 
-This file supplies the two halves of the local-global principle for that containment, in all
-degrees at once: clearing denominators over a localization, and passing to a localization.
-
-The one piece of machinery needed beyond the degree-one case is base change of exterior powers.
-`extRes ρ n` is the map `⋀ⁿ(Aʳ) → ⋀ⁿ(Bʳ)` induced by a ring homomorphism `ρ : A → B`; it is
-characterized by its values on the `ιMulti` generators together with additivity and
-`ρ`-semilinearity (`ext_of_ιMulti`), which is how every statement about it is proved here and
-why none of them depends on how `B` is presented as an `A`-algebra.  For a localization
-`A → S` the map `extRes` *is* the localization map of the module `⋀ⁿ(Aʳ)`
-(`exists_natEquiv_extRes` together with `isLocalizedModule_tmulExt`), because exterior powers of
-a finite free module commute with base change; the two halves of the local-global principle are
-then its surjectivity up to denominators and the torsion-ness of its kernel.
+* `extRes`: the induced map.
 
 ## Main results
 
-* `extRes`, `extRes_ιMulti`, `extRes_add`, `extRes_smul`, `ext_of_ιMulti`: base change of
-  exterior powers and its characterization.
-* `extRes_d`: base change commutes with the Koszul differential.
-* `exists_natEquiv_extRes`, `isLocalizedModule_tmulExt`, `exists_smul_eq_extRes`,
-  `exists_smul_eq_zero`: over a localization, `extRes` is the localization map.
-* `isKoszulRegular_iff_forall`: Koszul-regularity as a cycle-is-a-boundary condition.
-* `isKoszulRegular_localization`: Koszul-regularity passes to any localization.
-
-## Implementation notes
-
-The localizations are left abstract — an arbitrary `S` with `[IsLocalization T S]` — because the
-intended instances are the rings of sections on the basic opens of an affine open, which are
-localizations only through the canonical identification.
+* `extRes_d`: it commutes with the differentials.
+* `isKoszulRegular_iff_forall`: a sequence is Koszul-regular if and only if each cycle of positive
+  degree is a boundary.
+* `isKoszulRegular_localization`: a localization preserves Koszul-regularity.
 
 ## References
 
@@ -84,8 +65,8 @@ theorem extBaseChange_mem [Algebra A B] (n : ℕ) {y : ExteriorAlgebra A (Fin r 
     rw [map_smul, ← IsScalarTower.algebraMap_smul B c]
     exact Submodule.smul_mem _ _ hz
 
-/-- **Base change of exterior powers.**  The map `⋀ⁿ(Aʳ) → ⋀ⁿ(Bʳ)` induced by a ring
-homomorphism `ρ : A → B`, sending `v₁ ∧ ⋯ ∧ vₙ` to `(ρ ∘ v₁) ∧ ⋯ ∧ (ρ ∘ vₙ)`. -/
+/-- The map `⋀ⁿ(Aʳ) → ⋀ⁿ(Bʳ)` induced by a ring homomorphism `ρ : A → B`, sending `v₁ ∧ ⋯ ∧ vₙ` to
+`(ρ ∘ v₁) ∧ ⋯ ∧ (ρ ∘ vₙ)`. -/
 noncomputable def extRes (ρ : A →+* B) (n : ℕ) (x : ⋀[A]^n (Fin r → A)) :
     ⋀[B]^n (Fin r → B) :=
   let : Algebra A B := ρ.toAlgebra
@@ -96,12 +77,12 @@ noncomputable def extRes (ρ : A →+* B) (n : ℕ) (x : ⋀[A]^n (Fin r → A))
 @[simp]
 theorem extRes_ιMulti (ρ : A →+* B) (n : ℕ) (v : Fin n → (Fin r → A)) :
     extRes ρ n (exteriorPower.ιMulti A n v)
-      = exteriorPower.ιMulti B n (fun i j => ρ (v i j)) := by
+      = exteriorPower.ιMulti B n (fun i j ↦ ρ (v i j)) := by
   let _i : Algebra A B := ρ.toAlgebra
   refine Subtype.ext ?_
   change KoszulC.extBaseChange
       ((exteriorPower.ιMulti A n v : ⋀[A]^n (Fin r → A)) : ExteriorAlgebra A (Fin r → A))
-    = ((exteriorPower.ιMulti B n (fun i j => ρ (v i j)) : ⋀[B]^n (Fin r → B)) :
+    = ((exteriorPower.ιMulti B n (fun i j ↦ ρ (v i j)) : ⋀[B]^n (Fin r → B)) :
         ExteriorAlgebra B (Fin r → B))
   rw [exteriorPower.ιMulti_apply_coe, exteriorPower.ιMulti_apply_coe,
     KoszulC.extBaseChange_ιMulti]
@@ -142,8 +123,8 @@ private theorem map_zero_of_map_smul {M N : Type*} [AddCommGroup M] [Module A M]
 theorem extRes_zero (ρ : A →+* B) (n : ℕ) : extRes ρ n (0 : ⋀[A]^n (Fin r → A)) = 0 :=
   map_zero_of_map_smul ρ (extRes_smul ρ n)
 
-/-- **Characterization of base change on exterior powers.**  Two additive, `ρ`-semilinear maps
-out of `⋀ⁿ(Aʳ)` that agree on the wedges of `n` vectors agree everywhere. -/
+/-- Two additive, `ρ`-semilinear maps out of `⋀ⁿ(Aʳ)` that agree on the wedges of `n` vectors agree
+everywhere. -/
 theorem ext_of_ιMulti (ρ : A →+* B) (n : ℕ)
     {F G : ⋀[A]^n (Fin r → A) → ⋀[B]^n (Fin r → B)}
     (hFa : ∀ x y, F (x + y) = F x + F y) (hFs : ∀ (c : A) x, F (c • x) = ρ c • F x)
@@ -160,15 +141,15 @@ theorem ext_of_ιMulti (ρ : A →+* B) (n : ℕ)
   | add z w _ _ hz hw => rw [hFa, hGa, hz, hw]
   | smul c z _ hz => rw [hFs, hGs, hz]
 
-/-- **Base change commutes with the Koszul differential.** -/
+/-- Base change commutes with the Koszul differential. -/
 theorem extRes_d (ρ : A →+* B) (f : Fin r → A) (n : ℕ) (x : ⋀[A]^(n + 1) (Fin r → A)) :
     extRes ρ n (d (seqDual f) n x)
-      = d (seqDual fun i => ρ (f i)) n (extRes ρ (n + 1) x) := by
+      = d (seqDual fun i ↦ ρ (f i)) n (extRes ρ (n + 1) x) := by
   let _i : Algebra A B := ρ.toAlgebra
   refine Subtype.ext ?_
   change KoszulC.extBaseChange
       ((d (seqDual f) n x : ⋀[A]^n (Fin r → A)) : ExteriorAlgebra A (Fin r → A))
-    = ((d (seqDual fun i => ρ (f i)) n (extRes ρ (n + 1) x) : ⋀[B]^n (Fin r → B)) :
+    = ((d (seqDual fun i ↦ ρ (f i)) n (extRes ρ (n + 1) x) : ⋀[B]^n (Fin r → B)) :
         ExteriorAlgebra B (Fin r → B))
   rw [d_apply_coe, d_apply_coe]
   exact (KoszulC.contractLeft_extBaseChange_comm (S := B) f (n + 1) _ x.2).symm
@@ -186,18 +167,17 @@ noncomputable def tmulExt (n : ℕ) :
     (⋀[A]^n (Fin r → A)) →ₗ[A] (S ⊗[A] (⋀[A]^n (Fin r → A))) :=
   TensorProduct.mk A S (⋀[A]^n (Fin r → A)) 1
 
-/-- **Base change of exterior powers is base change.**  The map `extRes` along `A → S` is, up to
-the canonical isomorphism `S ⊗[A] ⋀ⁿ(Aʳ) ≅ ⋀ⁿ(Sʳ)`, the map `x ↦ 1 ⊗ x`; exterior powers of a
-finite free module commute with base change. -/
+/-- The map `extRes` along `A → S` is, up to the canonical isomorphism `S ⊗[A] ⋀ⁿ(Aʳ) ≅ ⋀ⁿ(Sʳ)`, the
+map `x ↦ 1 ⊗ x`. -/
 theorem exists_natEquiv_extRes (n : ℕ) :
     ∃ β : (S ⊗[A] (⋀[A]^n (Fin r → A))) ≃ₗ[S] (⋀[S]^n (Fin r → S)),
       ∀ x : ⋀[A]^n (Fin r → A),
         β (tmulExt S n x) = extRes (algebraMap A S) n x := by
   obtain ⟨β, hβ⟩ := KoszulC.extPow_baseChange_natEquiv (R := A) (S := S) (r := r) n
-  refine ⟨β, fun x => ?_⟩
-  refine ext_of_ιMulti (algebraMap A S) n (F := fun y => β (tmulExt S n y))
-    (G := fun y => extRes (algebraMap A S) n y) (fun y z => ?_) (fun c y => ?_)
-    (fun y z => extRes_add _ _ _ _) (fun c y => extRes_smul _ _ _ _) (fun v => ?_) x
+  refine ⟨β, fun x ↦ ?_⟩
+  refine ext_of_ιMulti (algebraMap A S) n (F := fun y ↦ β (tmulExt S n y))
+    (G := fun y ↦ extRes (algebraMap A S) n y) (fun y z ↦ ?_) (fun c y ↦ ?_)
+    (fun y z ↦ extRes_add _ _ _ _) (fun c y ↦ extRes_smul _ _ _ _) (fun v ↦ ?_) x
   · rw [LinearMap.map_add, map_add]
   · have h : tmulExt S n (c • y) = (algebraMap A S c) • tmulExt S n y := by
       rw [LinearMap.map_smul, IsScalarTower.algebraMap_smul]
@@ -207,13 +187,13 @@ theorem exists_natEquiv_extRes (n : ℕ) :
 
 variable (T : Submonoid A) [IsLocalization T S]
 
-/-- **Over a localization, `S ⊗[A] ⋀ⁿ(Aʳ)` is the localization of the module `⋀ⁿ(Aʳ)`.** -/
+/-- Over a localization, `S ⊗[A] ⋀ⁿ(Aʳ)` is the localization of the module `⋀ⁿ(Aʳ)`. -/
 instance isLocalizedModule_tmulExt (n : ℕ) : IsLocalizedModule T (tmulExt S n (r := r)) := by
   change IsLocalizedModule T (TensorProduct.mk A S (⋀[A]^n (Fin r → A)) 1)
   exact IsLocalization.tensorProduct_isLocalizedModule T S
 
-/-- **Surjectivity up to denominators.**  Every element of `⋀ⁿ(Sʳ)` becomes a base-changed
-element of `⋀ⁿ(Aʳ)` after multiplication by an element of the localizing submonoid. -/
+/-- Every element of `⋀ⁿ(Sʳ)` becomes a base-changed element of `⋀ⁿ(Aʳ)` after multiplication by an
+element of the localizing submonoid. -/
 theorem exists_smul_eq_extRes (n : ℕ) (z : ⋀[S]^n (Fin r → S)) :
     ∃ t ∈ T, ∃ x : ⋀[A]^n (Fin r → A),
       algebraMap A S t • z = extRes (algebraMap A S) n x := by
@@ -224,8 +204,7 @@ theorem exists_smul_eq_extRes (n : ℕ) (z : ⋀[S]^n (Fin r → S)) :
   rwa [← IsScalarTower.algebraMap_smul S (t : A) (β.symm z), LinearEquiv.map_smul,
     β.apply_symm_apply, hβ] at h
 
-/-- **The kernel of base change is torsion.**  An element of `⋀ⁿ(Aʳ)` dying in `⋀ⁿ(Sʳ)` is
-killed by an element of the localizing submonoid. -/
+/-- An element of `⋀ⁿ(Aʳ)` dying in `⋀ⁿ(Sʳ)` is killed by an element of the localizing submonoid. -/
 theorem exists_smul_eq_zero (n : ℕ) (x : ⋀[A]^n (Fin r → A))
     (hx : extRes (algebraMap A S) n x = 0) : ∃ t ∈ T, t • x = 0 := by
   obtain ⟨β, hβ⟩ := exists_natEquiv_extRes (A := A) S (r := r) n
@@ -243,8 +222,8 @@ section Criterion
 
 variable {A : Type*} [CommRing A] {r : ℕ}
 
-/-- **Koszul-regularity spelled out.**  A sequence is Koszul-regular exactly when, in every
-degree, a Koszul cycle is a Koszul boundary. -/
+/-- A sequence is Koszul-regular exactly when, in every degree, a Koszul cycle is a Koszul boundary.
+-/
 theorem isKoszulRegular_iff_forall (f : Fin r → A) :
     IsKoszulRegular f ↔ ∀ (n : ℕ) (z : ⋀[A]^(n + 1) (Fin r → A)), d (seqDual f) n z = 0 →
       ∃ w : ⋀[A]^(n + 2) (Fin r → A), d (seqDual f) (n + 1) w = z := by
@@ -255,10 +234,14 @@ theorem isKoszulRegular_iff_forall (f : Fin r → A) :
     rw [← HomologicalComplex.exactAt_iff_isZero_homology,
       HomologicalComplex.exactAt_iff' _ (n + 2) (n + 1) n (by simp) (by simp),
       ShortComplex.moduleCat_exact_iff_ker_sub_range]
-    change LinearMap.ker ((seqComplex f).d (n + 1) n).hom ≤
-      LinearMap.range ((seqComplex f).d (n + 2) (n + 1)).hom ↔ _
-    simp only [seqComplex_d]
-    rfl
+    have h (m : ℕ) (z : ⋀[A]^(m + 1) (Fin r → A)) :
+        ((seqComplex f).d (m + 1) m).hom z = d (seqDual f) m z :=
+      ConcreteCategory.congr_hom (seqComplex_d f m) z
+    refine ⟨fun H z hz ↦ ?_, fun H z hz ↦ ?_⟩
+    · obtain ⟨w, hw⟩ := H ((h n z).trans hz)
+      exact ⟨w, (h (n + 1) w).symm.trans hw⟩
+    · obtain ⟨w, hw⟩ := H z ((h n z).symm.trans hz)
+      exact ⟨w, (h (n + 1) w).trans hw⟩
   constructor
   · intro h n
     exact (key n).mp (h (n + 1) (Nat.succ_ne_zero n))
@@ -276,9 +259,9 @@ variable {A : Type*} [CommRing A] (T : Submonoid A) (S : Type*) [CommRing S] [Al
   [IsLocalization T S] {r : ℕ}
 
 include T in
-/-- **Koszul-regularity passes to a localization.** -/
+/-- Koszul-regularity passes to a localization. -/
 theorem isKoszulRegular_localization (f : Fin r → A) (hf : IsKoszulRegular f) :
-    IsKoszulRegular fun i => algebraMap A S (f i) := by
+    IsKoszulRegular fun i ↦ algebraMap A S (f i) := by
   rw [isKoszulRegular_iff_forall] at hf ⊢
   intro n z hz
   obtain ⟨t, htT, x, hx⟩ := exists_smul_eq_extRes (A := A) S T (n + 1) z
@@ -288,7 +271,7 @@ theorem isKoszulRegular_localization (f : Fin r → A) (hf : IsKoszulRegular f) 
   rw [← LinearMap.map_smul] at hu
   obtain ⟨y, hy⟩ := hf n (u • x) hu
   obtain ⟨v, hv⟩ := IsLocalization.map_units S (⟨u * t, mul_mem huT htT⟩ : T)
-  have hdy : d (seqDual fun i => algebraMap A S (f i)) (n + 1)
+  have hdy : d (seqDual fun i ↦ algebraMap A S (f i)) (n + 1)
       (extRes (algebraMap A S) (n + 2) y) = ((v : Sˣ) : S) • z := by
     rw [← extRes_d, hy, extRes_smul, ← hx, smul_smul, ← map_mul]
     exact congrArg (· • z) hv.symm

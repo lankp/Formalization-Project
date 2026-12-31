@@ -2,70 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/CurriedTensorCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatDerivedBifunctor
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances
-public import Preliminaries.Categories.Monoidal.InvertibleObjectShift
 
 /-!
-# The tensor product of `D(A)` commutes with the shift in each variable
+# The derived tensor product and the shift
 
-Let `A` be an abelian braided monoidal category satisfying the hypotheses under which
-`CochainComplex.KFlatMonoidal.derivedMonoidal` equips `D(A)` with the monoidal structure of
-[Stacks, Tag 0FPT]. This file transports the two-variable shift coherence of the derived tensor
-bifunctor onto that monoidal structure: each `K ⊗ -` and each `- ⊗ L` on `D(A)` commutes with
-the shift by `ℤ`.
+The functors `K ⊗ -` and `- ⊗ L` on the monoidal derived category commute with the shift.
 
-The consequence this was built for is that a shift of an invertible object of `D(A)` is
-invertible, which is `CategoryTheory.MonoidalCategory.IsInvertible.shift` instantiated here.
+## Main definitions
 
-## Main results
-
-* `CochainComplex.KFlatMonoidal.derivedMonoidal_tensorLeft_commShift` and
-  `CochainComplex.KFlatMonoidal.derivedMonoidal_tensorRight_commShift`: `tensorLeft K` and
-  `tensorRight L` for the Tag 0FPT monoidal structure commute with the shift by `ℤ`.
+* `CochainComplex.KFlatMonoidal.derivedMonoidalTensorLeftCommShift`,
+  `CochainComplex.KFlatMonoidal.derivedMonoidalTensorRightCommShift`: the commutations.
 
 ## Implementation notes
 
-The whole file is a transport, in three steps, and no shift computation happens here.
-
-* The coherence itself is `CochainComplex.KFlatBifunctor.derivedBifunctor_commShift₂Int`, the
-  two-variable descent of Mathlib's sign coherence on cochain complexes through the homotopy and
-  K-flat localizations. That is the only input which is not generic category theory, and it is
-  the only reason this module imports
-  `library/Preliminaries/MoreOnAlgebra/KFlat/BifunctorCommShiftTwoInstances.lean`.
-* `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso` identifies `curriedTensor` of
-  `derivedMonoidal` with that bifunctor. Recall from `KFlatDerivedBifunctor.lean` that the two
-  are equal on the nose in the first instance — `curriedTensor_derivedMonoidal` is `rfl` — and
-  the isomorphism is only the further comparison of the two liftings.
-* `CategoryTheory.Functor.CommShift.ofIso` moves a `CommShift` along a natural isomorphism, one
-  variable at a time. Note that only the per-variable halves of `CommShift₂Int` are consumed;
-  the sign coherence `comm` is never used, since the two variables are treated separately.
-
-Two spelling seams had to be crossed by hand, and both are recorded here because neither is
-visible from the goal.
-
-* The localizations cannot be instance arguments. `derivedMonoidal A hres` and
-  `derivedMonoidalTensorIso A hres` each introduce the two `IsLocalization` witnesses by `letI`
-  from `hres`, so a statement about them must introduce *the same terms* the same way; declaring
-  them as instance arguments of this module would give different terms and the monoidal
-  structure in the goal would not be the one those lemmas talk about. Hence the repeated
-  `letI` preamble in every statement and proof below, matching `KFlatDerivedBifunctor.lean`.
-* `tensorRight L` is `(curriedTensor _).flip.obj L`, whereas `flipFunctor` produces
-  `((flipFunctor _ _ _).obj _).obj L`. These are definitionally equal but not syntactically so,
-  and `CommShift₂`'s `commShiftFlipObj` field is indexed at the `.flip.obj` spelling, so
-  instance search for the source of the transport fails at the `flipFunctor` spelling and
-  reports `failed to synthesize ((flipFunctor ..).obj (derivedBifunctor ..)).obj L).CommShift ℤ`.
-  The `show … from` ascription in `derivedMonoidal_tensorRight_commShift` is what crosses it.
-  `Functor.flipFunctor` does not exist; the declaration is `CategoryTheory.flipFunctor`.
+The localizations are introduced in each statement, as in `derivedMonoidal`, so that the monoidal
+structures are the same by definition.
 
 ## References
 
-* [The Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
-* [The Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
+* [Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
 -/
 
 @[expose] public noncomputable section
@@ -93,11 +56,10 @@ variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
     KFlat (curriedTensor A) P ∧ QuasiIso f)
 
 include hres in
-/-- **`K ⊗ -` on `D(A)` commutes with the shift**, for the monoidal structure of Tag 0FPT. The
-coherence is that of the derived tensor bifunctor, transported along
-`derivedMonoidalTensorIso`. -/
+/-- The functor `K ⊗ -` on the derived category commutes with the shift, as the derived tensor
+bifunctor does. -/
 @[instance_reducible]
-def derivedMonoidal_tensorLeft_commShift (K : DerivedCategory A) :
+def derivedMonoidalTensorLeftCommShift (K : DerivedCategory A) :
     letI := kFlatQ_isLocalization (curriedTensor A) hres
     letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
     letI := derivedMonoidal A hres
@@ -108,11 +70,10 @@ def derivedMonoidal_tensorLeft_commShift (K : DerivedCategory A) :
   exact Functor.CommShift.ofIso ((derivedMonoidalTensorIso A hres).app K).symm ℤ
 
 include hres in
-/-- **`- ⊗ L` on `D(A)` commutes with the shift**, for the monoidal structure of Tag 0FPT. The
-`show … from` ascription moves the source of the transport to the `.flip.obj` spelling at which
-`CommShift₂`'s flipped field is indexed. -/
+/-- The functor `- ⊗ L` on the derived category commutes with the shift, as the derived tensor
+bifunctor does. -/
 @[instance_reducible]
-def derivedMonoidal_tensorRight_commShift (L : DerivedCategory A) :
+def derivedMonoidalTensorRightCommShift (L : DerivedCategory A) :
     letI := kFlatQ_isLocalization (curriedTensor A) hres
     letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
     letI := derivedMonoidal A hres
@@ -125,5 +86,3 @@ def derivedMonoidal_tensorRight_commShift (L : DerivedCategory A) :
       (((flipFunctor _ _ _).mapIso (derivedMonoidalTensorIso A hres)).app L).symm) ℤ
 
 end CochainComplex.KFlatMonoidal
-
-end

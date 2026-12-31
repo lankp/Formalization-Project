@@ -2,69 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StructureSheafPullbackUnitSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
+public import Mathlib.CategoryTheory.Sites.LocalSite
+public import Preliminaries.ModulesOnSites.Sheaf.FreeSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnit
+public import Preliminaries.SitesAndSheaves.GlobalSections.PushforwardTerminalSectionsComposition
 
 /-!
-# The inverse image of the structure sheaf, on the unit section
+# The pullback of the structure sheaf on the unit section
 
-`DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso` — the identification
-`1_{O_C} ≅ f^*1_{O_D}` of Stacks 03LU for a morphism of ringed topoi — is built by
-corepresentability, so the only description of it available directly is the one its
-corepresentability bijection gives
-(`AlgebraicGeometry.Space.modulePullbackUnitIso_inv_comp`), which characterises it by its
-composites and says nothing about a value on sections.
-
-This file computes the one value that is needed: the transpose, across the Stacks 03D7
-adjunction, of the comparison morphism `f^*1_{O_D} ⟶ 1_{O_C}`, evaluated on the unit section
-`1`.  The computation is possible because the corepresentability bijection factors through the
-preservation of global sections by a direct image
-(`MorphismOfTopoi.pushforwardTerminalHomEquiv`), whose *inverse* is the easy
-direction: it is transposition along the adjunction of the underlying topoi, i.e. the unit
-followed by the direct image, and the unit appears only at the terminal sheaf, where it is
-absorbed into a single morphism
-`MorphismOfTopoi.pushforwardTerminalSection`.  So the transpose is the direct
-image of the "constant `1`" morphism out of the terminal sheaf, composed with that morphism —
-and *that* is a value a chart projection of the direct image can be applied to.
-
-Everything here is stated for an arbitrary morphism of ringed topoi, at arbitrary universes; the
-small étale ringed topoi of algebraic spaces are one instance.
+Let $f$ be a morphism of ringed topoi from $X$ to $Y$. The morphism $𝒪_Y → f_*𝒪_X$ adjoint to the
+isomorphism $f^*𝒪_Y ≅ 𝒪_X$ sends the section $1$ to the image of the section $1$ of $𝒪_X$ under
+$f_*$.
 
 ## Main definitions
 
-* `MorphismOfTopoi.pushforwardTerminalSection`: the canonical morphism from the
-  terminal sheaf of the target to the direct image of the terminal sheaf of the source — the
-  unit of the adjunction of topoi at the terminal sheaf, read through
-  `MorphismOfTopoi.inverseImageTerminalIso`.
+* `MorphismOfTopoi.pushforwardTerminalSection`: the morphism from the terminal sheaf to the direct
+  image of the terminal sheaf.
 
 ## Main results
 
-* `MorphismOfTopoi.pushforwardTerminalHomEquiv_symm_apply`: the inverse of the
-  global-sections bijection of a direct image is the direct image of the given global section,
-  precomposed with that canonical morphism.
-* `CategoryTheory.Sheaf.unitTerminalHomEquiv_symm_val_app_one`: a morphism out of the free
-  sheaf of modules of rank one takes the unit section to the value at the unique section of the
-  terminal sheaf of the corresponding morphism out of the terminal sheaf.
-* `DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso_inv_adjunct_val_app_one`:
-  **the value on the unit section of the transpose of the comparison morphism
-  `f^*1_{O_D} ⟶ 1_{O_C}`.**  It is the direct image of the constant-`1` morphism out of the
-  terminal sheaf, evaluated on the image of the unique section of the terminal sheaf under
-  `MorphismOfTopoi.pushforwardTerminalSection`.
-
-## Implementation notes
-
-The composite bijections are unfolded by `rfl` wherever an `Equiv.trans` is involved — those are
-definitional — and the two remaining rewrites of a bijection against its inverse are
-`Equiv.symm_apply_eq` and `Equiv.eq_symm_apply`.  The identification of the sections of a sheaf
-of modules with the sections of its underlying sheaf of sets is definitional but not visible at
-reducible transparency, exactly as in
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposTerminalSections.lean`; the proofs therefore
-compose `congrArg` and `Eq.trans` instead of rewriting.
-
-Nothing here raises a compiler limit or disables a linter.
+* `DCAG.Sheaves.RingedToposModules.pushforwardModulesUnitHomEquiv_symm_val_app_one`: the value at
+  $1$ of a morphism from $𝒪_Y$ to a direct image.
+* `DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso_inv_adjunct_val_app_one`: the value at
+  $1$ of the morphism adjoint to $f^*𝒪_Y ≅ 𝒪_X$.
 
 ## References
 
@@ -85,37 +53,10 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   (g : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w')))
 
-/-- **The canonical morphism from the terminal sheaf to the direct image of the terminal
-sheaf**: the unit of the adjunction of topoi at the terminal sheaf of the target, followed by
-the direct image of the identification
-`MorphismOfTopoi.inverseImageTerminalIso` of the inverse image of that terminal
-sheaf with the terminal sheaf of the source.
-
-The direct image of the terminal sheaf is terminal, a direct image being a right adjoint, so
-this is the unique such morphism; it is named because it is what the inverse of the
-global-sections bijection
-`MorphismOfTopoi.pushforwardTerminalHomEquiv` factors through. -/
+/-- The morphism from the terminal sheaf to the direct image of the terminal sheaf. -/
 noncomputable def pushforwardTerminalSection :
     ⊤_ (Sheaf K (Type w')) ⟶ g.pushforward.obj (⊤_ (Sheaf J (Type w))) :=
   g.adj.unit.app _ ≫ g.pushforward.map (inverseImageTerminalIso g).hom
-
-/-- **The inverse of the global-sections bijection of a direct image.**  A global section
-`t : 1 ⟶ E` of a sheaf on the source is carried to the direct image of `t` precomposed with
-`MorphismOfTopoi.pushforwardTerminalSection`.
-
-This is the *easy* direction of
-`MorphismOfTopoi.pushforwardTerminalHomEquiv`: transposing against the
-adjunction of topoi in this direction is composing the unit with a direct image, and the unit
-occurs only at the terminal sheaf. -/
-theorem pushforwardTerminalHomEquiv_symm_apply (E : Sheaf J (Type w))
-    (t : ⊤_ (Sheaf J (Type w)) ⟶ E) :
-    (pushforwardTerminalHomEquiv g E).symm t
-      = pushforwardTerminalSection g ≫ g.pushforward.map t := by
-  have h : (pushforwardTerminalHomEquiv g E).symm t
-      = g.adj.homEquiv (⊤_ (Sheaf K (Type w'))) E ((inverseImageTerminalIso g).hom ≫ t) := rfl
-  rw [h, Adjunction.homEquiv_unit, pushforwardTerminalSection, g.pushforward.map_comp,
-    Category.assoc]
-  rfl
 
 end MorphismOfTopoi
 
@@ -123,8 +64,8 @@ namespace CategoryTheory.Sheaf
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- A morphism out of the free sheaf of modules of rank one takes the unit section to the
-corresponding global section.  This is `Mathlib.SheafOfModules.unitHomEquiv` read backwards. -/
+/-- A morphism from the free module of rank one, on the section $1$: the corresponding global
+section. -/
 theorem unitHomEquiv_symm_val_app_one
     [J.HasSheafCompose (forget₂ RingCat.{w} AddCommGrpCat.{w})]
     {R : Sheaf J RingCat.{w}} (M : SheafOfModules.{w} R) (s : M.sections) (W : Cᵒᵖ) :
@@ -134,10 +75,8 @@ theorem unitHomEquiv_symm_val_app_one
 variable [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- **The value on the unit section of a morphism out of the free sheaf of modules of rank
-one**, read through `CategoryTheory.Sheaf.unitTerminalHomEquiv`: it is the value of the
-corresponding morphism out of the terminal sheaf on the unique section of the terminal
-sheaf. -/
+/-- The morphism from the free module of rank one given by a morphism `b` from the terminal sheaf
+has at $1$ the value of `b`. -/
 theorem unitTerminalHomEquiv_symm_val_app_one (R : Sheaf J RingCat.{w})
     (M : SheafOfModules.{w} R) (b : ⊤_ (Sheaf J (Type w)) ⟶ moduleSheaf R M) (W : Cᵒᵖ) :
     ((unitTerminalHomEquiv R M).symm b).val.app W (1 : R.obj.obj W)
@@ -145,8 +84,8 @@ theorem unitTerminalHomEquiv_symm_val_app_one (R : Sheaf J RingCat.{w})
   unitHomEquiv_symm_val_app_one M (terminalHomEquivSections (moduleSheaf R M) b) W
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The morphism out of the terminal sheaf corresponding to the identity of the free sheaf of
-modules of rank one is the constant unit section. -/
+/-- The morphism from the terminal sheaf corresponding to the identity of the free module of rank
+one is the section $1$. -/
 theorem unitTerminalHomEquiv_id_app_apply (R : Sheaf J RingCat.{w}) (W : Cᵒᵖ)
     (p : (⊤_ (Sheaf J (Type w))).obj.obj W) :
     (unitTerminalHomEquiv R (SheafOfModules.unit R) (𝟙 _)).hom.app W p
@@ -166,10 +105,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **The value on the unit section of a morphism from `1_{O_D}` into a direct image**, read
-through the bijection `DCAG.Sheaves.RingedToposModules.pushforwardModulesUnitHomEquiv` with
-the global sections of the target: the direct image of the global section, evaluated on the
-image of the unique section of the terminal sheaf. -/
+/-- The morphism from $𝒪_Y$ to $f_*N$ given by a global section `c` of $N$ has at $1$ the value of
+the direct image of `c`. -/
 theorem pushforwardModulesUnitHomEquiv_symm_val_app_one (f : RingedToposHom X Y)
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (c : ⊤_ (Sheaf X.J (Type w)) ⟶ moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N)
@@ -187,20 +124,10 @@ theorem pushforwardModulesUnitHomEquiv_symm_val_app_one (f : RingedToposHom X Y)
           f.toToposHom.pushforward.obj
             (moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O) N) ↦
         m.hom.app W (terminalSheafSection Y.J W))
-      (MorphismOfTopoi.pushforwardTerminalHomEquiv_symm_apply f.toToposHom _ c))
+      (MorphismOfTopoi.pushforwardTerminalHomEquiv_symm_eq f.toToposHom _ c _))
 
-/-- **The transpose of the comparison `f^*1_{O_D} ⟶ 1_{O_C}`, on the unit section.**  The
-morphism `1_{O_D} ⟶ f_*1_{O_C}` adjunct to the inverse of
-`DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso` takes the unit section to the
-direct image of the constant unit section, evaluated on the image of the unique section of the
-terminal sheaf under
-`MorphismOfTopoi.pushforwardTerminalSection`.
-
-This is the value that a chart projection of the direct image can be applied to, and it is the
-only description of the comparison morphism on sections that corepresentability yields: the
-comparison is pinned down by having corepresentability bijection the identity, and that
-bijection's one hard factor — the preservation of global sections by a direct image — is read
-in the direction where it is transposition along the adjunction of topoi. -/
+/-- The morphism $𝒪_Y → f_*𝒪_X$ adjoint to $f^*𝒪_Y ≅ 𝒪_X$ sends $1$ to the image of the section $1$
+of $𝒪_X$ under $f_*$. -/
 theorem pullbackModulesObjUnitIso_inv_adjunct_val_app_one (f : RingedToposHom X Y)
     (W : Y.Cᵒᵖ) :
     ((pullbackAdjPushforwardModules f).homEquiv

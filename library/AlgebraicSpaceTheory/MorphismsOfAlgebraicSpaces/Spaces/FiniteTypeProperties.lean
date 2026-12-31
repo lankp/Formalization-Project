@@ -2,69 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteTypeProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartComposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
 
 /-!
-# Permanence properties of local finite type for algebraic spaces
-
-The four properties of local finite type of a morphism of algebraic spaces that are used to
-compare it with other classes of morphisms and with its factors: it is implied by local finite
-presentation and hence by smoothness, it is stable under composition and under base change, and
-it is inherited by the first factor of a composite that has it.
-
-All four are instances of the general every-étale-chart machinery of Stacks 03MJ, once local
-finite type is known to be étale local on the source and target
-(`AlgebraicGeometry.LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget`, Stacks 04R3): the
-implications are monotonicity of the chart condition in the tested property of scheme morphisms,
-composition is Stacks 0AML, and base change is Stacks 0AMM. Cancellation is the only one with
-content beyond instantiation, and even there the content is at the level of schemes: a surjective
-étale chart square of the composite is assembled by lifting an atlas of the final target twice,
-through `AlgebraicGeometry.Space.exists_surjective_etale_presentation_lift` of Stacks 02X1, and
-the scheme morphism it produces is cancelled by Stacks 01T8.
-
-## Main definitions
-
-There are no new definitions.
+# Morphisms of algebraic spaces locally of finite type
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_of_isSmooth`: **Stacks 04AJ**.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation` and
-  `AlgebraicGeometry.Space.isFiniteType_of_isFinitePresentation`: **Stacks 0464**.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isSmooth`: **Stacks 06MH**.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_comp`: **Stacks 03XG**, the case of being
-  locally of finite type.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_isStableUnderBaseChange`: **Stacks 03XH**, the
-  case of being locally of finite type.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_comp`: **Stacks 0462**.
-
-## Implementation notes
-
-The finite-type halves of Stacks 03XG and 03XH — that a composition, respectively a base change,
-of *finite type* morphisms is of finite type — are not stated: they need the corresponding
-statements for quasi-compactness, Stacks 03HG and its base-change companion, which this branch
-does not carry. The tags therefore name the part proved.
-
-Monotonicity of the chart condition is stated with an explicit implication between properties of
-scheme morphisms rather than with `≤` on `CategoryTheory.MorphismProperty`, so that the three
-implications below can discharge it by instance synthesis on a bare morphism.
-
-The cancellation argument takes the target chart of the conclusion from the *second* lift rather
-than from an atlas of the intermediate space: the chart of the intermediate space has to be one
-that already sits in a chart square of the second morphism, and the lift of Stacks 02X1 produces
-charts of the source from charts of the target, not the other way round. This is why the atlas is
-taken on the final target and lifted twice.
+* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_of_isSmooth`,
+  `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isSmooth`: a smooth morphism is locally of
+  finite presentation and locally of finite type.
+* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation`,
+  `AlgebraicGeometry.Space.isFiniteType_of_isFinitePresentation`: finite presentation implies finite
+  type.
+* `AlgebraicGeometry.Space.isLocallyOfFiniteType_comp`,
+  `AlgebraicGeometry.Space.isLocallyOfFiniteType_isStableUnderBaseChange`: stability under
+  composition and base change.
+* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_comp`: the first factor of a composition locally
+  of finite type is locally of finite type.
 
 ## References
 
@@ -74,6 +37,7 @@ taken on the final target and lifted twice.
 * [Stacks Project, Tag 03XH](https://stacks.math.columbia.edu/tag/03XH)
 * [Stacks Project, Tag 04AJ](https://stacks.math.columbia.edu/tag/04AJ)
 * [Stacks Project, Tag 06MH](https://stacks.math.columbia.edu/tag/06MH)
+* [Stacks Project, Tag 0AGC](https://stacks.math.columbia.edu/tag/0AGC)
 -/
 
 @[expose] public section
@@ -86,13 +50,13 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The every-étale-chart condition is monotone in the tested property of scheme morphisms. -/
+/-- If `P` implies `P'`, then `P'` holds on every étale chart when `P` does. -/
 theorem holdsOnEveryEtaleChart_mono {P P' : MorphismProperty Scheme.{u}}
     (hPP' : ∀ {X Y : Scheme.{u}} (g : X ⟶ Y), P g → P' g)
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
     (hf : HoldsOnEveryEtaleChart B S hS P f) :
     HoldsOnEveryEtaleChart B S hS P' f :=
-  fun U V a b h ha hb hab => hPP' _ (hf U V a b h ha hb hab)
+  fun U V a b h ha hb hab ↦ hPP' _ (hf U V a b h ha hb hab)
 
 /-- **Stacks 04AJ.** A smooth morphism of algebraic spaces over `S` is locally of finite
 presentation. -/
@@ -102,22 +66,22 @@ theorem isLocallyOfFinitePresentation_of_isSmooth
     (hf : IsSmooth B S hS f) :
     IsLocallyOfFinitePresentation B S hS f :=
   holdsOnEveryEtaleChart_mono B S hS
-    (fun g (_ : AlgebraicGeometry.Smooth g) => by infer_instance)
+    (fun g (_ : AlgebraicGeometry.Smooth g) ↦ by infer_instance)
     hf
 
-/-- **Stacks 0464**, first assertion. A morphism of algebraic spaces over `S` which is locally of
-finite presentation is locally of finite type. -/
+/-- **Stacks 0464.** A morphism of algebraic spaces over `S` locally of finite presentation is
+locally of finite type. -/
 @[stacks 0464]
 theorem isLocallyOfFiniteType_of_isLocallyOfFinitePresentation
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
     (hf : IsLocallyOfFinitePresentation B S hS f) :
     IsLocallyOfFiniteType B S hS f :=
   holdsOnEveryEtaleChart_mono B S hS
-    (fun g (_ : AlgebraicGeometry.LocallyOfFinitePresentation g) => by infer_instance)
+    (fun g (_ : AlgebraicGeometry.LocallyOfFinitePresentation g) ↦ by infer_instance)
     hf
 
-/-- **Stacks 0464**, second assertion. A morphism of algebraic spaces over `S` of finite
-presentation is of finite type. -/
+/-- **Stacks 0464.** A morphism of algebraic spaces over `S` of finite presentation is of finite
+type. -/
 @[stacks 0464]
 theorem isFiniteType_of_isFinitePresentation
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
@@ -125,8 +89,7 @@ theorem isFiniteType_of_isFinitePresentation
     IsFiniteType B S hS f :=
   ⟨isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1, hf.2.1⟩
 
-/-- **Stacks 06MH.** A smooth morphism of algebraic spaces over `S` is locally of finite
-type. -/
+/-- **Stacks 06MH.** A smooth morphism of algebraic spaces over `S` is locally of finite type. -/
 @[stacks 06MH]
 theorem isLocallyOfFiniteType_of_isSmooth
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
@@ -135,11 +98,8 @@ theorem isLocallyOfFiniteType_of_isSmooth
   isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
     (isLocallyOfFinitePresentation_of_isSmooth B S hS hf)
 
-/-- **Stacks 03XG**, the case of being locally of finite type: the composite of two morphisms of
-algebraic spaces over `S` which are locally of finite type is locally of finite type.
-
-Being locally of finite type is étale local on the source and target (Stacks 04R3) and stable
-under composition (Stacks 01T3), so this is an instance of Stacks 0AML. -/
+/-- **Stacks 03XG, locally of finite type.** A composition of two morphisms of algebraic spaces over
+`S` locally of finite type is locally of finite type. -/
 @[stacks 03XG "locally of finite type"]
 theorem isLocallyOfFiniteType_comp
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -153,29 +113,20 @@ theorem isLocallyOfFiniteType_comp
     (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
     LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget hF hG hH f g hf hg
 
-/-- **Stacks 03XH**, the case of being locally of finite type: being locally of finite type is
-stable under base change.
-
-Being locally of finite type is étale local on the source and target (Stacks 04R3) and stable
-under base change (Stacks 01T4), so this is an instance of Stacks 0AMM. -/
+/-- **Stacks 03XH, locally of finite type.** Morphisms of algebraic spaces over `S` locally of
+finite type are stable under base change. -/
 @[stacks 03XH "locally of finite type"]
 theorem isLocallyOfFiniteType_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) =>
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦
         IsLocallyOfFiniteType B S hS f.hom) :=
   holdsOnEveryEtaleChart_isStableUnderBaseChange B S hS
     (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
     LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget
 
-/-- A property of morphisms of schemes which is étale local on the source and target and is
-inherited by the first factor of a composite is inherited by the first factor of a composite of
-morphisms of algebraic spaces over `S`.
-
-A surjective étale atlas of the final target is lifted along the second morphism, and the
-surjective étale chart of the intermediate space so obtained is lifted again along the first
-morphism. The resulting two morphisms of the site compose to the morphism of a chart square of
-the composite, so the tested property holds of that composite of scheme morphisms, and
-cancelling it leaves a surjective étale chart square of the first morphism. -/
+/-- Let `P` be a property of morphisms of schemes which is étale local on the source and target and
+inherited by the first factor of a composition. If `P` holds on every étale chart of `f ≫ g`, it
+holds on every étale chart of `f`. -/
 theorem holdsOnEveryEtaleChart_of_comp
     (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P)
@@ -201,12 +152,8 @@ theorem holdsOnEveryEtaleChart_of_comp
   exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS P hP hF hG f).mpr
     ⟨U, V, a, b, h, haEtale, hbEtale, haSurj, hah.symm, hPh⟩
 
-/-- **Stacks 0462.** If a composite of morphisms of algebraic spaces over `S` is locally of
-finite type, then so is its first factor.
-
-This is also the locally-of-finite-type clause of part (1) of **Stacks 0AGC**, whose other
-clauses are in
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Immersions.lean`. -/
+/-- **Stacks 0462.** If a composition of morphisms of algebraic spaces over `S` is locally of finite
+type, so is its first factor. -/
 @[stacks 0462, stacks 0AGC "part (1): locally of finite type",
   ega "I 6.6.6" "(v)", ega "IV 1.3.4" "(v)"]
 theorem isLocallyOfFiniteType_of_comp
@@ -219,7 +166,7 @@ theorem isLocallyOfFiniteType_of_comp
   holdsOnEveryEtaleChart_of_comp B S hS
     (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
     LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget
-    (fun _ _ hc => LocallyOfFiniteType.of_comp hc) hF hG hH f g hfg
+    (fun u v _ ↦ locallyOfFiniteType_of_comp u v) hF hG hH f g hfg
 
 end AlgebraicGeometry.Space
 

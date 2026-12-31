@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/ResidueField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,35 +11,18 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Integral
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Closed points of a fibre and residue field extensions
+# Closed points of a fibre and residue fields
 
-Whether a point is closed in its scheme-theoretic fibre is a property of the residue field
-extension it induces. Algebraicity of that extension already forces the point to be closed in
-its fibre, and closedness in the fibre then propagates to closedness in the source whenever the
-image point is closed in the target. For a morphism locally of finite type the implication
-reverses and sharpens: a point is closed in its fibre exactly when its residue field is *finite*
-over the residue field of its image.
+For a morphism of schemes `f`, a point `x` with `κ(x)` algebraic over `κ(f(x))` is closed in its
+fibre. If `f` is locally of finite type, `x` is closed in its fibre if and only if `κ(x)` is finite
+over `κ(f(x))`.
 
 ## Main results
 
-* `AlgebraicGeometry.isClosed_asFiber_of_isAlgebraic_residueField`: a point with an algebraic
-  residue field extension is closed in its fibre.
-* `AlgebraicGeometry.isClosed_of_isAlgebraic_residueField`: such a point is closed in the source
-  when its image is closed in the target.
-* `AlgebraicGeometry.isClosed_asFiber_iff_finite_residueField`: for a morphism locally of finite
-  type, closedness in the fibre is equivalent to finiteness of the residue field extension.
-
-## Implementation notes
-
-The point of the scheme-theoretic fibre determined by `x` is `Scheme.Hom.asFiber x`. In every
-statement the algebra structure on `κ(x)` is the canonical one induced by
-`Scheme.Hom.residueFieldMap`, supplied by a `letI` inside the statement so that the hypothesis
-and the conclusion speak about the same instance.
-
-Algebraicity gives closedness because the induced map from the spectrum of `κ(x)` into the fibre
-is integral, hence closed, on each affine chart; finiteness in the converse direction comes from
-the fibre being Jacobson, where a finite-type algebra over a field with a closed point is
-finite.
+* `AlgebraicGeometry.isClosed_asFiber_of_isAlgebraic_residueField`: closed in the fibre.
+* `AlgebraicGeometry.isClosed_of_isAlgebraic_residueField`: closed in the source, if the image is
+  closed.
+* `AlgebraicGeometry.isClosed_asFiber_iff_finite_residueField`: the equivalence.
 
 ## References
 
@@ -57,7 +40,8 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-- A point whose residue field is algebraic over that of its image is closed in its fibre. -/
+/-- **Stacks 01TE, (1).** A point whose residue field is algebraic over the residue field of its
+image is closed in its fibre. -/
 @[stacks 01TE "part (1)"]
 public theorem isClosed_asFiber_of_isAlgebraic_residueField (f : X ⟶ S) (x : X)
     (h : letI := (f.residueFieldMap x).hom.toAlgebra
@@ -85,20 +69,16 @@ public theorem isClosed_asFiber_of_isAlgebraic_residueField (f : X ⟶ S) (x : X
     have hl : l default = (⟨y, hy⟩ : U.1) :=
       Subtype.ext ((congrArg (fun q : Spec (X.residueField x) ⟶ Z ↦ q default)
         (IsOpenImmersion.lift_fac U.1.ι (f.asFiberHom x) _)).trans (f.asFiberHom_apply x default))
-    rw [show Subtype.val ⁻¹' ({y} : Set Z) = ({⟨y, hy⟩} : Set U.1) by
-      ext z
-      simp only [Set.mem_preimage, Set.mem_singleton_iff]
-      exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩]
+    rw [show Subtype.val ⁻¹' ({y} : Set Z) = ({⟨y, hy⟩} : Set U.1) from
+      Set.ext fun _ => ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩]
     rw [← hl, ← Set.range_unique]
     exact l.isClosedMap.isClosed_range
-  · rw [show Subtype.val ⁻¹' ({y} : Set Z) = (∅ : Set U.1) by
-      ext z
-      simp only [Set.mem_preimage, Set.mem_singleton_iff]
-      exact ⟨fun hz => hy (hz ▸ z.property), False.elim⟩]
+  · rw [show Subtype.val ⁻¹' ({y} : Set Z) = (∅ : Set U.1) from
+      Set.eq_empty_of_forall_notMem fun z (hz : z.1 = y) => hy (hz ▸ z.2)]
     exact isClosed_empty
 
-/-- If the image of a point is closed and its residue field extension is algebraic, then the
-point is closed. -/
+/-- **Stacks 01TE, (2).** A point with closed image whose residue field is algebraic over the
+residue field of its image is closed. -/
 @[stacks 01TE "part (2)", ega "I 6.4.2" "sufficiency"]
 public theorem isClosed_of_isAlgebraic_residueField (f : X ⟶ S) (x : X)
     (h : letI := (f.residueFieldMap x).hom.toAlgebra
@@ -109,8 +89,8 @@ public theorem isClosed_of_isAlgebraic_residueField (f : X ⟶ S) (x : X)
       ((f.fiberHomeo (f x)).isClosed_image.mpr
         (isClosed_asFiber_of_isAlgebraic_residueField f x h))
 
-/-- A point of a fibre of a locally finite type morphism is closed exactly when its residue
-field is finite over the residue field of its image. -/
+/-- **Stacks 01TF.** For a morphism locally of finite type, a point is closed in its fibre if and
+only if its residue field is finite over the residue field of its image. -/
 @[stacks 01TF]
 public theorem isClosed_asFiber_iff_finite_residueField (f : X ⟶ S) [LocallyOfFiniteType f]
     (x : X) :

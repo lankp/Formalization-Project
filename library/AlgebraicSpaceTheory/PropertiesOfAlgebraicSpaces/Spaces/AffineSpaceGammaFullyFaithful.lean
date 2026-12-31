@@ -2,37 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineSpaceGammaFullyFaithful.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineSpaceGlobalFunctions
 
 /-!
 # Global functions are fully faithful on affine algebraic spaces
 
 Let `X` and `Y` be affine algebraic spaces over a scheme `S` of a big fppf site. A morphism
-`f : X ⟶ Y` of algebraic spaces over `S` which induces a bijection
-`Γ(Y, 𝒪_Y) → Γ(X, 𝒪_X)` on rings of global regular functions is an isomorphism.
+`f : X ⟶ Y` of algebraic spaces over `S` which induces a bijection `Γ(Y, 𝒪_Y) → Γ(X, 𝒪_X)` on rings
+of global regular functions is an isomorphism.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.pullbackToGlobalFunctions_eq`: pullback of regular functions along a
-  morphism into a representable algebraic space is
-  `AlgebraicGeometry.Space.globalFunctionsMap` read through
-  `AlgebraicGeometry.Space.reprGlobalFunctionsEquiv`.
-* `AlgebraicGeometry.Space.reprGlobalFunctionsRestriction_naturality`: restriction to the
-  identity chart intertwines `AlgebraicGeometry.Space.globalFunctionsMap` along a morphism of
-  the site with pullback of regular functions along the underlying morphism of schemes.
-* `AlgebraicGeometry.Space.isIso_of_bijective_globalFunctionsMap`: a morphism of affine
-  algebraic spaces which is bijective on global regular functions is an isomorphism.
-
-## References
-
-* [Stacks Project, Tag 05Z1](https://stacks.math.columbia.edu/tag/05Z1)
-* [Stacks Project, Tag 03ED](https://stacks.math.columbia.edu/tag/03ED)
-* [Stacks Project, Tag 07SQ](https://stacks.math.columbia.edu/tag/07SQ)
+  morphism into a representable algebraic space is `AlgebraicGeometry.Space.globalFunctionsMap` read
+  through `AlgebraicGeometry.Space.reprGlobalFunctionsEquiv`.
+* `AlgebraicGeometry.Space.reprGlobalFunctionsRestriction_naturality`: restriction to the identity
+  chart intertwines `AlgebraicGeometry.Space.globalFunctionsMap` along a morphism of the site with
+  pullback of regular functions along the underlying morphism of schemes.
+* `AlgebraicGeometry.Space.isIso_of_bijective_globalFunctionsMap`: a morphism of affine algebraic
+  spaces which is bijective on global regular functions is an isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -63,16 +58,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Pullback of regular functions against `globalFunctionsMap` -/
 
-/-- Pullback of regular functions along a morphism into a representable algebraic space is
-`AlgebraicGeometry.Space.globalFunctionsMap`, read through the identification
-`AlgebraicGeometry.Space.reprGlobalFunctionsEquiv` of the global functions of a representable
-algebraic space with the regular functions on the representing scheme. -/
+/-- Under the identification `AlgebraicGeometry.Space.reprGlobalFunctionsEquiv` of the global
+functions of a representable algebraic space with those of the representing scheme, the pullback of
+regular functions along a morphism into it is `AlgebraicGeometry.Space.globalFunctionsMap`. -/
 theorem pullbackToGlobalFunctions_eq (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS)
     (f : X ⟶ AlgebraicGeometry.yonedaSpace B S hS T) :
     pullbackToGlobalFunctions B S hS X T f =
       (globalFunctionsMap B S hS f).comp
         (reprGlobalFunctionsEquiv B S hS T).symm.toRingHom := by
-  refine RingHom.ext fun s => Subtype.ext (funext fun V => ?_)
+  refine RingHom.ext fun s ↦ Subtype.ext (funext fun V ↦ ?_)
   have hval : ((reprGlobalFunctionsEquiv B S hS T).symm s).val (op (idChart B S hS T)) = s :=
     (reprGlobalFunctionsEquiv B S hS T).apply_symm_apply s
   have h : (globalFunctionsMap B S hS f
@@ -91,9 +85,9 @@ theorem pullbackToGlobalFunctions_eq (X : AlgebraicSpaces B S hS) (T : BigFppfOv
     (RingHom.congr_fun rfl _)).trans h.symm
 
 /-- Restriction to the identity chart is natural in the representing object: for a morphism
-`g : T ⟶ T'` of the site, restriction to the identity chart intertwines pullback of global
-functions along the Yoneda image of `g` with pullback of regular functions along the underlying
-morphism of schemes. -/
+`g : T ⟶ T'` of the site, restriction to the identity chart intertwines pullback of global functions
+along the Yoneda image of `g` with pullback of regular functions along the underlying morphism of
+schemes. -/
 theorem reprGlobalFunctionsRestriction_naturality {T T' : BigFppfOver B S hS} (g : T ⟶ T')
     (s : globalFunctions B S hS (yoneda.obj T')) :
     reprGlobalFunctionsRestriction B S hS T
@@ -177,8 +171,7 @@ theorem isIso_of_bijective_globalFunctionsMap {X Y : AlgebraicSpaces B S hS}
     have hcoe : (globalFunctionsMap B S hS (EX.inv ≫ f ≫ EY.hom) : _ → _)
         = (globalFunctionsMap B S hS EX.inv) ∘ (globalFunctionsMap B S hS f) ∘
           (globalFunctionsMap B S hS EY.hom) := by
-      rw [globalFunctionsMap_comp, globalFunctionsMap_comp]
-      rfl
+      rw [globalFunctionsMap_comp, globalFunctionsMap_comp, RingHom.coe_comp, RingHom.coe_comp]
     rw [hcoe]
     exact (bijective_globalFunctionsMap_of_isIso B S hS EX.symm).comp
       (hf.comp (bijective_globalFunctionsMap_of_isIso B S hS EY))
@@ -190,5 +183,3 @@ theorem isIso_of_bijective_globalFunctionsMap {X Y : AlgebraicSpaces B S hS}
 end Space
 
 end AlgebraicGeometry
-
-end

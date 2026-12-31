@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveBundle.OrlovDecomposition
+public import SchemeTheory.Varieties.Curves.LargeDegreeVanishing
 public import TriangulatedCategories.TwoProjectiveLineBundles
 
 /-!

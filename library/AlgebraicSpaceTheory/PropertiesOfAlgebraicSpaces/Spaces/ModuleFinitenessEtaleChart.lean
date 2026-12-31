@@ -2,25 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleFinitenessEtaleChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
-public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.ModulesOnSites.Sheaf.Relocalization
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.CategoryTheory.Sites.PrecoverageToGrothendieck
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheaf
-public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
 
 /-!
 # Finiteness of a module on an algebraic space is tested on its étale charts
@@ -37,40 +30,6 @@ covering families of the small étale site supplied by
 `AlgebraicGeometry.Space.SmallEtale.coversTop_affineCharts`.  It is the finiteness counterpart
 of `AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_over_of_isSurjective` and of
 `AlgebraicGeometry.Space.isCoherentOnSite_iff_over_of_isSurjective`.
-
-## Implementation notes
-
-The restriction to a chart is restriction to the slice of the small étale site at that chart,
-`SheafOfModules.over`, as in
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_over_of_isSurjective` and
-`AlgebraicGeometry.Space.isCoherentOnSite_iff_over_of_isSurjective`.  The slice of `F_étale` at
-a chart is the small étale site of the chart, which is Stacks 04M0, proved as
-`AlgebraicGeometry.Space.smallEtaleEquivalenceOverChart`; transporting a module across that
-equivalence of *sites* additionally requires matching the two structure sheaves.  The statements
-below are in the slice reading on both sides, which needs no such matching.
-
-The clause of Stacks 03DN for finite type and for finite presentation quantifies over the
-slices of the *slices* of the site, so it needs sheafification of presheaves of abelian groups,
-and the agreement of local equivalences with locally bijective morphisms, on the iterated
-slices too.  Those follow, exactly as the one-step versions of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite` do, from essential
-smallness: a slice of
-an essentially small category is essentially small, hence so is a slice of `Over U`.  As in
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite` the instances are restated for
-the
-projections of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does not
-unfold.
-
-Fibre products of the site are needed by
-`DCAG.SheafOfModules.Site.isFiniteType_over_of_isFiniteType`; they are
-`AlgebraicGeometry.Space.SmallEtale.hasPullbacks`, which depends on the algebraicity of `F` and
-so cannot be a global instance.  The finite-presentation half of the heredity is
-`DCAG.SheafOfModules.isFinitePresentation_over`, which needs no fibre products.
-
-The module universe is the universe `u` of the schemes, as it is for
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_over_of_isSurjective`: both
-`SheafOfModules.IsFiniteType` and `SheafOfModules.IsFinitePresentation` take the module
-sections in the universe of the coefficient rings.
 
 ## References
 
@@ -138,7 +97,7 @@ instance smallEtaleRingedSite_hasWeakSheafify_over_over :
     ∀ (U : (smallEtaleRingedSite B S hS F hF).C) (V : Over U),
       HasWeakSheafify (((smallEtaleRingedSite B S hS F hF).J.over U).over V)
         AddCommGrpCat.{u} :=
-  fun U V => (smallEtaleRingedSite_hasSheafify_over_over B S hS F hF U V).isRightAdjoint
+  fun U V ↦ (smallEtaleRingedSite_hasSheafify_over_over B S hS F hF U V).isRightAdjoint
 
 /-- On every slice of every slice of the small étale ringed site of `F`, the local equivalences
 of presheaves of abelian groups are exactly the locally bijective morphisms. -/
@@ -175,5 +134,3 @@ instance smallEtaleRingedSite_over_wEqualsLocallyBijective_over :
   infer_instance
 
 end AlgebraicGeometry.Space
-
-end

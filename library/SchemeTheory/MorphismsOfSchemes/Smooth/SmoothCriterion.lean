@@ -69,7 +69,8 @@ the first half. Restriction of a sheaf of modules along an open immersion `j` sa
 `(AlgebraicGeometry.Scheme.Hom.appIso j V).inv`, as recorded by
 `AlgebraicGeometry.Scheme.Modules.smul_restrictAppIso_hom`. They are therefore *not*
 interchangeable for typeclass resolution, and a `Module.FinitePresentation` proved for one does not
-apply to the other; `finitePresentation_of_ringEquiv` transports it across the ring isomorphism.
+apply to the other; `Module.FinitePresentation.of_ringEquiv` transports it across the ring
+isomorphism.
 With `j = U.ι` and `V = ⊤` the statement obtained is about the open `U.ι ''ᵁ ⊤`, which is `U` by
 `AlgebraicGeometry.Scheme.Opens.ι_image_top`; the rewriting along that equality is the last step,
 and it is legitimate because both the ring and the module in the conclusion depend on the open
@@ -137,7 +138,8 @@ theorem finitePresentation_pullbackCotangentSheaf_isAffineOpen {U : T.Opens} (hU
       intro x _
       change a.base (U.ι.base x) ∈ W
       exact hUW x.2
-    refine finitePresentation_of_ringEquiv Γ(U.toScheme, (⊤ : U.toScheme.Opens))
+    refine Module.FinitePresentation.of_ringEquiv
+      Γ(U.toScheme, (⊤ : U.toScheme.Opens))
       Γ(T, U.ι ''ᵁ (⊤ : U.toScheme.Opens))
       ((U.ι.appIso (⊤ : U.toScheme.Opens)).symm).commRingCatIsoToRingEquiv _ _
       (Scheme.Modules.restrictAppIso U.ι (pullbackCotangentSheaf f a)

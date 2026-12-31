@@ -2,16 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedPullbackTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedTensor
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackTensorComplex
-public import Preliminaries.ModulesOnSites.ExtendScalarsCentral
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
-public import SchemeTheory.ConstructionsOfSchemes.EilenbergWatts.DevissageNatTrans
 
 /-!
 # Stacks 07A4 on affine representables, against the associated module
@@ -73,8 +69,8 @@ instance preservesColimitsOfSize_tensorBifunctor_flip_obj (N : ModuleCat.{u} A) 
       (BraidedCategory.tensorLeftIsoTensorRight ((ModuleCat.extendScalars.{u, u, u} f).obj N))
   exact preservesColimits_of_natIso (F := ModuleCat.extendScalars.{u, u, u} f ⋙
       tensorRight ((ModuleCat.extendScalars.{u, u, u} f).obj N))
-    (G := (tensorBifunctor f).flip.obj N) (NatIso.ofComponents (fun _ => Iso.refl _)
-      (fun _ => (Category.comp_id _).trans (Category.id_comp _).symm))
+    (G := (tensorBifunctor f).flip.obj N) (NatIso.ofComponents (fun _ ↦ Iso.refl _)
+      (fun _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm))
 
 /-- A natural endomorphism of `(M, N) ↦ (B ⊗_A M) ⊗_B (B ⊗_A N)` is multiplication by an
 element of `B`. -/
@@ -85,16 +81,16 @@ theorem exists_bifunctor_app_eq_smul (δ : tensorBifunctor f ⟶ tensorBifunctor
     e.inv ≫ δ.app (ModuleCat.of A A) ≫ e.hom
   obtain ⟨c, hc⟩ := natTrans_app_eq_smul (P := (⊤ : ObjectProperty (ModuleCat.{u} A)))
     trivial (Functor.whiskerLeft (⊤ : ObjectProperty _).ι ζ)
-  have hA : ∀ N, (δ.app (ModuleCat.of A A)).app N = c • 𝟙 _ := fun N => by
+  have hA : ∀ N, (δ.app (ModuleCat.of A A)).app N = c • 𝟙 _ := fun N ↦ by
     have h := hc ⟨N, trivial⟩
     change (tensorBifunctorUnitIso f N).inv ≫ (δ.app (ModuleCat.of A A)).app N ≫
       (tensorBifunctorUnitIso f N).hom = _ at h
     rwa [Iso.inv_comp_eq, ← Iso.eq_comp_inv, Linear.comp_smul, Category.comp_id,
       Linear.smul_comp, Iso.hom_inv_id] at h
-  refine ⟨c, fun M N => ?_⟩
+  refine ⟨c, fun M N ↦ ?_⟩
   let δN : (tensorBifunctor f).flip.obj N ⟶ (tensorBifunctor f).flip.obj N :=
-    { app := fun M => (δ.app M).app N
-      naturality := fun M M' φ => NatTrans.congr_app (δ.naturality φ) N }
+    { app := fun M ↦ (δ.app M).app N
+      naturality := fun M M' φ ↦ NatTrans.congr_app (δ.naturality φ) N }
   have h : δN = c • 𝟙 _ := DCAG.EilenbergWatts.natTrans_ext_of_app_unit
     ((hA N).trans (NatTrans.app_smul _ c (𝟙 _)).symm)
   exact (NatTrans.congr_app h M).trans (NatTrans.app_smul M c (𝟙 _))
@@ -102,9 +98,6 @@ theorem exists_bifunctor_app_eq_smul (δ : tensorBifunctor f ⟶ tensorBifunctor
 end ModuleCat.ExtendScalars
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 

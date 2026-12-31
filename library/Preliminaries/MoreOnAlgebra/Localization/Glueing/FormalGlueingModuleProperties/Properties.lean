@@ -2,55 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/Glueing/FormalGlueingModuleProperties/Properties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.CategoricalPullback
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Projective
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.LeftQuasiInverse
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.UnitIdeal
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingCategory.GlueingDatum
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingCategory.Adjunction
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Basic
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingComplex.Exact
-public import Preliminaries.CommutativeAlgebra.Cech.Substrate
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
-public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Modules
-public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
 public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.BaseChange
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingEquivalence.MainTheorem
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuotientBijective
+public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
+public import Mathlib
 public import Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingModuleProperties.MonoidalStructure
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.AdicCompletion
+public import Preliminaries.Tags.StacksAttribute
 import all Preliminaries.CommutativeAlgebra.Localization.Glueing.FormalGlueingModuleProperties.MonoidalStructure
 
 /-!
-# Properties and tensor products under formal glueing
+# Properties, tensor products and algebras under formal glueing
+
+The equivalences of formal glueing detect finite generation, finite presentation, flatness and
+projectivity on the components of a glueing datum.  They are symmetric monoidal for the tensor
+product of glueing data by components, and so induce equivalences on commutative algebras.
 
 ## Main results
 
-* `FormalGlueing.formalGlueing_preserves_moduleProperties_tensor_and_algebras`: property
-  detection and the pointwise symmetric monoidal enhancement of the canonical glueing
-  equivalence.
+* `FormalGlueing.formalGlueing_preserves_moduleProperties_tensor_and_algebras`: this statement for
+  a finite family, for one element, and for the completion of a Noetherian ring.
 
 ## Implementation notes
 
-Requiring the generic and every local projection to be strong braided fixes the symmetric
-monoidal structure on glueing data pointwise and retains all coherence and naturality data. The
-principal-localization and adic-completion formulations are stated for the actual canonical
-functors occurring in Tags 05ES and 05ET: their pullback tensors are fixed pointwise by the two
-braided projection functors, the overlap comparisons are monoidal natural isomorphisms, and the
-induced commutative algebra equivalences are the canonical `Equivalence.mapCommMon`. Here
-algebras are commutative, as in the Stacks Project convention (Tag 0006).
+The tensor product of glueing data is determined by the condition that the projections to the
+generic and to the local components are braided monoidal functors.
 
 ## References
 
@@ -64,7 +44,6 @@ namespace FormalGlueing
 universe u v w
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
-open FormalGlueing
 
 open scoped TensorProduct
 open TensorProduct
@@ -260,9 +239,13 @@ private theorem finiteScalarComparison_isMonoidal
 
 -- Assemble the three equivalences with their dependent monoidal structures.
 set_option backward.isDefEq.respectTransparency false in
-/-- The three standard formal-glueing equivalences, with their compatible symmetric monoidal
-structures and detection of finite generation, finite presentation, flatness, and projectivity. -/
-private theorem formalGlueing_equivalences :
+/-- Formal glueing detects finite generation, finite presentation, flatness and projectivity on
+components, is symmetric monoidal for the tensor product by components, and induces an equivalence
+of categories of commutative algebras.  The three parts are the equivalence for a finite family, the
+one for a principal localization, and the one for finitely generated modules over the completion of
+a Noetherian ring. -/
+@[stacks 05EU]
+theorem formalGlueing_preserves_moduleProperties_tensor_and_algebras :
     (∀ (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
       (r : ℕ) (f : Fin r → R), Module.Flat R S →
       Function.Bijective
@@ -613,176 +596,4 @@ private theorem formalGlueing_equivalences :
         (moduleProperty_equiv_iff k (largeExtendScalarsEquiv Rf M.obj)))
     exact ⟨h 0, h 1, h 2, h 3⟩
 
-
-/-- **Stacks 05EU.** Formal glueing detects the standard finiteness and flatness properties,
-is pointwise symmetric monoidal, and hence induces an equivalence on commutative algebra objects.
-The final two clauses state property detection, pointwise symmetry, and the canonical commutative
-algebra equivalence for the principal-localization and adic-completion functors of Tags 05ES
-and 05ET. -/
-@[stacks 05EU]
-public theorem formalGlueing_preserves_moduleProperties_tensor_and_algebras :
-    (∀ (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
-      (r : ℕ) (f : Fin r → R), Module.Flat R S →
-      Function.Bijective
-        (Ideal.quotientMap
-          ((Ideal.span (Set.range f)).map (algebraMap R S))
-          (algebraMap R S) Ideal.le_comap_map) →
-      let c := moduleGlueingConstruction.{u, v, w} S f
-      letI := c.category
-      let G := ModuleGlueingDatum.{u, v, w} S f c.comparison
-      ∃ (sourceTensor : LargeModuleMonoidalStructure.{u, max u v w} R)
-          (genericTensor : LargeModuleMonoidalStructure.{v, max u v w} S)
-          (localTensor : ∀ i, LargeModuleMonoidalStructure.{u, max u v w}
-            (Localization.Away (f i)))
-          (glueingTensor : MonoidalCategory G)
-          (e : ModuleCat.{max u v w} R ≌ G),
-        letI := sourceTensor.monoidal
-        letI := genericTensor.monoidal
-        letI (i : Fin r) := (localTensor i).monoidal
-        letI := sourceTensor.symmetric
-        letI := genericTensor.symmetric
-        letI (i : Fin r) := (localTensor i).symmetric
-        letI := glueingTensor
-        ∃ (_ : SymmetricCategory G)
-            (_ : (genericProjection S f c).Braided)
-            (_ : ∀ i, (localProjection S f c i).Braided)
-            (_ : c.canonical.Braided) (_ : c.sections.Braided)
-            (_ : e.functor.Braided) (_ : e.inverse.Braided) (_ : e.IsMonoidal),
-          e.functor = c.canonical ∧ e.inverse = c.sections ∧
-          (∀ M : ModuleCat.{max u v w} R,
-            (Module.Finite R M ↔
-              Module.Finite S (e.functor.obj M).generic ∧
-                ∀ i, Module.Finite (Localization.Away (f i))
-                  ((e.functor.obj M).localPiece i)) ∧
-            (Module.FinitePresentation R M ↔
-              Module.FinitePresentation S (e.functor.obj M).generic ∧
-                ∀ i, Module.FinitePresentation (Localization.Away (f i))
-                  ((e.functor.obj M).localPiece i)) ∧
-            (Module.Flat R M ↔
-              Module.Flat S (e.functor.obj M).generic ∧
-                ∀ i, Module.Flat (Localization.Away (f i))
-                  ((e.functor.obj M).localPiece i)) ∧
-            (Module.Projective R M ↔
-              Module.Projective S (e.functor.obj M).generic ∧
-                ∀ i, Module.Projective (Localization.Away (f i))
-                  ((e.functor.obj M).localPiece i))) ∧
-          ∃ algebraEquivalence : CommMon (ModuleCat.{max u v w} R) ≌ CommMon G,
-            algebraEquivalence = e.mapCommMon) ∧
-    (∀ (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
-      (f : R), Module.Flat R S →
-      Function.Bijective
-        (Ideal.quotientMap ((Ideal.span {f}).map (algebraMap R S))
-          (algebraMap R S) Ideal.le_comap_map) →
-      let Rf := Localization.Away f
-      let Sf := Localization.Away (algebraMap R S f)
-      let ρ := FormalGlueing.principalLocalizationMap R S f
-      letI : Algebra Rf Sf := ρ.toAlgebra
-      let generic := ModuleCat.extendScalars.{u, v, max u v w} (algebraMap R S)
-      let localPiece := ModuleCat.extendScalars.{u, u, max u v w} (algebraMap R Rf)
-      let genericOverlap := ModuleCat.extendScalars.{v, v, max u v w} (algebraMap S Sf)
-      let localOverlap := ModuleCat.extendScalars.{u, v, max u v w} (algebraMap Rf Sf)
-      ∃ comparison : generic ⋙ genericOverlap ≅ localPiece ⋙ localOverlap,
-        (∀ (M : ModuleCat.{max u v w} R) (m : M),
-          comparison.hom.app M
-              ((ModuleCat.extendRestrictScalarsAdj.{max u v w, v, v}
-                (algebraMap S Sf)).unit.app
-                (generic.obj M)
-                ((ModuleCat.extendRestrictScalarsAdj.{max u v w, u, v}
-                  (algebraMap R S)).unit.app M m)) =
-            (ModuleCat.extendRestrictScalarsAdj.{max u v w, u, v}
-              (algebraMap Rf Sf)).unit.app
-              (localPiece.obj M)
-              ((ModuleCat.extendRestrictScalarsAdj.{max u v w, u, u}
-                (algebraMap R Rf)).unit.app M m)) ∧
-        let F := (CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
-          genericOverlap localOverlap (ModuleCat.{max u v w} R)).obj
-          { fst := generic, snd := localPiece, iso := comparison }
-        ∃ (sourceTensor : LargeModuleMonoidalStructure.{u, max u v w} R)
-            (genericTensor : LargeModuleMonoidalStructure.{v, max u v w} S)
-            (localTensor : LargeModuleMonoidalStructure.{u, max u v w} Rf)
-            (overlapTensor : LargeModuleMonoidalStructure.{v, max u v w} Sf)
-            (glueingTensor : MonoidalCategory
-              (CategoricalPullback genericOverlap localOverlap))
-            (e : ModuleCat.{max u v w} R ≌
-              CategoricalPullback genericOverlap localOverlap),
-          letI := sourceTensor.monoidal
-          letI := genericTensor.monoidal
-          letI := localTensor.monoidal
-          letI := overlapTensor.monoidal
-          letI := sourceTensor.symmetric
-          letI := genericTensor.symmetric
-          letI := localTensor.symmetric
-          letI := overlapTensor.symmetric
-          letI := glueingTensor
-          ∃ (_ : SymmetricCategory (CategoricalPullback genericOverlap localOverlap))
-              (_ : generic.Braided) (_ : localPiece.Braided)
-              (_ : genericOverlap.Braided) (_ : localOverlap.Braided)
-              (_ : comparison.hom.IsMonoidal)
-              (_ : (CategoricalPullback.π₁ genericOverlap localOverlap).Braided)
-              (_ : (CategoricalPullback.π₂ genericOverlap localOverlap).Braided)
-              (_ : F.Braided) (_ : e.functor.Braided) (_ : e.inverse.Braided)
-              (_ : e.IsMonoidal),
-            e.functor = F ∧
-            (∀ M : ModuleCat.{max u v w} R,
-              (Module.Finite R M ↔ Module.Finite S (F.obj M).fst ∧
-                Module.Finite Rf (F.obj M).snd) ∧
-              (Module.FinitePresentation R M ↔
-                Module.FinitePresentation S (F.obj M).fst ∧
-                  Module.FinitePresentation Rf (F.obj M).snd) ∧
-              (Module.Flat R M ↔ Module.Flat S (F.obj M).fst ∧
-                Module.Flat Rf (F.obj M).snd) ∧
-              (Module.Projective R M ↔ Module.Projective S (F.obj M).fst ∧
-                Module.Projective Rf (F.obj M).snd)) ∧
-            ∃ algebraEquivalence : CommMon (ModuleCat.{max u v w} R) ≌
-                CommMon (CategoricalPullback genericOverlap localOverlap),
-              algebraEquivalence = e.mapCommMon) ∧
-    (∀ (R : Type u) [CommRing R] [IsNoetherianRing R] (f : R),
-      let I := Ideal.span {f}
-      let Rhat := AdicCompletion I R
-      let Rf := Localization.Away f
-      let Sf := Localization.Away (algebraMap R Rhat f)
-      let ρ := FormalGlueing.principalLocalizationMap R Rhat f
-      letI : Algebra Rf Sf := ρ.toAlgebra
-      let completion := FormalGlueing.finiteAdicCompletion R I
-      let localPiece := FormalGlueing.finiteExtensionOfScalars R Rf
-      let completionOverlap := FormalGlueing.finiteExtensionOfScalars Rhat Sf
-      let localOverlap := FormalGlueing.finiteExtensionOfScalars Rf Sf
-      ∃ comparison : completion ⋙ completionOverlap ≅ localPiece ⋙ localOverlap,
-        (∀ (M : FGModuleCat.{u} R) (m : M) (s : Sf),
-          comparison.hom.app M (s ⊗ₜ[Rhat] AdicCompletion.of I M m) =
-            s ⊗ₜ[Rf] ((1 : Rf) ⊗ₜ[R] m)) ∧
-        let F := (CategoricalPullback.CatCommSqOver.toFunctorToCategoricalPullback
-          completionOverlap localOverlap (FGModuleCat.{u} R)).obj
-          { fst := completion, snd := localPiece, iso := comparison }
-        ∃ (glueingTensor : MonoidalCategory
-              (CategoricalPullback completionOverlap localOverlap))
-            (e : FGModuleCat.{u} R ≌
-              CategoricalPullback completionOverlap localOverlap),
-          letI := glueingTensor
-          ∃ (_ : SymmetricCategory (CategoricalPullback completionOverlap localOverlap))
-              (_ : completion.Braided) (_ : localPiece.Braided)
-              (_ : completionOverlap.Braided) (_ : localOverlap.Braided)
-              (_ : comparison.hom.IsMonoidal)
-              (_ : (CategoricalPullback.π₁ completionOverlap localOverlap).Braided)
-              (_ : (CategoricalPullback.π₂ completionOverlap localOverlap).Braided)
-              (_ : F.Braided) (_ : e.functor.Braided) (_ : e.inverse.Braided)
-              (_ : e.IsMonoidal),
-            e.functor = F ∧
-            (∀ M : FGModuleCat.{u} R,
-              (Module.Finite R M ↔ Module.Finite Rhat (F.obj M).fst ∧
-                Module.Finite Rf (F.obj M).snd) ∧
-              (Module.FinitePresentation R M ↔
-                Module.FinitePresentation Rhat (F.obj M).fst ∧
-                  Module.FinitePresentation Rf (F.obj M).snd) ∧
-              (Module.Flat R M ↔ Module.Flat Rhat (F.obj M).fst ∧
-                Module.Flat Rf (F.obj M).snd) ∧
-              (Module.Projective R M ↔ Module.Projective Rhat (F.obj M).fst ∧
-                Module.Projective Rf (F.obj M).snd)) ∧
-            ∃ algebraEquivalence : CommMon (FGModuleCat.{u} R) ≌
-                CommMon (CategoricalPullback completionOverlap localOverlap),
-              algebraEquivalence = e.mapCommMon) :=
-  formalGlueing_equivalences
-
 end FormalGlueing
-
-end

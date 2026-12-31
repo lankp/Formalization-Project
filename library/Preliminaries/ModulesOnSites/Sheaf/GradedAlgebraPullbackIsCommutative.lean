@@ -2,87 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPullbackIsCommutative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraPullback
-public import Preliminaries.DifferentialGradedSheaves.SheafSymmetricAlgebra.Transport
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedRealizationModule
+import Preliminaries.DifferentialGradedSheaves.SheafSymmetricAlgebra.Transport
 
 /-!
-# Commutativity in every pair of degrees is inherited by a pullback
-
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi and let `B` be a sheaf
-of graded `O_D`-algebras which is commutative in *every* pair of degrees, that is
-`SheafOfModules.GradedAlgebra.IsCommutative`. Then so is the pullback `f^*B`.
-
-This is the hypothesis Situation 0849 asks of a sheaf of graded algebras: not commutation of two
-degree-one generators but `HEq ((B.mul i j).app U a b) ((B.mul j i).app U b a)` for all `i j : ℤ`,
-heterogeneous because the two sides are sections of the pieces of degrees `i + j` and `j + i`,
-which are propositionally but not definitionally equal.
-
-`Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackCommutative` proves the
-degree-`(1,1)` statement from the degree-`(1,1)` hypothesis, which is what the universal property
-of the symmetric algebra constrains; that is a different implication, not a special case of this
-one, because its hypothesis is weaker. Neither file subsumes the other.
-
-The pullback is the inverse image followed by extension of scalars, and extension of scalars is
-the sectionwise tensor product followed by sheafification, so commutativity has to be carried
-through three constructions, in each case by the argument already used there for associativity
-and the unit laws — the laws of a graded algebra are heterogeneous equalities too, so the
-plumbing for an equality across two propositionally equal degrees is in place in all three
-places.
-
-* **Inverse image.** Every operation of the inverse image is the image, under a
-  finite-product-preserving functor to types, of a morphism of sheaves of sets on the target
-  site. Commutativity becomes a *heterogeneous* equality of two such morphisms, which
-  `DCAG.Sheaves.GradedAlgebraInverseImage.heq_sheafHom_of_sections` reduces to sections over
-  the target site and `heq_map_of_heq_hom` carries along the functor.
-* **Sectionwise tensor product.** The sections are a tensor product, so this is two applications
-  of `TensorProduct.inductionOn` reduced to pure tensors, where the formula
-  `(a ⊗ x)(c ⊗ y) = ac ⊗ xy` is symmetric because the ring of sections is commutative. The
-  heterogeneous equality is transported through a sum and a pure tensor by
-  `DCAG.Sheaves.GradedAlgebraExtendScalars.heq_cof_add` and `heq_cof_tmul`.
-* **Sheafification.** `DCAG.GradedAlgebra.heq_sheafify_mul_comm` already transfers
-  commutativity in every pair of degrees along the sheafification units. Nothing new is needed.
-
-## Main results
-
-* `DCAG.Sheaves.GradedAlgebraExtendScalars.heq_cofApp_comm` and
-  `isCommutative_changeOfRingsGradedAlgebra`: base change of a commutative graded algebra of
-  presheaves of modules is commutative.
-* `DCAG.Sheaves.GradedAlgebraInverseImage.heq_mulSheafHom_comm`,
-  `heq_transportMulApp_comm`, `isCommutative_transportGradedAlgebra` and
-  `isCommutative_inverseImageGradedAlgebra`: the same for a transport along a
-  finite-product-preserving functor of sheaves of sets, and in particular for the inverse image
-  along a morphism of topoi.
-* `DCAG.Sheaves.GradedAlgebraExtendScalars.isCommutative_extendScalarsGradedAlgebra` and
-  `DCAG.Sheaves.GradedAlgebraPullback.isCommutative_toposPullbackGradedAlgebra`: the statements
-  for extension of scalars and for the pullback itself.
-
-## Implementation notes
-
-Each step is a named top-level lemma with an explicit type signature, and every equality of
-degrees is carried as a hypothesis of a helper which substitutes it internally rather than
-rewritten under an `eqToHom`: the heterogeneous equalities are not manipulable by `rw` where the
-degrees are not local variables.
-
-`SheafOfModules.GradedAlgebra.IsCommutative` welds the ring universe to the module-sections
-universe, because `SheafOfModules.GradedAlgebra.{w, w}` is the form it is stated at and the form
-the pullback is stated at. The two heterogeneous-equality lemmas below, which are where the work
-is, do not: `heq_cofApp_comm` is at the presheaf level, where the universes are already split,
-and `heq_mulSheafHom_comm` and `heq_transportMulApp_comm` keep the two site universes of the
-transport apart.
-
-No `@[stacks]` tag is claimed. Tag 0FQW is the definition of a sheaf of graded algebras and
-Tag 0FQX its pullback; a property of one construction of them is neither.
-
-## References
-
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
+# The pullback of a commutative sheaf of graded algebras is commutative
 -/
 
 @[expose] public section
@@ -95,8 +25,6 @@ open DCAG.Sheaves.RingedToposModules
 open DCAG.Sheaves.ToposPullback
 open DCAG.Sheaves.GradedAlgebraInverseImage
 
-/-! ### Base change of the multiplication of a graded algebra -/
-
 namespace DCAG.Sheaves.GradedAlgebraExtendScalars
 
 universe v u w
@@ -104,12 +32,8 @@ universe v u w
 variable {C : Type u} [Category.{v} C] {O₁ O₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : O₁ ⟶ O₂)
   {P : ℤ → PMod O₁}
 
-/-- **Base change of a commutative multiplication is commutative, in every pair of degrees.**
-On pure tensors the base change is `(a ⊗ m, c ⊗ n) ↦ ac ⊗ (m · n)`, which is symmetric because
-the ring of sections is commutative; the general case is two inductions on the tensor product,
-with the equality of degrees `i + j = j + i` carried through the sum and the pure tensor by
-`heq_cof_add` and `heq_cof_tmul`. -/
-public lemma heq_cofApp_comm (A : DCAG.GradedAlgebra P) (i j : ℤ)
+/-- The extension of scalars of a commutative graded algebra is commutative. -/
+lemma heq_cofApp_comm (A : DCAG.GradedAlgebra P) (i j : ℤ)
     (hc : ∀ (X : Cᵒᵖ) (m : (P i).obj X) (n : (P j).obj X),
       HEq ((A.mul i j).app X m n) ((A.mul j i).app X n m))
     (X : Cᵒᵖ) (x : cofObj θ (P i) X) (y : cofObj θ (P j) X) :
@@ -134,14 +58,11 @@ public lemma heq_cofApp_comm (A : DCAG.GradedAlgebra P) (i j : ℤ)
 
 end DCAG.Sheaves.GradedAlgebraExtendScalars
 
-/-! ### Transport along a functor of sheaves of sets, and the inverse image -/
-
 namespace DCAG.Sheaves.GradedAlgebraInverseImage
 
 universe t w w' v u v' u'
 
-/-- Precomposing with the braiding `prod.lift prod.snd prod.fst` of the binary product swaps the
-two entries of a pair, after applying a finite-product-preserving functor to types. -/
+/-- The exchange of the factors of a product under a functor that preserves products. -/
 private theorem map_swap_comp_apply {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
     {P : Sheaf K (Type w') ⥤ Type t} [PreservesFiniteProducts P] {A B Z : Sheaf K (Type w')}
     (g : B ⨯ A ⟶ Z) (x : P.obj A) (y : P.obj B) :
@@ -157,20 +78,15 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   {O : Sheaf K RingCat.{w'}} (A : SheafOfModules.GradedAlgebra.{w', w'} O)
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
-/-- **A commutative multiplication is a symmetric morphism of sheaves of sets, in every pair of
-degrees.** Precomposing `DCAG.Sheaves.GradedAlgebraInverseImage.mulSheafHom` in degrees
-`(j, i)` with the braiding of the binary product gives `mulSheafHom` in degrees `(i, j)` — not
-on the nose, because the two have targets `pieceSheaf A (j + i)` and `pieceSheaf A (i + j)`, but
-heterogeneously. This is the form in which commutativity survives a transport: both sides are
-morphisms of sheaves of sets on the target site. -/
-public lemma heq_mulSheafHom_comm (i j : ℤ)
+/-- The multiplication of a commutative sheaf of graded algebras is symmetric. -/
+lemma heq_mulSheafHom_comm (i j : ℤ)
     (hc : ∀ (X : Dᵒᵖ) (x : (A.piece i).val.obj X) (y : (A.piece j).val.obj X),
       HEq ((A.mul i j).app X x y) ((A.mul j i).app X y x)) :
     HEq (mulSheafHom A i j)
       ((prod.lift prod.snd prod.fst :
             pieceSheaf A i ⨯ pieceSheaf A j ⟶ pieceSheaf A j ⨯ pieceSheaf A i) ≫
         mulSheafHom A j i) := by
-  refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (add_comm i j)) _ _ fun V s => ?_
+  refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (add_comm i j)) _ _ fun V s ↦ ?_
   obtain ⟨x, y, rfl⟩ : ∃ x y, s = Functor.prodObjMk x y :=
     ⟨_, _, (Functor.prodObjMk_map_fst_map_snd s).symm⟩
   rw [sections_mulSheafHom, map_swap_comp_apply, sections_mulSheafHom]
@@ -190,12 +106,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- **A transport inherits commutativity of the multiplication, in every pair of degrees.** The
-transported multiplication is the image of
-`DCAG.Sheaves.GradedAlgebraInverseImage.mulSheafHom` under a finite-product-preserving functor
-to types, so the heterogeneous symmetry of that morphism of sheaves of sets is carried along by
-`heq_map_of_heq_hom`. -/
-public theorem heq_transportMulApp_comm (i j : ℤ)
+/-- The transport of a commutative multiplication along a functor is commutative. -/
+theorem heq_transportMulApp_comm (i j : ℤ)
     (hc : ∀ (X : Dᵒᵖ) (x : (A.piece i).val.obj X) (y : (A.piece j).val.obj X),
       HEq ((A.mul i j).app X x y) ((A.mul j i).app X y x))
     (X : Cᵒᵖ) (x : (transportSections J Φ X).obj (pieceSheaf A i))
@@ -205,12 +117,11 @@ public theorem heq_transportMulApp_comm (i j : ℤ)
     (heq_mulSheafHom_comm A i j hc) (transportSections J Φ X) (Functor.prodObjMk x y)
   exact key.trans (heq_of_eq ((map_swap_comp_apply _ _ _).trans rfl))
 
-/-- **A transported sheaf of graded algebras inherits commutativity in every pair of
-degrees.** -/
-public theorem isCommutative_transportGradedAlgebra [hA : A.IsCommutative] :
+/-- The transport of a commutative sheaf of graded algebras is commutative. -/
+theorem isCommutative_transportGradedAlgebra [hA : A.IsCommutative] :
     (transportGradedAlgebra J Φ A).IsCommutative :=
-  ⟨fun i j X x y => heq_transportMulApp_comm J Φ A i j
-    (fun X' u v => DCAG.GradedAlgebra.IsCommutative.mul_comm
+  ⟨fun i j X x y ↦ heq_transportMulApp_comm J Φ A i j
+    (fun X' u v ↦ DCAG.GradedAlgebra.IsCommutative.mul_comm
       (A := A.toPresheafGradedAlgebra) i j X' u v) X x y⟩
 
 end Transport
@@ -225,9 +136,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w')))
   (O : Sheaf K RingCat.{w'}) (A : SheafOfModules.GradedAlgebra.{w', w'} O)
 
-/-- **The inverse image of a sheaf of graded algebras inherits commutativity in every pair of
-degrees.** -/
-public theorem isCommutative_inverseImageGradedAlgebra [hA : A.IsCommutative] :
+/-- The inverse image of a commutative sheaf of graded algebras is commutative. -/
+theorem isCommutative_inverseImageGradedAlgebra [hA : A.IsCommutative] :
     (inverseImageGradedAlgebra f O A).IsCommutative := by
   have : PreservesFiniteLimits f.inverseImage := f.preservesFiniteLimits
   exact isCommutative_transportGradedAlgebra J f.inverseImage A
@@ -235,8 +145,6 @@ public theorem isCommutative_inverseImageGradedAlgebra [hA : A.IsCommutative] :
 end InverseImage
 
 end DCAG.Sheaves.GradedAlgebraInverseImage
-
-/-! ### Extension of scalars -/
 
 namespace DCAG.Sheaves.GradedAlgebraExtendScalars
 
@@ -247,24 +155,19 @@ variable {C : Type u} [Category.{v} C] {O₁ O₂ : Cᵒᵖ ⥤ CommRingCat.{w}}
   (h₁ : Presheaf.IsSheaf J (ringPresheaf O₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf O₂))
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Extension of scalars inherits commutativity in every pair of degrees.** At the presheaf
-level the multiplication is the base change `(a ⊗ x)(c ⊗ y) = ac ⊗ xy`, which is symmetric by
-`heq_cofApp_comm`; `DCAG.GradedAlgebra.heq_sheafify_mul_comm` carries that through the
-sheafification. -/
-public theorem isCommutative_extendScalarsGradedAlgebra
+/-- The extension of scalars of a commutative sheaf of graded algebras is commutative. -/
+theorem isCommutative_extendScalarsGradedAlgebra
     (B : SheafOfModules.GradedAlgebra.{w, w} (commRingSheaf J O₁ h₁)) [hB : B.IsCommutative] :
     (extendScalarsGradedAlgebra θ J h₁ h₂ B).IsCommutative :=
-  ⟨fun i j U x y => DCAG.GradedAlgebra.heq_sheafify_mul_comm
+  ⟨fun i j U x y ↦ DCAG.GradedAlgebra.heq_sheafify_mul_comm
     (𝟙 (commRingSheaf J O₂ h₂).obj)
     (changeOfRingsGradedAlgebra θ (forgetSheaf J h₁ B))
-    (fun i' j' X m n => heq_cofApp_comm θ (forgetSheaf J h₁ B) i' j'
-      (fun X' u v => DCAG.GradedAlgebra.IsCommutative.mul_comm
+    (fun i' j' X m n ↦ heq_cofApp_comm θ (forgetSheaf J h₁ B) i' j'
+      (fun X' u v ↦ DCAG.GradedAlgebra.IsCommutative.mul_comm
         (A := B.toPresheafGradedAlgebra) i' j' X' u v) X m n)
     i j U.unop x y⟩
 
 end DCAG.Sheaves.GradedAlgebraExtendScalars
-
-/-! ### The pullback along a morphism of ringed topoi -/
 
 namespace DCAG.Sheaves.GradedAlgebraPullback
 
@@ -279,14 +182,8 @@ variable {X Y : RingedTopos.{v, u, w}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : RingedToposHom X Y)
 
-/-- **The pullback of a sheaf of graded algebras inherits commutativity in every pair of
-degrees.** The pullback is the inverse image followed by extension of scalars, and both steps
-preserve commutativity.
-
-This is the hypothesis Situation 0849 asks of a sheaf of graded algebras, so a pullback of a
-commutative sheaf of graded algebras is again an admissible input to the relative Proj
-construction. -/
-public theorem isCommutative_toposPullbackGradedAlgebra
+/-- The pullback of a commutative sheaf of graded algebras is commutative. -/
+theorem isCommutative_toposPullbackGradedAlgebra
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     [hB : B.IsCommutative] :
     (toposPullbackGradedAlgebra f B).IsCommutative :=
@@ -297,5 +194,3 @@ public theorem isCommutative_toposPullbackGradedAlgebra
       (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) B)
 
 end DCAG.Sheaves.GradedAlgebraPullback
-
-end

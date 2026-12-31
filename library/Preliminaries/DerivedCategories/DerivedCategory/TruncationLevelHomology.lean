@@ -2,70 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/TruncationLevelHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # Homology and the truncation levels of a derived category
+/-!
+# Comparing two truncations of an object
 
-Let `A` be an abelian category and let `X` be an object of its unbounded derived category. This
-file records how the canonical truncations of `X` for the standard t-structure interact with the
-cohomology objects `H^j(X)`, and compares two truncation levels from below by a distinguished
-triangle.
+For `a ≤ b` and an object `X` with a t-structure there are distinguished triangles
 
-Three things are proved. First, `H^j` turns the truncation map `X ⟶ τ_{≥ a}X` into an isomorphism
-when `a ≤ j`, and the map `τ_{< b}X ⟶ X` into an isomorphism when `j < b`: in both cases the
-third vertex of the defining triangle has no cohomology in the two relevant degrees. Second, for
-`a ≤ b` there is a distinguished triangle
+`τ^{<b} τ^{≥a} X ⟶ τ^{≥a} X ⟶ τ^{≥b} X ⟶` and `τ^{<a} X ⟶ τ^{<b} X ⟶ τ^{≥a} τ^{<b} X ⟶`.
 
-`τ_{< b}(τ_{≥ a}X) ⟶ τ_{≥ a}X ⟶ τ_{≥ b}X ⟶ (τ_{< b}(τ_{≥ a}X))⟦1⟧`
-
-whose second map is the canonical comparison
-`CategoryTheory.Triangulated.TStructure.natTransTruncGEOfLE`; it is the triangle of Mathlib's
-`CategoryTheory.Triangulated.TStructure.triangleLTGE` at the object `τ_{≥ a}X`, with its third
-vertex transported along the isomorphism `τ_{≥ b}X ≅ τ_{≥ b}(τ_{≥ a}X)`. Third, in the one-step
-case `b = a + 1` the first vertex is the cohomology object `H^a(X)` placed in degree `a`.
-
-Together these say that passing from `τ_{≥ a + 1}X` to `τ_{≥ a}X` adds exactly `H^a(X)` in degree
-`a`, in the form of a distinguished triangle. That is what makes a tower of truncations from below
-eventually constant after any functor which kills the single object `H^a(X)` outside degree `a`,
-which is the use in Stacks 0BKZ.
+In a derived category and for `b = a + 1`, the object `τ^{≥a} τ^{<b} X` is `H^a(X)` placed in
+degree `a`.
 
 ## Main results
 
-* `DerivedCategory.isIso_homologyMap_truncGEπ_app`,
-  `DCAG.TruncationLevel.isIso_homologyMap_truncLTι_app`,
-  `DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app`: the truncation maps are isomorphisms
-  on cohomology in the degrees the truncation retains.
-* `DCAG.TruncationLevel.exists_distTriang_truncGE`: the distinguished triangle comparing two
-  truncation levels from below.
-* `DCAG.TruncationLevel.nonempty_iso_singleFunctor_truncLTGE`: the one-step interval truncation
-  is `H^a(X)` placed in degree `a`.
-
-## Implementation notes
-
-The two homology lemmas are both instances of a single observation about a distinguished triangle
-of `D(A)`: a map is inverted by `H^j` as soon as the cohomology of the opposite vertex vanishes in
-the two degrees adjacent to `j` on the correct side. That is recorded separately as
-`DCAG.TruncationLevel.isIso_homologyMap_mor₂` and
-`DCAG.TruncationLevel.isIso_homologyMap_mor₁`; `D(A)` is not abelian, but the cohomology objects
-live in `A`, which is, so a map inverted on both sides by `Mono` and `Epi` is invertible there.
-
-The comparison triangle is stated as the existence of a connecting map rather than as a named
-triangle, because no consumer needs that map and naming it would commit to one of the two
-transports available.
+* `DCAG.TruncationLevel.exists_distTriang_truncGE`: the first triangle.  The second is Mathlib's
+  `CategoryTheory.Triangulated.TStructure.triangleLTLTGELT_distinguished`.
+* `DCAG.TruncationLevel.nonempty_iso_singleFunctor_truncLTGE`: the isomorphism
+  `τ^{<a+1} τ^{≥a} X ≅ H^a(X)[-a]`.
+* `DerivedCategory.exists_truncLESucc_triangle`, `DerivedCategory.exists_truncGESucc_triangle`: the
+  triangles for two successive truncations.
+* `CategoryTheory.Triangulated.TStructure.prop_of_prop_truncGELT`: a property closed under
+  extensions holds for a bounded object if it holds for all `τ^{≥q} τ^{<q+1} X`.
 
 ## References
 
 * [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
+* [Stacks Project, Tag 08J5](https://stacks.math.columbia.edu/tag/08J5)
 -/
 
 @[expose] public noncomputable section
@@ -73,133 +43,115 @@ transports available.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.Triangulated
 
-namespace DCAG.TruncationLevel
-
 universe w v u
 
-variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
-
-/-- In a distinguished triangle of `D(A)`, the second map is inverted by degree-`j` cohomology as
-soon as the first vertex has no cohomology in degrees `j` and `j + 1`. -/
-lemma isIso_homologyMap_mor₂ (T : Triangle (DerivedCategory A))
-    (hT : T ∈ distTriang (DerivedCategory A)) (j : ℤ)
-    (h₀ : IsZero ((DerivedCategory.homologyFunctor A j).obj T.obj₁))
-    (h₁ : IsZero ((DerivedCategory.homologyFunctor A (j + 1)).obj T.obj₁)) :
-    IsIso ((DerivedCategory.homologyFunctor A j).map T.mor₂) := by
-  have hmono : Mono ((DerivedCategory.homologyFunctor A j).map T.mor₂) := by
-    rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₂_iff T hT j]
-    exact h₀.eq_of_src _ _
-  have hepi : Epi ((DerivedCategory.homologyFunctor A j).map T.mor₂) := by
-    rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₂_iff T hT j (j + 1) rfl]
-    exact h₁.eq_of_tgt _ _
-  exact isIso_of_mono_of_epi _
-
-/-- In a distinguished triangle of `D(A)`, the first map is inverted by degree-`j` cohomology as
-soon as the third vertex has no cohomology in degrees `j` and `j - 1`. -/
-lemma isIso_homologyMap_mor₁ (T : Triangle (DerivedCategory A))
-    (hT : T ∈ distTriang (DerivedCategory A)) (j : ℤ)
-    (h₀ : IsZero ((DerivedCategory.homologyFunctor A j).obj T.obj₃))
-    (h₁ : IsZero ((DerivedCategory.homologyFunctor A (j - 1)).obj T.obj₃)) :
-    IsIso ((DerivedCategory.homologyFunctor A j).map T.mor₁) := by
-  have hmono : Mono ((DerivedCategory.homologyFunctor A j).map T.mor₁) := by
-    rw [DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff T hT (j - 1) j (by omega)]
-    exact h₁.eq_of_src _ _
-  have hepi : Epi ((DerivedCategory.homologyFunctor A j).map T.mor₁) := by
-    rw [DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT j]
-    exact h₀.eq_of_tgt _ _
-  exact isIso_of_mono_of_epi _
-
-/-- Truncation from above (strictly) at `b` does not change the cohomology in degrees `< b`. -/
-lemma isIso_homologyMap_truncLTι_app (b j : ℤ) (hjb : j < b) (X : DerivedCategory A) :
-    IsIso ((DerivedCategory.homologyFunctor A j).map
-      ((DerivedCategory.TStructure.t.truncLTι b).app X)) :=
-  isIso_homologyMap_mor₁ ((DerivedCategory.TStructure.t.triangleLTGE b).obj X)
-    (DerivedCategory.TStructure.t.triangleLTGE_distinguished b X) j
-    (DerivedCategory.isZero_of_isGE _ b j (by omega))
-    (DerivedCategory.isZero_of_isGE _ b (j - 1) (by omega))
-
-/-- Truncation from above (inclusively) at `b` does not change the cohomology in degrees
-`≤ b`. This is `DCAG.TruncationLevel.isIso_homologyMap_truncLTι_app` read through
-`CategoryTheory.Triangulated.TStructure.truncLEIsoTruncLT`, which identifies `τ^{≤b}` with
-`τ^{<b+1}` over the identity of the ambient object. -/
-lemma isIso_homologyMap_truncLEι_app (b j : ℤ) (hjb : j ≤ b) (X : DerivedCategory A) :
-    IsIso ((DerivedCategory.homologyFunctor A j).map
-      ((DerivedCategory.TStructure.t.truncLEι b).app X)) := by
-  rw [← DerivedCategory.TStructure.t.truncLEIsoTruncLT_hom_ι_app b (b + 1) rfl X,
-    Functor.map_comp]
-  have := isIso_homologyMap_truncLTι_app (A := A) (b + 1) j (by omega) X
-  infer_instance
-
-section Comparison
+section TStructure
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]
 
-omit [IsTriangulated C] in
-/-- A distinguished triangle stays distinguished after its third vertex is transported along an
-isomorphism, the second and third maps being composed with it. -/
-lemma distTriang_of_iso_obj₃ {T : Triangle C} (hT : T ∈ distTriang C) {Y : C} (e : T.obj₃ ≅ Y) :
-    Triangle.mk T.mor₁ (T.mor₂ ≫ e.hom) (e.inv ≫ T.mor₃) ∈ distTriang C :=
-  isomorphic_distinguished _ hT _
-    (Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _) e.symm (by simp) (by simp) (by simp))
-
-/-- **The comparison triangle of two truncation levels from below.** For `a ≤ b` the canonical map
-`τ_{≥ a}X ⟶ τ_{≥ b}X` sits in a distinguished triangle whose first vertex is the interval
-truncation `τ_{< b}(τ_{≥ a}X)`.
-
-It is the defining triangle of the truncation at `b` of the object `τ_{≥ a}X`, whose third vertex
-`τ_{≥ b}(τ_{≥ a}X)` is identified with `τ_{≥ b}X`. -/
-theorem exists_distTriang_truncGE (t : TStructure C) (a b : ℤ) (hab : a ≤ b) (X : C) :
-    ∃ δ, Triangle.mk ((t.truncLTι b).app ((t.truncGE a).obj X))
+/-- For `a ≤ b` the canonical map `τ^{≥a} X ⟶ τ^{≥b} X` is the second map of a distinguished
+triangle with first object `τ^{<b} τ^{≥a} X`. -/
+theorem DCAG.TruncationLevel.exists_distTriang_truncGE (t : TStructure C) (a b : ℤ) (hab : a ≤ b)
+    (X : C) : ∃ δ, Triangle.mk ((t.truncLTι b).app ((t.truncGE a).obj X))
       ((t.natTransTruncGEOfLE a b hab).app X) δ ∈ distTriang C := by
-  have hiso : IsIso ((t.truncGE b).map ((t.truncGEπ a).app X)) :=
-    t.isIso_truncGE_map_truncGEπ_app b a hab X
-  have hGE : t.IsGE ((t.truncGE b).obj X) a := t.isGE_of_ge _ a b hab
-  have heq : (t.natTransTruncGEOfLE a b hab).app X =
-      (t.truncGEπ b).app ((t.truncGE a).obj X) ≫
-        inv ((t.truncGE b).map ((t.truncGEπ a).app X)) := by
-    refine t.from_truncGE_obj_ext ?_
-    simp only [← Category.assoc, t.π_natTransTruncGEOfLE_app a b hab X]
-    have hnat := (t.truncGEπ b).naturality ((t.truncGEπ a).app X)
-    simp only [Functor.id_map, Functor.id_obj] at hnat
-    rw [hnat, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-  refine ⟨(t.truncGE b).map ((t.truncGEπ a).app X) ≫
-    (t.truncGEδLT b).app ((t.truncGE a).obj X), ?_⟩
-  rw [heq]
-  exact distTriang_of_iso_obj₃ (t.triangleLTGE_distinguished b ((t.truncGE a).obj X))
-    (asIso ((t.truncGE b).map ((t.truncGEπ a).app X))).symm
+  have := t.isIso_truncGE_map_truncGEπ_app b a hab X
+  have : t.IsGE ((t.truncGE b).obj ((t.truncGE a).obj X)) a := t.isGE_of_ge _ a b hab
+  let e := asIso ((t.truncGE b).map ((t.truncGEπ a).app X))
+  exact exists_distinguished_of_iso _ _ _ (t.triangleLTGE_distinguished b ((t.truncGE a).obj X))
+    (Iso.refl _) (Iso.refl _) e
+    ((Category.comp_id _).trans (Category.id_comp _).symm)
+    ((t.from_truncGE_obj_ext ((t.π_natTransTruncGEOfLE_app_assoc a b hab X _).trans
+      (t.truncGEπ_naturality b _))).trans (Category.id_comp _).symm)
 
-end Comparison
+namespace CategoryTheory.Triangulated.TStructure
 
-variable [IsTriangulated (DerivedCategory A)]
+variable (t : TStructure C)
 
-/-- The degree-`a` cohomology of the one-step interval truncation `τ_{< a + 1}(τ_{≥ a}X)` is the
-degree-`a` cohomology of `X`. -/
-def homologyTruncLTGEIso (a : ℤ) (X : DerivedCategory A) :
-    (DerivedCategory.homologyFunctor A a).obj
-        ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj X) ≅
-      (DerivedCategory.homologyFunctor A a).obj X :=
-  have h₁ := isIso_homologyMap_truncLTι_app (a + 1) a (by omega)
-    ((DerivedCategory.TStructure.t.truncGE a).obj X)
-  have h₂ := DerivedCategory.isIso_homologyMap_truncGEπ_app a a le_rfl X
-  @asIso _ _ _ _ _ h₁ ≪≫ (@asIso _ _ _ _ _ h₂).symm
+/-- For `q < b` the objects `τ^{≥q} τ^{<q+1} τ^{<b} X` and `τ^{≥q} τ^{<q+1} X` are isomorphic. -/
+private def truncGELTTruncLTIso (X : C) (q b : ℤ) (h : q + 1 ≤ b) :
+    (t.truncGELT q (q + 1)).obj ((t.truncLT b).obj X) ≅ (t.truncGELT q (q + 1)).obj X :=
+  have := t.isIso_truncLT_map_truncLTι_app (q + 1) b h X
+  (t.truncGE q).mapIso (asIso ((t.truncLT (q + 1)).map ((t.truncLTι b).app X)))
 
-/-- **The one-step interval truncation is a single cohomology object.** The interval truncation
-`τ_{< a + 1}(τ_{≥ a}X)` is isomorphic to `H^a(X)` placed in degree `a`. -/
-theorem nonempty_iso_singleFunctor_truncLTGE (a : ℤ) (X : DerivedCategory A) :
+/-- For `X` in degrees `≤ b` the objects `τ^{≥b} τ^{<b+1} X` and `τ^{≥b} X` are isomorphic. -/
+private def truncGELTIsoTruncGE (X : C) (b : ℤ) [t.IsLE X b] :
+    (t.truncGELT b (b + 1)).obj X ≅ (t.truncGE b).obj X :=
+  have := (t.isLE_iff_isIso_truncLTι_app b (b + 1) rfl X).1 inferInstance
+  (t.truncGE b).mapIso (asIso ((t.truncLTι (b + 1)).app X))
+
+/-- Let `P` be a property of objects closed under isomorphisms and extensions and `X` an object in
+degrees `[a, a + n]`.  If `P` holds for `τ^{≥q} τ^{<q+1} X` for all `q` in `[a, a + n]`, then it
+holds for `X`. -/
+theorem prop_of_prop_truncGELT (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
+    [P.IsTriangulatedClosed₂] (a : ℤ) (n : ℕ) (X : C) (hGE : t.IsGE X a) (hLE : t.IsLE X (a + n))
+    (h : ∀ q, a ≤ q → q ≤ a + n → P ((t.truncGELT q (q + 1)).obj X)) : P X := by
+  induction n generalizing X with
+  | zero =>
+    have : t.IsLE X a := by simpa using hLE
+    exact P.prop_of_iso (t.truncGELTIsoTruncGE X a ≪≫ (asIso ((t.truncGEπ a).app X)).symm)
+      (h a le_rfl (by simp))
+  | succ n ih =>
+    obtain ⟨b, hb⟩ : ∃ b, b = a + n + 1 := ⟨_, rfl⟩
+    have : t.IsLE X b := by simpa [hb, add_assoc] using hLE
+    refine P.ext_of_isTriangulatedClosed₂ _ (t.triangleLTGE_distinguished b X) ?_
+      (P.prop_of_iso (t.truncGELTIsoTruncGE X b) (h b (by lia) (by push_cast; lia)))
+    exact ih _ (inferInstanceAs (t.IsGE ((t.truncLT b).obj X) a))
+      (t.isLE_truncLT_obj X b (a + n) (by lia)) fun q hq hq' ↦
+      P.prop_of_iso (t.truncGELTTruncLTIso X q b (by lia)).symm (h q hq (by push_cast; lia))
+
+end CategoryTheory.Triangulated.TStructure
+
+end TStructure
+
+variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
+
+/-- The truncation `τ^{<a+1} τ^{≥a} X` is isomorphic to `H^a(X)` placed in degree `a`. -/
+theorem DCAG.TruncationLevel.nonempty_iso_singleFunctor_truncLTGE (a : ℤ) (X : DerivedCategory A) :
     Nonempty ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj X ≅
-      (DerivedCategory.singleFunctor A a).obj ((DerivedCategory.homologyFunctor A a).obj X)) := by
-  have hLE : DerivedCategory.TStructure.t.IsLE
-      ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj X) a := by
-    have h : DerivedCategory.TStructure.t.IsLE
-        ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj X) (a + 1 - 1) := inferInstance
-    simpa using h
-  obtain ⟨Y, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE
-    ((DerivedCategory.TStructure.t.truncLTGE a (a + 1)).obj X) a
-  refine ⟨e ≪≫ (DerivedCategory.singleFunctor A a).mapIso ?_⟩
-  exact ((DerivedCategory.singleFunctorCompHomologyFunctorIso A a).app Y).symm ≪≫
-    (DerivedCategory.homologyFunctor A a).mapIso e.symm ≪≫ homologyTruncLTGEIso a X
+      (DerivedCategory.singleFunctor A a).obj ((DerivedCategory.homologyFunctor A a).obj X)) :=
+  ⟨((DerivedCategory.TStructure.t.truncGELTIsoLTGE a (a + 1)).app X).symm ≪≫
+    (DerivedCategory.truncGELTIsoHomologyFunctorCompSingleFunctor a).app X⟩
 
-end DCAG.TruncationLevel
+namespace DerivedCategory
+
+/-- There is a distinguished triangle `τ^{≤a} E ⟶ τ^{≤a+1} E ⟶ H^{a+1}(E)[-a-1] ⟶ (τ^{≤a} E)[1]`
+whose first map is the canonical one.
+
+This is the second triangle of [Stacks, Tag 08J5] for the truncations of the t-structure. -/
+theorem exists_truncLESucc_triangle (E : DerivedCategory A) (a : ℤ) :
+    ∃ (g : (TStructure.t.truncLE (a + 1)).obj E ⟶
+        (singleFunctor A (a + 1)).obj ((homologyFunctor A (a + 1)).obj E))
+      (δ : (singleFunctor A (a + 1)).obj ((homologyFunctor A (a + 1)).obj E) ⟶
+        ((TStructure.t.truncLE a).obj E)⟦(1 : ℤ)⟧),
+      Triangle.mk ((TStructure.t.natTransTruncLEOfLE a (a + 1) (by lia)).app E) g δ ∈
+        distTriang (DerivedCategory A) := by
+  let T := (TStructure.t.triangleLTLTGELT (a + 1) (a + 1 + 1) (by lia)).obj E
+  let e : T.obj₃ ≅ _ := (truncGELTIsoHomologyFunctorCompSingleFunctor (a + 1)).app E
+  exact ⟨T.mor₂ ≫ e.hom, exists_distinguished_of_iso T.mor₁ (T.mor₂ ≫ e.hom) T
+    (TStructure.t.triangleLTLTGELT_distinguished (a + 1) (a + 1 + 1) (by lia) E) (Iso.refl _)
+    (Iso.refl _) e.symm ((Category.comp_id _).trans (Category.id_comp _).symm)
+    ((Category.assoc _ _ _).trans ((congrArg (T.mor₂ ≫ ·) e.hom_inv_id).trans
+      ((Category.comp_id _).trans (Category.id_comp _).symm)))⟩
+
+/-- There is a distinguished triangle `H^a(E)[-a] ⟶ τ^{≥a} E ⟶ τ^{≥a+1} E ⟶ (H^a(E)[-a])[1]`
+whose second map is the canonical one.
+
+This is the third triangle of [Stacks, Tag 08J5] for the truncations of the t-structure. -/
+theorem exists_truncGESucc_triangle (E : DerivedCategory A) (a : ℤ) :
+    ∃ (f : (singleFunctor A a).obj ((homologyFunctor A a).obj E) ⟶
+        (TStructure.t.truncGE a).obj E)
+      (δ : (TStructure.t.truncGE (a + 1)).obj E ⟶
+        ((singleFunctor A a).obj ((homologyFunctor A a).obj E))⟦(1 : ℤ)⟧),
+      Triangle.mk f ((TStructure.t.natTransTruncGEOfLE a (a + 1) (by lia)).app E) δ ∈
+        distTriang (DerivedCategory A) := by
+  obtain ⟨δ, hT⟩ := DCAG.TruncationLevel.exists_distTriang_truncGE TStructure.t a (a + 1)
+    (by lia) E
+  obtain ⟨e⟩ := DCAG.TruncationLevel.nonempty_iso_singleFunctor_truncLTGE a E
+  exact ⟨e.inv ≫ (TStructure.t.truncLTι (a + 1)).app _, exists_distinguished_of_iso _ _ _ hT e.symm
+    (Iso.refl _) (Iso.refl _) (Category.comp_id _)
+    ((Category.comp_id _).trans (Category.id_comp _).symm)⟩
+
+end DerivedCategory
 
 end

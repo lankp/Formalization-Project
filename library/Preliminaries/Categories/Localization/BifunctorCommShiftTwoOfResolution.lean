@@ -57,16 +57,11 @@ variable [Preadditive E] [HasShift C₁ ℤ] [HasShift C₂ ℤ] [HasShift D₁ 
   (G : C₁ ⥤ C₂ ⥤ E) [G.CommShift₂Int] (G' : D₁ ⥤ D₂ ⥤ E)
   [Lifting₂ (ι ⋙ L₁) L₂ W₁ W₂ (ι ⋙ G) G']
 
-/-- **A natural transformation out of a bifunctor induced through two localizations commutes with
-the shifts in both variables as soon as it restricts to the lifting isomorphism**: let `G'` be
-induced from `ι ⋙ G` through the localizations `ι ⋙ L₁` and `L₂`, with the descended commutation
-`CategoryTheory.Functor.CommShift₂.ofLocalizationInt`, and let every object of `C₁` receive a
-morphism from an object of `C₁'` inverted by `L₁`.  Then a natural transformation
-`τ : L₁ ⋙ G' ⋙ (- ∘ L₂) ⟶ G` whose components at the objects of `C₁'` are those of the lifting
-isomorphism commutes with the shifts in both variables.
-
-This is the shape of the canonical map `K ⊗^L L ⟶ Tot(K ⊗ L)` of [Stacks, Tag 0FPH], with `C₁'`
-the K-flat complexes. -/
+/-- Let `G'` be the bifunctor that `ι ⋙ G` induces through the localizations `ι ⋙ L₁` and `L₂`, with
+the induced compatibility with the shifts, and suppose that every object of `C₁` receives a morphism
+from an object of `C₁'` that `L₁` inverts. A natural transformation `τ : L₁ ⋙ G' ⋙ (- ∘ L₂) ⟶ G`
+that is the lifting isomorphism at the objects of `C₁'` commutes with the shifts in both variables.
+-/
 theorem commShift₂Int_of_lifting₂
     (τ : L₁ ⋙ G' ⋙ (whiskeringLeft C₂ D₂ E).obj L₂ ⟶ G)
     (hτ : ∀ (X₁' : C₁') (X₂ : C₂), (τ.app (ι.obj X₁')).app X₂ =
@@ -87,15 +82,7 @@ theorem commShift₂Int_of_lifting₂
     have : IsIso ((L₁ ⋙ G' ⋙ (whiskeringLeft C₂ D₂ E).obj L₂).map p) := by
       dsimp
       infer_instance
-    have e : τ.app X₁ = inv ((L₁ ⋙ G' ⋙ (whiskeringLeft C₂ D₂ E).obj L₂).map p) ≫
-        τ.app (ι.obj X₁') ≫ G.map p := by
-      rw [← τ.naturality, IsIso.inv_hom_id_assoc]
-    rw [e, ← asIso_inv]
-    have : NatTrans.CommShift
-        (asIso ((L₁ ⋙ G' ⋙ (whiskeringLeft C₂ D₂ E).obj L₂).map p)).hom ℤ := by
-      dsimp
-      infer_instance
-    infer_instance
+    exact NatTrans.CommShift₂.commShift_app_of_isIso_map τ .int p h₁
   · refine NatTrans.commShift_of_whiskerLeft_of_resolution ι _ (fun a X₁ ↦ ?_) ?_
     · obtain ⟨X₁', p, hp⟩ := hres X₁
       have : IsIso (((L₁ ⋙ G' ⋙ (whiskeringLeft C₂ D₂ E).obj L₂).flip.obj X₂).map p) := by

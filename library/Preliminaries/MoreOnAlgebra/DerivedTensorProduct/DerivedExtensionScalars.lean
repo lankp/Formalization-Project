@@ -5,7 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsCongr
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
 
 /-!
 # The comparison of derived with termwise extension of scalars

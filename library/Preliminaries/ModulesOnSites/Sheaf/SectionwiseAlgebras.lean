@@ -2,58 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SectionwiseAlgebras.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
+public import Preliminaries.CommutativeAlgebra.ExteriorPower.Koszul
 public import Preliminaries.CommutativeAlgebra.ExteriorPower.Wedge
 public import Preliminaries.CommutativeAlgebra.TensorAlgebra.SemilinearMap
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
 
 /-!
-# The sectionwise tensor and exterior algebras of a presheaf of modules
+# The tensor and exterior algebras of a presheaf of modules
 
-Let `O` be a presheaf of commutative rings on a site `(C, J)` and `F` a presheaf of `O`-modules.
-This file builds the presheaves
-
-`U ↦ Tⁿ_{O(U)}(F(U))` and `U ↦ ⋀ⁿ_{O(U)}(F(U))`
-
-of sectionwise tensor and exterior powers, makes each family into an `ℕ`-graded algebra of
-presheaves of modules (`DCAG.GradedAlgebra`) with its degree-one generator, extends an
-`ℕ`-graded such algebra by zero to a `ℤ`-graded one, and sheafifies. This gives the tensor and
-the exterior algebra of a sheaf of modules as sheaves of graded algebras concentrated in
-nonnegative degrees, as in Stacks Section 17.21.
+Let `F` be a presheaf of modules over a presheaf of commutative rings.
 
 ## Main definitions
 
-* `PresheafOfModules.zeroPresheaf`: the zero presheaf of modules, the constant presheaf at the
-  trivial module, and `DCAG.BilinearMap.zero`: the zero bilinear map.
-* `DCAG.GradedAlgebra.extendFamily` and `DCAG.GradedAlgebra.extend`: an `ℕ`-graded algebra
-  of presheaves of modules, extended to `ℤ` by zero in negative degrees.
-* `PresheafOfModules.tensorPow` and `PresheafOfModules.extPow`: the presheaves of sectionwise
-  tensor and exterior powers, with `tensorPowSections` and `extPowSections` the sectionwise
-  identifications of their sections.
-* `PresheafOfModules.tensorPowGradedAlgebra` and `extPowGradedAlgebra`: those families as
-  `ℕ`-graded algebras of presheaves of modules, with `tensorPowGen` and `extPowGen` their
-  degree-one generators.
-* `SheafOfModules.sectionwiseTensorAlgebra` and `sectionwiseExteriorAlgebra`: the tensor and
-  exterior algebras of a sheaf of modules, as sheaves of graded algebras, with
-  `sectionwiseTensorAlgebraGen` and `sectionwiseExteriorAlgebraGen` their degree-one generators.
-
-## Main results
-
-* `PresheafOfModules.zeroPresheaf_section_eq_zero` and
-  `DCAG.GradedAlgebra.extendFamily_section_eq_zero`: the zero presheaf, and the extended
-  family in a negative degree, have no nonzero sections.
-* `DCAG.GradedAlgebra.extendMul_app_eq_zero_of_neg_left` and
-  `DCAG.GradedAlgebra.extendMul_app_eq_zero_of_neg_right`: the extended multiplication
-  vanishes as soon as one of its two degrees is negative.
-* `PresheafOfModules.extPowGen_sq_eq_zero`: the degree-one generator of the sectionwise exterior
-  algebra squares to zero, and `SheafOfModules.squareZero_sectionwiseExteriorAlgebraGen`: the
-  same after sheafification.
-* `SheafOfModules.sectionwiseTensorAlgebra_piece_eq_zero_of_neg` and
-  `sectionwiseExteriorAlgebra_piece_eq_zero_of_neg`: both algebras are concentrated in
-  nonnegative degrees.
+* `PresheafOfModules.tensorPow`, `PresheafOfModules.extPow`: the presheaves of tensor and exterior
+  powers of the sections of `F`.
+* `SheafOfModules.sectionwiseTensorAlgebra`, `SheafOfModules.sectionwiseExteriorAlgebra`: the
+  graded algebras that they form, with zero in negative degrees.
 
 ## References
 
@@ -94,10 +65,6 @@ noncomputable def zeroPresheaf : PresheafOfModules.{a} R :=
 noncomputable instance zeroPresheafSubsingleton (X : Cᵒᵖ) :
     Subsingleton ((zeroPresheaf.{v, u, t, a} R).obj X) :=
   inferInstanceAs (Subsingleton PUnit.{a + 1})
-
-/-- The zero presheaf of modules has no nonzero sections. -/
-theorem zeroPresheaf_section_eq_zero (X : Cᵒᵖ) (m : (zeroPresheaf.{v, u, t, a} R).obj X) :
-    m = 0 := Subsingleton.elim _ _
 
 end Zero
 
@@ -143,7 +110,7 @@ noncomputable def extendFamily (Q : ℕ → PresheafOfModules.{a} R) :
 theorem extendFamily_section_eq_zero {n : ℤ} (hn : n < 0) (X : Cᵒᵖ)
     (m : (extendFamily Q n).obj X) : m = 0 := by
   match n, hn with
-  | Int.negSucc _, _ => exact PresheafOfModules.zeroPresheaf_section_eq_zero R X m
+  | Int.negSucc _, _ => exact (PresheafOfModules.zeroPresheafSubsingleton R X).elim m 0
 
 /-- Two sections of propositionally equal presheaves of modules which both vanish are
 heterogeneously equal. -/
@@ -152,8 +119,7 @@ theorem heq_of_eq_of_subsingleton {M N : PresheafOfModules.{a} R} (h : M = N) {X
   subst h hx hy
   rfl
 
-/-- The multiplication of the extended graded algebra: the given multiplication in nonnegative
-degrees, and zero as soon as one of the two degrees is negative. -/
+/-- The multiplication of a graded algebra, extended by zero to negative degrees. -/
 noncomputable def extendMul (A : GradedAlgebra Q) :
     (i j : ℤ) → BilinearMap (extendFamily Q i) (extendFamily Q j) (extendFamily Q (i + j))
   | Int.ofNat a, Int.ofNat b => A.mul a b
@@ -164,8 +130,7 @@ noncomputable def extendMul (A : GradedAlgebra Q) :
 theorem extendMul_app_eq_zero_of_neg_left (A : GradedAlgebra Q) {i : ℤ} (hi : i < 0) (j : ℤ)
     (X : Cᵒᵖ) (x : (extendFamily Q i).obj X) (y : (extendFamily Q j).obj X) :
     (A.extendMul i j).app X x y = 0 := by
-  rw [extendFamily_section_eq_zero hi X x, map_zero]
-  rfl
+  rw [extendFamily_section_eq_zero hi X x, map_zero, AddMonoidHom.zero_apply]
 
 /-- The extended multiplication vanishes when the second degree is negative. -/
 theorem extendMul_app_eq_zero_of_neg_right (A : GradedAlgebra Q) (i : ℤ) {j : ℤ} (hj : j < 0)
@@ -173,28 +138,38 @@ theorem extendMul_app_eq_zero_of_neg_right (A : GradedAlgebra Q) (i : ℤ) {j : 
     (A.extendMul i j).app X x y = 0 := by
   rw [extendFamily_section_eq_zero hj X y, map_zero]
 
+/-- The extended multiplication is associative. -/
+private theorem extendMul_assoc (A : GradedAlgebra Q) (i j k : ℤ) (X : Cᵒᵖ)
+    (x : (extendFamily Q i).obj X) (y : (extendFamily Q j).obj X) (z : (extendFamily Q k).obj X) :
+    HEq ((A.extendMul (i + j) k).app X ((A.extendMul i j).app X x y) z)
+      ((A.extendMul i (j + k)).app X x ((A.extendMul j k).app X y z)) := by
+  rcases lt_or_ge i 0 with hi | hi
+  · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (add_assoc i j k))
+      (by
+        rw [A.extendMul_app_eq_zero_of_neg_left hi j X x y]
+        exact DFunLike.congr_fun (map_zero _) _)
+      (A.extendMul_app_eq_zero_of_neg_left hi (j + k) X x _)
+  rcases lt_or_ge j 0 with hj | hj
+  · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (add_assoc i j k))
+      (by
+        rw [A.extendMul_app_eq_zero_of_neg_right i hj X x y]
+        exact DFunLike.congr_fun (map_zero _) _)
+      (by rw [A.extendMul_app_eq_zero_of_neg_left hj k X y z, map_zero])
+  rcases lt_or_ge k 0 with hk | hk
+  · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (add_assoc i j k))
+      (A.extendMul_app_eq_zero_of_neg_right (i + j) hk X _ z)
+      (by rw [A.extendMul_app_eq_zero_of_neg_right j hk X y z, map_zero])
+  obtain ⟨a, rfl⟩ := Int.eq_ofNat_of_zero_le hi
+  obtain ⟨b, rfl⟩ := Int.eq_ofNat_of_zero_le hj
+  obtain ⟨c, rfl⟩ := Int.eq_ofNat_of_zero_le hk
+  exact A.mul_assoc a b c X x y z
+
 /-- An `ℕ`-graded algebra of presheaves of modules, extended by zero in negative degrees to a
 `ℤ`-graded one. -/
 noncomputable def extend (A : GradedAlgebra Q) : GradedAlgebra (extendFamily Q) where
   mul := A.extendMul
   one := A.one
-  mul_assoc i j k X x y z := by
-    rcases lt_or_ge i 0 with hi | hi
-    · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (add_assoc i j k))
-        (by rw [A.extendMul_app_eq_zero_of_neg_left hi j X x y, map_zero]; rfl)
-        (A.extendMul_app_eq_zero_of_neg_left hi (j + k) X x _)
-    rcases lt_or_ge j 0 with hj | hj
-    · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (add_assoc i j k))
-        (by rw [A.extendMul_app_eq_zero_of_neg_right i hj X x y, map_zero]; rfl)
-        (by rw [A.extendMul_app_eq_zero_of_neg_left hj k X y z, map_zero])
-    rcases lt_or_ge k 0 with hk | hk
-    · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (add_assoc i j k))
-        (A.extendMul_app_eq_zero_of_neg_right (i + j) hk X _ z)
-        (by rw [A.extendMul_app_eq_zero_of_neg_right j hk X y z, map_zero])
-    obtain ⟨a, rfl⟩ := Int.eq_ofNat_of_zero_le hi
-    obtain ⟨b, rfl⟩ := Int.eq_ofNat_of_zero_le hj
-    obtain ⟨c, rfl⟩ := Int.eq_ofNat_of_zero_le hk
-    exact A.mul_assoc a b c X x y z
+  mul_assoc := by exact A.extendMul_assoc
   one_mul i X x := by
     rcases lt_or_ge i 0 with hi | hi
     · exact heq_of_eq_of_subsingleton (congrArg (extendFamily Q) (zero_add i))
@@ -251,7 +226,7 @@ noncomputable def tensorPowAb (n : ℕ)
       (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m => F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
     exact TensorAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
@@ -268,10 +243,7 @@ noncomputable instance tensorPowAbModule (n : ℕ)
     (Module ((O ⋙ forget₂ _ RingCat).obj X)
       (TensorAlgebra.gradedPiece ((O ⋙ forget₂ _ RingCat).obj X) n (F.obj X)))
 
-/-- The presheaf of sectionwise tensor powers: its sections over `X` are the degree-`n`
-homogeneous piece of `TensorAlgebra (O X) (F X)`, and its restriction maps are the degree-`n`
-pieces of the base changes of the restriction maps of `F`, in the semilinear sense of
-`TensorAlgebra.powMapₛₗ`. -/
+/-- The presheaf of `n`-th tensor powers of the sections of `F`. -/
 noncomputable def tensorPow (n : ℕ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) :
     PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat) :=
@@ -337,7 +309,7 @@ noncomputable def extPowAb (n : ℕ)
       (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m => F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
     exact ExteriorAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
@@ -354,9 +326,7 @@ noncomputable instance extPowAbModule (n : ℕ)
     (Module ((O ⋙ forget₂ _ RingCat).obj X)
       (⋀[(O ⋙ forget₂ _ RingCat).obj X]^n (F.obj X)))
 
-/-- The presheaf of sectionwise exterior powers: its sections over `X` are
-`⋀ⁿ_{O(X)}(F(X))`, and its restriction maps are the exterior powers of the restriction maps of
-`F`, in the semilinear sense of `ExteriorAlgebra.powMapₛₗ`. -/
+/-- The presheaf of `n`-th exterior powers of the sections of `F`. -/
 noncomputable def extPow (n : ℕ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) :
     PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat) :=
@@ -385,7 +355,7 @@ end ExtPow
 
 end PresheafOfModules
 
-/-! ### The sectionwise tensor algebra as a graded algebra of presheaves of modules -/
+/-! ### The tensor algebra -/
 
 namespace PresheafOfModules
 
@@ -474,7 +444,7 @@ end TensorPowAlgebra
 
 end PresheafOfModules
 
-/-! ### The sectionwise exterior algebra as a graded algebra of presheaves of modules -/
+/-! ### The exterior algebra -/
 
 namespace PresheafOfModules
 
@@ -501,7 +471,7 @@ theorem extPowMulSections_coe (i j : ℕ) (X : Cᵒᵖ)
     (extPowMulSections F i j X x y :
       ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) = x * y := rfl
 
-/-- `PresheafOfModules.extPowMulSections` with its type spelled at the sections of `extPow`. -/
+/-- The multiplication of the exterior algebra on the sections of `extPow`. -/
 noncomputable def extPowMulApp (i j : ℕ) (X : Cᵒᵖ) :
     (extPow i F).obj X →+ (extPow j F).obj X →+ (extPow (i + j) F).obj X :=
   extPowMulSections F i j X
@@ -543,7 +513,7 @@ noncomputable def extPowGradedAlgebra : DCAG.GradedAlgebra (fun n : ℕ => extPo
     one_mul := fun i _ _ => heq_extPow F (Nat.zero_add i) (one_mul _)
     mul_one := fun i _ _ => heq_extPow F (Nat.add_zero i) (mul_one _) }
 
-/-- `ExteriorAlgebra.ι` with its codomain spelled at the sections of `extPow 1 F`. -/
+/-- The map from the sections of `F` to the first exterior power. -/
 noncomputable def extPowGenApp (X : Cᵒᵖ) :
     F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] (extPow 1 F).obj X :=
   (ExteriorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X)).codRestrict

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.HomologicalComplex
+public import Mathlib.Algebra.Ring.NegOnePow
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.ModulesOnSites.BilinearMapOfBasis

@@ -2,68 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/KFlat/StalkInvertibleTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Categories.Monoidal.InvertibleTransport
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.Categories.Monoidal.InvertibleObject
 public import Preliminaries.CohomologyOfSheaves.KFlat.StalkDerivedTensorTransport
 public import Preliminaries.SheavesOfModules.Cohomology.GlobalGeneration.Stalks
+import Preliminaries.Categories.Monoidal.InvertibleTransport
 
 /-!
 # The derived stalk of an invertible object of `D(𝒪)` is invertible
 
-Let `(X, 𝒪)` be a ringed space, read as the ringed site of its opens, and let `x : X`. The
-derived stalk functor sends an invertible object of `D(𝒪)` to an invertible object of
-`D(𝒪_x)`.
+Let `(X, 𝒪)` be a ringed space and `x : X`. The derived stalk functor sends an invertible object of
+`D(𝒪)` to an invertible object of `D(𝒪_x)`. An object `K` of a braided category is invertible as
+soon as `K ⊗ K' ≅ 𝟙` for some `K'`, so it is enough to compare the tensor products of one pair of
+objects, and the units.
+
+## Main definitions
+
+* `DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkUnitIso`: the derived stalk of the structure
+  sheaf in degree zero is the stalk ring in degree zero.
 
 ## Main results
 
-* `DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkUnitIso`: the derived stalk of the
-  structure sheaf in degree zero is the stalk ring in degree zero.
-* `DCAG.SheafOfModules.DerivedTensorStalk.isInvertible_derivedStalk_of_isInvertible`: the
-  derived stalk functor preserves invertibility.
-
-## Implementation notes
-
-**No monoidal structure on the derived stalk functor is constructed, and none is needed.**
-What makes an object invertible is a *single* isomorphism `K ⊗ K' ≅ 𝟙` once the ambient
-category is braided (`CategoryTheory.MonoidalCategory.isInvertible_of_tensorIsoUnit`), so
-transporting invertibility along a functor needs only the comparison
-`F(A ⊗ B) ≅ F A ⊗ F B` at the one pair `(K, K')` and the unit isomorphism
-`F(𝟙) ≅ 𝟙` — neither naturality nor the associativity and unitality squares of a
-`CategoryTheory.Functor.Monoidal` structure. That reduction is
-`CategoryTheory.MonoidalCategory.isInvertible_of_tensorComparison_of_braided`, and it is why
-the comparison
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkNatIso` of Stacks 01CB — an
-isomorphism of bifunctors on `D(𝒪)`, with no coherence attached — already suffices. In
-particular `CategoryTheory.MonoidalCategory.IsInvertible.map`, which does consume a
-`Functor.Monoidal` structure, is not the route taken here.
-
-**The two monoidal structures are arguments, together with their comparisons.** `D(𝒪)` and
-`D(𝒪_x)` each carry several inhabitants of "the" derived tensor product — the localized one
-of [Stacks, Tag 0FPT] (`DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal`), the re-seated
-one of `DCAG.SheafOfModules.derivedMonoidalStructure`, and at the stalk ring the chosen one
-of `DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory` — and they are
-isomorphic but not equal. Rather than privileging one, the statement takes each monoidal
-structure as an instance argument together with the two data that identify it: a pairwise
-comparison of its tensor product with
-`CochainComplex.KFlatBifunctor.derivedBifunctor`, and an identification of its unit with the
-structure sheaf (resp. the stalk ring) in degree zero. Every inhabitant named above supplies
-both, so the statement applies to each of them without a further comparison of monoidal
-structures. The comparisons are asked for pairwise, not as isomorphisms of bifunctors, since
-that is all the proof uses and it is the weaker hypothesis.
-
-**The unit.** `AlgebraicGeometry.stalkUnitLinearEquiv` is the stalk of the structure sheaf
-regarded as a module over itself, and `CategoryTheory.Functor.mapDerivedCategorySingleFunctor`
-moves it through the degree-zero inclusion into the derived categories. The stalk ring is the
-`RingCat`-valued stalk throughout, which is the spelling
-`AlgebraicGeometry.SheafOfModules.stalkFunctor` takes its modules over and the spelling
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkNatIso` is stated at.
+* `DCAG.SheafOfModules.DerivedTensorStalk.isInvertible_derivedStalk_of_isInvertible`: the derived
+  stalk functor preserves invertibility, for monoidal structures on `D(𝒪)` and `D(𝒪_x)` whose tensor
+  product and unit are those of the derived tensor product.
 
 ## References
 
-* [Stacks Project, Lemma 17.16.1 (Tag 01CB)](https://stacks.math.columbia.edu/tag/01CB)
+* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
 * [Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
@@ -102,10 +72,7 @@ abbrev derivedStalk :
       DerivedCategory (ModuleCat.{u} (stalkRing R x)) :=
   (stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory
 
-/-- **The derived stalk of the structure sheaf in degree zero is the stalk ring in degree
-zero.** This is `AlgebraicGeometry.stalkUnitLinearEquiv` — the stalk of `𝒪` regarded as a
-module over itself is `𝒪_x` regarded as a module over itself — moved through the degree-zero
-inclusion by `CategoryTheory.Functor.mapDerivedCategorySingleFunctor`. -/
+/-- The derived stalk of the structure sheaf in degree zero is the stalk ring in degree zero. -/
 def derivedStalkUnitIso :
     (derivedStalk R x).obj
         ((DerivedCategory.singleFunctor
@@ -121,21 +88,10 @@ def derivedStalkUnitIso :
       (AlgebraicGeometry.stalkUnitLinearEquiv
         (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).toModuleIso
 
-/-- **The derived stalk functor sends an invertible object of `D(𝒪)` to an invertible object of
-`D(𝒪_x)`.**
-
-The two monoidal structures are explicit arguments, each with the two data that identify it:
-`cmpX` and `cmpx` compare its tensor product, pairwise, with the derived tensor bifunctor of
-[Stacks, Tag 06YU], and `unitX`, `unitx` identify its unit with the structure sheaf
-(resp. the stalk ring) in degree zero. They are arguments rather than instances because a
-caller has a *named* inhabitant in hand — `.choose` of an existence statement, at the stalk
-ring — and instance search does not produce it.
-
-The proof uses the comparison
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkObjIso` of Stacks 01CB at a single
-pair of objects and nothing else: invertibility in a braided category is one-sided, so
-`CategoryTheory.MonoidalCategory.isInvertible_of_tensorComparison_of_braided` asks for no
-coherence. -/
+/-- The derived stalk functor sends an invertible object of `D(𝒪)` to an invertible object of
+`D(𝒪_x)`. The two monoidal structures are arguments: `cmpX` and `cmpx` identify their tensor
+products with the derived tensor product, and `unitX` and `unitx` their units with the structure
+sheaf and the stalk ring in degree zero. -/
 theorem isInvertible_derivedStalk_of_isInvertible
     (mX : MonoidalCategory (DerivedCategory
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))))
@@ -166,7 +122,7 @@ theorem isInvertible_derivedStalk_of_isInvertible
   let := bx
   CategoryTheory.MonoidalCategory.isInvertible_of_tensorComparison_of_braided
     (derivedStalk R x)
-    (fun A B => (derivedStalk R x).mapIso (cmpX A B) ≪≫
+    (fun A B ↦ (derivedStalk R x).mapIso (cmpX A B) ≪≫
       derivedTensorStalkObjIso R x A B ≪≫ (cmpx _ _).symm)
     ((derivedStalk R x).mapIso unitX ≪≫ derivedStalkUnitIso R x ≪≫ unitx.symm) hK
 

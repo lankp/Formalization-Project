@@ -94,7 +94,7 @@ theorem exists_isEtale_presentation_of_isPullback {T T' : BigFppfOver B S hS} (i
   let a : yonedaSpace B S hS V ⟶ Y := ObjectProperty.homMk a₀
   have ha : IsEtale B S hS a.hom := isEtale_of_presheaf_etale B S hS het
   have ha' : Function.Surjective (ptsMap a) :=
-    (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 V a₀).1 hsurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 V a₀).1 hsurj
   obtain ⟨c, hc⟩ := yoneda.map_surjective (a₀ ≫ f.hom)
   have hc' : representedSpaceMap B S hS c = a ≫ f := ObjectProperty.hom_ext _ hc
   have sqV : IsPullback (representedSpaceMap B S hS (pullback.fst c i))

@@ -2,51 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/OpcyclesFiniteFreeSummand.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.FiniteFreeRepresentation
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.CohomologyFiniteness
-public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.IteratedRestriction
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.CorrespondingOpens
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 public import Preliminaries.SheavesOfModules.FlatFinitePresentation
 
 /-!
-# A flat module of finite presentation is locally a finite free summand on the open subspace
+# Flat modules of finite presentation are locally direct summands of finite free modules
 
-Stacks 08BL says that a flat sheaf of `O_X`-modules of finite presentation on a ringed space is,
-locally on `X`, a direct summand of a finite free module; the retraction it produces lives over
-the *slice* sheaf of rings `O_X|_V` on `Over V`. The predicate that the strictly perfect
-complexes of Tag 08C5 are built from, `StrictlyPerfect.IsDirectSummandOfFiniteFree`, instead
-asks for a retraction against `O_Y^{⊕n}` for a ringed space `Y`, and the perfectness criterion
-of Tag 08CP consumes it on the open subspace `X|_V`. This file connects the two.
+## Main definitions
+
+* `DCAG.Cohomology.OpcyclesFiniteFreeSummand.equivRestrictFreeIso`: the free module of rank `n` over
+  an open `V` corresponds to `O^{⊕ n}` on the open subspace `X|_V`.
 
 ## Main results
 
-* `DCAG.Cohomology.OpcyclesFiniteFreeSummand.equivRestrictFreeIso`: the slice-to-subspace
-  equivalence carries the free module on `ULift (Fin n)` to `O_{X|_V}^{⊕n}`.
-* `DCAG.Cohomology.OpcyclesFiniteFreeSummand`
-  `.exists_isDirectSummandOfFiniteFree_restrict_of_isFlat`: **Stacks 08BL in the shape Tag 08CP
-  consumes it.**
-
-## Implementation notes
-
-The identification of the two targets is a composite of four isomorphisms, three of which are
-already in the trees and the fourth of which is `Iso.refl`:
-`DCAG.SheafOfModules.SliceFinite.freeOverIso` identifies the free module on a finite index type
-over the slice sheaf of rings with the restriction to the slice of the free module on `X`;
-`AlgebraicGeometry.RingedSpace.PseudoCoherence.overFunctorIsoRestrictModules` is the (definitional)
-identification of restriction to the slice followed by the slice-to-subspace equivalence with
-restriction to the open subspace; `AlgebraicGeometry.RingedSpace.finiteFreeIsoFree`
-identifies `O_X^{⊕n}` with the free module on `ULift (Fin n)`; and
-`AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictModulesFiniteFreeIso` says restriction
-preserves finite free modules.
-
-The finite-presentation hypothesis is a named instance binder and is handed to Stacks 08BL as an
-explicit argument: the two definitionally equal spellings of the structure sheaf of rings of a
-ringed space are not interchangeable for typeclass synthesis, and an explicit application is
-checked at default transparency, where they are.
+* `DCAG.Cohomology.OpcyclesFiniteFreeSummand.exists_isDirectSummandOfFiniteFree_restrict_of_isFlat`:
+  a flat module of finite presentation is locally a direct summand of a finite free module on an
+  open subspace.
 
 ## References
 
@@ -58,7 +74,7 @@ checked at default transparency, where they are.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry
-open StrictlyPerfect AlgebraicGeometry.RingedSpace.PseudoCoherence
+open StrictlyPerfect AlgebraicGeometry.RingedSpace
 
 namespace DCAG.Cohomology.OpcyclesFiniteFreeSummand
 
@@ -66,8 +82,8 @@ universe u
 
 variable {X : RingedSpace.{u, u}}
 
-/-- **The slice-to-subspace equivalence carries the free module on `ULift (Fin n)` to the finite
-free module of rank `n` on the open subspace.** -/
+/-- The equivalence of modules over `V` with modules on the open subspace `X|_V` sends the free
+module of rank `n` to `O^{⊕ n}`. -/
 def equivRestrictFreeIso (X : RingedSpace.{u, u}) (V : Opens X.carrier) (n : ℕ) :
     (sheafOfModulesEquivRestrict.{u} X V).functor.obj
         (SheafOfModules.free (R := (structureSheafOfRings X).over V) (ULift.{u} (Fin n))) ≅
@@ -75,19 +91,18 @@ def equivRestrictFreeIso (X : RingedSpace.{u, u}) (V : Opens X.carrier) (n : ℕ
   (sheafOfModulesEquivRestrict.{u} X V).functor.mapIso
       (DCAG.SheafOfModules.SliceFinite.freeOverIso (Rs := structureSheafOfRings X) V
         (ULift.{u} (Fin n))) ≪≫
-    (restrictModules.{u} X V).mapIso
+    (restrictModules.{u, u, u} X V).mapIso
       (AlgebraicGeometry.RingedSpace.finiteFreeIsoFree X n).symm ≪≫
     restrictModulesFiniteFreeIso X V n
 
-/-- **Stacks 08BL in the shape the truncation criterion of Tag 08CP consumes.** A flat sheaf of
-`O_X`-modules of finite presentation is, on a neighbourhood `V` of any given point, a direct
-summand of a finite free module on the open subspace `X|_V`. -/
+/-- Every point has a neighbourhood `V` such that a given flat module of finite presentation is a
+direct summand of a finite free module on the open subspace `X|_V`. See [Stacks, Tag 08BL]. -/
 theorem exists_isDirectSummandOfFiniteFree_restrict_of_isFlat
     (M : OXMod.{u, u} X) [hfp : M.IsFinitePresentation]
     (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) M)
     (x : X.carrier) :
     ∃ V : Opens X.carrier, x ∈ V ∧
-      IsDirectSummandOfFiniteFree ((restrictModules.{u} X V).obj M) := by
+      IsDirectSummandOfFiniteFree ((restrictModules.{u, u, u} X V).obj M) := by
   obtain ⟨V, hxV, n, ⟨ρ⟩⟩ :=
     DCAG.SheafOfModules.isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation M
       (hfp₀ := hfp) hM x

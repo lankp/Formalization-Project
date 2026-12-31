@@ -5,11 +5,35 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InvertibleDerivedPerfect
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedTensor
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingPair
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.AffineDerivedPresentation
@@ -80,16 +104,16 @@ theorem isInvertible_tilde_obj_iff (R : CommRingCat.{u}) (N : DerivedCategory (M
   let _ := canonicalDerivedMonoidalStructure.{u, u} (R : Type u)
   let _ := derivedMonoidal (Spec R)
   refine isInvertible_obj_iff_of_tensorIso (tilde.functor R).mapDerivedCategory
-    (StandardModel.mapDerivedCategoryFullyFaithful R)
+    (tildeMapDerivedCategoryFullyFaithful R)
     (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso (Spec R).sheaf ≪≫
       (DCAG.Duality.derivedTildeUnitIsoStandard R).symm)
     (fun Y Z ↦ ((DCAG.SheafOfModules.derivedTensorMonoidalIso (Spec R).sheaf).app _).app _ ≪≫
       (DCAG.Duality.derivedTildeTensorIsoStandard R Y Z).symm) (fun L hL ↦ ?_) N
-  exact StandardModel.exists_iso_mapDerivedCategory R L
+  exact exists_iso_tilde_mapDerivedCategory R L
     (isQuasicoherent_homology_of_isInvertible _ L hL)
 
 attribute [local instance] preservesFiniteLimits_modulesPullback_of_flat
-  preservesFiniteColimits_modulesPullback pullback_additive
+  preservesFiniteColimits_modulesPullback Scheme.Modules.instAdditivePullback
 
 /-- For an isomorphism `f` of schemes with inverse `g`, `f^*g^*M ≅ M`. -/
 theorem nonempty_pullback_mapDerivedCategory_obj_iso {V W : Scheme.{u}} (f : V ≅ W)
@@ -107,8 +131,6 @@ end AlgebraicGeometry.Scheme.Modules
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -151,7 +173,8 @@ theorem isInvertible_representedAffineDerivedAssociated_obj_iff (T : BigFppfOver
 attribute [local instance]
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule
   AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
-  AlgebraicGeometry.preservesFiniteColimits_modulesPullback AlgebraicGeometry.pullback_additive
+  AlgebraicGeometry.preservesFiniteColimits_modulesPullback
+    AlgebraicGeometry.Scheme.Modules.instAdditivePullback
 
 /-- Let `V` be the affine scheme underlying `T`, with ring of functions `A`. If `N` in `D(A)`
 corresponds to `M` in `D(𝒪_V)`, the object of `D(𝒪_{h_T})` associated with `N` is the pullback of
@@ -198,7 +221,7 @@ theorem isInvertible_representedDerivedAssociatedModule_obj_iff (T : BigFppfOver
     (smallEtaleDerivedTensorProduct B S hS
       ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩).monoidal
   obtain ⟨e₁⟩ := Scheme.Modules.nonempty_pullback_mapDerivedCategory_obj_iso V.isoSpec M
-  obtain ⟨N, ⟨e₂⟩⟩ := StandardModel.exists_iso_mapDerivedCategory A
+  obtain ⟨N, ⟨e₂⟩⟩ := exists_iso_tilde_mapDerivedCategory A
     ((Scheme.Modules.pullback V.isoSpec.inv).mapDerivedCategory.obj M)
     (isQuasicoherent_homology_mapDerivedCategory (Scheme.Modules.pullback V.isoSpec.inv)
       (fun F hF ↦ DCAG.Modules.isQuasicoherent_pullback V.isoSpec.inv F hF) hM)

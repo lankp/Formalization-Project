@@ -6,6 +6,7 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerProdSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerWedgeQuotient
 public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.WedgeFiltrationGlobal
 import Preliminaries.Tags.EgaSgaAttribute

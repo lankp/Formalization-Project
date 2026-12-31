@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FinitePresentation/ClosedImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.IdealSheafSections.Basic
 public import SchemeTheory.MoreOnFlatness.SubschemeFinitePresentation
@@ -16,44 +19,8 @@ public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 /-!
 # Closed immersions of finite presentation
 
-A closed immersion of schemes is of finite presentation exactly when its ideal sheaf — the
-kernel of `𝒪_X ⟶ i_* 𝒪_Z`, read as a sheaf of `𝒪_X`-modules — is of finite type. So closed
-immersions of finite presentation correspond to quasi-coherent sheaves of ideals of finite type.
-
-## Main results
-
-* `AlgebraicGeometry.finitePresentation_iff_isFiniteType_idealSheaf`: the characterization of
-  finite presentation of a closed immersion by finite type of its ideal sheaf.
-
-## Implementation notes
-
-Both sides are tested on affine opens of the target, and they meet at the ideal of sections
-killed by the comorphism.
-
-On the finite-presentation side a closed immersion is an affine morphism, quasi-compact and
-quasi-separated, so finite presentation reduces to local finite presentation, which for an
-affine morphism is finite presentation of the map on sections over every affine open
-(`DCAG.Flatness.locallyOfFinitePresentation_iff_app`); that map is surjective, so it is of
-finite presentation exactly when its kernel is finitely generated.
-
-On the finite-type side the ideal sheaf is quasi-coherent
-(`DCAG.AlgebraicGeometry.ClosedImmersionTFAE.isQuasicoherent_idealSheaf`), and for a
-quasi-coherent module finite type is finiteness of the module of sections over every affine
-open: `isFiniteType_iff_forall_moduleFinite_sections`, which is
-`DCAG.AlgebraicGeometry.CoherentFinite.finite_sections` in one direction and condition (4) of
-[Stacks, Tag 01XZ] in the other.
-
-The two sides are joined by the inclusion of the ideal sheaf into the structure sheaf read on
-sections, which is injective (`DCAG.Conormal.Locality.idealSheaf_section_injective`) with image
-the sections killed by the comorphism
-(`DCAG.ClosedImmersion.exists_idealSheaf_section`): so the module of sections of the ideal
-sheaf over an open is the kernel ideal there, and finiteness of the one is finite generation of
-the other.
-
-The ideal sheaf is built over `structureSheafRing` of the underlying ringed
-space rather than over `AlgebraicGeometry.Scheme.ringCatSheaf`. The two agree, but not to the
-transparency instance search uses, so the proof names the ideal sheaf once as a term of
-`AlgebraicGeometry.Scheme.Modules` and works with that name throughout.
+* `AlgebraicGeometry.finitePresentation_iff_isFiniteType_idealSheaf`: a closed immersion is of
+  finite presentation if and only if its ideal sheaf is of finite type.
 
 ## References
 
@@ -69,8 +36,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A quasi-coherent `𝒪_X`-module is of finite type exactly when its module of sections over
-every affine open is finite. -/
+/-- A quasi-coherent module is of finite type if and only if its sections over every affine open
+form a finite module. -/
 private lemma isFiniteType_iff_forall_moduleFinite_sections {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] :
     SheafOfModules.IsFiniteType.{u, u, u} F ↔
@@ -82,13 +49,35 @@ private lemma isFiniteType_iff_forall_moduleFinite_sections {X : Scheme.{u}} (F 
   exact isFiniteTildeOn_of_finite_specModule F U hU
     (Module.Finite.equiv (specSectionsEquiv F hU).symm)
 
-/-- A closed immersion is of finite presentation if and only if its ideal sheaf is of finite type
-as a module over the structure sheaf of the target.
+/-- For a morphism `i` and an affine open `U`, the sections over `U` of the kernel of
+`𝒪_X ⟶ i_* 𝒪_Z` are a finite module if and only if the kernel of the map on sections over `U` is
+finitely generated. -/
+private theorem finite_sections_idealSheaf_iff_fg_ker {X Z : Scheme.{u}} (i : Z ⟶ X)
+    (U : X.affineOpens) :
+    Module.Finite Γ(X, U.1) Γ((kernel (SheafOfModules.unitToPushforwardObjUnit
+      (structureSheafHom i.toLRSHom.toShHom)) : X.Modules), U.1) ↔
+        (RingHom.ker (i.app U.1).hom).FG := by
+  let α := SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toLRSHom.toShHom)
+  let F : X.Modules := kernel α
+  let κ : Γ(F, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1) :=
+    { toFun := fun t => ((kernel.ι α).val.app (Opposite.op (U.1 : X.Opens))).hom t
+      map_add' := fun a b => map_add _ a b
+      map_smul' := fun r t =>
+        ((kernel.ι α).val.app (Opposite.op (U.1 : X.Opens))).hom.map_smul r t }
+  have hκ : (kernel.ι α ≫ α).val.app (Opposite.op U.1) = 0 :=
+    congrArg (fun k => k.val.app (Opposite.op U.1)) (kernel.condition α)
+  have hrange : LinearMap.range κ = RingHom.ker (i.app U.1).hom := by
+    refine le_antisymm ?_ fun s hs => ?_
+    · rintro s ⟨t, rfl⟩
+      exact congrArg (fun φ : _ ⟶ _ => ModuleCat.Hom.hom φ t) hκ
+    · exact DCAG.ClosedImmersion.exists_idealSheaf_section i U.1 s hs
+  let e := LinearEquiv.ofInjective κ (DCAG.Conormal.Locality.idealSheaf_section_injective i U.1)
+  rw [← hrange]
+  exact ⟨fun _ => Module.Finite.iff_fg.mp (.equiv e),
+    fun h => have := Module.Finite.iff_fg.mpr h; .equiv e.symm⟩
 
-This is the module-theoretic encoding of **Stacks 01TV**. The tag is registered on
-`AlgebraicGeometry.finitePresentation_iff_fg_ker`, which states the same equivalence with the
-kernel ideal finitely generated on each affine open; the two are one node in two encodings, so
-only one of them carries the tag. -/
+/-- A closed immersion is of finite presentation if and only if its ideal sheaf is a module of
+finite type (compare Stacks 01TV). -/
 @[ega "IV 1.4.5" "closed immersion case"]
 public theorem finitePresentation_iff_isFiniteType_idealSheaf {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] :
@@ -98,31 +87,8 @@ public theorem finitePresentation_iff_isFiniteType_idealSheaf {X Z : Scheme.{u}}
   let F : X.Modules := kernel α
   have hqc : F.IsQuasicoherent :=
     DCAG.AlgebraicGeometry.ClosedImmersionTFAE.isQuasicoherent_idealSheaf i
-  have hcond : ∀ (U : X.Opens) (t : Γ(F, U)),
-      (i.app U).hom (((kernel.ι α).val.app (Opposite.op U)).hom t) = 0 := by
-    intro U t
-    have h0 : (kernel.ι α ≫ α).val.app (Opposite.op U) = 0 := by
-      rw [kernel.condition]
-      rfl
-    exact congrArg (fun φ : _ ⟶ _ => ModuleCat.Hom.hom φ t) h0
-  have key : ∀ U : X.affineOpens,
-      Module.Finite Γ(X, U.1) Γ(F, U.1) ↔ (RingHom.ker (i.app U.1).hom).FG := by
-    intro U
-    let κ : Γ(F, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1) :=
-      { toFun := fun t => ((kernel.ι α).val.app (Opposite.op (U.1 : X.Opens))).hom t
-        map_add' := fun a b => map_add _ a b
-        map_smul' := fun r t =>
-          ((kernel.ι α).val.app (Opposite.op (U.1 : X.Opens))).hom.map_smul r t }
-    have hinj : Function.Injective κ :=
-      DCAG.Conormal.Locality.idealSheaf_section_injective i U.1
-    have hrange : LinearMap.range κ = RingHom.ker (i.app U.1).hom := by
-      refine le_antisymm ?_ fun s hs => ?_
-      · rintro s ⟨t, rfl⟩
-        exact hcond U.1 t
-      · exact DCAG.ClosedImmersion.exists_idealSheaf_section i U.1 s hs
-    rw [← hrange]
-    exact ⟨fun _ => Module.Finite.iff_fg.mp (.equiv (LinearEquiv.ofInjective κ hinj)),
-      fun h => have := Module.Finite.iff_fg.mpr h; .equiv (LinearEquiv.ofInjective κ hinj).symm⟩
+  have key (U : X.affineOpens) : Module.Finite Γ(X, U.1) Γ(F, U.1) ↔
+      (RingHom.ker (i.app U.1).hom).FG := finite_sections_idealSheaf_iff_fg_ker i U
   refine Iff.trans ?_ (Iff.rfl : SheafOfModules.IsFiniteType.{u, u, u} F ↔
     (DCAG.ClosedImmersion.idealSheaf i.toLRSHom.toShHom).IsFiniteType)
   rw [isFiniteType_iff_forall_moduleFinite_sections F,

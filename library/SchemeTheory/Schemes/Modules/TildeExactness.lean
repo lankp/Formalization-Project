@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/TildeExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,23 +13,20 @@ public import Preliminaries.SheavesOfModules.Exactness
 public import SchemeTheory.Schemes.Affine.Functoriality
 
 /-!
-# Exactness of the affine associated-sheaf functor
+# Exactness of the associated sheaf on an affine scheme
 
-For a commutative ring `R`, the functor `M ↦ M̃` from `R`-modules to sheaves of modules on
-`Spec R` is exact. Right exactness is already available: the functor is a left adjoint, by the
-adjunction with global sections. This file supplies the other half, preservation of finite
-limits.
+For a commutative ring `R`, the functor `M ↦ M̃` from `R`-modules to sheaves of modules on `Spec R`
+is exact.  It is a left adjoint; here it is shown to preserve finite limits.
 
 ## Main results
 
-* `AlgebraicGeometry.tilde.preservesFiniteLimits`: the functor `M ↦ M̃` preserves finite limits.
+* `AlgebraicGeometry.tilde.preservesFiniteLimits`
 
 ## Implementation notes
 
-The codomain of `AlgebraicGeometry.tilde.functor` is `(Spec R).Modules`, which is a
-non-reducible definition wrapping `SheafOfModules (Spec R).ringCatSheaf`. The stalkwise
-exactness criterion is stated for the latter, so the functor is reinterpreted there before the
-criterion is applied.
+The criterion for exactness on stalks is stated for `SheafOfModules (Spec R).ringCatSheaf`, of which
+`(Spec R).Modules` is a non-reducible copy; `sheafOfModulesFunctor` is the functor with values in
+the former.
 
 ## References
 
@@ -55,51 +53,34 @@ private instance sheafOfModulesFunctorAdditive (R : CommRingCat.{u}) :
     change tilde.map (f + g) = tilde.map f + tilde.map g
     exact tilde.map_add f g
 
-/-- The functor associating to an `R`-module the sheaf `M̃` on `Spec R` preserves finite limits.
-Together with its left-adjointness this is its exactness. -/
+/-- The map that `M ↦ M̃` induces on the stalks at `y` is the localization at `y`. -/
+private theorem stalkFunctor_map_sheafOfModulesFunctor {R : CommRingCat.{u}} {M N : ModuleCat.{u} R}
+    (f : M ⟶ N) (y : PrimeSpectrum.Top R) :
+    ((TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
+        (Scheme.Modules.Hom.mapPresheaf (tilde.map f)) : _ → _) =
+      IsLocalizedModule.map y.asIdeal.primeCompl (tilde.toStalk M y).hom (tilde.toStalk N y).hom
+        f.hom :=
+  funext (tilde.toStalk_map f y)
+
+/-- The functor `M ↦ M̃` preserves exact sequences. -/
+private theorem exact_map_sheafOfModulesFunctor {R : CommRingCat.{u}}
+    {S : ShortComplex (ModuleCat.{u} R)} (hS : S.Exact) :
+    (S.map (sheafOfModulesFunctor R)).Exact := by
+  refine (SheafOfModules.exact_iff_stalkShortComplex_exact (Spec R).ringCatSheaf _).2
+    fun (y : PrimeSpectrum.Top R) ↦ (ShortComplex.ab_exact_iff_function_exact _).2 ?_
+  have : y.asIdeal.IsPrime := y.isPrime
+  have h := IsLocalizedModule.map_exact y.asIdeal.primeCompl (tilde.toStalk S.X₁ y).hom
+    (tilde.toStalk S.X₂ y).hom (tilde.toStalk S.X₃ y).hom S.f.hom S.g.hom
+    ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact S).mp hS)
+  rw [← stalkFunctor_map_sheafOfModulesFunctor, ← stalkFunctor_map_sheafOfModulesFunctor] at h
+  exact h
+
+/-- The functor `M ↦ M̃` from `R`-modules to sheaves of modules on `Spec R` preserves finite
+limits. -/
 instance preservesFiniteLimits (R : CommRingCat.{u}) :
     PreservesFiniteLimits (tilde.functor R) := by
-  have hExact : ∀ (S : ShortComplex (ModuleCat.{u} R)), S.Exact →
-      (S.map (sheafOfModulesFunctor R)).Exact := by
-    intro S hS
-    apply (SheafOfModules.exact_iff_stalkShortComplex_exact (Spec R).ringCatSheaf
-      (S.map (sheafOfModulesFunctor R))).2
-    intro x
-    let y : PrimeSpectrum.Top R := x
-    change (SheafOfModules.stalkShortComplex (Spec R).ringCatSheaf
-      (S.map (sheafOfModulesFunctor R)) y).Exact
-    let U := SheafOfModules.stalkShortComplex (Spec R).ringCatSheaf
-      (S.map (sheafOfModulesFunctor R)) y
-    have : y.asIdeal.IsPrime := y.isPrime
-    let f₁ := (tilde.toStalk S.X₁ y).hom
-    let f₂ := (tilde.toStalk S.X₂ y).hom
-    let f₃ := (tilde.toStalk S.X₃ y).hom
-    have hex : Function.Exact
-        (IsLocalizedModule.map y.asIdeal.primeCompl f₁ f₂ S.f.hom)
-        (IsLocalizedModule.map y.asIdeal.primeCompl f₂ f₃ S.g.hom) :=
-      IsLocalizedModule.map_exact y.asIdeal.primeCompl f₁ f₂ f₃ S.f.hom S.g.hom
-        ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact S).mp hS)
-    have hf : (U.f : U.X₁ → U.X₂) = fun m ↦
-        IsLocalizedModule.map y.asIdeal.primeCompl f₁ f₂ S.f.hom m := by
-      funext m
-      change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
-        (Scheme.Modules.Hom.mapPresheaf (tilde.map S.f))) m = _
-      exact tilde.toStalk_map S.f y m
-    have hg : (U.g : U.X₂ → U.X₃) = fun m ↦
-        IsLocalizedModule.map y.asIdeal.primeCompl f₂ f₃ S.g.hom m := by
-      funext m
-      change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
-        (Scheme.Modules.Hom.mapPresheaf (tilde.map S.g))) m = _
-      exact tilde.toStalk_map S.g y m
-    apply (ShortComplex.ab_exact_iff_function_exact U).2
-    intro m
-    constructor
-    · intro hm
-      obtain ⟨n, hn⟩ := (hex m).mp ((congrFun hg m).symm.trans hm)
-      exact ⟨n, (congrFun hf n).trans hn⟩
-    · rintro ⟨n, rfl⟩
-      simp
-  have hlim := ((Functor.exact_tfae (sheafOfModulesFunctor R)).out 2 4).mp hExact
-  exact hlim.1
+  have h := ((Functor.exact_tfae (sheafOfModulesFunctor R)).out 2 4).mp
+    fun _ ↦ exact_map_sheafOfModulesFunctor
+  exact h.1
 
 end AlgebraicGeometry.tilde

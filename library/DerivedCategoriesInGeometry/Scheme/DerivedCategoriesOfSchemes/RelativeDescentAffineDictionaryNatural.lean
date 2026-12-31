@@ -1,24 +1,37 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentAffineDictionaryNatural.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineDictionary
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineCase
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineAvatar
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineDictionary
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectArrowIso
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
 
 /-!
-# The affine case of Stacks 0DI7, unconditionally
+# The affine case of [Stacks, Tag 0DI7], unconditionally
 
-Over an affine open `V₀ ⊆ X₀` lying over an affine open `W₀ ⊆ S₀`, the stages and the limit of
-the restricted relative descent situation are the spectra of the algebras of Stacks 0DHX, and
-the identifications of their derived morphism sets with derived morphism sets over those
-algebras commute with the transition maps and the comparison maps. Stacks 0DHX then gives
-Stacks 0DI7 for the restriction to `V₀`.
+Over an affine open `V₀ ⊆ X₀` lying over an affine open `W₀ ⊆ S₀`, the stages and the limit of the
+restricted relative descent situation are the spectra of the algebras of [Stacks, Tag 0DHX], and
+the identifications of their derived morphism sets with derived morphism sets over those algebras
+commute with the transition maps and the comparison maps. [Stacks, Tag 0DHX] then gives
+[Stacks, Tag 0DI7] for the restriction to `V₀`.
+
+## References
+
+* [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
+* [Stacks Project, Tag 09U7](https://stacks.math.columbia.edu/tag/09U7)
+* [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
+* [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
+* [Stacks Project, Tag 0DI0](https://stacks.math.columbia.edu/tag/0DI0)
+* [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
 -/
 
 @[expose] public noncomputable section
@@ -36,10 +49,10 @@ universe u
 
 namespace CommRingCat
 
-/-- **The identification of a pushout with a tensor product is natural.** Given two pushout
-squares of commutative rings over the same `R ⟶ A`, a map `τ` of their other legs and a map `σ`
-of their vertices compatible with `τ` and with the two maps out of `A`, the identifications of
-the vertices with the tensor products carry `τ ⊗ A` to `σ`. -/
+/-- The identification of a pushout with a tensor product is natural. Given two pushout squares of
+commutative rings over the same `R ⟶ A`, a map `τ` of their other legs and a map `σ` of their
+vertices compatible with `τ` and with the two maps out of `A`, the identifications of the vertices
+with the tensor products carry `τ ⊗ A` to `σ`. -/
 theorem tensorMap_comp_isoIsPushout_hom {R A B B' : Type u} [CommRing R] [CommRing A]
     [CommRing B] [CommRing B'] [Algebra R A] [Algebra R B] [Algebra R B'] (τ : B →ₐ[R] B')
     {C C' : CommRingCat.{u}} {inl : of B ⟶ C} {inr : of A ⟶ C} {inl' : of B' ⟶ C'}
@@ -80,7 +93,7 @@ variable (W₀ : (D.descent.system.obj (op D.descent.base)).Opens)
   (V₀ : D.X₀.left.Opens) (hV₀ : IsAffineOpen V₀) (hVW : V₀ ≤ D.X₀.hom ⁻¹ᵁ W₀)
   (hW₀ : IsAffineOpen W₀)
 
-/-- **The identification `Rᵢ ⊗_{R₀} A₀ ≅ Γ(Vᵢ)` is compatible with the transition maps.** -/
+/-- The identification `Rᵢ ⊗_{R₀} A₀ ≅ Γ(Vᵢ)` is compatible with the transition maps. -/
 theorem stageAlgebraIsoSections_transition {i j : D.LaterIndex} (h : i ≤ j) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -104,7 +117,7 @@ theorem stageAlgebraIsoSections_transition {i j : D.LaterIndex} (h : i ≤ j) :
       rw [Scheme.Hom.comp_appTop] at this
       exact this)
 
-/-- **The identification `R ⊗_{R₀} A₀ ≅ Γ(V)` is compatible with the comparison maps.** -/
+/-- The identification `R ⊗_{R₀} A₀ ≅ Γ(V)` is compatible with the comparison maps. -/
 theorem limitAlgebraIsoSections_comparison (i : D.LaterIndex) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -151,7 +164,7 @@ private theorem iso_inv_comp_eq_spec_map_comp_inv {X V : Scheme} {P A B : CommRi
     Category.assoc]
   exact congrArg (_ ≫ ·) (Spec.map_comp _ _).symm
 
-/-- **The stages are spectra compatibly with the transition maps.** -/
+/-- The stages are spectra compatibly with the transition maps. -/
 theorem stageSpecIso_inv_transition {i j : D.LaterIndex} (h : i ≤ j) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -167,7 +180,7 @@ theorem stageSpecIso_inv_transition {i j : D.LaterIndex} (h : i ≤ j) :
   exact spec_map_comp_isoSpec_trans_inv _ _ _ _
     (D.stageAlgebraIsoSections_transition W₀ V₀ hV₀ hVW hW₀ h)
 
-/-- **The limit is a spectrum compatibly with the comparison maps.** -/
+/-- The limit is a spectrum compatibly with the comparison maps. -/
 theorem limitSpecIso_inv_comparison (i : D.LaterIndex) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -193,7 +206,8 @@ def fixedSpecIso : V₀.toScheme ≅ Spec (CommRingCat.of (ULift.{u} Γ(V₀.toS
   have : IsAffine V₀.toScheme := hV₀
   Scheme.isoSpec V₀.toScheme ≪≫ Scheme.Spec.mapIso (D.fixedRingLiftIso V₀).op
 
-/-- The ring map `ULift A₀ ⟶ Rᵢ ⊗_{R₀} A₀` along which Stacks 0DHX extends objects to a stage. -/
+/-- The ring map `ULift A₀ ⟶ Rᵢ ⊗_{R₀} A₀` along which [Stacks, Tag 0DHX] extends objects to a
+stage. -/
 def stageRingMap (i : D.LaterIndex) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
@@ -205,7 +219,7 @@ def stageRingMap (i : D.LaterIndex) :
   CommRingCat.ofHom (PseudoCoherence.liftBaseToStageMap (D.baseRingAlgDiagram W₀)
     Γ(V₀.toScheme, ⊤) i)
 
-/-- The ring map `ULift A₀ ⟶ R ⊗_{R₀} A₀` along which Stacks 0DHX extends objects to the
+/-- The ring map `ULift A₀ ⟶ R ⊗_{R₀} A₀` along which [Stacks, Tag 0DHX] extends objects to the
 limit. -/
 def limitRingMap :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
@@ -270,7 +284,7 @@ variable (W₀ : (D.descent.system.obj (op D.descent.base)).Opens)
   (hW₀ : IsAffineOpen W₀)
   (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
 
-/-- **The affine dictionary of Stacks 0DI7, from ring-level avatars over `V₀`.** -/
+/-- The affine dictionary of [Stacks, Tag 0DI7], from ring-level avatars over `V₀`. -/
 def affineDerivedHomEquivOfLiftedAvatar
     (𝕂 𝕃 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
     (h𝕂 : DCAG.PseudoCoherence.IsPseudoCoherent 𝕂)
@@ -294,15 +308,17 @@ def affineDerivedHomEquivOfLiftedAvatar
   isPseudoCoherent_moduleFst := h𝕂
   hasFiniteTorDimension_moduleSnd := h𝕃
   stageEquiv i :=
-    StandardModel.stageDictionary (D.fixedSpecIso V₀ hV₀) (D.stageSpecIso W₀ V₀ hV₀ hVW hW₀ i)
+    StandardModel.derivedPullbackHomEquivOfIsoSpec (D.fixedSpecIso V₀ hV₀)
+      (D.stageSpecIso W₀ V₀ hV₀ hVW hW₀ i)
       ((D.restrict V₀ hV₀.isCompact).toFixedStage i) (D.stageRingMap W₀ V₀ hVW i)
       (D.stageSpecIso_inv_comp_toFixedStage W₀ V₀ hV₀ hVW hW₀ i) eK eL
   limitEquiv :=
-    StandardModel.stageDictionary (D.fixedSpecIso V₀ hV₀) (D.limitSpecIso W₀ V₀ hV₀ hVW hW₀)
+    StandardModel.derivedPullbackHomEquivOfIsoSpec (D.fixedSpecIso V₀ hV₀)
+      (D.limitSpecIso W₀ V₀ hV₀ hVW hW₀)
       ((D.restrict V₀ hV₀.isCompact).limitToFixedStage) (D.limitRingMap W₀ V₀ hVW)
       (D.limitSpecIso_inv_comp_limitToFixedStage W₀ V₀ hV₀ hVW hW₀) eK eL
 
-/-- **The affine dictionary of Stacks 0DI7 is natural.** -/
+/-- The affine dictionary of [Stacks, Tag 0DI7] is natural. -/
 theorem isNatural_affineDerivedHomEquivOfLiftedAvatar
     (𝕂 𝕃 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
     (h𝕂 : DCAG.PseudoCoherence.IsPseudoCoherent 𝕂)
@@ -323,8 +339,8 @@ theorem isNatural_affineDerivedHomEquivOfLiftedAvatar
     (D.affineDerivedHomEquivOfLiftedAvatar W₀ V₀ hV₀ hVW hW₀ K₀ L₀ 𝕂 𝕃 h𝕂 h𝕃 eK eL).IsNatural := by
   let : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
     ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
-  refine ⟨fun {i j} f φ => ?_, fun i φ => ?_⟩
-  · exact StandardModel.stageDictionary_naturality (D.fixedSpecIso V₀ hV₀)
+  refine ⟨fun {i j} f φ ↦ ?_, fun i φ ↦ ?_⟩
+  · exact StandardModel.derivedPullbackHomEquivOfIsoSpec_naturality (D.fixedSpecIso V₀ hV₀)
       (D.stageSpecIso W₀ V₀ hV₀ hVW hW₀ i) (D.stageSpecIso W₀ V₀ hV₀ hVW hW₀ j)
       ((D.restrict V₀ hV₀.isCompact).toFixedStage i) ((D.restrict V₀ hV₀.isCompact).toFixedStage j)
       (D.stageRingMap W₀ V₀ hVW i) (D.stageRingMap W₀ V₀ hVW j)
@@ -335,7 +351,7 @@ theorem isNatural_affineDerivedHomEquivOfLiftedAvatar
       (CommRingCat.ofHom (PseudoCoherence.stageMap (D.baseRingAlgDiagram W₀) Γ(V₀.toScheme, ⊤) f))
       (D.stageRingMap_comp_stageMap W₀ V₀ hVW f)
       (D.stageSpecIso_inv_transition W₀ V₀ hV₀ hVW hW₀ (leOfHom f)) φ
-  · exact StandardModel.stageDictionary_naturality (D.fixedSpecIso V₀ hV₀)
+  · exact StandardModel.derivedPullbackHomEquivOfIsoSpec_naturality (D.fixedSpecIso V₀ hV₀)
       (D.stageSpecIso W₀ V₀ hV₀ hVW hW₀ i) (D.limitSpecIso W₀ V₀ hV₀ hVW hW₀)
       ((D.restrict V₀ hV₀.isCompact).toFixedStage i)
       ((D.restrict V₀ hV₀.isCompact).limitToFixedStage)
@@ -349,12 +365,11 @@ theorem isNatural_affineDerivedHomEquivOfLiftedAvatar
       (D.stageRingMap_comp_stageToLimitMap W₀ V₀ hVW i)
       (D.limitSpecIso_inv_comparison W₀ V₀ hV₀ hVW hW₀ i) φ
 
-/-- **The avatar of a pseudo-coherent object is pseudo-coherent.** This is Stacks 09U7 along
-`V₀ ⟶ X₀` and along `Scheme.isoSpec`, followed by Stacks 08E7 on `Spec Γ(V₀)`. -/
+/-- The avatar of a pseudo-coherent object is pseudo-coherent. -/
 theorem isPseudoCoherent_of_isAvatarOver
     (hK₀ : RingedSpace.IsPseudoCoherent (X := D.X₀.left.toRingedSpace) K₀)
     (𝕂 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
-    (h : IsAvatarOver D.X₀.left V₀ hV₀ K₀ 𝕂) :
+    (h : IsDerivedTildeOver D.X₀.left V₀ hV₀ K₀ 𝕂) :
     DCAG.PseudoCoherence.IsPseudoCoherent 𝕂 := by
   have : IsAffine V₀.toScheme := hV₀
   obtain ⟨e⟩ := h
@@ -377,9 +392,9 @@ theorem isPseudoCoherent_of_isAvatarOver
     h4.of_iso ((tilde.functor Γ(V₀.toScheme, ⊤)).mapDerivedCategoryFactors.app M)
   exact ((RingedSpace.isPseudoCoherent_tilde_iff M).1 h2).ofIso eM
 
-/-- **The avatar over `V₀` read over the universe-lifted ring of sections.** -/
+/-- The avatar over `V₀` read over the universe-lifted ring of sections. -/
 theorem nonempty_liftedAvatarIso (𝕂 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
-    (e : IsAvatarOver D.X₀.left V₀ hV₀ K₀ 𝕂) :
+    (e : IsDerivedTildeOver D.X₀.left V₀ hV₀ K₀ 𝕂) :
     Nonempty ((derivedPullback (D.fixedSpecIso V₀ hV₀).inv.toLRSHom.toShHom).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj K₀) ≅
       derivedTildeObj (CommRingCat.of (ULift.{u} Γ(V₀.toScheme, ⊤)))
@@ -397,47 +412,45 @@ theorem nonempty_liftedAvatarIso (𝕂 : DerivedCategory (ModuleCat.{u} Γ(V₀.
         ((totalDerivedRestrictExtendScalarsSelfIso.{u, u}
           (ULift.ringEquiv : ULift.{u} Γ(V₀.toScheme, ⊤) ≃+* Γ(V₀.toScheme, ⊤))).app 𝕂).symm) ≪≫
     (derivedPullback σ.inv.toLRSHom.toShHom).mapIso
-      ((StandardModel.affinePullbackComparison _ _ (D.fixedRingLiftIso V₀).hom).app N).symm ≪≫
+      ((affinePullbackComparison _ _ (D.fixedRingLiftIso V₀).hom).app N).symm ≪≫
     (DCAG.DerivedPullback.schemeFactorIso σ.inv σ.hom (𝟙 _) σ.inv_hom_id).app _ ≪≫
     (DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackIdIso _).app _⟩
 
 include hW₀ in
-/-- **The avatar of an object of finite Tor dimension over `W₀` has finite Tor dimension over
-`Γ(W₀)`.** The Tor-dimension clause of Stacks 0DI0 for `V₀ ⟶ W₀` transports along the
-isomorphism of arrows with `Spec Γ(V₀) ⟶ Spec Γ(W₀)`, where it is Stacks 0DHY. -/
+/-- The avatar of an object of finite Tor dimension over `W₀` has finite Tor dimension over `Γ(W₀)`.
+The Tor-dimension clause of [Stacks, Tag 0DI0] for `V₀ ⟶ W₀` transports along the isomorphism of
+arrows with `Spec Γ(V₀) ⟶ Spec Γ(W₀)`, where it is [Stacks, Tag 0DHY]. -/
 theorem hasFiniteTorDimension_of_isAvatarOver
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀)))
     (𝕃 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
-    (h : IsAvatarOver D.X₀.left V₀ hV₀ L₀ 𝕃) :
+    (h : IsDerivedTildeOver D.X₀.left V₀ hV₀ L₀ 𝕃) :
     (letI : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
       ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
     HasFiniteTorDimensionCanonical Γ(W₀.toScheme, ⊤)
       ((ModuleCat.restrictScalars
         (algebraMap Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤))).mapDerivedCategory.obj 𝕃)) := by
-  let : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) :=
-    ((D.X₀.hom.resLE W₀ V₀ hVW).appTop).hom.toAlgebra
+  let f := D.X₀.hom.resLE W₀ V₀ hVW
+  let : Algebra Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤) := f.appTop.hom.toAlgebra
   have : IsAffine V₀.toScheme := hV₀
   have : IsAffine W₀.toScheme := hW₀
-  obtain ⟨e⟩ := h
-  let f := D.X₀.hom.resLE W₀ V₀ hVW
   let ε := Scheme.forgetToRingedSpace.mapIso (Scheme.isoSpec V₀.toScheme)
   let E' := derivedTildeObj Γ(V₀.toScheme, ⊤) 𝕃
   have e1 : (derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀ ≅ (derivedPullback ε.hom).obj E' :=
     ((DCAG.Cohomology.TorAmplitude.derivedPullbackHomCompInvIso ε.symm).app _).symm ≪≫
-      (derivedPullback ε.hom).mapIso e
+      (derivedPullback ε.hom).mapIso h.some
   have h1 := RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_of_iso
     ((Scheme.Hom.derivedScalarRestriction f).mapIso e1) hL₀tor
   have h2 := RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_of_iso
-    (Scheme.Hom.derivedMatchingIso f (Spec.map f.appTop) (Scheme.Hom.ringedArrowIsoSpec f) E') h1
+    (Scheme.Hom.derivedScalarRestrictionPullbackIso f (Spec.map f.appTop)
+      (Scheme.Hom.ringedArrowIsoSpec f) E') h1
   have h3 := (RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_iso_iff
-    (Scheme.Hom.arrowInverseImageIso f (Spec.map f.appTop)
-      (Scheme.Hom.ringedArrowIsoSpec f)) _).1 h2
-  obtain ⟨M, ⟨eM⟩⟩ : (DerivedCategory.Q (C := ModuleCat.{u} Γ(V₀.toScheme, ⊤))).essImage 𝕃 :=
-    Functor.EssSurj.mem_essImage (F := DerivedCategory.Q) 𝕃
+    (Scheme.Hom.arrowInverseImageIso f _ (Scheme.Hom.ringedArrowIsoSpec f)) _).1 h2
+  obtain ⟨M, ⟨eM⟩⟩ := Functor.EssSurj.mem_essImage
+    (F := DerivedCategory.Q (C := ModuleCat.{u} Γ(V₀.toScheme, ⊤))) 𝕃
   have e2 : E' ≅ AffinePerfectDescent.tildeObj Γ(V₀.toScheme, ⊤) M :=
     derivedTildeObjMapIso _ eM.symm ≪≫
       (tilde.functor Γ(V₀.toScheme, ⊤)).mapDerivedCategoryFactors.app M
@@ -447,31 +460,28 @@ theorem hasFiniteTorDimension_of_isAvatarOver
     Γ(V₀.toScheme, ⊤) M).1 h4
   obtain ⟨a, b, hab⟩ :=
     (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ _).1 h5
+  let ρ := ModuleCat.restrictScalars (algebraMap Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤))
   exact (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ _).2
     ⟨a, b, AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-      (((ModuleCat.restrictScalars (algebraMap Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤))
-        ).mapDerivedCategoryFactors.app M).symm ≪≫
-        (ModuleCat.restrictScalars (algebraMap Γ(W₀.toScheme, ⊤) Γ(V₀.toScheme, ⊤))
-          ).mapDerivedCategory.mapIso eM) a b hab⟩
+      ((ρ.mapDerivedCategoryFactors.app M).symm ≪≫ ρ.mapDerivedCategory.mapIso eM) a b hab⟩
 
 include hW₀ in
-/-- **The affine ring-translation dictionary of Stacks 0DI7 holds.** Over an affine open `V₀` of
-`X₀` lying over an affine open `W₀` of `S₀`, for `K₀` pseudo-coherent and `L₀` with
-quasi-coherent cohomology whose restriction to `V₀` has, over `W₀`, the Tor-dimension clause of
-Stacks 0DI0, the identifications of the derived morphism sets over the stages and the limit with
-those over the algebras of Stacks 0DHX exist and are natural. -/
+/-- Let `V₀` be an affine open of `X₀` over an affine open `W₀` of `S₀`, let `K₀` be
+pseudo-coherent, and let `L₀` have quasi-coherent cohomology and restriction to `V₀` of finite Tor
+dimension over `W₀`. The derived morphism sets over the stages and the limit are naturally
+identified with those over the algebras of [Stacks, Tag 0DHX]. -/
 theorem affineRingTranslation_of_isAffineOpen_resLE
     (hK₀ : RingedSpace.IsPseudoCoherent (X := D.X₀.left.toRingedSpace) K₀)
     (hL₀qc : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor D.X₀.left.Modules n).obj L₀).IsQuasicoherent)
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀))) :
     D.AffineRingTranslation W₀ V₀ hV₀ hVW K₀ L₀ := by
-  obtain ⟨𝕂, hK⟩ := exists_isAvatarOver_of_isPseudoCoherent D.X₀.left V₀ hV₀ K₀ hK₀
-  obtain ⟨𝕃, hL⟩ := exists_isAvatarOver_of_isQuasicoherent D.X₀.left V₀ hV₀ L₀ hL₀qc
+  obtain ⟨𝕂, hK⟩ := exists_isDerivedTildeOver_of_isPseudoCoherent D.X₀.left V₀ hV₀ K₀ hK₀
+  obtain ⟨𝕃, hL⟩ := exists_isDerivedTildeOver_of_isQuasicoherent D.X₀.left V₀ hV₀ L₀ hL₀qc
   obtain ⟨eK⟩ := D.nonempty_liftedAvatarIso V₀ hV₀ K₀ 𝕂 hK
   obtain ⟨eL⟩ := D.nonempty_liftedAvatarIso V₀ hV₀ L₀ 𝕃 hL
   have h𝕂 := D.isPseudoCoherent_of_isAvatarOver V₀ hV₀ K₀ hK₀ 𝕂 hK
@@ -480,18 +490,18 @@ theorem affineRingTranslation_of_isAffineOpen_resLE
     eK eL⟩
 
 include hW₀ in
-/-- **Stacks 0DI7 over an affine open of `X₀` lying over an affine open of `S₀`.** If `K₀` is
+/-- [Stacks, Tag 0DI7] over an affine open of `X₀` lying over an affine open of `S₀`. If `K₀` is
 pseudo-coherent and `L₀` has quasi-coherent cohomology sheaves and, restricted to `V₀`, the
-Tor-dimension clause of Stacks 0DI0 over `W₀`, then the colimit over the stages of the derived
-morphism sets between the derived pullbacks of `K₀|_{V₀}` and `L₀|_{V₀}` is the derived morphism
-set over the limit. -/
+Tor-dimension clause of [Stacks, Tag 0DI0] over `W₀`, then the colimit over the stages of the
+derived morphism sets between the derived pullbacks of `K₀|_{V₀}` and `L₀|_{V₀}` is the derived
+morphism set over the limit. -/
 theorem restrictHomDescent_of_isAffineOpen_resLE
     (hK₀ : RingedSpace.IsPseudoCoherent (X := D.X₀.left.toRingedSpace) K₀)
     (hL₀qc : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor D.X₀.left.Modules n).obj L₀).IsQuasicoherent)
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀))) :
     D.RestrictHomDescent K₀ L₀ V₀ hV₀.isCompact :=
@@ -500,7 +510,4 @@ theorem restrictHomDescent_of_isAffineOpen_resLE
 
 end Dictionary
 
-
 end AlgebraicGeometry.RelativeDescentSituation
-
-end

@@ -2,50 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NonvanishingPullback/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.TensorProduct.Quotient
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
-# Base change of a local ring detects the maximal-ideal submodule
-
-For a local homomorphism of local rings `A → B` and an `A`-module `M`, an element `m` of `M`
-lies in `𝔪_A · M` exactly when `1 ⊗ m` lies in `𝔪_B · (B ⊗_A M)`.
-
-This is the algebraic content of Stacks Tag 0H78 — the inverse image of a nonvanishing locus is
-the nonvanishing locus of the pulled-back section — once the stalk of a module pullback has been
-identified with the base-changed stalk by Stacks Tag 0098. It is stated here, for plain rings and
-modules, so that the geometric file carries no algebra.
+# Elements of `𝔪 M` under base change
 
 ## Main results
 
-* `DCAG.NonvanishingPullback.mem_maximalIdeal_smul_iff_one_tmul`: the equivalence.
-* `DCAG.NonvanishingPullback.mem_ideal_smul_top_iff_of_linearEquiv`: `I · ⊤` is preserved by a
-  linear equivalence, so the equivalence above can be read across any identification of the two
-  modules.
-
-## The route
-
-Both sides are recognised as the vanishing of a pure tensor over a residue field.
-
-* `m ∈ 𝔪_A · M` iff `(1 : κ_A) ⊗ m = 0`, because `κ_A ⊗_A M ≅ M / 𝔪_A M`
-  (`TensorProduct.quotTensorEquivQuotSMul`) carries `1 ⊗ m` to the class of `m`.
-* `1 ⊗ m ∈ 𝔪_B · (B ⊗_A M)` iff `(1 : κ_B) ⊗_B (1 ⊗_A m) = 0`, by the same equivalence for the
-  `B`-module `B ⊗_A M`.
-* The two are matched by cancelling the base change twice, through `B` and through `κ_A`
-  (`TensorProduct.AlgebraTensorModule.cancelBaseChange`), and by faithful flatness of the residue
-  field extension `κ_A → κ_B`, which is where `Module.FaithfullyFlat.one_tmul_eq_zero_iff` turns
-  vanishing over `κ_B` back into vanishing over `κ_A`.
-
-Locality of `A → B` enters exactly once, in the residue-field algebra: it is what makes `κ_A` act
-on `κ_B` at all, and hence what makes the last step available.
-
-## References
-
-* [Stacks Project, Tag 0H78](https://stacks.math.columbia.edu/tag/0H78)
+* `DCAG.NonvanishingPullback.mem_ideal_smul_top_iff_of_linearEquiv`: a linear equivalence `M ≃ N`
+  identifies `I • M` with `I • N`.
+* `DCAG.NonvanishingPullback.mem_maximalIdeal_smul_iff_one_tmul`: for a local homomorphism `A → B`
+  of local rings, `m` is in `𝔪_A M` if and only if `1 ⊗ m` is in `𝔪_B (B ⊗_A M)`.
 -/
 
 @[expose] public noncomputable section
@@ -68,16 +42,15 @@ private theorem apply_mem_ideal_smul_top {R M N : Type u} [CommSemiring R]
       Submodule.smul_mem_smul hr (Submodule.mem_top (x := e m))
   exact h hx
 
-/-- **`I · ⊤` is carried onto `I · ⊤` by a linear equivalence.** Membership of `x` in
-`I • (⊤ : Submodule R M)` is membership of `e x` in `I • (⊤ : Submodule R N)`. -/
+/-- Let `e : M ≃ N` be linear.  Then `x` is in `I • M` if and only if `e x` is in `I • N`. -/
 theorem mem_ideal_smul_top_iff_of_linearEquiv {R M N : Type u} [CommSemiring R]
     [AddCommMonoid M] [instM : Module R M] [AddCommMonoid N] [instN : Module R N] (I : Ideal R)
     (e : M ≃ₗ[R] N) (x : M) :
     x ∈ I • (⊤ : Submodule R M) ↔ e x ∈ I • (⊤ : Submodule R N) :=
-  ⟨apply_mem_ideal_smul_top I e.toLinearMap, fun h => by
+  ⟨apply_mem_ideal_smul_top I e.toLinearMap, fun h ↦ by
     simpa using apply_mem_ideal_smul_top I e.symm.toLinearMap h⟩
 
-/-- Membership in `𝔪 · M` is the vanishing of `1 ⊗ m` over the residue field. -/
+/-- An element `m` is in `𝔪 M` if and only if `1 ⊗ m = 0` over the residue field. -/
 private theorem mem_maximalIdeal_smul_top_iff_one_tmul_eq_zero {R M : Type u} [CommRing R]
     [IsLocalRing R] [AddCommGroup M] [Module R M] (m : M) :
     m ∈ IsLocalRing.maximalIdeal R • (⊤ : Submodule R M) ↔
@@ -87,9 +60,8 @@ private theorem mem_maximalIdeal_smul_top_iff_one_tmul_eq_zero {R M : Type u} [C
     (TensorProduct.quotTensorEquivQuotSMul M (IsLocalRing.maximalIdeal R)).map_eq_zero_iff]
   exact Iff.rfl
 
-/-- **Base change along a local homomorphism detects `𝔪 · M`.** For local rings `A` and `B` with
-`A → B` a local homomorphism and `M` an `A`-module, `m` lies in `𝔪_A · M` exactly when `1 ⊗ m`
-lies in `𝔪_B · (B ⊗_A M)`. -/
+/-- Let `A → B` be a local homomorphism of local rings and `M` an `A`-module.  Then `m` is in `𝔪_A
+M` if and only if `1 ⊗ m` is in `𝔪_B (B ⊗_A M)`. -/
 theorem mem_maximalIdeal_smul_iff_one_tmul {A B M : Type u} [CommRing A] [IsLocalRing A]
     [CommRing B] [IsLocalRing B] [instAlg : Algebra A B] [instLoc : IsLocalHom (algebraMap A B)]
     [AddCommGroup M] [instMod : Module A M] (m : M) :

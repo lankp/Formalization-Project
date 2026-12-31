@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Localization.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularLocalRings
@@ -13,8 +16,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.FibreDimension
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.AffineElementaryEtaleNeighborhood
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.Fibres.DimensionFieldFibre
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.Fibres.DimensionUpperSemicontinuity
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FibreDimension
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleGerm
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.CanonicalMorphism
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Regular
@@ -87,8 +89,6 @@ namespace DCAG.DirectImageLocalization
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -226,7 +226,7 @@ theorem exists_etaleGerm_mono (hX : IsDecentSpace B S hS X.1) (x : Pts X) :
     ∃ (s : EtaleGerm X x) (r : Representative s.localSpace),
       r.Represents (stalkClosedPoint s.point) ∧ Mono r.hom.hom ∧
         Mono (r.hom ≫ s.localHom).hom := by
-  obtain ⟨E, -, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS X.2 hX x
+  obtain ⟨E, -, -⟩ := exists_affine_elementaryEtaleNeighborhood B S hS X.2 hX x
   let s : EtaleGerm X x :=
     { U := E.scheme
       hom := ObjectProperty.homMk E.toSpace

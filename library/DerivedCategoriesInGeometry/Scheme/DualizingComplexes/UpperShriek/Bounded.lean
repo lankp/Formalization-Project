@@ -2,51 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/Bounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.PerfectCoextension
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.PolynomialExtension
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Preliminaries.MoreOnAlgebra.Dualizing.CoextendRestrictComparison.A72
+public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
+public import Preliminaries.CommutativeAlgebra.Ext.DerivedHomFiniteness
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.MoreOnAlgebra.Devissage.DerivedHomCoproductsLargeUniverse
+public import Preliminaries.MoreOnAlgebra.Dualizing.CoextendRestrictComparison.BoundedBelowCoherent
+public import Preliminaries.MoreOnAlgebra.Dualizing.CoextendRestrictComparison.HomologyExt
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
-public import Preliminaries.MoreOnAlgebra.Perfect.Module
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomFinite
 public import Preliminaries.MoreOnAlgebra.PerfectPresentation
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# Boundedness and coherence under algebraic upper shriek
+# Boundedness and coherence of the algebraic upper shriek
 
-For a finite type homomorphism `f : R →+* A` of Noetherian rings, the algebraic upper shriek
-functor of a polynomial presentation maps `D⁺(R)` into `D⁺(A)` and `D⁺_Coh(R)` into `D⁺_Coh(A)`;
-when `f` is perfect it also maps `D⁻(R)` into `D⁻(A)`, `D⁻_Coh(R)` into `D⁻_Coh(A)` and
-`Dᵇ_Coh(R)` into `Dᵇ_Coh(A)`.
+Let `f : R → A` be a homomorphism of finite type of Noetherian rings and `p` a polynomial
+presentation of `f`, with polynomial algebra `P`.  The upper shriek functor `f^!` of `p` takes
+`D⁺(R)` into `D⁺(A)` and `D⁺_Coh(R)` into `D⁺_Coh(A)`.  If `f` is perfect, it takes `D⁻(R)`,
+`D⁻_Coh(R)` and `Dᵇ_Coh(R)` into `D⁻(A)`, `D⁻_Coh(A)` and `Dᵇ_Coh(A)`.
 
 ## Main results
 
-* `Dualizing.PolynomialPresentation.upperShriekFunctor_isBoundedBelow` and
-  `Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBPlus` — [stacks 0BZK] (1).
-* `Dualizing.PolynomialPresentation.upperShriekFunctor_isBoundedAbove`,
-  `Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBMinus` and
-  `Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBBounded` — the same,
-  assuming instead that the target is perfect over the polynomial algebra of the presentation.
+* `Dualizing.PolynomialPresentation.upperShriekFunctor_isBoundedBelow`: `D⁺`.
+* `Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBPlus`: `D⁺_Coh`.
+* `Dualizing.PolynomialPresentation.upperShriekFunctor_isBoundedAbove`: `D⁻`, for `f` perfect.
+* `Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBMinus`: `D⁻_Coh`, for `f`
+  perfect.
+* `Dualizing.PolynomialPresentation.upperShriekFunctor_derivedCategoryBBounded`: `Dᵇ_Coh`, for `f`
+  perfect.
 
 ## Implementation notes
 
-Upper shriek is only defined up to isomorphism, so every statement is made for an arbitrary
-polynomial presentation; all the properties involved are invariant under isomorphism, so this is
-the strongest reading and it does not depend on [stacks 0BZJ].
-
-Coherent modules over a Noetherian ring are the finite ones, so `D^?_Coh` is
-`DerivedCategoryB.derivedCategoryB?` taken at the object property `Module.Finite`.
-
-Perfectness of `f` enters through its target being a perfect module over the polynomial algebra
-of the presentation, which is [stacks 068Y]; the two formulations are related by
-`Algebra.Perfect.exists_finite_projective_resolution`, read through [stacks 066Q].
+That `f` is perfect is stated as perfectness of `A` as a `P`-module; the two are equivalent by
+[Stacks, Tag 068Y].  Coherent modules over a Noetherian ring are the finite ones.
 
 ## References
 
+* [Stacks Project, Tag 068Y](https://stacks.math.columbia.edu/tag/068Y)
 * [Stacks Project, Tag 0BZK](https://stacks.math.columbia.edu/tag/0BZK)
 -/
 
@@ -64,33 +64,39 @@ variable {R A : Type u} [CommRing R] [CommRing A] {f : R →+* A}
 
 section BoundedBelow
 
-/-- Derived coextension of scalars along a ring homomorphism carries complexes concentrated in
-degrees `≥ n` to complexes concentrated in degrees `≥ n`. -/
+/-- If `X` lies in degrees `≥ n`, so does `RHom_R(A, X)`. -/
 theorem isGE_derivedHom_obj (g : R →+* A)
     (X : DerivedCategory (ModuleCat.{max v u} R)) (n : ℤ) (hX : X.IsGE n) :
     ((derivedHom.{u, v, u} g).obj X).IsGE n := by
   let F := ModuleCat.restrictScalars.{max v u} g
   let : Limits.PreservesFiniteLimits F := by
-    constructor; intro J _ _; constructor; intro G; infer_instance
+    constructor
+    intro J _ _
+    constructor
+    intro G
+    infer_instance
   let : Limits.PreservesFiniteColimits F := by
-    constructor; intro J _ _; constructor; intro G; infer_instance
+    constructor
+    intro J _ _
+    constructor
+    intro G
+    infer_instance
   let adj : F.mapDerivedCategory ⊣ derivedHom.{u, v, u} g :=
     Classical.choice (restrictScalarsDerived_adj_derivedHom.{u, v, u} g)
   let : X.IsGE n := hX
   change DerivedCategory.TStructure.t.IsGE ((derivedHom.{u, v, u} g).obj X) n
-  rw [DerivedCategory.TStructure.t.isGE_iff_orthogonal (n - 1) n (by omega)]
+  rw [DerivedCategory.TStructure.t.isGE_iff_orthogonal (n - 1) n (by lia)]
   intro Y hom hY
   let : Y.IsLE (n - 1) := hY
   let : (F.mapDerivedCategory.obj Y).IsLE (n - 1) := mapDerivedCategory_isLE F Y (n - 1)
   apply (adj.homEquiv Y X).symm.injective
   simpa using DerivedCategory.TStructure.t.zero
-    ((adj.homEquiv Y X).symm hom) (n - 1) n (by omega)
+    ((adj.homEquiv Y X).symm hom) (n - 1) n (by lia)
 
 namespace PolynomialPresentation
 
-/-- Algebraic upper shriek carries cohomologically bounded-below complexes to cohomologically
-bounded-below complexes. -/
-@[stacks 0BZK "(1), the statement that φ^! maps D⁺(R) into D⁺(A)"]
+/-- **The upper shriek functor of a polynomial presentation preserves `D⁺`.** -/
+@[stacks 0BZK "part (1)"]
 theorem upperShriekFunctor_isBoundedBelow (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)} (hK : DerivedCategoryB.IsBoundedBelow K) :
     DerivedCategoryB.IsBoundedBelow (p.upperShriekFunctor.{u, v}.obj K) := by
@@ -107,7 +113,7 @@ end BoundedBelow
 
 section Coherent
 
-/-- Shifting reindexes the cohomology modules, so finiteness of all of them is preserved. -/
+/-- If the cohomology modules of `X` are finite, so are those of its shifts. -/
 private theorem finiteCohomology_shift {B : Type u} [CommRing B]
     {X : DerivedCategory (ModuleCat.{max v u} B)}
     (hX : ∀ i : ℤ, Module.Finite B
@@ -119,12 +125,11 @@ private theorem finiteCohomology_shift {B : Type u} [CommRing B]
   have e : (F.shift i).obj ((shiftFunctor (DerivedCategory (ModuleCat.{max v u} B)) a).obj X) ≅
       (F.shift (a + i)).obj X := (F.shiftIso a i (a + i) rfl).app X
   have : Module.Finite B ((F.shift (a + i)).obj X) := by
-    rw [DerivedCategory.shift_homologyFunctor]; exact hX (a + i)
+    rw [DerivedCategory.shift_homologyFunctor]
+    exact hX (a + i)
   exact Module.Finite.equiv e.toLinearEquiv.symm
 
-/-- Derived coextension of scalars along a finite homomorphism of Noetherian rings carries
-bounded-below complexes with coherent cohomology to bounded-below complexes with coherent
-cohomology. -/
+/-- `RHom_R(A, -)` preserves `D⁺_Coh` for a finite homomorphism of Noetherian rings. -/
 private theorem derivedCategoryBPlus_derivedHom_obj [IsNoetherianRing R] [IsNoetherianRing A]
     (g : R →+* A) (hg : g.Finite) {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryBPlus
@@ -132,15 +137,14 @@ private theorem derivedCategoryBPlus_derivedHom_obj [IsNoetherianRing R] [IsNoet
     DerivedCategoryB.derivedCategoryBPlus
       (fun M : ModuleCat.{max v u} A ↦ Module.Finite A M) ((derivedHom.{u, v, u} g).obj K) :=
   isBoundedBelowCoherent_obj_rightDerivedCoextendScalars g hg (derivedHom.{u, v, u} g)
-    ((coextendScalarsToDerivedCategory g).totalRightDerivedUnit DerivedCategory.Qh
+    ((coextendScalarsToDerivedCategory.{u, v} g).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (ModuleCat.{max v u} R) (.up ℤ))) hK
 
 namespace PolynomialPresentation
 
-/-- Algebraic upper shriek along a finite type homomorphism of Noetherian rings carries
-bounded-below complexes with coherent cohomology to bounded-below complexes with coherent
-cohomology. -/
-@[stacks 0BZK "(1), the statement that φ^! maps D⁺_Coh(R) into D⁺_Coh(A)"]
+/-- **The upper shriek functor of a polynomial presentation of a homomorphism of Noetherian rings
+preserves `D⁺_Coh`.** -/
+@[stacks 0BZK "part (1)"]
 theorem upperShriekFunctor_derivedCategoryBPlus [IsNoetherianRing R] [IsNoetherianRing A]
     (p : PolynomialPresentation f) {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryBPlus
@@ -148,7 +152,6 @@ theorem upperShriekFunctor_derivedCategoryBPlus [IsNoetherianRing R] [IsNoetheri
     DerivedCategoryB.derivedCategoryBPlus
       (fun M : ModuleCat.{max v u} A ↦ Module.Finite A M)
       (p.upperShriekFunctor.{u, v}.obj K) := by
-  have hP : IsNoetherianRing p.Poly := inferInstance
   have hHom := derivedCategoryBPlus_derivedHom_obj p.toRingHom p.finite_toRingHom
     (p.derivedExtension_derivedCategoryBPlus hK)
   rw [p.upperShriekFunctor_obj K]
@@ -161,34 +164,9 @@ end Coherent
 
 section Perfect
 
-/-- A perfect module stays perfect after a universe lift. -/
-private theorem isPerfectModule_uLift {P : Type u} [CommRing P] (M : Type u) [AddCommGroup M]
-    [Module P M] (hM : DCAG.Perfect.IsPerfectModule (R := P) M) :
-    DCAG.Perfect.IsPerfectModule (R := P) (ULift.{v} M) := by
-  change DCAG.Perfect.IsPerfect
-    ((DerivedCategory.singleFunctor (ModuleCat.{u} P) 0).obj (ModuleCat.of P M)) at hM
-  obtain ⟨C, a, b, hGE, hLE, hfinite, hprojective, ⟨e⟩⟩ := hM
-  let U := ModuleCat.uliftFunctor.{v} P
-  let : U.Additive := inferInstance
-  let : Limits.PreservesFiniteLimits U := inferInstance
-  refine ⟨(U.mapHomologicalComplex (ComplexShape.up ℤ)).obj C, a, b, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [CochainComplex.isStrictlyGE_iff]
-    exact fun i hi ↦ U.map_isZero (C.isZero_of_isStrictlyGE a i hi)
-  · rw [CochainComplex.isStrictlyLE_iff]
-    exact fun i hi ↦ U.map_isZero (C.isZero_of_isStrictlyLE b i hi)
-  · intro i
-    let : Module.Finite P (C.X i) := hfinite i
-    exact Module.Finite.equiv (ULift.moduleEquiv : ULift.{v} (C.X i) ≃ₗ[P] C.X i).symm
-  · intro i
-    let : Module.Projective P (C.X i) := hprojective i
-    exact Module.Projective.of_equiv (ULift.moduleEquiv : ULift.{v} (C.X i) ≃ₗ[P] C.X i).symm
-  · exact ⟨((U.mapDerivedCategorySingleFunctor 0).app (ModuleCat.of P M)).symm ≪≫
-      U.mapDerivedCategory.mapIso e ≪≫ U.mapDerivedCategoryFactors.app C⟩
-
 namespace PolynomialPresentation
 
-/-- If the target is perfect over the polynomial algebra of a presentation, then so is its
-universe lift, viewed in degree `0` of the derived category of the polynomial algebra. -/
+/-- If `A` is perfect over `P`, then so is its lift to a larger universe, in degree zero. -/
 private theorem isPerfect_singleFunctor_uLift (p : PolynomialPresentation f)
     (hperf : letI : Module p.Poly A := Module.compHom A p.toRingHom
       DCAG.Perfect.IsPerfectModule (R := p.Poly) A) :
@@ -197,39 +175,35 @@ private theorem isPerfect_singleFunctor_uLift (p : PolynomialPresentation f)
         ((ModuleCat.restrictScalars p.toRingHom).obj (ModuleCat.of A (ULift.{v} A))))) := by
   let : Module p.Poly A := Module.compHom A p.toRingHom
   change DCAG.Perfect.IsPerfectModule (R := p.Poly) (ULift.{v} A)
-  exact isPerfectModule_uLift.{u, v} A hperf
+  exact DCAG.Perfect.isPerfectModule_ulift.{u, v} A hperf
 
-/-- The polynomial extension of a bounded-above complex lies in the `t`-structure's `minus`. -/
-private theorem minus_derivedExtension [IsNoetherianRing R] [IsNoetherianRing A]
+/-- If `K` is bounded above, then `K ⊗_R^L P` is in `D⁻(P)`. -/
+private theorem minus_derivedExtension
     (p : PolynomialPresentation f) {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.IsBoundedAbove K) :
-    haveI : IsNoetherianRing p.Poly := inferInstance
     (DerivedCategory.TStructure.t (C := ModuleCat.{max v u} p.Poly)).minus
       (p.derivedExtension.{u, v}.obj K) := by
   obtain ⟨b, hb⟩ := p.derivedExtension_isBoundedAbove.{u, v} hK
   exact ⟨b, (DerivedCategory.isLE_iff _ b).2 hb⟩
 
-/-- When the target is perfect over the polynomial algebra of the presentation, algebraic upper
-shriek carries cohomologically bounded-above complexes to cohomologically bounded-above
-complexes. -/
-theorem upperShriekFunctor_isBoundedAbove [IsNoetherianRing R] [IsNoetherianRing A]
+/-- **The upper shriek functor of a polynomial presentation preserves `D⁻` if `A` is perfect over
+`P`.** -/
+theorem upperShriekFunctor_isBoundedAbove
     (p : PolynomialPresentation f)
     (hperf : letI : Module p.Poly A := Module.compHom A p.toRingHom
       DCAG.Perfect.IsPerfectModule (R := p.Poly) A)
     {K : DerivedCategory (ModuleCat.{max v u} R)} (hK : DerivedCategoryB.IsBoundedAbove K) :
     DerivedCategoryB.IsBoundedAbove (p.upperShriekFunctor.{u, v}.obj K) := by
-  have hP : IsNoetherianRing p.Poly := inferInstance
   have hminus := p.minus_derivedExtension.{u, v} hK
-  obtain ⟨b, hb⟩ := derivedCoextendScalars_mem_minus.{u, v} p.toRingHom p.surjective
+  obtain ⟨b, hb⟩ := derivedCoextendScalars_mem_minus.{u, v} p.toRingHom
     (p.isPerfect_singleFunctor_uLift.{u, v} hperf) _ hminus
   rw [p.upperShriekFunctor_obj K]
   exact DerivedCategoryB.isBoundedAbove_shift (p.variableCount : ℤ)
     ⟨b, fun i hi ↦ (DerivedCategory.isLE_iff _ b).mp hb i hi⟩
 
-/-- When the target is perfect over the polynomial algebra of the presentation, algebraic upper
-shriek carries bounded-above complexes with coherent cohomology to bounded-above complexes with
-coherent cohomology. -/
-theorem upperShriekFunctor_derivedCategoryBMinus [IsNoetherianRing R] [IsNoetherianRing A]
+/-- **The upper shriek functor of a polynomial presentation of a homomorphism of Noetherian rings
+preserves `D⁻_Coh` if `A` is perfect over `P`.** -/
+theorem upperShriekFunctor_derivedCategoryBMinus [IsNoetherianRing R]
     (p : PolynomialPresentation f)
     (hperf : letI : Module p.Poly A := Module.compHom A p.toRingHom
       DCAG.Perfect.IsPerfectModule (R := p.Poly) A)
@@ -239,17 +213,15 @@ theorem upperShriekFunctor_derivedCategoryBMinus [IsNoetherianRing R] [IsNoether
     DerivedCategoryB.derivedCategoryBMinus
       (fun M : ModuleCat.{max v u} A ↦ Module.Finite A M)
       (p.upperShriekFunctor.{u, v}.obj K) := by
-  have hP : IsNoetherianRing p.Poly := inferInstance
-  have hHom := derivedCoextendScalars_finiteCohomology.{u, v} p.toRingHom p.surjective
+  have hHom := derivedCoextendScalars_finiteCohomology.{u, v} p.toRingHom
     (p.isPerfect_singleFunctor_uLift.{u, v} hperf) _ (p.minus_derivedExtension.{u, v} hK.1)
     (p.derivedExtension_derivedCategoryBMinus.{u, v} hK).2
   refine ⟨p.upperShriekFunctor_isBoundedAbove.{u, v} hperf hK.1, ?_⟩
   rw [p.upperShriekFunctor_obj K]
   exact finiteCohomology_shift hHom (p.variableCount : ℤ)
 
-/-- When the target is perfect over the polynomial algebra of the presentation, algebraic upper
-shriek carries bounded complexes with coherent cohomology to bounded complexes with coherent
-cohomology. -/
+/-- **The upper shriek functor of a polynomial presentation of a homomorphism of Noetherian rings
+preserves `Dᵇ_Coh` if `A` is perfect over `P`.** -/
 theorem upperShriekFunctor_derivedCategoryBBounded [IsNoetherianRing R] [IsNoetherianRing A]
     (p : PolynomialPresentation f)
     (hperf : letI : Module p.Poly A := Module.compHom A p.toRingHom

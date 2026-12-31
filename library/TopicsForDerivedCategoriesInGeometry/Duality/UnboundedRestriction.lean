@@ -10,7 +10,6 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardDirectSums
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.Summands
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
 public import Preliminaries.DerivedCategories.LocallySmallTransport
 public import TopicsForDerivedCategoriesInGeometry.Duality.ProperRestriction
@@ -114,7 +113,7 @@ private theorem isPseudoCoherent_isBoundedBelow_biprod_shift
     DerivedCategoryB.isBoundedBelow_of_iso eP.symm (DerivedCategoryB.isBoundedBelow_shift _ hPb)
   have hT := (ObjectProperty.ι (AlgebraicSpace.Dqc Z)).map_distinguished _
     (binaryBiproductTriangle_distinguished P (P⟦(1 : ℤ)⟧))
-  exact ⟨(RingedSite.isPseudoCoherent_of_distinguished_general
+  exact ⟨(RingedSite.isPseudoCoherent_of_distinguished
       (smallEtaleRingedSite B S hS Z.1 Z.2) _ hT).2.1 hPpc hP1pc,
     DerivedCategoryB.isBoundedBelow_mem_obj₂_of_distinguished _ hT hPb hP1b⟩
 
@@ -127,7 +126,7 @@ private theorem isPseudoCoherent_isBoundedBelow_cone
     (hE : AlgebraicSpace.IsPseudoCoherent Z E.obj ∧ DerivedCategoryB.IsBoundedBelow E.obj) :
     AlgebraicSpace.IsPseudoCoherent Z K.obj ∧ DerivedCategoryB.IsBoundedBelow K.obj := by
   have hTD := (ObjectProperty.ι (AlgebraicSpace.Dqc Z)).map_distinguished _ hT
-  exact ⟨(RingedSite.isPseudoCoherent_of_distinguished_general
+  exact ⟨(RingedSite.isPseudoCoherent_of_distinguished
       (smallEtaleRingedSite B S hS Z.1 Z.2) _ hTD).1 hc.1 hE.1,
     DerivedCategoryB.isBoundedBelow_mem_obj₂_of_distinguished _ (rot_of_distTriang _ hTD) hE.2
       (DerivedCategoryB.isBoundedBelow_shift _ hc.2)⟩
@@ -223,8 +222,8 @@ immersion): in a cartesian square `W = X ×_Z Y` with `g : X ⟶ Z` proper betwe
 and `v : Y ⟶ Z` a quasi-compact open immersion, suppose that `Lv^*Rg_*c` is perfect for every
 compact `c ∈ D_qc(X)`.  If `Q ∈ D_qc(Z)` vanishes on `Y`, then `g^×Q` vanishes on `W`. -/
 theorem isZero_pull_upperTimes_of_isPerfect_pull (sq : IsPullback u f g v) (hg : IsQcqsHom g)
-    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hv : IsOpenImmersion B S hS v.hom)
+    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsQuasiSeparatedSpace Y)
     (hperf : ∀ c : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} c →
@@ -251,8 +250,8 @@ quasi-compact open immersion, if `Lv^*Rg_*c` is perfect for every compact `c ∈
 `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is an isomorphism for every `E ∈ D_qc(Z)`. -/
 theorem isIso_upperTimesBaseChange_app_of_isPerfect_pull (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hv : IsOpenImmersion B S hS v.hom)
+      IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsQuasiSeparatedSpace Y) (hvf : IsFlat B S hS v.hom)
     (hperf : ∀ c : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} c →
@@ -291,8 +290,8 @@ Noetherian spaces, `v : Y ⟶ Z` a quasi-compact open immersion and `f : W ⟶ Y
 `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is an isomorphism for every `E ∈ D_qc(Z)`. -/
 theorem isIso_upperTimesBaseChange_app_of_isIso (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hv : IsOpenImmersion B S hS v.hom)
+      IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hv : IsOpenImmersion B S hS v.hom)
     (hvqc : IsQuasiCompact B S hS v.hom) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsQuasiSeparatedSpace Y) (hvf : IsFlat B S hS v.hom) (hf : IsIso f)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :

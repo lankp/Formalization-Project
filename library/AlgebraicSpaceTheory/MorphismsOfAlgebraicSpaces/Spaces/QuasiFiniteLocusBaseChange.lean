@@ -2,37 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiFiniteLocusBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionBaseChange
 
 /-!
-# Formation of the quasi-finite locus commutes with base change
+# Quasi-finiteness at a point
 
-For a cartesian square of algebraic spaces over `S` with `f` locally of finite type, the locus in
-the source of the base change `f'` where `f'` is quasi-finite is the preimage of the locus in the
-source of `f` where `f` is quasi-finite.
+Let `f` be a morphism locally of finite type. It is quasi-finite at a point exactly when its
+relative dimension there is zero. So quasi-finiteness at a point can be tested on an étale chart and
+after base change.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiFiniteAt_iff_hasRelativeDimensionAt_zero`: a morphism locally of
-  finite type is quasi-finite at a point exactly when its relative dimension there is zero.
-* `AlgebraicGeometry.Space.isQuasiFiniteAt_iff_of_isPullback`: the base change of `f` is
-  quasi-finite at a point exactly when `f` is quasi-finite at its image.
+* `AlgebraicGeometry.Space.isQuasiFiniteAt_iff_hasRelativeDimensionAt_zero`: relative dimension
+  zero.
+* `AlgebraicGeometry.Space.isQuasiFiniteAt_pointsMap_iff`: étale charts.
+* `AlgebraicGeometry.Space.isQuasiFiniteAt_iff_of_isPullback`: base change.
 
 ## References
 
 * [Stacks Project, Tag 03XJ](https://stacks.math.columbia.edu/tag/03XJ)
-* [Stacks Project, Tag 03XL](https://stacks.math.columbia.edu/tag/03XL)
-* [Stacks Project, Tag 04NS](https://stacks.math.columbia.edu/tag/04NS)
 * [Stacks Project, Tag 04NV](https://stacks.math.columbia.edu/tag/04NV)
-* [Stacks Project, Tag 04NW](https://stacks.math.columbia.edu/tag/04NW)
 * [Stacks Project, Tag 0ABM](https://stacks.math.columbia.edu/tag/0ABM)
 -/
 
@@ -46,10 +40,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Quasi-finiteness at a point is relative dimension zero -/
-
-/-- A morphism of algebraic spaces over `S` which is locally of finite type is quasi-finite at a
-point of its source exactly when its relative dimension there is zero. -/
+/-- A morphism locally of finite type is quasi-finite at a point exactly when its relative dimension
+there is zero. -/
 theorem isQuasiFiniteAt_iff_hasRelativeDimensionAt_zero
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
@@ -72,14 +64,28 @@ theorem isQuasiFiniteAt_iff_hasRelativeDimensionAt_zero
       isOpenSubspace_relativeDimensionZeroLocus B S hS hX hY f hf, x', hx',
       isLocallyQuasiFinite_relativeDimensionZeroLocus B S hS hX hY f hf⟩
 
-/-! ### Part (2) of Tag 0ABM -/
+/-- Let `h : U ⟶ V` be a morphism of étale charts of a morphism `f` locally of finite type. Then `f`
+is quasi-finite at the image of a point of `U` exactly when `h` is quasi-finite at the point. -/
+theorem isQuasiFiniteAt_pointsMap_iff {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y}
+    (hf : IsLocallyOfFiniteType B S hS f) {U V : BigFppfOver B S hS} {a : yoneda.obj U ⟶ X}
+    {b : yoneda.obj V ⟶ Y} {h : U ⟶ V}
+    (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a)
+    (hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf b)
+    (hcomm : yoneda.map h ≫ b = a ≫ f) (u : (BigFppfOver.toScheme B S hS).obj U) :
+    IsQuasiFiniteAt B S hS f
+        (pointsMap B S hS (yoneda.obj U) a ((pointsEquivScheme B S hS U).symm u)) ↔
+      quasiFiniteAt ((BigFppfOver.toScheme B S hS).map h) u := by
+  have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map h) := hf U V a b h ha hb hcomm
+  rw [isQuasiFiniteAt_iff_hasRelativeDimensionAt_zero B S hS hX hY f hf,
+    hasRelativeDimensionAt_pointsMap_iff B S hS 0 f U V a b h ha hb hcomm,
+    quasiFiniteAt_iff_fiberDimensionAt_eq_zero, WithBot.coe_zero]
 
-/-- In a cartesian square of algebraic spaces over `S` with `f` locally of finite type, the base
-change of `f` is quasi-finite at a point of its source exactly when `f` is quasi-finite at the
-image of that point.
-
-The square is the one with `p` over `f` and `q` over `g`, so `p : W ⟶ Z` is the base change of
-`f : X ⟶ Y` and `q : W ⟶ X` is the projection. -/
+/-- Let `p : W ⟶ Z` be the base change of `f : X ⟶ Y`, with projection `q : W ⟶ X`, and `f` locally
+of finite type. Then `p` is quasi-finite at a point exactly when `f` is quasi-finite at the image of
+the point under `q`. -/
 theorem isQuasiFiniteAt_iff_of_isPullback
     {W X Z Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {p : W ⟶ Z} {q : W ⟶ X} {g : Z ⟶ Y} {f : X ⟶ Y} (sq : IsPullback p q g f)

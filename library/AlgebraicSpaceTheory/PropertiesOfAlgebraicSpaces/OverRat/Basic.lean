@@ -8,8 +8,75 @@ module
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPoints
-import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Flat.PurityFlatInjection
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsFibreProductResidueIso
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartOfOpenMorphismLift
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Stacks.InvertibleCoherent
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeDecency
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreInducing
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonablePermanence
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ClosedSubsetsOfProperSpaces
+import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Flat.QuasiFiniteAtComposition
+import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ModuleMapChartRestriction
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.CompositeChartData
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationCancellation
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleBaseChange
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModulePointChartIndependence
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ModulePullbackSupportEquality
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactAffineMorphism
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SpaceRationalFunctionChart
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentSituation
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CartesianChartDiagramsOfModulePullback
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartBaseChangeComparisonBijective
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionCoherent
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionFinitePresentation
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionToOpen
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeIdEtaleChartTensor
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteLocallyFreeChartComparison
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationChartRestriction
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkExactness
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkInvertible
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleModuleQuasicoherent
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelianSmallEtale
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesTensorQuasicoherent
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointOfFieldValuedPoint
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffinePushforwardQuasicoherent
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleGlobalSections
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
+import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.AffineEtaleEnlargementOfOpen.Enlargement
+import Preliminaries.Categories.Functor.ConjugateHom
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+import Preliminaries.CohomologyOfSheaves.FilteredColimits.SectionsOverAQuasiCompactOpen
+import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
+import Preliminaries.CommutativeAlgebra.TensorProduct.SubmoduleFaithfullyFlatDescent
+import Preliminaries.DerivedCategories.DerivedCategory.PostcomposedTotalRightDerived
+import Preliminaries.ModulesOnSites.LocallyBijective
+import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
+import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
+import Preliminaries.ModulesOnSites.Spaces.FiniteLocallyFreeSiteComparison
+import Preliminaries.Topology.Bases.QuasiCompactOpens
+import SchemeTheory.Descent.AssociatedModule.SmallEtaleCoveringFpqc
+import SchemeTheory.Descent.Modules.FiniteLocallyFreeDescent.Fpqc
+import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+import SchemeTheory.Divisors.RelativeWeakAssassin.FinitePushforward
+import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.ProjectiveSectionsAlongFibre
+import SchemeTheory.MoreOnFlatness.WeaklyAssociatedTensorPullbackFibre
+import SchemeTheory.MoreOnMorphisms.RelativeAssassin.ContainmentConstructible
+import SchemeTheory.PicardSchemesOfCurves.Group
 
 /-!
 # Algebraic spaces over the rational numbers
@@ -76,7 +143,7 @@ theorem IsOverRat.isUnit_natCast (hX : IsOverRat X) {T : BigFppfOver B S hS}
     (f : yonedaSpace B S hS T ⟶ X) {n : ℕ} (hn : 0 < n) :
     IsUnit (n : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) := by
   refine RingedSpace.isUnit_of_isUnit_germ _ ⊤ _ fun t ht ↦ ?_
-  obtain ⟨x, hx⟩ := exists_geometricPoint_liesOver B S hS ((pointsEquivScheme B S hS T).symm t)
+  obtain ⟨x, hx⟩ := exists_geometricRepresentative B S hS _ ((pointsEquivScheme B S hS T).symm t)
   obtain rfl : (BigFppfOver.toScheme B S hS).map x.val.value
       (IsLocalRing.closedPoint x.val.carrier) = t :=
     (pointsToScheme_class_eq B S hS T x.val _).symm.trans

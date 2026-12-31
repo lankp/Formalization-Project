@@ -2,47 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EffectivityAlongFpqcCovering.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import SchemeTheory.Descent.CanonicalDatumAlongRefinement
 public import SchemeTheory.Descent.Germs.PullbackCompatibility
 public import SchemeTheory.Descent.PullbackFullyFaithful.SourceFullyFaithful
 public import SchemeTheory.TopologiesOnSchemes.Fpqc.DisjointUnion
-public import SchemeTheory.MorphismsOfSchemes.Syntomic.Properties
 public import SchemeTheory.TopologiesOnSchemes.Fpqc.StandardRefinement
 
 /-!
 # Effectivity of descent data along a refinement by an fpqc covering
 
-Let `𝒱 = {V j ⟶ S}` be a family of morphisms of schemes with fixed target and let
-`𝒰 = {U i ⟶ S}` refine it. If `𝒰` is an fpqc covering of `S` — nothing is asked of `𝒱` —
-then pulling descent data back along the refinement is fully faithful, and consequently a
-descent datum relative to `𝒱` whose pullback to `𝒰` is effective is itself effective.
-
-Over an affine base this reduces effectivity along an arbitrary covering, for any of the five
-covering types fpqc, fppf, étale, smooth and syntomic, to effectivity along a finite covering by
-affine schemes.
+Let `U` be a refinement of a family `V` of morphisms of schemes with target `S`.  If `U` is an fpqc
+covering, the pullback of descent data from `V` to `U` is fully faithful, and a descent datum is
+effective if its pullback is effective.  No condition on `V` is needed.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.pullbackFunctor_fullyFaithful_of_fpqcRefiningFamily`: pullback
-  of descent data along a refinement by an fpqc covering is fully faithful.
-* `AlgebraicGeometry.DescentData.isFamilyEffective_of_refinement_of_fpqcRefiningFamily`:
-  effectivity of descent data descends along a refinement by an fpqc covering.
+* `AlgebraicGeometry.DescentData.pullbackFunctor_fullyFaithful_of_fpqcRefiningFamily`: full
+  faithfulness.
+* `AlgebraicGeometry.DescentData.isFamilyEffective_of_refinement_of_fpqcRefiningFamily`: descent of
+  effectivity.
 * `AlgebraicGeometry.DescentData.isFamilyEffective_of_finiteAffineFlat`: over an affine base,
-  effectivity along an fpqc covering follows from effectivity along the finite fpqc coverings by
-  affine schemes, for a property of morphisms stable under base change.
-
-## Implementation notes
-
-The hypothesis on the refinement is weaker than asking both families to be fpqc coverings, and
-it is also weaker than the fibrewise hypothesis of
-`AlgebraicGeometry.pullbackFunctor_fullyFaithful_of_fpqcRefinement`, which asks that for each
-member of `𝒱` the members of `𝒰` above it already cover it.
+  effectivity for finite flat coverings by affine schemes implies effectivity for fpqc coverings.
 
 ## References
 
@@ -70,16 +55,14 @@ open MorphismOfSchemeFamilies
 
 variable {S : Scheme.{u}} {U V : PreZeroHypercover.{u} S}
 
-/-- The morphism between the disjoint unions induced by a refinement lies over the base. -/
+/-- The morphism between the coproducts of two families induced by a refinement lies over the
+base. -/
 lemma coproductHom_comp_sigmaDesc (α : U.HomOver V (𝟙 S)) :
     (ofRefinement α).coproductHom ≫ Sigma.desc V.f = Sigma.desc U.f := by
   simpa using (ofRefinement α).coproductHom_comp
 
-/-- **Descent data pull back fully faithfully along a refinement by an fpqc covering.** Let the
-family `𝒰 = {U i ⟶ S}` refine the family `𝒱 = {V j ⟶ S}` and let `𝒰` be an fpqc covering of
-`S`. Then the functor pulling descent data relative to `𝒱` back to descent data relative to `𝒰`
-is fully faithful. No hypothesis is placed on `𝒱`; in particular the members of `𝒰` above a
-fixed member of `𝒱` are not required to cover it. -/
+/-- If the family `U` is an fpqc covering and refines `V`, the pullback of descent data from `V`
+to `U` is fully faithful. -/
 theorem pullbackFunctor_fullyFaithful_of_fpqcRefiningFamily (α : U.HomOver V (𝟙 S))
     (hU : Presieve.ofArrows U.X U.f ∈ Scheme.fpqcPrecoverage S) :
     Nonempty (MorphismOfSchemeFamilies.pullbackFunctor
@@ -96,10 +79,8 @@ theorem pullbackFunctor_fullyFaithful_of_fpqcRefiningFamily (α : U.HomOver V (�
   exact ⟨Functor.FullyFaithful.ofCompFaithful
     (hcomp.ofIso (pullbackCompatibility (ofRefinement α)).iso)⟩
 
-/-- **Effectivity descends along a refinement by an fpqc covering.** Let the family
-`𝒰 = {U i ⟶ S}` refine the family `𝒱 = {V j ⟶ S}` and let `𝒰` be an fpqc covering of `S`. A
-descent datum relative to `𝒱` whose pullback along the refinement is effective is itself
-effective. -/
+/-- If the family `U` is an fpqc covering and refines `V`, a descent datum relative to `V` whose
+pullback to `U` is effective is effective. -/
 theorem isFamilyEffective_of_refinement_of_fpqcRefiningFamily (α : U.HomOver V (𝟙 S))
     (hU : Presieve.ofArrows U.X U.f ∈ Scheme.fpqcPrecoverage S) {D : DescentData V.f}
     (h : ((MorphismOfSchemeFamilies.pullbackFunctor
@@ -108,11 +89,9 @@ theorem isFamilyEffective_of_refinement_of_fpqcRefiningFamily (α : U.HomOver V 
   have ⟨hff⟩ := pullbackFunctor_fullyFaithful_of_fpqcRefiningFamily α hU
   isFamilyEffective_of_pullback_of_refinement α hff h
 
-/-- **Over an affine base, effectivity along an fpqc covering reduces to effectivity along a
-finite covering by affine schemes.** Let `S` be affine, let `𝒰` be an fpqc covering of `S`, and
-let `P` be a property of morphisms of schemes stable under base change. If every descent datum
-whose components have `P`, relative to a finite fpqc covering of `S` by affine schemes, is
-effective, then so is every descent datum relative to `𝒰` whose components have `P`. -/
+/-- Let `P` be a property of morphisms stable under base change and `S` an affine scheme. If all
+descent data with components in `P` for finite flat fpqc coverings of `S` by affine schemes are
+effective, so are those for every fpqc covering of `S`. -/
 theorem isFamilyEffective_of_finiteAffineFlat {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] [IsAffine S]
     (h𝒰 : Presieve.ofArrows V.X V.f ∈ Scheme.fpqcPrecoverage S)

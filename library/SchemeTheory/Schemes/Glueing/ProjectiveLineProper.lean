@@ -6,10 +6,23 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import SchemeTheory.Schemes.Glueing.ProjectiveLineFiniteType
-public import SchemeTheory.Schemes.Glueing.ProjectiveLineSeparated
-public import SchemeTheory.Schemes.Glueing.ProjectiveLineUniversallyClosed
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ClosedSubspaceRange
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentabilityCriteria
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.PreimagePointSet
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.LocallyPrincipalPullback
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersionFinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDiagramCofinal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Chow.IntegralClosedSubspaceMaps
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteCoproductLargeValued
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkAsPullback
+public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
+public import Preliminaries.MoreOnAlgebra.ZariskiPair
+public import SchemeTheory.Schemes.Glueing.ProjectiveLine
+public import SchemeTheory.Varieties.LiftInvertible.Surjective
 
 /-!
 # Properness of the projective line

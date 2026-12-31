@@ -2,25 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/BaseChangeAffineBaseCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeAffineBaseReduction
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardUnitBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardDerivedTensor
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionAlongAComposite
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectionFormulaInterchanged
-public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADerivedUnit
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardDerivedTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardUnitBaseChange
 public import Preliminaries.CohomologyOfSheaves.Adjunction.BaseChangeProjectionFormulaCoherence
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeProjectionFormula
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaBaseChange
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMapAsMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaClosedEmbedding
 
 /-!
-# Derived base change over an affine base, reduced to the transposed square at the unit
+# Derived base change over affine bases and the transposed square
 
-Let
+For a cartesian square of schemes
 
 ```
 X' --g'--> X
@@ -30,49 +27,30 @@ v          v
 S' --g---> S
 ```
 
-be a Cartesian square of schemes with `f` quasi-compact and quasi-separated and `S`, `S'`
-affine, and let `K` be a complex on `X` with quasi-coherent cohomology. The derived base-change
-map of [Stacks, Tag 08HY] at `K`, and `Rg_*` of it, are invertible provided the derived
-base-change map of the transposed square is invertible at `𝒪_{S'}[0]`; the statements take that
-invertibility as a hypothesis.
+with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and `K` a complex on `X` with
+quasi-coherent cohomology, the derived base change map of [Stacks, Tag 08HY] at `K` is invertible if
+the one of the transposed square is invertible at `𝒪_{S'}[0]`.
+
+## Main definitions
+
+* `AlgebraicGeometry.unitTrivialization`: the isomorphism `Lf^*(𝒪_S[0]) ⊗ᴸ K ⟶ K`.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_adjunctionTensorMap_of_quasicoherent`: the projection-formula map
-  `CategoryTheory.adjunctionTensorMap` of the derived adjunction of a quasi-compact
-  quasi-separated morphism is invertible at complexes with quasi-coherent cohomology.
-* `AlgebraicGeometry.unitTrivialization` and `AlgebraicGeometry.isIso_unitTrivialization`: the
-  trivialization `Lf^*(𝒪_S[0]) ⊗^𝐋_{𝒪_X} K ⟶ K` and its invertibility.
 * `DCAG.AffineProjectionFormula.tensorComparisonCompatible_symm`: the compatibility of the four
   tensor comparisons around a square is symmetric in the two ways around it.
-* `DCAG.CategoryTheory.BaseChange.map_congr` and
-  `DCAG.CategoryTheory.BaseChange.isIso_map_of_iso`: the base-change map of a square of
-  adjunctions depends on its two identifications only through their difference, and its
-  invertibility transports along an isomorphism of the object.
-* `AlgebraicGeometry.transposedDerivedBaseChangeMap_eq` and
-  `AlgebraicGeometry.isIso_map_derivedPullback_singleUnit_of_isIso_transposed`: the abstract
-  base-change map at `Lg^*(𝒪_S[0])` is the derived base-change map for the transposed square at
-  `𝒪_{S'}[0]`.
-* `AlgebraicGeometry.isIso_derivedPushforward_map_derivedBaseChangeMap_of_isIso_unitBaseChange`:
-  `Rg_*` of the derived base-change map at `K` is invertible if the base-change map of the
-  transposed square at `Lg^*(𝒪_S[0])` is.
-* `AlgebraicGeometry.isIso_derivedBaseChangeMap_of_isIso_unitBaseChange`: under the same
-  hypothesis, the derived base-change map at `K` is invertible.
-* `AlgebraicGeometry.isIso_derivedBaseChangeMap_of_isIso_transposedUnitBaseChange`: the derived
-  base-change map at `K` is invertible if the derived base-change map of the transposed square
-  at `𝒪_{S'}[0]` is.
+* `DCAG.CategoryTheory.BaseChange.map_congr`, `DCAG.CategoryTheory.BaseChange.isIso_map_of_iso`: the
+  base change map of a square of adjunctions, for other identifications and for isomorphic objects.
+* `AlgebraicGeometry.isIso_adjunctionTensorMap_of_quasicoherent`: the projection formula for
+  complexes with quasi-coherent cohomology.
+* `AlgebraicGeometry.isIso_derivedBaseChangeMap_of_isIso_transposedUnitBaseChange`: the base change
+  map at `K` is invertible if the one of the transposed square at `𝒪_{S'}[0]` is.
 
 ## References
 
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
-* [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 * [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
 * [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
-* [Stacks Project, Tag 0B6B](https://stacks.math.columbia.edu/tag/0B6B)
 -/
 
 @[expose] public noncomputable section
@@ -82,8 +60,8 @@ open scoped CategoryTheory.Prod
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback derivedPushforward
   derivedAdjunction)
 open DCAG.DerivedTensor.RingedSite (derivedTensorProductFunctor)
-open DCAG.Cohomology.DerivedProjectionFormula (pullbackTensorComparison projectionFormulaMap
-  singleUnit)
+open DCAG.Cohomology.DerivedProjectionFormula (isIso_pullbackTensorComparison_app
+  pullbackTensorComparison projectionFormulaMap singleUnit)
 open DCAG.DerivedPullback.Composition (derivedPullbackCompIsoCanonical)
 
 universe v₁ v₂ u₁ u₂ u
@@ -94,12 +72,11 @@ namespace DCAG.AffineProjectionFormula
 
 section Symmetry
 
-/-- **Conjugating a square of a bifunctor by an isomorphism of functors.**  For an isomorphism
-`t : P ≅ Q` of functors into a category carrying a bifunctor `B`, a two-factor morphism
-`P Z ⟶ B(P M, P N)` and one `Q Z ⟶ B(Q M, Q N)` that agree after transport along `t` also agree
-after transport along `t⁻¹`. -/
-theorem bifunctor_conjugate_symm {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
-    (B : D × D ⥤ D) {P Q : C ⥤ D} (t : P ≅ Q) {M N Z : C} {W W' : D}
+/-- Let `t : P ≅ Q` be an isomorphism of functors into a category with a bifunctor `B`.  If a
+morphism `P Z ⟶ B(P M, P N)` corresponds to `Q Z ⟶ B(Q M, Q N)` under `t`, then the second
+corresponds to the first under `t⁻¹`. -/
+private theorem bifunctor_conjugate_symm {C : Type u₁} {D : Type u₂} [Category.{v₁} C]
+    [Category.{v₂} D] (B : D × D ⥤ D) {P Q : C ⥤ D} (t : P ≅ Q) {M N Z : C} {W W' : D}
     (a : P.obj Z ⟶ W) (b : W ⟶ B.obj (P.obj M, P.obj N))
     (c : Q.obj Z ⟶ W') (d : W' ⟶ B.obj (Q.obj M, Q.obj N))
     (h : a ≫ b ≫ B.map (t.hom.app M ×ₘ t.hom.app N) = t.hom.app Z ≫ c ≫ d) :
@@ -112,10 +89,7 @@ theorem bifunctor_conjugate_symm {C : Type u₁} {D : Type u₂} [Category.{v₁
 variable {A₀ : Type u₁} {B₀ : Type u₂} {A₀' : Type u₁} {B₀' : Type u₂}
 
 /-- **The compatibility of the four tensor comparisons around a square is symmetric in the two
-ways around the square.**  Exchanging the roles of the two directions exchanges `eg` with `ef`,
-the bifunctor on the second corner with the one on the third, and each comparison with its
-partner; the resulting assertion is the conjugate of the original by the identification of the
-two composites, which is an isomorphism. -/
+ways around the square.** -/
 theorem tensorComparisonCompatible_symm {S₀ T₀ S₀' T₀' : Type*}
     [Category S₀] [Category T₀] [Category S₀'] [Category T₀']
     {Lf : S₀ ⥤ T₀} {Lf' : S₀' ⥤ T₀'} {Lg : S₀ ⥤ S₀'} {Lg' : T₀ ⥤ T₀'} {Lc : S₀ ⥤ T₀'}
@@ -144,9 +118,8 @@ variable {A : Type*} {B : Type*} {A' : Type*} {B' : Type*}
   {Lf : A ⥤ B} {Rf : B ⥤ A} {Lf' : A' ⥤ B'} {Rf' : B' ⥤ A'}
   {Lg : A ⥤ A'} {Lg' : B ⥤ B'}
 
-/-- **The base change map depends on the two identifications only through their difference.**
-Two pairs of identifications `(eg, ef)` and `(eg', ef')` with `eg.hom ≫ ef.inv = eg'.hom ≫ ef'.inv`
-give the same base change map. -/
+/-- **The base change map depends on the two identifications `eg`, `ef` only through
+`eg.hom ≫ ef.inv`.** -/
 theorem map_congr {Lc Lc' : A ⥤ B'} (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf')
     (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
     (eg' : Lg ⋙ Lf' ≅ Lc') (ef' : Lf ⋙ Lg' ≅ Lc')
@@ -154,8 +127,7 @@ theorem map_congr {Lc Lc' : A ⥤ B'} (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf')
     map adjf adjf' eg ef K = map adjf adjf' eg' ef' K := by
   rw [map, map, twoSquare, twoSquare, pullbackComparison, pullbackComparison, h]
 
-/-- **Invertibility of the base change map transports along an isomorphism of the object**: if
-`K ≅ L` and the base change map at `L` is invertible, so is the one at `K`. -/
+/-- If `K ≅ L` and the base change map at `L` is invertible, then so is the one at `K`. -/
 theorem isIso_map_of_iso {Lc : A ⥤ B'} (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf')
     (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc) {K L : B} (u : K ≅ L)
     (h : IsIso (map adjf adjf' eg ef L)) : IsIso (map adjf adjf' eg ef K) := by
@@ -172,12 +144,11 @@ namespace AlgebraicGeometry
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-! ### The projection formula at `CategoryTheory.adjunctionTensorMap` -/
+/-! ### The projection formula -/
 
-/-- **[Stacks, Tag 08EU] written at `CategoryTheory.adjunctionTensorMap`.**  For a quasi-compact
-quasi-separated morphism of schemes `h : W ⟶ Y` and complexes `E` on `W` and `A` on `Y` with
-quasi-coherent cohomology, the abstract projection-formula map of the derived adjunction is
-invertible. -/
+/-- **The projection formula** [Stacks, Tag 08EU].  For a quasi-compact and quasi-separated
+morphism `h : W ⟶ Y` and complexes `E` on `W` and `A` on `Y` with quasi-coherent cohomology, the
+projection formula map of the adjunction `Lh^* ⊣ Rh_*` is invertible. -/
 theorem isIso_adjunctionTensorMap_of_quasicoherent {W Y : Scheme.{u}} (h : W ⟶ Y)
     [QuasiCompact h] [QuasiSeparated h]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing W.toRingedSpace)))
@@ -198,8 +169,8 @@ theorem isIso_adjunctionTensorMap_of_quasicoherent {W Y : Scheme.{u}} (h : W ⟶
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- **The trivialization `Lf^*(𝒪_S[0]) ⊗^𝐋_{𝒪_X} K ⟶ K`**: the identification
-`Lf^*(𝒪_S[0]) ≅ 𝒪_X[0]` in the first tensor factor, followed by the left unit law of `⊗^𝐋`. -/
+/-- **The morphism `Lf^*(𝒪_S[0]) ⊗ᴸ K ⟶ K`**: the isomorphism `Lf^*(𝒪_S[0]) ≅ 𝒪_X[0]` in the first
+factor, followed by the left unitor. -/
 def unitTrivialization (f : X ⟶ S)
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))) :
     (Functor.uncurry.obj (derivedTensorProductFunctor X.toRingedSpace.sheaf)).obj
@@ -210,7 +181,7 @@ def unitTrivialization (f : X ⟶ S)
           (singleUnit X.toRingedSpace, K))) ≫
     (DCAG.RingedSpace.derivedTensorLeftUnitIso X.toRingedSpace K).hom
 
-/-- **The trivialization by the structure sheaf is invertible.** -/
+/-- The morphism `Lf^*(𝒪_S[0]) ⊗ᴸ K ⟶ K` is invertible. -/
 theorem isIso_unitTrivialization (f : X ⟶ S)
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))) :
     IsIso (unitTrivialization f K) := by
@@ -221,10 +192,10 @@ theorem isIso_unitTrivialization (f : X ⟶ S)
     (DCAG.RingedSpace.derivedPullbackSingleUnitIso f.toLRSHom.toShHom).isIso_hom K)
     (DCAG.RingedSpace.derivedTensorLeftUnitIso X.toRingedSpace K).isIso_hom
 
-/-! ### The transposed base-change map at the structure sheaf -/
+/-! ### The base change map of the transposed square -/
 
-/-- **The derived base-change map of the transposed square is the abstract base-change map of the
-square of derived adjunctions read with `g` vertical.** -/
+/-- The derived base change map of the transposed square is the base change map of the square of
+derived adjunctions in which `g` is vertical. -/
 theorem transposedDerivedBaseChangeMap_eq
     (sq : g'.toLRSHom.toShHom ≫ f.toLRSHom.toShHom =
       f'.toLRSHom.toShHom ≫ g.toLRSHom.toShHom)
@@ -236,14 +207,14 @@ theorem transposedDerivedBaseChangeMap_eq
         (derivedPullbackCompIsoCanonical g'.toLRSHom.toShHom f.toLRSHom.toShHom)
         (DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft g'.toLRSHom.toShHom
           f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq) W := by
-  rw [DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_baseChangeMap]
+  rw [DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_map]
   refine DCAG.CategoryTheory.BaseChange.map_congr _ _ _ _ _ _ ?_ W
   simp only [DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft, Iso.trans_hom,
     Iso.trans_inv, Category.assoc, eqToIso.hom, eqToIso.inv]
 
-/-- **The transposed base-change map at `Lg^*(𝒪_S[0])`.** Granted that the derived base-change
-map of the *transposed* square at `𝒪_{S'}[0]` is invertible (the hypothesis `h`), so is the
-abstract base-change map of the square of derived adjunctions at `Lg^*(𝒪_S[0])`. -/
+/-- If the derived base change map of the transposed square is invertible at `𝒪_{S'}[0]`, then the
+base change map of the square of derived adjunctions with `g` vertical is invertible at
+`Lg^*(𝒪_S[0])`. -/
 theorem isIso_map_derivedPullback_singleUnit_of_isIso_transposed
     (sq : g'.toLRSHom.toShHom ≫ f.toLRSHom.toShHom =
       f'.toLRSHom.toShHom ≫ g.toLRSHom.toShHom)
@@ -260,14 +231,45 @@ theorem isIso_map_derivedPullback_singleUnit_of_isIso_transposed
     (DCAG.RingedSpace.derivedPullbackSingleUnitIso g.toLRSHom.toShHom) ?_
   rwa [← transposedDerivedBaseChangeMap_eq sq]
 
-/-! ### Invertibility of the derived base-change map -/
+/-! ### Invertibility of the derived base change map -/
 
-/-- **`Rg_*` of the derived base-change map is invertible, granted the transposed base-change map
-at `Lg^*(𝒪_S[0])`.**  For a Cartesian square of schemes with `f` quasi-compact and
-quasi-separated and both bases affine, and for a complex `K` on `X` with quasi-coherent
-cohomology, `Rg_*` of the derived base-change map at `K` is invertible provided the base-change
-map of the transposed square of derived adjunctions at `Lg^*(𝒪_S[0])` is invertible, which is
-the hypothesis `hθ`. -/
+/-- In a commutative square of schemes, the comparisons of derived pullback with `⊗ᴸ` along `g`,
+`g'`, `f`, `f'` are compatible. -/
+private theorem tensorComparisonCompatible_derivedPullback
+    (sq : g'.toLRSHom.toShHom ≫ f.toLRSHom.toShHom =
+      f'.toLRSHom.toShHom ≫ g.toLRSHom.toShHom)
+    (M N : DerivedCategory (SheafOfModules.{u} (structureSheafRing S.toRingedSpace))) :
+    DCAG.AffineProjectionFormula.TensorComparisonCompatible
+      (derivedPullbackCompIsoCanonical g'.toLRSHom.toShHom f.toLRSHom.toShHom)
+      (DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft g'.toLRSHom.toShHom
+        f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq)
+      (Functor.uncurry.obj (derivedTensorProductFunctor S.toRingedSpace.sheaf))
+      (Functor.uncurry.obj (derivedTensorProductFunctor X.toRingedSpace.sheaf))
+      (Functor.uncurry.obj (derivedTensorProductFunctor S'.toRingedSpace.sheaf))
+      (Functor.uncurry.obj (derivedTensorProductFunctor X'.toRingedSpace.sheaf))
+      (pullbackTensorComparison g.toLRSHom.toShHom)
+      (pullbackTensorComparison g'.toLRSHom.toShHom)
+      (pullbackTensorComparison f.toLRSHom.toShHom)
+      (pullbackTensorComparison f'.toLRSHom.toShHom) M N :=
+  DCAG.AffineProjectionFormula.tensorComparisonCompatible_symm _ _ _ _ _ _ _ _ _ _ M N
+    (DCAG.Cohomology.DerivedProjectionFormula.tensorComparisonCompatible_of_comparisonSquare
+      _ _ _ _ _ _ _ _
+      (DCAG.Cohomology.DerivedRelativeCupProduct.derivedPullbackTensorIso_comparison_square
+        g'.toLRSHom.toShHom f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq)
+      M N)
+
+/-- The complex `𝒪_S[0]` has quasi-coherent cohomology. -/
+private theorem isQuasicoherent_homology_singleUnit (S : Scheme.{u}) (j : ℤ) :
+    ((DerivedCategory.homologyFunctor
+      (SheafOfModules.{u} (structureSheafRing S.toRingedSpace)) j).obj
+      (singleUnit S.toRingedSpace)).IsQuasicoherent :=
+  DCAG.AlgebraicGeometry.AffinePushforwardTExactness.isQuasicoherent_homology_singleFunctor_obj
+    0 _ (DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit S) j
+
+/-- Let the square be cartesian with `f` quasi-compact and quasi-separated and `S`, `S'` affine,
+and let `K` on `X` have quasi-coherent cohomology.  If the base change map of the transposed
+square of derived adjunctions is invertible at `Lg^*(𝒪_S[0])`, then `Rg_*` of the derived base
+change map at `K` is invertible. -/
 theorem isIso_derivedPushforward_map_derivedBaseChangeMap_of_isIso_unitBaseChange
     [IsAffine S] [IsAffine S'] (hsq : IsPullback g' f' f g)
     (hqc : QuasiCompact f) (hqs : QuasiSeparated f)
@@ -289,73 +291,24 @@ theorem isIso_derivedPushforward_map_derivedBaseChangeMap_of_isIso_unitBaseChang
   have : IsAffineHom g' := isAffineHom_of_isPullback_right hsq
   have : QuasiCompact f' := MorphismProperty.of_isPullback (P := @QuasiCompact) hsq hqc
   have : QuasiSeparated f' := MorphismProperty.of_isPullback (P := @QuasiSeparated) hsq hqs
-  have hJ : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing S.toRingedSpace)) j).obj
-      (singleUnit S.toRingedSpace)).IsQuasicoherent := fun j =>
-    DCAG.AlgebraicGeometry.AffinePushforwardTExactness.isQuasicoherent_homology_singleFunctor_obj
-      0 _ (DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit S) j
-  have hLgJ : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing S'.toRingedSpace)) j).obj
-      ((derivedPullback g.toLRSHom.toShHom).obj
-        (singleUnit S.toRingedSpace))).IsQuasicoherent :=
-    DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel g _ hJ
-  have hRfK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing S.toRingedSpace)) j).obj
-      ((derivedPushforward f.toLRSHom.toShHom).obj K)).IsQuasicoherent :=
-    isQuasicoherent_homologyFunctor_derivedPushforward f K hK
-  have hLf'LgJ : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing X'.toRingedSpace)) j).obj
-      ((derivedPullback f'.toLRSHom.toShHom).obj
-        ((derivedPullback g.toLRSHom.toShHom).obj
-          (singleUnit S.toRingedSpace)))).IsQuasicoherent :=
-    DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel f' _ hLgJ
-  have hsqc : ∀ M N : DerivedCategory
-      (SheafOfModules.{u} (structureSheafRing S.toRingedSpace)),
-      DCAG.AffineProjectionFormula.TensorComparisonCompatible
-        (derivedPullbackCompIsoCanonical g'.toLRSHom.toShHom f.toLRSHom.toShHom)
-        (DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft g'.toLRSHom.toShHom
-          f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq)
-        (Functor.uncurry.obj (derivedTensorProductFunctor S.toRingedSpace.sheaf))
-        (Functor.uncurry.obj (derivedTensorProductFunctor X.toRingedSpace.sheaf))
-        (Functor.uncurry.obj (derivedTensorProductFunctor S'.toRingedSpace.sheaf))
-        (Functor.uncurry.obj (derivedTensorProductFunctor X'.toRingedSpace.sheaf))
-        (pullbackTensorComparison g.toLRSHom.toShHom)
-        (pullbackTensorComparison g'.toLRSHom.toShHom)
-        (pullbackTensorComparison f.toLRSHom.toShHom)
-        (pullbackTensorComparison f'.toLRSHom.toShHom) M N := fun M N =>
-    DCAG.AffineProjectionFormula.tensorComparisonCompatible_symm _ _ _ _ _ _ _ _ _ _ M N
-      (DCAG.Cohomology.DerivedProjectionFormula.tensorComparisonCompatible_of_comparisonSquare
-        _ _ _ _ _ _ _ _
-        (DCAG.Cohomology.DerivedRelativeCupProduct.derivedPullbackTensorIso_comparison_square
-          g'.toLRSHom.toShHom f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq)
-        M N)
-  rw [DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_baseChangeMap]
+  have hJ := isQuasicoherent_homology_singleUnit S
+  have hLgJ := DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel g _ hJ
+  have hRfK := isQuasicoherent_homologyFunctor_derivedPushforward f K hK
+  have hLf'LgJ := DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel f' _ hLgJ
+  have hsqc := tensorComparisonCompatible_derivedPullback (g' := g') (f' := f') (f := f) (g := g) sq
+  rw [DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_map]
   exact DCAG.CategoryTheory.BaseChange.isIso_pushforward_map_of_isIso_adjunctionTensorMapRight
     (derivedAdjunction f.toLRSHom.toShHom) (derivedAdjunction f'.toLRSHom.toShHom)
     (derivedAdjunction g.toLRSHom.toShHom) (derivedAdjunction g'.toLRSHom.toShHom)
-    (DCAG.Cohomology.DerivedBaseChange.derivedPullbackCompIsoLeft g'.toLRSHom.toShHom
-      f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq)
-    (derivedPullbackCompIsoCanonical g'.toLRSHom.toShHom f.toLRSHom.toShHom)
-    (Functor.uncurry.obj (derivedTensorProductFunctor S.toRingedSpace.sheaf))
-    (Functor.uncurry.obj (derivedTensorProductFunctor X.toRingedSpace.sheaf))
-    (Functor.uncurry.obj (derivedTensorProductFunctor S'.toRingedSpace.sheaf))
-    (Functor.uncurry.obj (derivedTensorProductFunctor X'.toRingedSpace.sheaf))
-    (pullbackTensorComparison f.toLRSHom.toShHom)
-    (pullbackTensorComparison f'.toLRSHom.toShHom)
-    (pullbackTensorComparison g.toLRSHom.toShHom)
-    (pullbackTensorComparison g'.toLRSHom.toShHom)
+    _ _ _ _ _ _ _ _ _ _
     (singleUnit S.toRingedSpace) K (unitTrivialization f K)
     (isIso_unitTrivialization f K)
     (isIso_adjunctionTensorMapRight_of_quasicoherent f hqc hqs K (singleUnit S.toRingedSpace)
       hK hJ)
-    (DCAG.Cohomology.DerivedProjectionFormula.isIso_pullbackTensorComparison_app
-      f.toLRSHom.toShHom _)
-    (DCAG.Cohomology.DerivedProjectionFormula.isIso_pullbackTensorComparison_app
-      g.toLRSHom.toShHom _)
-    (DCAG.Cohomology.DerivedProjectionFormula.isIso_pullbackTensorComparison_app
-      g'.toLRSHom.toShHom _)
-    (DCAG.Cohomology.DerivedProjectionFormula.isIso_pullbackTensorComparison_app
-      g'.toLRSHom.toShHom _)
+    (isIso_pullbackTensorComparison_app f.toLRSHom.toShHom _)
+    (isIso_pullbackTensorComparison_app g.toLRSHom.toShHom _)
+    (isIso_pullbackTensorComparison_app g'.toLRSHom.toShHom _)
+    (isIso_pullbackTensorComparison_app g'.toLRSHom.toShHom _)
     (isIso_adjunctionTensorMap_of_quasicoherent g _ hLgJ _ hRfK)
     (isIso_adjunctionTensorMap_of_quasicoherent g' _ hLf'LgJ _
       (DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel f _ hRfK))
@@ -365,12 +318,10 @@ theorem isIso_derivedPushforward_map_derivedBaseChangeMap_of_isIso_unitBaseChang
     (isIso_adjunctionTensorMapRight_of_quasicoherent f hqc hqs K _ hK
       (isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom g _ hLgJ))
 
-/-- **[Stacks, Tag 08IB] over an affine base, granted the transposed base-change map at
-`Lg^*(𝒪_S[0])`.**  For a Cartesian square of schemes with `f` quasi-compact and
-quasi-separated and both bases affine, and for a complex `K` on `X` with quasi-coherent
-cohomology, the derived base-change map at `K` is invertible provided the base-change map of the
-transposed square of derived adjunctions at `Lg^*(𝒪_S[0])` is invertible, which is the hypothesis
-`hθ`. -/
+/-- Let the square be cartesian with `f` quasi-compact and quasi-separated and `S`, `S'` affine,
+and let `K` on `X` have quasi-coherent cohomology.  If the base change map of the transposed
+square of derived adjunctions is invertible at `Lg^*(𝒪_S[0])`, then the derived base change map at
+`K` is invertible. -/
 theorem isIso_derivedBaseChangeMap_of_isIso_unitBaseChange
     [IsAffine S] [IsAffine S'] (hsq : IsPullback g' f' f g)
     (hqc : QuasiCompact f) (hqs : QuasiSeparated f)
@@ -391,11 +342,11 @@ theorem isIso_derivedBaseChangeMap_of_isIso_unitBaseChange
     (isIso_derivedPushforward_map_derivedBaseChangeMap_of_isIso_unitBaseChange hsq hqc hqs sq K hK
       hθ)
 
-/-- **[Stacks, Tag 08IB] over an affine base, reduced to one geometric input.**  For a Cartesian
-square of schemes with `f` quasi-compact and quasi-separated and both bases affine, and for a
-complex `K` on `X` with quasi-coherent cohomology, the derived base-change map of
-[Stacks, Tag 08HY] is invertible as soon as the derived base-change map of the **transposed**
-square is invertible at the single complex `𝒪_{S'}[0]`, which is the hypothesis `hunit`. -/
+/-- **Derived base change over affine bases from the transposed square.**  Let the square be
+cartesian with `f` quasi-compact and quasi-separated and `S`, `S'` affine, and let `K` on `X` have
+quasi-coherent cohomology.  If the derived base change map of the transposed square is invertible
+at `𝒪_{S'}[0]`, then the derived base change map of [Stacks, Tag 08HY] at `K` is invertible.  See
+also [Stacks, Tag 08IB]. -/
 theorem isIso_derivedBaseChangeMap_of_isIso_transposedUnitBaseChange
     [IsAffine S] [IsAffine S'] (hsq : IsPullback g' f' f g)
     (hqc : QuasiCompact f) (hqs : QuasiSeparated f)

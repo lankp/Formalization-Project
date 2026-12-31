@@ -2,58 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/InverseSystem/MonoHomologyProjection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib
 public import Preliminaries.Categories.EssentiallyConstant.Defs
-public import Preliminaries.Categories.EssentiallyConstant.ProObject
 public import Preliminaries.CohomologyOnSites.DerivedLimit.OlssonLaszloSituation
-public import Preliminaries.DerivedCategories.DerivedCategory.Basic
-public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
 
 /-!
-# Injectivity of the projection from a derived limit onto an eventual term
+# The first derived limit of an eventually constant system
 
-Let `K` be an inverse system indexed by `ℕᵒᵖ` in a pretriangulated category, and let `L` be a
-derived limit of `K`, presented by the defining distinguished triangle
-```
-L ⟶ ∏ₙ Kₙ ⟶ ∏ₙ Kₙ ⟶ L[1]
-```
-whose second map is the usual difference `(xₙ) ↦ (xₙ - xₙ₊₁)`.  Suppose a cohomological functor
-with values in abelian groups turns the transition maps of `K` into isomorphisms from some index
-`N` on, in the two degrees `m - 1` and `m`.  Then that functor sends the projection `L ⟶ K_N` to
-a monomorphism in degree `m`.
-
-This is the engine behind the convergence statements for towers of truncations: Stacks 0D61 and
-0D6L deduce it from the Milnor short exact sequence, and Stacks 0D62 and 0D6M use it to compare
-an object of a derived category with the derived limit of its truncations from below.  The form
-proved here takes neither the Milnor sequence nor the sheaf-theoretic input: it needs only the
-long exact cohomology sequence of the defining triangle and the vanishing of `R¹lim` for an
-eventually constant tower of abelian groups.
+An inverse system of abelian groups whose transition maps are isomorphisms from some index on has
+no first derived limit.  With the long exact sequence of a distinguished triangle this gives the
+injectivity of the map from a derived limit to a term far out in the system.
 
 ## Main results
 
-* `isZero_cokernel_difference_of_eventually_iso`: the cokernel of the difference endomorphism of
-  the product of an eventually constant tower of abelian groups vanishes, i.e. `R¹lim` vanishes.
-* `DCAG.Cohomology.mono_projection_of_difference`: a functor preserving the product carries the
-  projection onto an eventual term to a monomorphism, once it is a monomorphism on the derived
-  limit and on the transition maps.
-
-## Implementation notes
-
-The vanishing of `R¹lim` is obtained from `Rlim.isMittagLeffler_iff_isZero_rightDerivedLim_one`
-via the eventually constant pro-object machinery, rather than by exhibiting surjectivity of the
-difference map by hand; the cokernel description
-`Rlim.firstDerivedLimit_iso_cokernel_of_isRightDerivedFunctor` transports the conclusion back to
-the explicit cokernel that the defining triangle uses.
-
-The product occurring in the defining triangle is an honest categorical product, and the
-functor is only assumed to preserve *that* product, as a limit over `Discrete ℕ`; this is what a
-tower of K-injective representatives supplies in the intended applications.
+* `isZero_cokernel_difference_of_eventually_iso`: the cokernel of `(xₙ) ↦ (xₙ - xₙ₊₁)` vanishes.
+* `mono_homology_eval_of_epi`: an epimorphism on `H^{m-1}` of the second map of a distinguished
+  triangle gives a monomorphism on `H^m` of the first.
 
 ## References
 
@@ -67,9 +36,9 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 universe w
 
-/-- Transition maps of a tower which are invertible from `N` on are invertible between any two
-indices beyond `N`. -/
-public lemma isIso_map_to_of_successive_isIso {D : Type*} [Category* D] (F : ℕᵒᵖ ⥤ D) (N : ℕ)
+/-- If the transition maps of an inverse system are isomorphisms from the index `N` on, then all
+transition maps to the index `N` are isomorphisms. -/
+lemma isIso_map_to_of_successive_isIso {D : Type*} [Category* D] (F : ℕᵒᵖ ⥤ D) (N : ℕ)
     (h : ∀ n, N ≤ n → IsIso (F.map (homOfLE (Nat.le_succ n)).op))
     (n : ℕ) (hn : N ≤ n) : IsIso (F.map (homOfLE hn).op) := by
   induction n, hn using Nat.le_induction with
@@ -82,8 +51,8 @@ public lemma isIso_map_to_of_successive_isIso {D : Type*} [Category* D] (F : ℕ
       (homOfLE (Nat.le_succ n)).op ≫ (homOfLE hn).op from Subsingleton.elim _ _, F.map_comp]
     infer_instance
 
-/-- An eventually constant tower of abelian groups has vanishing first derived inverse limit. -/
-public lemma isZero_firstDerivedLimit_of_eventually_iso
+/-- The first derived limit of an eventually constant inverse system of abelian groups vanishes. -/
+lemma isZero_firstDerivedLimit_of_eventually_iso
     (F : ℕᵒᵖ ⥤ AddCommGrpCat.{w}) (N : ℕ)
     (h : ∀ n, N ≤ n → IsIso (F.map (homOfLE (Nat.le_succ n)).op)) :
     IsZero (Rlim.firstDerivedLimit F) := by
@@ -108,37 +77,28 @@ public lemma isZero_firstDerivedLimit_of_eventually_iso
   obtain ⟨e⟩ := Rlim.firstDerivedLimit_iso_cokernel_of_isRightDerivedFunctor RF α hRF F
   exact hlim.1.of_iso e.symm
 
-/-- The explicit form of the previous lemma: the cokernel of the difference endomorphism
-`(xₙ) ↦ (xₙ - xₙ₊₁)` of the product of an eventually constant tower vanishes. -/
-public lemma isZero_cokernel_difference_of_eventually_iso
+/-- For an eventually constant inverse system of abelian groups, the cokernel of the endomorphism
+`(xₙ) ↦ (xₙ - xₙ₊₁)` of the product vanishes. -/
+lemma isZero_cokernel_difference_of_eventually_iso
     (F : ℕᵒᵖ ⥤ AddCommGrpCat.{w}) (N : ℕ)
     (h : ∀ n, N ≤ n → IsIso (F.map (homOfLE (Nat.le_succ n)).op)) :
     IsZero (cokernel (Pi.lift fun n : ℕ ↦
       Pi.π (fun n : ℕ ↦ F.obj ⟨n⟩) n -
         Pi.π (fun n : ℕ ↦ F.obj ⟨n⟩) (n + 1) ≫ F.map (homOfLE (Nat.le_succ n)).op)) := by
-  have hz := isZero_firstDerivedLimit_of_eventually_iso F N h
-  have hd : Rlim.delta F = Pi.lift fun n : ℕ ↦
-      Pi.π (fun n : ℕ ↦ F.obj ⟨n⟩) n -
-        Pi.π (fun n : ℕ ↦ F.obj ⟨n⟩) (n + 1) ≫ F.map (homOfLE (Nat.le_succ n)).op := by
-    apply Pi.hom_ext
-    intro n
-    rw [Rlim.delta_comp_π, Pi.lift_comp_π]
-  rw [← hd]
-  exact hz
+  rw [← Rlim.delta_eq_lift]
+  exact isZero_firstDerivedLimit_of_eventually_iso F N h
 
-/-- From the long exact cohomology sequence of a distinguished triangle: if an exact functor is
-epimorphic on `H^{m-1}` of the second map, it is monomorphic on `H^m` of the first. -/
-public theorem mono_homology_eval_of_epi {A B : Type*} [Category* A] [Abelian A]
+/-- Let `E` be an exact functor. If it takes `H^{m-1}` of the second map of a distinguished triangle
+to an epimorphism, it takes `H^m` of the first map to a monomorphism. -/
+theorem mono_homology_eval_of_epi {A B : Type*} [Category* A] [Abelian A]
     [HasDerivedCategory A] [Category* B]
     [Abelian B] (E : A ⥤ B) [E.Additive] [PreservesFiniteLimits E] [PreservesFiniteColimits E]
     (T : Triangle (DerivedCategory A)) (hT : T ∈ distTriang _) (m : ℤ)
     [Epi (E.map ((DerivedCategory.homologyFunctor A (m - 1)).map T.mor₂))] :
     Mono (E.map ((DerivedCategory.homologyFunctor A m).map T.mor₁)) := by
-  have hd : E.map (DerivedCategory.HomologySequence.δ T (m - 1) m (by omega)) = 0 := by
+  have hd : E.map (DerivedCategory.HomologySequence.δ T (m - 1) m (by lia)) = 0 := by
     apply (cancel_epi (E.map ((DerivedCategory.homologyFunctor A (m - 1)).map T.mor₂))).1
-    rw [← E.map_comp, DerivedCategory.HomologySequence.comp_δ T hT (m - 1) m (by omega),
+    rw [← E.map_comp, DerivedCategory.HomologySequence.comp_δ T hT (m - 1) m (by lia),
       E.map_zero, comp_zero]
-  have he := (DerivedCategory.HomologySequence.exact₁ T hT (m - 1) m (by omega)).map E
+  have he := (DerivedCategory.HomologySequence.exact₁ T hT (m - 1) m (by lia)).map E
   exact (ShortComplex.exact_iff_mono _ hd).1 he
-
-end

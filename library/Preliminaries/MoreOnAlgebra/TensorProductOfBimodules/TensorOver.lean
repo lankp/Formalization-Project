@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.TensorOver
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RestrictTensor
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorScalarLift

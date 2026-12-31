@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/ProperComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
@@ -10,10 +10,10 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChange
 
 /-!
-# The twisted inverse image of a morphism which is an isomorphism over an open
+# The twisted inverse image of a morphism that is an isomorphism over an open
 
-Let `g : Z ⟶ X` be a morphism of schemes and let `u : U ⟶ X` be an open immersion over which `g`
-is an isomorphism: the square
+Let `g : Z ⟶ X` be a morphism of quasi-compact and quasi-separated schemes, and `u : U ⟶ X` an open
+immersion over which `g` is an isomorphism, so that the square
 
 ```
 U --u'--> Z
@@ -23,23 +23,23 @@ v         v
 U --u---> X
 ```
 
-is cartesian. Write `a_g` for the twisted inverse image of `g` ([Stacks, Tag 0A9E]). The map of
-[Stacks, Tag 0A9L] for this square is `u'^* ∘ a_g ⟶ a_{𝟙_U} ∘ u^* = u^*`; where it is an
-isomorphism, `a_g(K)|_U ≅ K|_U`. Composed with `a_{g ≫ h} ≅ a_g ∘ a_h` this compares the twisted
-inverse images of two proper morphisms `Z ⟶ Y`, `X ⟶ Y` related by `g`, over `U`. This is how two
-compactifications are compared in the proof of [Stacks, Tag 0AA0].
+is cartesian.  Let `a_g` be the right adjoint of `Rg_*` on `D_QCoh` ([Stacks, Tag 0A9E]).  If the
+map of [Stacks, Tag 0A9L] for this square is invertible at `K`, then `a_g(K)|_U ≅ K|_U`.
 
 ## Main definitions
 
-* `DCAG.Duality.twistedInverseImageRestrictIsoOfIsPullback` — `a_g(K)|_U ≅ K|_U`, wherever the
-  map of [Stacks, Tag 0A9L] is invertible at `K`.
-* `DCAG.Duality.twistedInverseImageCompRestrictIsoOfIsPullback` — `a_{g ≫ h}(K)|_U ≅ a_h(K)|_U`,
-  wherever that map is invertible at `a_h(K)`.
+* `DCAG.Duality.twistedInverseImageRestrictionMapOfIsPullback`: the map `u'^* ∘ a_g ⟶ a_{𝟙} ∘ u^*`.
+* `DCAG.Duality.twistedInverseImageRestrictIsoOfIsPullback`: the isomorphism `a_g(K)|_U ≅ K|_U`.
+* `DCAG.Duality.twistedInverseImageCompRestrictIsoOfIsPullback`: the isomorphism
+  `a_{g ≫ h}(K)|_U ≅ a_h(K)|_U`.
+
+## References
+
+* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -55,8 +55,7 @@ variable {U Z X Y : Scheme.{u}} (g : Z ⟶ X) (u : U ⟶ X) (u' : U ⟶ Z)
   [CompactSpace U] [QuasiSeparatedSpace U] [CompactSpace Z] [QuasiSeparatedSpace Z]
   [CompactSpace X] [QuasiSeparatedSpace X]
 
-/-- The map of [Stacks, Tag 0A9L] for a cartesian square along which `g` is the identity of `U`:
-`u'^* ∘ a_g ⟶ u^* ∘ a_{𝟙_U}`. -/
+/-- The map `u'^* ∘ a_g ⟶ a_{𝟙} ∘ u^*` of [Stacks, Tag 0A9L] if `g` is an isomorphism over `U`. -/
 abbrev twistedInverseImageRestrictionMapOfIsPullback :=
   OpenImmersion.twistedInverseImageRestrictionMap u' (𝟙 U) g u
     (isQuasicoherent_homology_derivedPushforward_of_qcqs u')
@@ -66,9 +65,8 @@ abbrev twistedInverseImageRestrictionMapOfIsPullback :=
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict u)
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict u') sq
 
-/-- **`a_g(K)|_U ≅ K|_U`** for `g` an isomorphism over the open `U`, wherever the map of
-[Stacks, Tag 0A9L] is invertible at `K`: that map ends in `a_{𝟙_U}(K|_U)`, and the twisted
-inverse image of the identity is the identity. -/
+/-- **The isomorphism `a_g(K)|_U ≅ K|_U`** if `g` is an isomorphism over `U` and the map of [Stacks,
+Tag 0A9L] is invertible at `K`. -/
 def twistedInverseImageRestrictIsoOfIsPullback (K : quasiCoherentDerivedCategory X)
     [IsIso ((twistedInverseImageRestrictionMapOfIsPullback g u u' sq).app K)] :
     (OpenImmersion.restrictedDerivedRestrict u').obj
@@ -79,10 +77,8 @@ def twistedInverseImageRestrictIsoOfIsPullback (K : quasiCoherentDerivedCategory
 
 variable (h : X ⟶ Y) [CompactSpace Y] [QuasiSeparatedSpace Y]
 
-/-- **`a_{g ≫ h}(K)|_U ≅ a_h(K)|_U`** for `g` an isomorphism over the open `U`, wherever the map
-of [Stacks, Tag 0A9L] for `g` is invertible at `a_h(K)`: `a_{g ≫ h} ≅ a_g ∘ a_h` by
-`DCAG.Duality.twistedInverseImageCompIso`, and then
-`DCAG.Duality.twistedInverseImageRestrictIsoOfIsPullback` at `a_h(K)`. -/
+/-- **The isomorphism `a_{g ≫ h}(K)|_U ≅ a_h(K)|_U`** if `g` is an isomorphism over `U` and the map
+of [Stacks, Tag 0A9L] for `g` is invertible at `a_h(K)`. -/
 def twistedInverseImageCompRestrictIsoOfIsPullback (K : quasiCoherentDerivedCategory Y)
     [IsIso ((twistedInverseImageRestrictionMapOfIsPullback g u u' sq).app
       ((twistedInverseImage h (isQuasicoherent_homology_derivedPushforward_of_qcqs h)).obj K))] :

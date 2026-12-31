@@ -2,52 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/HilbertChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.Jacobian.PicardSpecField
-public import SchemeTheory.PicardSchemesOfCurves.HilbertAbelMapDegree
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.FamilyDegree
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.CohomologyOpenSubfunctor
+import SchemeTheory.ConstructionsOfSchemes.PicardScheme.Jacobian.PicardSpecField
 
 /-!
-# The chart of Stacks 0B9X: an open of the Hilbert scheme representing the 0B9V locus
+# The normalized Abel class of a Hilbert family and the chart of the Hilbert scheme
 
-Let `f : X ⟶ S` be a proper smooth relative curve with a section `σ`, let `θ` be a Picard class
-of `X` of degree `g` on every fibre and killed by `σ^*`, and let `H` represent the degree-`g`
-Hilbert functor `Hilb^g_{X/S}`. This file constructs the open `W ⊆ H` of [Stacks, Tag 0B9X] —
-the locus over which the universal divisor `D` has `Rf_*𝒪(D)` invertible in degree `0` — and
-proves that `W` represents the translate into `Pic⁰_{X/S,σ}` of the subfunctor of
-[Stacks, Tag 0B9V], `DCAG.RigidifiedPicard.cohomologySubfunctorZero`.
-
-The map sends a family `D` over `T` (a morphism `T ⟶ W`) to the rigidified class of
-`𝒪_{X_T}(D) ⊗ pr_X^*θ^{-1}`. It is a bijection provided every class `ℒ` with `Rf_{T,*}ℒ`
-invertible in degree `0` is `𝒪(D)` up to a class pulled back from `T`, for a unique degree-`g`
-family `D`; this, and the two halves of [Stacks, Tag 0B91], are hypotheses of the main result.
+Let $f : X \to S$ be a proper smooth relative curve with a section $\sigma$, let $\theta$ be a
+Picard class of $X$, and let $H$ represent the Hilbert functor of degree $g$. A relative effective
+divisor $D$ of $X_T$ has the Abel class $[\mathcal{O}(D)]$; the class
+$[\mathcal{O}(D)] - \operatorname{pr}_X^*\theta$ becomes a rigidified class after the subtraction of
+a class of the base. The divisors for which $Rf_{T,*}\mathcal{O}(D)$ is invertible in degree zero
+are the points of an open $W \subseteq H$.
 
 ## Main definitions
 
-* `DCAG.RigidifiedPicard.HasInvertibleDirectImage`: `Rf_{T,*}` of a class is invertible in
-  degree `0`.
-* `DCAG.RigidifiedPicard.normalize`: the normalisation `c - π^*σ_T^*c` of a class of `X_T`.
-* `DCAG.RigidifiedPicard.abelNormalized`: the rigidified class of `𝒪_{X_T}(Z) ⊗ pr_X^*θ^{-1}`
-  for a Hilbert family `Z`.
+* `DCAG.RigidifiedPicard.HasInvertibleDirectImage`: the direct image of a class is an invertible
+  module in degree zero.
+* `DCAG.RigidifiedPicard.normalize`: the rigidified class $c - \pi^*\sigma_T^*c$.
+* `DCAG.RigidifiedPicard.abelNormalized`: the normalization of
+  $[\mathcal{O}(D)] - \operatorname{pr}_X^*\theta$.
 
 ## Main results
 
-* `DCAG.RigidifiedPicard.hasInvertibleDirectImage_add_bcProj_iff`: the condition does not see
-  classes pulled back from the base.
-* `DCAG.RigidifiedPicard.relativeInvertibleDegreeHomAt_bcProj`: classes pulled back from the
-  base have degree zero on every fibre.
-* `DCAG.RigidifiedPicard.exists_chartOpen`: the open `W ⊆ H` over which `Rf_*𝒪(D)` is
-  invertible in degree `0`.
-* `DCAG.RigidifiedPicard.exists_representableBy_cohomologySubfunctorZero`: `W` represents the
-  translate into `Pic⁰_{X/S,σ}` of the subfunctor of [Stacks, Tag 0B9V].
+* `DCAG.RigidifiedPicard.hasInvertibleDirectImage_add_bcProj_iff`: the condition does not change
+  under a twist by a class of the base.
+* `DCAG.RigidifiedPicard.exists_chartOpen`: the open $W \subseteq H$.
 
 ## References
 
 * [Stacks Project, Tag 0B9X](https://stacks.math.columbia.edu/tag/0B9X)
-* [Stacks Project, Tag 0B9V](https://stacks.math.columbia.edu/tag/0B9V)
 -/
 
 @[expose] public noncomputable section
@@ -57,34 +47,60 @@ open AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
 universe u
 
+namespace DCAG.Picard
+
+variable {Y Z : Scheme.{u}} (g : Y ⟶ Z)
+
+/-- The pullback of the zero class is zero. -/
+theorem schemePullbackClass_zero : schemePullbackClass g (0 : ofScheme Z) = 0 :=
+  map_zero (schemePullbackClassHom g)
+
+/-- The pullback of the negative of a class is the negative of the pullback. -/
+theorem schemePullbackClass_neg (a : ofScheme Z) :
+    schemePullbackClass g (-a) = -schemePullbackClass g a :=
+  map_neg (schemePullbackClassHom g) a
+
+/-- The pullback of a difference of classes is the difference of the pullbacks. -/
+theorem schemePullbackClass_sub (a b : ofScheme Z) :
+    schemePullbackClass g (a - b) = schemePullbackClass g a - schemePullbackClass g b :=
+  map_sub (schemePullbackClassHom g) a b
+
+end DCAG.Picard
+
+namespace DCAG.Hilbert
+
+/-- A morphism over `S` factors through an open of its target if and only if its range lies in the
+open. -/
+theorem Over.exists_comp_restrictι_eq_iff {S : Scheme.{u}} {T H : Over S} (W : H.left.Opens)
+    (m : T ⟶ H) :
+    (∃ a : T ⟶ Over.restrict H W, a ≫ Over.restrictι H W = m) ↔
+      Set.range m.left ⊆ (W : Set H.left) := by
+  refine ⟨?_, fun h ↦ ⟨Over.homMk (IsOpenImmersion.lift W.ι m.left (by simpa using h)) ?_,
+    Over.OverMorphism.ext (IsOpenImmersion.lift_fac _ _ _)⟩⟩
+  · rintro ⟨a, rfl⟩ _ ⟨x, rfl⟩
+    exact (a.left x).2
+  · exact (IsOpenImmersion.lift_fac_assoc _ _ _ _).trans (Over.w m)
+
+/-- The inclusion of an open of a scheme over `S` is a monomorphism over `S`. -/
+instance {S : Scheme.{u}} (H : Over S) (W : H.left.Opens) : Mono (Over.restrictι H W) :=
+  have : Mono (Over.restrictι H W).left := inferInstanceAs (Mono W.ι)
+  Over.mono_of_mono_left _
+
+end DCAG.Hilbert
+
 namespace DCAG.RigidifiedPicard
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- Pullback of Picard classes along `g` preserves zero. -/
-private theorem schemePullbackClass_zero {Y Z : Scheme.{u}} (g : Y ⟶ Z) :
-    DCAG.Picard.schemePullbackClass g (0 : DCAG.Picard.ofScheme Z) = 0 :=
-  map_zero (DCAG.Picard.schemePullbackClassHom g)
+/-! ### Invertible direct image -/
 
-/-- Pullback of Picard classes along `g` preserves negation. -/
-private theorem schemePullbackClass_neg {Y Z : Scheme.{u}} (g : Y ⟶ Z)
-    (a : DCAG.Picard.ofScheme Z) :
-    DCAG.Picard.schemePullbackClass g (-a) = -DCAG.Picard.schemePullbackClass g a :=
-  map_neg (DCAG.Picard.schemePullbackClassHom g) a
-
-/-- Pullback of Picard classes along `g` preserves subtraction. -/
-private theorem schemePullbackClass_sub {Y Z : Scheme.{u}} (g : Y ⟶ Z)
-    (a b : DCAG.Picard.ofScheme Z) :
-    DCAG.Picard.schemePullbackClass g (a - b) =
-      DCAG.Picard.schemePullbackClass g a - DCAG.Picard.schemePullbackClass g b :=
-  map_sub (DCAG.Picard.schemePullbackClassHom g) a b
-
-/-- `Rf_{T,*}` of (the representative of) a class of `X_T` is invertible in degree `0`. -/
+/-- The condition that $Rf_{T,*}$ of (the module chosen in) a class of $X_T$ is an invertible module
+placed in degree zero. -/
 def HasInvertibleDirectImage (T : Over S) (c : DCAG.Picard.ofScheme (bc f T)) : Prop :=
   HasDerivedPushforwardRank (bcProj f T) (DCAG.Picard.picardRepresentative _ c).obj 0 1
 
-/-- A class `c` of `X_T` satisfies the condition of `IsCohomologyClass` for `θ` if and only if
-`Rf_{T,*}` of `c + pr_X^*θ` is invertible in degree `0`. -/
+/-- A class $c$ satisfies `IsCohomologyClass` for $\theta$ if and only if the direct image of
+$c + \operatorname{pr}_X^*\theta$ is invertible in degree zero. -/
 theorem isCohomologyClass_iff (θ : DCAG.Picard.ofScheme X) (T : Over S)
     (c : DCAG.Picard.ofScheme (bc f T)) :
     IsCohomologyClass f θ T c ↔
@@ -92,422 +108,229 @@ theorem isCohomologyClass_iff (θ : DCAG.Picard.ofScheme X) (T : Over S)
         (c + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ) :=
   Iff.rfl
 
-/-- For `θ = 0`, a class satisfies `IsCohomologyClass` if and only if `Rf_{T,*}` of it is
-invertible in degree `0`. -/
+/-- For $\theta = 0$ a class satisfies `IsCohomologyClass` if and only if its direct image is
+invertible in degree zero. -/
 theorem isCohomologyClass_zero_iff (T : Over S) (c : DCAG.Picard.ofScheme (bc f T)) :
     IsCohomologyClass f 0 T c ↔ HasInvertibleDirectImage f T c := by
-  rw [isCohomologyClass_iff, schemePullbackClass_zero, add_zero]
+  rw [isCohomologyClass_iff, DCAG.Picard.schemePullbackClass_zero, add_zero]
 
-/-- A class pulled back from the base has degree zero on every fibre. -/
-theorem relativeInvertibleDegreeHomAt_bcProj [IsProper f] [LocallyOfFiniteType f]
-    (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1) (T : Over S) (t : T.left)
-    (n : DCAG.Picard.ofScheme T.left) :
-    relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
-      (DCAG.Picard.schemePullbackClass (bcProj f T) n) = 0 := by
-  have : Subsingleton (Spec (T.left.residueField t)) := by
-    change Subsingleton (PrimeSpectrum (T.left.residueField t))
-    infer_instance
-  have : Nonempty (Spec (T.left.residueField t)) := by
-    change Nonempty (PrimeSpectrum (T.left.residueField t))
-    infer_instance
-  have h0 : DCAG.Picard.schemePullbackClass (T.left.fromSpecResidueField t) n = 0 :=
-    DCAG.Picard.eq_zero_of_subsingleton _
-  rw [relativeInvertibleDegreeHomAt_apply, DCAG.Picard.schemePullbackClass_comp,
-    Scheme.Hom.fiber_fac, ← DCAG.Picard.schemePullbackClass_comp, h0, schemePullbackClass_zero,
-    map_zero]
+section Twist
 
 variable [Flat f] [LocallyOfFinitePresentation f] [IsProper f]
 
-/-- If `Rf_{T,*}c` is invertible in degree `0`, then so is `Rf_{T,*}` of `c` plus any class
-pulled back from `T`. -/
-theorem hasInvertibleDirectImage_add_bcProj (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
+/-- If the direct image of $c$ is invertible in degree zero, then so is that of $c$ plus a class
+pulled back from the base. -/
+theorem hasInvertibleDirectImage_add_bcProj (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
     (n : DCAG.Picard.ofScheme T.left) (hc : HasInvertibleDirectImage f T c) :
     HasInvertibleDirectImage f T (c + DCAG.Picard.schemePullbackClass (bcProj f T) n) := by
-  obtain ⟨U₁, hU₁⟩ := exists_opens_isCohomologyClass_iff f h0B91 hbc 0 T c
-  obtain ⟨U₂, hU₂⟩ := exists_opens_isCohomologyClass_iff f h0B91 hbc 0 T
+  rw [← isCohomologyClass_zero_iff] at hc ⊢
+  obtain ⟨U, hU⟩ := exists_opens_isCohomologyClass_iff f 0 T
     (c + DCAG.Picard.schemePullbackClass (bcProj f T) n)
-  have h₁ := hU₁ T (𝟙 T)
-  have h₂ := hU₂ T (𝟙 T)
-  rw [bcMap_id, DCAG.Picard.schemePullbackClass_id, isCohomologyClass_zero_iff] at h₁ h₂
-  refine h₂.2 ?_
+  have h := hU T (𝟙 T)
+  rw [bcMap_id, DCAG.Picard.schemePullbackClass_id] at h
+  refine h.2 ?_
   rintro _ ⟨t, rfl⟩
   obtain ⟨V, htV, hV⟩ := DCAG.Picard.exists_mem_schemePullbackClass_eq_zero n t
-  let g : Over.mk (V.ι ≫ T.hom) ⟶ T := Over.homMk V.ι rfl
-  have hpull : DCAG.Picard.schemePullbackClass (bcMap f g)
-      (c + DCAG.Picard.schemePullbackClass (bcProj f T) n) =
-      DCAG.Picard.schemePullbackClass (bcMap f g) c := by
-    rw [DCAG.Picard.schemePullbackClass_add, schemePullbackClass_bcProj_natural]
-    change _ + DCAG.Picard.schemePullbackClass _ (DCAG.Picard.schemePullbackClass V.ι n) = _
-    rw [hV, schemePullbackClass_zero, add_zero]
-  refine (hU₂ _ g).1 ?_ ⟨⟨t, htV⟩, rfl⟩
-  rw [hpull]
-  exact (hU₁ _ g).2 fun _ _ => h₁.1 hc ⟨_, rfl⟩
+  refine (hU _ (DCAG.Hilbert.Over.restrictι T V)).1 ?_ ⟨⟨t, htV⟩, rfl⟩
+  rw [DCAG.Picard.schemePullbackClass_add, schemePullbackClass_bcProj_natural,
+    show DCAG.Picard.schemePullbackClass (DCAG.Hilbert.Over.restrictι T V).left n = 0 from hV,
+    DCAG.Picard.schemePullbackClass_zero, add_zero]
+  exact hc.schemePullbackClass_bcMap _
 
-/-- **The condition of [Stacks, Tag 0B9V] does not see classes pulled back from the base**:
-`Rf_{T,*}` of `c` plus a class pulled back from `T` is invertible in degree `0` if and only if
-`Rf_{T,*}c` is. -/
-theorem hasInvertibleDirectImage_add_bcProj_iff (h0B91 : PerfectDerivedPushforward.{u})
-    (hbc : BaseChangeDerivedPushforward.{u}) (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
+/-- The direct image of $c$ plus a class pulled back from the base is invertible in degree zero if
+and only if that of $c$ is. -/
+theorem hasInvertibleDirectImage_add_bcProj_iff (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
     (n : DCAG.Picard.ofScheme T.left) :
     HasInvertibleDirectImage f T (c + DCAG.Picard.schemePullbackClass (bcProj f T) n) ↔
       HasInvertibleDirectImage f T c := by
-  refine ⟨fun h => ?_, hasInvertibleDirectImage_add_bcProj f h0B91 hbc T c n⟩
-  have h' := hasInvertibleDirectImage_add_bcProj f h0B91 hbc T _ (-n) h
-  rwa [schemePullbackClass_neg, add_neg_cancel_right] at h'
+  refine ⟨fun h ↦ ?_, hasInvertibleDirectImage_add_bcProj f T c n⟩
+  have h' := hasInvertibleDirectImage_add_bcProj f T _ (-n) h
+  rwa [DCAG.Picard.schemePullbackClass_neg, add_neg_cancel_right] at h'
 
-/-! ### The normalised Abel class -/
+end Twist
 
-section Abel
+/-! ### Normalization along the section -/
+
+section Normalize
 
 variable (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
 
-/-- The normalisation of a class of `X_T` by the induced section: `c - π^*σ_T^*c`. -/
+/-- The normalization $c - \pi^*\sigma_T^*c$ of a class $c$ of $X_T$ along the section. -/
 def normalize (T : Over S) (c : DCAG.Picard.ofScheme (bc f T)) :
     DCAG.Picard.ofScheme (bc f T) :=
   c - DCAG.Picard.schemePullbackClass (bcProj f T)
     (DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c)
 
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- The normalisation of a class is killed by pullback along the induced section. -/
+/-- The normalization of a class is killed by the pullback along the section. -/
 theorem schemePullbackClass_bcSection_normalize (T : Over S) (c : DCAG.Picard.ofScheme (bc f T)) :
     DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) (normalize f σ hσ T c) = 0 := by
-  change DCAG.Picard.schemePullbackClassHom _ (normalize f σ hσ T c) = 0
-  rw [normalize, map_sub, sub_eq_zero]
-  exact (schemePullbackClass_bcSection_bcProj f σ hσ T _).symm
+  rw [normalize, DCAG.Picard.schemePullbackClass_sub, schemePullbackClass_bcSection_bcProj,
+    sub_self]
 
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- Normalisation is unchanged by adding a class pulled back from the base. -/
+/-- The normalization does not change under the addition of a class pulled back from the base. -/
 theorem normalize_add_bcProj (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
     (n : DCAG.Picard.ofScheme T.left) :
     normalize f σ hσ T (c + DCAG.Picard.schemePullbackClass (bcProj f T) n) =
       normalize f σ hσ T c := by
-  rw [normalize, normalize]
-  change _ - DCAG.Picard.schemePullbackClassHom _ (DCAG.Picard.schemePullbackClassHom _
-    (c + DCAG.Picard.schemePullbackClass (bcProj f T) n)) = _
-  rw [map_add, map_add]
-  change _ - (_ + DCAG.Picard.schemePullbackClass _ (DCAG.Picard.schemePullbackClass _
-    (DCAG.Picard.schemePullbackClass _ n))) = _
-  rw [schemePullbackClass_bcSection_bcProj]
-  let : AddCommGroup (DCAG.Picard.ofScheme (bc f T)) := inferInstance
-  abel
+  rw [normalize, normalize, DCAG.Picard.schemePullbackClass_add,
+    DCAG.Picard.schemePullbackClass_add, schemePullbackClass_bcSection_bcProj,
+    add_sub_add_right_eq_sub]
 
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- A class killed by pullback along the induced section is its own normalisation. -/
+/-- A class killed by the pullback along the section is its own normalization. -/
 theorem normalize_eq_self (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
     (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0) :
     normalize f σ hσ T c = c := by
-  rw [normalize, hc, schemePullbackClass_zero, sub_zero]
+  rw [normalize, hc, DCAG.Picard.schemePullbackClass_zero, sub_zero]
 
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- Normalisation commutes with pullback along the base change map of a morphism `T' ⟶ T`. -/
+/-- The normalization commutes with the pullback along $X_{T'} \to X_T$. -/
 theorem normalize_bcMap {T T' : Over S} (g : T' ⟶ T) (c : DCAG.Picard.ofScheme (bc f T)) :
     DCAG.Picard.schemePullbackClass (bcMap f g) (normalize f σ hσ T c) =
       normalize f σ hσ T' (DCAG.Picard.schemePullbackClass (bcMap f g) c) := by
-  rw [normalize, normalize]
-  refine (schemePullbackClass_sub _ c _).trans ?_
-  congr 1
-  exact (schemePullbackClass_bcProj_natural f g _).trans
-    (congrArg _ (schemePullbackClass_bcSection_natural f σ hσ g c).symm)
+  rw [normalize, normalize, DCAG.Picard.schemePullbackClass_sub,
+    schemePullbackClass_bcProj_natural, schemePullbackClass_bcSection_natural]
 
-variable [hsm : SmoothOfRelativeDimension 1 f]
+variable [IsProper f] (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1)
 
-/-- The structure morphism of `Over.mk f` is smooth of relative dimension `1` when `f` is. -/
-instance : SmoothOfRelativeDimension 1 (Over.mk f).hom := hsm
+/-- A class pulled back from the base has degree zero on every fibre. -/
+theorem relativeInvertibleDegreeHomAt_bcProj (T : Over S) (t : T.left)
+    (n : DCAG.Picard.ofScheme T.left) :
+    relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
+      (DCAG.Picard.schemePullbackClass (bcProj f T) n) = 0 := by
+  rw [relativeInvertibleDegreeHomAt_apply, DCAG.Picard.schemePullbackClass_comp,
+    Scheme.Hom.fiber_fac, ← DCAG.Picard.schemePullbackClass_comp,
+    DCAG.Picard.eq_zero_of_isField _ (DCAG.Picard.schemePullbackClass _ n),
+    DCAG.Picard.schemePullbackClass_zero, map_zero]
 
-/-- The Abel class of a Hilbert family, read in the Picard group of `X_T = bc f T`. -/
-abbrev abelClass {d : ℕ} {T : Over S} (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
-    DCAG.Picard.ofScheme (bc f T) :=
-  DCAG.Hilbert.abelClass Z
+/-- The normalization does not change the degree on a fibre. -/
+theorem relativeInvertibleDegreeHomAt_normalize (T : Over S) (c : DCAG.Picard.ofScheme (bc f T))
+    (t : T.left) :
+    relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
+        (normalize f σ hσ T c) =
+      relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
+        c := by
+  rw [normalize, map_sub, relativeInvertibleDegreeHomAt_bcProj f hdim, sub_zero]
 
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- The Abel class of the base change of a Hilbert family is the pullback of its Abel class. -/
-theorem abelClass_baseChange {d : ℕ} {T T' : Over S} (g : T' ⟶ T)
-    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
-    DCAG.Picard.schemePullbackClass (bcMap f g) (abelClass f Z) =
-      abelClass f (DCAG.Hilbert.baseChange (Over.mk f) g Z) :=
-  DCAG.Hilbert.abelClass_baseChange g Z
-
-/-- **The Abel class, translated by `θ` and normalised**: for a Hilbert family `Z` over `T`, the
-rigidified class of `𝒪_{X_T}(Z) ⊗ pr_X^*θ^{-1}`. -/
-def abelNormalized (θ : DCAG.Picard.ofScheme X) {d : ℕ} {T : Over S}
-    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) : DCAG.Picard.ofScheme (bc f T) :=
-  normalize f σ hσ T (abelClass f Z -
-    DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ)
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- The normalised Abel class of the base change of a Hilbert family is the pullback of its
-normalised Abel class. -/
-theorem abelNormalized_baseChange (θ : DCAG.Picard.ofScheme X) {d : ℕ} {T T' : Over S}
-    (g : T' ⟶ T) (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
-    DCAG.Picard.schemePullbackClass (bcMap f g) (abelNormalized f σ hσ θ Z) =
-      abelNormalized f σ hσ θ (DCAG.Hilbert.baseChange (Over.mk f) g Z) := by
-  rw [abelNormalized, abelNormalized, normalize_bcMap, ← abelClass_baseChange]
-  congr 1
-  refine (schemePullbackClass_sub _ _ _).trans ?_
-  congr 1
-  exact (DCAG.Picard.schemePullbackClass_comp _ _ θ).trans (by rw [bcMap_fst])
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] in
-/-- The normalised Abel class plus `pr_X^*θ` differs from the Abel class by a class pulled back
-from the base. -/
-theorem abelNormalized_add_eq (θ : DCAG.Picard.ofScheme X) {d : ℕ} {T : Over S}
-    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
-    ∃ n : DCAG.Picard.ofScheme T.left,
-      abelNormalized f σ hσ θ Z + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ =
-        abelClass f Z + DCAG.Picard.schemePullbackClass (bcProj f T) n := by
-  refine ⟨-DCAG.Picard.schemePullbackClass (bcSection f σ hσ T)
-    (abelClass f Z - DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ), ?_⟩
-  rw [abelNormalized, normalize, schemePullbackClass_neg]
-  let : AddCommGroup (DCAG.Picard.ofScheme (bc f T)) := inferInstance
-  abel
-
-end Abel
-
-/-! ### The chart -/
-
-section Chart
-
-variable [SmoothOfRelativeDimension 1 f] [LocallyOfFiniteType f]
-  (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
-  (h0B91 : PerfectDerivedPushforward.{u}) (hbc : BaseChangeDerivedPushforward.{u})
-  (θ : DCAG.Picard.ofScheme X) {g : ℕ} {H : Over S}
-  (hH : DCAG.Hilbert.RepresentsHilbertFunctorOfRank (Over.mk f) H g)
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] [SmoothOfRelativeDimension 1 f]
-  [LocallyOfFiniteType f] in
-/-- The family classified by `m : T ⟶ H` is the base change of the universal family. -/
-theorem family_eq_baseChange {T : Over S} (m : T ⟶ H) :
-    hH.family m = DCAG.Hilbert.baseChange (Over.mk f) m (hH.family (𝟙 H)) := by
-  refine DCAG.Hilbert.HilbertFamily.ext ?_
-  rw [DCAG.Hilbert.baseChange_ideal, ← hH.naturality m (𝟙 H), Category.comp_id]
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] [SmoothOfRelativeDimension 1 f]
-  [LocallyOfFiniteType f] in
-/-- The family classified by `a ≫ m` is the base change along `a` of the family classified by
-`m`. -/
-theorem family_comp {T T' : Over S} (a : T' ⟶ T) (m : T ⟶ H) :
-    hH.family (a ≫ m) = DCAG.Hilbert.baseChange (Over.mk f) a (hH.family m) :=
-  DCAG.Hilbert.HilbertFamily.ext (hH.naturality a m)
-
-omit [LocallyOfFiniteType f] in
-include h0B91 hbc in
-/-- **The open `W ⊆ H` of [Stacks, Tag 0B9X]**: the locus over which the universal divisor `D`
-has `Rf_*𝒪(D)` invertible in degree `0`. -/
-theorem exists_chartOpen :
-    ∃ W : H.left.Opens, ∀ (T : Over S) (m : T ⟶ H),
-      HasInvertibleDirectImage f T (abelClass f (hH.family m)) ↔
-        Set.range m.left ⊆ (W : Set H.left) := by
-  obtain ⟨W, hW⟩ := exists_opens_isCohomologyClass_iff f h0B91 hbc 0 H
-    (abelClass f (hH.family (𝟙 H)))
-  refine ⟨W, fun T m => ?_⟩
-  rw [← hW, isCohomologyClass_zero_iff, abelClass_baseChange, family_eq_baseChange]
-
-/-- The class attached to a morphism into `H`: the normalised Abel class of the classified
-family, translated by `θ`. -/
-abbrev chartClass {T : Over S} (m : T ⟶ H) : DCAG.Picard.ofScheme (bc f T) :=
-  abelNormalized f σ hσ θ (hH.family m)
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] [LocallyOfFiniteType f] in
-/-- The class attached to `a ≫ m` is the pullback along `a` of the class attached to `m`. -/
-theorem chartClass_comp {T T' : Over S} (a : T' ⟶ T) (m : T ⟶ H) :
-    chartClass f σ hσ θ hH (a ≫ m) =
-      DCAG.Picard.schemePullbackClass (bcMap f a) (chartClass f σ hσ θ hH m) := by
-  rw [chartClass, chartClass, abelNormalized_baseChange, family_comp]
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] [LocallyOfFiniteType f] in
-/-- The class attached to a morphism into `H` is killed by pullback along the induced section. -/
-theorem schemePullbackClass_bcSection_chartClass {T : Over S} (m : T ⟶ H) :
-    DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) (chartClass f σ hσ θ hH m) = 0 :=
-  schemePullbackClass_bcSection_normalize f σ hσ T _
-
-omit [Flat f] [LocallyOfFinitePresentation f] [SmoothOfRelativeDimension 1 f] in
-/-- The degree of `pr_X^*θ` on the fibre over `t` is the degree of `θ` on the fibre over the
-image of `t`. -/
-theorem relativeInvertibleDegreeHomAt_fst (T : Over S) (t : T.left) :
+/-- The degree of $\operatorname{pr}_X^*\theta$ on the fibre over $t$ is the degree of $\theta$ on
+the fibre over the image of $t$. -/
+theorem relativeInvertibleDegreeHomAt_fst (θ : DCAG.Picard.ofScheme X) (T : Over S) (t : T.left) :
     relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
       (DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ) =
       relativeInvertibleDegreeHomAt f hdim (T.hom t) θ :=
   relativeInvertibleDegreeHomAt_schemePullbackClass_of_isPullback
     (IsPullback.of_hasPullback f T.hom) hdim _ t θ
 
-omit [Flat f] [LocallyOfFinitePresentation f] in
-include hdim in
-/-- If `θ` has degree `g` on every fibre, the class attached to a morphism into `H` has degree
-zero on every fibre. -/
-theorem relativeInvertibleDegreeHomAt_chartClass
-    (hθ : ∀ s : S, relativeInvertibleDegreeHomAt f hdim s θ = g) {T : Over S} (m : T ⟶ H)
-    (t : T.left) :
-    relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
-      (chartClass f σ hσ θ hH m) = 0 := by
-  rw [chartClass, abelNormalized, normalize, map_sub, map_sub,
-    relativeInvertibleDegreeHomAt_bcProj f hdim T t, relativeInvertibleDegreeHomAt_fst f hdim θ,
-    hθ, sub_zero]
-  exact sub_eq_zero.2 (@DCAG.Hilbert.relativeInvertibleDegreeHomAt_abelClass S (Over.mk f) _ g
-    T (hH.family m) (isProper_bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t)
+end Normalize
 
-omit [LocallyOfFiniteType f] in
-include h0B91 hbc in
-/-- The class attached to `m : T ⟶ H` satisfies `IsCohomologyClass` for `θ` if and only if
-`Rf_{T,*}` of the Abel class of the family classified by `m` is invertible in degree `0`. -/
+/-! ### The Abel class of a Hilbert family -/
+
+section Abel
+
+variable [SmoothOfRelativeDimension 1 f]
+
+/-- The class $[\mathcal{O}(D)]$ of a Hilbert family $D$ over $T$ in the Picard group of $X_T$. It
+is an abbreviation, so that the results on `HilbertFamily.picardClass` apply. -/
+abbrev abelClass {d : ℕ} {T : Over S} (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
+    DCAG.Picard.ofScheme (bc f T) :=
+  DCAG.Hilbert.HilbertFamily.picardClass Z
+
+/-- The Abel class of the base change of a Hilbert family is the pullback of its Abel class. -/
+theorem abelClass_baseChange {d : ℕ} {T T' : Over S} (g : T' ⟶ T)
+    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
+    DCAG.Picard.schemePullbackClass (bcMap f g) (abelClass f Z) =
+      abelClass f (DCAG.Hilbert.baseChange (Over.mk f) g Z) :=
+  DCAG.Hilbert.HilbertFamily.picardClass_baseChange g Z
+
+/-- The Abel class of a Hilbert family of degree $d$ has degree $d$ on every fibre. -/
+theorem relativeInvertibleDegreeHomAt_abelClass [IsProper f]
+    (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1) {d : ℕ} {T : Over S}
+    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) (t : T.left) :
+    relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
+      (abelClass f Z) = d :=
+  have : IsProper ((Over.pullback T.hom).obj (Over.mk f)).hom := isProper_bcProj f T
+  Z.relativeInvertibleDegreeHomAt_picardClass (topologicalKrullDim_fiber_bcProj_le f hdim T) t
+
+variable (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S) (θ : DCAG.Picard.ofScheme X)
+
+/-- The normalization of $[\mathcal{O}(Z)] - \operatorname{pr}_X^*\theta$ for a Hilbert family $Z$
+over $T$. -/
+def abelNormalized {d : ℕ} {T : Over S} (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
+    DCAG.Picard.ofScheme (bc f T) :=
+  normalize f σ hσ T (abelClass f Z -
+    DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ)
+
+/-- For $\theta = 0$ the normalized Abel class is the normalization of the Abel class. -/
+theorem abelNormalized_zero {d : ℕ} {T : Over S}
+    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
+    abelNormalized f σ hσ 0 Z = normalize f σ hσ T (abelClass f Z) := by
+  rw [abelNormalized, DCAG.Picard.schemePullbackClass_zero, sub_zero]
+
+/-- The normalized Abel class of the base change of a Hilbert family is the pullback of its
+normalized Abel class. -/
+theorem abelNormalized_baseChange {d : ℕ} {T T' : Over S}
+    (g : T' ⟶ T) (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
+    DCAG.Picard.schemePullbackClass (bcMap f g) (abelNormalized f σ hσ θ Z) =
+      abelNormalized f σ hσ θ (DCAG.Hilbert.baseChange (Over.mk f) g Z) := by
+  rw [abelNormalized, abelNormalized, normalize_bcMap, DCAG.Picard.schemePullbackClass_sub,
+    abelClass_baseChange, DCAG.Picard.schemePullbackClass_comp, bcMap_fst]
+
+/-- The normalized Abel class plus $\operatorname{pr}_X^*\theta$ is the Abel class plus a class
+pulled back from the base. -/
+theorem abelNormalized_add_eq {d : ℕ} {T : Over S}
+    (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T d) :
+    ∃ n : DCAG.Picard.ofScheme T.left,
+      abelNormalized f σ hσ θ Z + DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ =
+        abelClass f Z + DCAG.Picard.schemePullbackClass (bcProj f T) n := by
+  refine ⟨-DCAG.Picard.schemePullbackClass (bcSection f σ hσ T)
+    (abelClass f Z - DCAG.Picard.schemePullbackClass (pullback.fst f T.hom) θ), ?_⟩
+  rw [abelNormalized, normalize, DCAG.Picard.schemePullbackClass_neg, ← sub_eq_add_neg,
+    sub_add_eq_add_sub, sub_add_cancel]
+
+/-! ### The chart -/
+
+variable {g : ℕ} {H : Over S} (hH : DCAG.Hilbert.RepresentsHilbertFunctorOfRank (Over.mk f) H g)
+
+/-- The normalized Abel class of the Hilbert family of a morphism $m : T \to H$. It is an
+abbreviation, so that the results on `abelNormalized` apply. -/
+abbrev chartClass {T : Over S} (m : T ⟶ H) : DCAG.Picard.ofScheme (bc f T) :=
+  abelNormalized f σ hσ θ (hH.family m)
+
+/-- The class of $a ≫ m$ is the pullback along $a$ of the class of $m$. -/
+theorem chartClass_comp {T T' : Over S} (a : T' ⟶ T) (m : T ⟶ H) :
+    chartClass f σ hσ θ hH (a ≫ m) =
+      DCAG.Picard.schemePullbackClass (bcMap f a) (chartClass f σ hσ θ hH m) := by
+  have h : hH.family (a ≫ m) = DCAG.Hilbert.baseChange (Over.mk f) a (hH.family m) :=
+    DCAG.Hilbert.HilbertFamily.ext (hH.naturality a m)
+  rw [chartClass, chartClass, abelNormalized_baseChange, h]
+
+/-- The class of a morphism $m : T \to H$ is killed by the pullback along the section. -/
+theorem schemePullbackClass_bcSection_chartClass {T : Over S} (m : T ⟶ H) :
+    DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) (chartClass f σ hσ θ hH m) = 0 :=
+  schemePullbackClass_bcSection_normalize f σ hσ T _
+
+variable [Flat f] [LocallyOfFinitePresentation f] [IsProper f]
+
+/-- The class of $m : T \to H$ satisfies `IsCohomologyClass` for $\theta$ if and only if the direct
+image of the Abel class of the family of $m$ is invertible in degree zero. -/
 theorem isCohomologyClass_chartClass_iff {T : Over S} (m : T ⟶ H) :
     IsCohomologyClass f θ T (chartClass f σ hσ θ hH m) ↔
       HasInvertibleDirectImage f T (abelClass f (hH.family m)) := by
   obtain ⟨n, hn⟩ := abelNormalized_add_eq f σ hσ θ (hH.family m)
-  rw [isCohomologyClass_iff, chartClass, hn, hasInvertibleDirectImage_add_bcProj_iff f h0B91 hbc]
+  rw [isCohomologyClass_iff, chartClass, hn, hasInvertibleDirectImage_add_bcProj_iff]
 
-omit [Flat f] [LocallyOfFinitePresentation f] [SmoothOfRelativeDimension 1 f] in
-/-- Two elements of `Pic⁰_{X/S,σ}(T)` are equal when their classes in `Pic(X_T)` are. -/
-theorem ext_functorZero {T : Over S} {z z' : (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T)}
-    (h : smallEquiv _ ((((Multiplicative.toAdd z : groupZero f hdim σ hσ T) : group f σ hσ T)) :
-        DCAG.Picard.smallOfScheme (bc f T)) =
-      smallEquiv _ ((((Multiplicative.toAdd z' : groupZero f hdim σ hσ T) : group f σ hσ T)) :
-        DCAG.Picard.smallOfScheme (bc f T))) : z = z' := by
-  change Multiplicative.ofAdd (Multiplicative.toAdd z : groupZero f hdim σ hσ T) =
-    Multiplicative.ofAdd (Multiplicative.toAdd z' : groupZero f hdim σ hσ T)
-  exact congrArg _ (Subtype.ext (Subtype.ext ((smallEquiv (bc f T)).injective h)))
+/-- The morphisms $m : T \to H$ for which the direct image of the Abel class is invertible in degree
+zero are those into an open $W \subseteq H$. -/
+theorem exists_chartOpen :
+    ∃ W : H.left.Opens, ∀ (T : Over S) (m : T ⟶ H),
+      HasInvertibleDirectImage f T (abelClass f (hH.family m)) ↔
+        Set.range m.left ⊆ (W : Set H.left) := by
+  obtain ⟨W, hW⟩ := exists_opens_isCohomologyClass_iff f 0 H (abelClass f (hH.family (𝟙 H)))
+  refine ⟨W, fun T m ↦ ?_⟩
+  have h : hH.family m = DCAG.Hilbert.baseChange (Over.mk f) m (hH.family (𝟙 H)) :=
+    (congrArg hH.family (Category.comp_id m)).symm.trans
+      (DCAG.Hilbert.HilbertFamily.ext (hH.naturality m (𝟙 H)))
+  rw [← hW, isCohomologyClass_zero_iff, abelClass_baseChange, ← h]
 
-/-- The element of `Pic_{X/S,σ}(T)` given by a rigidified class. -/
-def mkGroup {T : Over S} (c : DCAG.Picard.ofScheme (bc f T))
-    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0) : group f σ hσ T :=
-  ⟨(smallEquiv (bc f T)).symm c, (mem_group_iff f σ hσ T _).2 (by
-    rwa [AddEquiv.apply_symm_apply])⟩
-
-omit [Flat f] [LocallyOfFinitePresentation f] [IsProper f] [SmoothOfRelativeDimension 1 f]
-  [LocallyOfFiniteType f] in
-/-- The class in `Pic(X_T)` of `mkGroup c` is `c`. -/
-theorem smallEquiv_mkGroup {T : Over S} (c : DCAG.Picard.ofScheme (bc f T))
-    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0) :
-    smallEquiv _ ((mkGroup f σ hσ c hc : group f σ hσ T) : DCAG.Picard.smallOfScheme (bc f T)) =
-      c :=
-  AddEquiv.apply_symm_apply _ _
-
-/-- The element of `Pic⁰_{X/S,σ}(T)` given by a rigidified class of degree zero on every fibre. -/
-def mkZero {T : Over S} (c : DCAG.Picard.ofScheme (bc f T))
-    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0)
-    (hdeg : ∀ t : T.left, relativeInvertibleDegreeHomAt (bcProj f T)
-      (topologicalKrullDim_fiber_bcProj_le f hdim T) t c = 0) :
-    (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T) :=
-  Multiplicative.ofAdd ⟨mkGroup f σ hσ c hc,
-    (mem_groupZero_iff f hdim σ hσ T _).2 fun t => by
-      rw [degree_apply, smallEquiv_mkGroup]
-      exact hdeg t⟩
-
-omit [Flat f] [LocallyOfFinitePresentation f] [SmoothOfRelativeDimension 1 f] in
-/-- The class in `Pic(X_T)` of `mkZero c` is `c`. -/
-theorem smallEquiv_mkZero {T : Over S} (c : DCAG.Picard.ofScheme (bc f T))
-    (hc : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0)
-    (hdeg : ∀ t : T.left, relativeInvertibleDegreeHomAt (bcProj f T)
-      (topologicalKrullDim_fiber_bcProj_le f hdim T) t c = 0) :
-    smallEquiv _ (((Multiplicative.toAdd (mkZero f hdim σ hσ c hc hdeg) :
-      groupZero f hdim σ hσ T) : group f σ hσ T) : DCAG.Picard.smallOfScheme (bc f T)) = c :=
-  smallEquiv_mkGroup f σ hσ c hc
-
-/-- The inclusion of the chart `W` into `H`, over `S`. -/
-abbrev chartι (W : H.left.Opens) : Over.mk (W.ι ≫ H.hom) ⟶ H := Over.homMk W.ι rfl
-
-include h0B91 hbc hdim hH in
-/-- **[Stacks, Tag 0B9X], given its claim and [Stacks, Tag 0B91].** On a proper smooth relative
-curve with a section, for `θ` of degree `g` on every fibre and `H` representing
-`Hilb^g_{X/S}`, the translate into `Pic⁰_{X/S,σ}` of the subfunctor of [Stacks, Tag 0B9V] is
-represented by an open subscheme `W` of `H`. The claim of the source's proof — every class `ℒ`
-with `Rf_{T,*}ℒ` invertible in degree `0` is the class of a unique degree-`g` divisor up to a
-class from the base — is the pair of hypotheses `hexists`, `huniq`. -/
-theorem exists_representableBy_cohomologySubfunctorZero
-    (hθ : ∀ s : S, relativeInvertibleDegreeHomAt f hdim s θ = g)
-    (hexists : ∀ (T : Over S) (c : DCAG.Picard.ofScheme (bc f T)),
-      HasInvertibleDirectImage f T c →
-        ∃ (Z : DCAG.Hilbert.HilbertFamily (Over.mk f) T g) (n : DCAG.Picard.ofScheme T.left),
-          abelClass f Z = c + DCAG.Picard.schemePullbackClass (bcProj f T) n)
-    (huniq : ∀ (T : Over S) (Z Z' : DCAG.Hilbert.HilbertFamily (Over.mk f) T g),
-      HasInvertibleDirectImage f T (abelClass f Z) →
-        (∃ n : DCAG.Picard.ofScheme T.left,
-          abelClass f Z' = abelClass f Z + DCAG.Picard.schemePullbackClass (bcProj f T) n) →
-          Z = Z') :
-    ∃ W : H.left.Opens, Nonempty
-      ((cohomologySubfunctorZero f hdim σ hσ h0B91 hbc θ).toFunctor.RepresentableBy
-        (Over.mk (W.ι ≫ H.hom))) := by
-  obtain ⟨W, hW⟩ := exists_chartOpen f h0B91 hbc hH
-  let F := cohomologySubfunctorZero f hdim σ hσ h0B91 hbc θ
-  have hmemW : ∀ {T : Over S} (a : T ⟶ Over.mk (W.ι ≫ H.hom)),
-      Set.range (a ≫ chartι W).left ⊆ (W : Set H.left) := by
-    intro T a
-    rintro _ ⟨x, rfl⟩
-    rw [← Scheme.Opens.range_ι]
-    exact ⟨a.left x, rfl⟩
-  let cls : ∀ {T : Over S}, (T ⟶ Over.mk (W.ι ≫ H.hom)) →
-      (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T) := fun {T} a =>
-    mkZero f hdim σ hσ (chartClass f σ hσ θ hH (a ≫ chartι W))
-      (schemePullbackClass_bcSection_chartClass f σ hσ θ hH _)
-      (relativeInvertibleDegreeHomAt_chartClass f hdim σ hσ θ hH hθ _)
-  have hcls : ∀ {T : Over S} (a : T ⟶ Over.mk (W.ι ≫ H.hom)),
-      smallEquiv _ ((((Multiplicative.toAdd (cls a) : groupZero f hdim σ hσ T) :
-        group f σ hσ T)) : DCAG.Picard.smallOfScheme (bc f T)) =
-        chartClass f σ hσ θ hH (a ≫ chartι W) := fun a => smallEquiv_mkZero _ _ _ _ _ _ _
-  have hclsF : ∀ {T : Over S} (a : T ⟶ Over.mk (W.ι ≫ H.hom)), cls a ∈ F.obj (op T) := by
-    intro T a
-    change IsCohomologyClass f θ T _
-    rw [hcls, isCohomologyClass_chartClass_iff f σ hσ h0B91 hbc θ hH, hW]
-    exact hmemW a
-  let toF : ∀ {T : Over S}, (T ⟶ Over.mk (W.ι ≫ H.hom)) → F.toFunctor.obj (op T) := fun {T} a =>
-    ⟨cls a, hclsF a⟩
-  have hinj : ∀ {T : Over S}, Function.Injective (toF (T := T)) := by
-    intro T a a' h
-    have hc : chartClass f σ hσ θ hH (a ≫ chartι W) = chartClass f σ hσ θ hH (a' ≫ chartι W) := by
-      rw [← hcls a, ← hcls a']
-      exact congrArg (fun z : (functorZero f hdim σ hσ ⋙ forget GrpCat).obj (op T) =>
-        smallEquiv _ ((((Multiplicative.toAdd z : groupZero f hdim σ hσ T) :
-          group f σ hσ T)) : DCAG.Picard.smallOfScheme (bc f T))) (congrArg Subtype.val h)
-    obtain ⟨n, hn⟩ := abelNormalized_add_eq f σ hσ θ (hH.family (a ≫ chartι W))
-    obtain ⟨n', hn'⟩ := abelNormalized_add_eq f σ hσ θ (hH.family (a' ≫ chartι W))
-    have hZ : hH.family (a ≫ chartι W) = hH.family (a' ≫ chartι W) := by
-      refine huniq T _ _ ((hW T _).2 (hmemW a)) ⟨n - n', ?_⟩
-      have h1 : abelClass f (hH.family (a' ≫ chartι W)) =
-          abelClass f (hH.family (a ≫ chartι W)) +
-            DCAG.Picard.schemePullbackClass (bcProj f T) n -
-              DCAG.Picard.schemePullbackClass (bcProj f T) n' := by
-        rw [← hn, ← chartClass, hc, chartClass, hn']
-        let : AddCommGroup (DCAG.Picard.ofScheme (bc f T)) := inferInstance
-        abel
-      rw [h1, schemePullbackClass_sub]
-      let : AddCommGroup (DCAG.Picard.ofScheme (bc f T)) := inferInstance
-      abel
-    have hm : a ≫ chartι W = a' ≫ chartι W := hH.family.injective hZ
-    apply Over.OverMorphism.ext
-    exact (cancel_mono W.ι).1 (congrArg CommaMorphism.left hm)
-  have hsurj : ∀ {T : Over S}, Function.Surjective (toF (T := T)) := by
-    intro T x
-    set c : DCAG.Picard.ofScheme (bc f T) := smallEquiv _ ((((Multiplicative.toAdd x.1 :
-      groupZero f hdim σ hσ T) : group f σ hσ T)) : DCAG.Picard.smallOfScheme (bc f T)) with hcdef
-    have hcrig : DCAG.Picard.schemePullbackClass (bcSection f σ hσ T) c = 0 :=
-      (mem_group_iff f σ hσ T _).1 ((Multiplicative.toAdd x.1 : groupZero f hdim σ hσ T) :
-        group f σ hσ T).2
-    obtain ⟨Z, n, hZ⟩ := hexists T _ x.2
-    let m : T ⟶ H := hH.family.symm Z
-    have hmZ : hH.family m = Z := hH.family.apply_symm_apply Z
-    have hmW : Set.range m.left ⊆ (W : Set H.left) := by
-      rw [← hW, hmZ, hZ, hasInvertibleDirectImage_add_bcProj_iff f h0B91 hbc]
-      exact x.2
-    let a : T ⟶ Over.mk (W.ι ≫ H.hom) := Over.homMk (IsOpenImmersion.lift W.ι m.left
-      (by simpa using hmW)) (by
-        change IsOpenImmersion.lift W.ι m.left _ ≫ W.ι ≫ H.hom = T.hom
-        rw [IsOpenImmersion.lift_fac_assoc, Over.w m])
-    have ham : a ≫ chartι W = m := by
-      apply Over.OverMorphism.ext
-      exact IsOpenImmersion.lift_fac _ _ _
-    refine ⟨a, Subtype.ext ?_⟩
-    change cls a = x.1
-    refine ext_functorZero f hdim σ hσ ?_
-    rw [hcls a, ham, chartClass, hmZ, abelNormalized, hZ, add_sub_right_comm, add_sub_cancel_right,
-      normalize_add_bcProj, normalize_eq_self f σ hσ T c hcrig]
-  refine ⟨W, ⟨{ homEquiv := Equiv.ofBijective toF ⟨hinj, hsurj⟩, homEquiv_comp := ?_ }⟩⟩
-  intro T T' b a
-  apply Subtype.ext
-  change cls (b ≫ a) = (functorZero f hdim σ hσ ⋙ forget GrpCat).map b.op (cls a)
-  refine ext_functorZero f hdim σ hσ ?_
-  rw [functorZero_map_val, hcls, hcls, Category.assoc, chartClass_comp]
-
-end Chart
+end Abel
 
 end DCAG.RigidifiedPicard
 

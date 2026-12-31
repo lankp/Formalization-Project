@@ -2,46 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FiniteTypeII/WeaklyAssociatedPointsFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
 public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Divisors.Meromorphic.AffineSections
 
 /-!
-# Weakly associated points over an affine open
+# Weakly associated points in an affine open subscheme
 
-Let `F` be a quasi-coherent module on a scheme `X` and let `V` be an affine open of `X`. The
-canonical morphism `Spec Γ(X, V) ⟶ X` is injective and carries the primes weakly associated to
-the sections `Γ(F, V)` onto the weakly associated points of `F` that lie in `V`.
-
-Consequently the two finiteness hypotheses that govern the flat locus of a finite type module —
-local finiteness of the weakly associated points of the base scheme, and finiteness of the
-weakly associated primes of the base ring — say the same thing, one on an affine chart and the
-other in the ring of sections over it.
+Let $F$ be a quasi-coherent module on a scheme $X$ and let $V$ be an affine open subscheme. The
+weakly associated points of $F$ in $V$ are the weakly associated primes of $Γ(V, F)$.
 
 ## Main results
 
-* `AlgebraicGeometry.weaklyAssociatedPoints_inter_eq_image_fromSpec`: the identification of the
-  weakly associated points lying in an affine open with the weakly associated primes of the
-  sections there.
-* `AlgebraicGeometry.weaklyAssociatedPrimes_sections_finite_iff`: the two finiteness conditions
-  are equivalent.
-* `AlgebraicGeometry.weaklyAssociatedPrimes_sections_finite`: the sections over an affine open
-  contained in an open that meets the weakly associated points in a finite set have finitely many
-  weakly associated primes.
-
-## Implementation notes
-
-The weakly associated primes of a module form a set of ideals, while the points of an affine
-open are described by a set of prime spectra; the translation between the two is the injection
-`PrimeSpectrum.asIdeal`, and the statements below are phrased with the preimage along it rather
-than with a new subtype.
+* `AlgebraicGeometry.weaklyAssociatedPoints_inter_eq_image_fromSpec`: the statement above
+* `AlgebraicGeometry.weaklyAssociatedPrimes_sections_finite_iff`: $Γ(V, F)$ has finitely many weakly
+  associated primes if and only if $F$ has finitely many weakly associated points in $V$
 
 ## References
 
 * [Stacks Project, Tag 056L](https://stacks.math.columbia.edu/tag/056L)
-* [Stacks Project, Tag 056M](https://stacks.math.columbia.edu/tag/056M)
 -/
 
 @[expose] public section
@@ -54,9 +37,8 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- On an affine open `V` of `X`, the canonical morphism `Spec Γ(X, V) ⟶ X` carries the primes
-weakly associated to the sections `Γ(F, V)` onto the weakly associated points of `F` lying in
-`V`. -/
+/-- The weakly associated points of a quasi-coherent module `F` in an affine open subscheme `V` are
+the images of the weakly associated primes of `Γ(F, V)`. -/
 theorem weaklyAssociatedPoints_inter_eq_image_fromSpec (F : X.Modules) [F.IsQuasicoherent]
     {V : X.Opens} (hV : IsAffineOpen V) :
     DCAG.Divisors.weaklyAssociatedPoints F ∩ (V : Set X) =
@@ -74,8 +56,8 @@ theorem weaklyAssociatedPoints_inter_eq_image_fromSpec (F : X.Modules) [F.IsQuas
     exact ⟨(isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint F V hV _ hxV).mp (by rwa [hq']),
       hxV⟩
 
-/-- Over an affine open `V`, the sections `Γ(F, V)` have finitely many weakly associated primes
-exactly when `F` has finitely many weakly associated points in `V`. -/
+/-- Let `V` be an affine open subscheme. Then `Γ(F, V)` has finitely many weakly associated primes
+if and only if `F` has finitely many weakly associated points in `V`. -/
 theorem weaklyAssociatedPrimes_sections_finite_iff (F : X.Modules) [F.IsQuasicoherent]
     {V : X.Opens} (hV : IsAffineOpen V) :
     (weaklyAssociatedPrimes Γ(X, V) Γ(F, V)).Finite ↔
@@ -87,9 +69,8 @@ theorem weaklyAssociatedPrimes_sections_finite_iff (F : X.Modules) [F.IsQuasicoh
     (hV.fromSpec.isOpenEmbedding.injective.injOn)).image PrimeSpectrum.asIdeal).subset ?_
   exact fun p hp => ⟨⟨p, hp.isPrime⟩, hp, rfl⟩
 
-/-- If an open `W` of `X` meets the weakly associated points of `F` in a finite set, then the
-sections of `F` over any affine open contained in `W` have finitely many weakly associated
-primes. -/
+/-- If `F` has finitely many weakly associated points in `W`, then `Γ(F, V)` has finitely many
+weakly associated primes for every affine open subscheme `V` of `W`. -/
 theorem weaklyAssociatedPrimes_sections_finite (F : X.Modules) [F.IsQuasicoherent]
     {V W : X.Opens} (hV : IsAffineOpen V) (hVW : V ≤ W)
     (hW : (DCAG.Divisors.weaklyAssociatedPoints F ∩ (W : Set X)).Finite) :

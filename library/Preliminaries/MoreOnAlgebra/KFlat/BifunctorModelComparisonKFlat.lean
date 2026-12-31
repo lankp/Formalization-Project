@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorModelComparisonKFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,8 +12,8 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided
 /-!
 # The derived bifunctor at two models, on K-flat representatives
 
-For an additive bifunctor `F : A ⥤ B ⥤ D`, two results on the components of the derived
-bifunctor `CochainComplex.KFlatBifunctor.derivedBifunctor F` at K-flat representatives.
+For an additive bifunctor `F`, the comparison of its derived bifunctors for two choices of the
+derived categories is computed on pairs of K-flat complexes.
 
 ## Main results
 
@@ -58,7 +58,7 @@ private lemma preimageIso_whiskeringLeft_app {C' D' E' : Type*} [Category C'] [C
     (e : L ⋙ G ≅ L ⋙ H) (X : C') :
     ((CategoryTheory.Localization.fullyFaithfulWhiskeringLeft L W E').preimageIso e).app
       (L.obj X) = e.app X :=
-  Iso.ext (congrArg (fun σ => σ.app X)
+  Iso.ext (congrArg (fun σ ↦ σ.app X)
     ((CategoryTheory.Localization.fullyFaithfulWhiskeringLeft L W E').map_preimage e.hom))
 
 section OneModel
@@ -87,7 +87,7 @@ theorem homotopyToDerivedRightIso_inv_app_quotient (K : CochainComplex A ℤ) :
   refine (congrArg Iso.inv (preimageIso_whiskeringLeft_app _ _ _ K)).trans ?_
   simp
 
-/-- **The one-sided comparison on a pair of K-flat complexes**: when `K` is left K-flat,
+/-- The one-sided comparison on a pair of K-flat complexes: when `K` is left K-flat,
 `comparisonRight F K L hL` is the `Qh ∘ quotient` versus `Q` bridges in both variables, the
 descent isomorphism `derivedBifunctorComparisonIso` at the two K-flat classes, and
 `totalComplexQhIso`. -/
@@ -123,12 +123,11 @@ theorem comparisonRight_hom_eq_of_kFlatLeft (K : CochainComplex A ℤ) (L : Coch
     (derivedBifunctorRightIso_hom_app_kFlatQLeft_eq_comp F
       ⟨(HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K, hK⟩)
     (homotopyToDerivedRightIso_inv_app_quotient F K)
-  have H' := congrArg (fun τ => NatTrans.app τ
+  have H' := congrArg (fun τ ↦ NatTrans.app τ
     (⟨(HomotopyCategory.quotient B (ComplexShape.up ℤ)).obj L, hL⟩ :
       (kFlatObjects F).FullSubcategory)) H
   simp only [NatTrans.comp_app] at H'
-  rw [H', Category.assoc]
-  rfl
+  simp [H', Category.assoc]
 
 end OneModel
 
@@ -147,7 +146,7 @@ variable (hA₁ hA₂ : HasDerivedCategory A) (hB₁ hB₂ : HasDerivedCategory 
   (eB : @DerivedCategory.Qh B _ _ hB₁ ⋙ GB ≅ @DerivedCategory.Qh B _ _ hB₂)
   (eD : @DerivedCategory.Qh D _ _ hD₁ ⋙ GD ≅ @DerivedCategory.Qh D _ _ hD₂)
 
-/-- **The comparison of the derived bifunctor at two models, at a pair of K-flat classes**: the
+/-- The comparison of the derived bifunctor at two models, at a pair of K-flat classes: the
 comparisons `eA`, `eB` of the localizations in each variable, the descent isomorphism
 `derivedBifunctorComparisonIso` at the second models, the comparison `eD` of the localizations of
 `D(D)`, and the image under `GD` of the inverse of the descent isomorphism at the first models. -/
@@ -177,7 +176,7 @@ theorem derivedBifunctorModelIso_hom_app_app (X : (kFlatObjectsLeft F).FullSubca
   rfl
 
 /-- `derivedBifunctorModelIso_hom_app_app` at the homotopy classes of a left K-flat complex `K` and
-a K-flat complex `L`, in the spelling of `DerivedCategory.quotientCompQhIso`. -/
+a K-flat complex `L`. -/
 theorem derivedBifunctorModelIso_hom_app_app_quotient (K : CochainComplex A ℤ)
     (L : CochainComplex B ℤ) (hK : KFlatLeft F K) (hL : KFlat F L) :
     ((derivedBifunctorModelIso F hA₁ hA₂ hB₁ hB₂ hD₁ hD₂ resL resR GA GB GD eA eB eD).hom.app
@@ -216,5 +215,3 @@ theorem derivedBifunctorModelIso_hom_app_app_quotient (K : CochainComplex A ℤ)
 end TwoModels
 
 end CochainComplex.KFlatBifunctor
-
-end

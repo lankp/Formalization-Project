@@ -2,31 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/EmptySheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.CategoryTheory.Sites.Subsheaf
+public import Mathlib.CategoryTheory.Sites.Sheaf
 
 /-!
-# The sheaf of sets supported on the objects covered by the empty sieve
+# The initial sheaf of sets
 
-On any site `(C, J)` the assignment sending an object `U` to a one-element set when the empty
-sieve covers `U`, and to the empty set otherwise, is a sheaf of sets. It is the initial object
-of the category of sheaves of sets, and it is initial with no size relation between the site
-and the values of the sheaf: it is built directly out of the covering condition, so neither
-sheafification nor a colimit is involved.
+The sheaf with exactly one section over the objects covered by the empty sieve, and none over the
+others, is the initial sheaf of sets, for values in any universe.
 
 ## Main definitions
 
-* `CategoryTheory.emptySheaf`: the sheaf of sets with a section over exactly the objects
-  covered by the empty sieve.
-* `CategoryTheory.emptySheafIsInitial`: it is an initial object.
+* `CategoryTheory.emptySheaf`: this sheaf.
+* `CategoryTheory.emptySheafIsInitial`: it is initial.
 
 ## Main results
 
-* `CategoryTheory.hasInitialSheafOfTypes`: sheaves of sets on any site have an initial object.
+* `CategoryTheory.hasInitialSheafOfTypes`: sheaves of sets on a site have an initial object.
 -/
 
 @[expose] public section
@@ -37,15 +32,14 @@ universe u v w
 
 namespace CategoryTheory
 
-section EmptySheaf
-
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- The sheaf of sets with a section over exactly the objects covered by the empty sieve. -/
-public def emptySheaf : Sheaf J (Type w) where
+/-- The sheaf of sets with exactly one section over the objects covered by the empty sieve, and none
+over the others. -/
+def emptySheaf : Sheaf J (Type w) where
   obj :=
-    { obj := fun U => ULift.{w} (PLift ((⊥ : Sieve U.unop) ∈ J U.unop))
-      map := fun f => ↾fun h => ⟨⟨by
+    { obj := fun U ↦ ULift.{w} (PLift ((⊥ : Sieve U.unop) ∈ J U.unop))
+      map := fun f ↦ ↾fun h ↦ ⟨⟨by
         simpa using J.pullback_stable f.unop h.down.down⟩⟩ }
   property := by
     rw [isSheaf_iff_isSheaf_of_type]
@@ -58,14 +52,14 @@ public def emptySheaf : Sheaf J (Type w) where
     · intro y hy
       exact Subsingleton.elim _ _
 
-/-- The empty sheaf is an initial object of the category of sheaves of sets. -/
-public noncomputable def emptySheafIsInitial : IsInitial (emptySheaf.{u, v, w} J) := by
+/-- The sheaf `emptySheaf J` is initial. -/
+noncomputable def emptySheafIsInitial : IsInitial (emptySheaf.{u, v, w} J) := by
   classical
   let h (F : Sheaf J (Type w)) (U : C) (e : (⊥ : Sieve U) ∈ J U) :
       Unique (F.obj.obj (op U)) :=
     Types.isTerminalEquivUnique _ (F.isTerminalOfBotCover U e)
-  refine IsInitial.ofUniqueHom (fun F => (⟨{
-    app := fun U => ↾fun x => (h F U.unop x.down.down).default
+  refine IsInitial.ofUniqueHom (fun F ↦ (⟨{
+    app := fun U ↦ ↾fun x ↦ (h F U.unop x.down.down).default
     naturality := ?_ }⟩ : emptySheaf J ⟶ F)) ?_
   · rename_i F
     intro U V f
@@ -77,11 +71,8 @@ public noncomputable def emptySheafIsInitial : IsInitial (emptySheaf.{u, v, w} J
     let := h F U.unop x.down.down
     exact Subsingleton.elim _ _
 
-/-- Sheaves of sets on any site have an initial object, with no size relation between the site
-and the values. -/
+/-- Sheaves of sets on a site have an initial object, for values in any universe. -/
 theorem hasInitialSheafOfTypes : HasInitial (Sheaf J (Type w)) :=
   (emptySheafIsInitial J).hasInitial
-
-end EmptySheaf
 
 end CategoryTheory

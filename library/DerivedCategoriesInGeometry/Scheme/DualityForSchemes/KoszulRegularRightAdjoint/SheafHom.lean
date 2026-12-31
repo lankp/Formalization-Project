@@ -2,26 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/KoszulRegularRightAdjoint/SheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionRightAdjointSheafHomLocallySmall
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
 
 /-!
-# The twisted inverse image of a closed immersion applied to the structure sheaf
+# The derived direct image along a closed immersion
 
-For a pseudo-coherent closed immersion `i : Z ⟶ X` of schemes with `X` quasi-compact and
-quasi-separated, the right adjoint `c` of `Ri_* : D_QCoh(𝒪_Z) ⥤ D_QCoh(𝒪_X)` satisfies
-`c(𝒪_X) ≅ R𝓗om_{𝒪_X}(𝒪_Z, 𝒪_X)` in `D(𝒪_Z)` ([Stacks, Tag 0A9X] at the structure sheaf).
+Let `i : Z ⟶ X` be a closed immersion of schemes with `X` quasi-compact and quasi-separated.  Then
+the functor `Ri_* : D_QCoh(𝒪_Z) ⥤ D_QCoh(𝒪_X)` has a right adjoint.
+
+## Main results
+
+* `DCAG.Duality.KoszulRegular.isLeftAdjoint_quasiCoherentDerivedPushforward_closedImmersion`: the
+  functor `Ri_*` is a left adjoint.
+* `DCAG.Duality.KoszulRegular.isBoundedBelow_singleFunctor_obj`: a module in degree zero is bounded
+  below.
+
+## References
+
+* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -40,18 +47,19 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] [CompactSpace X]
 abbrev hpushClosedImmersion :=
   DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs i
 
-/-- `Ri_*` restricted to `D_QCoh` has a right adjoint ([Stacks, Tag 0A9E]); the source is
-quasi-compact and quasi-separated, being closed in `X`. -/
+/-- The functor `Ri_* : D_QCoh(𝒪_Z) ⥤ D_QCoh(𝒪_X)` of a closed immersion `i : Z ⟶ X` is a left
+adjoint, for `X` quasi-compact and quasi-separated.  See also [Stacks, Tag 0A9E]. -/
 instance isLeftAdjoint_quasiCoherentDerivedPushforward_closedImmersion :
-    (quasiCoherentDerivedPushforward i (hpushClosedImmersion i)).IsLeftAdjoint := by
+    (quasiCoherentDerivedPushforward i
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs i)).IsLeftAdjoint := by
   have : CompactSpace Z := QuasiCompact.compactSpace_of_compactSpace i
   have : QuasiSeparatedSpace Z := quasiSeparatedSpace_of_quasiSeparated i
   infer_instance
 
-/-- A module placed in degree zero is cohomologically bounded below. -/
+/-- A module placed in degree zero is bounded below. -/
 theorem isBoundedBelow_singleFunctor_obj {Y : Scheme.{u}} (M : Y.Modules) :
     DerivedCategoryB.IsBoundedBelow ((DerivedCategory.singleFunctor Y.Modules 0).obj M) :=
-  ⟨0, fun n hn => DerivedCategory.isZero_of_isGE (C := Y.Modules)
+  ⟨0, fun n hn ↦ DerivedCategory.isZero_of_isGE (C := Y.Modules)
     ((DerivedCategory.singleFunctor Y.Modules 0).obj M) 0 n hn⟩
 
 /-- `c(𝒪_X) ≅ R𝓗om_{𝒪_X}(𝒪_Z, 𝒪_X)` for a pseudo-coherent closed immersion. -/

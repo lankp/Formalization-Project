@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PushforwardColimits/Counit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,49 +11,16 @@ public import SchemeTheory.MorphismsOfSchemes.QcohRestrictEquiv.PushforwardRestr
 public import SchemeTheory.MorphismsOfSchemes.RestrictEquivalence.Basic
 
 /-!
-# The counit of Stacks Tag 01SB is invertible at every quasi-coherent module
+# The counit at quasi-coherent modules
 
-Let `f : X ⟶ S` be an affine morphism of schemes.  This file discharges the hypothesis `hcounit`
-of `DCAG.AlgebraicGeometry.AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward`:
-the counit of the adjunction of Stacks Tag 01SB is invertible at every quasi-coherent
-`𝒪_X`-module.
-
-The two inputs are already available.  Invertibility of the counit is local on `S` by
-`DCAG.AlgebraicGeometry.QcohRestrictEquiv.isIso_counit_of_isIso_counit_affineOpens`, which
-reduces the statement to the counit at `f ∣_ V` for `V` an affine open of `S`; and over such a
-`V` the preimage `f ⁻¹ᵁ V` is affine, so the restricted module — quasi-coherent by
-`DCAG.AlgebraicGeometry.RestrictEquivalence.isQuasicoherent_restrictOver_structureSheaf` — has
-a *global* presentation by
-`DCAG.AlgebraicGeometry.AffinePushforward.nonempty_presentation_of_isoSpec`, and
-`DCAG.AlgebraicGeometry.PushforwardColimits.isIso_counit_app_of_presentation` applies.
+Let `f : X ⟶ S` be an affine morphism of schemes. The counit of the adjunction between `f_*
+𝒪_X`-modules and `𝒪_X`-modules is an isomorphism at quasi-coherent modules. This is local on `S`,
+and over an affine open the module has a presentation.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.PushforwardColimits.isIso_counit_app_of_isQuasicoherent`: **the
-  counit of the adjunction of Stacks Tag 01SB is invertible at every quasi-coherent module**, for
-  an affine morphism.
-
-## What is not done
-
-The companion hypothesis `hunit` is *not* proved here.  Its local form is available —
-`DCAG.AlgebraicGeometry.PushforwardColimits.isIso_unit_app_of_presentation` gives the unit at
-any `f_* 𝒪_X`-module admitting a global presentation, and
-`DCAG.AlgebraicGeometry.QcohRestrictEquiv.isIso_unit_of_isIso_unit_affineOpens` reduces the
-global statement to affine opens of `S` — but what is missing is the presentation itself: for `V`
-an affine open of `S` one needs a `SheafOfModules.Presentation` of
-`(SheafOfModules.pushforward (DCAG.AlgebraicGeometry.AffineQcohRestriction.restrictCompareRing
-f V)).obj G`, a module over the restriction of `f_* 𝒪_X`, which is a sheaf of rings and not the
-structure sheaf of a scheme; `nonempty_presentation_of_isoSpec` does not apply to it.  The
-corresponding statement for a quasi-coherent algebra is
-`DCAG.AlgebraicGeometry.QcohLimits.presentationOverAffine`, but that produces a presentation on
-the slice site `Over V` rather than on the site of opens of the open subscheme `V`, and the two
-spellings are not identified anywhere in this repository.
-
-That presentation is the *only* thing missing: granted a term of type
-`((SheafOfModules.pushforward (restrictCompareRing f V)).obj G).Presentation` for every affine
-open `V` of `S` and every quasi-coherent `G`, the hypothesis `hunit` follows by
-`isIso_unit_of_isIso_unit_affineOpens` together with `isIso_unit_app_of_presentation` at
-`resPreimage f V`, which is an affine morphism of affine schemes.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.isIso_counit_app_of_isQuasicoherent`: the counit is an
+  isomorphism at quasi-coherent modules.
 
 ## References
 
@@ -77,12 +44,8 @@ open DCAG.AlgebraicGeometry.AffineQcohRestriction
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- **The counit of the adjunction of Stacks Tag 01SB is invertible at every quasi-coherent
-module.**  For an affine morphism `f : X ⟶ S`, invertibility of the counit is local on `S`, and
-over an affine open `V` of `S` the preimage `f ⁻¹ᵁ V` is affine, so the restriction of the module
-has a global presentation and `isIso_counit_app_of_presentation` applies.  This is the hypothesis
-`hcounit` of
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward`. -/
+/-- For an affine morphism `f : X ⟶ S`, the counit of the adjunction between `f_* 𝒪_X`-modules and
+`𝒪_X`-modules is an isomorphism at quasi-coherent modules. -/
 theorem isIso_counit_app_of_isQuasicoherent [IsAffineHom f]
     (M : SheafOfModules.{u} X.ringCatSheaf) (hM : M.IsQuasicoherent) :
     IsIso ((pullbackPushforwardAdjunction f).counit.app M) := by
@@ -99,7 +62,5 @@ theorem isIso_counit_app_of_isQuasicoherent [IsAffineHom f]
       (@Scheme.isoSpec (f ⁻¹ᵁ (U : S.Opens)).toScheme hU) _ hN).some
 
 end DCAG.AlgebraicGeometry.PushforwardColimits
-
-end
 
 end

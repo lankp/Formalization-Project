@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DifferentialGradedAlgebra.Module.HomCohomology
+public import Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCatQuasiIso
 public import Preliminaries.DifferentialGradedAlgebra.SemiFreeLift
 public import Preliminaries.DifferentialGradedAlgebra.SemiFreeOrthogonal
 public import Preliminaries.DifferentialGradedAlgebra.ZerothHomologyModule
@@ -15,22 +17,14 @@ public import Preliminaries.DividedPowerAlgebra.TateResolution.MixedDegreeConstr
 /-!
 # Examples: semi-free modules, zeroth homology and Γ-derivations
 
-The hypotheses of the results on semi-free differential graded modules [Avr98, §1.3] and on
-Γ-derivations of graded divided power polynomial algebras [Avr98, §6.2] are satisfiable.
+The hypotheses of the results on semi-free modules [Avr98, §1.3] and on Γ-derivations of graded
+divided power polynomial algebras [Avr98, §6.2] are satisfiable.
 
-* The regular module of a differential graded algebra `B` vanishing in positive (cohomological)
-  degrees is semi-free, with the basis `{1}`.  For a nonzero commutative ring `R` in degree zero
-  this is a nonzero semi-free module over an algebra vanishing in positive degrees, to which
-  `DifferentialGradedModule.IsSemiFree.homotopic_zero_of_acyclic`,
-  `DifferentialGradedModule.IsSemiFree.exists_comp_eq` and
-  `DifferentialGradedModule.IsSemiFree.bijective_comp_of_quasiIso` apply.
-* For a commutative ring `R` in degree zero with zero differential, the acyclicity in positive
-  degrees holds and the augmentation `R → H₀(R)` of
-  `DividedPowers.TateResolution.zerothHomologyMk` is bijective: the zeroth homology is `R`.
-* Over every commutative ring there is a graded divided power polynomial algebra with a variable
-  (AxiomMath's `DividedPowers.TateResolution.exists_gradedDividedPowerPolynomial`, Stacks
-  Tag 09PN), and on every nonzero such algebra with a variable `x` the universal Γ-derivation is
-  a Γ-derivation with a nonzero value `dx` at `x`.
+* The regular module of a differential graded algebra that is zero in positive degrees is semi-free
+  with the basis `{1}`.
+* For a commutative ring `R` in degree zero the augmentation `R → H₀(R)` is bijective.
+* On a nonzero graded divided power polynomial algebra with a variable `x` the universal
+  Γ-derivation has a nonzero value at `x`.
 
 ## References
 
@@ -49,8 +43,8 @@ open CategoryTheory DifferentialGradedModule DividedPowers.TateResolution
 
 /-! ### Semi-free modules -/
 
-/-- The regular module of a differential graded algebra vanishing in positive degrees is
-semi-free: it is bounded above and `{1}` is a basis of homogeneous elements. -/
+/-- The regular module of a differential graded algebra that is zero in positive degrees is
+semi-free. -/
 example {R : Type u} [CommRing R] (B : DifferentialGradedAlgebra.{u, v} R)
     (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) : (regularModule B).IsSemiFree := by
   refine ⟨⟨0, hB⟩, PUnit, fun _ ↦ 0, fun _ ↦ (1 : B.A),
@@ -123,14 +117,5 @@ example (R : Type u) [CommRing R] [Nontrivial R] :
               (G : GradedDividedPowerPolynomial 𝒜 γ ι), Nonempty G.Variable ∧ Nontrivial A := by
   obtain ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, h, hidx⟩ :=
     exists_gradedDividedPowerPolynomial.{u, u, u} (R := R) R fun _ ↦ PUnit
-  refine ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι,
-    { indices := h.indices
-      generator := h.generator
-      generator_mem := h.generator_mem
-      coefficient_mem := h.coefficient_mem
-      coefficient_injective := h.coefficient_injective
-      finite_support := h.finite_support
-      successor := fun S j hj ↦
-        letI : DecidableEq (Σ n : ℕ, h.indices n) := Classical.decEq _
-        h.successor S (insert j S) j hj fun _ ↦ Finset.mem_insert },
+  refine ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, h,
     ⟨⟨0, (congrFun hidx 0).mpr PUnit.unit⟩⟩, h.coefficient_injective.nontrivial⟩

@@ -2,60 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechDegreeZero/Augmentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.InjectiveVanishing
-public import Preliminaries.SitesAndSheaves.CechComplex
+public import Preliminaries.CohomologyOfSheaves.CechVanishingCriteria.OnABasisDegreeOne
+public import Preliminaries.CohomologyOfSheaves.Locality.CohomologyVanishesLocally
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
 
 /-!
-# Degree-zero Čech homology and gluing
+# Čech cohomology of degree zero and glueing
 
-`Preliminaries.SitesAndSheaves.CechComplex` builds the augmentation `aug U P hT` of the Čech
-complex of a family `U : ι → C` out of the sections over a terminal object presented by an
-`IsTerminal` witness `hT`, together with its fork `augFork U P hT` and the identification
-`homologyZeroIso` of degree-zero homology with the sections over that terminal object.
+## Main definitions
 
-This file adds the homological bookkeeping behind that identification: a kernel of the first
-differential of a cochain complex in an abelian category *is* its degree-zero homology, by a unique
-isomorphism compatible with the canonical monomorphism out of homology
-(`existsUnique_homologyMap_of_isKernel`), and the Čech instance of this
-(`existsUnique_augHomologyMap`).
-
-It also contains the element-level gluing lemma for a sheaf of abelian groups on a topological
-space, `existsUnique_glue`, with **no constraint between the universe of the space and the universe
-of the coefficients**.
+* `DCAG.Cohomology.CechZero.homologyZeroKernel`: the homology of degree zero of a cochain complex is
+  a kernel of the first differential.
 
 ## Main results
 
-* `homologyZeroKernel`: the degree-zero homology of a cochain complex is a kernel of the first
-  differential.
-* `existsUnique_glue`: a compatible family of sections of a sheaf of abelian groups over a family
-  of opens covering `W` has a unique gluing over `W`.
-
-## Implementation notes
-
-**`existsUnique_glue` deliberately avoids `TopCat.Sheaf.existsUnique_gluing'`.** That lemma is
-stated for a sheaf valued in a concrete category and needs
-`HasLimitsOfSize.{uX, uX} AddCommGrpCat.{uM}` together with the corresponding
-`PreservesLimitsOfSize` for the forgetful functor, i.e. `UnivLE.{uX, uM}`: a constraint between the
-universe of the space and the universe of the coefficients that nothing else in this material
-carries. `CategoryTheory.Presheaf.IsSheaf.existsUnique_amalgamation_ofArrows` has no such
-constraint — its index type and its target category are both arbitrary — and the passage from
-morphisms out of the free abelian group on one generator to elements is exactly
-`DCAG.Cohomology.Basis.ofElt`. So the gluing is proved through the site-theoretic amalgamation
-and is universe-polymorphic in the index type of the covering family.
-
-The compatibility hypothesis of `existsUnique_glue` is phrased over an arbitrary open contained in
-two members of the family, rather than over their intersection, because that is the shape
-`existsUnique_amalgamation_ofArrows` consumes and because the lattice of opens makes the two
-equivalent.
-
-## References
-
-* [Stacks Project, Tag 01EP](https://stacks.math.columbia.edu/tag/01EP)
-* [Stacks Project, Tag 01FG](https://stacks.math.columbia.edu/tag/01FG)
+* `DCAG.Cohomology.CechZero.existsUnique_glue`: a compatible family of sections of a sheaf of
+  abelian groups over the members of an open cover glues uniquely. The universes of the space, of
+  the coefficients and of the index type are arbitrary.
 -/
 
 @[expose] public section
@@ -77,7 +81,7 @@ section Homology
 
 variable {A : Type u} [Category.{v} A] [Abelian A] (K : CochainComplex A ℕ)
 
-/-- The degree-`0` cycles compose to zero with the first differential. -/
+/-- The inclusion of the homology of degree zero composes to zero with the first differential. -/
 theorem isoHomologyπ₀_inv_iCycles_comp_d :
     (K.isoHomologyπ₀.inv ≫ K.iCycles 0) ≫ K.d 0 1 = 0 := by
   simp
@@ -118,9 +122,9 @@ variable (F : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{uM})
   {κ : Type*} (B : κ → Opens X) (W : Opens X) (hBW : ∀ k, B k ≤ W) (hcov : W ≤ ⨆ k, B k)
 
 include hF hcov in
-/-- **Unique gluing for a sheaf of abelian groups**, with the index type of the covering family in
-an arbitrary universe. A family of sections over the members of a family of opens covering `W`,
-any two of which agree on every open contained in both, has a unique gluing over `W`. -/
+/-- A family of sections of a sheaf of abelian groups over opens covering `W`, any two of which
+agree on every open contained in both of their domains, is the family of restrictions of a unique
+section over `W`. -/
 theorem existsUnique_glue (t : ∀ k, ToType (F.obj (op (B k))))
     (hcompat : ∀ (O : Opens X) (k l : κ) (h₁ : O ≤ B k) (h₂ : O ≤ B l),
       res F h₁ (t k) = res F h₂ (t l)) :
@@ -142,8 +146,8 @@ theorem existsUnique_glue (t : ∀ k, ToType (F.obj (op (B k))))
     rw [← hgs, ofElt_apply]
 
 include hF hcov in
-/-- **A section of a sheaf of abelian groups is determined by its restrictions to a covering
-family**, with the index type of the family in an arbitrary universe. -/
+/-- Two sections of a sheaf of abelian groups over `W` with the same restrictions to the members of
+an open cover of `W` are equal. -/
 theorem eq_of_res_eq (s s' : ToType (F.obj (op W)))
     (h : ∀ k, res F (hBW k) s = res F (hBW k) s') : s = s' := by
   obtain ⟨g, hg, huniq⟩ := existsUnique_glue F hF B W hBW hcov (fun k ↦ res F (hBW k) s)

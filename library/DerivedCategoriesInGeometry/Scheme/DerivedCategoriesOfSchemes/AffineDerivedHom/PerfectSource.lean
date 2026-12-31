@@ -2,108 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/AffineDerivedHom/PerfectSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import SchemeTheory.Schemes.InternalHomTilde.Basic
-public import SchemeTheory.Schemes.Modules.AffineInternalHom
-public import SchemeTheory.Schemes.Modules.TildeExactness
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
+public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
+public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ShortComplexDiagramHomology
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.CategoryTheory.Monoidal.Subcategory
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedHom.HomComplexTilde
 public import Preliminaries.Categories.IsoNaturality
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparison
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexComparisonNaturality
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomFiniteFree
+public import Preliminaries.DerivedCategories.DerivedCategory.HomToInjectiveSingle
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
 public import Preliminaries.MoreOnAlgebra.HomComplex.ProjectiveRHom
 public import Preliminaries.MoreOnAlgebra.Perfect.Defs
-public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
-public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
-import Preliminaries.Tags.StacksAttribute
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedHom.HomComplexTilde
-import all DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedHom.HomComplexTilde
 
 /-!
-# Derived internal Hom out of a perfect complex on an affine scheme
+# The derived internal Hom from a perfect complex on an affine scheme
 
-Let `R` be a commutative ring and `X = Spec R`. Sheafification `M ↦ M̃` is exact, so it
-descends to derived sheafification `D(R) ⥤ D(𝒪_X)`. This file proves clause (3)(b) of
-[Stacks, Tag 0A6H]: for `K` a *perfect* object of `D(R)` and `L` an arbitrary one there is a
-canonical isomorphism
-
-`R𝓗om_{𝒪_X}(K̃, L̃)  ≅  (R Hom_R(K, L))~`
-
-in `D(𝒪_X)`, with no boundedness hypothesis on `L`.
-
-The proof replaces `K` by a bounded complex `P` of finite projective `R`-modules. There both
-sides are computed by ordinary Hom complexes: on the sheaf side because `P̃` is strictly
-perfect, so [Stacks, Tag 08JH] applies, and on the module side by [Stacks, Tag 0A66] for a
-bounded-above complex of projectives. The comparison is then the complex-level affine
-comparison `AlgebraicGeometry.affineHomComplexTildeIso` of
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedHom.HomComplexTilde`,
-which is
-the totalisation of the degreewise affine comparison `SheafHom(M̃, Ñ) ≅ Hom_R(M, N)~` of
-[Stacks, Tag 01I8].
+Let `K` and `L` be objects of `D(R)` and `K` perfect. Then `Rℋom(K̃, L̃) ≅ RHom_R(K, L)~` on
+`Spec R` [Stacks, Tag 0A6H], part (3)(b). For a bounded complex of finite projective modules this is
+the isomorphism of Hom complexes `affineHomComplexTildeIso`. It is natural for maps of complexes,
+and every morphism of `D(R)` between suitable representatives is given by one.
 
 ## Main definitions
 
-* `AlgebraicGeometry.affinePerfectDerivedSheafHomIso`: clause (3)(b) itself.
+* `AlgebraicGeometry.tildeDer`: the functor `D(R) ⥤ D(𝒪_{Spec R})`.
+* `AlgebraicGeometry.affinePerfectDerivedSheafHomIso`: the isomorphism
+  `Rℋom(K̃, L̃) ≅ RHom_R(K, L)~` for a perfect object `K`.
 
 ## Main results
 
-* `AlgebraicGeometry.tilde_isFiniteFreeSummand` and
-  `AlgebraicGeometry.tildeComplex_bounded_isFiniteFreeSummand`: the sheafification of a finite
-  projective module is a direct summand of a finite free `𝒪_X`-module, which is the termwise
-  half of strict perfectness of `P̃`.
-* `AlgebraicGeometry.affinePerfectDerivedSheafHomIso_natural_left` and `_natural_right` give
-  naturality in the two arguments.
-
-## Implementation notes
-
-**Strict perfectness is spelled by `IsFiniteFreeSummand`.** The predicate
-`DCAG.StrictlyPerfect.IsStrictlyPerfect` of [Stacks, Tag 08FL] is universe-monomorphic and
-cannot be named at `RingedSite.{u, u, u}`, so the 08JH comparison takes boundedness together
-with `AlgebraicGeometry.RingedSite.IsFiniteFreeSummand` on every term. Those are exactly the
-two clauses of 08FL, and `tilde_isFiniteFreeSummand` supplies the second one for `P̃`.
-
-**Why the derived half rewrites at default transparency.** The two spellings `Scheme.Modules`
-and `SheafOfModules (specSite R).ringSheaf` are the same category, but their `Category`,
-`Abelian` and `HasZeroMorphisms` instances are produced by different synthesis paths, so they
-are equal only up to unfolding. Terms mixing them — and the statement of clause (3) necessarily
-mixes them, since `tilde` is stated for `Scheme.Modules` while the derived internal Hom is
-stated for a ringed site — are therefore not type-correct at the `instances` transparency at
-which `rewrite` builds its motive. Every rewrite in the derived half is consequently written
-`rw (transparency := .default) [...]`, which is the same device
-`AlgebraicGeometry.RingedSite.finSuccBiconeIsBilimit` uses. The complex-level half needs none:
-it is written entirely in the `Scheme.Modules` spelling.
-
-**The derived comparison is objectwise on models.** The derived statement is obtained by
-proving the comparison on the pairs (bounded finite-projective complex, K-injective complex),
-checking naturality there by lifting derived morphisms to actual chain maps, and extending
-along the essentially surjective functor from those models to all pairs (perfect object,
-arbitrary object). That is what makes `affinePerfectDerivedSheafHomIso` natural, and the
-normalization `affinePerfectDerivedSheafHomIso_model` is read off from the extension.
-
-**Why there is no amplitude-bound shortcut.** One might expect `R𝓗om_{𝒪_X}(M̃, Ñ)` to be
-`IsLE (b - m)` as soon as `M` is `IsGE m` and `N` is `IsLE b`, with no hypothesis on `M`. That
-is false. Over `R = ℤ` take `M = N = ℤ/2` in degree zero, so that `m = b = 0`: the first
-cohomology sheaf is the sheaf associated to `D(f) ↦ Ext¹_{ℤ[1/f]}(ℤ/2, ℤ/2)`, which is `ℤ/2` at
-the point `(2)`, so the asserted bound fails already for `n = 1`. The t-structure input such a
-bound needs is the vanishing of `Hom(D^{≥m}, D^{≤m-1})`, whereas what holds is the vanishing of
-`Hom(D^{≤n}, D^{≥n+1})`. The correct statement carries an injective-amplitude hypothesis on the
-target, as the module-side
-`DCAG.DerivedHom.derivedHom_isLE_of_isGE_of_injectiveAmplitude` does; and on the sheaf
-side that hypothesis is not inherited from the module side, because the sheafification of an
-injective module need not be an injective sheaf, by [Stacks, Tag 0CRZ].
+* `AlgebraicGeometry.tilde_isFiniteFreeSummand`: the sheaf attached to a finite projective module is
+  a direct summand of a finite free one.
 
 ## References
 
 * [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
-* [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
-* [Stacks Project, Tag 0CRZ](https://stacks.math.columbia.edu/tag/0CRZ)
 * [Stacks Project, Tag 08JH](https://stacks.math.columbia.edu/tag/08JH)
 * [Stacks Project, Tag 0A66](https://stacks.math.columbia.edu/tag/0A66)
-* [Stacks Project, Tag 08FL](https://stacks.math.columbia.edu/tag/08FL)
 -/
 
 @[expose] public noncomputable section
@@ -119,11 +72,11 @@ attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.tilde.preservesFiniteLimits
   DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
 
-/-! ### Strict perfectness of the sheafification -/
+/-! ### The sheaves attached to finite projective modules -/
 
-/-- **The termwise half of strict perfectness of `P̃`.** The sheafification of a finite
-projective `R`-module is a direct summand of a finite free `𝒪_{Spec R}`-module. -/
-public lemma tilde_isFiniteFreeSummand (R : CommRingCat.{u}) (M : ModuleCat.{u} R)
+/-- The sheaf attached to a finite projective `R`-module is a direct summand of a finite free
+`𝒪_{Spec R}`-module. -/
+lemma tilde_isFiniteFreeSummand (R : CommRingCat.{u}) (M : ModuleCat.{u} R)
     [Module.Finite R M] [Projective M] :
     IsFiniteFreeSummand (specSite R) ((tilde.functor R).obj M) := by
   obtain ⟨k, f, hf⟩ := Module.Finite.exists_fin' R M
@@ -139,31 +92,24 @@ public lemma tilde_isFiniteFreeSummand (R : CommRingCat.{u}) (M : ModuleCat.{u} 
     ((r.map (tilde.functor R)).trans
       (Retract.ofIso (tildeFinsupp (R := R) (ULift.{u} (Fin k)))))
 
-/-- **Strict perfectness of `P̃`, in the spelling [Stacks, Tag 08JH] consumes.** For `P` a
-bounded complex of finite projective `R`-modules, the sheafified complex `P̃` is bounded with
-every term a direct summand of a finite free `𝒪_{Spec R}`-module. -/
-public lemma tildeComplex_bounded_isFiniteFreeSummand (R : CommRingCat.{u})
+/-- For a bounded complex `P` of finite projective `R`-modules the complex `P̃` is bounded and its
+terms are direct summands of finite free modules. -/
+lemma tildeComplex_bounded_isFiniteFreeSummand (R : CommRingCat.{u})
     (P : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Module.Finite R (P.X i)] [∀ i, Projective (P.X i)]
     (hP : {i : ℤ | ¬ IsZero (P.X i)}.Finite) :
     {i : ℤ | ¬ IsZero (((tildeCx R).obj P).X i)}.Finite ∧
       ∀ i : ℤ, IsFiniteFreeSummand (specSite R) (((tildeCx R).obj P).X i) :=
-  ⟨hP.subset (tildeC_support_subset R P), fun i => tilde_isFiniteFreeSummand R (P.X i)⟩
+  ⟨hP.subset (tildeC_support_subset R P), fun i ↦ tilde_isFiniteFreeSummand R (P.X i)⟩
 
-/-- The canonical global section of a sheafification is natural in the module. -/
+/-- The global sections of `M̃` given by elements of `M` are natural in `M`. -/
 private lemma tilde_toOpen_map_app_apply {R : CommRingCat.{u}} {M N : ModuleCat.{u} R}
     (h : M ⟶ N) (α : M) :
     (tilde.map h).val.app (op (⊤ : Opens (PrimeSpectrum.Top R)))
         (tilde.toOpen M ⊤ α) = tilde.toOpen N ⊤ (h.hom α) :=
   ConcreteCategory.congr_hom (tilde.toOpen_map_app h ⊤) α
 
-/-- **The complex-level comparison is natural.** Its inverse intertwines the sheafification of
-the functorial map of module Hom complexes with the canonical map of internal Hom complexes.
-
-Both sides are pinned down by their action on canonical global sections, where
-`affineHomComplexTildeIso_inv_toOpen` turns each into the sheaf map induced by the components
-of the cochain and `AlgebraicGeometry.RingedSite.sectionsIso_homMap_v` turns the right-hand side
-into the same pre- and postcomposition. -/
+/-- The inverse of `affineHomComplexTildeIso` is natural in both complexes. -/
 private lemma affineHomComplexTildeIso_inv_naturality (R : CommRingCat.{u})
     (P P' L L' : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -171,7 +117,7 @@ private lemma affineHomComplexTildeIso_inv_naturality (R : CommRingCat.{u})
     (hP : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
     (hP' : {i : ℤ | ¬ IsZero (P'.X i)}.Finite)
     (f : P' ⟶ P) (g : L ⟶ L') :
-    (tildeCx R).map (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L L' f g) ≫
+    (tildeCx R).map (DCAG.HomComplex.TensorHomMap.map P P' L L' f g) ≫
         (affineHomComplexTildeIso R P' L' hP').inv =
       (affineHomComplexTildeIso R P L hP).inv ≫
         homMap (specSite R) ((tildeCx R).map f) ((tildeCx R).map g) := by
@@ -182,42 +128,40 @@ private lemma affineHomComplexTildeIso_inv_naturality (R : CommRingCat.{u})
     ((tildeCx R).obj L')).sectionsEquiv ⊤ n).injective
   apply CochainComplex.HomComplex.Cochain.ext
   intro p q hpq
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
       (((sheafHomComplex (specSite R) ((tildeCx R).obj P')
           ((tildeCx R).obj L')).sectionsEquiv ⊤ n)
         (((affineHomComplexTildeIso R P' L' hP').inv.f n).val.app (op ⊤) z)).v p q hpq)
     (tilde_toOpen_map_app_apply
-      ((DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L L' f g).f n) α)) ?_
+      ((DCAG.HomComplex.TensorHomMap.map P P' L L' f g).f n) α)) ?_
   trans (tildeTop R).map (f.f p) ≫ (tildeTop R).map (α.v p q hpq) ≫ (tildeTop R).map (g.f q)
   · refine (affineHomComplexTildeIso_inv_toOpen R P' L' hP' n p q hpq _).trans ?_
-    refine (congrArg (fun h => (tildeTop R).map h)
-      (DCAG.HomComplex.TensorHomComparison.HomCxMapDeg_v P P' L L' f g n α p q hpq)).trans ?_
+    refine (congrArg (fun h ↦ (tildeTop R).map h)
+      (DCAG.HomComplex.TensorHomMap.mapDeg_v P P' L L' f g n α p q hpq)).trans ?_
     exact ((tildeTop R).map_comp _ _).trans
-      (congrArg (fun v => (tildeTop R).map (f.f p) ≫ v) ((tildeTop R).map_comp _ _))
-  · refine Eq.trans (congrArg (fun v => (tildeTop R).map (f.f p) ≫ v ≫
+      (congrArg (fun v ↦ (tildeTop R).map (f.f p) ≫ v) ((tildeTop R).map_comp _ _))
+  · refine Eq.trans (congrArg (fun v ↦ (tildeTop R).map (f.f p) ≫ v ≫
       (tildeTop R).map (g.f q))
         (affineHomComplexTildeIso_inv_toOpen R P L hP n p q hpq α).symm) ?_
     exact (sectionsIso_homMap_v (specSite R) ((tildeCx R).map f) ((tildeCx R).map g) ⊤ n p q hpq
       _).symm
 
-/-- A complex that is bounded on both sides has finite support. -/
+/-- A bounded complex has finitely many nonzero terms. -/
 private lemma finite_support_of_bounds {R : CommRingCat.{u}}
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
     [P.IsStrictlyGE a] [P.IsStrictlyLE b] :
     {i : ℤ | ¬ IsZero (P.X i)}.Finite :=
-  (Set.finite_Icc a b).subset fun i hi =>
-    ⟨not_lt.1 fun h => hi (P.isZero_of_isStrictlyGE a i h),
-      not_lt.1 fun h => hi (P.isZero_of_isStrictlyLE b i h)⟩
+  (Set.finite_Icc a b).subset fun i hi ↦
+    ⟨not_lt.1 fun h ↦ hi (P.isZero_of_isStrictlyGE a i h),
+      not_lt.1 fun h ↦ hi (P.isZero_of_isStrictlyLE b i h)⟩
 
-/-! ### The derived internal Hom of `Spec R` and its K-injective resolutions -/
-
-/-- The derived internal Hom of `Spec R`, as the datum carrying its K-injective comparison. -/
-public abbrev specRHom (R : CommRingCat.{u}) :
+/-- The derived internal Hom on `Spec R`. It is reducible, for the lemmas on
+`RingedSite.DerivedInternalHom`. -/
+abbrev specRHom (R : CommRingCat.{u}) :
     RingedSite.DerivedInternalHom.{u, u + 1} (specSite R) :=
   DCAG.SheafOfModules.derivedInternalHom (Spec R).sheaf
 
-/-- The derived internal Hom of `Spec R` as a functor of the *pair* of its arguments, so that
-functoriality in the two variables at once is available from `Functor.map_comp`. -/
+/-- The derived internal Hom on `Spec R` as a functor of a pair. -/
 private abbrev sheafDerivedHom (R : CommRingCat.{u}) :=
   CategoryTheory.Functor.uncurry.obj (specRHom R).hom
 
@@ -236,23 +180,23 @@ private instance isIso_Q_map_kInjectiveAugmentation (R : CommRingCat.{u})
     IsIso (DerivedCategory.Q.map ((kInjectiveAugmentation (specSite R)).app F)) :=
   (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
 
-/-! ### The derived comparison on models -/
+/-! ### The isomorphism for bounded complexes of finite projective modules -/
 
-/-- Derived sheafification `D(R) ⥤ D(𝒪_{Spec R})`. -/
-public abbrev tildeDer (R : CommRingCat.{u}) :=
+/-- The functor `D(R) ⥤ D(𝒪_{Spec R})` attached to `M ↦ M̃`. It is reducible, for the instances of
+`mapDerivedCategory`. -/
+abbrev tildeDer (R : CommRingCat.{u}) :=
   (tilde.functor R).mapDerivedCategory
 
-/-- The sheaf side of clause (3): the derived internal Hom of the two sheafified arguments, as
-a functor of the pair. -/
+/-- The functor `(K, L) ↦ Rℋom(K̃, L̃)`. -/
 private abbrev affineSheafDerivedHom (R : CommRingCat.{u}) :=
   ((tildeDer R).op.prod (tildeDer R)) ⋙ sheafDerivedHom R
 
-/-- The module side of clause (3): the sheafification of the derived Hom over `R`. -/
+/-- The functor `(K, L) ↦ RHom_R(K, L)~`. -/
 private abbrev affineModuleDerivedHom (R : CommRingCat.{u}) :=
   (DCAG.DerivedHom.derivedHomAdjunction (R := R)).hom ⋙ tildeDer R
 
-/-- The [Stacks, Tag 08JH] comparison is invertible for the sheafification of a bounded complex of
-finite projective modules. -/
+/-- For a bounded complex `P` of finite projective modules the internal Hom complex of `P̃` and `L̃`
+computes `Rℋom(P̃, L̃)` [Stacks, Tag 08JH]. -/
 private lemma isIso_strictlyPerfectHomComparison_tilde (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ)
     [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -263,9 +207,8 @@ private lemma isIso_strictlyPerfectHomComparison_tilde (R : CommRingCat.{u})
     (tildeComplex_bounded_isFiniteFreeSummand R P hP).1
     (tildeComplex_bounded_isFiniteFreeSummand R P hP).2
 
-/-- **Clause (3)(b) on a bounded finite-projective representative.** Both sides are computed by
-ordinary Hom complexes there — the sheaf side by [Stacks, Tag 08JH], the module side by
-[Stacks, Tag 0A66] — and the comparison is the complex-level `affineHomComplexTildeIso`. -/
+/-- The isomorphism `Rℋom(P̃, L̃) ≅ RHom_R(P, L)~` for a bounded complex `P` of finite projective
+modules. -/
 private def affineModelIso (R : CommRingCat.{u})
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (b : ℤ)
     [P.IsStrictlyLE b] [∀ i, Projective (P.X i)] [∀ i, Module.Finite R (P.X i)]
@@ -284,28 +227,26 @@ private def affineModelIso (R : CommRingCat.{u})
     ((tilde.functor R).mapDerivedCategoryFactors.app (CochainComplex.HomComplexR R P L)).symm ≪≫
     (tildeDer R).mapIso (DCAG.DerivedHom.projectiveHomComparison.iso P L b).symm
 
-/-- Transporting a naturality square along an equality of the morphism. -/
+/-- The naturality square of a morphism `u` is the one of `v` if `u = v`. -/
 private lemma naturality_of_hom_eq {C D : Type*} [Category* C] [Category* D]
     (F G : C ⥤ D) {Y Z : C} {u v : Y ⟶ Z} (huv : u = v)
     (eY : F.obj Y ⟶ G.obj Y) (eZ : F.obj Z ⟶ G.obj Z)
     (h : F.map u ≫ eZ = eY ≫ G.map u) : F.map v ≫ eZ = eY ≫ G.map v :=
   huv ▸ h
 
-/-- Dropping an identity second factor from a composite in a hypothesis. -/
-public lemma comp_eq_of_snd_eq_id {C : Type*} [Category* C] {Y Z W : C}
+/-- If `(a ≫ b) ≫ c = d` and `b` is an identity, then `a ≫ c = d`. -/
+lemma comp_eq_of_snd_eq_id {C : Type*} [Category* C] {Y Z W : C}
     {a : Y ⟶ Z} {b : Z ⟶ Z} (hb : b = 𝟙 Z) {c : Z ⟶ W} {d : Y ⟶ W}
     (h : (a ≫ b) ≫ c = d) : a ≫ c = d := by
   simpa only [hb, Category.comp_id] using h
 
-/-- A functor carries a commuting square to a commuting square, with both composites already
-expanded. -/
-public lemma map_comp_naturality {C D : Type*} [Category* C] [Category* D]
+/-- A functor preserves commutative squares. -/
+lemma map_comp_naturality {C D : Type*} [Category* C] [Category* D]
     (F : C ⥤ D) {A B A' B' : C} {u : A ⟶ A'} {v : B ⟶ B'} {a : A ⟶ B} {b : A' ⟶ B'}
     (h : u ≫ b = a ≫ v) : F.map u ≫ F.map b = F.map a ≫ F.map v :=
   (F.map_comp _ _).symm.trans ((congrArg F.map h).trans (F.map_comp _ _))
 
-/-- Pasting five naturality squares into one, for a composite isomorphism with five
-factors. -/
+/-- Five commutative squares side by side form a commutative square. -/
 private lemma paste_five_squares {C : Type*} [Category* C]
     {S₀ S₁ S₂ S₃ S₄ S₅ T₀ T₁ T₂ T₃ T₄ T₅ : C}
     {u : S₀ ⟶ T₀} {a : S₀ ⟶ S₁} {a' : T₀ ⟶ T₁} {u₁ : S₁ ⟶ T₁}
@@ -319,10 +260,7 @@ private lemma paste_five_squares {C : Type*} [Category* C]
   rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, reassoc_of% h₄, h₅]
   simp only [Category.assoc]
 
-/-! Turning a naturality square for the forward directions into one for the inverses is
-`CategoryTheory.iso_inv_naturality`, imported. -/
-
-/-- The naturality of the model comparison, for actual chain maps in both variables. -/
+/-- The isomorphism `affineModelIso` is natural for maps of complexes. -/
 private lemma affineModelIso_naturality (R : CommRingCat.{u})
     (P P' L L' : CochainComplex (ModuleCat.{u} R) ℤ) (b b' : ℤ)
     [P.IsStrictlyLE b] [P'.IsStrictlyLE b']
@@ -356,47 +294,16 @@ private lemma affineModelIso_naturality (R : CommRingCat.{u})
       (affineHomComplexTildeIso R P' L' hP').symm _ _
       (affineHomComplexTildeIso_inv_naturality R P P' L L' hP hP' f g))
   have h₄ := c.inv.naturality
-    (DCAG.HomComplex.TensorHomComparison.HomCxMap P P' L L' f g)
+    (DCAG.HomComplex.TensorHomMap.map P P' L L' f g)
   have h₅ := map_comp_naturality (tildeDer R)
     (iso_inv_naturality (DCAG.DerivedHom.projectiveHomComparison.iso P L b)
       (DCAG.DerivedHom.projectiveHomComparison.iso P' L' b') _ _
       (DCAG.DerivedHom.projectiveHomComparison.naturality P P' L L' b b' f g))
   exact paste_five_squares h₁ h₂ h₃ h₄ h₅
 
-/-! ### Extension from the models -/
+/-! ### Extension to perfect objects -/
 
-/-- A derived morphism out of a K-projective complex is the class of a chain map. -/
-public lemma Q_map_surjective_of_isKProjective {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] (P L : CochainComplex C ℤ) [P.IsKProjective] :
-    Function.Surjective (DerivedCategory.Q.map : (P ⟶ L) → _) := by
-  intro f
-  obtain ⟨g, hg⟩ := (CochainComplex.IsKProjective.Qh_map_bijective P
-    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj L)).surjective
-    ((DerivedCategory.quotientCompQhIso C).hom.app P ≫ f ≫
-      (DerivedCategory.quotientCompQhIso C).inv.app L)
-  obtain ⟨g, rfl⟩ := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_surjective g
-  refine ⟨g, ?_⟩
-  apply (cancel_epi ((DerivedCategory.quotientCompQhIso C).hom.app P)).mp
-  rw [← DerivedCategory.quotientCompQhIso_hom_naturality, hg]
-  simp
-
-/-- A derived morphism into a K-injective complex is the class of a chain map. -/
-public lemma Q_map_surjective_of_isKInjective {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] (P I : CochainComplex C ℤ) [I.IsKInjective] :
-    Function.Surjective (DerivedCategory.Q.map : (P ⟶ I) → _) := by
-  intro f
-  obtain ⟨g, hg⟩ := (CochainComplex.IsKInjective.Qh_map_bijective
-    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P) I).surjective
-    ((DerivedCategory.quotientCompQhIso C).hom.app P ≫ f ≫
-      (DerivedCategory.quotientCompQhIso C).inv.app I)
-  obtain ⟨g, rfl⟩ := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_surjective g
-  refine ⟨g, ?_⟩
-  apply (cancel_epi ((DerivedCategory.quotientCompQhIso C).hom.app P)).mp
-  rw [← DerivedCategory.quotientCompQhIso_hom_naturality, hg]
-  simp
-
-/-- A bounded-above complex of finite projective modules representing a perfect object, with
-all the data the model comparison needs. -/
+/-- A bounded complex of finite projective modules, as a representative of a perfect object. -/
 private structure PerfectModel (R : CommRingCat.{u}) where
   /-- The representing complex. -/
   complex : CochainComplex (ModuleCat.{u} R) ℤ
@@ -415,17 +322,16 @@ private structure PerfectModel (R : CommRingCat.{u}) where
 
 attribute [local instance] PerfectModel.upper PerfectModel.projective PerfectModel.finite
 
-/-- The full subcategory of perfect objects of `D(R)`. -/
+/-- The category of perfect objects of `D(R)`. -/
 private abbrev PerfectObjects (R : CommRingCat.{u}) :=
   ObjectProperty.FullSubcategory (DCAG.Perfect.IsPerfect (R := R))
 
-/-- The inclusion of pairs (perfect object, arbitrary object) into all pairs. -/
+/-- The inclusion of the pairs `(K, L)` with `K` perfect into all pairs. -/
 private abbrev perfectPairInclusion (R : CommRingCat.{u}) :=
   (ObjectProperty.ι (DCAG.Perfect.IsPerfect (R := R))).op.prod
     (𝟭 (DerivedCategory (ModuleCat.{u} R)))
 
-/-- The models: a bounded finite-projective representative of the source together with a
-K-injective representative of the target. -/
+/-- The pairs of a bounded complex of finite projective modules and a K-injective complex. -/
 private abbrev affineModels (R : CommRingCat.{u}) :=
   PerfectModel R × {I : CochainComplex (ModuleCat.{u} R) ℤ // I.IsKInjective}
 
@@ -452,13 +358,14 @@ private lemma affineModelsFunctor_essSurj (R : CommRingCat.{u}) :
   exact ⟨(p, ⟨I, hI⟩),
     ⟨Iso.prod (ObjectProperty.isoMk (DCAG.Perfect.IsPerfect (R := R)) eP).op eI⟩⟩
 
-/-- A natural isomorphism given on the image of an essentially surjective functor extends. -/
+/-- An isomorphism of functors on the image of an essentially surjective functor extends to all
+objects. -/
 private def extendNatIso {C D E : Type*} [Category* C] [Category* D] [Category* E]
     (J : C ⥤ D) [J.EssSurj] (F G : D ⥤ E)
     (e : ∀ Y, F.obj (J.obj Y) ≅ G.obj (J.obj Y))
     (he : ∀ {Y Z} (f : J.obj Y ⟶ J.obj Z), F.map f ≫ (e Z).hom = (e Y).hom ≫ G.map f) :
     F ≅ G :=
-  NatIso.ofComponents (fun Y => F.mapIso (J.objObjPreimageIso Y).symm ≪≫
+  NatIso.ofComponents (fun Y ↦ F.mapIso (J.objObjPreimageIso Y).symm ≪≫
     e (J.objPreimage Y) ≪≫ G.mapIso (J.objObjPreimageIso Y)) (by
       intro Y Z f
       have h := he ((J.objObjPreimageIso Y).hom ≫ f ≫ (J.objObjPreimageIso Z).inv)
@@ -469,8 +376,8 @@ private def extendNatIso {C D E : Type*} [Category* C] [Category* D] [Category* 
       rw [reassoc_of% h]
       simp only [← G.map_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id])
 
-/-- The model comparison is natural for every morphism between the chosen models, by lifting
-the derived morphisms to actual chain maps. -/
+/-- The isomorphism `affineModelIso` is natural for all morphisms in the derived category between
+the chosen pairs. -/
 private lemma affineModelIso_naturality_models (R : CommRingCat.{u})
     {A B : affineModels R}
     (f : (affineModelsFunctor R).obj A ⟶ (affineModelsFunctor R).obj B) :
@@ -480,8 +387,9 @@ private lemma affineModelIso_naturality_models (R : CommRingCat.{u})
         (perfectPairInclusion R ⋙ affineModuleDerivedHom R).map f := by
   have := B.2.property
   have := CochainComplex.isKProjective_of_projective B.1.complex B.1.bound
-  obtain ⟨k, hk⟩ := Q_map_surjective_of_isKProjective B.1.complex A.1.complex f.1.unop.hom
-  obtain ⟨g, hg⟩ := Q_map_surjective_of_isKInjective A.2.val B.2.val f.2
+  obtain ⟨k, hk⟩ := CochainComplex.IsKProjective.Q_map_surjective B.1.complex A.1.complex
+    f.1.unop.hom
+  obtain ⟨g, hg⟩ := DerivedCategory.Q_map_surjective_of_isKInjective A.2.val B.2.val f.2
   have h := affineModelIso_naturality R A.1.complex B.1.complex A.2.val B.2.val
     A.1.bound B.1.bound A.1.bdd B.1.bdd k g
   have hm : (((DerivedCategory.Q.map k).op, DerivedCategory.Q.map g) :
@@ -490,29 +398,21 @@ private lemma affineModelIso_naturality_models (R : CommRingCat.{u})
       (f.1.unop.hom.op, f.2) := by rw [hk, hg]
   exact naturality_of_hom_eq (affineSheafDerivedHom R) (affineModuleDerivedHom R) hm _ _ h
 
-/-- The comparison of the two bifunctors on pairs (perfect object, arbitrary object). -/
+/-- The isomorphism `Rℋom(K̃, L̃) ≅ RHom_R(K, L)~` of functors of pairs `(K, L)` with `K` perfect.
+-/
 private def affinePerfectComparison (R : CommRingCat.{u}) :
     perfectPairInclusion R ⋙ affineSheafDerivedHom R ≅
       perfectPairInclusion R ⋙ affineModuleDerivedHom R :=
   have := affineModelsFunctor_essSurj R
   extendNatIso (affineModelsFunctor R) _ _
-    (fun A => affineModelIso R A.1.complex A.2.val A.1.bound A.1.bdd)
-    (fun {_ _} f => affineModelIso_naturality_models R f)
+    (fun A ↦ affineModelIso R A.1.complex A.2.val A.1.bound A.1.bdd)
+    (fun {_ _} f ↦ affineModelIso_naturality_models R f)
 
-/-! ### Clause (3)(b) -/
+/-! ### The isomorphism -/
 
-/-- **Stacks 0A6H, clause (3), case (b).** Let `R` be a commutative ring, `X = Spec R`, and let
-`K`, `L` be objects of `D(R)` with `K` perfect. Then the derived internal Hom of the derived
-sheafifications is the derived sheafification of the derived Hom over `R`:
-
-`R𝓗om_{𝒪_X}(K̃, L̃)  ≅  (R Hom_R(K, L))~`.
-
-The object `L` is arbitrary. The isomorphism is not an arbitrary one: it is
-pinned down on bounded finite-projective representatives by
-`affinePerfectDerivedSheafHomIso_model`, and it is natural in both arguments by
-`affinePerfectDerivedSheafHomIso_natural_left` and `_natural_right`. -/
-@[stacks 0A6H "(3)(b) K perfect and L arbitrary", no_expose]
-public def affinePerfectDerivedSheafHomIso (R : CommRingCat.{u})
+/-- Let `K` and `L` be objects of `D(R)` and `K` perfect. Then `Rℋom(K̃, L̃) ≅ RHom_R(K, L)~`. -/
+@[stacks 0A6H "part (3)(b)", no_expose]
+def affinePerfectDerivedSheafHomIso (R : CommRingCat.{u})
     (K L : DerivedCategory (ModuleCat.{u} R))
     (hK : DCAG.Perfect.IsPerfect K) :
     ((DCAG.SheafOfModules.derivedSheafHom (Spec R).sheaf).obj

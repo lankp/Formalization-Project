@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.DerivedRestrictTensorExtend
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsComp
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.BimoduleCompositionUnit
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalExtension
 
@@ -71,6 +71,12 @@ def leftAction : S ⊗[k] R →ₐ[k] S :=
 def extendLeft : R ⊗[k] C →ₐ[k] S ⊗[k] C :=
   Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R S) (AlgHom.id k C)
 
+/-- The homomorphism `extendLeft` is the tensor product of `R → S` and the identity of `C`. -/
+lemma extendLeft_eq_map :
+    extendLeft k R S C =
+      Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R S) (AlgHom.id k C) :=
+  rfl
+
 /-- The homomorphism `S ⊗[k] R ⊗[k] C → S ⊗[k] C`, `s ⊗ r ⊗ c ↦ s r ⊗ c`. -/
 def leftActionTriple : S ⊗[k] (R ⊗[k] C) →ₐ[k] S ⊗[k] C :=
   Algebra.TensorProduct.productMap Algebra.TensorProduct.includeLeft (extendLeft k R S C)
@@ -101,8 +107,8 @@ left factor. -/
 lemma leftActionTriple_comp_tripleRight :
     (leftActionTriple k R S C).toRingHom.comp (tripleRight k S R C).toRingHom =
       (extendLeft k R S C).toRingHom :=
-  congrArg AlgHom.toRingHom (show (leftActionTriple k R S C).comp (tripleRight k S R C) =
-    extendLeft k R S C from Algebra.TensorProduct.productMap_right _ _)
+  congrArg AlgHom.toRingHom ((congrArg (leftActionTriple k R S C).comp
+    (tripleRight_eq_includeRight k S R C)).trans (Algebra.TensorProduct.productMap_right _ _))
 
 /-- The homomorphism `s ⊗ c ↦ s ⊗ 1 ⊗ c` from `S ⊗[k] C` to `S ⊗[k] R ⊗[k] C`, followed by the
 multiplication of the first two factors, is the identity. -/
@@ -183,6 +189,12 @@ def rightAction : R ⊗[k] S →ₐ[k] S :=
 def extendRight : C ⊗[k] R →ₐ[k] C ⊗[k] S :=
   Algebra.TensorProduct.map (AlgHom.id k C) (IsScalarTower.toAlgHom k R S)
 
+/-- The homomorphism `extendRight` is the tensor product of the identity of `C` and `R → S`. -/
+lemma extendRight_eq_map :
+    extendRight k R S C =
+      Algebra.TensorProduct.map (AlgHom.id k C) (IsScalarTower.toAlgHom k R S) :=
+  rfl
+
 /-- The homomorphism `C ⊗[k] R ⊗[k] S → C ⊗[k] S`, `c ⊗ r ⊗ s ↦ c ⊗ r s`. -/
 def rightActionTriple : C ⊗[k] (R ⊗[k] S) →ₐ[k] C ⊗[k] S :=
   Algebra.TensorProduct.map (AlgHom.id k C) (rightAction k R S)
@@ -229,6 +241,7 @@ lemma isPushout_rightActionTriple :
     IsPushout (CommRingCat.ofHom (rightAction k R S).toRingHom)
       (CommRingCat.ofHom (tripleRight k C R S).toRingHom) (CommRingCat.ofHom (inr C S))
       (CommRingCat.ofHom (rightActionTriple k R S C).toRingHom) := by
+  rw [tripleRight_eq_includeRight]
   have h₁ : CommRingCat.ofHom (algebraMap k (R ⊗[k] S)) ≫
       CommRingCat.ofHom (rightAction k R S).toRingHom = CommRingCat.ofHom (algebraMap k S) :=
     CommRingCat.hom_ext (RingHom.ext fun c ↦ (rightAction k R S).commutes c)

@@ -2,39 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/CurvePicard/CardinalBound.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
-public import SchemeTheory.Divisors.Reflexive.HullExtension
-public import SchemeTheory.Divisors.AssociatedPoints.AffineLocalization
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.GroupTheory.GroupAction.Ring
-public import Mathlib.RingTheory.LocalProperties.Exactness
-public import SchemeTheory.Divisors.AssociatedPointPrime.Basic
-public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
-public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
-public import SchemeTheory.Divisors.RegularSectionAssociatedPoints
-public import SchemeTheory.Divisors.WeilDivisorClass.FirstChernClass
-public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
 public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SetTheory.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.Reflexive.HullExtension
+public import SchemeTheory.Divisors.RegularSectionAssociatedPoints
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
 public import SchemeTheory.PicardSchemesOfCurves.GaloisDescent.Pullback
+public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# A cardinality bound for the Picard group of a normal integral scheme
+# The number of ideal sheaves on a scheme
 
-On a locally Noetherian normal integral scheme `X` the first Chern class `Pic(X) → Cl(X)` is
-injective ([Stacks, Tag 0BE8]), and the Weil divisors are integer-valued functions on the prime
-divisors, which are determined by their ideal sheaves. This bounds the Picard group by
-`2 ^ 2 ^ size X`.
+A scheme `Y` has at most `2 ^ size Y` quasi-coherent ideal sheaves.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.mk_idealSheafData_le`: `#X.IdealSheafData ≤ 2 ^ size X`.
+* `AlgebraicGeometry.Scheme.mk_idealSheafData_le`
 -/
 
 @[expose] public noncomputable section
@@ -45,21 +44,21 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- **There are at most `2 ^ size Y` quasi-coherent ideal sheaves on a scheme `Y`.** -/
+/-- A scheme `Y` has at most `2 ^ size Y` quasi-coherent ideal sheaves. -/
 theorem mk_idealSheafData_le (Y : Scheme.{u}) : #Y.IdealSheafData ≤ 2 ^ Y.size := by
   let φ : Y.IdealSheafData → Set (Σ U : Y.affineOpens, Γ(Y, U.1)) :=
-    fun I => {p | p.2 ∈ I.ideal p.1}
+    fun I ↦ {p | p.2 ∈ I.ideal p.1}
   have hφ : Function.Injective φ := by
     intro I J h
     ext U x
-    exact Iff.of_eq (congrArg (fun S => (⟨U, x⟩ : Σ U : Y.affineOpens, Γ(Y, U.1)) ∈ S) h)
+    exact Iff.of_eq (congrArg (fun S ↦ (⟨U, x⟩ : Σ U : Y.affineOpens, Γ(Y, U.1)) ∈ S) h)
   refine (Cardinal.mk_le_of_injective hφ).trans ?_
   rw [Cardinal.mk_set]
   refine Cardinal.power_le_power_left two_ne_zero ?_
   rw [Cardinal.mk_sigma]
   refine (Cardinal.sum_le_mk_mul_iSup _).trans ?_
   calc #Y.affineOpens * (⨆ U : Y.affineOpens, #Γ(Y, U.1)) ≤ Y.size * Y.size :=
-        mul_le_mul' Y.mk_affineOpens_le_size (ciSup_le' fun U => Y.mk_sections_le_size U)
+        mul_le_mul' Y.mk_affineOpens_le_size (ciSup_le' fun U ↦ Y.mk_sections_le_size U)
     _ = Y.size := Cardinal.mul_eq_self Y.aleph0_le_size
 
 end AlgebraicGeometry.Scheme

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalAffineCotangent/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,49 +13,19 @@ public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.Locality
 
 /-!
-# Sections of the ideal sheaf over an open are the kernel of the map on sections
+# Sections of the ideal sheaf of a morphism
 
-The ideal sheaf `DCAG.ClosedImmersion.idealSheaf f` of a morphism of schemes `f : A ⟶ B` is by
-definition a kernel in `SheafOfModules`, namely of the structure-sheaf map
-`𝒪_B ⟶ f_* 𝒪_A`. Its sections over an open are determined by their images in the structure
-sheaf (`DCAG.Conormal.Locality.idealSheaf_section_injective`); this file says which sections of
-the structure sheaf arise, namely exactly those killed by `f` on sections.
-
-So over every open `O` of `B` the sections of the ideal sheaf are precisely
-`RingHom.ker (f.app O).hom`, and over an affine open of `B`, for `f` quasi-compact, they are
-precisely the sections of Mathlib's `AlgebraicGeometry.Scheme.Hom.ker`.
+Let `f : A ⟶ B` be a morphism of schemes. The sections of its ideal sheaf over an open `O` of `B`
+are the kernel of `Γ(B, O) ⟶ Γ(A, f⁻¹O)`.
 
 ## Main results
 
-* `DCAG.Conormal.AffineCotangent.Sections.exists_section_of_app_eq_zero`: for an arbitrary
-  morphism of sheaves of modules over an arbitrary Grothendieck topology, a section of the source
-  killed by the morphism lifts to the kernel.
-* `DCAG.Conormal.AffineCotangent.Sections.app_idealSheaf_section_eq_zero`: the image in the
-  structure sheaf of a section of the ideal sheaf is killed by `f`.
-* `DCAG.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff`: a section `r` of `𝒪_B`
-  over `O` is the image of a section of the ideal sheaf if and only if `f.app O r = 0`.
+* `DCAG.Conormal.AffineCotangent.Sections.exists_section_of_app_eq_zero`: a section that a morphism
+  of sheaves of modules sends to zero comes from the kernel.
+* `DCAG.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff_mem_ker`: the sections of
+  the ideal sheaf.
 * `DCAG.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff_mem_ker_ideal`: over an
-  affine open `V` of `B`, and for `f` quasi-compact, the sections of the ideal sheaf are the
-  elements of `f.ker.ideal ⟨V, hV⟩`.
-
-## Implementation notes
-
-Evaluation of sheaves of modules at an object preserves finite limits
-(`SheafOfModules.Finite.evaluationPreservesFiniteLimits`), hence kernels. The
-comparison `CategoryTheory.Limits.PreservesKernel.iso` identifies the sections of a kernel with
-the kernel of the map on sections, and `ModuleCat.kernelIsoKer` identifies the latter with
-`LinearMap.ker`. `CategoryTheory.Limits.PreservesKernel.iso` needs
-`CategoryTheory.Functor.PreservesZeroMorphisms` for the evaluation functor, which holds by `rfl`
-and is the instance `evaluationPreservesZeroMorphisms`.
-
-The ideal sheaf is written as `CategoryTheory.Limits.kernel` of
-`SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toLRSHom.toShHom)`
-rather than with `DCAG.IdealSheafRestrict.structureMap`. The two spellings of the category of
-modules, `AlgebraicGeometry.Scheme.Modules B` and
-`SheafOfModules (structureSheafRing B.toSheafedSpace)`, agree definitionally but not at the
-elaborator's implicit transparency, so `exists_section_of_app_eq_zero` is used by application
-rather than by `rw`, and `structureMap_app_eq` and `idealSheaf_ι_eq` record the `rfl`
-identifications between the spellings.
+  affine open, for `f` quasi-compact, they are the ideal of `f.ker`.
 
 ## References
 
@@ -72,25 +43,14 @@ namespace DCAG.Conormal.AffineCotangent.Sections
 
 /-! ### Sections of a kernel of sheaves of modules -/
 
-/-- Evaluation of sheaves of modules at an object preserves zero morphisms: the zero morphism is
-zero in every section, definitionally.
-
-Mathlib declares that `SheafOfModules.evaluation` preserves finite limits but not
-that it preserves zero morphisms, and `CategoryTheory.Limits.PreservesKernel.iso` needs the
-latter. -/
+/-- The evaluation of sheaves of modules at an object preserves zero morphisms. -/
 instance evaluationPreservesZeroMorphisms {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{v}} (X : Cᵒᵖ) :
     (SheafOfModules.evaluation R X).PreservesZeroMorphisms where
   map_zero _ _ := rfl
 
-/-- **A section killed by a morphism of sheaves of modules lifts to its kernel.**
-
-Evaluation at `X` preserves kernels, so the sections of `kernel g` over `X` are the kernel of the
-map on sections. `CategoryTheory.Limits.kernelComparison_comp_ι` describes the preservation
-comparison through `CategoryTheory.Limits.kernel.ι`, and
-`ModuleCat.kernelIsoKer_inv_kernel_ι` does the same for Mathlib's identification of a kernel in
-`ModuleCat` with `LinearMap.ker`; composing the two inverses on the element `⟨r, hr⟩` produces
-the lift. -/
+/-- A section that a morphism of sheaves of modules sends to zero comes from a section of its
+kernel. -/
 theorem exists_section_of_app_eq_zero {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{v}} {M N : SheafOfModules.{v} R}
     (g : M ⟶ N) (X : Cᵒᵖ) (r : M.val.obj X) (hr : (g.val.app X).hom r = 0) :
@@ -101,15 +61,14 @@ theorem exists_section_of_app_eq_zero {C : Type u₁} [Category.{v₁} C]
     rw [PreservesKernel.iso_hom, kernelComparison_comp_ι]
   have hinv : ∀ z, (PreservesKernel.iso G g).hom.hom
       ((PreservesKernel.iso G g).inv.hom z) = z :=
-    fun z => congr($((PreservesKernel.iso G g).inv_hom_id).hom z)
+    fun z ↦ congr($((PreservesKernel.iso G g).inv_hom_id).hom z)
   refine ⟨((PreservesKernel.iso G g).inv.hom
     ((ModuleCat.kernelIsoKer (G.map g)).inv.hom ⟨r, hr⟩)), ?_⟩
   refine Eq.trans (congr($(hcomp).hom _)) ?_
   refine Eq.trans (congrArg (kernel.ι (G.map g)).hom (hinv _)) ?_
   exact congr($(ModuleCat.kernelIsoKer_inv_kernel_ι (G.map g)).hom (⟨r, hr⟩ : LinearMap.ker _))
 
-/-- The image in the kernel's target of a section of a kernel is killed by the morphism. This is
-`CategoryTheory.Limits.kernel.condition` read on sections. -/
+/-- A morphism of sheaves of modules sends the sections of its kernel to zero. -/
 theorem app_kernel_section_eq_zero {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{v}} {M N : SheafOfModules.{v} R}
     (g : M ⟶ N) (X : Cᵒᵖ) (y : (kernel g).val.obj X) :
@@ -120,21 +79,15 @@ theorem app_kernel_section_eq_zero {C : Type u₁} [Category.{v₁} C]
 
 variable {A B : Scheme.{u}} (f : A ⟶ B) (O : B.Opens)
 
-/-- The image in the structure sheaf of a section of the ideal sheaf is killed by `f` on
-sections. -/
+/-- The map `Γ(B, O) ⟶ Γ(A, f⁻¹O)` sends the sections of the ideal sheaf to zero. -/
 theorem app_idealSheaf_section_eq_zero
     (x : (DCAG.ClosedImmersion.idealSheaf f.toLRSHom.toShHom).val.obj (.op O)) :
     (f.app O).hom ((kernel.ι (SheafOfModules.unitToPushforwardObjUnit
       (structureSheafHom f.toLRSHom.toShHom))).val.app (.op O) x) = 0 :=
   app_kernel_section_eq_zero _ (.op O) x
 
-/-- **The sections of the ideal sheaf over an open are the kernel of the map on sections.** A
-section `r` of `𝒪_B` over `O` is the image of a section of the ideal sheaf exactly when
-`f.app O r = 0`.
-
-The lifting section is unique by `DCAG.Conormal.Locality.idealSheaf_section_injective`, so this
-identifies the sections of the ideal sheaf with `RingHom.ker (f.app O).hom`; see
-`idealSheafSectionsEquivKer`. -/
+/-- A section `r` of `𝒪_B` over `O` comes from the ideal sheaf of `f` if and only if its image in
+`Γ(A, f⁻¹O)` is zero. -/
 theorem exists_idealSheaf_section_iff (r : Γ(B, O)) :
     (∃ x : (DCAG.ClosedImmersion.idealSheaf f.toLRSHom.toShHom).val.obj (.op O),
         (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
@@ -150,7 +103,7 @@ theorem exists_idealSheaf_section_iff (r : Γ(B, O)) :
       (g := SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f.toLRSHom.toShHom))
       (.op O) r hr
 
-/-- `exists_idealSheaf_section_iff` in `RingHom.ker` form. -/
+/-- The sections of the ideal sheaf of `f` over `O` are the kernel of `Γ(B, O) ⟶ Γ(A, f⁻¹O)`. -/
 theorem exists_idealSheaf_section_iff_mem_ker (r : Γ(B, O)) :
     (∃ x : (DCAG.ClosedImmersion.idealSheaf f.toLRSHom.toShHom).val.obj (.op O),
         (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
@@ -158,9 +111,8 @@ theorem exists_idealSheaf_section_iff_mem_ker (r : Γ(B, O)) :
       r ∈ RingHom.ker (f.app O).hom :=
   exists_idealSheaf_section_iff f O r
 
-/-- **The sections of the ideal sheaf over an affine open are Mathlib's
-`AlgebraicGeometry.Scheme.Hom.ker`.** For `f` quasi-compact, a section `r` of `𝒪_B` over an affine
-open `O` is the image of a section of the ideal sheaf if and only if `r ∈ f.ker.ideal ⟨O, hO⟩`. -/
+/-- For `f` quasi-compact, the sections of its ideal sheaf over an affine open `O` are the ideal of
+`f.ker` at `O`. -/
 theorem exists_idealSheaf_section_iff_mem_ker_ideal [QuasiCompact f] (hO : IsAffineOpen O)
     (r : Γ(B, O)) :
     (∃ x : (DCAG.ClosedImmersion.idealSheaf f.toLRSHom.toShHom).val.obj (.op O),
@@ -170,5 +122,3 @@ theorem exists_idealSheaf_section_iff_mem_ker_ideal [QuasiCompact f] (hO : IsAff
   rw [exists_idealSheaf_section_iff_mem_ker, f.ker_apply ⟨O, hO⟩]
 
 end DCAG.Conormal.AffineCotangent.Sections
-
-end

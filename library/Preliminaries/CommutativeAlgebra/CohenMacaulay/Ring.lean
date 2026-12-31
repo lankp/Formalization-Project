@@ -58,7 +58,7 @@ theorem _root_.Module.IsMaximalCohenMacaulay.of_comap_ringEquiv (e : R ≃+* R')
     [P.IsPrime] (h : Module.IsMaximalCohenMacaulay (Localization.AtPrime (P.comap e))
       (Localization.AtPrime (P.comap e))) :
     Module.IsMaximalCohenMacaulay (Localization.AtPrime P) (Localization.AtPrime P) :=
-  (isMaximalCohenMacaulay_self_congr
+  (Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv
     (Localization.localRingEquiv (P.comap e) P e rfl)).1 h
 
 /-- A ring isomorphic to a Cohen-Macaulay ring is Cohen-Macaulay. -/
@@ -72,7 +72,7 @@ theorem of_isLocalization [Algebra R R'] (T : Submonoid R) [IsLocalization T R']
   refine isCohenMacaulay_self_iff.2 fun P _ ↦ ?_
   have := IsLocalization.isLocalization_isLocalization_atPrime_isLocalization T
     (Localization.AtPrime P) P
-  exact (isMaximalCohenMacaulay_self_congr (IsLocalization.algEquiv
+  exact (Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv (IsLocalization.algEquiv
     (P.comap (algebraMap R R')).primeCompl (Localization.AtPrime (P.comap (algebraMap R R')))
       (Localization.AtPrime P)).toRingEquiv).1 (isCohenMacaulay_self_iff.1 h _)
 
@@ -88,7 +88,7 @@ theorem isMaximalCohenMacaulay_of_disjoint [Algebra R R'] (T : Submonoid R) [IsL
   have h2 : (p.map (algebraMap R R')).comap (algebraMap R R') = p :=
     IsLocalization.under_map_of_isPrime_disjoint T R' hp hd
   simp only [h2] at h1
-  exact (isMaximalCohenMacaulay_self_congr (IsLocalization.algEquiv p.primeCompl
+  exact (Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv (IsLocalization.algEquiv p.primeCompl
     (Localization.AtPrime (p.map (algebraMap R R'))) _).toRingEquiv).1
     (isCohenMacaulay_self_iff.1 h _)
 

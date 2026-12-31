@@ -57,11 +57,9 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS
-    B.contains_terminal X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS
-    B.contains_terminal Y'.1)
+  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS Y.1)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS Y'.1)
   (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
 
 /-- **Lemma 4.7**, for algebraic spaces: the composite
@@ -83,16 +81,16 @@ four assumptions are theorems on `D_QCoh`, and the hexagon of [Nee23, Lemma 4.6]
 theorem quasicoherentDerivedCompareWithPullbackTensor_baseChange
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (quasicoherentDerivedModulePullback g').map
-          (quasicoherentDerivedCompareWithPullbackTensor B.contains_terminal f hXqc hXqs hYqs K L) ≫
-        (quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs hY'qc
+          (quasicoherentDerivedCompareWithPullbackTensor f hXqc hXqs hYqs K L) ≫
+        (quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs hY'qc
           hY'qs
           hTor).app (((quasicoherentDerivedTensor B S hS Y).obj K).obj L) ≫
-        (quasicoherentDerivedRightAdjoint B.contains_terminal f'
-          (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hXqc hYqs hY'qc)
-          (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hXqs hY'qs) hY'qs).map
+        (quasicoherentDerivedRightAdjoint f'
+          (isQuasiCompactSpace_of_isPullback sq hXqc hYqs hY'qc)
+          (isAbsolutelyQuasiSeparated_of_isPullback sq hXqs hY'qs) hY'qs).map
           ((quasicoherentDerivedPullbackTensorComparison g).app (L, K)) =
       (quasicoherentDerivedPullbackTensorComparison g').app
-          ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj L,
+          ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj L,
             (quasicoherentDerivedModulePullback f).obj K) ≫
         ((quasicoherentDerivedTensor B S hS X').map
             (ObjectProperty.homMk
@@ -103,45 +101,45 @@ theorem quasicoherentDerivedCompareWithPullbackTensor_baseChange
                 (quasicoherentDerivedModulePullback f').obj
                   ((quasicoherentDerivedModulePullback g).obj K))).app
             ((quasicoherentDerivedModulePullback g').obj
-              ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs hYqs).obj L)) ≫
+              ((quasicoherentDerivedRightAdjoint f hXqc hXqs hYqs).obj L)) ≫
           ((quasicoherentDerivedTensor B S hS X').obj ((quasicoherentDerivedModulePullback f').obj
               ((quasicoherentDerivedModulePullback g).obj K))).map
-            ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs
+            ((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs
               hY'qc hY'qs
                 hTor).app L) ≫
-            quasicoherentDerivedCompareWithPullbackTensor B.contains_terminal f'
-              (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hXqc hYqs hY'qc)
-              (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hXqs hY'qs) hY'qs
+            quasicoherentDerivedCompareWithPullbackTensor f'
+              (isQuasiCompactSpace_of_isPullback sq hXqc hYqs hY'qc)
+              (isAbsolutelyQuasiSeparated_of_isPullback sq hXqs hY'qs) hY'qs
               ((quasicoherentDerivedModulePullback g).obj K)
               ((quasicoherentDerivedModulePullback g).obj L) :=
-  have := isIso_squareBaseChange B.contains_terminal sq hXqc hXqs hYqs hY'qc hY'qs hTor
-  have hX'qc := isQuasiCompactSpace_of_isPullback B.contains_terminal sq hXqc hYqs hY'qc
-  have hX'qs := isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hXqs hY'qs
-  let D := quasicoherentDualityData B.contains_terminal f hXqc hXqs hYqs
-  let D' := quasicoherentDualityData B.contains_terminal f' hX'qc hX'qs hY'qs
-  let adj := quasicoherentDualityAdjunction B.contains_terminal f hXqc hXqs hYqs
-  let adj' := quasicoherentDualityAdjunction B.contains_terminal f' hX'qc hX'qs hY'qs
+  have := isIso_squareBaseChange sq hXqc hXqs hYqs hY'qc hY'qs hTor
+  have hX'qc := isQuasiCompactSpace_of_isPullback sq hXqc hYqs hY'qc
+  have hX'qs := isAbsolutelyQuasiSeparated_of_isPullback sq hXqs hY'qs
+  let D := quasicoherentDualityData f hXqc hXqs hYqs
+  let D' := quasicoherentDualityData f' hX'qc hX'qs hY'qs
+  let adj := quasicoherentDualityAdjunction f hXqc hXqs hYqs
+  let adj' := quasicoherentDualityAdjunction f' hX'qc hX'qs hY'qs
   CategoryTheory.Adjunction.comparison_baseChange adj adj'
     D.projectionFormulaMap D'.projectionFormulaMap
     (fun φ K ↦ D'.projectionFormulaMap_naturality_right φ K)
-    (quasicoherentDerivedCompareWithPullbackTensor B.contains_terminal f hXqc hXqs hYqs)
+    (quasicoherentDerivedCompareWithPullbackTensor f hXqc hXqs hYqs)
     (D.map_compareWithPullbackTensor_comp_counit adj)
-    (quasicoherentDerivedCompareWithPullbackTensor B.contains_terminal f' hX'qc hX'qs hY'qs)
+    (quasicoherentDerivedCompareWithPullbackTensor f' hX'qc hX'qs hY'qs)
     (D'.map_compareWithPullbackTensor_comp_counit adj')
     (quasicoherentDerivedModulePullback g) (quasicoherentDerivedModulePullback g')
-    (fun E ↦ (squareBaseChange B.contains_terminal sq hXqc hXqs hYqs hY'qc hY'qs).app E)
-    (fun φ ↦ (squareBaseChange B.contains_terminal sq hXqc hXqs hYqs hY'qc hY'qs).naturality φ)
-    (fun L ↦ (quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs
+    (fun E ↦ (squareBaseChange sq hXqc hXqs hYqs hY'qc hY'qs).app E)
+    (fun φ ↦ (squareBaseChange sq hXqc hXqs hYqs hY'qc hY'qs).naturality φ)
+    (fun L ↦ (quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs
       hY'qc hY'qs
       hTor).app L)
-    (quasicoherentDerivedRightAdjointBaseChangeMap_trace B.contains_terminal sq hXqc hXqs hYqs hY'qc
+    (quasicoherentDerivedRightAdjointBaseChangeMap_trace sq hXqc hXqs hYqs hY'qc
       hY'qs hTor)
     _
     (fun K L ↦ (quasicoherentDerivedPullbackTensorComparison g).app (L, K))
     (fun K _ _ φ ↦ swapUncurry_naturality_right _ _ _
       (quasicoherentDerivedPullbackTensorComparison g) K φ)
     (fun M N ↦ (quasicoherentDerivedPullbackTensorComparison g').app (N, M))
-    (quasicoherentDualityData_projectionFormulaMap_baseChange B.contains_terminal sq hXqc hXqs hYqs
+    (quasicoherentDualityData_projectionFormulaMap_baseChange sq hXqc hXqs hYqs
       hY'qc hY'qs)
     K L
 
@@ -152,21 +150,21 @@ theorem isIso_map_quasicoherentDerivedRightAdjointBaseChangeMap_app_tensor_iff
     {C : Type*} [Category C] (P : QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2 ⥤ C)
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
     (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K.obj) :
-    IsIso (P.map ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs
+    IsIso (P.map ((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs
       hYqs hY'qc hY'qs
         hTor).app (((quasicoherentDerivedTensor B S hS Y).obj K).obj L))) ↔
       IsIso (P.map (((quasicoherentDerivedTensor B S hS X').obj
         ((quasicoherentDerivedModulePullback f').obj
           ((quasicoherentDerivedModulePullback g).obj K))).map
-            ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hXqc hXqs hYqs
+            ((quasicoherentDerivedRightAdjointBaseChangeMap sq hXqc hXqs hYqs
               hY'qc hY'qs
               hTor).app L))) := by
-  have hX'qc := isQuasiCompactSpace_of_isPullback B.contains_terminal sq hXqc hYqs hY'qc
-  have hX'qs := isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hXqs hY'qs
-  have := isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect B.contains_terminal f
+  have hX'qc := isQuasiCompactSpace_of_isPullback sq hXqc hYqs hY'qc
+  have hX'qs := isAbsolutelyQuasiSeparated_of_isPullback sq hXqs hY'qs
+  have := isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect f
     hXqc hXqs hYqs K hK
     L
-  have := isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect B.contains_terminal f'
+  have := isIso_quasicoherentDerivedCompareWithPullbackTensor_of_isPerfect f'
     hX'qc hX'qs hY'qs
     ((quasicoherentDerivedModulePullback g).obj K)
     (isPerfect_smallEtaleDerivedModulePullback g K.obj hK)

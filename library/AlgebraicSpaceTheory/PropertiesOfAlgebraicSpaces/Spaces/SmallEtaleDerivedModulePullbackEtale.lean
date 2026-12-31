@@ -2,32 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedModulePullbackEtale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
 public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExactFunctor
 
 /-!
-# The derived pullback along an étale morphism of algebraic spaces is étale restriction
-
-Let `a : X ⟶ Y` be an étale morphism of algebraic spaces.  Pullback of `𝒪_Y`-modules along `a`
-is restriction of sections along small étale postcomposition with `a` (Stacks 03LV, Equation
-03LW), an exact functor, so its total left derived functor is the functor it induces degreewise:
-`La^* ≅ (a^*)_{D}`.  This identifies `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback a`
-with `(AlgebraicGeometry.Space.etaleModulePullback a).mapDerivedCategory`, the form in which the
-étale locality statements of `D_QCoh` (Stacks 08F2) are written, and transports the derived
-adjunction to it.
+# The derived pullback along an étale morphism
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackIsoEtale`: `La^* ≅ (a^*)_D` for `a`
-  étale.
-* `AlgebraicGeometry.Space.etaleDerivedModuleAdjunction`: the adjunction `(a^*)_D ⊣ Ra_*`.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackIsoEtale`: for an étale morphism
+  `a : X ⟶ Y`, the derived pullback `La^*` is the functor that the exact restriction of modules to
+  `X` induces.
+* `AlgebraicGeometry.Space.etaleDerivedModuleAdjunction`: this functor is left adjoint to `Ra_*`.
 
 ## References
 
@@ -54,8 +49,8 @@ attribute [local instance] etaleModulePullback_additive
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- For `a` étale, the derived pullback `La^*` is isomorphic to the functor that the exact functor
-`etaleModulePullback a` of étale restriction (Stacks 03LV) induces on derived categories. -/
+/-- For an étale morphism `a : X ⟶ Y`, the isomorphism of `La^*` with the functor that the
+restriction of modules to `X` induces on derived categories. -/
 def smallEtaleDerivedModulePullbackIsoEtale (a : X ⟶ Y) (ha : IsEtale B S hS a.hom) :
     smallEtaleDerivedModulePullback B S hS a ≅
       (etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategory :=
@@ -71,8 +66,8 @@ def smallEtaleDerivedModulePullbackIsoEtale (a : X ⟶ Y) (ha : IsEtale B S hS a
     (smallEtaleDerivedModulePullbackComparison B S hS a)
     (pullbackModulesIsoModulePullback B S hS a ≪≫ modulePullbackIsoEtaleModulePullback B S hS a ha)
 
-/-- For `a` étale, the functor `(a^*)_D` that étale restriction induces on derived categories is
-left adjoint to `Ra_*`. -/
+/-- For an étale morphism `a : X ⟶ Y`, the functor that the restriction to `X` induces on derived
+categories is left adjoint to `Ra_*`. -/
 def etaleDerivedModuleAdjunction (a : X ⟶ Y) (ha : IsEtale B S hS a.hom) :
     (etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategory ⊣
       derivedPushforward (X := smallEtaleRingedTopos B S hS X)
@@ -81,5 +76,3 @@ def etaleDerivedModuleAdjunction (a : X ⟶ Y) (ha : IsEtale B S hS a.hom) :
     (smallEtaleDerivedModulePullbackIsoEtale B S hS a ha)
 
 end AlgebraicGeometry.Space
-
-end

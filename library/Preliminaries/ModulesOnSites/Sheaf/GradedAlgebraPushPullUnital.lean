@@ -2,56 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushPullUnital.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushPullUnit
 
 /-!
-# The unit of the graded push–pull adjunction preserves the unit
-
-`DCAG.PushforwardGradedAlgebra.gradedUnit` is the canonical homomorphism of sheaves of graded
-algebras `A ⟶ f_* f^* A`, the unit of
-`DCAG.PushforwardGradedAlgebra.pullbackPushforwardGradedAlgebraAdjunction`. It is a
-`SheafOfModules.GradedAlgebra.Hom`, which does not require preservation of the degree-zero unit.
-We show that it nevertheless preserves the unit, so that it is a
-`SheafOfModules.GradedAlgebra.UnitalHom`.
-
-The unit law holds for the unit of any monoidal adjunction: it follows from the unit being a
-monoidal natural transformation at the unit object,
-`CategoryTheory.Adjunction.unit_app_unit_comp_map_η`.
-
-## Main results
-
-* `DCAG.MonoidalGraded.comp_unit_app_eq_mapOne_mapOne`: for a monoidal adjunction `L ⊣ G` and
-  a unit `o : 𝟙_ ⟶ X`, the composite `o ≫ η_X` is the double transport
-  `mapOne G (mapOne L o)`.
-* `SheafOfModules.GradedAlgebra.transportAdjunction_unit_app_map_one`: the degree-zero component
-  of the unit of the transported adjunction carries the global unit of `B` to the global unit of
-  `G(L(B))`, over every object of the site.
-* `SheafOfModules.GradedAlgebra.transportAdjunctionUnitUnitalHom`: the unit of the transported
-  adjunction as a unital homomorphism of sheaves of graded algebras.
-* `DCAG.PushforwardGradedAlgebra.gradedUnitUnitalHom`: `A ⟶ f_* f^* A` as a unital
-  homomorphism, for a morphism of ringed spaces, with
-  `DCAG.PushforwardGradedAlgebra.gradedUnitUnitalHom_toHom` identifying the underlying
-  homomorphism with `DCAG.PushforwardGradedAlgebra.gradedUnit`.
-
-## Implementation notes
-
-The unit law is stated over each object of the site, the form of the `map_one` field of
-`SheafOfModules.GradedAlgebra.UnitalHom`; it is equivalent to the single equation between global
-sections by `SheafOfModules.GradedAlgebra.UnitalHom.map_one_iff`.
-
-## References
-
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX) — functoriality of
-  sheaves of graded algebras for a morphism of ringed topoi.
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW) — sheaves of graded
-  algebras and their homomorphisms.
-* [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096) — the adjunction between
-  pullback and pushforward of sheaves of modules on ringed spaces.
+# The unit of pullback and direct image of sheaves of graded algebras is unital
 -/
 
 @[expose] public section
@@ -63,8 +22,6 @@ universe v₁ v₂ u₁ u₂ u w
 
 namespace DCAG.MonoidalGraded
 
-/-! ### The unit of a monoidal adjunction on a unit morphism -/
-
 section Unit
 
 variable {E : Type u₁} [Category.{v₁} E] [MonoidalCategory E]
@@ -72,8 +29,7 @@ variable {E : Type u₁} [Category.{v₁} E] [MonoidalCategory E]
   {L : E' ⥤ E} {G : E ⥤ E'} (adj : L ⊣ G)
   [L.Monoidal] [G.LaxMonoidal] [adj.IsMonoidal]
 
-/-- For a monoidal adjunction `L ⊣ G` and `o : 𝟙_ E' ⟶ X`, the composite `o ≫ η_X` equals
-`mapOne G (mapOne L o)`. -/
+/-- The unit of a monoidal adjunction respects morphisms from the unit object. -/
 theorem comp_unit_app_eq_mapOne_mapOne {X : E'} (o : 𝟙_ E' ⟶ X) :
     o ≫ adj.unit.app X = mapOne G (mapOne L o) := by
   refine (adj.unit_naturality o).symm.trans ?_
@@ -85,8 +41,6 @@ end Unit
 end DCAG.MonoidalGraded
 
 namespace SheafOfModules.GradedAlgebra
-
-/-! ### The unit of the transported adjunction is unital -/
 
 section Adjunction
 
@@ -111,8 +65,7 @@ variable {L : SheafOfModules.{w} (toRingCat K Psharp) ⥤ SheafOfModules.{w} (to
 
 include hO hP
 
-/-- The degree-zero component of the unit of the transported adjunction carries the global unit
-of `B` to the global unit of `G(L(B))`, over every object of the site. -/
+/-- The unit of an adjunction of graded algebras is unital. -/
 theorem transportAdjunction_unit_app_map_one (B : GradedAlgebra.{w, w} (toRingCat K Psharp))
     (U : Dᵒᵖ) :
     (((transportAdjunction adj hO hP).unit.app B).app 0).val.app U (B.one.eval U) =
@@ -132,8 +85,7 @@ theorem transportAdjunction_unit_app_map_one (B : GradedAlgebra.{w, w} (toRingCa
     (DCAG.MonoidalGraded.comp_unit_app_eq_mapOne_mapOne adj (oneHom B)) U one).trans
     (SheafOfModules.hom_congr_app_apply e.symm U one)
 
-/-- The unit of the transported adjunction at `B`, as a unital homomorphism of sheaves of graded
-algebras `B ⟶ G(L(B))`. -/
+/-- The unit of an adjunction of graded algebras, as a unital homomorphism. -/
 noncomputable def transportAdjunctionUnitUnitalHom
     (B : GradedAlgebra.{w, w} (toRingCat K Psharp)) :
     UnitalHom B (transport G (transport L B hP hO) hO hP) where
@@ -141,8 +93,7 @@ noncomputable def transportAdjunctionUnitUnitalHom
   map_mul := ((transportAdjunction adj hO hP).unit.app B).map_mul
   map_one := transportAdjunction_unit_app_map_one adj hO hP B
 
-/-- The degree-`n` component of `transportAdjunctionUnitUnitalHom` is the degree-`n` component of
-the unit of the transported adjunction. -/
+/-- The components of `transportAdjunctionUnitUnitalHom` are those of the unit. -/
 @[simp]
 theorem transportAdjunctionUnitUnitalHom_app (B : GradedAlgebra.{w, w} (toRingCat K Psharp))
     (n : ℤ) :
@@ -156,15 +107,12 @@ end SheafOfModules.GradedAlgebra
 
 namespace DCAG.PushforwardGradedAlgebra
 
-/-! ### `A ⟶ f_* f^* A` as a unital homomorphism -/
-
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 attribute [local instance] DCAG.PullbackGradedAlgebra.monoidalCategory
   DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal pushforwardFunctorLaxMonoidal
 
-/-- The canonical homomorphism of sheaves of graded algebras `A ⟶ f_* f^* A`, as a
-`SheafOfModules.GradedAlgebra.UnitalHom`. -/
+/-- The unital homomorphism `A ⟶ f_* f^* A` of sheaves of graded algebras. -/
 noncomputable def gradedUnitUnitalHom
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf Y)) :
     SheafOfModules.GradedAlgebra.UnitalHom A
@@ -175,7 +123,7 @@ noncomputable def gradedUnitUnitalHom
   SheafOfModules.GradedAlgebra.transportAdjunctionUnitUnitalHom (pullbackAdjunction f)
     (structureSheafRing X).property (structureSheafRing Y).property A
 
-/-- The degree-`n` component of `gradedUnitUnitalHom f A` is that of `gradedUnit f A`. -/
+/-- The components of `gradedUnitUnitalHom f A` are those of `gradedUnit f A`. -/
 @[simp]
 theorem gradedUnitUnitalHom_app
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf Y)) (n : ℤ) :
@@ -183,5 +131,3 @@ theorem gradedUnitUnitalHom_app
   rfl
 
 end DCAG.PushforwardGradedAlgebra
-
-end

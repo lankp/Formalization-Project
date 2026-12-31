@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Points/ModuleStalkSpecialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -12,102 +13,34 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 public import SchemeTheory.Schemes.Points.StalkSpecialization
 
 /-!
-# The stalk of a quasi-coherent module at a generalization is a localization
+# The stalk of a quasi-coherent module at a generalization
 
-Let `X` be a scheme, let `F` be a quasi-coherent `𝒪_X`-module and let `y ⤳ x` be a
-specialization of points, so that `y` is a generalization of `x`. The comparison map
-`TopCat.Presheaf.stalkSpecializes : F_x ⟶ F_y` is semilinear over the corresponding
-comparison `𝒪_{X,x} ⟶ 𝒪_{X,y}` of local rings, and the content of this file is that it
-exhibits `F_y` as the localization of the `𝒪_{X,x}`-module `F_x` at a prime ideal — namely
-at the very prime that the ring-level statement
-`DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes` produces, the
-contraction of the maximal ideal of `𝒪_{X,y}`.
-
-This is the module half of the comparison; the ring half is
-`DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes`.
-
-Mathlib has `TopCat.Presheaf.stalkSpecializes` only as a morphism of abelian groups, with no
-scalar compatibility, and `AlgebraicGeometry.Modules.Tilde` identifies the stalk of `M^~` on
-`Spec R` with a localization of `M` but says nothing about an arbitrary scheme. Nothing
-identifies the specialization map of a module as a localization map, so a consumer that needs
-to pass from a statement about `F_y` to a statement about a prime of the `𝒪_{X,x}`-module
-`F_x` — the shape of the arguments about associated points and the relative assassin
-(Tags 02OJ, 05AT) — has no handle at all. That passage is what this file supplies.
+For a quasi-coherent module `F` on a scheme `X` and a specialization `y ⤳ x`, the map `F_x ⟶ F_y` is
+the localization of the `𝒪_{X,x}`-module `F_x` at the prime of `𝒪_{X,x}` given by `y`. The result
+for rings is `DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes`.
 
 ## Main definitions
 
-* `DCAG.ModuleStalkSpecialization.stalkModule`: the `𝒪_{X,x}`-module structure on `F_x`,
-  as a definition rather than an instance (see the implementation notes).
-* `DCAG.ModuleStalkSpecialization.sectionsStalkModule`: the `Γ(X, U)`-module structure on
-  `F_x` for `x ∈ U`, obtained by restricting scalars along the germ map.
-* `DCAG.ModuleStalkSpecialization.germₗ`: the germ map `Γ(F, U) → F_x` as a
-  `Γ(X, U)`-linear map.
-* `DCAG.ModuleStalkSpecialization.stalkSpecializesModule`: the `𝒪_{X,x}`-module structure
-  on `F_y` for `y ⤳ x`, by restricting scalars along the comparison of local rings.
-* `DCAG.ModuleStalkSpecialization.stalkSpecializesₗ`: the comparison `F_x → F_y` as an
-  `𝒪_{X,x}`-linear map.
+* `DCAG.ModuleStalkSpecialization.stalkModule`: the `𝒪_{X,x}`-module `F_x`.
+* `DCAG.ModuleStalkSpecialization.sectionsStalkModule`: the `Γ(X, U)`-module `F_x`, for `x ∈ U`.
+* `DCAG.ModuleStalkSpecialization.germₗ`: the germ map `Γ(F, U) → F_x`, as a linear map.
+* `DCAG.ModuleStalkSpecialization.stalkSpecializesModule`: the `𝒪_{X,x}`-module `F_y`.
+* `DCAG.ModuleStalkSpecialization.stalkSpecializesₗ`: the map `F_x → F_y`, as a linear map.
 
 ## Main results
 
-* `DCAG.ModuleStalkSpecialization.isLocalizedModule_of_le_of_comp`: if `f : M → M₁`
-  exhibits `M₁` as the localization of `M` at `S₁`, and `g ∘ f` exhibits `M₂` as the
-  localization of `M` at a larger `S₂`, then `g` exhibits `M₂` as the localization of `M₁`
-  at `S₂`. Mathlib has this only for the canonical lift `IsLocalizedModule.liftOfLE`.
-* `DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_map_of_submonoid_le`: the
-  commutative-algebra core. For a prime `q` of `R`, a submonoid `N ≤ q.primeCompl`, `S` the
-  localization of `R` at `N`, `M₁` the localization of an `R`-module `M` at `N` and `M₂` the
-  localization of `M` at `q`, the map `M₁ → M₂` exhibits `M₂` as the localization of the
-  `S`-module `M₁` at the prime `q S`. This is the module analogue of
-  `IsLocalization.isLocalization_of_submonoid_le` followed by `IsLocalization.of_le`.
-* `DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_map_of_le`: its case
-  `N = p.primeCompl` for a prime `p ⊇ q`, the module analogue of
-  `DCAG.StalkSpecialization.isLocalization_atPrime_map_of_le`.
-* `DCAG.ModuleStalkSpecialization.isLocalizedModule_germₗ`: the affine comparison, the
-  module analogue of `AlgebraicGeometry.IsAffineOpen.isLocalization_stalk`. For `U` an affine
-  open of `X`, `F` quasi-coherent and `x ∈ U`, the germ map exhibits `F_x` as the
+* `DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_map_of_submonoid_le`: the localization
+  of a module at a prime is the localization of a partial localization.
+* `DCAG.ModuleStalkSpecialization.isLocalizedModule_germₗ`: for `U` affine, `F_x` is the
   localization of `Γ(F, U)` at the prime of `x`.
-* `DCAG.ModuleStalkSpecialization.stalkSpecializes_smul`: the specialization map of a
-  module is semilinear over the specialization map of the structure sheaf.
-* `DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_stalkSpecializes`: the main
-  result. For `y ⤳ x` in a scheme `X` and `F` quasi-coherent, `F_y` is the localization of
-  the `𝒪_{X,x}`-module `F_x` at the prime
-  `(IsLocalRing.maximalIdeal 𝒪_{X,y}).under 𝒪_{X,x}`.
+* `DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_stalkSpecializes`: `F_y` is the
+  localization of `F_x`.
 
 ## Implementation notes
 
-**The prime is named canonically, not through a chart**, exactly as in the ring half. The
-proof picks an affine open neighbourhood `U` of `x` — which also contains `y`, by
-`Specializes.mem_open` — and transports `isLocalizedModule_germₗ` at the two points of `U`.
-The prime that comes out of that argument is `q Γ(X,U)·𝒪_{X,x}`, which depends on `U`; it is
-converted to the chart-independent `(IsLocalRing.maximalIdeal 𝒪_{X,y}).under 𝒪_{X,x}` by
-`IsLocalization.AtPrime.under_maximalIdeal`, so the statement carries no chart and no
-existential.
-
-**The module structures are definitions introduced by `letI`, not instances.** Instance
-search cannot produce `Module 𝒪_{X,x} F_x`: Mathlib's instance is stated for
-`PresheafOfModules (R ⋙ forget₂ CommRingCat RingCat)` and `Scheme.Modules.presheaf` is a
-`def` that does not unfold at instance-reducible transparency. Registering
-`stalkSpecializesModule` as an instance is worse still — it would put a module structure
-between the stalks at every pair of specializing points of every scheme. So the statements
-carry the structures in `letI` binders. Unlike the ring half, which offers both a form taking
-`[Algebra 𝒪_{X,x} 𝒪_{X,y}]` as a hypothesis with an equation pinning its structure map and a
-form at the canonical choice, only the canonical form is given here: a hypothesis form would
-need four such pinning equations (the algebra, the two module structures and the linear map),
-and a caller who has built its own structures can transport along
-`IsLocalizedModule.of_linearEquiv`.
-
-**Why `germ_smul` is restated here.** `PresheafOfModules.germ_smul` is about
-`F.val.presheaf`, while every statement in this file is about `F.presheaf`
-(`Scheme.Modules.presheaf`). The two are definitionally equal and not syntactically equal,
-so the Mathlib lemma can be used by `exact` and never by `rw`. The restatement fixes one
-spelling for the whole file.
-
-**The quasi-coherence input is a single lemma.**
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ` — sections of
-a quasi-coherent module over a basic open of an affine open are a localization of its
-sections over that affine open — is the only place quasi-coherence is used. The three
-clauses of `IsLocalizedModule` for the germ map are then read off from the fact that basic
-opens of `U` form a neighbourhood basis of each of its points.
+The module structures are definitions, introduced by `letI`: instance search does not unfold
+`Scheme.Modules.presheaf`, and `stalkSpecializesModule` as an instance would relate the stalks at
+all pairs of points.
 
 ## References
 
@@ -126,12 +59,8 @@ namespace DCAG.ModuleStalkSpecialization
 
 /-! ### Localization of a localization, for modules -/
 
-/-- **Localization of a localization, for modules.** If `f` exhibits `M₁` as the localization
-of `M` at `S₁` and `g ∘ₗ f` exhibits `M₂` as the localization of `M` at a larger submonoid
-`S₂`, then `g` exhibits `M₂` as the localization of `M₁` at `S₂`.
-
-Mathlib proves this only for the canonical comparison `IsLocalizedModule.liftOfLE`; the
-content here is that any map with the right composite is that comparison. -/
+/-- If `f : M → M₁` is the localization at `S₁` and `g ∘ₗ f` the one at a larger submonoid `S₂`,
+then `g` is the localization of `M₁` at `S₂`. -/
 theorem isLocalizedModule_of_le_of_comp {R : Type*} [CommSemiring R]
     {M M₁ M₂ : Type*} [AddCommMonoid M] [AddCommMonoid M₁] [AddCommMonoid M₂]
     [Module R M] [Module R M₁] [Module R M₂] (S₁ S₂ : Submonoid R) (hS : S₁ ≤ S₂)
@@ -144,32 +73,29 @@ theorem isLocalizedModule_of_le_of_comp {R : Type*} [CommSemiring R]
 
 section Algebra
 
-variable {R : Type*} [CommRing R] {p q : Ideal R} [p.IsPrime] [hq : q.IsPrime]
+variable {R : Type*} [CommRing R] {q : Ideal R} [hq : q.IsPrime]
 
-/-- If the localizing submonoid `N` misses `q`, then an element of `R` outside `q` stays
-outside the ideal `q S` of the localization `S` of `R` at `N`. -/
-theorem notMem_map_of_notMem_of_le {N : Submonoid R} (hNq : N ≤ q.primeCompl) (S : Type*)
+/-- An element outside the prime `q` is outside `q S`, for the localization `S` of `R` at a
+submonoid missing `q`. -/
+private theorem notMem_map_of_notMem_of_le {N : Submonoid R} (hNq : N ≤ q.primeCompl) (S : Type*)
     [CommRing S] [Algebra R S] [IsLocalization N S] {a : R} (ha : a ∉ q) :
     algebraMap R S a ∉ Ideal.map (algebraMap R S) q := by
   have hdisj : Disjoint (N : Set R) (q : Set R) :=
-    Set.disjoint_left.mpr fun _ hb hqb => hNq hb hqb
+    Set.disjoint_left.mpr fun _ hb hqb ↦ hNq hb hqb
   have hunder : (Ideal.map (algebraMap R S) q).under R = q :=
     IsLocalization.under_map_of_isPrime_disjoint N S hq hdisj
-  exact fun hmem => ha (hunder ▸ Ideal.mem_comap.mpr hmem)
+  exact fun hmem ↦ ha (hunder ▸ Ideal.mem_comap.mpr hmem)
 
-/-- The image in `S` of the complement of `q` is contained in the complement of `q S`, for `S`
-a localization of `R` at a submonoid missing `q`. -/
-theorem algebraMapSubmonoid_le_primeCompl_map_of_le {N : Submonoid R} (hNq : N ≤ q.primeCompl)
-    (S : Type*) [CommRing S] [Algebra R S] [IsLocalization N S]
+/-- The image in `S` of the complement of `q` is in the complement of `q S`. -/
+private theorem algebraMapSubmonoid_le_primeCompl_map_of_le {N : Submonoid R}
+    (hNq : N ≤ q.primeCompl) (S : Type*) [CommRing S] [Algebra R S] [IsLocalization N S]
     [(Ideal.map (algebraMap R S) q).IsPrime] :
     Algebra.algebraMapSubmonoid S q.primeCompl ≤ (Ideal.map (algebraMap R S) q).primeCompl := by
   rintro _ ⟨a, ha, rfl⟩
   exact notMem_map_of_notMem_of_le hNq S ha
 
-/-- Every element of the complement of `q S` becomes, after multiplication by an element of
-`S`, the image of an element of `R` outside `q`. This is what upgrades a localization at the
-image of `q.primeCompl` to a localization at all of `(q S).primeCompl`. -/
-theorem exists_mul_mem_algebraMapSubmonoid_of_le {N : Submonoid R} (hNq : N ≤ q.primeCompl)
+/-- An element of the complement of `q S` has a multiple in the image of the complement of `q`. -/
+private theorem exists_mul_mem_algebraMapSubmonoid_of_le {N : Submonoid R} (hNq : N ≤ q.primeCompl)
     (S : Type*) [CommRing S] [Algebra R S] [IsLocalization N S]
     [hmp : (Ideal.map (algebraMap R S) q).IsPrime]
     (z : (Ideal.map (algebraMap R S) q).primeCompl) :
@@ -183,22 +109,9 @@ theorem exists_mul_mem_algebraMapSubmonoid_of_le {N : Submonoid R} (hNq : N ≤ 
     exact Ideal.mem_map_of_mem _ hmemq
   exact (hmp.mem_or_mem hmul).resolve_left (notMem_map_of_notMem_of_le hNq S (hNq s.2))
 
-/-- **The localization of a localization of modules, at a submonoid.** Let `q` be a prime of
-`R`, let `N ≤ q.primeCompl` be a submonoid, let `S` be the localization of `R` at `N`, let `M`
-be an `R`-module, let `M₁` be its localization at `N` (so an `S`-module) and let `M₂` be its
-localization at `q`. Then a comparison `M₁ →ₗ[S] M₂` whose composite with `f` is the
-localization map at `q` exhibits `M₂` as the localization of `M₁` at the prime `q S`.
-
-This is the module analogue of `IsLocalization.isLocalization_of_submonoid_le` followed by
-`IsLocalization.of_le`. Mathlib has the two halves — the instance
-`IsLocalizedModule S₂ (IsLocalizedModule.liftOfLE ..)` and
-`IsLocalizedModule.of_restrictScalars`, which gives only the localization at the *image* of
-`q.primeCompl` — but not their composite.
-
-The point of taking an arbitrary `N` rather than `p.primeCompl` for a prime `p ⊇ q` is that
-the localizing submonoid of a pushforward stalk is
-`Algebra.algebraMapSubmonoid Γ(Z, g⁻¹U) p.primeCompl`, the image of a prime complement under a
-ring map, which is not the complement of any prime. -/
+/-- Let `S` and `M₁` be the localizations of `R` and `M` at a submonoid missing the prime `q`. If
+the composite of `f : M → M₁` with `g : M₁ → M₂` is the localization of `M` at `q`, then `g` is the
+localization of `M₁` at `q S`. -/
 theorem isLocalizedModule_atPrime_map_of_submonoid_le {N : Submonoid R}
     (hNq : N ≤ q.primeCompl) (S : Type*) [CommRing S] [Algebra R S] [IsLocalization N S]
     [(Ideal.map (algebraMap R S) q).IsPrime]
@@ -216,34 +129,10 @@ theorem isLocalizedModule_atPrime_map_of_submonoid_le {N : Submonoid R}
     (algebraMapSubmonoid_le_primeCompl_map_of_le hNq S)
     (exists_mul_mem_algebraMapSubmonoid_of_le hNq S) g
 
-/-- For primes `q ≤ p` of `R`, the complement of `p` is contained in the complement of `q`. -/
-theorem primeCompl_le_primeCompl (hqp : q ≤ p) : p.primeCompl ≤ q.primeCompl :=
-  fun _ ha hqa => ha (hqp hqa)
-
-/-- **The localization of a localization of modules, in `AtPrime` form.** Let `q ≤ p` be
-prime ideals of `R`, let `S` be a localization of `R` at `p`, let `M` be an `R`-module, let
-`N` be its localization at `p` (so an `S`-module) and let `P` be its localization at `q`.
-Then the comparison `N →ₗ[S] P` exhibits `P` as the localization of `N` at the prime `q S`.
-
-This is the case `N = p.primeCompl` of
-`DCAG.ModuleStalkSpecialization.isLocalizedModule_atPrime_map_of_submonoid_le`, and the
-module analogue of `DCAG.StalkSpecialization.isLocalization_atPrime_map_of_le`. -/
-theorem isLocalizedModule_atPrime_map_of_le (hqp : q ≤ p) (S : Type*) [CommRing S]
-    [Algebra R S] [IsLocalization.AtPrime S p] [(Ideal.map (algebraMap R S) q).IsPrime]
-    {M N P : Type*} [AddCommMonoid M] [Module R M]
-    [AddCommMonoid N] [Module R N] [Module S N] [IsScalarTower R S N]
-    [AddCommMonoid P] [Module R P] [Module S P] [IsScalarTower R S P]
-    (f : M →ₗ[R] N) [IsLocalizedModule p.primeCompl f] (g : N →ₗ[S] P)
-    [IsLocalizedModule q.primeCompl (g.restrictScalars R ∘ₗ f)] :
-    IsLocalizedModule.AtPrime (Ideal.map (algebraMap R S) q) g :=
-  isLocalizedModule_atPrime_map_of_submonoid_le (primeCompl_le_primeCompl hqp) S f g
-
 end Algebra
 
-/-- `IsLocalizedModule.AtPrime` transported along an equality of primes. The two sides carry
-different `Ideal.IsPrime` instance arguments, so `rw` cannot do this: its motive is not type
-correct. -/
-theorem isLocalizedModule_atPrime_of_eq {R M N : Type*} [CommRing R] [AddCommMonoid M]
+/-- Localizations at equal primes are the same. -/
+private theorem isLocalizedModule_atPrime_of_eq {R M N : Type*} [CommRing R] [AddCommMonoid M]
     [Module R M] [AddCommMonoid N] [Module R N] {I J : Ideal R} [I.IsPrime] [J.IsPrime]
     (hIJ : I = J) {f : M →ₗ[R] N} (hf : IsLocalizedModule.AtPrime I f) :
     IsLocalizedModule.AtPrime J f := by
@@ -254,24 +143,21 @@ theorem isLocalizedModule_atPrime_of_eq {R M N : Type*} [CommRing R] [AddCommMon
 
 variable {X : Scheme.{u}}
 
-/-- The `𝒪_{X,x}`-module structure on the stalk of an `𝒪_X`-module at `x`. Instance search
-does not find it because it cannot unfold `AlgebraicGeometry.Scheme.Modules.presheaf`, so it
-is provided as a definition to be introduced with `letI`. -/
+/-- The `𝒪_{X,x}`-module structure on the stalk at `x` of an `𝒪_X`-module. -/
 @[instance_reducible]
 noncomputable def stalkModule (F : X.Modules) (x : X) :
     Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
   PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
     (R := X.presheaf) F.val x
 
-/-- The `Γ(X, U)`-module structure on the stalk at a point of `U`, obtained by restricting
-scalars along the germ map of the structure sheaf. -/
+/-- The `Γ(X, U)`-module structure on the stalk at a point of `U`. -/
 @[instance_reducible]
 noncomputable def sectionsStalkModule (F : X.Modules) {U : X.Opens} {x : X} (hx : x ∈ U) :
     Module Γ(X, U) (F.presheaf.stalk x) :=
   letI := stalkModule F x
   Module.compHom _ (X.presheaf.germ U x hx).hom
 
-/-- `PresheafOfModules.germ_smul` in the `Scheme.Modules.presheaf` spelling. -/
+/-- The germ map is semilinear: `PresheafOfModules.germ_smul` for `Scheme.Modules.presheaf`. -/
 theorem germ_smul (F : X.Modules) {U : X.Opens} {x : X} (hx : x ∈ U)
     (r : Γ(X, U)) (m : Γ(F, U)) :
     letI := stalkModule F x
@@ -279,7 +165,7 @@ theorem germ_smul (F : X.Modules) {U : X.Opens} {x : X} (hx : x ∈ U)
       = X.presheaf.germ U x hx r • F.presheaf.germ U x hx m :=
   PresheafOfModules.germ_smul F.val x U hx r m
 
-/-- The germ map on sections of an `𝒪_X`-module, as a `Γ(X, U)`-linear map to the stalk. -/
+/-- The germ map of an `𝒪_X`-module, as a `Γ(X, U)`-linear map. -/
 noncomputable def germₗ (F : X.Modules) {U : X.Opens} {x : X} (hx : x ∈ U) :
     letI := sectionsStalkModule F hx
     Γ(F, U) →ₗ[Γ(X, U)] F.presheaf.stalk x :=
@@ -299,8 +185,7 @@ theorem isScalarTower_sectionsStalk (F : X.Modules) {U : X.Opens} {x : X} (hx : 
   let := sectionsStalkModule F hx
   IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
-/-- A function on an affine open does not lie in the prime of a point of that open as soon as
-the point lies in the corresponding basic open. -/
+/-- A function on an affine open is outside the prime of a point of its basic open. -/
 theorem mem_primeCompl_of_mem_basicOpen {U : X.Opens} (hU : IsAffineOpen U)
     {x : X} (hx : x ∈ U) (a : Γ(X, U)) (ha : x ∈ X.basicOpen a) :
     a ∈ (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl := by
@@ -311,8 +196,7 @@ theorem mem_primeCompl_of_mem_basicOpen {U : X.Opens} (hU : IsAffineOpen U)
     (hU.primeIdealOf ⟨x, hx⟩).asIdeal a]
   exact (X.mem_basicOpen a x hx).mp ha
 
-/-- On an affine open, scalar multiplication on the stalk by a function not vanishing at the
-point is bijective. -/
+/-- A function on an affine open outside the prime of `x` acts bijectively on the stalk at `x`. -/
 theorem isUnit_smul_stalk (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
     {x : X} (hx : x ∈ U) (a : (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl) :
     letI := sectionsStalkModule F hx
@@ -330,8 +214,8 @@ theorem isUnit_smul_stalk (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
   have hbij := (Module.End.isUnit_iff _).mp hu
   exact (Module.End.isUnit_iff _).mpr hbij
 
-/-- On an affine open, two sections of a quasi-coherent module with the same germ at a point
-agree after multiplication by a function not vanishing at that point. -/
+/-- On an affine open, two sections of a quasi-coherent module with the same germ at `x` have equal
+multiples by a function outside the prime of `x`. -/
 theorem exists_smul_eq_of_germ_eq (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) (s t : Γ(F, U))
     (h : F.presheaf.germ U x hx s = F.presheaf.germ U x hx t) :
@@ -356,9 +240,8 @@ theorem exists_smul_eq_of_germ_eq (F : X.Modules) [F.IsQuasicoherent] {U : X.Ope
   exact ⟨c.1, Submonoid.powers_le.mpr (mem_primeCompl_of_mem_basicOpen hU hx a hxa) c.2,
     by simpa [Submonoid.smul_def] using hc⟩
 
-/-- On an affine open, every element of the stalk of a quasi-coherent module becomes the germ
-of a section over the whole affine open after multiplication by a function not vanishing at
-the point. -/
+/-- On an affine open, an element of the stalk at `x` of a quasi-coherent module has a multiple, by
+a function outside the prime of `x`, that is the germ of a section. -/
 theorem exists_germ_smul_eq_germ (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) (m : F.presheaf.stalk x) :
     letI := stalkModule F x
@@ -383,8 +266,8 @@ theorem exists_germ_smul_eq_germ (F : X.Modules) [F.IsQuasicoherent] {U : X.Open
   rwa [germ_smul F hxa, F.presheaf.germ_res_apply, X.presheaf.germ_res_apply, ht,
     F.presheaf.germ_res_apply] at key
 
-/-- **The stalk of a quasi-coherent module on an affine open is a localization of its
-sections.** The module analogue of `AlgebraicGeometry.IsAffineOpen.isLocalization_stalk`. -/
+/-- On an affine open, the stalk at `x` of a quasi-coherent module is the localization of its
+sections at the prime of `x`. -/
 theorem isLocalizedModule_germₗ (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) :
     letI := sectionsStalkModule F hx
@@ -404,7 +287,7 @@ theorem germ_stalkSpecializes_apply (F : X.Modules) {U : X.Opens} {x y : X} (hx 
     (h : y ⤳ x) (s : Γ(F, U)) :
     F.presheaf.stalkSpecializes h (F.presheaf.germ U x hx s)
       = F.presheaf.germ U y (h.mem_open U.isOpen hx) s :=
-  congrArg (fun f => (ConcreteCategory.hom f) s)
+  congrArg (fun f ↦ (ConcreteCategory.hom f) s)
     (TopCat.Presheaf.germ_stalkSpecializes F.presheaf hx h)
 
 /-- `TopCat.Presheaf.germ_stalkSpecializes` for the structure sheaf, applied to a section. -/
@@ -412,12 +295,10 @@ theorem ringGerm_stalkSpecializes_apply {U : X.Opens} {x y : X} (hx : x ∈ U)
     (h : y ⤳ x) (r : Γ(X, U)) :
     X.presheaf.stalkSpecializes h (X.presheaf.germ U x hx r)
       = X.presheaf.germ U y (h.mem_open U.isOpen hx) r :=
-  congrArg (fun f => (ConcreteCategory.hom f) r)
+  congrArg (fun f ↦ (ConcreteCategory.hom f) r)
     (TopCat.Presheaf.germ_stalkSpecializes X.presheaf hx h)
 
-/-- **The specialization map of a module is semilinear** over the specialization map of the
-structure sheaf. Both arguments are germs on a common neighbourhood of `x`, and the identity
-is `PresheafOfModules.germ_smul` at `x` and at `y`. -/
+/-- The map `F_x ⟶ F_y` of a specialization is semilinear along `𝒪_{X,x} ⟶ 𝒪_{X,y}`. -/
 theorem stalkSpecializes_smul (F : X.Modules) {x y : X} (h : y ⤳ x)
     (r : X.presheaf.stalk x) (m : F.presheaf.stalk x) :
     letI := stalkModule F x
@@ -439,16 +320,14 @@ theorem stalkSpecializes_smul (F : X.Modules) {x y : X} (h : y ⤳ x)
     germ_stalkSpecializes_apply F hxZ h, ringGerm_stalkSpecializes_apply hxZ h,
     germ_smul F (h.mem_open (V ⊓ W).isOpen hxZ)]
 
-/-- The `𝒪_{X,x}`-module structure on the stalk at a generalization `y ⤳ x`, obtained by
-restricting scalars along the comparison `𝒪_{X,x} ⟶ 𝒪_{X,y}` of local rings. -/
+/-- The `𝒪_{X,x}`-module structure on the stalk at `y`, for `y ⤳ x`. -/
 @[instance_reducible]
 noncomputable def stalkSpecializesModule (F : X.Modules) {x y : X} (h : y ⤳ x) :
     Module (X.presheaf.stalk x) (F.presheaf.stalk y) :=
   letI := stalkModule F y
   Module.compHom _ (X.presheaf.stalkSpecializes h).hom
 
-/-- The scalar tower `Γ(X, U) → 𝒪_{X,x} → F_y` for `y ⤳ x` and `x ∈ U`: acting through the
-local ring at `x` and then specializing is acting through the germ at `y`. -/
+/-- The scalar tower `Γ(X, U) → 𝒪_{X,x} → F_y`, for `y ⤳ x` and `x ∈ U`. -/
 theorem isScalarTower_stalkSpecializes (F : X.Modules) {U : X.Opens} {x y : X} (hx : x ∈ U)
     (h : y ⤳ x) :
     letI : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hx).hom.toAlgebra
@@ -488,13 +367,8 @@ theorem stalkSpecializesₗ_germ (F : X.Modules) {U : X.Opens} {x y : X} (hx : x
       = F.presheaf.germ U y (h.mem_open U.isOpen hx) s :=
   germ_stalkSpecializes_apply F hx h s
 
-/-- **The stalk of a quasi-coherent module at a generalization is a localization.** Let
-`y ⤳ x` be a specialization of points of a scheme `X` and let `F` be a quasi-coherent
-`𝒪_X`-module. Then the comparison `F_x ⟶ F_y` exhibits `F_y` as the localization of the
-`𝒪_{X,x}`-module `F_x` at the prime ideal obtained by contracting the maximal ideal of
-`𝒪_{X,y}` — the same prime that
-`DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes` produces on the ring
-side. -/
+/-- For a quasi-coherent module `F` and `y ⤳ x`, the map `F_x ⟶ F_y` is the localization of the
+`𝒪_{X,x}`-module `F_x` at the inverse image of the maximal ideal of `𝒪_{X,y}`. -/
 theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoherent]
     {x y : X} (h : y ⤳ x) :
     letI : Algebra (X.presheaf.stalk x) (X.presheaf.stalk y) :=
@@ -541,17 +415,16 @@ theorem isLocalizedModule_atPrime_stalkSpecializes (F : X.Modules) [F.IsQuasicoh
     rw [hcomp]
     exact isLocalizedModule_germₗ F hU hyU
   have hprime : (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk x)) qq).IsPrime :=
-    DCAG.StalkSpecialization.isPrime_map_of_le hqp _
+    StalkSpecialization.isPrime_map_of_le hqp _
   have hring : IsLocalization.AtPrime (X.presheaf.stalk y)
       (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk x)) qq) :=
-    DCAG.StalkSpecialization.isLocalization_atPrime_map_of_le hqp
+    StalkSpecialization.isLocalization_atPrime_map_of_le hqp
       (X.presheaf.stalk x) (X.presheaf.stalk y)
   exact isLocalizedModule_atPrime_of_eq
     (IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk y)
       (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk x)) qq)).symm
-    (isLocalizedModule_atPrime_map_of_le hqp (X.presheaf.stalk x) (germₗ F hxU)
+    (isLocalizedModule_atPrime_map_of_submonoid_le (N := pp.primeCompl)
+      (fun _ ha hqa ↦ ha (hqp hqa)) (X.presheaf.stalk x) (germₗ F hxU)
       (stalkSpecializesₗ F h))
 
 end DCAG.ModuleStalkSpecialization
-
-end

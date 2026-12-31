@@ -2,36 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SheafCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteProperties
 public import Preliminaries.SitesAndSheaves.CoproductUniversality
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.TopologiesOnSchemes.Fppf.Subcanonical
 public import SchemeTheory.TopologiesOnSchemes.Spaces.Coproduct
 
 /-!
 # Coproducts of sheaves on a big fppf site are disjoint
 
-The big fppf site over `S` carries the clopen classifier `⊤ ⊔ ⊤` required by
-`CategoryTheory.Sheaf.mono_cofan_inj`: the two injections of a binary coproduct of schemes are
-complementary open immersions, so the fibre of a constant morphism `W ⟶ ⊤ ⟶ ⊤ ⊔ ⊤` given by
-one injection along the other is the empty scheme, and the empty family is an fppf covering of
-the empty scheme. Consequently the legs of a coproduct cocone in
-`Sheaf (AlgebraicGeometry.BigFppfOver.topology B S hS) (Type u)` are monomorphisms and legs
-with distinct indices have disjoint images: coproducts of sheaves, and in particular of
-algebraic spaces, are disjoint.
+Let `S` be a scheme.  The legs of a coproduct in the category of sheaves of sets on the big fppf
+site of `S` are monomorphisms, and the images of legs with distinct indices are disjoint.
 
 ## Main results
 
-* `AlgebraicGeometry.isEmpty_toScheme_pullback_inr_inl`: the fibre of a constant morphism
-  `W ⟶ ⊤ ⟶ ⊤ ⊔ ⊤` given by the right injection along the left injection has no points.
-* `AlgebraicGeometry.Sheaf.mono_cofan_inj_bigFppfOver`: the legs of a coproduct cocone of
-  sheaves of sets on the big fppf site over `S` are monomorphisms.
-* `AlgebraicGeometry.Sheaf.isEmpty_toScheme_of_eq_of_ne`: legs with distinct indices have
-  disjoint images.
+* `AlgebraicGeometry.Sheaf.mono_cofan_inj_bigFppfOver`: the legs are monomorphisms.
+* `AlgebraicGeometry.Sheaf.isEmpty_toScheme_of_eq_of_ne`: legs with distinct indices have disjoint
+  images.
 
 ## References
 
@@ -49,44 +47,43 @@ namespace AlgebraicGeometry
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- An object of the big fppf site with two morphisms to the terminal object whose composites
-with the two injections into `⊤ ⊔ ⊤` agree has no points. -/
-private lemma isEmpty_toScheme_of_comp_inl_eq_comp_inr {V : BigFppfOver B S hS}
+/-- An object of the big fppf site with two morphisms to the terminal object whose composites with
+the two injections into `⊤ ⨿ ⊤` agree has no points. -/
+lemma isEmpty_toScheme_of_comp_inl_eq_comp_inr {V : BigFppfOver B S hS}
     (f g : V ⟶ ⊤_ (BigFppfOver B S hS))
     (h : f ≫ (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _) = g ≫ coprod.inr) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj V) := by
-  refine ⟨fun z => ?_⟩
+  refine ⟨fun z ↦ ?_⟩
   have h' := congrArg
     (fun m : (BigFppfOver.toScheme B S hS).obj V ⟶
-      (BigFppfOver.toScheme B S hS).obj _ => m z) (congrArg (BigFppfOver.toScheme B S hS).map h)
+      (BigFppfOver.toScheme B S hS).obj _ ↦ m z) (congrArg (BigFppfOver.toScheme B S hS).map h)
   simp only [Functor.map_comp, Scheme.Hom.comp_apply] at h'
   exact ne_of_isColimit_binaryCofan
     (isColimitBinaryCofanToSchemeMap (B := B) (hS := hS) (⊤_ _) (⊤_ _)) _ _ h'
 
-/-- The fibre of the constant morphism `W ⟶ ⊤ ⟶ ⊤ ⊔ ⊤` given by the right injection along
-the left injection has no points. -/
+/-- The fibre product of `W ⟶ ⊤ ⟶ ⊤ ⨿ ⊤`, given by the right injection, and the left injection has
+no points. -/
 lemma isEmpty_toScheme_pullback_inr_inl (W : BigFppfOver B S hS) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj
       (pullback (terminal.from W ≫ (coprod.inr : ⊤_ (BigFppfOver B S hS) ⟶ _))
-        (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _))) := by
-  exact isEmpty_toScheme_of_comp_inl_eq_comp_inr (pullback.snd _ _)
+        (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _))) :=
+  isEmpty_toScheme_of_comp_inl_eq_comp_inr (pullback.snd _ _)
     (pullback.fst _ _ ≫ terminal.from W) (by
       rw [Category.assoc]; exact pullback.condition.symm)
 
-/-- The legs of a coproduct cocone of sheaves of sets on the big fppf site over `S` are
-monomorphisms. -/
+/-- The legs of a coproduct of sheaves of sets on the big fppf site of `S` are monomorphisms. -/
 theorem Sheaf.mono_cofan_inj_bigFppfOver {I : Type w}
     {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
     {P : Sheaf (BigFppfOver.topology B S hS) (Type u)} (ι : ∀ i, F i ⟶ P)
-    (hP : IsColimit (Cofan.mk P ι)) (i₀ : I) : Mono (ι i₀) := by
-  exact CategoryTheory.Sheaf.mono_cofan_inj _ (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _)
+    (hP : IsColimit (Cofan.mk P ι)) (i₀ : I) : Mono (ι i₀) :=
+  CategoryTheory.Sheaf.mono_cofan_inj _ (coprod.inl : ⊤_ (BigFppfOver B S hS) ⟶ _)
     (𝟙 _) (coprod.inr : ⊤_ (BigFppfOver B S hS) ⟶ _)
     (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _)
-    (fun W => BigFppfOver.bot_mem_topology _ (isEmpty_toScheme_pullback_inr_inl W)) ι hP i₀
+    (fun W ↦ BigFppfOver.bot_mem_topology _ (isEmpty_toScheme_pullback_inr_inl W)) ι hP i₀
 
-/-- Distinct legs of a coproduct cocone of sheaves on the big fppf site over `S` have
-disjoint images: an object of the site carrying sections of two different members of the
-family with the same image in the coproduct has no points. -/
+/-- Let `P` be the coproduct of a family `F` of sheaves of sets on the big fppf site of `S`, and
+`i ≠ j`.  An object of the site with sections of `F i` and `F j` that have the same image in `P`
+has no points. -/
 theorem Sheaf.isEmpty_toScheme_of_eq_of_ne {I : Type w}
     {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
     {P : Sheaf (BigFppfOver.topology B S hS) (Type u)} (ι : ∀ i, F i ⟶ P)
@@ -102,5 +99,3 @@ theorem Sheaf.isEmpty_toScheme_of_eq_of_ne {I : Type w}
     (by simpa using heq)
 
 end AlgebraicGeometry
-
-end

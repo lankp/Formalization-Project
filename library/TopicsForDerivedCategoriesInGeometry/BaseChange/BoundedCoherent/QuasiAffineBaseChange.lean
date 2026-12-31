@@ -87,9 +87,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Proposition 4.5 for a tor-independent square -/
@@ -137,11 +134,10 @@ theorem isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
     (hTor : TorIndependent U.2 Y.2 X.2 s.hom f.hom) (hsqa : AlgebraicSpace.IsQuasiAffineHom s)
     {E : D B S hS Y} (hE : RelativelyPerfect.IsRelativelyPerfect f E) :
     RelativelyPerfect.IsRelativelyPerfect f' ((pull s').obj E) := by
-  have hsqc := (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
-    B.contains_terminal X.2 hXqs
+  have hsqc := (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2 hXqs
     hUqc s.hom
   have hsqs := (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S
-    hS) B.contains_terminal U.2 hUqs s.hom
+    hS) U.2 hUqs s.hom
   have sq' := AlgebraicSpaces.isPullback_hom B S hS sq.flip
   have hs'qc : IsQuasiCompact B S hS s'.hom := isQuasiCompact_of_isPullback B S hS sq' hsqc
   have hs'qs : IsQuasiSeparated B S hS s'.hom := isQuasiSeparated_of_isPullback B S hS sq' hsqs
@@ -153,7 +149,7 @@ theorem isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
     (RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom s'
       ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y.2 hYqc _
       hs'qc,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal W.2 hYqs hs'qs,
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS W.2 hYqs hs'qs,
         hYqs, hs'qc,
       hs'qs⟩ hYqc hs'qa) hE
 

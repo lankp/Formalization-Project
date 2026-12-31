@@ -2,43 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Monoidal/LargeUniverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Module.ULift
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-
-@[expose] public section
 
 /-!
-# Tensor product of modules whose carrier universe exceeds the ring's
+# The tensor product of modules in a universe above that of the ring
 
-Mathlib equips `ModuleCat.{v} R` with a monoidal structure only when `v` is the universe of
-`R` itself, with tensor unit `R`. The tensor product `M ⊗[R] N` of two `R`-modules in
-`Type (max u v)` is again an `R`-module in `Type (max u v)`, and `ULift.{v} R` is a unit for it.
-
-This file installs that structure. For `R : Type u` and any `v`, `ModuleCat.{max u v} R` is a
-symmetric monoidal category, monoidally preadditive, and monoidal closed, with
-
-* `M ⊗ N = ModuleCat.of R (M ⊗[R] N)`, the ordinary tensor product of modules, and
-* `𝟙_ = ModuleCat.of R (ULift.{v} R)`, the ring lifted into the module universe.
-
-The instances have priority 100.
+For a commutative ring `R : Type u`, the category `ModuleCat.{max u v} R` is symmetric monoidal,
+monoidally preadditive and monoidal closed. The product is `M ⊗[R] N` and the unit is `ULift.{v} R`.
 
 ## Main definitions
 
-* `ModuleCat.liftedModuleMonoidalStruct`: the tensor product, unit, associator and unitors.
-* `ModuleCat.liftedModuleMonoidal`: the coherence axioms, so `ModuleCat.{max u v} R` is monoidal.
-* `ModuleCat.liftedBraiding`: the symmetry `M ⊗ N ≅ N ⊗ M` of the tensor product.
-* `ModuleCat.liftedModuleSymmetric`: the braiding axioms, so `ModuleCat.{max u v} R` is symmetric
-  monoidal.
-* `ModuleCat.liftedModuleMonoidalPreadditive`: tensoring is additive in each variable.
-* `ModuleCat.liftedModuleMonoidalClosedHomEquiv`: the tensor-hom adjunction bijection.
-* `ModuleCat.liftedModuleMonoidalClosed`: `ModuleCat.{max u v} R` is monoidal closed, hence
-  tensoring preserves colimits.
+* `ModuleCat.liftedModuleMonoidal`: the monoidal structure.
+* `ModuleCat.liftedModuleSymmetric`: the symmetry.
+* `ModuleCat.liftedModuleMonoidalPreadditive`: the tensor product is additive in each variable.
+* `ModuleCat.liftedModuleMonoidalClosed`: the internal Hom is the module of `R`-linear maps.
+
+## Implementation notes
+
+The instances have priority 100, below Mathlib's for `v = u`.
+
+The import of Mathlib's monoidal structure on `ModuleCat.{u} R` is needed although no declaration
+below uses it: of two instances of one priority Lean tries first the one that is loaded last, and
+modules that make the instances below local instances rely on this.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -48,9 +42,8 @@ namespace ModuleCat
 
 open scoped TensorProduct
 
-/-- The tensor product, unit, associator and unitors on `ModuleCat.{max u v} R` for
-`R : Type u`. The tensor product is the ordinary tensor product of `R`-modules and the unit is
-`ULift.{v} R`. -/
+/-- The tensor product, the unit `ULift.{v} R`, the associator and the unitors on `ModuleCat.{max u
+v} R`. -/
 instance (priority := 100) liftedModuleMonoidalStruct {R : Type u} [CommRing R] :
     MonoidalCategoryStruct (ModuleCat.{max v u} R) where
   tensorObj M N := ModuleCat.of R (M ⊗[R] N)
@@ -64,23 +57,14 @@ instance (priority := 100) liftedModuleMonoidalStruct {R : Type u} [CommRing R] 
   rightUnitor M := ((TensorProduct.congr (LinearEquiv.refl R M) ULift.moduleEquiv).trans
     (TensorProduct.rid R M)).toModuleIso
 
-/-- `ModuleCat.{max u v} R` is a monoidal category under the ordinary tensor product of
-`R`-modules. -/
+/-- `ModuleCat.{max u v} R` is monoidal under the tensor product over `R`. -/
 instance (priority := 100) liftedModuleMonoidal {R : Type u} [CommRing R] :
     MonoidalCategory (ModuleCat.{max v u} R) :=
   MonoidalCategory.ofTensorHom
-  (id_tensorHom_id := by
-    intros
-    ext : 1
-    exact TensorProduct.ext rfl)
-  (tensorHom_comp_tensorHom := by
-    intros
-    ext : 1
-    exact TensorProduct.ext rfl)
+  (id_tensorHom_id := by intros; ext : 1; exact TensorProduct.ext rfl)
+  (tensorHom_comp_tensorHom := by intros; ext : 1; exact TensorProduct.ext rfl)
   (associator_naturality := by
-    intros
-    ext : 1
-    exact TensorProduct.ext_threefold fun _ _ _ ↦ rfl)
+    intros; ext : 1; exact TensorProduct.ext_threefold fun _ _ _ ↦ rfl)
   (leftUnitor_naturality := by
     intro M N f
     ext : 1
@@ -91,10 +75,7 @@ instance (priority := 100) liftedModuleMonoidal {R : Type u} [CommRing R] :
     ext : 1
     refine TensorProduct.ext (LinearMap.ext₂ fun x y ↦ ?_)
     exact (map_smul f.hom (ULift.down y) x).symm)
-  (pentagon := by
-    intros
-    ext : 1
-    exact TensorProduct.ext_fourfold fun _ _ _ _ ↦ rfl)
+  (pentagon := by intros; ext : 1; exact TensorProduct.ext_fourfold fun _ _ _ _ ↦ rfl)
   (triangle := by
     intros
     ext : 1
@@ -102,13 +83,12 @@ instance (priority := 100) liftedModuleMonoidal {R : Type u} [CommRing R] :
     change x ⊗ₜ[R] ((ULift.down y) • z) = ((ULift.down y) • x) ⊗ₜ[R] z
     exact TensorProduct.tmul_smul _ _ _)
 
-/-- The symmetry `M ⊗ N ≅ N ⊗ M` of the tensor product of `R`-modules, for modules in a
-universe above the ring's, given by `TensorProduct.comm`. -/
+/-- The symmetry `M ⊗ N ≅ N ⊗ M` of the tensor product over `R`. -/
 def liftedBraiding {R : Type u} [CommRing R] (M N : ModuleCat.{max v u} R) :
     M ⊗ N ≅ N ⊗ M :=
   (TensorProduct.comm R M N).toModuleIso
 
-/-- `ModuleCat.{max u v} R` is symmetric monoidal, with braiding `liftedBraiding`. -/
+/-- `ModuleCat.{max u v} R` is symmetric monoidal. -/
 instance (priority := 100) liftedModuleSymmetric {R : Type u} [CommRing R] :
     SymmetricCategory (ModuleCat.{max v u} R) where
   braiding := liftedBraiding
@@ -133,8 +113,7 @@ instance (priority := 100) liftedModuleSymmetric {R : Type u} [CommRing R] :
     ext : 1
     exact TensorProduct.ext' fun _ _ ↦ rfl
 
-/-- Tensoring is additive in each variable: it sends zero morphisms to zero and preserves sums of
-morphisms. -/
+/-- The tensor product on `ModuleCat.{max u v} R` is additive in each variable. -/
 instance (priority := 100) liftedModuleMonoidalPreadditive
     {R : Type u} [CommRing R] :
     MonoidalPreadditive (ModuleCat.{max v u} R) := by
@@ -160,8 +139,8 @@ instance (priority := 100) liftedModuleMonoidalPreadditive
     change ((f + g) x) ⊗ₜ[R] y = f x ⊗ₜ[R] y + g x ⊗ₜ[R] y
     simp [TensorProduct.add_tmul]
 
-/-- The tensor-hom adjunction for modules in a universe larger than the ring's: a map out of
-`M ⊗ N` is a map out of `N` into the internal hom `Hom(M, -)`. -/
+/-- The bijection between morphisms `M ⊗ N ⟶ P` and morphisms from `N` to the module of `R`-linear
+maps from `M` to `P`. -/
 def liftedModuleMonoidalClosedHomEquiv {R : Type u} [CommRing R]
     (M N P : ModuleCat.{max u v} R) :
     ((MonoidalCategory.tensorLeft M).obj N ⟶ P) ≃
@@ -175,8 +154,7 @@ def liftedModuleMonoidalClosedHomEquiv {R : Type u} [CommRing R]
     ext n m
     rfl
 
-/-- `ModuleCat.{max u v} R` is monoidal closed, with internal hom the `R`-linear coyoneda
-functor. -/
+/-- `ModuleCat.{max u v} R` is monoidal closed. -/
 instance (priority := 100) liftedModuleMonoidalClosed {R : Type u} [CommRing R] :
     MonoidalClosed (ModuleCat.{max u v} R) where
   closed M :=

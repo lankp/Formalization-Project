@@ -81,7 +81,7 @@ theorem map_beta_app_comp_counit {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p
     (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp') [IsIso (P.theta sq)] (M : P.obj Z) :
     (P.push p').map ((P.beta sq cp cp').app M) ≫ cp'.counit.app _ =
       inv ((P.theta sq).app _) ≫ (P.pull q).map (cp.counit.app M) := by
-  rw [← NatIso.isIso_inv_app]
+  rw [← NatIso.isIso_inv_app, PullPushData.beta_eq_mateEquiv]
   exact mateEquiv_counit cp cp' (inv (P.theta sq)) M
 
 variable {W X Y Z W₁ X₁ Y₁ Z₁ : S} {f : W ⟶ Y} {u : W ⟶ X} {v : Y ⟶ Z} {g : X ⟶ Z}

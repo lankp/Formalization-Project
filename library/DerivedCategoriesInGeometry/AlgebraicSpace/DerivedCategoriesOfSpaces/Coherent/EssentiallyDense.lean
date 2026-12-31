@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ZariskiMainTheoremFiniteFactorization
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.QuasiFiniteFactorization
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IntegralSchemeCoverGraphSplitting
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.OpenRestriction
@@ -13,6 +13,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedProjectionFormula
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.SeparatedElementarySquarePushout
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Basic
 
@@ -51,8 +52,6 @@ open DCAG.BaseChange
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U T X : AlgebraicSpaces B S hS}
 
@@ -142,7 +141,7 @@ theorem exists_dbCoh_nonempty_retract_pull
   obtain ⟨T, p, t, hT, hp, -, ht, hpt⟩ :=
     exists_isOpenImmersion_isFinite_comp_eq_of_isQuasiFinite s.hom U.2 X.2
       ⟨isLocallyQuasiFinite_of_isEtale' B S hS hs,
-        isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1 hU.1 s.hom⟩ hsep
+        isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hX.2.1 hU.1 s.hom⟩ hsep
           hX.1 hX.2.1
   let T' : AlgebraicSpaces B S hS := ⟨T, hT⟩
   let p' : U ⟶ T' := ObjectProperty.homMk p

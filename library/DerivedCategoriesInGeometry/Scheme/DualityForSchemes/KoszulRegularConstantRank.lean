@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/KoszulRegularConstantRank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -48,13 +48,13 @@ include hr in
 vanish. -/
 theorem isZero_normalExteriorTerm_of_ne {n : ℤ} (hn : n ≠ r) :
     IsZero (normalExteriorTerm i hi n) := by
-  have hU : ∀ x : X, x ∉ normalRankLocus i hi n := fun x hx =>
+  have hU : ∀ x : X, x ∉ normalRankLocus i hi n := fun x hx ↦
     hn (((mem_normalRankLocus i hi).1 hx).symm.trans (by rw [hr x]))
   have hz : ∀ x : X, IsZero (TopCat.Presheaf.stalk (X := X.toTopCat)
-      (normalExteriorTerm i hi n).val.presheaf x) := fun x =>
+      (normalExteriorTerm i hi n).val.presheaf x) := fun x ↦
     isZero_stalk_jShriek _ _ _ x (hU x)
   have : IsIso (0 : normalExteriorTerm i hi n ⟶ normalExteriorTerm i hi n) :=
-    isIso_of_stalk_isIso _ _ fun x =>
+    isIso_of_stalk_isIso _ _ fun x ↦
       isIso_of_source_target_iso_zero _ (hz x).isoZero (hz x).isoZero
   refine (IsZero.iff_id_eq_zero _).2 ?_
   rw [← IsIso.hom_inv_id (0 : normalExteriorTerm i hi n ⟶ normalExteriorTerm i hi n),
@@ -67,7 +67,7 @@ theorem isIso_counit_normalExteriorTerm :
     IsIso ((jShriekAdjunction (normalRankLocus i hi r)
       (structureSheaf X.toRingedSpace.sheaf)).counit.app
       (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) r)) :=
-  counit_isIso_of_stalk_isZero _ _ _ fun x hx =>
+  counit_isIso_of_stalk_isZero _ _ _ fun x hx ↦
     absurd ((mem_normalRankLocus i hi).2 (by rw [hr x])) hx
 
 include hr in
@@ -77,22 +77,22 @@ def normalExteriorTermIsoOfConstantRank :
   @asIso _ _ _ _ _ (isIso_counit_normalExteriorTerm i hi r hr)
 
 include hr in
-/-- **`⋀^r 𝒩 [-r]` for a normal sheaf of constant rank `r`** is the single complex `⋀^r 𝒩` in
+/-- `⋀^r 𝒩 [-r]` for a normal sheaf of constant rank `r` is the single complex `⋀^r 𝒩` in
 degree `r`. -/
 def normalExteriorComplexIsoSingle :
     normalExteriorComplex i hi ≅ (HomologicalComplex.single _ (ComplexShape.up ℤ) (r : ℤ)).obj
       (Scheme.Modules.exteriorPower (DCAG.Divisors.normalSheaf i) r) :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => if h : n = r then
+    (fun n ↦ if h : n = r then
         eqToIso (congrArg (normalExteriorTerm i hi) h) ≪≫
           normalExteriorTermIsoOfConstantRank i hi r hr ≪≫
             (HomologicalComplex.singleObjXIsoOfEq _ _ _ n h).symm
       else (isZero_normalExteriorTerm_of_ne i hi r hr h).iso
         (HomologicalComplex.isZero_single_obj_X _ _ _ n h))
-    (fun a b hab => by
+    (fun a b hab ↦ by
       have hab' : a + 1 = b := hab
       by_cases hb : b = r
-      · exact (isZero_normalExteriorTerm_of_ne i hi r hr (n := a) (by omega)).eq_of_src _ _
+      · exact (isZero_normalExteriorTerm_of_ne i hi r hr (n := a) (by lia)).eq_of_src _ _
       · exact (HomologicalComplex.isZero_single_obj_X _ _ _ b hb).eq_of_tgt _ _)
 
 end DCAG.Duality.KoszulRegular

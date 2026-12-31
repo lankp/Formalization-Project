@@ -2,55 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ReflexiveStalk/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import SchemeTheory.Divisors.Reflexive.DoubleDual
+public import SchemeTheory.CohomologyOfSchemes.Coherent.LocalHom
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
 public import SchemeTheory.Divisors.ReflexiveHull.DualStalk
 
 /-!
-# Reflexivity is reflexivity of the stalks
-
-Let `X` be a scheme and let `F` be an `𝒪_X`-module such that `F` and its dual `F^∨` are of
-finite presentation.  At a point `x`, Tag 01CP identifies the stalk of `F^∨` with the
-`𝒪_{X,x}`-dual of `M = F_x` and the stalk of `F^∨∨` with its double dual, and under those two
-identifications the stalk of the canonical map `F ⟶ F^∨∨` **is** the algebraic evaluation map
-`M ⟶ M^**`.  Consequently `F` is reflexive if and only if every stalk of `F` is a reflexive
-module over the local ring at that point.  That is the equivalence of the first two conditions
-of [Stacks, Tag 0AY3](https://stacks.math.columbia.edu/tag/0AY3).
+# Germs of functionals
 
 ## Main results
 
-* `dualStalkEquiv_germAt`: the germ formula for `dualStalkEquiv`, namely that it sends the germ
-  of a local functional and the germ of a local section to the germ of the value.
-* `dualStalkEquiv_stalkHom_toDoubleDual`: **the compatibility square.**  The stalk of
-  `toDoubleDual F`, read through `dualStalkEquiv` at `F^∨` and at `F`, is evaluation.
-* `dualEvalEquiv_stalkHom_toDoubleDual`: the same statement with the two identifications
-  packaged into a single equivalence onto the double dual of the stalk, so that the stalk map is
-  literally `Module.Dual.eval` conjugated by equivalences.
-* `bijective_stalkHom_toDoubleDual_iff`: the stalk of the canonical map is bijective exactly
-  when the stalk is a reflexive module.
-
-## Implementation notes
-
-The compatibility square is the one piece of Tag 0AY3 that the library did not already have:
-`DCAG.AlgebraicGeometry.ReflexiveModules.dualStalkEquiv` is used elsewhere only through a
-counting argument, and
-`DCAG.AlgebraicGeometry.ReflexiveModules.modStalkEquivDualOfIsReflexive`
-deliberately avoids the square by exhibiting the stalk as *some* dual rather than as its own
-double dual.  It is proved here by a germ chase: both sides of the square are computed on germs
-over a common open neighbourhood, where `dualStalkEquiv_germAt` turns each into a germ of a
-value, and the two values agree by `toDoubleDual_val_app_apply`, which is the defining formula
-for the canonical map.
-
-`dualSheafHom_sectionsEquiv_app` records the small compatibility behind the `germ_apply` field
-of Tag 01CP at the dual: a section of `F^∨` *is* a morphism of the restricted modules, and
-`SheafHom.sectionsEquiv` recovers it unchanged.
-
-The hypotheses are finite presentation of `F` and of `F^∨`, which is what Tag 01CP needs at the
-two places it is applied; neither coherence nor local Noetherianity nor integrality is used
-here.  `DCAG.AlgebraicGeometry.ReflexiveModules.isReflexive_tfae` supplies them from
-coherence on a locally Noetherian scheme and adds the third condition of the tag.
+* `dualStalkEquiv_germAt`: the isomorphism from the stalk of the dual to the dual of the stalk maps
+  the germ of a functional to the functional on germs.
 
 ## References
 
@@ -73,11 +42,10 @@ variable {X : Scheme.{u}}
 
 /-! ### The germ formula for the stalk of a dual -/
 
-/-- **The germ formula for `dualStalkEquiv`.**  The identification of the stalk of `F^∨` with
-the dual of the stalk of `F` sends the germ of a local functional, evaluated at the germ of a
-local section, to the germ of the value `DCAG.AlgebraicGeometry.ReflexiveModules.evalAt` of
-the functional at the section. -/
-public theorem dualStalkEquiv_germAt (F : X.Modules) [F.IsFinitePresentation] (x : X)
+/-- The identification of the stalk of `F^∨` with the dual of the stalk of `F` sends the germ of a
+local functional, evaluated at the germ of a local section, to the germ of the value
+`DCAG.AlgebraicGeometry.ReflexiveModules.evalAt` of the functional at the section. -/
+theorem dualStalkEquiv_germAt (F : X.Modules) [F.IsFinitePresentation] (x : X)
     (U : X.Opens) (hxU : x ∈ U) (s : Γ(dualSheaf F, U)) (m : Γ(F, U)) :
     dualStalkEquiv F x (germAt (dualSheaf F) U x hxU s) (germAt F U x hxU m)
       = ringGermAt X U x hxU (evalAt F s m) :=

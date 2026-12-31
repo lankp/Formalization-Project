@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjGradedModuleQcoh/ChartLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
 public import SchemeTheory.ConstructionsOfSchemes.GradedLocalization.ModuleMaps
 
 /-!
@@ -22,12 +23,12 @@ this gives the localization statement at `a / f ^ n` itself.
 
 ## Main results
 
-* `ProjectiveSpectrum.isLocalizedModule_away_of_pow`: a localization away from `r ^ n` with
-  `n ≠ 0` is a localization away from `r`.
-* `ProjectiveSpectrum.isLocalizationElem_eq_pow`: for `g = a * f` the localizing element of
-  `D₊(g) ⊆ D₊(f)` is the `deg f`-th power of `a / f ^ n`.
-* `ProjectiveSpectrum.isLocalizedModule_degreeZeroMap_of_pow`: `M₍g₎` is the localization of
-  `M₍f₎` at any degree-zero fraction whose `deg f`-th power is that localizing element.
+* `ProjectiveSpectrum.isLocalizedModule_away_of_pow`: A localization away from a positive power of
+  `r` is a localization away from `r`.
+* `ProjectiveSpectrum.isLocalizationElem_eq_pow`: The localizing element of `D₊(a
+* `ProjectiveSpectrum.isLocalizedModule_degreeZeroMap_of_pow`: `M₍g₎` is the localization of `M₍f₎`
+  at any degree-zero fraction whose `deg f`-th power is the canonical localizing element of `D₊(g) ⊆
+  D₊(f)`.
 
 ## References
 
@@ -43,7 +44,7 @@ namespace ProjectiveSpectrum
 universe u v w t
 
 /-- A localization away from a positive power of `r` is a localization away from `r`. -/
-public lemma isLocalizedModule_away_of_pow {R P Q : Type*} [CommSemiring R]
+lemma isLocalizedModule_away_of_pow {R P Q : Type*} [CommSemiring R]
     [AddCommMonoid P] [AddCommMonoid Q] [Module R P] [Module R Q]
     {r : R} {n : ℕ} (hn : n ≠ 0) (φ : P →ₗ[R] Q)
     (hloc : IsLocalizedModule.Away (r ^ n) φ) : IsLocalizedModule.Away r φ := by
@@ -65,7 +66,7 @@ variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [SetLike.GradedSMul 𝒜 𝒨]
 
 /-- The localizing element of `D₊(a * f) ⊆ D₊(f)` is the `deg f`-th power of `a / f ^ n`. -/
-public lemma isLocalizationElem_eq_pow {f : S} {d : ℕ} (hf : f ∈ 𝒜 d)
+lemma isLocalizationElem_eq_pow {f : S} {d : ℕ} (hf : f ∈ 𝒜 d)
     (n : ℕ) (a : S) (ha : a ∈ 𝒜 (n • d)) (hg : a * f ∈ 𝒜 (n * d + d)) :
     HomogeneousLocalization.Away.isLocalizationElem hf hg =
       HomogeneousLocalization.Away.mk 𝒜 hf n a ha ^ d := by
@@ -79,7 +80,7 @@ public lemma isLocalizationElem_eq_pow {f : S} {d : ℕ} (hf : f ∈ 𝒜 d)
 
 /-- `M₍g₎` is the localization of `M₍f₎` at any degree-zero fraction whose `deg f`-th power is
 the canonical localizing element of `D₊(g) ⊆ D₊(f)`. -/
-public lemma isLocalizedModule_degreeZeroMap_of_pow (f g : S) (d e : ℕ) (hd : 0 < d) (he : 0 < e)
+lemma isLocalizedModule_degreeZeroMap_of_pow (f g : S) (d e : ℕ) (hd : 0 < d) (he : 0 < e)
     (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 e)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f)
     (q : HomogeneousLocalization.Away 𝒜 f)

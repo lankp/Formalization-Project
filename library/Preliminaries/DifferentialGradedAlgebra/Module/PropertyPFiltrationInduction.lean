@@ -2,112 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/PropertyPFiltrationInduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; general universes; direct sums over
+the natural numbers; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.Bijective
-public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryCoproducts
 public import Preliminaries.DifferentialGradedAlgebra.Module.Telescope
 
-/-! # Induction along a property-(P) filtration
+/-!
+# Induction along a filtration as in property (P)
 
-Let `(A, d)` be a differential graded algebra over a commutative ring `R` and let `P` be a right
-differential graded `A`-module carrying a property-(P) filtration `0 = F_{-1} ⊆ F_0 ⊆ ⋯ ⊆ P`. A
-property of right differential graded `A`-modules which is invariant under isomorphism, holds on
-every direct sum of shifts of `A`, is stable under countable direct sums, and is stable under
-both extensions and cokernels along admissible short exact sequences, holds at `P`.
+A property of differential graded modules that holds for the direct sums of shifts of `A` and is
+stable under isomorphisms, countable direct sums, and extensions and cokernels in admissible short
+exact sequences holds for all modules with property (P).
 
 ## Main results
 
-* `DifferentialGradedModule.PropertyPFiltration.nonempty_telescopeDirectSumObjIso`: a module with
-  the universal property of the direct sum of the stages is isomorphic to `directSumObj` of them.
-* `DifferentialGradedModule.propertyPFiltration_stage_induction`: the closure properties give the
-  property at every stage of the filtration.
-* `DifferentialGradedModule.propertyPFiltration_induction`: a property with these closure
-  properties holds at every module carrying a property-(P) filtration.
+* `DifferentialGradedModule.PropertyPFiltration.induction`: this induction principle
 
 ## References
 
-* [Stacks Project, Tag 09KK](https://stacks.math.columbia.edu/tag/09KK), property (P).
-* [Stacks Project, Tag 09KL](https://stacks.math.columbia.edu/tag/09KL), the telescope.
-* [Stacks Project, Tag 0FQE](https://stacks.math.columbia.edu/tag/0FQE), dévissage.
+* [Stacks Project, Tag 09KK](https://stacks.math.columbia.edu/tag/09KK)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory CategoryTheory.Limits
-open scoped DirectSum
 
-universe u
+universe u v w
 
 namespace DifferentialGradedModule
 
-variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
+variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, v} R}
 
-namespace PropertyPFiltration
+/-- The direct sum over `ℕ` is a direct sum over a type of the universe `w`. -/
+private noncomputable def directSumObjULiftIso (N : ℕ → DifferentialGradedModule.{u, v, w} A) :
+    directSumObj (fun i : ULift.{w} ℕ ↦ N i.down) ≅ directSumObj N :=
+  (isColimitDirectSumObj fun i : ULift.{w} ℕ ↦ N i.down).coconePointsIsoOfNatIso
+    ((isColimitDirectSumObj N).whiskerEquivalence (Discrete.equivalence Equiv.ulift))
+    (Discrete.natIso fun _ ↦ Iso.refl _)
 
-variable {P : DifferentialGradedModule A} (F : PropertyPFiltration P)
-
-/-- A module `S` with maps `lift i : F.F i ⟶ S` exhibiting it as a direct sum of the stages of
-the property-(P) filtration `F` is isomorphic to the direct sum `directSumObj` of those stages,
-indexed by `ULift ℕ`. -/
-theorem nonempty_telescopeDirectSumObjIso {S : DifferentialGradedModule A}
-    (lift : ∀ i : ℕ, F.F i ⟶ S)
-    (huniv : ∀ (T : DifferentialGradedModule A) (g : ∀ i : ℕ, F.F i ⟶ T),
-      ∃! h : S ⟶ T, ∀ i : ℕ, lift i ≫ h = g i) :
-    Nonempty (S ≅ directSumObj (fun j : ULift.{u} ℕ => F.F j.down)) := by
-  obtain ⟨h, hh, -⟩ :=
-    huniv (directSumObj (fun j : ULift.{u} ℕ => F.F j.down))
-      (fun i => directSumInj (fun j : ULift.{u} ℕ => F.F j.down) (ULift.up i))
-  obtain ⟨_, _, huniq⟩ := huniv S lift
-  refine ⟨⟨h, directSumDesc (fun j : ULift.{u} ℕ => F.F j.down) (fun j => lift j.down), ?_, ?_⟩⟩
-  · refine (huniq _ (fun i => ?_)).trans (huniq (𝟙 S) (fun i => Category.comp_id _)).symm
-    rw [← Category.assoc, hh i, directSumInj_comp_directSumDesc]
-  · refine directSum_hom_ext _ (fun j => ?_)
-    rw [Category.comp_id, ← Category.assoc, directSumInj_comp_directSumDesc]
-    exact hh j.down
-
-end PropertyPFiltration
-
-/-- A property of right differential graded `A`-modules which is invariant under isomorphism, holds
-on every direct sum of shifts of `A`, and is stable under extensions along admissible short exact
-sequences, holds at every stage of a property-(P) filtration. -/
-theorem propertyPFiltration_stage_induction (property : DifferentialGradedModule A → Prop)
-    (hiso : ∀ {M M' : DifferentialGradedModule A}, (M ≅ M') → property M → property M')
-    (hcells : ∀ (ι : Type u) [DecidableEq ι] (k : ι → ℤ), property (directSumShifts A k))
-    (hext : ∀ {K L M : DifferentialGradedModule A} (i : K ⟶ L) (p : L ⟶ M),
-      IsAdmissibleShortExact i p → property K → property M → property L)
-    {P : DifferentialGradedModule A} (F : PropertyPFiltration P) (i : ℕ) : property (F.F i) := by
-  induction i with
-  | zero =>
-      exact hiso (Hom.isoOfBijective F.bottomMap F.bottom_bijective).symm
-        (@hcells F.bottomIndex F.bottomDecidableEq F.bottomShift)
-  | succ i ih =>
-      exact hext (F.incl i) (F.quotientMap i) (F.isAdmissibleShortExact_incl_quotientMap i) ih
-        (@hcells (F.quotientIndex i) (F.quotientDecidableEq i) (F.quotientShift i))
-
-/-- **Induction along a property-(P) filtration.** A property of right differential graded
-`A`-modules which is invariant under isomorphism, holds on every direct sum of shifts of `A`, is
-stable under countable direct sums, and is stable under both extensions and cokernels along
-admissible short exact sequences, holds at every module carrying a property-(P) filtration. -/
-theorem propertyPFiltration_induction (property : DifferentialGradedModule A → Prop)
-    (hiso : ∀ {M M' : DifferentialGradedModule A}, (M ≅ M') → property M → property M')
-    (hcells : ∀ (ι : Type u) [DecidableEq ι] (k : ι → ℤ), property (directSumShifts A k))
-    (hsums : ∀ N : ℕ → DifferentialGradedModule A, (∀ i, property (N i)) →
-      property (directSumObj (fun j : ULift.{u} ℕ => N j.down)))
-    (hext : ∀ {K L M : DifferentialGradedModule A} (i : K ⟶ L) (p : L ⟶ M),
-      IsAdmissibleShortExact i p → property K → property M → property L)
-    (hcoker : ∀ {K L M : DifferentialGradedModule A} (i : K ⟶ L) (p : L ⟶ M),
-      IsAdmissibleShortExact i p → property K → property L → property M)
-    {P : DifferentialGradedModule A} (F : PropertyPFiltration P) : property P := by
-  obtain ⟨S, lift, α, β, huniv, _, _, hses⟩ := exists_telescope_of_propertyPFiltration F
-  have hS : property S :=
-    hiso (F.nonempty_telescopeDirectSumObjIso lift huniv).some.symm
-      (hsums (fun i => F.F i)
-        (propertyPFiltration_stage_induction property hiso hcells hext F))
-  exact hcoker α β hses hS hS
+/-- Let `p` be a property of differential graded modules that is stable under isomorphisms and
+countable direct sums, holds for the direct sums of shifts of `A`, and holds for `L` (for `M`) in an
+admissible short exact sequence `0 → K → L → M → 0` if it holds for `K` and `M` (for `K` and `L`).
+Then `p` holds for every module with a filtration as in property (P). -/
+theorem PropertyPFiltration.induction (p : DifferentialGradedModule.{u, v, max v w} A → Prop)
+    (hiso : ∀ {M M' : DifferentialGradedModule.{u, v, max v w} A}, (M ≅ M') → p M → p M')
+    (hshifts : ∀ (ι : Type (max v w)) (k : ι → ℤ), p (directSumShifts A k))
+    (hsums : ∀ (ι : Type (max v w)) [Countable ι]
+      (N : ι → DifferentialGradedModule.{u, v, max v w} A), (∀ i, p (N i)) → p (directSumObj N))
+    (hext : ∀ {K L M : DifferentialGradedModule.{u, v, max v w} A} (i : K ⟶ L) (q : L ⟶ M),
+      IsAdmissibleShortExact i q → p K → p M → p L)
+    (hcoker : ∀ {K L M : DifferentialGradedModule.{u, v, max v w} A} (i : K ⟶ L) (q : L ⟶ M),
+      IsAdmissibleShortExact i q → p K → p L → p M)
+    {P : DifferentialGradedModule.{u, v, max v w} A} (F : PropertyPFiltration P) : p P := by
+  have hF (i : ℕ) : p (F.F i) := by
+    induction i with
+    | zero => exact hiso (Hom.isoOfBijective F.bottomMap F.bottom_bijective).symm (hshifts _ _)
+    | succ i ih => exact hext _ _ (F.isAdmissibleShortExact_incl_quotientMap i) ih (hshifts _ _)
+  have hsum := hiso (directSumObjULiftIso F.F) (hsums _ _ fun i ↦ hF i.down)
+  exact hcoker _ _ F.isAdmissibleShortExact_telescopeMap hsum hsum
 
 end DifferentialGradedModule
-
-end

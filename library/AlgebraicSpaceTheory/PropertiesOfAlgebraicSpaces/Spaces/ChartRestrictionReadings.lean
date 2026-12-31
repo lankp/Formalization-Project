@@ -2,63 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartRestrictionReadings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.RingTheory.Etale.Finite
 
 /-!
-# Comparing the two parallel restrictions of a module to an étale chart
+# The two restrictions of a module to an étale chart
 
-This development restricts an `𝒪_X`-module to an étale scheme chart `U` of an algebraic space
-twice over.  `AlgebraicGeometry.Space.restrictToChart` sheafifies the sections along
-`AlgebraicGeometry.Space.chartOpens`, and
-`AlgebraicGeometry.Space.restrictToChartScheme` sheafifies them along
-`AlgebraicGeometry.Space.openChartFunctor`.  The two functors send a Zariski open of the chart
-scheme to the same open subscheme, read as an étale chart of `X` in two ways: through
-`AlgebraicGeometry.Space.chartOpenOverι`, which is the open inclusion made a morphism of the
-site with `CategoryTheory.ObjectProperty.homMk`, and through
-`AlgebraicGeometry.Space.openSubHom`, which is the same inclusion made a morphism of the site
-with the fullness inverse `CategoryTheory.Functor.preimage`.  This file identifies what the two
-readings share.
+The restrictions `AlgebraicGeometry.Space.restrictToChart` and
+`AlgebraicGeometry.Space.restrictToChartScheme` of an $𝒪_X$-module to an étale chart differ in the
+way in which an open of the chart becomes an étale chart of $X$. This file compares the inclusions
+of opens and the changes of scalars of the two.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.homMk_opens_ι_eq_preimage`: the two readings of the inclusion of a
-  Zariski open as a morphism of `Sch_κ` agree.
-* `AlgebraicGeometry.Space.chartRestrictionRingHom_eq`: the two change-of-scalars maps along
-  which the two restrictions extend scalars are *equal*, by `rfl`.
-
-## Implementation notes
-
-The two restrictions are not definitionally equal, and the obstruction is exactly the use of
-`CategoryTheory.Functor.preimage`: it is a choice of preimage under a fully faithful functor,
-so it is opaque, and `with_unfolding_all rfl` on the two restrictions fails on it.  What
-`AlgebraicGeometry.Space.chartRestrictionRingHom_eq` records is that the obstruction does not
-reach the coefficients: the structure sheaf of the small étale site evaluated at a chart sees
-only the underlying scheme of that chart, which the two readings share definitionally, so the
-semilinearity data of the two restrictions is one and the same map.  Only the sections of the
-module differ, and they differ by evaluating the module at two objects of the small étale site
-which `AlgebraicGeometry.Space.chartOpenOver_eq_openSub` shows to be equal.
-
-What remains for an isomorphism of the two restrictions is the equality of the two index
-functors, `CategoryTheory.Functor.ext` over the identification of objects recorded here
-together with the matching of the two inclusions `AlgebraicGeometry.Space.chartOpenOverι` and
-`AlgebraicGeometry.Space.openSubHom` as morphisms *over* `S`.  The obstruction is not that the
-two functors disagree on objects: the underlying objects of the site do agree, by
-`AlgebraicGeometry.Space.chartOpenOver_eq_openSub`.  That is carried out in
-`PropertiesOfAlgebraicSpaces/Spaces/ChartRestrictionReadingsFunctor.lean`, which builds the
-isomorphism of the two restrictions on top of this file.
-
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartRestrictionReadingsIso.lean`
-settles it, and without
-the transport: since the two objects of the site agree, the identity of the common underlying
-scheme is a morphism of the two charts in both directions, and
-`AlgebraicGeometry.Space.chartOpensIsoOpenChartFunctor` assembles those into an isomorphism of
-the two index functors — an isomorphism, not the equality described above, which is all the
-comparison of the two restrictions needs.
+* `AlgebraicGeometry.Space.homMk_opens_ι_eq_preimage`: the two inclusions of an open agree.
+* `AlgebraicGeometry.Space.chartRestrictionRingHom_eq`: the two changes of scalars agree.
 
 ## References
 
@@ -77,9 +43,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- The inclusion of a Zariski open of the scheme underlying an object of the big fppf site,
-read as a morphism of `Sch_κ` with `CategoryTheory.ObjectProperty.homMk`, is its reading
-through the fullness inverse of the inclusion of `Sch_κ` into all schemes. -/
+/-- The inclusion of an open of a scheme of the site, as a morphism of `Sch_κ`, is the preimage of
+the inclusion under the fully faithful functor from `Sch_κ` to schemes. -/
 theorem homMk_opens_ι_eq_preimage (A : BigFppfOver B S hS)
     (O : ((BigFppfOver.toScheme B S hS).obj A).Opens) :
     (ObjectProperty.homMk O.ι :
@@ -88,17 +53,11 @@ theorem homMk_opens_ι_eq_preimage (A : BigFppfOver B S hS)
       B.inclusion.preimage
         (show B.inclusion.obj
             ⟨(O : Scheme), lt_of_le_of_lt (Scheme.size_coe_opens_le _ O) A.left.property⟩ ⟶
-          B.inclusion.obj A.left from O.ι) := by
-  apply B.inclusion.map_injective
-  rw [Functor.map_preimage]
-  rfl
+          B.inclusion.obj A.left from O.ι) :=
+  B.inclusion.map_injective (B.inclusion.map_preimage _).symm
 
-/-- The change-of-scalars map along which `AlgebraicGeometry.Space.restrictToChart` extends
-scalars is the one along which `AlgebraicGeometry.Space.restrictToChartScheme` extends them.
-
-The structure sheaf of the small étale site evaluated at a chart depends only on the underlying
-scheme of the chart, which the two readings of a Zariski open of the chart share
-definitionally; so the two maps are literally the same map. -/
+/-- The changes of scalars of `AlgebraicGeometry.Space.restrictToChart` and
+`AlgebraicGeometry.Space.restrictToChartScheme` are equal. -/
 theorem chartRestrictionRingHom_eq (U : SmallEtale B S hS X) :
     chartRestrictionRingHom B S hS hX U = chartSchemeRestrictionRingHom B S hS X U :=
   rfl

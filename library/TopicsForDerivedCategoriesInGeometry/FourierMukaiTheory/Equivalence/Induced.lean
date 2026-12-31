@@ -328,10 +328,12 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace S')
       (dminusCoh_of_isPseudoCoherent hW hKq hKpc)).1 h1
   let e : F ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K :=
     transformDqcIso f₁ f₂ hp₂.qc hp₂.qs Kq
-  have hE := isEquivalenceOn_dqc_dbCoh_perf_tfae hY₁ hY₂ adj e hFc (fun A h ↦ hDb A.obj h)
+  have hDb' : ∀ A, DbCoh Y₁ A.obj → DbCoh Y₂ (F.obj A).obj := fun A h ↦
+    (DbCoh Y₂).prop_of_iso (e.app A).symm (hDb A.obj h)
+  have hE := isEquivalenceOn_dqc_dbCoh_perf_tfae hY₁ hY₂ adj e hFc hDb'
     fun A hA ↦ dbCoh_obj_of_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ Kq hKpc h2 hp₂ adjZ R
-      (Iso.refl _) A hA
-  exact ⟨fullyFaithfulOn_dqc_dbCoh_perf_tfae hY₁ hY₂ adj e hFc fun A h ↦ hDb A.obj h,
+      (BaseChange.transformCompιIso _ _ _ _ _) A hA
+  exact ⟨fullyFaithfulOn_dqc_dbCoh_perf_tfae hY₁ hY₂ adj e hFc hDb',
     (hE.out 1 2).2, hE⟩
 
 end Main

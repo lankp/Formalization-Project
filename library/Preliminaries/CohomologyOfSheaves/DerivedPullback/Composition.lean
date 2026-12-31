@@ -2,93 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/Composition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.CategoryTheory.Adjunction.CompositionIso
-public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
-public import Preliminaries.DerivedCategories.HomotopyCategory.MapCompIsoCommShift
-public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.Composition
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
+public import Preliminaries.DerivedCategories.HomotopyCategory.InducedCommShift
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 
 /-!
-# Composition of derived pullbacks along morphisms of ringed spaces
+# Composition of derived pullbacks
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-Write `Lf^*`, `Lg^*` and `L(f ≫ g)^*` for left derived functors of the three degreewise
-pullbacks followed by localization, each presented by a functor on derived categories together
-with its canonical comparison.  The ordinary pullback-composition isomorphism and the universal
-property of `L(f ≫ g)^*` produce a canonical comparison
-
-`Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`
-
-and the assertion that it is invertible is the composition formula for derived pullback.
-
-The comparison is invertible as soon as there is a class of complexes of `𝒪_Z`-modules which
-resolves every complex, on which the comparison for `Lg^*` is invertible, which degreewise
-pullback along `f ≫ g` carries quasi-isomorphisms to isomorphisms of `D(𝒪_X)`, and whose
-image under degreewise pullback along `g` lies in a class of complexes of `𝒪_Y`-modules on
-which the comparison for `Lf^*` is invertible.  The intended classes are the K-flat complexes
-on `Z` and on `Y`; stability of K-flatness under pullback is Tag 06YC.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. Write `Lf^*`, `Lg^*` and `L(f ≫ g)^*`
+for left derived functors of the degreewise pullbacks. The universal property of `L(f ≫ g)^*` gives
+a canonical comparison `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`. It is an isomorphism if there are classes of
+complexes on `Z` and on `Y` that resolve every complex, on which the comparisons for `Lg^*` and
+`Lf^*` are isomorphisms, and that `g^*` carries into each other. The K-flat complexes are such
+classes.
 
 ## Main definitions
 
-* `ModuleSheaves` is the category of sheaves of modules on a
-  ringed space.
-* `DCAG.DerivedPullback.Composition.modulePullbackComp` is the pullback-composition isomorphism
-  `g^* ⋙ f^* ≅ (f ≫ g)^*` for sheaves of modules.
-* `DCAG.DerivedPullback.Composition.pullbackOnHomotopyCompIso` is the same isomorphism on cochain
-  complexes, read
-  on the homotopy categories.
-* `DCAG.DerivedPullback.Composition.derivedPullbackCompCounit` is the comparison from the
-  composite of the two
-  derived pullbacks to degreewise pullback along `f ≫ g`.
-* `DCAG.DerivedPullback.Composition.derivedPullbackCompComparison` is the induced canonical
-  comparison
+* `DCAG.DerivedPullback.Composition.modulePullbackComp`: the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` for
+  sheaves of modules.
+* `DCAG.DerivedPullback.Composition.derivedPullbackCompComparison`: the comparison
   `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`.
-* `DCAG.DerivedPullback.Composition.derivedPullbackCompIso` is the resulting natural isomorphism.
+* `DCAG.DerivedPullback.Composition.derivedPullbackCompIso`: the resulting isomorphism.
 
 ## Main results
 
-* `DCAG.DerivedPullback.Composition.commShift_pullbackOnHomotopyCompIso_hom`: the
-  pullback-composition isomorphism on the homotopy categories commutes with the shift, an
-  instance of `CategoryTheory.Functor.commShift_mapHomotopyCategoryCompIso_hom`.
-* `DCAG.DerivedPullback.Composition.isIso_derivedPullbackCompCounit_app`: the comparison is
-  invertible at a
-  complex of the resolving class.
-* `DCAG.DerivedPullback.Composition.isLeftDerivedFunctor_comp`: the composite `Lg^* ⋙ Lf^*`, with
-  `derivedPullbackCompCounit`, is a left derived functor of degreewise pullback along `f ≫ g`.
-* `DCAG.DerivedPullback.Composition.isIso_derivedPullbackCompComparison`: the canonical
-  comparison is an
-  isomorphism.  This is the composition formula.
-* `DCAG.DerivedPullback.Composition.isIso_app_of_resolving`: a comparison of a derived pullback
-  is invertible on a
-  class whose quasi-isomorphisms degreewise pullback inverts, which is how the hypotheses on
-  the two comparisons are met in practice.
-
-## Implementation notes
-
-*Where the pullback-composition isomorphism comes from.*  Degreewise pullback is defined as an
-abstract left adjoint, so there is no sectionwise formula to compare; the isomorphism is
-obtained from the pushforward-composition isomorphism `(f ≫ g)_* ≅ f_* ⋙ g_*` by uniqueness of
-left adjoints, `CategoryTheory.Adjunction.leftAdjointCompIso`.  Its orientation is the one that
-reads left to right along the composite, `g^* ⋙ f^* ≅ (f ≫ g)^*`, rather than the opposite.
-
-*Why the resolving class is a hypothesis.*  Both `L(f ≫ g)^*` and `Lg^* ⋙ Lf^*` are left
-derived functors, of *different* functors on the homotopy category, and the map between those
-two sources is invertible only where the two factor comparisons are.  For the intended class of
-K-flat complexes that is Tag 06YJ together with stability of K-flatness under pullback, Tag
-06YC; neither is available, so the class is carried as a parameter.  The shape of the
-hypotheses is the one of Tag 079W, which carries a resolving datum for the same reason.
-
-*One spelling for the comparison at an object.*  `derivedPullbackCompCounit_app` evaluates the
-three-fold composite once, in term mode, and every proof below works against that single
-spelling.  The components of the whiskerings are definitional, but a tactic looking at the
-unevaluated composite cannot see through them.
+* `DCAG.DerivedPullback.Composition.isLeftDerivedFunctor_comp`: the composite `Lg^* ⋙ Lf^*` is a
+  left derived functor of `(f ≫ g)^*`.
+* `DCAG.DerivedPullback.Composition.isIso_derivedPullbackCompComparison`: the comparison is an
+  isomorphism.
 
 ## References
 
@@ -106,18 +53,15 @@ namespace DCAG.DerivedPullback.Composition
 
 universe w₁ w₂ w₃ u
 
-/-- The canonical natural isomorphism from the composite of the two pullback functors to
-pullback along a composite of ringed-space morphisms.
-
-Pullback is an abstract left adjoint, so the isomorphism is produced from the
-pushforward-composition isomorphism by uniqueness of left adjoints. -/
+/-- The canonical isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` for sheaves of modules. It corresponds to the
+isomorphism `(f ≫ g)_* ≅ f_* ⋙ g_*` under the adjunctions of pullback and pushforward. -/
 noncomputable def modulePullbackComp {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePullback g ⋙ modulePullback f ≅ modulePullback (f ≫ g) :=
   Adjunction.leftAdjointCompIso (modulePullbackPushforwardAdjunction g)
     (modulePullbackPushforwardAdjunction f) (modulePullbackPushforwardAdjunction (f ≫ g))
     (RingedSpaceModuleAdjunction.modulePushforwardComp f g)
 
-/-- The pullback-composition isomorphism on the unbounded homotopy categories. -/
+/-- The isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the unbounded homotopy categories. -/
 noncomputable def pullbackOnHomotopyCompIso {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y)
     (g : Y ⟶ Z) :
     (modulePullback g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -125,12 +69,11 @@ noncomputable def pullbackOnHomotopyCompIso {X Y Z : RingedSpace.{u, u}} (f : X 
       (modulePullback (f ≫ g)).mapHomotopyCategory (ComplexShape.up ℤ) :=
   Functor.mapHomotopyCategoryCompIso (modulePullbackComp f g) (ComplexShape.up ℤ)
 
-/-- **The pullback-composition isomorphism on the homotopy categories commutes with the shift.**
-An instance of `CategoryTheory.Functor.commShift_mapHomotopyCategoryCompIso_hom`. -/
+/-- The isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` on the homotopy categories commutes with the shift. -/
 instance commShift_pullbackOnHomotopyCompIso_hom {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y)
     (g : Y ⟶ Z) :
     NatTrans.CommShift (pullbackOnHomotopyCompIso f g).hom ℤ :=
-  Functor.commShift_mapHomotopyCategoryCompIso_hom (modulePullbackComp f g)
+  commShift_mapHomotopyCategoryCompIso (modulePullbackComp f g)
 
 section
 
@@ -145,10 +88,8 @@ variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy g)
 
 /-- The comparison from the composite of the derived pullbacks along `g` and `f` to degreewise
-pullback along `f ≫ g`.
-
-It is the comparison for `Lg^*`, then the comparison for `Lf^*`, then the
-pullback-composition isomorphism, in that order. -/
+pullback along `f ≫ g`: the comparison for `Lg^*`, then the one for `Lf^*`, then the isomorphism
+`g^* ⋙ f^* ≅ (f ≫ g)^*`. -/
 noncomputable def derivedPullbackCompCounit :
     DerivedCategory.Qh ⋙ (Lg ⋙ Lf) ⟶
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy (f ≫ g) :=
@@ -156,10 +97,7 @@ noncomputable def derivedPullbackCompCounit :
     Functor.whiskerLeft ((modulePullback g).mapHomotopyCategory (ComplexShape.up ℤ)) εf ≫
     Functor.whiskerRight (pullbackOnHomotopyCompIso f g).hom DerivedCategory.Qh
 
-/-- The value of `derivedPullbackCompCounit` at an object of the homotopy category, written out
-as a composite of three maps.  Each whiskering contributes its component on the nose, so this
-holds by definition; it is recorded once so that the three factors can be reasoned about
-separately. -/
+/-- The value of `derivedPullbackCompCounit` at an object of the homotopy category. -/
 theorem derivedPullbackCompCounit_app
     (K : HomotopyCategory (ModuleSheaves Z) (ComplexShape.up ℤ)) :
     (derivedPullbackCompCounit f g Lf Lg εf εg).app K =
@@ -187,12 +125,8 @@ variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
   (P : ObjectProperty (HomotopyCategory (ModuleSheaves Z) (ComplexShape.up ℤ)))
   (Q : ObjectProperty (HomotopyCategory (ModuleSheaves Y) (ComplexShape.up ℤ)))
 
-/-- A comparison of a derived pullback is invertible at a complex of a class which resolves
-every complex and whose quasi-isomorphisms degreewise pullback inverts.
-
-This is how the hypotheses `hεg` and `hεf` of the composition formula are met: for the intended
-class of K-flat complexes, the resolving property is Tag 06YS and the inversion property is the
-exactness of pullback on K-flat complexes. -/
+/-- The comparison of a derived pullback is an isomorphism at each complex of a class that resolves
+every complex and whose quasi-isomorphisms degreewise pullback inverts. -/
 theorem isIso_app_of_resolving
     [Lf.IsLeftDerivedFunctor εf
       (HomotopyCategory.quasiIso (ModuleSheaves Y) (ComplexShape.up ℤ))]
@@ -206,11 +140,7 @@ theorem isIso_app_of_resolving
     DerivedCategory.Qh Lf εf M hM
 
 /-- The comparison from the composite of the two derived pullbacks to degreewise pullback along
-`f ≫ g` is invertible at a complex of the resolving class.
-
-Of its three factors the first is the image under `Lf^*` of the comparison for `Lg^*`, the
-second is the comparison for `Lf^*` at the degreewise pullback along `g`, which lies in the
-class `Q` by hypothesis, and the third is the image of an isomorphism. -/
+`f ≫ g` is an isomorphism at each complex of the resolving class. -/
 theorem isIso_derivedPullbackCompCounit_app
     (hstab : ∀ K : HomotopyCategory (ModuleSheaves Z) (ComplexShape.up ℤ), P K →
       Q (((modulePullback g).mapHomotopyCategory (ComplexShape.up ℤ)).obj K))
@@ -225,12 +155,8 @@ theorem isIso_derivedPullbackCompCounit_app
   have h₂ := hεf _ (hstab K hK)
   infer_instance
 
-/-- **The composite of two derived pullbacks is a derived pullback along the composite.**  The
-composite `Lg^* ⋙ Lf^*`, with the comparison `derivedPullbackCompCounit`, is a left derived
-functor of degreewise pullback along `f ≫ g`.
-
-A comparison invertible on a class that resolves every complex, and whose quasi-isomorphisms the
-underived functor inverts, exhibits its functor as a left derived functor. -/
+/-- The composite `Lg^* ⋙ Lf^*`, with the comparison `derivedPullbackCompCounit`, is a left derived
+functor of degreewise pullback along `f ≫ g`. -/
 theorem isLeftDerivedFunctor_comp
     (hP : DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.HasResolutions P)
     (hinvgf : DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.PullbackInvertsQuasiIso (f ≫ g) P)
@@ -246,13 +172,10 @@ theorem isLeftDerivedFunctor_comp
     (HomotopyCategory.quasiIso (ModuleSheaves Z) (ComplexShape.up ℤ)) P
     hP (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy (f ≫ g)) hinvgf
     DerivedCategory.Qh (Lg ⋙ Lf) (derivedPullbackCompCounit f g Lf Lg εf εg)
-    (fun K hK => isIso_derivedPullbackCompCounit_app f g Lf Lg εf εg P Q hstab hεg hεf K hK)
+    (fun K hK ↦ isIso_derivedPullbackCompCounit_app f g Lf Lg εf εg P Q hstab hεg hεf K hK)
 
-/-- The canonical comparison from the composite of derived pullbacks along `g` and `f` to a
-derived pullback along `f ≫ g`, obtained from the universal property of the latter.
-
-By `CategoryTheory.Functor.leftDerived_fac`, postcomposing it with `εgf` returns
-`derivedPullbackCompCounit f g Lf Lg εf εg`, which characterizes it. -/
+/-- The canonical comparison `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*`, given by the universal property of
+`L(f ≫ g)^*`. -/
 noncomputable def derivedPullbackCompComparison
     [Lgf.IsLeftDerivedFunctor εgf
       (HomotopyCategory.quasiIso (ModuleSheaves Z) (ComplexShape.up ℤ))] :
@@ -261,11 +184,8 @@ noncomputable def derivedPullbackCompComparison
     (HomotopyCategory.quasiIso (ModuleSheaves Z) (ComplexShape.up ℤ)) _
     (derivedPullbackCompCounit f g Lf Lg εf εg)
 
-/-- **Stacks 0D5S, the composition formula.**  The canonical comparison from the composite of
-derived pullbacks along `g` and `f` to a derived pullback along `f ≫ g` is an isomorphism.
-
-Both functors are left derived functors of degreewise pullback along `f ≫ g`, and a map between
-left derived functors induced by the universal property is invertible exactly then. -/
+/-- The canonical comparison `Lg^* ⋙ Lf^* ⟶ L(f ≫ g)^*` is an isomorphism. See
+[Stacks, Tag 0D5S]. -/
 theorem isIso_derivedPullbackCompComparison
     [Lgf.IsLeftDerivedFunctor εgf
       (HomotopyCategory.quasiIso (ModuleSheaves Z) (ComplexShape.up ℤ))]
@@ -283,8 +203,7 @@ theorem isIso_derivedPullbackCompComparison
       (derivedPullbackCompCounit f g Lf Lg εf εg)).1
     (isLeftDerivedFunctor_comp f g Lf Lg εf εg P Q hP hinvgf hstab hεg hεf)
 
-/-- The natural isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` obtained by inverting the canonical
-comparison. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` given by the canonical comparison. -/
 noncomputable def derivedPullbackCompIso
     [Lgf.IsLeftDerivedFunctor εgf
       (HomotopyCategory.quasiIso (ModuleSheaves Z) (ComplexShape.up ℤ))]

@@ -13,7 +13,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 # Integral transforms on `D_qc` and the kernels of their adjoints
 
 The vocabulary on the adjoints of integral transforms of the results of [GL26] stated in
-`Preprints/`.  It holds definitions only; their API is in
+`preprints/`.  It holds definitions only; their API is in
 `library/TopicsForDerivedCategoriesInGeometry/FourierMukaiTheory/BaseChange/Adjoints/Transform.lean`
 and
 `FourierMukaiTheory/BaseChange/Adjoints/AdjointKernel.lean`, which import this file.

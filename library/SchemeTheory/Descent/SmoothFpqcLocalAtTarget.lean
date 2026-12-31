@@ -2,41 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/SmoothFpqcLocalAtTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.FpqcLocalAtTarget
 
 /-!
-# Smoothness of morphisms of schemes is fpqc local on the base (Stacks 02VL)
-
-Smoothness of a morphism of schemes can be checked after any fpqc covering of the target.
-
-## Main definitions
-
-No new definitions are introduced.
+# Smoothness is fpqc local on the base
 
 ## Main results
 
-* `DCAG.Descent.smooth_isLocalAtTarget_fpqc`: **Stacks 02VL**.
-
-## Implementation notes
-
-This is the criterion `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage` (Tag 02KP) at
-`P = AlgebraicGeometry.Smooth`. Of its three hypotheses, stability under base change and
-descent along surjective flat quasi-compact morphisms are Mathlib instances for smoothness;
-Zariski locality on the target is supplied here from the affine-local description of smoothness
-by a ring-map property, which is not registered as an instance.
-
-Stability under *flat* base change has to be derived by name from
-`DCAG.Descent.isStableUnderFlatBaseChange_of_isStableUnderBaseChange`: the morphism arguments
-of `AlgebraicGeometry.Smooth` are implicit rather than strict implicit, so instance search cannot
-apply that instance on its own. See its docstring.
-
-The statement is an instance, since what needs it — fpqc locality for morphisms of algebraic
-spaces, Tag 0429 — reaches it through the instance arguments of Tag 03MJ.
+* `DCAG.Descent.smooth_isLocalAtTarget_fpqc`: smoothness of a morphism of schemes is fpqc local on
+  the base.
 
 ## References
 
@@ -51,9 +29,8 @@ universe u
 
 namespace DCAG.Descent
 
-/-- **Stacks 02VL.** Smoothness of morphisms of schemes is local on the base for the fpqc
-topology. -/
-@[stacks 02VL, sga "3 VIB 2.1.2" "partial", sga "3 VIIA 8.3.1" "Final descent step"]
+/-- Smoothness of a morphism of schemes is fpqc local on the base. See also [SGA, 3 VIB 2.1.2]. -/
+@[stacks 02VL, sga "3 VIIA 8.3.1" "Final descent step"]
 instance smooth_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@Smooth : MorphismProperty Scheme.{u})
       Scheme.fpqcPrecoverage :=
@@ -64,5 +41,3 @@ instance smooth_isLocalAtTarget_fpqc :
   isLocalAtTarget_fpqcPrecoverage _
 
 end DCAG.Descent
-
-end

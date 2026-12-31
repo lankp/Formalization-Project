@@ -2,31 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfectBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectObject
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorDimensionCertificate
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.BoundedFlatRepresentative
-import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
+public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.StrictlyPerfectIsKFlat
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatCokernel
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
 public import Preliminaries.ModulesOnSites.Sheaf.GeneratedByGlobalSections
+public import Preliminaries.ModulesOnSites.TensorUnit
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
 
 /-!
 # Local boundedness below, and relative perfectness
 
-An object `E` of `D(𝒪_X)` on a ringed space is *locally bounded below* when every point of `X`
-has an open neighbourhood `U` and an integer `N` with `H^i(E|_U) = 0` for all `i < N`. This is the
-condition appearing in both clauses of the fibrewise criterion for relative perfectness,
-Stacks 0GEH: there it is asked of `E` itself and of the derived restriction
-`L(X_s ⟶ X)^*E` of `E` to each fibre of `f : X ⟶ S`.
-
-For a flat, locally finitely presented `f : X ⟶ S`, an `S`-perfect object is locally bounded
-below. Relative perfectness (Stacks 0DI0) asks `E` to have locally finite Tor dimension over
-`f⁻¹𝒪_S`, and the structure sheaf of a ringed space is the unit of its tensor product, so a Tor
-amplitude interval for `E|_U` over `f⁻¹𝒪_S` already bounds the cohomology of `E|_U` itself.
+An object `E` of `D(𝒪_X)` on a ringed space is *locally bounded below* if every point of `X` has an
+open neighbourhood `U` and an integer `N` with `H^i(E|_U) = 0` for all `i < N`, as in the criterion
+[Stacks, Tag 0GEH] for relative perfectness.  For `f : X ⟶ S` flat and locally of finite
+presentation, an `S`-perfect object ([Stacks, Tag 0DI0]) is locally bounded below.
 
 ## Main definitions
 
@@ -34,33 +38,24 @@ amplitude interval for `E|_U` over `f⁻¹𝒪_S` already bounds the cohomology 
 
 ## Main results
 
+* `AlgebraicGeometry.isZero_homology_mapDerivedCategory_iff`: the cohomology of `G(E)` for an exact
+  functor `G`.
 * `AlgebraicGeometry.RingedSpace.isZero_homology_of_hasTorAmplitudeIn`: an object with Tor
-  amplitude in `[a, b]` for the genuine tensor product has cohomology concentrated in `[a, b]`.
+  amplitude in `[a, b]` has cohomology only in `[a, b]`.
 * `AlgebraicGeometry.isLocallyBoundedBelow_of_isPerfectRelativeTo`: an `S`-perfect object is
-  locally bounded below, the first clause of condition (2) of Stacks 0GEH.
+  locally bounded below.
 
 ## Implementation notes
 
-As everywhere in `AlgebraicGeometry.RingedSpace.CertifiedDerivedSheafTensoring`, the derived
-tensor product on the inverse-image ringed space is a hypothesis — a family of certificates
-indexed by the opens of that space, since part (3) of Stacks 08CG restricts to an open covering.
-The family is pinned by the hypothesis that its underived tensor product is the genuine
-`- ⊗_{f⁻¹𝒪_S} -` of Stacks 06YU; by
-`AlgebraicGeometry.RingedSpace.locallyHasFiniteTorDimension_congr` that hypothesis determines the
-predicate, and without it the Tor clause carries no information about the cohomology of `E`: at
-`AlgebraicGeometry.RingedSpace.certifiedDerivedSheafTensoringOfFirstProjection` it holds for
-every object.
-
-The cohomology sheaves of `E|_U` are the restrictions to `U` of the cohomology sheaves of `E`,
-restriction to an open subspace being exact, and
-`AlgebraicGeometry.RingedSpace.isLocallyBoundedBelow_iff_forall_exists_isBoundedBelow` records
-the two readings as one statement.
+The derived tensor product is given by a family of certificates, one for each open subspace of the
+inverse image ringed space, whose underived tensor product is `- ⊗_{f⁻¹𝒪_S} -`.  By
+`AlgebraicGeometry.RingedSpace.locallyHasFiniteTorDimension_congr` the finiteness of the Tor
+dimension does not depend on the family.
 
 ## References
 
-* [Stacks Project, Lemma 36.35.13 (Tag 0GEH)](https://stacks.math.columbia.edu/tag/0GEH)
-* [Stacks Project, Definition 36.35.1 (Tag 0DI0)](https://stacks.math.columbia.edu/tag/0DI0)
-* [Stacks Project, Definition 20.48.1 (Tag 08CG)](https://stacks.math.columbia.edu/tag/08CG)
+* [Stacks Project, Tag 0GEH](https://stacks.math.columbia.edu/tag/0GEH)
+* [Stacks Project, Tag 0DI0](https://stacks.math.columbia.edu/tag/0DI0)
 -/
 
 @[expose] public noncomputable section
@@ -73,7 +68,7 @@ namespace AlgebraicGeometry
 
 /-! ### Exact functors and cohomology -/
 
-/-- For an exact additive functor `G`, the `i`-th cohomology of `G(E)` vanishes exactly when `G`
+/-- For an exact additive functor `G`, the `i`-th cohomology of `G(E)` vanishes if and only if `G`
 carries the `i`-th cohomology of `E` to a zero object. -/
 theorem isZero_homology_mapDerivedCategory_iff {A B : Type*} [Category A] [Category B]
     [Abelian A] [Abelian B] [HasDerivedCategory A] [HasDerivedCategory B] (G : A ⥤ B)
@@ -81,11 +76,11 @@ theorem isZero_homology_mapDerivedCategory_iff {A B : Type*} [Category A] [Categ
     (i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor B i).obj (G.mapDerivedCategory.obj E)) ↔
       IsZero (G.obj ((DerivedCategory.homologyFunctor A i).obj E)) :=
-  ⟨fun h => h.of_iso ((G.mapDerivedCategoryHomologyIso i).app E).symm,
-    fun h => h.of_iso ((G.mapDerivedCategoryHomologyIso i).app E)⟩
+  ⟨fun h ↦ h.of_iso ((G.mapDerivedCategoryHomologyIso i).app E).symm,
+    fun h ↦ h.of_iso ((G.mapDerivedCategoryHomologyIso i).app E)⟩
 
 /-- Restriction of scalars along `f⁻¹𝒪_S ⟶ 𝒪_X` reflects zero objects after restriction to an
-open subspace: it does not change the underlying sheaf of abelian groups. -/
+open subspace. -/
 private theorem isZero_restrictModules_of_isZero_scalarRestriction {X S : Scheme.{u}}
     (f : X ⟶ S) (U : Opens X.carrier) (M : OXMod.{u, u} X.toRingedSpace)
     (hM : IsZero ((RingedSpace.restrictModules
@@ -104,25 +99,19 @@ namespace RingedSpace
 
 variable (X : RingedSpace.{u, u}) [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 
-/-- **Locally bounded below.** An object `E` of `D(𝒪_X)` is locally bounded below when every
+/-- **Locally bounded below.**  An object `E` of `D(𝒪_X)` is locally bounded below if every
 point of `X` has an open neighbourhood `U` and an integer `N` such that the cohomology sheaves
-`H^i(E)` restricted to `U` vanish for all `i < N`.
-
-This is the condition occurring twice in condition (2) of Stacks 0GEH. -/
+`H^i(E)` restricted to `U` vanish for all `i < N`.  This is the condition of
+[Stacks, Tag 0GEH]. -/
 public def IsLocallyBoundedBelow (E : DerivedCategory (OXMod.{u, u} X)) : Prop :=
   ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧ ∃ N : ℤ, ∀ i : ℤ, i < N →
-    IsZero ((restrictModules X U).obj
+    IsZero ((RingedSpace.restrictModules X U).obj
       ((DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).obj E))
 
 /-! ### Tor amplitude bounds the cohomology -/
 
-/-- **An object of Tor amplitude in `[a, b]` is concentrated in `[a, b]`.** Tensoring with the
-structure sheaf is the identity, and the structure sheaf is a flat module, so the derived
-tensor product of the certificate with it is the object itself.
-
-The certificate is pinned by its underived tensor product; by
-`AlgebraicGeometry.RingedSpace.CertifiedDerivedSheafTensoring.hasTorAmplitudeIn_congr` that is
-all the pinning Tor amplitude admits. -/
+/-- **An object of Tor amplitude in `[a, b]` has cohomology only in `[a, b]`**, for a derived
+tensor product whose underived tensor product is `- ⊗_{𝒪_X} -`. -/
 public theorem isZero_homology_of_hasTorAmplitudeIn (X : RingedSpace.{u, u})
     [HasDerivedCategory.{d} (OXMod.{u, u} X)]
     (D : CertifiedDerivedSheafTensoring.{d, u} X)
@@ -130,16 +119,15 @@ public theorem isZero_homology_of_hasTorAmplitudeIn (X : RingedSpace.{u, u})
     (E : DerivedCategory (OXMod.{u, u} X)) (a b : ℤ) (hE : D.HasTorAmplitudeIn E a b) (i : ℤ)
     (hi : i ∉ Set.Icc a b) :
     IsZero ((DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).obj E) := by
-  set F := DCAG.Cohomology.TorAmplitude.BoundedFlatRepresentative.structureSheafModule X
-    with hFdef
+  set F := SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf) with hFdef
   have hunit : D.tensor.flip.obj F ≅ 𝟭 (OXMod.{u, u} X) := by
     rw [hD, hFdef]
-    exact DCAG.Cohomology.TorAmplitude.BoundedFlatRepresentative.tensorStructureSheafIso X
+    exact DCAG.SheafOfModules.sheafTensorUnitNatIsoFreeSections X.sheaf
   have hex : PreservesFiniteLimits (D.tensor.flip.obj F) ∧
       PreservesFiniteColimits (D.tensor.flip.obj F) := by
     rw [← exactFunctor_iff, hD]
     exact DCAG.SheafOfModules.exactFunctor_sheafTensorFlip_of_isFlat X.sheaf F
-      (DCAG.Cohomology.TorAmplitude.BoundedFlatRepresentative.isFlat_structureSheafModule X)
+      (DCAG.SheafOfModules.isFlat_unit X.sheaf)
   let _ := D.additive F
   obtain ⟨_, _⟩ := hex
   let _ := D.isLeftDerived F
@@ -156,23 +144,11 @@ end RingedSpace
 
 /-! ### Relatively perfect objects are locally bounded below -/
 
-section Objective
-
-/-- **Stacks 0GEH, condition (1) implies the first clause of condition (2).** Let `f : X ⟶ S` be
-flat and locally of finite presentation. An object of `D(𝒪_X)` perfect relative to `S` is locally
-bounded below.
-
-Relative perfectness gives an open covering of `X` on each member of which `E`, read over
-`f⁻¹𝒪_S`, has Tor amplitude in some interval `[a, b]`. The structure sheaf of the inverse-image
-ringed space is the unit of its tensor product, so that interval already bounds the cohomology
-of `E|_U` read over `f⁻¹𝒪_S`, and restriction of scalars along `f⁻¹𝒪_S ⟶ 𝒪_X` leaves the
-underlying sheaves unchanged.
-
-The derived tensor product is a family of certificates, one on each open subspace of the
-inverse-image ringed space, pinned by the hypothesis that its underived tensor product is the
-genuine `- ⊗_{f⁻¹𝒪_S} -`. -/
-@[stacks 0GEH "condition (1) implies the first clause of condition (2): an `S`-perfect object \
-is locally bounded below"]
+/-- **A relatively perfect object is locally bounded below** ([Stacks, Tag 0GEH], a part of (1)
+implies (2)).  Let `f : X ⟶ S` be flat and locally of finite presentation.  An object of `D(𝒪_X)`
+perfect relative to `S` is locally bounded below.  The derived tensor product over `f⁻¹𝒪_S` is given
+by certificates `D U` whose underived tensor product is `- ⊗_{f⁻¹𝒪_S} -`. -/
+@[stacks 0GEH "a part of (1) implies (2)"]
 public theorem isLocallyBoundedBelow_of_isPerfectRelativeTo {X S : Scheme.{u}} (f : X ⟶ S)
     [Flat f] [LocallyOfFinitePresentation f]
     [HasDerivedCategory.{d} (OXMod.{u, u} X.toRingedSpace)]
@@ -197,9 +173,9 @@ public theorem isLocallyBoundedBelow_of_isPerfectRelativeTo {X S : Scheme.{u}} (
     trivial
   obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx
   obtain ⟨a, b, hab⟩ := hTor j
-  refine ⟨U j, hj, a, fun i hi => ?_⟩
+  refine ⟨U j, hj, a, fun i hi ↦ ?_⟩
   have hamp := RingedSpace.isZero_homology_of_hasTorAmplitudeIn _ (D (U j)) (hD (U j)) _ a b hab i
-    fun h => absurd h.1 (by omega)
+    fun h ↦ absurd h.1 (by lia)
   have h1 := (isZero_homology_mapDerivedCategory_iff
     (RingedSpace.restrictModules (RingedSpace.inverseImage S.toRingedSpace f.base) (U j))
     ((Scheme.Hom.derivedScalarRestriction f).obj E) i).1 hamp
@@ -208,8 +184,6 @@ public theorem isLocallyBoundedBelow_of_isPerfectRelativeTo {X S : Scheme.{u}} (
   exact h1.of_iso ((RingedSpace.restrictModules
       (RingedSpace.inverseImage S.toRingedSpace f.base) (U j)).mapIso
     (((Scheme.Hom.scalarRestriction f).mapDerivedCategoryHomologyIso i).app E)).symm
-
-end Objective
 
 end AlgebraicGeometry
 

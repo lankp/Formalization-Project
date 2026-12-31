@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/HomologyFunctorLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,19 +11,14 @@ public import Mathlib.Algebra.Homology.ShortComplex.Linear
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
-# The homology functor on homological complexes is linear
-
-Let `C` be an `R`-linear category with homology. Then `HomologicalComplex.homologyFunctor C c n`
-is `R`-linear.
-
-## Main definitions
-
-* `HomologicalComplex.homologyFunctor_linear`: the homology functor in degree `n` is `R`-linear.
+# The homology functor of complexes is linear
 
 ## Main results
 
-* `HomologicalComplex.homologyMap_smul_id_of_linear`: in an `R`-linear category, multiplication by
-  a scalar on a complex induces multiplication by that scalar on its homology.
+* `HomologicalComplex.homologyFunctor_linear`: in an `R`-linear category the homology functor in
+  each degree is `R`-linear.
+* `HomologicalComplex.homologyMap_smul_id_of_linear`: a scalar acts on a complex and on its homology
+  in the same way.
 -/
 
 @[expose] public section
@@ -35,20 +30,16 @@ namespace HomologicalComplex
 variable {R : Type*} [Semiring R] {C : Type*} [Category* C] [Preadditive C]
   [CategoryTheory.Linear R C] {ι : Type*} (c : ComplexShape ι)
 
-/-- **Homology in a fixed degree is `R`-linear.** -/
-public instance homologyFunctor_linear [CategoryWithHomology C] (n : ι) :
+/-- The homology functor in a given degree is `R`-linear. -/
+instance homologyFunctor_linear [CategoryWithHomology C] (n : ι) :
     Functor.Linear R (homologyFunctor C c n) where
   map_smul f r := ShortComplex.homologyMap_smul ((shortComplexFunctor C c n).map f) r
 
-/-- Multiplication by a scalar `r` on a complex `K` induces multiplication by `r` on the homology
-of `K`. -/
-public lemma homologyMap_smul_id_of_linear {c : ComplexShape ι} (K : HomologicalComplex C c)
-    (n : ι) [K.HasHomology n] (r : R) : homologyMap (r • 𝟙 K) n = r • 𝟙 (K.homology n) := by
-  change ShortComplex.homologyMap ((shortComplexFunctor C c n).map (r • 𝟙 K)) = _
-  rw [show (shortComplexFunctor C c n).map (r • 𝟙 K) =
-      r • (shortComplexFunctor C c n).map (𝟙 K) from rfl, ShortComplex.homologyMap_smul,
-    CategoryTheory.Functor.map_id, ShortComplex.homologyMap_id]
-  rfl
+/-- The map that `r • 𝟙 K` induces on homology is multiplication by `r`. -/
+lemma homologyMap_smul_id_of_linear {c : ComplexShape ι} (K : HomologicalComplex C c)
+    (n : ι) [K.HasHomology n] (r : R) : homologyMap (r • 𝟙 K) n = r • 𝟙 (K.homology n) :=
+  (ShortComplex.homologyMap_smul ((shortComplexFunctor C c n).map (𝟙 K)) r).trans
+    (congrArg (r • ·) (homologyMap_id K n))
 
 end HomologicalComplex
 

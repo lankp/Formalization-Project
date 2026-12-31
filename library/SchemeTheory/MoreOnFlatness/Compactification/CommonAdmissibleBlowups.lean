@@ -2,86 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Compactification/CommonAdmissibleBlowups.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
+public import Preliminaries.CohomologyOfSheaves.FinitePresentation
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.KFlat.Single
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.Divisors.Admissible
 public import SchemeTheory.Divisors.AdmissibleCommonRefinement
-public import SchemeTheory.Divisors.AdmissibleComposition
-public import SchemeTheory.Divisors.Transform.FittingNormalForm
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.Transform.FittingKernel
+public import SchemeTheory.Divisors.Transform.TwoTermResolution
+public import SchemeTheory.MoreOnFlatness.Blowup.DominatedByBlowup
 public import SchemeTheory.MoreOnFlatness.Compactification.StrictTransformOpenSubscheme
+public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
 public import SchemeTheory.MorphismsOfSchemes.AmpleProjectiveImmersion.Basic
-public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.SchemeTheoreticImage
-public import SchemeTheory.Schemes.Glueing.SpanOverBaseSeparated
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.SectionGraphClosure
+public import SchemeTheory.MorphismsOfSchemes.Pullback.StalkCartesian
+public import SchemeTheory.Schemes.Glueing.PushoutOverBase
 
 /-!
-# Common admissible blowups for two open embeddings
+# Common admissible blowups of two schemes
 
-Let `S` be a quasi-compact and quasi-separated scheme and let `U ⟶ X₁` and `U ⟶ X₂` be open
-immersions of schemes over `S`, with `U`, `X₁` and `X₂` of finite type and separated over `S`.
-Then there are `U`-admissible blowups `X₁' ⟶ X₁` and `X₂' ⟶ X₂` which are both open subschemes of
-one scheme `X`, separated and of finite type over `S`, compatibly with `U`. This is
-[Stacks, Tag 0F3X], the first step of Nagata's compactification theorem.
+Let `S` be quasi-compact and quasi-separated and `U ⟶ X₁`, `U ⟶ X₂` open immersions of
+schemes separated and of finite type over `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_graphImage_isIso_pullbackSnd`: the scheme-theoretic image `X₁₂` of
-  `U` in `X₁ ×_S X₂`, with its two projections and the properties the proof needs of them.
-* `AlgebraicGeometry.exists_common_isAdmissibleBlowup_pair`: two admissible blowups of a scheme
-  along one open are dominated by a common one, [Stacks, Tag 080N] for a pair.
-* `AlgebraicGeometry.exists_common_isAdmissibleBlowup_isOpenImmersion`: **[Stacks, Tag 0F3X]**.
-
-## Implementation notes
-
-The proof is the source's. Write `X₁₂` for the scheme-theoretic image of the graph
-`U ⟶ X₁ ×_S X₂`. The graph is an immersion
-(`DCAG.AmpleProjectiveImmersion.isImmersion_lift`, one component being an open immersion) and
-quasi-compact, so [Stacks, Tag 01RG] makes `U ⟶ X₁₂` an open immersion and `X₁₂ ⟶ X₁ ×_S X₂` a
-closed immersion, and [Stacks, Tag 0CNG] makes each projection `qᵢ : X₁₂ ⟶ Xᵢ` an isomorphism
-over `U`.
-
-[Stacks, Tag 081S] then gives a `U`-admissible blowup `Xᵢⁱ ⟶ Xᵢ` whose strict transform of `X₁₂`
-is an open subscheme `X₁₂ⁱ ⊆ Xᵢⁱ`, and that strict transform is itself a `U`-admissible blowup of
-`X₁₂` by [Stacks, Tag 080E]
-(`AlgebraicGeometry.isAdmissibleBlowup_strictTransformToSource`); its admissible open is the image
-of `U` because that image is exactly the inverse image of `U`
-(`AlgebraicGeometry.opensRange_eq_preimage_of_isIso_pullbackSnd`). [Stacks, Tag 080N] produces a
-`U`-admissible blowup `X₁₂' ⟶ X₁₂` dominating both, and [Stacks, Tag 080M]
-(`DCAG.Blowup.exists_admissibleBlowup_isPullback`) extends each of the two resulting blowups
-`X₁₂' ⟶ X₁₂ⁱ` from the open `X₁₂ⁱ` to a `U`-admissible blowup `Xᵢ' ⟶ Xᵢⁱ`, with `X₁₂'` an open
-subscheme of `Xᵢ'`. Compositions of admissible blowups being admissible ([Stacks, Tag 080L]),
-`Xᵢ' ⟶ Xᵢ` is a `U`-admissible blowup.
-
-Finally `X₁₂' ⟶ X₁' ×_S X₂'` is a closed immersion
-(`AlgebraicGeometry.isClosedImmersion_lift_of_isProper`, which is [Stacks, Tag 01W6]), so glueing
-`X₁'` and `X₂'` along `X₁₂'` gives a scheme separated and of finite type over `S`
-([Stacks, Tag 0F3U], through `AlgebraicGeometry.SpanGlue.isSeparated_desc`). The morphism from
-`U` is the section of `X₁₂' ⟶ X₁₂` over the admissible open
-(`AlgebraicGeometry.exists_section_of_isAdmissibleBlowup`).
-
-The strict transform `X₁₂ⁱ` is replaced throughout by the open subscheme of `Xᵢⁱ` it is
-isomorphic to, through `AlgebraicGeometry.Scheme.Hom.isoOpensRange`; admissibility survives that
-replacement by `DCAG.Blowup.IsAdmissibleBlowup.comp_iso`. This is what lets [Stacks, Tag 080M],
-whose hypothesis is phrased for an open of the blown-up scheme, be applied without an extra
-transport.
-
-The open subscheme of `Xᵢ` that the admissibility is relative to is the image `uᵢ.opensRange` of
-the given open immersion, and finite type is expressed by `LocallyOfFiniteType` together with
-`QuasiCompact`. Every morphism of the source's diagram appears in the statement, together with
-the equations making the diagram commute.
+* `AlgebraicGeometry.exists_common_isAdmissibleBlowup_isOpenImmersion`: there are `U`-admissible
+  blowups of `X₁` and `X₂` that are open subschemes of one scheme separated and of finite type over
+  `S`, compatibly with `U`.
+* `AlgebraicGeometry.exists_isAdmissibleBlowup_isOpenImmersion_of_isIso`: let `q : Z ⟶ X` be an
+  isomorphism over `V`. Some admissible blowup of `Z` is an open subscheme of a `V`-admissible
+  blowup of `X`.
 
 ## References
 
-* [Stacks Project, Tag 0F3X](https://stacks.math.columbia.edu/tag/0F3X)
-* [Stacks Project, Tag 01RG](https://stacks.math.columbia.edu/tag/01RG)
-* [Stacks Project, Tag 0CNG](https://stacks.math.columbia.edu/tag/0CNG)
-* [Stacks Project, Tag 081S](https://stacks.math.columbia.edu/tag/081S)
-* [Stacks Project, Tag 080E](https://stacks.math.columbia.edu/tag/080E)
+* [Stacks Project, Tag 01W6](https://stacks.math.columbia.edu/tag/01W6)
 * [Stacks Project, Tag 080L](https://stacks.math.columbia.edu/tag/080L)
 * [Stacks Project, Tag 080M](https://stacks.math.columbia.edu/tag/080M)
 * [Stacks Project, Tag 080N](https://stacks.math.columbia.edu/tag/080N)
-* [Stacks Project, Tag 01W6](https://stacks.math.columbia.edu/tag/01W6)
-* [Stacks Project, Tag 0F3U](https://stacks.math.columbia.edu/tag/0F3U)
+* [Stacks Project, Tag 081S](https://stacks.math.columbia.edu/tag/081S)
+* [Stacks Project, Tag 0F3X](https://stacks.math.columbia.edu/tag/0F3X)
 -/
 
 @[expose] public noncomputable section
@@ -92,9 +68,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Tag 0CNG: if `g : U ⟶ P` lifts the open immersion `u : U ⟶ X` along a separated `p`, then
-`p` restricted to the scheme-theoretic image of `g` is an isomorphism over the image of `u`. -/
-private theorem isIso_pullback_snd_imageι_comp {P X U : Scheme.{u}} (p : P ⟶ X) [IsSeparated p]
+/-- Let `g : U ⟶ P` lift the open immersion `u : U ⟶ X` along a separated morphism `p`.  Then `p` is
+an isomorphism from the scheme-theoretic image of `g` over the image of `u`. -/
+theorem isIso_pullback_snd_imageι_comp {P X U : Scheme.{u}} (p : P ⟶ X) [IsSeparated p]
     [QuasiSeparatedSpace X] (u : U ⟶ X) [IsOpenImmersion u]
     (hU : IsCompact (u.opensRange : Set X)) (g : U ⟶ P) (hg : g ≫ p = u) :
     IsIso (pullback.snd (g.imageι ≫ p) u.opensRange.ι) := by
@@ -104,47 +80,66 @@ private theorem isIso_pullback_snd_imageι_comp {P X U : Scheme.{u}} (p : P ⟶ 
       (by rw [Category.assoc, hg, Scheme.Hom.isoOpensRange_inv_comp])
   rwa [Scheme.Hom.ker_comp_of_isIso] at h
 
-/-- The restriction of `q` over `V` is an isomorphism if the pullback of `q` along `V.ι` is. -/
-private theorem isIso_morphismRestrict_of_isIso_pullback_snd {Z X : Scheme.{u}} (q : Z ⟶ X)
-    (V : X.Opens) [IsIso (pullback.snd q V.ι)] : IsIso (q ∣_ V) := by
-  have h : IsIso ((pullbackRestrictIsoRestrict q V).hom ≫ (q ∣_ V)) := by
-    rw [pullbackRestrictIsoRestrict_hom_morphismRestrict]; infer_instance
-  exact (isIso_comp_left_iff (pullbackRestrictIsoRestrict q V).hom (q ∣_ V)).mp h
+/-- Let `q : Z ⟶ X` be separated, of finite type and an isomorphism over the quasi-compact open
+`V`.  Then some `q⁻¹ V`-admissible blowup of `Z` is an open subscheme of a `V`-admissible blowup of
+`X`. -/
+theorem exists_isAdmissibleBlowup_isOpenImmersion_of_isIso {Z X : Scheme.{u}} (q : Z ⟶ X)
+    [IsSeparated q] [LocallyOfFiniteType q] [QuasiCompact q] [CompactSpace X]
+    [QuasiSeparatedSpace X] (V : X.Opens) (hV : IsCompact (V : Set X)) [IsIso (q ∣_ V)] :
+    ∃ (B : Scheme.{u}) (b : B ⟶ X) (O : B.Opens) (t : O.toScheme ⟶ Z),
+      DCAG.Blowup.IsAdmissibleBlowup V b ∧ DCAG.Blowup.IsAdmissibleBlowup (q ⁻¹ᵁ V) t ∧
+        O.ι ≫ b = t ≫ q := by
+  obtain ⟨I, hI, hIV, hb, hk⟩ := exists_isAdmissibleBlowup_isOpenImmersion_strictTransform q V hV
+  have : IsOpenImmersion (strictTransformToBlowUp q I) := hk
+  refine ⟨_, _, (strictTransformToBlowUp q I).opensRange, _, hb,
+    (isAdmissibleBlowup_strictTransformToSource q V I hI hIV).comp_iso
+      (strictTransformToBlowUp q I).isoOpensRange.symm, ?_⟩
+  rw [← cancel_epi (strictTransformToBlowUp q I).isoOpensRange.hom]
+  simp [strictTransformToBlowUp, pullback.condition]
 
-/-- The open of the blowup onto which the strict transform of `q` embeds lies over `Z` through
-the blowup morphisms. -/
-private theorem isoOpensRange_symm_comp_strictTransform_comp {Z X : Scheme.{u}} (q : Z ⟶ X)
-    (I : X.IdealSheafData) [IsOpenImmersion (strictTransformToBlowUp q I)] :
-    ((strictTransformToBlowUp q I).isoOpensRange.symm.hom ≫
-      ((DCAG.StrictTransform.ideal q (blowUpToBase I) (exceptionalIdeal I)).subschemeι ≫
-        pullback.fst q (blowUpToBase I))) ≫ q =
-      (strictTransformToBlowUp q I).opensRange.ι ≫ blowUpToBase I := by
-  rw [Category.assoc, show ((DCAG.StrictTransform.ideal q (blowUpToBase I)
-      (exceptionalIdeal I)).subschemeι ≫ pullback.fst q (blowUpToBase I)) ≫ q =
-    strictTransformToBlowUp q I ≫ blowUpToBase I from by
-      simp only [strictTransformToBlowUp, Category.assoc, pullback.condition],
-    ← Category.assoc, Iso.symm_hom, Scheme.Hom.isoOpensRange_inv_comp]
+/-- In the situation of `exists_isAdmissibleBlowup_isOpenImmersion_of_isIso`, every admissible
+blowup of the open `O` is an open subscheme of a `V`-admissible blowup of `X`. -/
+private theorem exists_extension_of_isAdmissibleBlowup {Z X B W : Scheme.{u}} {q : Z ⟶ X}
+    [CompactSpace Z] [CompactSpace X] [QuasiSeparatedSpace X] {V : X.Opens}
+    (hV : IsCompact (V : Set X)) {b : B ⟶ X} (hb : DCAG.Blowup.IsAdmissibleBlowup V b)
+    {O : B.Opens} {t : O.toScheme ⟶ Z} (ht : DCAG.Blowup.IsAdmissibleBlowup (q ⁻¹ᵁ V) t)
+    (hO : O.ι ≫ b = t ≫ q) (c : W ⟶ O.toScheme)
+    (hc : DCAG.Blowup.IsAdmissibleBlowup (t ⁻¹ᵁ (q ⁻¹ᵁ V)) c) :
+    ∃ (Y : Scheme.{u}) (d : Y ⟶ X) (l : W ⟶ Y), DCAG.Blowup.IsAdmissibleBlowup V d ∧
+      IsOpenImmersion l ∧ l ≫ d = c ≫ t ≫ q := by
+  have : IsProper b := hb.isProper
+  have : IsProper t := ht.isProper
+  have := QuasiCompact.compactSpace_of_compactSpace b
+  have : CompactSpace O.toScheme := QuasiCompact.compactSpace_of_compactSpace t
+  have := quasiSeparatedSpace_of_quasiSeparated b
+  rw [← Scheme.Hom.comp_preimage, ← hO, Scheme.Hom.comp_preimage] at hc
+  obtain ⟨Y, d, hd, l, hl⟩ := DCAG.Blowup.exists_admissibleBlowup_isPullback (b ⁻¹ᵁ V) O
+    (QuasiCompact.isCompact_preimage _ V.2 hV) (isCompact_iff_compactSpace.mpr ‹_›) c hc
+  exact ⟨Y, d ≫ b, l, hb.comp V b d hd, MorphismProperty.of_isPullback hl inferInstance,
+    by rw [← hO, ← Category.assoc, ← hl.w, Category.assoc]⟩
 
-/-- A blowup over the image of `U` in `Z`, read through the open of `blowUp I` onto which the
-strict transform embeds, is admissible relative to the inverse image of the open of `X`. -/
-private theorem isAdmissibleBlowup_preimage_strictTransform {Z X T : Scheme.{u}} (q : Z ⟶ X)
-    (I : X.IdealSheafData) [IsOpenImmersion (strictTransformToBlowUp q I)] (V : X.Opens)
-    (W : Z.Opens) (hW : W = q ⁻¹ᵁ V) (c : T ⟶ (strictTransformToBlowUp q I).opensRange.toScheme)
-    (hc : DCAG.Blowup.IsAdmissibleBlowup
-      (((strictTransformToBlowUp q I).isoOpensRange.symm.hom ≫
-        ((DCAG.StrictTransform.ideal q (blowUpToBase I) (exceptionalIdeal I)).subschemeι ≫
-          pullback.fst q (blowUpToBase I))) ⁻¹ᵁ W) c) :
-    DCAG.Blowup.IsAdmissibleBlowup
-      ((strictTransformToBlowUp q I).opensRange.ι ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ V)) c := by
-  subst hW
-  rwa [← Scheme.Hom.comp_preimage, ← isoOpensRange_symm_comp_strictTransform_comp q I,
-    Scheme.Hom.comp_preimage]
+/-- Let `l₁ : W ⟶ Y₁` and `l₂ : W ⟶ Y₂` be open immersions of schemes over `S` such that
+`W ⟶ Y₁ ×_S Y₂` is a closed immersion.  If `Y₁` and `Y₂` are quasi-compact, separated and of finite
+type over `S`, then so is the scheme obtained by glueing them along `W`. -/
+theorem exists_glued_of_isClosedImmersion_lift {S Y₁ Y₂ W : Scheme.{u}} [QuasiSeparatedSpace S]
+    [CompactSpace S] (g₁ : Y₁ ⟶ S) (g₂ : Y₂ ⟶ S) [LocallyOfFiniteType g₁] [LocallyOfFiniteType g₂]
+    [IsSeparated g₁] [IsSeparated g₂] [CompactSpace Y₁] [CompactSpace Y₂]
+    (l₁ : W ⟶ Y₁) (l₂ : W ⟶ Y₂) [IsOpenImmersion l₁] [IsOpenImmersion l₂]
+    (h : l₁ ≫ g₁ = l₂ ≫ g₂) (hl : IsClosedImmersion (pullback.lift l₁ l₂ h)) :
+    ∃ (X : Scheme.{u}) (j₁ : Y₁ ⟶ X) (j₂ : Y₂ ⟶ X) (g : X ⟶ S),
+      IsOpenImmersion j₁ ∧ IsOpenImmersion j₂ ∧ LocallyOfFiniteType g ∧ QuasiCompact g ∧
+        IsSeparated g ∧ l₁ ≫ j₁ = l₂ ≫ j₂ ∧ j₁ ≫ g = g₁ ∧ j₂ ≫ g = g₂ := by
+  have := compactSpace_pushout l₁ l₂
+  exact ⟨pushout l₁ l₂, pushout.inl l₁ l₂, pushout.inr l₁ l₂,
+    pushout.desc g₁ g₂ h, inferInstance, inferInstance,
+    locallyOfFiniteType_pushout_desc h,
+    (quasiCompact_iff_compactSpace _).2 inferInstance,
+    isSeparated_pushout_desc h hl, pushout.condition,
+    pushout.inl_desc _ _ h, pushout.inr_desc _ _ h⟩
 
-/-- **The scheme-theoretic image of `U` in `X₁ ×_S X₂`**, with the two projections to `X₁` and
-`X₂`. The graph of the two open immersions is an immersion and quasi-compact, so the image
-contains `U` as an open subscheme and is closed in `X₁ ×_S X₂`, and each projection is an
-isomorphism over the image of `U`. -/
-theorem exists_graphImage_isIso_pullbackSnd {S U X₁ X₂ : Scheme.{u}} (fU : U ⟶ S)
+/-- The scheme-theoretic image `Z` of `U` in `X₁ ×_S X₂`, with its two projections.  It contains `U`
+as an open subscheme, and each projection is an isomorphism over the image of `U`. -/
+private theorem exists_graphImage_isIso_pullbackSnd {S U X₁ X₂ : Scheme.{u}} (fU : U ⟶ S)
     (f₁ : X₁ ⟶ S) (f₂ : X₂ ⟶ S) [QuasiCompact fU]
     [QuasiSeparatedSpace X₁] [QuasiSeparatedSpace X₂]
     [IsSeparated f₁] [QuasiCompact f₁] [LocallyOfFiniteType f₁]
@@ -153,51 +148,43 @@ theorem exists_graphImage_isIso_pullbackSnd {S U X₁ X₂ : Scheme.{u}} (fU : U
     (hu₁ : u₁ ≫ f₁ = fU) (hu₂ : u₂ ≫ f₂ = fU)
     (hU₁ : IsCompact (u₁.opensRange : Set X₁)) (hU₂ : IsCompact (u₂.opensRange : Set X₂)) :
     ∃ (Z : Scheme.{u}) (s : U ⟶ Z) (q₁ : Z ⟶ X₁) (q₂ : Z ⟶ X₂),
-      IsOpenImmersion s ∧
-      ∃ hq : q₁ ≫ f₁ = q₂ ≫ f₂,
+      ∃ (_ : IsOpenImmersion s) (hq : q₁ ≫ f₁ = q₂ ≫ f₂),
         IsClosedImmersion (pullback.lift q₁ q₂ hq) ∧
           s ≫ q₁ = u₁ ∧ s ≫ q₂ = u₂ ∧
-            IsIso (pullback.snd q₁ u₁.opensRange.ι) ∧
-              IsIso (pullback.snd q₂ u₂.opensRange.ι) ∧
+            s.opensRange = q₁ ⁻¹ᵁ u₁.opensRange ∧ s.opensRange = q₂ ⁻¹ᵁ u₂.opensRange ∧
+              IsIso (q₁ ∣_ u₁.opensRange) ∧ IsIso (q₂ ∣_ u₂.opensRange) ∧
                 IsSeparated q₁ ∧ IsSeparated q₂ ∧ QuasiCompact q₁ ∧ QuasiCompact q₂ ∧
                   LocallyOfFiniteType q₁ ∧ LocallyOfFiniteType q₂ := by
   have hgraph : u₁ ≫ f₁ = u₂ ≫ f₂ := by rw [hu₁, hu₂]
   have himm : IsImmersion (pullback.lift u₁ u₂ hgraph) :=
     DCAG.AmpleProjectiveImmersion.isImmersion_lift u₁ u₂ hgraph
-  have hu₁qc : QuasiCompact u₁ := by
-    have h : QuasiCompact (u₁ ≫ f₁) := by
-      rw [hu₁]
-      infer_instance
-    exact QuasiCompact.of_comp u₁ f₁
+  have : QuasiCompact (u₁ ≫ f₁) := hu₁ ▸ ‹QuasiCompact fU›
+  have : QuasiCompact u₁ := QuasiCompact.of_comp u₁ f₁
   have hgfst : pullback.lift u₁ u₂ hgraph ≫ pullback.fst f₁ f₂ = u₁ := pullback.lift_fst _ _ _
   have hgsnd : pullback.lift u₁ u₂ hgraph ≫ pullback.snd f₁ f₂ = u₂ := pullback.lift_snd _ _ _
   have hgqc : QuasiCompact (pullback.lift u₁ u₂ hgraph) := by
-    have h : QuasiCompact (pullback.lift u₁ u₂ hgraph ≫ pullback.fst f₁ f₂) := by
-      rw [hgfst]
-      exact hu₁qc
+    have : QuasiCompact (pullback.lift u₁ u₂ hgraph ≫ pullback.fst f₁ f₂) := by rwa [hgfst]
     exact QuasiCompact.of_comp _ (pullback.fst f₁ f₂)
+  have h₁ := isIso_pullback_snd_imageι_comp (pullback.fst f₁ f₂) u₁ hU₁ _ hgfst
+  have h₂ := isIso_pullback_snd_imageι_comp (pullback.snd f₁ f₂) u₂ hU₂ _ hgsnd
+  have hs₁ : (pullback.lift u₁ u₂ hgraph).toImage ≫
+      (pullback.lift u₁ u₂ hgraph).imageι ≫ pullback.fst f₁ f₂ = u₁ := by simp
+  have hs₂ : (pullback.lift u₁ u₂ hgraph).toImage ≫
+      (pullback.lift u₁ u₂ hgraph).imageι ≫ pullback.snd f₁ f₂ = u₂ := by simp
   refine ⟨(pullback.lift u₁ u₂ hgraph).image, (pullback.lift u₁ u₂ hgraph).toImage,
     (pullback.lift u₁ u₂ hgraph).imageι ≫ pullback.fst f₁ f₂,
     (pullback.lift u₁ u₂ hgraph).imageι ≫ pullback.snd f₁ f₂, inferInstance,
-    by simp only [Category.assoc, pullback.condition], ?_, ?_, ?_, ?_, ?_,
+    by simp only [Category.assoc, pullback.condition], ?_, hs₁, hs₂,
+    opensRange_eq_preimage_of_isIso_pullbackSnd _ _ u₁ hs₁,
+    opensRange_eq_preimage_of_isIso_pullbackSnd _ _ u₂ hs₂,
+    (isIso_morphismRestrict_iff_isIso_pullback_snd _ _).mpr h₁,
+    (isIso_morphismRestrict_iff_isIso_pullback_snd _ _).mpr h₂,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance⟩
-  · have hc : pullback.lift
-        ((pullback.lift u₁ u₂ hgraph).imageι ≫ pullback.fst f₁ f₂)
-        ((pullback.lift u₁ u₂ hgraph).imageι ≫ pullback.snd f₁ f₂)
-        (by simp only [Category.assoc, pullback.condition]) =
-        (pullback.lift u₁ u₂ hgraph).imageι := by
-      apply pullback.hom_ext <;>
-        simp
-    rw [hc]
-    infer_instance
-  · rw [← Category.assoc, Scheme.Hom.toImage_imageι, hgfst]
-  · rw [← Category.assoc, Scheme.Hom.toImage_imageι, hgsnd]
-  · exact isIso_pullback_snd_imageι_comp (pullback.fst f₁ f₂) u₁ hU₁ _ hgfst
-  · exact isIso_pullback_snd_imageι_comp (pullback.snd f₁ f₂) u₂ hU₂ _ hgsnd
+  convert (inferInstance : IsClosedImmersion (pullback.lift u₁ u₂ hgraph).imageι)
+  ext <;> simp
 
-/-- **[Stacks, Tag 080N] for a pair.** Two `V`-admissible blowups of a scheme are dominated by a
-single `V`-admissible blowup, by blowups admissible relative to the inverse images of `V`. -/
-theorem exists_common_isAdmissibleBlowup_pair {Z T₁ T₂ : Scheme.{u}} (V : Z.Opens)
+/-- Two `V`-admissible blowups of a scheme are dominated by a third one, by admissible blowups. -/
+private theorem exists_common_isAdmissibleBlowup_pair {Z T₁ T₂ : Scheme.{u}} (V : Z.Opens)
     (t₁ : T₁ ⟶ Z) (t₂ : T₂ ⟶ Z)
     (h₁ : DCAG.Blowup.IsAdmissibleBlowup V t₁)
     (h₂ : DCAG.Blowup.IsAdmissibleBlowup V t₂) :
@@ -211,11 +198,36 @@ theorem exists_common_isAdmissibleBlowup_pair {Z T₁ T₂ : Scheme.{u}} (V : Z.
     (fun b => match b with | false => h₂ | true => h₁)
   exact ⟨W, d, c true, c false, hd, hc true, hc false, hca true, hca false⟩
 
-/-- **Stacks Project, Tag 0F3X.** Let `S` be a quasi-compact and quasi-separated scheme and let
-`u₁ : U ⟶ X₁` and `u₂ : U ⟶ X₂` be open immersions of schemes over `S`, with `U`, `X₁` and `X₂`
-of finite type and separated over `S`. Then there is a commutative diagram of schemes over `S`
-in which `Xᵢ' ⟶ Xᵢ` is a `U`-admissible blowup, `Xᵢ' ⟶ X` is an open immersion, and `X` is
-separated and of finite type over `S`. -/
+/-- Let `q₁ : Z ⟶ X₁` and `q₂ : Z ⟶ X₂` be isomorphisms over the opens `V₁` and `V₂`, with the same
+inverse image in `Z`.  Some admissible blowup of `Z` is an open subscheme of admissible blowups of
+`X₁` and of `X₂`. -/
+private theorem exists_common_extension {Z X₁ X₂ : Scheme.{u}} [CompactSpace Z] [CompactSpace X₁]
+    [CompactSpace X₂] [QuasiSeparatedSpace X₁] [QuasiSeparatedSpace X₂] (q₁ : Z ⟶ X₁)
+    (q₂ : Z ⟶ X₂) [IsSeparated q₁] [LocallyOfFiniteType q₁] [QuasiCompact q₁] [IsSeparated q₂]
+    [LocallyOfFiniteType q₂] [QuasiCompact q₂] {V₁ : X₁.Opens} {V₂ : X₂.Opens}
+    (hV₁ : IsCompact (V₁ : Set X₁)) (hV₂ : IsCompact (V₂ : Set X₂)) [IsIso (q₁ ∣_ V₁)]
+    [IsIso (q₂ ∣_ V₂)] {V : Z.Opens} (h₁ : V = q₁ ⁻¹ᵁ V₁) (h₂ : V = q₂ ⁻¹ᵁ V₂) :
+    ∃ (W Y₁ Y₂ : Scheme.{u}) (c : W ⟶ Z) (d₁ : Y₁ ⟶ X₁) (d₂ : Y₂ ⟶ X₂) (l₁ : W ⟶ Y₁) (l₂ : W ⟶ Y₂),
+      DCAG.Blowup.IsAdmissibleBlowup V c ∧ DCAG.Blowup.IsAdmissibleBlowup V₁ d₁ ∧
+        DCAG.Blowup.IsAdmissibleBlowup V₂ d₂ ∧ IsOpenImmersion l₁ ∧ IsOpenImmersion l₂ ∧
+          l₁ ≫ d₁ = c ≫ q₁ ∧ l₂ ≫ d₂ = c ≫ q₂ := by
+  obtain ⟨B₁, b₁, O₁, t₁, hb₁, ht₁, hO₁⟩ :=
+    exists_isAdmissibleBlowup_isOpenImmersion_of_isIso q₁ V₁ hV₁
+  obtain ⟨B₂, b₂, O₂, t₂, hb₂, ht₂, hO₂⟩ :=
+    exists_isAdmissibleBlowup_isOpenImmersion_of_isIso q₂ V₂ hV₂
+  obtain ⟨W, c, c₁, c₂, hc, hc₁, hc₂, hca₁, hca₂⟩ :=
+    exists_common_isAdmissibleBlowup_pair V t₁ t₂ (h₁ ▸ ht₁) (h₂ ▸ ht₂)
+  obtain ⟨Y₁, d₁, l₁, hd₁, hl₁, h₁⟩ :=
+    exists_extension_of_isAdmissibleBlowup hV₁ hb₁ ht₁ hO₁ c₁ (h₁ ▸ hca₁)
+  obtain ⟨Y₂, d₂, l₂, hd₂, hl₂, h₂⟩ :=
+    exists_extension_of_isAdmissibleBlowup hV₂ hb₂ ht₂ hO₂ c₂ (h₂ ▸ hca₂)
+  exact ⟨W, Y₁, Y₂, c, d₁, d₂, l₁, l₂, hc, hd₁, hd₂, hl₁, hl₂, by rw [h₁, reassoc_of% hc₁],
+    by rw [h₂, reassoc_of% hc₂]⟩
+
+/-- Let `u₁ : U ⟶ X₁` and `u₂ : U ⟶ X₂` be open immersions of schemes separated and of finite type
+over a quasi-compact and quasi-separated scheme `S`.  There are `U`-admissible blowups of `X₁` and
+`X₂` and a scheme `X`, separated and of finite type over `S`, that contains both as open subschemes,
+compatibly with `U`. -/
 @[stacks 0F3X]
 theorem exists_common_isAdmissibleBlowup_isOpenImmersion {S U X₁ X₂ : Scheme.{u}}
     [CompactSpace S] [QuasiSeparatedSpace S]
@@ -235,154 +247,31 @@ theorem exists_common_isAdmissibleBlowup_isOpenImmersion {S U X₁ X₂ : Scheme
               (v₁ ≫ b₁ = u₁) ∧ (v₂ ≫ b₂ = u₂) ∧
                 (v₁ ≫ j₁ = v) ∧ (v₂ ≫ j₂ = v) ∧
                   (b₁ ≫ f₁ = j₁ ≫ f) ∧ (b₂ ≫ f₂ = j₂ ≫ f) ∧ (v ≫ f = fU) := by
-  have _ : CompactSpace U := QuasiCompact.compactSpace_of_compactSpace fU
-  have _ : CompactSpace X₁ := QuasiCompact.compactSpace_of_compactSpace f₁
-  have _ : CompactSpace X₂ := QuasiCompact.compactSpace_of_compactSpace f₂
-  have _ : QuasiSeparatedSpace X₁ := quasiSeparatedSpace_of_quasiSeparated f₁
-  have _ : QuasiSeparatedSpace X₂ := quasiSeparatedSpace_of_quasiSeparated f₂
+  have := QuasiCompact.compactSpace_of_compactSpace fU
+  have := QuasiCompact.compactSpace_of_compactSpace f₁
+  have := QuasiCompact.compactSpace_of_compactSpace f₂
+  have := quasiSeparatedSpace_of_quasiSeparated f₁
+  have := quasiSeparatedSpace_of_quasiSeparated f₂
   have hU₁ : IsCompact (u₁.opensRange : Set X₁) := isCompact_range u₁.continuous
   have hU₂ : IsCompact (u₂.opensRange : Set X₂) := isCompact_range u₂.continuous
-  obtain ⟨Z, s, q₁, q₂, hsoi, hq, hZclosed, hs₁, hs₂, his₁, his₂,
-    hsep₁, hsep₂, hqc₁, hqc₂, hlft₁, hlft₂⟩ :=
+  obtain ⟨Z, s, q₁, q₂, _, hq, _, hs₁, hs₂, hr₁, hr₂, _, _, _, _, _, _, _, _⟩ :=
     exists_graphImage_isIso_pullbackSnd fU f₁ f₂ u₁ u₂ hu₁ hu₂ hU₁ hU₂
-  have _ : IsOpenImmersion s := hsoi
-  have _ : IsSeparated q₁ := hsep₁
-  have _ : IsSeparated q₂ := hsep₂
-  have _ : QuasiCompact q₁ := hqc₁
-  have _ : QuasiCompact q₂ := hqc₂
-  have _ : LocallyOfFiniteType q₁ := hlft₁
-  have _ : LocallyOfFiniteType q₂ := hlft₂
-  have _ : IsIso (pullback.snd q₁ u₁.opensRange.ι) := his₁
-  have _ : IsIso (pullback.snd q₂ u₂.opensRange.ι) := his₂
-  have _ : CompactSpace Z := QuasiCompact.compactSpace_of_compactSpace q₁
-  have _ : IsClosedImmersion (pullback.lift q₁ q₂ hq) := hZclosed
-  -- The two projections are isomorphisms over the images of `U`.
-  have _ : IsIso (q₁ ∣_ u₁.opensRange) := isIso_morphismRestrict_of_isIso_pullback_snd _ _
-  have _ : IsIso (q₂ ∣_ u₂.opensRange) := isIso_morphismRestrict_of_isIso_pullback_snd _ _
-  -- Tag 081S on each projection.
-  obtain ⟨I₁, hI₁fp, hI₁disj, hb₁, hopen₁⟩ :=
-    exists_isAdmissibleBlowup_isOpenImmersion_strictTransform q₁ u₁.opensRange hU₁
-  obtain ⟨I₂, hI₂fp, hI₂disj, hb₂, hopen₂⟩ :=
-    exists_isAdmissibleBlowup_isOpenImmersion_strictTransform q₂ u₂.opensRange hU₂
-  have _ : IsOpenImmersion (strictTransformToBlowUp q₁ I₁) := hopen₁
-  have _ : IsOpenImmersion (strictTransformToBlowUp q₂ I₂) := hopen₂
-  -- The strict transforms are admissible blowups of `Z` relative to the image of `U`.
-  have hr₁ : s.opensRange = q₁ ⁻¹ᵁ u₁.opensRange :=
-    opensRange_eq_preimage_of_isIso_pullbackSnd s q₁ u₁ hs₁
-  have hr₂ : s.opensRange = q₂ ⁻¹ᵁ u₂.opensRange :=
-    opensRange_eq_preimage_of_isIso_pullbackSnd s q₂ u₂ hs₂
-  have hat₁ : DCAG.Blowup.IsAdmissibleBlowup s.opensRange
-      ((DCAG.StrictTransform.ideal q₁ (blowUpToBase I₁)
-        (exceptionalIdeal I₁)).subschemeι ≫ pullback.fst q₁ (blowUpToBase I₁)) := by
-    rw [hr₁]
-    exact isAdmissibleBlowup_strictTransformToSource q₁ u₁.opensRange I₁ hI₁fp hI₁disj
-  have hat₂ : DCAG.Blowup.IsAdmissibleBlowup s.opensRange
-      ((DCAG.StrictTransform.ideal q₂ (blowUpToBase I₂)
-        (exceptionalIdeal I₂)).subschemeι ≫ pullback.fst q₂ (blowUpToBase I₂)) := by
-    rw [hr₂]
-    exact isAdmissibleBlowup_strictTransformToSource q₂ u₂.opensRange I₂ hI₂fp hI₂disj
-  -- Read the strict transforms as the opens of the blowups they embed onto.
-  have hV₁ := DCAG.Blowup.IsAdmissibleBlowup.comp_iso hat₁
-    (strictTransformToBlowUp q₁ I₁).isoOpensRange.symm
-  have hV₂ := DCAG.Blowup.IsAdmissibleBlowup.comp_iso hat₂
-    (strictTransformToBlowUp q₂ I₂).isoOpensRange.symm
-  -- A common dominating blowup of `Z`.
-  obtain ⟨W, c, c₁, c₂, hc, hc₁, hc₂, hca₁, hca₂⟩ :=
-    exists_common_isAdmissibleBlowup_pair s.opensRange _ _ hV₁ hV₂
-  -- The two opens of the blowups lie over `Z` through the blowup morphisms.
-  have hVq₁ := isoOpensRange_symm_comp_strictTransform_comp q₁ I₁
-  have hVq₂ := isoOpensRange_symm_comp_strictTransform_comp q₂ I₂
-  -- Properness and compactness of the pieces.
-  have _ : IsProper (blowUpToBase I₁) := hb₁.isProper
-  have _ : IsProper (blowUpToBase I₂) := hb₂.isProper
-  have _ : CompactSpace (blowUp I₁) :=
-    QuasiCompact.compactSpace_of_compactSpace (blowUpToBase I₁)
-  have _ : CompactSpace (blowUp I₂) :=
-    QuasiCompact.compactSpace_of_compactSpace (blowUpToBase I₂)
-  have _ : QuasiSeparatedSpace (blowUp I₁) :=
-    quasiSeparatedSpace_of_quasiSeparated (blowUpToBase I₁)
-  have _ : QuasiSeparatedSpace (blowUp I₂) :=
-    quasiSeparatedSpace_of_quasiSeparated (blowUpToBase I₂)
-  have _ : IsProper ((DCAG.StrictTransform.ideal q₁ (blowUpToBase I₁)
-      (exceptionalIdeal I₁)).subschemeι ≫ pullback.fst q₁ (blowUpToBase I₁)) := hat₁.isProper
-  have _ : IsProper ((DCAG.StrictTransform.ideal q₂ (blowUpToBase I₂)
-      (exceptionalIdeal I₂)).subschemeι ≫ pullback.fst q₂ (blowUpToBase I₂)) := hat₂.isProper
-  have _ : CompactSpace (DCAG.StrictTransform.scheme q₁ (blowUpToBase I₁)
-      (exceptionalIdeal I₁)) :=
-    QuasiCompact.compactSpace_of_compactSpace
-      ((DCAG.StrictTransform.ideal q₁ (blowUpToBase I₁)
-        (exceptionalIdeal I₁)).subschemeι ≫ pullback.fst q₁ (blowUpToBase I₁))
-  have _ : CompactSpace (DCAG.StrictTransform.scheme q₂ (blowUpToBase I₂)
-      (exceptionalIdeal I₂)) :=
-    QuasiCompact.compactSpace_of_compactSpace
-      ((DCAG.StrictTransform.ideal q₂ (blowUpToBase I₂)
-        (exceptionalIdeal I₂)).subschemeι ≫ pullback.fst q₂ (blowUpToBase I₂))
-  have hVc₁ : IsCompact (((strictTransformToBlowUp q₁ I₁).opensRange) : Set (blowUp I₁)) :=
-    isCompact_range (strictTransformToBlowUp q₁ I₁).continuous
-  have hVc₂ : IsCompact (((strictTransformToBlowUp q₂ I₂).opensRange) : Set (blowUp I₂)) :=
-    isCompact_range (strictTransformToBlowUp q₂ I₂).continuous
-  have hUB₁ : IsCompact ((blowUpToBase I₁ ⁻¹ᵁ u₁.opensRange : (blowUp I₁).Opens) :
-      Set (blowUp I₁)) :=
-    QuasiCompact.isCompact_preimage (f := blowUpToBase I₁) _ u₁.opensRange.2 hU₁
-  have hUB₂ : IsCompact ((blowUpToBase I₂ ⁻¹ᵁ u₂.opensRange : (blowUp I₂).Opens) :
-      Set (blowUp I₂)) :=
-    QuasiCompact.isCompact_preimage (f := blowUpToBase I₂) _ u₂.opensRange.2 hU₂
-  -- Tag 080M: extend the two blowups from the opens to the whole blowups of `Xᵢ`.
-  have hca₁' := isAdmissibleBlowup_preimage_strictTransform q₁ I₁ u₁.opensRange _ hr₁ c₁ hca₁
-  have hca₂' := isAdmissibleBlowup_preimage_strictTransform q₂ I₂ u₂.opensRange _ hr₂ c₂ hca₂
-  obtain ⟨Y₁, d₁, hd₁, k₁, hk₁⟩ := DCAG.Blowup.exists_admissibleBlowup_isPullback
-    (blowUpToBase I₁ ⁻¹ᵁ u₁.opensRange) (strictTransformToBlowUp q₁ I₁).opensRange
-    hUB₁ hVc₁ c₁ hca₁'
-  obtain ⟨Y₂, d₂, hd₂, k₂, hk₂⟩ := DCAG.Blowup.exists_admissibleBlowup_isPullback
-    (blowUpToBase I₂ ⁻¹ᵁ u₂.opensRange) (strictTransformToBlowUp q₂ I₂).opensRange
-    hUB₂ hVc₂ c₂ hca₂'
-  have _ : IsOpenImmersion k₁ :=
-    MorphismProperty.of_isPullback (P := @IsOpenImmersion) hk₁ inferInstance
-  have _ : IsOpenImmersion k₂ :=
-    MorphismProperty.of_isPullback (P := @IsOpenImmersion) hk₂ inferInstance
-  -- Tag 080L: the composites are `U`-admissible blowups of `Xᵢ`.
-  have hbd₁ : DCAG.Blowup.IsAdmissibleBlowup u₁.opensRange (d₁ ≫ blowUpToBase I₁) :=
-    DCAG.Blowup.IsAdmissibleBlowup.comp u₁.opensRange (blowUpToBase I₁) d₁ hb₁ hd₁
-  have hbd₂ : DCAG.Blowup.IsAdmissibleBlowup u₂.opensRange (d₂ ≫ blowUpToBase I₂) :=
-    DCAG.Blowup.IsAdmissibleBlowup.comp u₂.opensRange (blowUpToBase I₂) d₂ hb₂ hd₂
-  have _ : IsProper (d₁ ≫ blowUpToBase I₁) := hbd₁.isProper
-  have _ : IsProper (d₂ ≫ blowUpToBase I₂) := hbd₂.isProper
-  have _ : CompactSpace Y₁ :=
-    QuasiCompact.compactSpace_of_compactSpace (d₁ ≫ blowUpToBase I₁)
-  have _ : CompactSpace Y₂ :=
-    QuasiCompact.compactSpace_of_compactSpace (d₂ ≫ blowUpToBase I₂)
-  have _ : IsProper c := hc.isProper
-  have hkc₁ : k₁ ≫ (d₁ ≫ blowUpToBase I₁) = c ≫ q₁ := by
-    rw [← Category.assoc, ← hk₁.w, Category.assoc, ← hVq₁, ← Category.assoc, hc₁]
-  have hkc₂ : k₂ ≫ (d₂ ≫ blowUpToBase I₂) = c ≫ q₂ := by
-    rw [← Category.assoc, ← hk₂.w, Category.assoc, ← hVq₂, ← Category.assoc, hc₂]
-  -- Tag 01W6: the common open stays closed in the fibre product of the two blowups.
-  obtain ⟨hw, hclosed⟩ := isClosedImmersion_lift_of_isProper f₁ f₂ q₁ q₂ hq
-    (d₁ ≫ blowUpToBase I₁) (d₂ ≫ blowUpToBase I₂) c k₁ k₂ hkc₁ hkc₂
-  -- The section of the dominating blowup over the image of `U`.
+  have := QuasiCompact.compactSpace_of_compactSpace q₁
+  obtain ⟨W, Y₁, Y₂, c, d₁, d₂, l₁, l₂, hc, hd₁, hd₂, _, _, hl₁, hl₂⟩ :=
+    exists_common_extension q₁ q₂ hU₁ hU₂ hr₁ hr₂
+  have : IsProper c := hc.isProper
+  have : IsProper d₁ := hd₁.isProper
+  have : IsProper d₂ := hd₂.isProper
+  obtain ⟨hw, hclosed⟩ := isClosedImmersion_lift_of_isProper f₁ f₂ q₁ q₂ hq d₁ d₂ c l₁ l₂ hl₁ hl₂
   obtain ⟨v, hv⟩ := exists_section_of_isAdmissibleBlowup hc s le_rfl
-  -- Glue the two blowups of `Xᵢ` along `W`.
-  have _ : CompactSpace (SpanGlue.glued k₁ k₂) := SpanGlue.compactSpace_glued k₁ k₂
-  refine ⟨Y₁, Y₂, SpanGlue.glued k₁ k₂, d₁ ≫ blowUpToBase I₁, d₂ ≫ blowUpToBase I₂,
-    SpanGlue.ι₁ k₁ k₂, SpanGlue.ι₂ k₁ k₂, v ≫ k₁, v ≫ k₂, v ≫ k₁ ≫ SpanGlue.ι₁ k₁ k₂,
-    SpanGlue.desc k₁ k₂ ((d₁ ≫ blowUpToBase I₁) ≫ f₁) ((d₂ ≫ blowUpToBase I₂) ≫ f₂) hw,
-    hbd₁, hbd₂, inferInstance, inferInstance,
-    SpanGlue.locallyOfFiniteType_desc k₁ k₂ _ _ hw, inferInstance,
-    SpanGlue.isSeparated_desc k₁ k₂ _ _ hw hclosed, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [Category.assoc, hkc₁, ← Category.assoc, hv, hs₁]
-  · rw [Category.assoc, hkc₂, ← Category.assoc, hv, hs₂]
-  · exact Category.assoc _ _ _
-  · rw [Category.assoc, ← SpanGlue.glue_condition k₁ k₂]
-  · exact (SpanGlue.ι₁_desc k₁ k₂ _ _ hw).symm
-  · exact (SpanGlue.ι₂_desc k₁ k₂ _ _ hw).symm
-  · calc (v ≫ k₁ ≫ SpanGlue.ι₁ k₁ k₂) ≫
-          SpanGlue.desc k₁ k₂ ((d₁ ≫ blowUpToBase I₁) ≫ f₁)
-            ((d₂ ≫ blowUpToBase I₂) ≫ f₂) hw
-        = (v ≫ k₁ ≫ (d₁ ≫ blowUpToBase I₁)) ≫ f₁ := by
-          simp only [Category.assoc, SpanGlue.ι₁_desc]
-      _ = ((v ≫ c) ≫ q₁) ≫ f₁ := by rw [hkc₁, ← Category.assoc]
-      _ = fU := by rw [hv, hs₁, hu₁]
+  have := QuasiCompact.compactSpace_of_compactSpace d₁
+  have := QuasiCompact.compactSpace_of_compactSpace d₂
+  obtain ⟨X, j₁, j₂, f, hj₁', hj₂', hf, hf', hf'', hj, hj₁, hj₂⟩ :=
+    exists_glued_of_isClosedImmersion_lift (d₁ ≫ f₁) (d₂ ≫ f₂) l₁ l₂ hw hclosed
+  exact ⟨Y₁, Y₂, X, d₁, d₂, j₁, j₂, v ≫ l₁, v ≫ l₂, v ≫ l₁ ≫ j₁, f, hd₁, hd₂, hj₁', hj₂', hf, hf',
+    hf'', by rw [Category.assoc, hl₁, reassoc_of% hv, hs₁],
+    by rw [Category.assoc, hl₂, reassoc_of% hv, hs₂], Category.assoc _ _ _,
+    by rw [Category.assoc, hj], hj₁.symm, hj₂.symm,
+    by simp only [Category.assoc, hj₁, reassoc_of% hl₁, reassoc_of% hv, reassoc_of% hs₁, hu₁]⟩
 
 end AlgebraicGeometry
-
-end

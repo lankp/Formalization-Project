@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/EtaSheafFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
-public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheafQuasiIso
+public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceFiniteFamilies
 
 /-!
@@ -65,8 +66,6 @@ universe u v w
 
 namespace DCAG.IdealTorsion.Eta
 
-/-! ## The subcategory of `I`-torsion-free modules -/
-
 section Subcategory
 
 variable (X : RingedSpace.{u})
@@ -76,8 +75,6 @@ local notation "𝒪" => SheafOfModules.unit Oₓ
 
 end Subcategory
 
-/-! ## The décalage as a functor on complexes of torsion-free modules -/
-
 section Functoriality
 
 variable (X : RingedSpace.{u})
@@ -85,28 +82,29 @@ variable (X : RingedSpace.{u})
 local notation "Oₓ" => (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)
 local notation "𝒪" => SheafOfModules.unit Oₓ
 
+/-- Tensoring on the right by an invertible sheaf of modules is an equivalence. -/
+private instance isEquivalence_tensorRight (I : SheafOfModules.{u} Oₓ)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj
+      ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).property I] :
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨X.sheaf.obj, X.sheaf.property⟩).flip.obj I).IsEquivalence :=
+  DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.sheaf.obj
+    ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).property I
+
 /-- Twisting by an ideal power is an equivalence, hence preserves binary biproducts, hence is
 additive. -/
 private instance tensorPowerFunctor_additive (I : SheafOfModules.{u} Oₓ)
     [DCAG.SheafOfModules.IsInvertible X.sheaf.obj
       ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).property I]
     (n : ℤ) :
-    (DCAG.SheafOfModules.Invertible.tensorPowerEquivalence X.sheaf.obj
+    (DCAG.SheafOfModules.TensorPower.tensorPowerEquivalence X.sheaf.obj
       ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).property I n).functor.Additive :=
   have _h : Limits.PreservesBinaryBiproducts
-      (DCAG.SheafOfModules.Invertible.tensorPowerEquivalence X.sheaf.obj
+      (DCAG.SheafOfModules.TensorPower.tensorPowerEquivalence X.sheaf.obj
         ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).property I n).functor :=
     Limits.preservesBinaryBiproducts_of_preservesBinaryProducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
-/-! The degree-`n` term of `η_I F` is a categorical fibre product whose definition this module
-may not unfold, so a composite mixing `(η_I F).X n` with the projections of that fibre product
-is type-correct only at `default` transparency.  The functoriality of the décalage is therefore
-proved one degree at a time at the `etaTerm` spelling, where every object is a fibre product,
-and crossed to `η_I F` by `exact`, which elaborates at that transparency. -/
-
 end Functoriality
 
 end DCAG.IdealTorsion.Eta
-
-end

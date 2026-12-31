@@ -2,150 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedSheaf/EmbeddedPointStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.ShortExact
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Support
 public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
-public import SchemeTheory.Varieties.EulerCharDirectSum.Basic
 public import SchemeTheory.Divisors.TwistedSheaf.Exactness
 public import SchemeTheory.Divisors.TwistedSheaf.NowhereDenseDrop
+public import SchemeTheory.Varieties.EulerCharDirectSum.Basic
 public import SchemeTheory.Varieties.TwistedSheaf.ZeroDimensionalTensor
-public import Preliminaries.SheavesOfModules.Exactness
-public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.ShortExact
 
 /-!
-# Removing embedded associated points from the inductive step of Tag 0BEM
+# The first difference of the Euler characteristic of twists
 
-The induction of [Stacks, Tag 0BEM](https://stacks.math.columbia.edu/tag/0BEM) is driven by the
-first difference of the Euler characteristic in one twisting direction, and
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hstep` reduces the tag to exactly that
-difference identity: for every coherent `𝒢` of positive-dimensional support and every direction
-`i`, two coherent sheaves `𝒢₁`, `𝒢₂` of strictly smaller support dimension with
-
-  `χ(𝒢 ⊗ 𝓛ᵢ ⊗ twist) - χ(𝒢 ⊗ twist) = χ(𝒢₁ ⊗ twist) - χ(𝒢₂ ⊗ twist)`.
-
-The source produces that identity only after two reductions, and this file performs the first of
-them: **the removal of embedded associated points.** Given the identity for every coherent sheaf
-*without* embedded associated points, it is supplied for every coherent sheaf.
-
-The reduction is the source's first paragraph. [Stacks, Tag 02OL] gives a coherent subsheaf
-`𝒦 ⊆ 𝒢` whose support is nowhere dense in `Supp 𝒢` and whose quotient `𝒬 = 𝒢/𝒦` has the *same*
-support and *no* embedded associated points. Additivity of the Euler characteristic along
-`0 ⟶ 𝒦 ⟶ 𝒢 ⟶ 𝒬 ⟶ 0` splits the first difference of `𝒢` into the first difference of `𝒦` and
-that of `𝒬`; the one for `𝒦` is `χ(𝒦 ⊗ 𝓛ᵢ ⊗ twist) - χ(𝒦 ⊗ twist)` by definition, and the one
-for `𝒬` is the hypothesis. The four terms are then merged into two by a biproduct, whose Euler
-characteristic is additive by the same lemma applied to the split sequence
-`0 ⟶ 𝒜 ⟶ 𝒜 ⊞ ℬ ⟶ ℬ ⟶ 0`.
-
-**Why this works at the level of the difference identity and not at the level of the two short
-exact sequences.** `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_differenceSequences`
-asks for two short exact sequences with a *common first term*. Replacing `𝒢` by `𝒬` and pulling
-the two sequences back along `𝒢 ⟶ 𝒬` restores the middle terms but makes the two first terms an
-extension of `ℐ𝒬` by `𝒦` and an extension of `ℐ𝒬 ⊗ 𝓛ᵢ` by `𝒦 ⊗ 𝓛ᵢ`, which are not isomorphic,
-so the common-first-term binder fails. The difference identity asks for no common first term,
-and the source likewise discharges `𝒦` through Euler characteristics rather than through
-sequences — by its induction hypothesis, which the identity's own strictly-smaller-support
-binders make available to the driver.
-
-## The descent measure is carried in its nowhere-dense form
-
-`AlgebraicGeometry.IsTwistDifferenceStep` asks for the two output sheaves to have support
-nowhere dense in `Supp 𝒢` rather than merely of strictly smaller `AlgebraicGeometry.natDimSupp`.
-The strict inequality is recovered from it by
-`AlgebraicGeometry.natDimSupp_lt_natDimSupp_of_isNowhereDense`, so this is a *stronger*
-hypothesis; it is the right one for two independent reasons.
-
-* It is what the geometry supplies. The two third terms of [Stacks, Tag 02P2] are supported on
-  a nowhere dense closed subset (`AlgebraicGeometry.denominatorBadLocus_isNowhereDense`), and
-  nowhere density is what `AlgebraicGeometry.natDimSupp_lt_natDimSupp_of_isNowhereDense`
-  consumes; the `natDimSupp` inequality is a consequence that the supplier computes and discards.
-* It is what the merge needs. A strict drop in `natDimSupp` is not stable under union: a closed
-  subset of `Supp 𝒢` can contain a whole low-dimensional irreducible component of `Supp 𝒢` and
-  still have strictly smaller dimension, so two sheaves of strictly smaller support dimension
-  can have a biproduct whose support is not of strictly smaller dimension unless the dimension
-  of a union of closed sets is known to be the maximum — a statement the library does not have.
-  Nowhere density *is* stable under finite unions (`IsNowhereDense.union`), which is exactly what
-  the biproduct step consumes.
+For a coherent sheaf `𝒢` on a proper scheme over a field and invertible sheaves `𝓛ᵢ`, the first
+difference of `χ(𝒢 ⊗ 𝓛^n)` in the direction `i` is `χ(𝒢₁ ⊗ 𝓛^n) - χ(𝒢₂ ⊗ 𝓛^n)` with coherent
+sheaves of smaller support.
 
 ## Main definitions
 
-* `AlgebraicGeometry.biprodModules`: `𝒜 ⊞ ℬ` at the declared type `X.Modules`.
-* `AlgebraicGeometry.IsTwistDifferenceStep`: the inductive step of [Stacks, Tag 0BEM] restricted
-  to the sheaves satisfying a predicate, with the support-dimension drops in their nowhere-dense
-  form.
+* `AlgebraicGeometry.IsTwistDifferenceStep`: this statement, for the sheaves with a given property.
+* `AlgebraicGeometry.biprodModules`: the direct sum of two modules.
 
 ## Main results
 
-The elided prefix is `AlgebraicGeometry`.
-
-* `supp_subset_of_mono`: the support of a submodule lies in the support of the module.
-* `supp_subset_union_of_shortExact`: the support of the middle term of a short exact sequence
-  lies in the union of the supports of the outer terms.
-* `supp_biprodModules_subset`: the support of a biproduct lies in the union of the supports.
-* `eulerCharacteristic_twistedSheaf_biprodModules`: the Euler characteristic of the twists of a
-  biproduct is additive, given [Stacks, Tag 02O6].
-* `isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints`: **the removal of embedded associated
-  points**, at the level of the inductive step, carrying any side condition on the sheaf that is
-  determined by its support.
-* `exists_eulerPolynomial_twistedSheaf_of_hasNoEmbeddedAssociatedPointsStep`: **[Stacks, Tag
-  0BEM] from [Stacks, Tag 02O6] and the inductive step for sheaves with no embedded associated
-  points.**
-
-## What Tag 0BEM still owes after this file
-
-`hfin`, which is [Stacks, Tag 02O6], and nothing else. Note that it is *not* a hypothesis of
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hstep`: the Euler characteristic is a
-junk-value definition, so finiteness is absent from the tag's statement, and Tag 02O6 enters only
-through the additivity used to assemble the difference identity — here and in
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_differenceSequences`.
-
-The other hypothesis of
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hasNoEmbeddedAssociatedPointsStep` — the
-inductive step for a coherent sheaf with no embedded associated points, which is the source's
-second and third paragraphs — is supplied by
-`AlgebraicGeometry.isTwistDifferenceStep_hasNoEmbeddedAssociatedPoints`
-(`library/SchemeTheory/Divisors/TwistedSheaf/StepAssembly.lean`), so that
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_finiteDimensional_cohomology` there is
-Tag 0BEM's full conclusion from `hfin` alone. That assembly replaces the scheme by the
-scheme-theoretic support ([Stacks, Tag 02OM]) so that the sheaf acquires full support, applies
-[Stacks, Tag 02OZ] and [Stacks, Tag 02P2] there — through
-`AlgebraicGeometry.exists_differenceSequences_of_supp_eq_univ` — removes the embedded associated
-points downstairs with **this file's reduction at the side condition *full support***, and carries
-everything back along the closed immersion by [Stacks, Tag 089W] and the projection formula
-[Stacks, Tag 01E8]: the twisted Euler characteristic by
-`AlgebraicGeometry.eulerCharacteristic_twistedSheaf_pushforward_of_isClosedImmersion` (the
-projection formula folded over the twisting exponents, `pushforwardTwistedSheafIso`), and the three
-measures `AlgebraicGeometry.IsTwistDifferenceStep` descends on by
-`AlgebraicGeometry.supp_pushforward_of_isClosedImmersion`,
-`AlgebraicGeometry.natDimSupp_pushforward_of_isClosedImmersion` and
-`AlgebraicGeometry.isNowhereDense_preimage_val_supp_pushforward_iff`, all of
-`library/SchemeTheory/Divisors/TwistedSheaf/PushforwardTwist.lean`.
-
-## Implementation notes
-
-**Why `AlgebraicGeometry.biprodModules` exists.** `CategoryTheory.Limits.biprod` is used here
-inside the argument of `SheafOfModules.supp`, whose own module argument has type
-`SheafOfModules R` for an implicit `R`; elaborating `𝒜 ⊞ ℬ` against that expected type leaves
-`R` a metavariable and `HasBinaryBiproduct` is then not synthesized, since instance search is
-syntactic. A declared return type of `X.Modules` fixes `R` before the biproduct is elaborated.
-This is the same device as `AlgebraicGeometry.tensorModules` in
-`library/SchemeTheory/Varieties/TwistedSheaf/ZeroDimensionalTensor.lean`.
-
-**Why relative nowhere density is transported by a congruence lemma.** The quotient of
-[Stacks, Tag 02OL] has `Supp 𝒬 = Supp 𝒢` as a propositional equality of subsets of `X`, and the
-nowhere-density hypothesis mentions the subset in a *type* position, as the ambient space
-`↥(Supp 𝒬)`. Rewriting there fails the motive check — the two spellings of the category of
-sheaves of modules on a scheme are not definitionally equal at the `implicit` transparency level
-that `rw` uses. `AlgebraicGeometry.isNowhereDense_preimage_val_congr` states the transport with
-the two subsets as free variables, so it is discharged by `subst` once and applied by
-unification, with no motive formed at the use site.
-
-**No attribute for Tag 0BEM is attached**, and none for Tags 02OL, 02O6 or 02P2. Tag 0BEM's
-statement is unconditional, while everything below is conditional on `hfin` and on the restricted
-step; and the three support lemmas are not statements of a tag.
+* `AlgebraicGeometry.supp_subset_union_of_shortExact`: the support of an extension.
+* `AlgebraicGeometry.eulerCharacteristic_twistedSheaf_biprodModules`: `χ` of the twists of a direct
+  sum is the sum.
+* `AlgebraicGeometry.isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints`: the statement holds
+  for all sheaves if it does for those without embedded associated points.
+* `AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hasNoEmbeddedAssociatedPointsStep`:
+  then `χ(𝒢 ⊗ 𝓛^n)` is a polynomial in `n`.
 
 ## References
 
@@ -166,32 +55,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Supports of monomorphisms, short exact sequences and biproducts -/
+/-! ### Supports of short exact sequences and biproducts -/
 
-/-- **The support of a submodule lies in the support of the module.** A monomorphism of sheaves
-of modules is detected stalkwise, so its stalk maps are injective and a nonzero element of a
-stalk upstairs produces one downstairs. -/
-theorem supp_subset_of_mono {X : Scheme.{u}} {A B : X.Modules} (g : A ⟶ B) [Mono g] :
-    SheafOfModules.supp A ⊆ SheafOfModules.supp B := by
-  intro x hx
-  let T : ShortComplex X.Modules := ShortComplex.mk (0 : (0 : X.Modules) ⟶ A) g (by simp)
-  have hT : T.Exact := (T.exact_iff_mono (by simp [T])).2 ‹Mono g›
-  have hU := (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
-    X.ringCatSheaf T).mp hT x
-  have hUf : (AlgebraicGeometry.SheafOfModules.stalkShortComplex X.ringCatSheaf T x).f = 0 :=
-    Functor.map_zero
-      (AlgebraicGeometry.SheafOfModules.stalkAddCommGroupFunctor X.ringCatSheaf x) _ _
-  have hinj : Function.Injective (ConcreteCategory.hom
-      (AlgebraicGeometry.SheafOfModules.stalkShortComplex X.ringCatSheaf T x).g) :=
-    (AddCommGrpCat.mono_iff_injective _).mp
-      (((AlgebraicGeometry.SheafOfModules.stalkShortComplex X.ringCatSheaf T x).exact_iff_mono
-        hUf).1 hU)
-  obtain ⟨a, ha⟩ := hx
-  exact ⟨_, fun h => ha (hinj (h.trans (map_zero _).symm))⟩
-
-/-- **The support of the middle term of a short exact sequence lies in the union of the supports
-of the outer terms.** The sequence of stalks at a point is exact, so a stalk of the middle term
-killed in the third term comes from the first. -/
+/-- The support of the middle term of a short exact sequence lies in the union of the supports of
+the outer terms. -/
 theorem supp_subset_union_of_shortExact {X : Scheme.{u}} (S : ShortComplex X.Modules)
     (hS : S.ShortExact) :
     SheafOfModules.supp S.X₂ ⊆ SheafOfModules.supp S.X₁ ∪ SheafOfModules.supp S.X₃ := by
@@ -200,31 +67,24 @@ theorem supp_subset_union_of_shortExact {X : Scheme.{u}} (S : ShortComplex X.Mod
   have hex := (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
     X.ringCatSheaf S).mp hS.exact x
   have h1 : ∀ a : (AlgebraicGeometry.SheafOfModules.stalkShortComplex X.ringCatSheaf S x).X₁,
-      a = 0 := fun a => by by_contra ha; exact hxU (Or.inl ⟨a, ha⟩)
+      a = 0 := fun a ↦ by by_contra ha; exact hxU (Or.inl ⟨a, ha⟩)
   have h3 : ∀ a : (AlgebraicGeometry.SheafOfModules.stalkShortComplex X.ringCatSheaf S x).X₃,
-      a = 0 := fun a => by by_contra ha; exact hxU (Or.inr ⟨a, ha⟩)
+      a = 0 := fun a ↦ by by_contra ha; exact hxU (Or.inr ⟨a, ha⟩)
   obtain ⟨a, ha⟩ := hx
   obtain ⟨b, hb⟩ := (ShortComplex.ab_exact_iff _).mp hex a (h3 _)
   exact ha (hb.symm.trans (by rw [h1 b]; exact map_zero _))
 
-/-- **Transport of relative nowhere density along an equality of ambient subsets.** The two
-subsets are free variables, so the equality is discharged by `subst` here and the statement is
-applied by unification, with no rewrite motive formed at the use site. -/
+/-- If `S = S'`, a set whose trace on `S` is nowhere dense has a nowhere dense trace on `S'`. -/
 theorem isNowhereDense_preimage_val_congr {Y : Type*} [TopologicalSpace Y] {S S' : Set Y}
     (h : S = S') {T : Set Y}
     (hnd : IsNowhereDense ((Subtype.val : ↥S → Y) ⁻¹' T)) :
     IsNowhereDense ((Subtype.val : ↥S' → Y) ⁻¹' T) := by
   subst h; exact hnd
 
-/-- `𝒜 ⊞ ℬ` at the declared type `X.Modules`. The unascribed biproduct cannot be elaborated
-against the module argument of `SheafOfModules.supp`, whose sheaf of rings is implicit: instance
-search is syntactic and `HasBinaryBiproduct` is not found while that implicit is a metavariable.
-Compare `AlgebraicGeometry.tensorModules`. -/
+/-- The biproduct of two modules on a scheme. -/
 noncomputable abbrev biprodModules {X : Scheme.{u}} (A B : X.Modules) : X.Modules := A ⊞ B
 
-/-- **The support of a biproduct lies in the union of the supports**, by
-`AlgebraicGeometry.supp_subset_union_of_shortExact` applied to the split short exact sequence
-`0 ⟶ 𝒜 ⟶ 𝒜 ⊞ ℬ ⟶ ℬ ⟶ 0`. -/
+/-- The support of a biproduct lies in the union of the supports. -/
 theorem supp_biprodModules_subset {X : Scheme.{u}} (A B : X.Modules) :
     SheafOfModules.supp (biprodModules A B) ⊆
       SheafOfModules.supp A ∪ SheafOfModules.supp B :=
@@ -256,16 +116,10 @@ section
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
-/-- **Additivity of the Euler characteristic of twists over a biproduct**, given
-[Stacks, Tag 02O6]. This is
-`AlgebraicGeometry.eulerCharacteristic_twistedSheaf_add_of_shortExact` at the split sequence
-`0 ⟶ 𝒜 ⟶ 𝒜 ⊞ ℬ ⟶ ℬ ⟶ 0`; it is what merges a four-term combination of Euler characteristics
-into a difference of two. -/
+/-- The Euler characteristic of twists is additive over a biproduct. -/
 theorem eulerCharacteristic_twistedSheaf_biprodModules [IsProper f]
-    (hfin : ∀ G : X.Modules, SheafOfModules.IsCoherent G →
-      ∀ m : ℕ, FiniteDimensional k (cohomologyOverField k f G m))
     (A B : X.Modules) (hA : SheafOfModules.IsCoherent A) (hB : SheafOfModules.IsCoherent B)
     (n : Fin r → ℤ) :
     @eulerCharacteristic k _ X f _ (twistedSheaf (biprodModules A B) L n)
@@ -274,19 +128,13 @@ theorem eulerCharacteristic_twistedSheaf_biprodModules [IsProper f]
           (@twistedSheaf_isCoherent X r A L _ hA n)
         + @eulerCharacteristic k _ X f _ (twistedSheaf B L n)
             (@twistedSheaf_isCoherent X r B L _ hB n) :=
-  eulerCharacteristic_twistedSheaf_add_of_shortExact k f L hfin
+  eulerCharacteristic_twistedSheaf_add_of_shortExact k f L
     (biprodShortComplexSplitting A B).shortExact hA (isCoherent_biprodModules A B hA hB) hB n
 
-/-- **The inductive step of [Stacks, Tag 0BEM], restricted to the coherent sheaves satisfying
-`P`, with the support-dimension drops in their nowhere-dense form.** For a coherent `𝒢` with `P`
-and positive-dimensional support, and each twisting direction `i`, two coherent sheaves
-supported on a nowhere dense closed part of `Supp 𝒢` whose twisted Euler characteristics compute
-the first difference of those of `𝒢` in the direction `i`.
-
-Taking `P` to be `fun _ => True` this is the hypothesis `hstep` of
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hstep` with its two strict
-`AlgebraicGeometry.natDimSupp` inequalities strengthened to relative nowhere density; see the
-module docstring for why the nowhere-dense form is the one carried. -/
+/-- The inductive step of [Stacks, Tag 0BEM] for the coherent sheaves satisfying `P`: for `𝒢` with
+`P` and support of positive dimension and each `i`, there are two coherent sheaves with support
+nowhere dense in `Supp 𝒢` whose twisted Euler characteristics have as difference the first
+difference in the direction `i` of those of `𝒢`. -/
 def IsTwistDifferenceStep [IsProper f] (P : X.Modules → Prop) : Prop :=
   ∀ (G : X.Modules) (hG : SheafOfModules.IsCoherent G), P G → natDimSupp G ≠ 0 →
     ∀ i : Fin r,
@@ -308,36 +156,57 @@ def IsTwistDifferenceStep [IsProper f] (P : X.Modules → Prop) : Prop :=
             - (@eulerCharacteristic k _ X f _ (twistedSheaf G₂ L n)
                 (@twistedSheaf_isCoherent X r G₂ L _ hG₂ n) : ℚ)
 
+omit [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)] in
+/-- The tensor product of a sheaf with `𝓛ᵢ` is supported in the support of the sheaf. -/
+private theorem supp_tensorSheaf_subset (K : X.Modules) (i : Fin r) :
+    SheafOfModules.supp (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
+      Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
+        X.ringCatSheaf.2⟩).obj K).obj (L i) : X.Modules) ⊆ SheafOfModules.supp K := fun y hy ↦ by
+  by_contra hyK
+  exact notMem_supp_tensorSheaf_of_notMem_supp K (L i) hyK hy
+
+/-- Let `0 → 𝒦 → 𝒢 → 𝒬 → 0` be an exact sequence of coherent sheaves. If the first difference in the
+direction `i` of the twisted Euler characteristics of `𝒬` is that of `𝒬₁` minus that of `𝒬₂`, then
+the first difference for `𝒢` is that of `𝒦 ⊗ 𝓛ᵢ ⊕ 𝒬₁` minus that of `𝒦 ⊕ 𝒬₂`. -/
+private theorem eulerCharacteristic_twistedSheaf_update_sub_of_shortExact [IsProper f]
+    {S : ShortComplex X.Modules} (hS : S.ShortExact) (h₁ : SheafOfModules.IsCoherent S.X₁)
+    (h₂ : SheafOfModules.IsCoherent S.X₂) (h₃ : SheafOfModules.IsCoherent S.X₃)
+    {Q₁ Q₂ : X.Modules} (hQ₁ : SheafOfModules.IsCoherent Q₁) (hQ₂ : SheafOfModules.IsCoherent Q₂)
+    (i : Fin r) (n : Fin r → ℤ)
+    (hid : (@eulerCharacteristic k _ X f _ (twistedSheaf S.X₃ L (Function.update n i (n i + 1)))
+          (@twistedSheaf_isCoherent X r _ L _ h₃ _) : ℚ) -
+        @eulerCharacteristic k _ X f _ (twistedSheaf S.X₃ L n)
+          (@twistedSheaf_isCoherent X r _ L _ h₃ n) =
+      (@eulerCharacteristic k _ X f _ (twistedSheaf Q₁ L n)
+          (@twistedSheaf_isCoherent X r Q₁ L _ hQ₁ n) : ℚ) -
+        @eulerCharacteristic k _ X f _ (twistedSheaf Q₂ L n)
+          (@twistedSheaf_isCoherent X r Q₂ L _ hQ₂ n)) :
+    (@eulerCharacteristic k _ X f _ (twistedSheaf S.X₂ L (Function.update n i (n i + 1)))
+          (@twistedSheaf_isCoherent X r _ L _ h₂ _) : ℚ) -
+        @eulerCharacteristic k _ X f _ (twistedSheaf S.X₂ L n)
+          (@twistedSheaf_isCoherent X r _ L _ h₂ n) =
+      (@eulerCharacteristic k _ X f _ (twistedSheaf (biprodModules _ Q₁) L n)
+          (@twistedSheaf_isCoherent X r _ L _ (isCoherent_biprodModules _ Q₁
+            (isCoherent_tensorSheaf_invertible L S.X₁ h₁ i) hQ₁) n) : ℚ) -
+        @eulerCharacteristic k _ X f _ (twistedSheaf (biprodModules S.X₁ Q₂) L n)
+          (@twistedSheaf_isCoherent X r _ L _ (isCoherent_biprodModules S.X₁ Q₂ h₁ hQ₂) n) := by
+  have addU := eulerCharacteristic_twistedSheaf_add_of_shortExact k f L hS h₁ h₂ h₃
+    (Function.update n i (n i + 1))
+  have addN := eulerCharacteristic_twistedSheaf_add_of_shortExact k f L hS h₁ h₂ h₃ n
+  have updK := eulerCharacteristic_twistedSheaf_update_eq k f L S.X₁ h₁ n i
+  have b₁ := eulerCharacteristic_twistedSheaf_biprodModules k f L _ Q₁
+    (isCoherent_tensorSheaf_invertible L S.X₁ h₁ i) hQ₁ n
+  have b₂ := eulerCharacteristic_twistedSheaf_biprodModules k f L S.X₁ Q₂ h₁ hQ₂ n
+  norm_cast at hid ⊢
+  linarith
+
 open DCAG.AlgebraicGeometry.CoherentSubquotients in
-/-- **The removal of embedded associated points, at the level of the inductive step of
-[Stacks, Tag 0BEM].** Given the step for every coherent sheaf with no embedded associated
-points, it holds for every coherent sheaf.
-
-This is the source's first paragraph. [Stacks, Tag 02OL] supplies the greatest coherent subsheaf
-`𝒦 ⊆ 𝒢` with support nowhere dense in `Supp 𝒢`, and the quotient `𝒬 = 𝒢/𝒦` has `Supp 𝒬 = Supp 𝒢`
-and no embedded associated points. Additivity along `0 ⟶ 𝒦 ⟶ 𝒢 ⟶ 𝒬 ⟶ 0` at the exponent vectors
-`n` and `n + eᵢ`, together with
-`AlgebraicGeometry.eulerCharacteristic_twistedSheaf_update_eq` for `𝒦`, writes the first
-difference of `𝒢` as `χ(𝒦 ⊗ 𝓛ᵢ ⊗ twist) + χ(𝒬₁ ⊗ twist) - χ(𝒦 ⊗ twist) - χ(𝒬₂ ⊗ twist)`, and
-the two biproducts `(𝒦 ⊗ 𝓛ᵢ) ⊞ 𝒬₁` and `𝒦 ⊞ 𝒬₂` turn that into a difference of two. Their
-supports are nowhere dense in `Supp 𝒢` because nowhere density is stable under finite unions,
-and `Supp (𝒦 ⊗ 𝓛ᵢ) ⊆ Supp 𝒦`.
-
-**A side condition on the sheaf is carried through, provided it depends only on the support.**
-The reduction replaces `𝒢` by `𝒬 = 𝒢/𝒦`, and the only thing it knows about `𝒬` besides its
-coherence and its lack of embedded associated points is that `Supp 𝒬 = Supp 𝒢`. So any predicate
-`Q` determined by the support — `hQ` is that hypothesis — survives the replacement, and the step
-for `Q`-sheaves follows from the step for `Q`-sheaves without embedded associated points. Taking
-`Q = fun _ => True` gives the unconditional reduction (the `hQ` argument is then `trivial`);
-taking `Q` to be *full support* is what lets the step be run on the scheme-theoretic support of
-[Stacks, Tag 02OM], where that is the only hypothesis [Stacks, Tag 02P2] can be fed, and clause
-(b) of Tag 02OM — blocked on [Stacks, Tag 05EY] — is not available to supply the rest. -/
+/-- If the inductive step of [Stacks, Tag 0BEM] holds for the coherent sheaves without embedded
+associated points, then it holds for every coherent sheaf. -/
 theorem isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints [IsProper f]
-    (hfin : ∀ G : X.Modules, SheafOfModules.IsCoherent G →
-      ∀ m : ℕ, FiniteDimensional k (cohomologyOverField k f G m))
     {Q : X.Modules → Prop}
     (hQ : ∀ A B : X.Modules, SheafOfModules.supp A = SheafOfModules.supp B → Q B → Q A)
-    (hstep : IsTwistDifferenceStep k f L (fun G => Q G ∧ HasNoEmbeddedAssociatedPoints G)) :
+    (hstep : IsTwistDifferenceStep k f L (fun G ↦ Q G ∧ HasNoEmbeddedAssociatedPoints G)) :
     IsTwistDifferenceStep k f L Q := by
   intro G hG hQG hG0 i
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -346,76 +215,37 @@ theorem isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints [IsProper f]
   have : G.IsCoherent := hG
   obtain ⟨K, hK, hmax⟩ := exists_greatest_isNowhereDenseCoherentSubobject G
   have hKcoh : (K : X.Modules).IsCoherent := hK.1
-  have hKnd : IsNowhereDense
-      ((Subtype.val : SheafOfModules.supp G → X) ⁻¹' SheafOfModules.supp (K : X.Modules)) :=
-    hK.2
   have hKsub : SheafOfModules.supp (K : X.Modules) ⊆ SheafOfModules.supp G :=
-    supp_subset_of_mono K.arrow
-  have hGqc : G.IsQuasicoherent :=
-    (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent G).1
-  have hKqc : (K : X.Modules).IsQuasicoherent :=
-    (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
-      (K : X.Modules)).1
-  have hQqc : (cokernel K.arrow).IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel K.arrow
-  have hQcoh : (cokernel K.arrow).IsCoherent :=
-    DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_epi (cokernel.π K.arrow)
+    DCAG.AlgebraicGeometry.CoherentDevissage.supp_subset_of_mono K.arrow
+  have hQcoh := _root_.DCAG.SheafOfModules.isCoherent_cokernel K.arrow
   have hQsupp : SheafOfModules.supp (R := X.ringCatSheaf) (cokernel K.arrow)
       = SheafOfModules.supp (R := X.ringCatSheaf) G := supp_cokernel_eq G K hK
-  have hQemb : HasNoEmbeddedAssociatedPoints (cokernel K.arrow) :=
-    cokernel_hasNoEmbeddedAssociatedPoints G K hK hmax
   have hQdim : natDimSupp (cokernel K.arrow) = natDimSupp G :=
-    congrArg (fun S : Set X => ((topologicalKrullDim S).unbotD 0).toNat) hQsupp
-  obtain ⟨Q₁, Q₂, hQ1c, hQ2c, hs1, hnd1, hs2, hnd2, hid⟩ :=
-    hstep (cokernel K.arrow) hQcoh ⟨hQ _ _ hQsupp hQG, hQemb⟩ (hQdim ▸ hG0) i
-  replace hs1 : SheafOfModules.supp Q₁ ⊆ SheafOfModules.supp G := hs1.trans hQsupp.subset
-  replace hs2 : SheafOfModules.supp Q₂ ⊆ SheafOfModules.supp G := hs2.trans hQsupp.subset
-  replace hnd1 : IsNowhereDense
-      ((Subtype.val : SheafOfModules.supp G → X) ⁻¹' SheafOfModules.supp Q₁) :=
-    isNowhereDense_preimage_val_congr hQsupp hnd1
-  replace hnd2 : IsNowhereDense
-      ((Subtype.val : SheafOfModules.supp G → X) ⁻¹' SheafOfModules.supp Q₂) :=
-    isNowhereDense_preimage_val_congr hQsupp hnd2
-  set KL : X.Modules := (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
-        Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-          (X.ringCatSheaf.2)⟩).obj ((K : X.Modules))).obj ((L i))) with hKL
-  have hKLc : KL.IsCoherent := isCoherent_tensorSheaf_invertible L (K : X.Modules) hKcoh i
-  have hKLsub : SheafOfModules.supp KL ⊆ SheafOfModules.supp (K : X.Modules) := fun y hy => by
-    by_contra hyK
-    exact notMem_supp_tensorSheaf_of_notMem_supp (K : X.Modules) (L i) hyK hy
-  obtain ⟨hsub1, hndb1⟩ := supp_biprodModules_subset_and_isNowhereDense
-    (hKLsub.trans hKsub) hs1 (.mono (Set.preimage_mono hKLsub) hKnd) hnd1
-  obtain ⟨hsub2, hndb2⟩ := supp_biprodModules_subset_and_isNowhereDense hKsub hs2 hKnd hnd2
-  refine ⟨biprodModules KL Q₁, biprodModules (K : X.Modules) Q₂,
-    isCoherent_biprodModules _ _ hKLc hQ1c, isCoherent_biprodModules _ _ hKcoh hQ2c,
-    hsub1, hndb1, hsub2, hndb2, fun n => ?_⟩
-  have hSES : (ShortComplex.mk K.arrow (cokernel.π K.arrow)
-      (cokernel.condition _)).ShortExact := ShortComplex.shortExact_mk_cokernel_π _
-  have addU := eulerCharacteristic_twistedSheaf_add_of_shortExact k f L hfin hSES
-    hKcoh hG hQcoh (Function.update n i (n i + 1))
-  have addN := eulerCharacteristic_twistedSheaf_add_of_shortExact k f L hfin hSES
-    hKcoh hG hQcoh n
-  have updK := eulerCharacteristic_twistedSheaf_update_eq k f L (K : X.Modules) hKcoh n i
-  have b1 := eulerCharacteristic_twistedSheaf_biprodModules k f L hfin KL Q₁ hKLc hQ1c n
-  have b2 := eulerCharacteristic_twistedSheaf_biprodModules k f L hfin
-    (K : X.Modules) Q₂ hKcoh hQ2c n
-  have hid' := hid n
-  norm_cast at hid' ⊢
-  linarith
+    congrArg (fun S : Set X ↦ ((topologicalKrullDim S).unbotD 0).toNat) hQsupp
+  obtain ⟨Q₁, Q₂, hQ₁, hQ₂, hs₁, hnd₁, hs₂, hnd₂, hid⟩ :=
+    hstep (cokernel K.arrow) hQcoh ⟨hQ _ _ hQsupp hQG,
+      cokernel_hasNoEmbeddedAssociatedPoints G K hK hmax⟩ (hQdim ▸ hG0) i
+  have hKL := supp_tensorSheaf_subset L (K : X.Modules) i
+  obtain ⟨hsub₁, hndb₁⟩ := supp_biprodModules_subset_and_isNowhereDense (hKL.trans hKsub)
+    (hs₁.trans hQsupp.subset) (.mono (Set.preimage_mono hKL) hK.2)
+    (isNowhereDense_preimage_val_congr hQsupp hnd₁)
+  obtain ⟨hsub₂, hndb₂⟩ := supp_biprodModules_subset_and_isNowhereDense hKsub
+    (hs₂.trans hQsupp.subset) hK.2 (isNowhereDense_preimage_val_congr hQsupp hnd₂)
+  exact ⟨_, _, isCoherent_biprodModules _ _
+      (isCoherent_tensorSheaf_invertible L (K : X.Modules) hKcoh i) hQ₁,
+    isCoherent_biprodModules _ _ hKcoh hQ₂, hsub₁, hndb₁, hsub₂, hndb₂, fun n ↦
+    eulerCharacteristic_twistedSheaf_update_sub_of_shortExact k f L
+      (ShortComplex.shortExact_mk_cokernel_π K.arrow) hKcoh hG hQcoh hQ₁ hQ₂ i n (hid n)⟩
 
-/-- **[Stacks, Tag 0BEM] from the nowhere-dense form of its inductive step.** This is
-`AlgebraicGeometry.exists_eulerPolynomial_twistedSheaf_of_hstep` with each relative nowhere
-density converted to a strict drop of `AlgebraicGeometry.natDimSupp` by
-`AlgebraicGeometry.natDimSupp_lt_natDimSupp_of_isNowhereDense`. The Noetherian hypothesis that
-conversion asks for is not asked of the caller: a scheme proper over a field is locally of
-finite type over a Noetherian base and quasi-compact. -/
+/-- The inductive step for every coherent sheaf implies that the twisted Euler characteristics are
+the values of a polynomial ([Stacks, Tag 0BEM]). -/
 theorem exists_eulerPolynomial_twistedSheaf_of_isTwistDifferenceStep [IsProper f]
-    (hstep : IsTwistDifferenceStep k f L (fun _ => True))
+    (hstep : IsTwistDifferenceStep k f L (fun _ ↦ True))
     (F : X.Modules) (hF : SheafOfModules.IsCoherent F) :
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) ≤
         topologicalKrullDim (SheafOfModules.supp F)) ∧
-      ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P
+      ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j ↦ (n j : ℚ)) P
         = (@eulerCharacteristic k _ X f _ (twistedSheaf F L n)
             (@twistedSheaf_isCoherent X r F L _ hF n) : ℚ) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -428,29 +258,22 @@ theorem exists_eulerPolynomial_twistedSheaf_of_isTwistDifferenceStep [IsProper f
     natDimSupp_lt_natDimSupp_of_isNowhereDense k f G G₁ h1 hs1 hnd1 hG0,
     natDimSupp_lt_natDimSupp_of_isNowhereDense k f G G₂ h2 hs2 hnd2 hG0, hid⟩
 
-/-- **[Stacks, Tag 0BEM] from [Stacks, Tag 02O6] and the inductive step for coherent sheaves
-with no embedded associated points.** The Euler characteristics of the twists
-`ℱ ⊗ 𝓛_1^{⊗ n_1} ⊗ ⋯ ⊗ 𝓛_r^{⊗ n_r}` of a coherent sheaf on a proper scheme over a field are the
-values of a rational polynomial which is zero or of total degree at most `dim Supp ℱ`.
-
-The sheaf `ℱ` itself is arbitrary: the restriction to sheaves without embedded associated points
-is on the *hypothesis*, and is discharged by
-`AlgebraicGeometry.isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints` at the trivial side
-condition `Q = fun _ => True`, whose support-invariance is `trivial`. -/
+/-- If the inductive step holds for the coherent sheaves without embedded associated points, then
+the Euler characteristics of `ℱ ⊗ 𝓛_1^{⊗ n_1} ⊗ ⋯ ⊗ 𝓛_r^{⊗ n_r}`, for `ℱ` coherent on a proper
+scheme over a field, are the values of a rational polynomial that is zero or of total degree at most
+`dim Supp ℱ`. -/
 theorem exists_eulerPolynomial_twistedSheaf_of_hasNoEmbeddedAssociatedPointsStep [IsProper f]
-    (hfin : ∀ G : X.Modules, SheafOfModules.IsCoherent G →
-      ∀ m : ℕ, FiniteDimensional k (cohomologyOverField k f G m))
     (hstep : IsTwistDifferenceStep k f L HasNoEmbeddedAssociatedPoints)
     (F : X.Modules) (hF : SheafOfModules.IsCoherent F) :
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) ≤
         topologicalKrullDim (SheafOfModules.supp F)) ∧
-      ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P
+      ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j ↦ (n j : ℚ)) P
         = (@eulerCharacteristic k _ X f _ (twistedSheaf F L n)
             (@twistedSheaf_isCoherent X r F L _ hF n) : ℚ) := by
   refine exists_eulerPolynomial_twistedSheaf_of_isTwistDifferenceStep k f L
-    (isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints k f L hfin
-      (Q := fun _ => True) (fun _ _ _ _ => trivial) ?_) F hF
+    (isTwistDifferenceStep_of_hasNoEmbeddedAssociatedPoints k f L
+      (Q := fun _ ↦ True) (fun _ _ _ _ ↦ trivial) ?_) F hF
   intro G hG h hG0 i
   exact hstep G hG h.2 hG0 i
 

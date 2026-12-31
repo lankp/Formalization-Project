@@ -2,97 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalStrictSheafTensorAgree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorUnitors
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictColimits
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackGradedAlgebra
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
 
 /-!
-# The two monoidal structures of Tag 01CA on sheaves of modules agree
+# Two monoidal structures on sheaves of modules agree
 
-`Mod(𝒪)` carries two monoidal structures whose tensor product is the tensor product sheaf of
-[Stacks, Tag 01CA]: `DCAG.SheafOfModules.Strict.monoidalCategory`, obtained from the localized
-structure by `CategoryTheory.Monoidal.induced`, and
-`SheafOfModules.monoidalCategorySheafTensor`, obtained from it by
-`CategoryTheory.MonoidalCategory.reseat`.  The first has section formulas for its structural
-morphisms; the second has `DCAG.SheafOfModules.Tensor.sheafTensor` for its curried tensor
-product on the nose, which is what the total tensor complex is stated at.  This file shows that
-the two agree on every structural morphism, and deduces that the identity functor between them
-is monoidal in both directions — which is what carries a monoidal functor from one structure to
-the other.
-
-## Main definitions
-
-* `SheafOfModules.idCoreMonoidalStrictToSheafTensor`: the monoidal data of the identity functor
-  from the strict structure to the re-seated one — the identity on tensor products and on units,
-  the agreement of the structural morphisms being exactly its coherence.
-* `SheafOfModules.idMonoidalStrictToSheafTensor` and
-  `SheafOfModules.idMonoidalSheafTensorToStrict`: **the identity functor is monoidal in both
-  directions.**  The second is the first read through
-  `CategoryTheory.Equivalence.inverseMonoidal` at the identity equivalence.
-
-## Main results
-
-* `SheafOfModules.leftUnitor_eq_strict` and `rightUnitor_eq_strict`: **the two structures have
-  the same unitors**, on an arbitrary ringed site.  This was the last structural morphism on
-  which they were not known to agree.
-* `SheafOfModules.associator_eq_strict`, `whiskerLeft_eq_strict`, `whiskerRight_eq_strict`,
-  `tensorObj_eq_strict`, `tensorUnit_eq_strict`: they have the same associator, whiskerings,
-  tensor product on objects and unit.
-* `DCAG.RingedSpace.rightUnitor_eq_strict` and `leftUnitor_eq_strict`,
-  `whiskerLeft_eq_strict`, `whiskerRight_eq_strict`, `associator_eq_strict`,
-  `tensorObj_eq_strict`, `tensorUnit_eq_strict`: the same statements read on a ringed space, at
-  the `DCAG.PullbackGradedAlgebra.monoidalCategory` spelling of the strict structure.
-
-## Implementation notes
-
-The unitors of the re-seated structure are identified with those of the tensor product sheaf in
-`Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensorUnitors`, by a computation
-inside the localized structure; the unitors of the strict structure are identified with the same
-two isomorphisms by their section formulas, both sides carrying a local pure tensor `x ⊗ r` to
-`r • x`, in `Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence`.  The two files
-spell the
-unitors of the tensor product sheaf slightly differently — the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` of the presheaf unitor followed by the counit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`, respectively of
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction` — and the two counits agree.  The
-agreement of the two unitors is the composite of those identifications; no section formula is
-proved here.  Likewise the associators agree because the comparison
-`DCAG.SheafOfModules.tensorObjIso` of the strict structure is the component of
-`SheafOfModules.sheafTensorNatIso` through which the re-seated one is built.
-
-The **ringed-space** unitor statements are instances of the site-level ones, not a second proof
-of the same fact.  `DCAG.PullbackGradedAlgebra.monoidalCategory Z` and
-`DCAG.SheafOfModules.Strict.monoidalCategory Z.sheaf` are two spellings of one term
-— they are equal by `rfl`, unlike the strict and re-seated structures, which agree on
-`tensorObj`, `tensorUnit` and the associator but not as structures — so
-`DCAG.RingedSpace.leftUnitor_eq_strict` is `congrArg Iso.hom` applied to
-`SheafOfModules.leftUnitor_eq_strict`, and `strict_leftUnitor_eq` follows from it and
-`leftUnitor_sheafTensor_eq`.  Each of the latter two used to be proved again from the section
-formulas of `Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCoherence`, which was
-this file's only use of that module.
-
-Neither structure is left to instance synthesis: both are named by `@`-application.  The reason
-the `DCAG.PullbackGradedAlgebra` one cannot be a local instance in the ringed-space section is
-that it is stated over `DCAG.RingedSpace.structureRingSheaf`, which instance search cannot
-recover from the `DCAG.SheafOfModules.Tensor.ringSheaf` spelling the tensor product fixes.
-
-Three identities of the ambient structure are needed to read the coherence fields of
-`CategoryTheory.Functor.CoreMonoidal` when every comparison isomorphism is the identity, and
-they are stated as local `have`s inside
-`SheafOfModules.idCoreMonoidalStrictToSheafTensor` rather than as lemmas: each has to be read
-with the *re-seated* structure throughout, whereas the fields themselves mention both, so a
-`rw` or a `simp` on the field goal rewrites nothing — the goal is not type-correct at the
-transparency those tactics re-check at, and `simp only` reports no error when that happens.
+The monoidal structures `Strict.monoidalCategory` and `monoidalCategorySheafTensor` on sheaves of
+modules have the same associator, unitors and tensor products of morphisms.
 
 ## References
 
-* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [The Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
+* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
 @[expose] public noncomputable section
@@ -113,16 +42,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 section Unitors
 
 omit [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat] in
-/-- `DCAG.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso` is the identity at each sheaf
-of modules. -/
+/-- `forgetCompRestrictScalarsIdIso` is the identity at each sheaf of modules. -/
 private theorem forgetCompRestrictScalarsIdIso_inv_app
     (M : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     (DCAG.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso R).inv.app M = 𝟙 _ := by
   ext
   rfl
 
-/-- The counit of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` is that of
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction`. -/
+/-- The counits of the two adjunctions of sheafification agree. -/
 private theorem sheafificationForgetAdjunction_counit_app
     (M : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     (DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction R).counit.app M =
@@ -134,10 +61,7 @@ private theorem sheafificationForgetAdjunction_counit_app
 
 variable (A : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R))
 
-/-- The two spellings of the left unit constraint of the tensor product sheaf agree: both are the
-sealed sheafification of the presheaf left unitor followed by a counit, of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` for the first and of
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction` for the second. -/
+/-- The two isomorphisms `O ⊗ A ≅ A` agree. -/
 private theorem tensorSheafUnitLeftIso_eq_tensorSheafLeftUnitor :
     DCAG.SheafOfModules.tensorSheafUnitLeftIso R.obj
         (DCAG.SheafOfModules.Tensor.ringSheaf R).property A =
@@ -145,7 +69,7 @@ private theorem tensorSheafUnitLeftIso_eq_tensorSheafLeftUnitor :
         (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R) A :=
   Iso.ext (congrArg (_ ≫ ·) (sheafificationForgetAdjunction_counit_app R A))
 
-/-- The two spellings of the right unit constraint of the tensor product sheaf agree. -/
+/-- The two isomorphisms `A ⊗ O ≅ A` agree. -/
 private theorem tensorSheafUnitRightIso_eq_tensorLeftFunctorObjUnitIso :
     DCAG.SheafOfModules.tensorSheafUnitRightIso R.obj
         (DCAG.SheafOfModules.Tensor.ringSheaf R).property A =
@@ -153,11 +77,7 @@ private theorem tensorSheafUnitRightIso_eq_tensorLeftFunctorObjUnitIso :
         (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R) A :=
   Iso.ext (congrArg (_ ≫ ·) (sheafificationForgetAdjunction_counit_app R A))
 
-/-- **The two monoidal structures on `Mod(𝒪)` have the same left unitor.**  Each is the left
-unit constraint `𝒪 ⊗_𝒪 ℱ ≅ ℱ` of the tensor product sheaf: for the re-seated structure that is
-`SheafOfModules.leftUnitor_sheafTensor_eq_iso`, for the strict one
-`DCAG.SheafOfModules.leftUnitor_eq_tensorSheafLeftUnitor`; the two spellings of that constraint
-differ only in the counit they end with, and the counits agree. -/
+/-- The two monoidal structures have the same left unitor. -/
 theorem leftUnitor_eq_strict :
     (@MonoidalCategoryStruct.leftUnitor _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A) =
@@ -169,7 +89,7 @@ theorem leftUnitor_eq_strict :
     (DCAG.SheafOfModules.leftUnitor_eq_tensorSheafLeftUnitor R.obj
       (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R) A).symm
 
-/-- **The two monoidal structures on `Mod(𝒪)` have the same right unitor.** -/
+/-- The two monoidal structures have the same right unitor. -/
 theorem rightUnitor_eq_strict :
     (@MonoidalCategoryStruct.rightUnitor _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A) =
@@ -187,8 +107,7 @@ section Data
 
 variable (A B D : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R))
 
-/-- The comparison `DCAG.SheafOfModules.tensorObjIso` of the strict structure is the component
-of `SheafOfModules.sheafTensorNatIso` through which the re-seated structure is built. -/
+/-- The isomorphisms with the localized tensor product agree. -/
 private theorem tensorObjIso_eq_sheafTensorNatIso_app_app :
     DCAG.SheafOfModules.tensorObjIso R.obj (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R)
         A B =
@@ -197,8 +116,7 @@ private theorem tensorObjIso_eq_sheafTensorNatIso_app_app :
     (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R) A B).trans
       (sheafTensorNatIso_hom_app_app R A B).symm)
 
-/-- The two monoidal structures on `Mod(𝒪)` have the same associator: both are the localized
-associator conjugated by the same comparison isomorphism. -/
+/-- The two monoidal structures have the same associator. -/
 theorem associator_eq_strict :
     (@MonoidalCategoryStruct.associator _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A B D) =
@@ -228,7 +146,7 @@ section Whiskerings
 
 variable {P Q : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
 
-/-- The two monoidal structures on `Mod(𝒪)` have the same left whiskering. -/
+/-- The two monoidal structures have the same tensor products `A ⊗ g`. -/
 theorem whiskerLeft_eq_strict
     (X : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R))
     (g : P ⟶ Q) :
@@ -240,7 +158,7 @@ theorem whiskerLeft_eq_strict
         X P Q g :=
   (DCAG.SheafOfModules.Strict.whiskerLeft_eq_sheafTensor R X g).symm
 
-/-- The two monoidal structures on `Mod(𝒪)` have the same right whiskering. -/
+/-- The two monoidal structures have the same tensor products `g ⊗ A`. -/
 theorem whiskerRight_eq_strict (g : P ⟶ Q)
     (X : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     @MonoidalCategoryStruct.whiskerRight _ _
@@ -255,9 +173,7 @@ end Whiskerings
 
 section Identity
 
-/-- The monoidal data of the identity functor from the strict structure of Tag 01CA to the
-re-seated structure: the identity on tensor products and on units, which typechecks because the
-two agree on the nose, together with the agreement of the four remaining structural morphisms. -/
+/-- The data of a monoidal functor on the identity. -/
 def idCoreMonoidalStrictToSheafTensor :
     @Functor.CoreMonoidal (DCAG.SheafOfModules.Strict.Mod R) _
       (DCAG.SheafOfModules.Strict.monoidalCategory R.obj
@@ -265,33 +181,32 @@ def idCoreMonoidalStrictToSheafTensor :
       (monoidalCategorySheafTensor R) (𝟭 (DCAG.SheafOfModules.Strict.Mod R)) :=
   letI := monoidalCategorySheafTensor R
   have hwr : ∀ (X Y W : DCAG.SheafOfModules.Strict.Mod R) (a : X ⊗ Y ⟶ W),
-      𝟙 X ▷ Y ≫ 𝟙 (X ⊗ Y) ≫ a = a := fun _ _ _ _ => by
+      𝟙 X ▷ Y ≫ 𝟙 (X ⊗ Y) ≫ a = a := fun _ _ _ _ ↦ by
     rw [MonoidalCategory.id_whiskerRight, Category.id_comp, Category.id_comp]
   have hwl : ∀ (X Y W : DCAG.SheafOfModules.Strict.Mod R) (a : X ⊗ Y ⟶ W),
-      X ◁ 𝟙 Y ≫ 𝟙 (X ⊗ Y) ≫ a = a := fun _ _ _ _ => by
+      X ◁ 𝟙 Y ≫ 𝟙 (X ⊗ Y) ≫ a = a := fun _ _ _ _ ↦ by
     rw [MonoidalCategory.whiskerLeft_id, Category.id_comp, Category.id_comp]
   have hwl' : ∀ (X Y W : DCAG.SheafOfModules.Strict.Mod R) (b : W ⟶ X ⊗ Y),
-      b ≫ X ◁ 𝟙 Y ≫ 𝟙 (X ⊗ Y) = b := fun _ _ _ _ => by
+      b ≫ X ◁ 𝟙 Y ≫ 𝟙 (X ⊗ Y) = b := fun _ _ _ _ ↦ by
     rw [MonoidalCategory.whiskerLeft_id, Category.id_comp, Category.comp_id]
   @Functor.CoreMonoidal.mk (DCAG.SheafOfModules.Strict.Mod R) _
     (DCAG.SheafOfModules.Strict.monoidalCategory R.obj
         (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R)) (DCAG.SheafOfModules.Strict.Mod R) _
     (monoidalCategorySheafTensor R) (𝟭 (DCAG.SheafOfModules.Strict.Mod R))
-    (Iso.refl _) (fun _ _ => Iso.refl _)
-    (fun f X' => (Category.comp_id _).trans
+    (Iso.refl _) (fun _ _ ↦ Iso.refl _)
+    (fun f X' ↦ (Category.comp_id _).trans
       ((whiskerRight_eq_strict R f X').trans (Category.id_comp _).symm))
-    (fun X' f => (Category.comp_id _).trans
+    (fun X' f ↦ (Category.comp_id _).trans
       ((whiskerLeft_eq_strict R X' f).trans (Category.id_comp _).symm))
-    (fun X Y Z => (hwr (X ⊗ Y) Z _ _).trans
+    (fun X Y Z ↦ (hwr (X ⊗ Y) Z _ _).trans
       ((congrArg Iso.hom (associator_eq_strict R X Y Z)).symm.trans
         (hwl' X (Y ⊗ Z) _ _).symm))
-    (fun X => (congrArg Iso.hom (leftUnitor_eq_strict R X)).trans
+    (fun X ↦ (congrArg Iso.hom (leftUnitor_eq_strict R X)).trans
       (hwr (𝟙_ (DCAG.SheafOfModules.Strict.Mod R)) X X _).symm)
-    (fun X => (congrArg Iso.hom (rightUnitor_eq_strict R X)).trans
+    (fun X ↦ (congrArg Iso.hom (rightUnitor_eq_strict R X)).trans
       (hwl X (𝟙_ (DCAG.SheafOfModules.Strict.Mod R)) X _).symm)
 
-/-- **The identity functor from the strict structure of Tag 01CA to the re-seated structure is
-monoidal.** -/
+/-- The identity is a monoidal functor from the first structure to the second. -/
 @[instance_reducible]
 def idMonoidalStrictToSheafTensor :
     @Functor.Monoidal _ _ (DCAG.SheafOfModules.Strict.monoidalCategory R.obj
@@ -302,10 +217,7 @@ def idMonoidalStrictToSheafTensor :
         (DCAG.SheafOfModules.Strict.isSheaf_ringSheaf R)) _ _
     (monoidalCategorySheafTensor R) _ (idCoreMonoidalStrictToSheafTensor R)
 
-/-- **The identity functor from the re-seated structure to the strict structure of Tag 01CA is
-monoidal.**  This is the direction `CategoryTheory.Monoidal.induced` does not supply; it is the
-inverse of the identity equivalence, whose forward direction is
-`SheafOfModules.idMonoidalStrictToSheafTensor`. -/
+/-- The identity is a monoidal functor from the second structure to the first. -/
 @[instance_reducible]
 def idMonoidalSheafTensorToStrict :
     @Functor.Monoidal _ _ (monoidalCategorySheafTensor R) _ _
@@ -328,7 +240,7 @@ variable (Z : RingedSpace.{u, u})
 
 variable {Z}
 
-/-- The two monoidal structures on `Mod(𝒪_Z)` have the same associator. -/
+/-- The two monoidal structures have the same associator. -/
 theorem associator_eq_strict
     (A B D : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf)) :
     (@MonoidalCategoryStruct.associator _ _
@@ -338,7 +250,7 @@ theorem associator_eq_strict
         (DCAG.PullbackGradedAlgebra.monoidalCategory Z).toMonoidalCategoryStruct A B D).hom :=
   congrArg Iso.hom (_root_.SheafOfModules.associator_eq_strict Z.sheaf A B D)
 
-/-- The two monoidal structures on `Mod(𝒪_Z)` have the same left whiskering. -/
+/-- The two monoidal structures have the same tensor products `A ⊗ g`. -/
 theorem whiskerLeft_eq_strict
     (A : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf))
     {B B' : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf)}
@@ -350,7 +262,7 @@ theorem whiskerLeft_eq_strict
         (DCAG.PullbackGradedAlgebra.monoidalCategory Z).toMonoidalCategoryStruct A B B' w :=
   (DCAG.SheafOfModules.Strict.whiskerLeft_eq_sheafTensor Z.sheaf A w).symm
 
-/-- The two monoidal structures on `Mod(𝒪_Z)` have the same right whiskering. -/
+/-- The two monoidal structures have the same tensor products `g ⊗ A`. -/
 theorem whiskerRight_eq_strict
     {A A' : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf)}
     (v : A ⟶ A')
@@ -363,5 +275,3 @@ theorem whiskerRight_eq_strict
   (DCAG.SheafOfModules.Strict.whiskerRight_eq_sheafTensor Z.sheaf v B).symm
 
 end DCAG.RingedSpace
-
-end

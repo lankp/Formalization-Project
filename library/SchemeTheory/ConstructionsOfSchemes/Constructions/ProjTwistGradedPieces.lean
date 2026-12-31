@@ -2,44 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjTwistGradedPieces.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Mathlib.Algebra.Module.GradedModule
 public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.GradedLocalizedModule
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# All the twists over a standard open are the graded pieces of one localization
+# The twists over a standard open are the graded parts of one localization
 
-Let `𝒜` be a graded ring and `f ∈ 𝒜 d` homogeneous. The sections of the sheaf associated to a
-graded module `M` over the standard open `D₊(f)` are the *degree-zero* part `M₍f₎` of the
-localization `M_f` ([Stacks, Tag 01M6], `associatedModuleSheafStandardOpenEquiv`), and the `n`-th
-twist `𝒪(n)` is the sheaf associated to the ring shifted by `n` (`twistingSheaf`, part (1) of
-[Stacks, Tag 01MN]). Combining the two, the sections of `𝒪(n)` over `D₊(f)` are the degree-zero
-part of the localization of the *shifted* module, which by
-`DCAG.GradedLocalization.gradedPiece_shift` is the degree-`n` part of the one unshifted
-localization `S_f`.
-
-So as `n` ranges over `ℤ`, the modules of sections of the twists over a fixed standard open are
-the graded pieces of a single `S_f`, which `DCAG.GradedLocalization.isInternal_gradedPiece`
-decomposes as their direct sum. This is the form in which the Čech computation of
-`H^q(ℙⁿ_R, 𝒪(d))` uses them ([Stacks, Tag 01XT]): the Čech complex of the standard cover for all
-the twists at once is the `ℤ`-graded Čech complex of the localizations of `R[T₀, …, Tₙ]`, and the
-complex computing a single `𝒪(d)` is its degree-`d` summand.
+Let `𝒜` be a graded ring and `f ∈ 𝒜 d` homogeneous. The sections of `𝒪(n)` over the standard open
+`D₊(f)` are the part of degree `n` of the localization `S_f`.
 
 ## Main results
 
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeZeroLocalization_twistGrading_eq`: `M₍f₎` for
-  the ring shifted by `n` is the degree-`n` graded piece of `S_f`.
-
-## Implementation notes
-
-The grading action `VAdd ℕ ℤ` of a non-negative ring degree on an integer module degree is a
-file-local instance, here as in the imported files, since Mathlib does not want it globally. All
-of them are `n +ᵥ i = n + i`, so `SetLike.GradedSMul 𝒜 𝒨` means the same thing in each.
+* `AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeZeroLocalization_twistGrading_eq`: The
+  degree-zero localization at `f` of the ring shifted by `n` is the part of degree `n` of the
+  localization `S_f`.
 
 ## References
 
@@ -109,10 +92,8 @@ theorem mem_degreeZeroLocalization_iff_mem_gradedPiece_zero {f : S} {d : ℕ} (h
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-/-- The degree-zero localization of the ring shifted by `n`, which by part (1) of
-[Stacks, Tag 01MN] together with [Stacks, Tag 01M6] is the module of sections of `𝒪(n)` over
-`D₊(f)`, is the degree-`n` graded piece of the localization `S_f`. -/
-@[ega "II 8.2.7" "partial", ega "II 8.2.9" "partial"]
+/-- The degree-zero localization at `f` of the ring shifted by `n` is the part of degree `n` of the
+localization `S_f`. See also [EGA, II 8.2.7], [EGA, II 8.2.9]. -/
 theorem degreeZeroLocalization_twistGrading_eq {f : S} {d : ℕ} (hf : f ∈ 𝒜 d) (n : ℤ)
     (y : LocalizedModule.Away (R := S) f S) :
     y ∈ GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := S) 𝒜 n) f ↔
@@ -121,5 +102,3 @@ theorem degreeZeroLocalization_twistGrading_eq {f : S} {d : ℕ} (hf : f ∈ �
     DCAG.GradedLocalization.gradedPiece_shift 𝒜 (integerGrading (S := S) 𝒜) f n 0, zero_add]
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
-
-end

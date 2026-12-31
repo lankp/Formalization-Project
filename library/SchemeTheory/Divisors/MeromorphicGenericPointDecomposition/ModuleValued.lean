@@ -2,82 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/ModuleValued.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Descent.FpqcQuasicoherent
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Mathlib.CategoryTheory.Sites.SheafHom
+public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import SchemeTheory.ConstructionsOfSchemes.MeromorphicGenericPointDecomposition.Quasicoherent
+public import SchemeTheory.Descent.QuasiCoherent.Effective
 public import Preliminaries.SheavesOfModules.MeromorphicGenericPointDecomposition.Coproduct
+public import SchemeTheory.Divisors.GenericPointDecomposition.Defs
 public import SchemeTheory.Divisors.Meromorphic.Denominators
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# The generic-point decomposition of the meromorphic sections of a module
+# The modules at the generic points
 
-Let `X` be a scheme, let `X⁰` be the set of generic points of its irreducible components, and
-for `η ∈ X⁰` let `j_η : Spec 𝒪_{X, η} ⟶ X` be the canonical morphism. Part (2) of
-[Stacks, Tag 0EMF] asserts that for a quasi-coherent `𝒪_X`-module `F` the sheaf `K_X(F)` of
-meromorphic sections of `F` is both the direct sum and the product of the generic-point
-contributions `j_{η, *} F_η = j_{η, *} j_η^* F`, and is quasi-coherent, provided every weakly
-associated point of `X` is a generic point of an irreducible component and every quasi-compact
-open has only finitely many irreducible components.
-
-This file supplies the infrastructure for that statement except the comparison morphism itself:
-
-* the generic-point contribution `j_{η, *} j_η^* F`, read as a sheaf of modules over the sheaf
-  of total quotient rings `K_X`, which is what the comparison morphism out of `K_X(F)` lands in;
-* local finiteness of the family of contributions, so that its coproduct is its product;
-* quasi-coherence of the product, for `F` quasi-coherent.
-
-The comparison morphism `K_X(F) ⟶ ∏_{η ∈ X⁰} j_{η, *} F_η` itself, characterised by the property
-that `F ⟶ K_X(F) ⟶ j_{η, *} F_η` is the unit of `j_η^* ⊣ j_{η, *}`, together with the reduction
-of its invertibility to the restriction to each affine open and the proof of part (2) in full, is
-in `SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Globalization` as
-`AlgebraicGeometry.genericPointComparisonPi`. Consequently the direct-sum decomposition and the
-quasi-coherence of `K_X(F)` both follow from the product decomposition via the lemmas below. No
-`@[stacks]` tag is placed here, because the tagged theorems are the ones in `Globalization`.
+For a quasi-coherent module `F` and the generic point `η` of an irreducible component of `X`, the
+module of `F` at `η` is the pushforward to `X` of the restriction of `F` to `Spec 𝒪_{X, η}`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.genericPointStalkKModule`: the generic-point contribution
-  `j_{η, *} j_η^* F` read as a sheaf of modules over the sheaf of total quotient rings, which is
-  what makes the comparison morphism in `Globalization` exist.
+* `AlgebraicGeometry.genericPointStalkKModule`: this module over the sheaf of meromorphic
+  functions.
 
 ## Main results
 
 * `AlgebraicGeometry.isQuasicoherent_genericPointStalkModuleOf`,
-  `AlgebraicGeometry.isQuasicoherent_pi_genericPointStalkModuleOf`: each contribution of a
-  quasi-coherent module is quasi-coherent, and so is their product.
-* `AlgebraicGeometry.nonempty_meromorphicSections_iso_coproduct_iff_product` and
-  `AlgebraicGeometry.meromorphicSections_isQuasicoherent_of_nonempty_iso_product`: the
-  direct-sum decomposition and the quasi-coherence of `K_X(F)` follow from the product
-  decomposition.
-
-## Implementation notes
-
-`DCAG.AlgebraicGeometry.GenericPointDecomposition.meromorphicSections` is
-`AlgebraicGeometry.meromorphicSectionSheafAsModule` with its type ascribed at `X.Modules`, as
-`AlgebraicGeometry.meromorphicSections_eq` records. The second name
-is needed because products, coproducts and quasi-coherence are taken in `X.Modules`, which is a
-plain `def` and therefore carries a syntactically different `Category` instance from the one on
-`SheafOfModules.{u} (DCAG.Sheaves.Differentials.ringSheaf X.sheaf)` that instance search will not
-cross. For the
-same reason `specStalkRingCatSheaf` restates `(Spec 𝒪_{X, η}).ringCatSheaf` at the type
-`Sheaf (Opens.grothendieckTopology _) RingCat`: `TopCat.Sheaf` is a `def`, so a sheaf of rings
-presented through it is not recognised as one over which `SheafOfModules` has a category.
-
-The generic-point contribution `genericPointStalkKModule`, read as a sheaf of modules over
-`K_X`, is built so that a morphism out of `K_X(F)` into it is the same thing as an `𝒪_X`-linear
-morphism out of `F` into a module carrying a `K_X`-action: pushforward of sheaves of modules
-along `j_η` factors as pushforward over the ring sheaf `j_{η, *} 𝒪_{Spec 𝒪_{X, η}}` followed by
-restriction of scalars along `𝒪_X ⟶ j_{η, *} 𝒪_{Spec 𝒪_{X, η}}`, and that map of ring sheaves
-factors through `K_X` by
-`AlgebraicGeometry.toTotalQuotientSheaf_comp_toStalkSpecPushforwardSheaf`. Since
-`SheafOfModules.pushforwardComp` is the identity isomorphism, the two factorisations agree on
-the nose once the two ring maps are identified, which is
-`restrictScalars_genericPointStalkKModule`. This identification is what
-`AlgebraicGeometry.genericPointComparison` in `Globalization` uses to land its hand-built
-comparison morphism in `genericPointStalkModuleOf` rather than in `genericPointStalkKModule`
-directly.
+  `AlgebraicGeometry.isQuasicoherent_pi_genericPointStalkModuleOf`: these modules and their product
+  are quasi-coherent.
+* `AlgebraicGeometry.meromorphicSections_isQuasicoherent_of_nonempty_iso_product`: `K_X(F)` is
+  quasi-coherent if it is their product.
 
 ## References
 
@@ -89,6 +54,7 @@ directly.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
+open DCAG.AlgebraicGeometry.GenericPointGluing (fromSpecStalk_preimage_eq_bot)
 open DCAG.AlgebraicGeometry.GenericPointDecomposition
   (genericPointStalkModuleOf meromorphicSections)
 
@@ -142,11 +108,8 @@ instance isQuasicoherent_genericPointStalkModuleOf (F : X.Modules) [F.IsQuasicoh
   DCAG.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom
     (X.fromSpecStalk η.1) _
 
-/-- The product over the generic points of the irreducible components of the generic-point
-contributions of a quasi-coherent module is quasi-coherent, when every quasi-compact open has
-finitely many irreducible components: on an affine open only finitely many factors have any
-sections, and a finite product of quasi-coherent modules on an affine scheme is
-quasi-coherent. -/
+/-- If every quasi-compact open has finitely many irreducible components, then the product over the
+generic points `η` of the `j_{η, *} j_η^* F` is quasi-coherent for `F` quasi-coherent. -/
 theorem isQuasicoherent_pi_genericPointStalkModuleOf (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent]
     (hfinite : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
@@ -233,23 +196,11 @@ abbrev totalQuotientChangeOfRingsAdjunction (X : Scheme.{u}) :=
     (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
       X.totalQuotientSheaf).property
 
-/-! ### Where the comparison morphism lives
-
-The comparison morphism `K_X(F) ⟶ j_{η, *} F_η` and its product form are
-`AlgebraicGeometry.genericPointComparison` (Globalization.lean:394) and
-`AlgebraicGeometry.genericPointComparisonPi` (Globalization.lean:402), in
-`SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Globalization`. They are
-built there by hand from the presheaf-level comparison
-`AlgebraicGeometry.genericPointComparisonPresheaf` rather than from the two adjunctions used
-above, because a hand-built comparison has computable sections; the sectionwise statement that
-makes that pay is `AlgebraicGeometry.bijective_genericPointComparisonSectionsPi`. -/
-
 /-! ### Transfer between the two decompositions -/
 
-/-- The sheaf of meromorphic sections of a quasi-coherent module is quasi-coherent as soon as it
-is the product of the generic-point contributions, when every quasi-compact open has finitely
-many irreducible components. This is the quasi-coherence clause of part (2) of the source,
-reduced to the displayed decomposition. -/
+/-- If every quasi-compact open has finitely many irreducible components and the sheaf of
+meromorphic sections of a quasi-coherent module `F` is the product of the `j_{η, *} j_η^* F`, then
+it is quasi-coherent. -/
 theorem meromorphicSections_isQuasicoherent_of_nonempty_iso_product (X : Scheme.{u})
     (F : X.Modules) [F.IsQuasicoherent]
     (hfinite : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)

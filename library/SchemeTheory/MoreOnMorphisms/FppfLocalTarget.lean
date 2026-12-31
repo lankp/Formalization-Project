@@ -2,79 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CohenMacaulay/FppfLocalTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.Descent.Morphisms.SyntomicScheme
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
 public import SchemeTheory.Descent.LocalOnSource.Fpqc
 public import SchemeTheory.Descent.LocalProperties.Noetherian
+public import SchemeTheory.Descent.Morphisms.SyntomicScheme
 public import SchemeTheory.Descent.QuasiCoherent.TopologyComparison
+public import SchemeTheory.EtaleCohomology.Topologies.Fpqc.FinerTopologies
 public import SchemeTheory.MoreOnMorphisms.BaseChange
 public import SchemeTheory.MoreOnMorphisms.Composition
 public import SchemeTheory.MoreOnMorphisms.Fibres
-public import SchemeTheory.MoreOnMorphisms.LocalRing
 public import SchemeTheory.MoreOnMorphisms.SyntomicFibres
-public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
-public import SchemeTheory.Varieties.Geometrically.RegularNoetherian
-public import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
 
 /-!
 # Cohen–Macaulay morphisms are fppf local on the target and syntomic local on the source
 
-For a morphism of schemes, the property of having locally Noetherian fibres and being
-Cohen–Macaulay may be checked after an fppf covering of the target, and also after a syntomic
-covering of the source.
-
 ## Main definitions
 
-* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers` is the morphism property
-  combining locally Noetherian fibres with Cohen–Macaulayness.
+* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers`: the property of morphisms to have
+  locally Noetherian fibres and to be Cohen–Macaulay.
 
 ## Main results
 
-* `AlgebraicGeometry.isCohenMacaulay_iff_of_iso`: Cohen–Macaulayness of a scheme is invariant
-  under isomorphism.
+* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers_iff`: it is equivalent to being flat
+  with Cohen–Macaulay fibres.
+* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers_isLocalAtTarget_fppf`,
+  `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers_isLocalAtSource_syntomic`: it is local
+  on the target for fppf coverings and on the source for syntomic coverings.
 * `AlgebraicGeometry.isLocallyNoetherian_fiber_pullback_iff`: along a morphism locally of finite
-  type, a fibre is locally Noetherian exactly when the corresponding fibre of the base change
-  is.
-* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers_iff`: the property is flatness
-  together with Cohen–Macaulayness of every fibre.
-* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers_isLocalAtTarget_fppf`: the
-  property is local on the target for the fppf precoverage.
-* `AlgebraicGeometry.fiberCompIso`: the fibre of a composite over a point of the outer target is
-  the base change of the first morphism along the embedding of the fibre of the second.
-* `AlgebraicGeometry.cohenMacaulayWithLocallyNoetherianFibers_isLocalAtSource_syntomic`: the
-  property is local on the source for the syntomic precoverage.
-
-## Implementation notes
-
-The locally Noetherian condition on the fibres is packaged existentially, because
-Cohen–Macaulayness of a morphism takes a proof of it as an explicit argument. The existential is
-harmless: Cohen–Macaulayness of a scheme already implies that it is locally Noetherian, so the
-property is equivalent to flatness together with Cohen–Macaulayness of every fibre.
-
-Locality is `CategoryTheory.MorphismProperty.IsLocalAtTarget`, which bundles the isomorphism
-invariance, stability under pullback along a member of a covering family, and descent from a
-covering family. The pullback and descent halves are the base-change statements of Tag 045T;
-isomorphism invariance comes from the fibre comparison
-`AlgebraicGeometry.fiberIsoOfArrowIso` below.
-
-Source locality is `CategoryTheory.MorphismProperty.IsLocalAtSource`, whose two halves are the
-two directions of the composition statement of Tag 0C0W: a syntomic morphism is Cohen–Macaulay,
-so the composite with a member of a covering family is Cohen–Macaulay; and conversely a syntomic
-morphism is flat, so Cohen–Macaulayness of the composite gives Cohen–Macaulayness of the second
-factor at every point in the image. The condition on the fibres is handled by base changing the
-covering family of the source along the embedding of a fibre, which produces a syntomic — hence
-fppf — covering family of that fibre, and then descending local Noetherianity along it with
-`AlgebraicGeometry.isLocallyNoetherian_isLocal_fppf`.
+  type, a fibre is locally Noetherian if and only if that of the base change is.
 
 ## References
 
 * [Stacks Project, Tag 045V](https://stacks.math.columbia.edu/tag/045V)
-* [Stacks Project, Tag 0C0W](https://stacks.math.columbia.edu/tag/0C0W)
 -/
 
 @[expose] public section
@@ -85,21 +53,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A Cohen–Macaulay scheme is locally Noetherian.
-
-Kept `private`: the public, tagged form of this statement is
-`AlgebraicGeometry.IsCohenMacaulay.isLocallyNoetherian` in
-`SchemeTheory.ChowHomologyAndChernClasses.Setup.CohenMacaulayBase`, which carries
-`@[stacks 0F91 "local Noetherianity"]`. That module sits in a different part of the import graph,
-so this file cannot route through it, and two public declarations of one fully-qualified name
-collide the moment the umbrella imports both. `private` mangles this copy per-module, which keeps
-the in-file dot-notation use below working and leaves the tagged declaration sole owner of the
-name. -/
-private theorem IsCohenMacaulay.isLocallyNoetherian {X : Scheme.{u}} (hX : IsCohenMacaulay X) :
-    IsLocallyNoetherian X :=
-  (((isCohenMacaulay_tfae_stalk X).out 1 2 rfl rfl).mp hX).1
-
-/-- Cohen–Macaulayness of a scheme is invariant under isomorphism. -/
+/-- Being a Cohen–Macaulay scheme is invariant under isomorphisms. -/
 public theorem isCohenMacaulay_iff_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) :
     IsCohenMacaulay X ↔ IsCohenMacaulay Y := by
   have key : ∀ {A B : Scheme.{u}}, (A ≅ B) → IsCohenMacaulay A → IsCohenMacaulay B := by
@@ -107,7 +61,7 @@ public theorem isCohenMacaulay_iff_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) :
     obtain ⟨hNA, hstA⟩ := ((isCohenMacaulay_tfae_stalk A).out 1 2 rfl rfl).mp hA
     have _ : IsLocallyNoetherian A := hNA
     have _ : IsLocallyNoetherian B := isLocallyNoetherian_of_isOpenImmersion e.inv
-    refine ((isCohenMacaulay_tfae_stalk B).out 2 1 rfl rfl).mp ⟨inferInstance, fun b => ?_⟩
+    refine ((isCohenMacaulay_tfae_stalk B).out 2 1 rfl rfl).mp ⟨inferInstance, fun b ↦ ?_⟩
     have hab : e.hom.base (e.inv.base b) = b := by simp
     obtain ⟨_, hCM⟩ := hstA (e.inv.base b)
     have _ : IsIso (e.hom.stalkMap (e.inv.base b)) :=
@@ -118,8 +72,8 @@ public theorem isCohenMacaulay_iff_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) :
       (asIso (e.hom.stalkMap (e.inv.base b))).commRingCatIsoToRingEquiv).mpr hCM
   exact ⟨key e, key e.symm⟩
 
-/-- Along a morphism locally of finite type, a fibre of `f` is locally Noetherian exactly when
-the corresponding fibre of the base change of `f` is locally Noetherian. -/
+/-- Let `g` be locally of finite type.  The fibre of `f` over `g y'` is locally Noetherian if and
+only if the fibre over `y'` of the base change of `f` is. -/
 public theorem isLocallyNoetherian_fiber_pullback_iff {X Y Y' : Scheme.{u}}
     (f : X ⟶ Y) (g : Y' ⟶ Y) [LocallyOfFiniteType g] (y' : Y') :
     IsLocallyNoetherian (f.fiber (g.base y')) ↔
@@ -132,26 +86,24 @@ public theorem isLocallyNoetherian_fiber_pullback_iff {X Y Y' : Scheme.{u}}
   have hbc := isLocallyNoetherian_baseChange_iff (Y.residueField (g.base y'))
     (Y'.residueField y') (f.fiber (g.base y')) (f.fiberToSpecResidueField (g.base y'))
   rw [RingHom.algebraMap_toAlgebra, he] at hbc
-  exact hbc.trans ⟨fun _ => isLocallyNoetherian_of_isOpenImmersion (fiberPullbackIso f g y').hom,
-    fun _ => isLocallyNoetherian_of_isOpenImmersion (fiberPullbackIso f g y').inv⟩
+  exact hbc.trans ⟨fun _ ↦ isLocallyNoetherian_of_isOpenImmersion (fiberPullbackIso f g y').hom,
+    fun _ ↦ isLocallyNoetherian_of_isOpenImmersion (fiberPullbackIso f g y').inv⟩
 
-/-- **The property of Tag 045V.** A morphism of schemes has locally Noetherian fibres and is
-Cohen–Macaulay. -/
+/-- The property of morphisms to have locally Noetherian fibres and to be Cohen–Macaulay. -/
 public abbrev cohenMacaulayWithLocallyNoetherianFibers : MorphismProperty Scheme.{u} :=
-  fun _ _ f => ∃ hf : ∀ y, IsLocallyNoetherian (f.fiber y), Scheme.Hom.IsCohenMacaulay f hf
+  fun _ _ f ↦ ∃ hf : ∀ y, IsLocallyNoetherian (f.fiber y), Scheme.Hom.IsCohenMacaulay f hf
 
-/-- A morphism has locally Noetherian fibres and is Cohen–Macaulay exactly when it is flat with
-Cohen–Macaulay fibres. The locally Noetherian condition is automatic, being implied by
-Cohen–Macaulayness of the fibres. -/
+/-- A morphism has locally Noetherian fibres and is Cohen–Macaulay if and only if it is flat and its
+fibres are Cohen–Macaulay schemes. -/
 public theorem cohenMacaulayWithLocallyNoetherianFibers_iff {X Y : Scheme.{u}} (f : X ⟶ Y) :
     cohenMacaulayWithLocallyNoetherianFibers f ↔
       Flat f ∧ ∀ y : Y, IsCohenMacaulay (f.fiber y) := by
-  refine ⟨fun ⟨hf, hcm⟩ => (isCohenMacaulay_iff_flat_and_fibers f hf).mp hcm, ?_⟩
+  refine ⟨fun ⟨hf, hcm⟩ ↦ (isCohenMacaulay_iff_flat_and_fibers f hf).mp hcm, ?_⟩
   rintro ⟨hflat, hfib⟩
-  exact ⟨fun y => (hfib y).isLocallyNoetherian,
+  exact ⟨fun y ↦ (((isCohenMacaulay_tfae_stalk (f.fiber y)).out 1 2 rfl rfl).mp (hfib y)).1,
     (isCohenMacaulay_iff_flat_and_fibers f _).mpr ⟨hflat, hfib⟩⟩
 
-/-- The fibres of two isomorphic arrows of schemes are isomorphic. -/
+/-- The isomorphism between the fibres of two isomorphic morphisms. -/
 public noncomputable def fiberIsoOfArrowIso {X Y X' Y' : Scheme.{u}}
     (f : X ⟶ Y) (g : X' ⟶ Y') (e : Arrow.mk f ≅ Arrow.mk g) (y : Y) :
     f.fiber y ≅ g.fiber (e.hom.right.base y) := by
@@ -171,8 +123,8 @@ public noncomputable def fiberIsoOfArrowIso {X Y X' Y' : Scheme.{u}}
       (Y'.fromSpecResidueField (e.hom.right.base y)) e.hom.left
       (Spec.map (e.hom.right.residueFieldMap y)) e.hom.right h₁ h₂)
 
-/-- Having locally Noetherian fibres and being Cohen–Macaulay is invariant under isomorphism of
-arrows. -/
+/-- Having locally Noetherian fibres and being Cohen–Macaulay is invariant under isomorphisms of
+morphisms. -/
 public instance cohenMacaulayWithLocallyNoetherianFibers_respectsIso :
     MorphismProperty.RespectsIso
       (cohenMacaulayWithLocallyNoetherianFibers : MorphismProperty Scheme.{u}) := by
@@ -183,68 +135,60 @@ public instance cohenMacaulayWithLocallyNoetherianFibers_respectsIso :
   have _ : MorphismProperty.RespectsIso (@Flat : MorphismProperty Scheme.{u}) :=
     (DCAG.Descent.flat_isLocalAtTarget_fpqc.{u}).toRespects
   refine ⟨(MorphismProperty.arrow_iso_iff (@Flat : MorphismProperty Scheme.{u}) e).mp h.1,
-    fun y' => ?_⟩
+    fun y' ↦ ?_⟩
   exact (isCohenMacaulay_iff_of_iso (fiberIsoOfArrowIso b.hom a.hom e.symm y')).mpr (h.2 _)
 
-/-- **Stacks Project, Tag 045V.** Having locally Noetherian fibres and being Cohen–Macaulay is
-local on the target for the fppf topology. -/
+/-- Let `f` be flat.  If every point of `Y` is in the image of a morphism locally of finite type
+along which the base change of `f` has locally Noetherian fibres and is Cohen–Macaulay, then `f` has
+these properties. -/
+private lemma cohenMacaulayWithLocallyNoetherianFibers_of_forall_pullback_snd {X Y : Scheme.{u}}
+    (f : X ⟶ Y) [Flat f]
+    (h : ∀ y : Y, ∃ (Z : Scheme.{u}) (g : Z ⟶ Y) (_ : LocallyOfFiniteType g) (z : Z),
+      g z = y ∧ cohenMacaulayWithLocallyNoetherianFibers (pullback.snd f g)) :
+    cohenMacaulayWithLocallyNoetherianFibers f := by
+  have hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y) := fun y ↦ by
+    obtain ⟨Z, g, _, z, rfl, hf', -⟩ := h y
+    exact (isLocallyNoetherian_fiber_pullback_iff f g z).mpr (hf' z)
+  refine ⟨hf, fun x ↦ ?_⟩
+  obtain ⟨Z, g, _, z, hz, hf', hcm⟩ := h (f x)
+  obtain ⟨x', hx', -⟩ :=
+    Scheme.exists_preimage_of_isPullback (IsPullback.of_hasPullback f g) x z hz.symm
+  simpa [hx'] using isCohenMacaulayAt_of_pullback_of_flat f g hf x' (Flat.stalkMap f _) (hcm x')
+
+/-- Having locally Noetherian fibres and being Cohen–Macaulay is local on the target for fppf
+coverings. -/
 @[stacks 045V "fppf local on the target"]
 public instance cohenMacaulayWithLocallyNoetherianFibers_isLocalAtTarget_fppf :
     (cohenMacaulayWithLocallyNoetherianFibers : MorphismProperty Scheme.{u}).IsLocalAtTarget
       Scheme.fppfPrecoverage := by
-  have _ : MorphismProperty.RespectsIso
-      (cohenMacaulayWithLocallyNoetherianFibers : MorphismProperty Scheme.{u}) :=
-    cohenMacaulayWithLocallyNoetherianFibers_respectsIso
-  refine MorphismProperty.IsLocalAtTarget.mk_of_iff ?_
-  intro X Y f R hR
-  have hdec : R ∈ Scheme.jointlySurjectivePrecoverage Y ∧
-      R ∈ MorphismProperty.precoverage
-        (@Flat ⊓ @LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) Y := hR
-  obtain ⟨hcover, hprops⟩ := hdec
+  refine MorphismProperty.IsLocalAtTarget.mk_of_iff fun {X Y} f R hR ↦ ?_
+  obtain ⟨hcover, hprops⟩ : R ∈ Scheme.jointlySurjectivePrecoverage Y ∧
+    R ∈ MorphismProperty.precoverage
+      (@Flat ⊓ @LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) Y := id hR
   constructor
-  · rintro ⟨hf, hcm⟩ U g hgPull hRg
-    have _ : Flat g := (hprops hRg).1
-    have _ : LocallyOfFinitePresentation g := (hprops hRg).2
-    refine ⟨fun y' => isLocallyNoetherian_fiber_pullback f g hf y', fun x' => ?_⟩
-    exact isCohenMacaulayAt_pullback f g hf x' (hcm ((pullback.fst f g).base x'))
-  · intro hlocal
-    have hflat : Flat f := by
-      refine (MorphismProperty.IsLocalAtTarget.of_le
-        (P := (@Flat : MorphismProperty Scheme.{u}))
-        Scheme.fppfPrecoverage_le_fpqcPrecoverage).of_forall_pullbackSnd hR ?_
-      intro U g _ hRg
-      obtain ⟨hf', hcm'⟩ := hlocal g hRg
-      exact ((isCohenMacaulay_iff_flat_and_fibers (pullback.snd f g) hf').mp hcm').1
-    have hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y) := by
-      intro y
-      obtain ⟨Z, g, hg, ⟨z, hz⟩⟩ :=
-        (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
-          (F := Scheme.forget)).mp hcover y
-      have _ : LocallyOfFinitePresentation g := (hprops hg).2
-      obtain ⟨hf', -⟩ := hlocal g hg
-      obtain rfl : g.base z = y := hz
-      exact (isLocallyNoetherian_fiber_pullback_iff f g z).mpr (hf' z)
-    refine ⟨hf, fun x => ?_⟩
-    obtain ⟨Z, g, hg, ⟨z, hz⟩⟩ :=
-      (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
-        (F := Scheme.forget)).mp hcover (f.base x)
-    have _ : LocallyOfFinitePresentation g := (hprops hg).2
-    obtain ⟨x', hx', -⟩ :=
-      Scheme.exists_preimage_of_isPullback (IsPullback.of_hasPullback f g) x z hz.symm
-    obtain ⟨hf', hcm'⟩ := hlocal g hg
-    simpa [hx'] using isCohenMacaulayAt_of_pullback_of_flat f g hf x'
-      ((Flat.iff_flat_stalkMap f).mp hflat _) (hcm' x')
+  · rintro ⟨hf, hcm⟩ U g _ hg
+    have : LocallyOfFinitePresentation g := (hprops hg).2
+    exact ⟨isLocallyNoetherian_fiber_pullback f g hf,
+      fun x' ↦ isCohenMacaulayAt_pullback f g hf x' (hcm (pullback.fst f g x'))⟩
+  · intro h
+    have : Flat f := (MorphismProperty.IsLocalAtTarget.of_le
+      (P := (@Flat : MorphismProperty Scheme.{u}))
+      Scheme.fppfPrecoverage_le_fpqcPrecoverage).of_forall_pullbackSnd hR
+        fun hg ↦ ((cohenMacaulayWithLocallyNoetherianFibers_iff _).mp (h _ hg)).1
+    refine cohenMacaulayWithLocallyNoetherianFibers_of_forall_pullback_snd f fun y ↦ ?_
+    obtain ⟨Z, g, hg, z, hz⟩ := (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
+      (F := Scheme.forget)).mp hcover y
+    have : LocallyOfFinitePresentation g := (hprops hg).2
+    exact ⟨Z, g, inferInstance, z, hz, h g hg⟩
 
-/-- The fibre of a composite `g ≫ f` over a point `y` of the outer target is the base change of
-`g` along the embedding of the fibre of `f` over `y`. -/
+/-- The fibre of `g ≫ f` over `y` is the base change of `g` along the inclusion of the fibre of `f`.
+-/
 public noncomputable def fiberCompIso {U X Y : Scheme.{u}} (g : U ⟶ X) (f : X ⟶ Y) (y : Y) :
     (g ≫ f).fiber y ≅ pullback g (f.fiberι y) :=
   (pullbackRightPullbackFstIso f (Y.fromSpecResidueField y) g).symm
 
-/-- The fibres of a composite with a syntomic morphism are locally Noetherian as soon as the
-fibres of the second factor are: the fibre of the composite is the base change of the syntomic
-morphism along the embedding of a fibre of the second factor, hence locally of finite type over a
-locally Noetherian scheme. -/
+/-- Let `g` be syntomic.  If the fibres of `f` are locally Noetherian, then so are those of `g ≫ f`.
+-/
 public theorem isLocallyNoetherian_fiber_comp_of_syntomic {U X Y : Scheme.{u}} {g : U ⟶ X}
     (hg : Syntomic g) (f : X ⟶ Y) (hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y)) (y : Y) :
     IsLocallyNoetherian ((g ≫ f).fiber y) := by
@@ -256,58 +200,51 @@ public theorem isLocallyNoetherian_fiber_comp_of_syntomic {U X Y : Scheme.{u}} {
   have _ : IsOpenImmersion (fiberCompIso g f y).hom := inferInstance
   exact isLocallyNoetherian_of_isOpenImmersion (fiberCompIso g f y).hom
 
-/-- **Stacks Project, Tag 045V.** Having locally Noetherian fibres and being Cohen–Macaulay is
-local on the source for the syntomic topology. -/
+/-- Let `R` be a syntomic covering of `X`.  If the fibre over `y` of `g ≫ f` is locally Noetherian
+for the members `g` of `R`, then so is the fibre of `f`. -/
+private lemma isLocallyNoetherian_fiber_of_forall_comp {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {R : Presieve X} (hR : R ∈ Scheme.precoverage (@Syntomic : MorphismProperty Scheme.{u}) X)
+    (y : Y) (h : ∀ ⦃U : Scheme.{u}⦄ (g : U ⟶ X), R g → IsLocallyNoetherian ((g ≫ f).fiber y)) :
+    IsLocallyNoetherian (f.fiber y) := by
+  have : (Scheme.precoverage
+      (@Syntomic : MorphismProperty Scheme.{u})).IsStableUnderBaseChange :=
+    precoverage_isStableUnderBaseChange (@Syntomic : MorphismProperty Scheme.{u})
+  have hcov : R.pullbackArrows (f.fiberι y) ∈
+      Scheme.precoverage (@Syntomic : MorphismProperty Scheme.{u}) (f.fiber y) :=
+    Precoverage.pullbackArrows_mem _ hR
+  refine isLocallyNoetherian_isLocal_fppf.of_presieve
+    (Scheme.syntomicPrecoverage_le_fppfPrecoverage _ hcov) ?_
+  rintro Z p ⟨W, g, hg⟩
+  have := h g hg
+  exact isLocallyNoetherian_of_isOpenImmersion (fiberCompIso g f y).inv
+
+/-- Having locally Noetherian fibres and being Cohen–Macaulay is local on the source for syntomic
+coverings. -/
 @[stacks 045V "syntomic local on the source"]
 public instance cohenMacaulayWithLocallyNoetherianFibers_isLocalAtSource_syntomic :
     (cohenMacaulayWithLocallyNoetherianFibers : MorphismProperty Scheme.{u}).IsLocalAtSource
       (Scheme.precoverage (@Syntomic : MorphismProperty Scheme.{u})) := by
-  have _ : MorphismProperty.RespectsIso
-      (cohenMacaulayWithLocallyNoetherianFibers : MorphismProperty Scheme.{u}) :=
-    cohenMacaulayWithLocallyNoetherianFibers_respectsIso
-  have _ : MorphismProperty.IsLocalAtSource (@Flat : MorphismProperty Scheme.{u})
+  have : MorphismProperty.IsLocalAtSource (@Flat : MorphismProperty Scheme.{u})
       (Scheme.precoverage (@Syntomic : MorphismProperty Scheme.{u})) :=
     MorphismProperty.IsLocalAtSource.of_le Scheme.syntomicPrecoverage_le_fpqcPrecoverage
-  refine MorphismProperty.IsLocalAtSource.mk_of_iff ?_
-  intro X Y f R hR
-  have hdec : R ∈ Scheme.jointlySurjectivePrecoverage X ∧
-      R ∈ MorphismProperty.precoverage (@Syntomic : MorphismProperty Scheme.{u}) X := hR
-  obtain ⟨hcover, hprops⟩ := hdec
+  refine MorphismProperty.IsLocalAtSource.mk_of_iff fun {X Y} f R hR ↦ ?_
+  obtain ⟨hcover, hprops⟩ : R ∈ Scheme.jointlySurjectivePrecoverage X ∧
+    R ∈ MorphismProperty.precoverage (@Syntomic : MorphismProperty Scheme.{u}) X := id hR
   constructor
   · rintro ⟨hf, hcm⟩ U g hg
     have hsyn : Syntomic g := hprops hg
-    have _ : LocallyOfFinitePresentation g := locallyOfFinitePresentation hsyn
-    have hgfib : ∀ x : X, IsLocallyNoetherian (g.fiber x) := fun x =>
-      isLocallyNoetherian_fiber_of_locallyOfFinitePresentation g x
-    have hgffib := isLocallyNoetherian_fiber_comp_of_syntomic hsyn f hf
-    exact ⟨hgffib, isCohenMacaulay_comp g f hgfib hf hgffib
-      (isCohenMacaulay_of_syntomic hsyn hgfib) hcm⟩
-  · intro hlocal
-    have hflat : Flat f := by
-      refine MorphismProperty.IsLocalAtSource.of_forall_comp hR ?_
-      intro U g hg
-      obtain ⟨hgf, hcmgf⟩ := hlocal hg
-      exact ((isCohenMacaulay_iff_flat_and_fibers (g ≫ f) hgf).mp hcmgf).1
-    have hffib : ∀ y : Y, IsLocallyNoetherian (f.fiber y) := by
-      intro y
-      have _ : (Scheme.precoverage
-          (@Syntomic : MorphismProperty Scheme.{u})).IsStableUnderBaseChange :=
-        precoverage_isStableUnderBaseChange (@Syntomic : MorphismProperty Scheme.{u})
-      have hcov : R.pullbackArrows (f.fiberι y) ∈
-          Scheme.precoverage (@Syntomic : MorphismProperty Scheme.{u}) (f.fiber y) :=
-        Precoverage.pullbackArrows_mem _ hR
-      refine isLocallyNoetherian_isLocal_fppf.of_presieve
-        (Scheme.syntomicPrecoverage_le_fppfPrecoverage _ hcov) ?_
-      rintro Z p ⟨W, g, hg⟩
-      have _ : IsLocallyNoetherian ((g ≫ f).fiber y) := (hlocal hg).1 y
-      have _ : IsOpenImmersion (fiberCompIso g f y).inv := inferInstance
-      exact isLocallyNoetherian_of_isOpenImmersion (fiberCompIso g f y).inv
-    refine ⟨hffib, fun x => ?_⟩
-    obtain ⟨U, g, hg, ⟨u, hu⟩⟩ :=
-      (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
-        (F := Scheme.forget)).mp hcover x
-    obtain ⟨hgf, hcmgf⟩ := hlocal hg
+    have : LocallyOfFinitePresentation g := locallyOfFinitePresentation hsyn
+    have hg' := isLocallyNoetherian_fiber_of_locallyOfFinitePresentation g
+    have hgf := isLocallyNoetherian_fiber_comp_of_syntomic hsyn f hf
+    exact ⟨hgf, isCohenMacaulay_comp g f hg' hf hgf (isCohenMacaulay_of_syntomic hsyn hg') hcm⟩
+  · intro h
+    have hf : ∀ y : Y, IsLocallyNoetherian (f.fiber y) := fun y ↦
+      isLocallyNoetherian_fiber_of_forall_comp f hR y fun _ _ hg ↦ (h hg).1 y
+    refine ⟨hf, fun x ↦ ?_⟩
+    obtain ⟨U, g, hg, u, hu⟩ := (Presieve.mem_comap_jointlySurjectivePrecoverage_iff
+      (F := Scheme.forget)).mp hcover x
+    obtain ⟨hgf, hcm⟩ := h hg
     obtain rfl : g u = x := hu
-    exact isCohenMacaulayAt_right_of_comp_of_flat g f hffib hgf hcmgf (flat (hprops hg)) u
+    exact isCohenMacaulayAt_right_of_comp_of_flat g f hf hgf hcm (flat (hprops hg)) u
 
 end AlgebraicGeometry

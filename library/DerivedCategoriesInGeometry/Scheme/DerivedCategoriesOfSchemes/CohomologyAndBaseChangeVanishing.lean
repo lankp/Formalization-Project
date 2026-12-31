@@ -1,20 +1,29 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/CohomologyAndBaseChangeVanishing.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatGlobalSectionsBaseChange
-public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleDegreeZero
-public import Preliminaries.MoreOnAlgebra.FlatComplexBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Perfect.SingleDegreeFibre
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatGlobalSectionsBaseChange
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import Preliminaries.MoreOnAlgebra.FlatComplexBaseChange
 public import Preliminaries.MoreOnAlgebra.Perfect.LargeUniverse
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsAdjunctionComp
-public import SchemeTheory.Varieties.EulerChar.Cohomology
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Ext
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedRestrictScalarsComp
+public import SchemeTheory.CohomologyOfSchemes.Perfect.ProperFlatGlobalSections
 public import SchemeTheory.Descent.SectionsPullbackComparison.PullbackSection
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleBaseChange
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleDegreeZero
 
 /-!
 # Cohomology and base change when the higher cohomology of a fibre vanishes
@@ -23,25 +32,6 @@ Let `A` be a Noetherian ring, `f : X ⟶ Spec A` a proper morphism and `F` a coh
 flat over `A`. If the fibre `X_p` over a prime `p` has no cohomology of `F` in positive degrees,
 then over a principal open `D(g) ∋ p` the formation of `Γ(X, F)` commutes with every base change
 and the higher cohomology of every base change vanishes.
-
-## Implementation notes
-
-The vanishing near `p` comes from the derived category: the Čech model of a finite affine cover
-with affine intersections computes `RΓ(X, F)`, which is perfect by [Stacks, Tag 07VK] (1), and
-whose derived fibre at `p` is the Čech model of the fibre, termwise and hence derivedly because
-the model is termwise flat. A perfect complex whose derived fibre is concentrated in degree `0`
-is, near `p`, a free module in degree `0`
-(`DCAG.Perfect.exists_away_iso_singleFunctor_free_of_fibre_concentrated`). The base
-change statement is then module theory: an exact bounded complex of flat modules stays exact
-after any tensor product and the kernel of its first differential commutes with it
-(`DCAG.FlatComplex.universallyExact`), and the kernel of the first Čech differential is
-the module of global sections (`DCAG.Cech.range_sectionsToAlternatingₗ`), compatibly with the
-base-change isomorphism of Čech cochains.
-
-## References
-
-* [Stacks Project, Tag 07VK](https://stacks.math.columbia.edu/tag/07VK)
-* [Stacks Project, Tag 0BDK](https://stacks.math.columbia.edu/tag/0BDK)
 -/
 
 @[expose] public noncomputable section
@@ -77,8 +67,8 @@ end Universal
 
 section FieldBridge
 
-/-- **The pullback of sections in `exists_away_cohomologyBaseChange` is the canonical pullback of
-sections** `AlgebraicGeometry.pullbackSectionHom`, at `⊤` and its preimage. -/
+/-- The pullback of sections in `exists_away_cohomologyBaseChange` is the canonical pullback of
+sections `AlgebraicGeometry.pullbackSectionHom`, at `⊤` and its preimage. -/
 theorem pullbackSectionsBaseₗ_top_apply {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B)
     {X X' : Scheme.{u}} (f : X ⟶ Spec (.of A)) (f' : X' ⟶ Spec (.of B)) (g' : X' ⟶ X)
     (F : X.Modules)
@@ -88,9 +78,8 @@ theorem pullbackSectionsBaseₗ_top_apply {A B : Type u} [CommRing A] [CommRing 
     DCAG.Cech.pullbackSectionsBaseₗ g' F φ f f' hbase ⊤ s =
       AlgebraicGeometry.pullbackSectionHom g' F ⊤ (g' ⁻¹ᵁ ⊤) le_rfl s := by
   have key : ∀ (V : X'.Opens) (x : ((Scheme.Modules.pullback g').obj F).presheaf.obj (op V)),
-      ((Scheme.Modules.pullback g').obj F).presheaf.map (𝟙 (op V)) x = x := fun V x => by
-    rw [CategoryTheory.Functor.map_id]
-    rfl
+      ((Scheme.Modules.pullback g').obj F).presheaf.map (𝟙 (op V)) x = x := fun V x ↦
+    ConcreteCategory.congr_hom (CategoryTheory.Functor.map_id _ _) x
   rw [AlgebraicGeometry.pullbackSectionHom,
     show (homOfLE (le_rfl : g' ⁻¹ᵁ (⊤ : X.Opens) ≤ g' ⁻¹ᵁ ⊤)).op = 𝟙 _ from rfl]
   exact (key (g' ⁻¹ᵁ ⊤)
@@ -99,5 +88,3 @@ theorem pullbackSectionsBaseₗ_top_apply {A B : Type u} [CommRing A] [CommRing 
 end FieldBridge
 
 end DCAG.AlgebraicGeometry.ProperFlatGlobalSections
-
-end

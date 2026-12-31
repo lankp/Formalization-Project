@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentableOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.CategoryTheory.Subfunctor.Image
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Over
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
 public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCover
 
 /-!
-# The range of a representable open immersion from a scheme
+# The image of a scheme in a presheaf under an open immersion
 
-Let `F` be a presheaf on the big fppf site of `S` and let `g : h_T ⟶ F` be a morphism from the
-representable presheaf of an object `T` of that site which is an open immersion in the sense of
-Stacks 02YU part (1): representable, with every represented base change an open immersion of
-schemes. Then the image subfunctor of `g` is an open subspace of `F` in the sense of Stacks 02YU
-part (2), and it is representable — by `T` itself.
-
-This is how a Zariski-style covering of a presheaf by representable open pieces is turned into a
-family of open subspaces: one produces the pieces as morphisms `h_{T_i} ⟶ F` and needs them as
-*subobjects* of `F`.
+Let `g : h_T ⟶ F` be a representable open immersion of presheaves on the big fppf site of
+`S`.  Its image is isomorphic to `h_T` and is an open subspace of `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenSubspace_range_of_isOpenImmersion`: the image subfunctor is an
-  open subspace.
-* `AlgebraicGeometry.Space.isRepresentable_range_of_isOpenImmersion`: the image subfunctor is
-  representable.
-
-## Implementation notes
-
-An open immersion of schemes is a monomorphism, and both `CategoryTheory.Over.forget` and the
-inclusion of the big fppf site's schemes into all schemes reflect monomorphisms, so the
-inverse-image property lies below the monomorphisms of the site; hence `g` is a monomorphism of
-presheaves by `CategoryTheory.MorphismProperty.presheaf_mono_of_le` and
-`CategoryTheory.Subfunctor.toRange` is an isomorphism. Everything else is transport along that
-isomorphism: `h_T` is an algebraic space by Stacks 025Z, and the inclusion of the image is `g`
-precomposed with it.
+* `AlgebraicGeometry.Space.isOpenSubspace_range_of_isOpenImmersion`
+* `AlgebraicGeometry.Space.isRepresentable_range_of_isOpenImmersion`
 
 ## References
 
@@ -60,40 +42,26 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ F)
 
--- Monomorphy of a relative open immersion of presheaves is
--- `AlgebraicGeometry.Space.mono_of_presheaf_isOpenImmersion` in
--- `AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCover`, which this module imports.
-
-/-- The representable presheaf of `T` is isomorphic to the image subfunctor of a representable
-open immersion `g : h_T ⟶ F`, by `CategoryTheory.Subfunctor.toRange`. -/
+/-- The isomorphism of `h_T` with the image of an open immersion `h_T ⟶ F`. -/
 noncomputable def rangeIsoOfIsOpenImmersion (hg : IsOpenImmersion B S hS g) :
     yoneda.obj T ≅ (Subfunctor.range g).toFunctor :=
   have _ : Mono g := mono_of_presheaf_isOpenImmersion hg
   asIso (Subfunctor.toRange g)
 
-/-- **The image of a representable open immersion from a scheme is representable**, by the object
-of the big fppf site it comes from. -/
+/-- The image of an open immersion `h_T ⟶ F` is representable. -/
 theorem isRepresentable_range_of_isOpenImmersion (hg : IsOpenImmersion B S hS g) :
     (Subfunctor.range g).toFunctor.IsRepresentable :=
   isRepresentable_of_natIso _ (rangeIsoOfIsOpenImmersion T g hg)
 
-/-- **Stacks 02YU part (2) for the image of a representable open immersion from a scheme.** The
-image subfunctor of an open immersion `g : h_T ⟶ F` is an open subspace of `F`: it is an
-algebraic space because it is isomorphic to the representable algebraic space of `T`, and its
-inclusion into `F` is `g` read through that isomorphism. -/
+/-- The image of an open immersion `h_T ⟶ F` is an open subspace of `F`. -/
 theorem isOpenSubspace_range_of_isOpenImmersion (hg : IsOpenImmersion B S hS g) :
     IsOpenSubspace B S hS (Subfunctor.range g) := by
-  set e := rangeIsoOfIsOpenImmersion T g hg
+  let e := rangeIsoOfIsOpenImmersion T g hg
+  have hfac : e.inv ≫ g = (Subfunctor.range g).ι :=
+    (Iso.inv_comp_eq e).2 (Subfunctor.toRange_ι g).symm
   refine ⟨isAlgebraicSpace_of_iso B S hS e.symm (isAlgebraicSpace_yoneda B S hS T), ?_⟩
-  have hfac : e.inv ≫ g = (Subfunctor.range g).ι := by
-    have := e.inv_hom_id_assoc (Subfunctor.range g).ι
-    rwa [show e.hom ≫ (Subfunctor.range g).ι = g from Subfunctor.toRange_ι g] at this
-  have hopen : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (e.inv ≫ g) :=
-    MorphismProperty.RespectsIso.precomp _ e.inv g hg
-  rwa [hfac] at hopen
+  exact hfac ▸ MorphismProperty.RespectsIso.precomp
+    ((@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}).inverseImage
+      (BigFppfOver.toScheme B S hS)).presheaf e.inv g hg
 
 end AlgebraicGeometry.Space
-
-end

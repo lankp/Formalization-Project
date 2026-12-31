@@ -2,108 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelationFibers.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibre
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import Mathlib.AlgebraicGeometry.Morphisms.Preimmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.RingTheory.Etale.Finite
 public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
 public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
 # Finiteness of the relation fibres of an algebraic space above a point
 
-Let `F` be a presheaf on the big fppf site of a scheme `S`, let `f : h_U ⟶ F` be an étale
-chart of it by a scheme `U` and let `R = U ×_F U` be the associated relation. Stacks 03JU
-compares four finiteness conditions at a point `x` of `|F|`: that the fibre of
-`|R| → |U| ×_{|F|} |U|` above one pair of points of `U` over `x` is finite, that the same
-holds for every chart and every such pair, that `x` has a field-valued representative whose
-two self-intersection projections are étale and quasi-compact, and that `x` has a
-monomorphic field-valued representative.
+Let `F` be a presheaf on the big fppf site of a scheme `S`, let `h_U ⟶ F` be an étale chart and let
+`R = U ×_F U`. Stacks, Tag 03JU compares four conditions on a point `x` of `|F|`:
 
-This file defines those four conditions and proves the equivalences between them for an
-algebraic space `F`, with the exception of the implication from (3) to (4), which rests on the
-quotient of `Spec k ×_F Spec k` by its étale equivalence relation and is in
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/MonomorphicFieldRepresentative.lean`.
+1. for some étale chart, the fibre of `|R| → |U| ×_{|F|} |U|` over some pair of points above `x` is
+   finite;
+2. for every étale chart, the fibre over every pair of points above `x` is finite;
+3. `x` has a representative `Spec k ⟶ F` such that both projections of `Spec k ×_F Spec k` are étale
+   and quasi-compact;
+4. `x` has a representative `Spec k ⟶ F` that is a monomorphism.
+
+For an algebraic space (1), (2) and (3) are equivalent, and (4) implies them.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.HasFiniteRelationFiber` says that the relation fibre of an étale
-  chart above a pair of points of the chart is finite.
-* `AlgebraicGeometry.Space.HasFiniteRelationFiberAt` and
-  `AlgebraicGeometry.Space.HasFiniteRelationFiberAtEveryEtaleChart` are conditions (1) and
-  (2) of Stacks 03JU.
-* `AlgebraicGeometry.Space.fieldMorphism` is the morphism to `F` presented by a field-valued
-  point, and `AlgebraicGeometry.Space.HasEtaleQuasiCompactFieldRepresentative` and
-  `AlgebraicGeometry.Space.HasMonomorphicFieldRepresentative` are conditions (3) and (4).
+* `AlgebraicGeometry.Space.HasFiniteRelationFiber`: the fibre over a pair of points of a chart is
+  finite
+* `AlgebraicGeometry.Space.HasFiniteRelationFiberAt`: condition (1)
+* `AlgebraicGeometry.Space.HasFiniteRelationFiberAtEveryEtaleChart`: condition (2)
+* `AlgebraicGeometry.Space.HasEtaleQuasiCompactFieldRepresentative`: condition (3)
+* `AlgebraicGeometry.Space.HasMonomorphicFieldRepresentative`: condition (4)
+* `AlgebraicGeometry.Space.fieldMorphism`: the morphism `Spec k ⟶ F` given by a field-valued point
 
 ## Main results
 
-The names below all live in the namespace `AlgebraicGeometry.Space`, which is omitted here
-because several of them are too long to spell with it.
+In the namespace `AlgebraicGeometry.Space`:
 
-* `hasFiniteRelationFiberAt_iff_everyEtaleChart` is the equivalence of conditions (1) and (2),
-  and `hasFiniteRelationFiberAtEveryEtaleChart_iff_hasEtaleQuasiCompactFieldRepresentative`
-  the equivalence of (2) and (3). Their substantial halves are
-  `hasEtaleQuasiCompactFieldRepresentative_of_hasFiniteRelationFiberAt` and
-  `hasFiniteRelationFiberAtEveryEtaleChart_of_hasEtaleQuasiCompactFieldRepresentative`, and
-  `hasFiniteRelationFiberAtEveryEtaleChart_of_hasFiniteRelationFiberAt` is their composite.
-* `hasEtaleQuasiCompactFieldRepresentative_of_hasMonomorphicFieldRepresentative` and
-  `hasFiniteRelationFiberAtEveryEtaleChart_of_hasMonomorphicFieldRepresentative` are
-  condition (4) implies (3) and hence (2). The converse implication from (3) to (4) needs the
-  quotient of `Spec k ×_F Spec k` by its étale equivalence relation, so it is proved
-  separately in
-  `library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/MonomorphicFieldRepresentative.lean`,
-  which cannot be imported here; the resulting equivalence of conditions (3) and (4) is
-  `hasEtaleQuasiCompactFieldRepresentative_iff_hasMonomorphicFieldRepresentative` there.
-* `exists_etale_chart_point_of_point`: every point of an algebraic space lies in the image of
-  some étale chart.
-* `fieldMorphism_map`, `fieldMorphism_yoneda` and
-  `pointsMap_fieldMorphism_tautologicalPoint`: the morphism presented by a field-valued point
-  recovers the point and is compatible with morphisms of presheaves.
-* `mono_fieldMorphism_schemePointRepresentative`: the canonical field-valued representative
-  above a point of a scheme is presented by a monomorphism.
+* `hasFiniteRelationFiberAtEveryEtaleChart_of_hasFiniteRelationFiberAt`: (1) implies (2)
+* `hasFiniteRelationFiberAtEveryEtaleChart_iff_hasEtaleQuasiCompactFieldRepresentative`: (2) and (3)
+  are equivalent
+* `hasEtaleQuasiCompactFieldRepresentative_of_hasMonomorphicFieldRepresentative`: (4) implies (3)
+* `exists_etale_chart_point_of_point`: every point of an algebraic space lies in the image of an
+  étale chart
+* `mono_fieldMorphism_schemePointRepresentative`: the canonical representative of a point of a
+  scheme is a monomorphism
 
 ## Implementation notes
 
-Points of a presheaf are the equivalence classes of field-valued points of Tag 03BU, so the
-relation fibre above a pair `(a, b)` is literally the fibre of the pair of maps on point
-classes induced by the two projections of the presheaf pullback `h_U ×_F h_U`; no separate
-model of `|R| → |U| ×_{|F|} |U|` is needed. Étaleness of the chart is
-`AlgebraicGeometry.Space.IsEtale` of Tag 03FR, while in condition (3) étaleness *and*
-quasi-compactness of the self-intersection projections are tested after representable base
-change, that is through `CategoryTheory.MorphismProperty.presheaf` of the inverse image of
-the infimum of Mathlib's `AlgebraicGeometry.Etale` and `AlgebraicGeometry.QuasiCompact`.
-Note that this is not `AlgebraicGeometry.Space.IsEtale` and not
-`AlgebraicGeometry.Space.IsQuasiCompact`: those two are the algebraic-space conditions of
-Tags 03FR and 03HE, whereas the source asks here only for the representable base changes of
-the two projections out of `Spec k ×_F Spec k`.
-
-The spectrum of a field representing a point is the Yoneda image of its
-`AlgebraicGeometry.Space.FieldValuedPoint.siteObject`, and `fieldMorphism` is the
-corresponding morphism under `CategoryTheory.yonedaEquiv`.
-
-The source argues with the scheme `u ×_F u'` for two points `u`, `u'` of a chart. Here `u` is
-the canonical field-valued representative
-`AlgebraicGeometry.Space.schemePointRepresentative` above a point of the chart, which is
-presented by the monomorphism from the spectrum of the residue field, so that `u ×_F u'` is
-the base change of the étale chart along a monomorphism. That makes it a
-monomorphism into a scheme étale over a field, hence an open immersion followed by an étale
-morphism, which is where the étaleness and quasi-compactness of the projections of
-condition (3) come from. The finiteness bookkeeping is carried out on the point sets of
-Tag 03BU rather than on the underlying topological spaces, using that a quasi-compact étale
-morphism has finite fibres.
+The étale and quasi-compact projections of condition (3) are tested after representable base change,
+by `CategoryTheory.MorphismProperty.presheaf`; they are not `AlgebraicGeometry.Space.IsEtale` and
+`AlgebraicGeometry.Space.IsQuasiCompact`.
 
 ## References
 
@@ -123,17 +82,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Conditions (1) and (2): finiteness of a relation fibre -/
 
-/-- The relation fibre of a chart `f : h_U ⟶ F` above a pair `(a, b)` of points of `h_U` is
-finite: there are finitely many points of `h_U ×_F h_U` whose two projections are `a` and
-`b`. This is the finiteness condition appearing in conditions (1) and (2) of Stacks 03JU. -/
+/-- The fibre of `|h_U ×_F h_U|` over a pair `(a, b)` of points of `h_U` is finite: there are
+finitely many points whose two projections are `a` and `b` ([Stacks, Tag 03JU]). -/
 def HasFiniteRelationFiber (U : BigFppfOver B S hS) (f : yoneda.obj U ⟶ F)
     (a b : points B S hS (yoneda.obj U)) : Prop :=
   {r : points B S hS (pullback f f) |
     pointsMap B S hS (pullback f f) (pullback.fst f f) r = a ∧
     pointsMap B S hS (pullback f f) (pullback.snd f f) r = b}.Finite
 
-/-- **Stacks 03JU, condition (1).** Some étale chart of `F` has two points above `x` with
-finite relation fibre. -/
+/-- Some étale chart of `F` has two points above `x` with finite relation fibre
+([Stacks, Tag 03JU (1)]). -/
 def HasFiniteRelationFiberAt (x : points B S hS F) : Prop :=
   ∃ (U : BigFppfOver B S hS) (f : yoneda.obj U ⟶ F)
     (a b : points B S hS (yoneda.obj U)),
@@ -142,8 +100,8 @@ def HasFiniteRelationFiberAt (x : points B S hS F) : Prop :=
     pointsMap B S hS (yoneda.obj U) f b = x ∧
     HasFiniteRelationFiber B S hS F U f a b
 
-/-- **Stacks 03JU, condition (2).** Every pair of points above `x` in every étale chart of
-`F` has finite relation fibre. -/
+/-- Every pair of points above `x` in every étale chart of `F` has finite relation fibre
+([Stacks, Tag 03JU (2)]). -/
 def HasFiniteRelationFiberAtEveryEtaleChart (x : points B S hS F) : Prop :=
   ∀ (U : BigFppfOver B S hS) (f : yoneda.obj U ⟶ F)
     (a b : points B S hS (yoneda.obj U)),
@@ -154,14 +112,14 @@ def HasFiniteRelationFiberAtEveryEtaleChart (x : points B S hS F) : Prop :=
 
 /-! ### Conditions (3) and (4): field-valued representatives -/
 
-/-- The morphism to `F` presented by a field-valued point, out of the Yoneda image of the
-object of the site the point is defined on. -/
+/-- The morphism `Spec k ⟶ F` given by a field-valued point of `F`. -/
 noncomputable abbrev fieldMorphism (p : FieldValuedPoint B S hS F) :
     yoneda.obj p.siteObject ⟶ F :=
   yonedaEquiv.symm p.value
 
-/-- **Stacks 03JU, condition (3).** Some field-valued representative of `x` has étale and
-quasi-compact self-intersection projections, both tested after representable base change. -/
+/-- Some field-valued representative `Spec k ⟶ F` of `x` has the property that both projections of
+`Spec k ×_F Spec k` are étale and quasi-compact after every representable base change
+([Stacks, Tag 03JU (3)]). -/
 def HasEtaleQuasiCompactFieldRepresentative (x : points B S hS F) : Prop :=
   ∃ p : FieldValuedPoint B S hS F,
     p.class B S hS F = x ∧
@@ -176,46 +134,22 @@ def HasEtaleQuasiCompactFieldRepresentative (x : points B S hS F) : Prop :=
       (BigFppfOver.toScheme B S hS)))
       (pullback.snd (fieldMorphism B S hS F p) (fieldMorphism B S hS F p))
 
-/-- **Stacks 03JU, condition (4).** Some field-valued representative of `x` presents it by a
-monomorphism from the spectrum of a field. -/
+/-- Some field-valued representative `Spec k ⟶ F` of `x` is a monomorphism ([Stacks, Tag 03JU (4)]).
+-/
 def HasMonomorphicFieldRepresentative (x : points B S hS F) : Prop :=
   ∃ p : FieldValuedPoint B S hS F,
     p.class B S hS F = x ∧ Mono (fieldMorphism B S hS F p)
 
 /-! ### Elementary properties -/
 
-/-- The morphism presented by a field-valued point recovers its section of `F`. -/
+/-- The section of `F` given by the morphism of a field-valued point is the section of the point. -/
 theorem yonedaEquiv_fieldMorphism (p : FieldValuedPoint B S hS F) :
     yonedaEquiv (fieldMorphism B S hS F p) = p.value :=
   Equiv.apply_symm_apply _ _
 
-/-- The identity of `p.siteObject`, viewed as a field-valued point of the presheaf
-represented by `p.siteObject`. -/
-noncomputable abbrev FieldValuedPoint.tautologicalPoint (p : FieldValuedPoint B S hS F) :
-    FieldValuedPoint B S hS (yoneda.obj p.siteObject) where
-  carrier := p.carrier
-  field := p.field
-  contained := p.contained
-  toBase := p.toBase
-  value := 𝟙 p.siteObject
-
-/-- The morphism presented by a field-valued point recovers its class as a point of `|F|`:
-it sends the tautological point of `h_{p.siteObject}` to `p`. -/
-theorem pointsMap_fieldMorphism_tautologicalPoint (p : FieldValuedPoint B S hS F) :
-    pointsMap B S hS (yoneda.obj p.siteObject) (fieldMorphism B S hS F p)
-        ((p.tautologicalPoint B S hS F).class B S hS (yoneda.obj p.siteObject)) =
-      p.class B S hS F := by
-  rw [pointsMap_class]
-  congr 1
-  obtain ⟨carrier, contained, toBase, value⟩ := p
-  simp only [FieldValuedPoint.map, FieldValuedPoint.mk.injEq, heq_eq_eq, true_and]
-  exact yonedaEquiv_fieldMorphism B S hS F _
-
-/-- **Stacks 03JU, (2) implies (1).** Condition (2) gives condition (1) as soon as some
-étale chart of `F` has a point above `x`.
-
-This is the formal half of the equivalence of (1) and (2); the substance of that equivalence
-is the converse, that one chart with finite relation fibre forces every chart to have one. -/
+/-- If every pair of points above `x` in every étale chart has finite relation fibre, and some étale
+chart has a point above `x`, then some étale chart has two points above `x` with finite relation
+fibre: in [Stacks, Tag 03JU], (2) implies (1). -/
 theorem hasFiniteRelationFiberAt_of_everyEtaleChart {x : points B S hS F}
     (h : HasFiniteRelationFiberAtEveryEtaleChart B S hS F x) (U : BigFppfOver B S hS)
     (f : yoneda.obj U ⟶ F) (hf : IsEtale B S hS f)
@@ -225,8 +159,8 @@ theorem hasFiniteRelationFiberAt_of_everyEtaleChart {x : points B S hS F}
 
 /-! ### The presenting morphism of a field-valued point -/
 
-/-- The morphism presented by the image of a field-valued point along a morphism of
-presheaves is the morphism it presents followed by that morphism. -/
+/-- The morphism given by the image of a field-valued point under `α : F ⟶ G` is the morphism given
+by the point, followed by `α`. -/
 theorem fieldMorphism_map {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (α : F ⟶ G)
     (p : FieldValuedPoint B S hS F) :
     fieldMorphism B S hS G (FieldValuedPoint.map B S hS F α p) =
@@ -235,23 +169,22 @@ theorem fieldMorphism_map {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (α : F �
   apply yonedaEquiv.injective
   simp only [Equiv.apply_symm_apply, yonedaEquiv_comp]
 
-/-- A field-valued point of a represented presheaf `h_U` is literally a morphism of the site
-from a field spectrum to `U`; this is that morphism. -/
+/-- The morphism of the site from the spectrum of a field to `U` that a field-valued point of `h_U`
+is. -/
 noncomputable abbrev FieldValuedPoint.siteHom {U : BigFppfOver B S hS}
     (p : FieldValuedPoint B S hS (yoneda.obj U)) : p.siteObject ⟶ U :=
   p.value
 
-/-- On a represented presheaf the morphism presented by a field-valued point is the Yoneda
-image of the underlying morphism of the site. -/
+/-- The morphism of presheaves given by a field-valued point of `h_U` is the Yoneda image of its
+morphism of the site. -/
 theorem fieldMorphism_yoneda {U : BigFppfOver B S hS}
     (p : FieldValuedPoint B S hS (yoneda.obj U)) :
     fieldMorphism B S hS (yoneda.obj U) p = yoneda.map p.siteHom := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_fieldMorphism, yonedaEquiv_yoneda_map]
 
-/-- On a represented presheaf, the morphism presented by the image of a field-valued point
-along a morphism out of that presheaf is the Yoneda image of its site morphism followed by
-that morphism. -/
+/-- The morphism given by the image of a field-valued point of `h_V` under `α : h_V ⟶ F` is the
+Yoneda image of its morphism of the site, followed by `α`. -/
 theorem fieldMorphism_map_yoneda {V : BigFppfOver B S hS} (α : yoneda.obj V ⟶ F)
     (r : FieldValuedPoint B S hS (yoneda.obj V)) :
     fieldMorphism B S hS F (FieldValuedPoint.map B S hS (yoneda.obj V) α r) =
@@ -259,7 +192,8 @@ theorem fieldMorphism_map_yoneda {V : BigFppfOver B S hS} (α : yoneda.obj V ⟶
   (fieldMorphism_map B S hS (yoneda.obj V) α r).trans
     (congrArg (· ≫ α) (fieldMorphism_yoneda B S hS r))
 
-/-- The same identity with the two morphisms of the site composed before applying Yoneda. -/
+/-- The Yoneda image of `Spec k ⟶ V ⟶ W`, followed by `α : h_W ⟶ F`, is the morphism given by the
+image of the field-valued point in `F`. -/
 theorem yoneda_map_siteHom_comp {V W : BigFppfOver B S hS}
     (r : FieldValuedPoint B S hS (yoneda.obj V)) (g : V ⟶ W) (α : yoneda.obj W ⟶ F) :
     yoneda.map (r.siteHom ≫ g) ≫ α =
@@ -268,7 +202,7 @@ theorem yoneda_map_siteHom_comp {V W : BigFppfOver B S hS}
   ((congrArg (· ≫ α) (yoneda.map_comp r.siteHom g)).trans (Category.assoc _ _ _)).trans
     (fieldMorphism_map_yoneda B S hS F (yoneda.map g ≫ α) r).symm
 
-/-- The identity above, with the composite recognised through any morphism equal to it. -/
+/-- `yoneda_map_siteHom_comp` for a morphism `β` equal to the composite `h_V ⟶ h_W ⟶ F`. -/
 private theorem yoneda_map_siteHom_comp' {V W : BigFppfOver B S hS}
     (r : FieldValuedPoint B S hS (yoneda.obj V)) (g : V ⟶ W) (α : yoneda.obj W ⟶ F)
     (β : yoneda.obj V ⟶ F) (hβ : yoneda.map g ≫ α = β) :
@@ -277,21 +211,19 @@ private theorem yoneda_map_siteHom_comp' {V W : BigFppfOver B S hS}
   subst hβ
   exact yoneda_map_siteHom_comp B S hS F r g α
 
-/-- The spectrum of the field of definition of a field-valued point has at most one point. -/
+/-- The spectrum of the field of a field-valued point has at most one point. -/
 theorem subsingleton_toScheme_siteObject (p : FieldValuedPoint B S hS F) :
     Subsingleton ((BigFppfOver.toScheme B S hS).obj p.siteObject) := by
   change Subsingleton (Spec (CommRingCat.of p.carrier))
   infer_instance
 
-/-- The spectrum of the field of definition of a field-valued point has finitely many
-points. -/
+/-- The spectrum of the field of a field-valued point has finitely many points. -/
 theorem finite_toScheme_siteObject (p : FieldValuedPoint B S hS F) :
     Finite ((BigFppfOver.toScheme B S hS).obj p.siteObject) :=
   have := subsingleton_toScheme_siteObject B S hS F p
   Finite.of_subsingleton
 
-/-- A representable presheaf whose representing scheme has finitely many points has finitely
-many points. -/
+/-- The presheaf represented by a scheme with finitely many points has finitely many points. -/
 theorem finite_points_yoneda (U : BigFppfOver B S hS)
     (h : Finite ((BigFppfOver.toScheme B S hS).obj U)) :
     Finite (points B S hS (yoneda.obj U)) :=
@@ -300,9 +232,8 @@ theorem finite_points_yoneda (U : BigFppfOver B S hS)
 
 /-! ### The canonical representative above a point of an étale chart -/
 
-/-- The morphism of schemes underlying the canonical field-valued representative above a
-point of the representing scheme is the morphism from the spectrum of the residue field at
-that point. -/
+/-- The morphism of schemes of the canonical representative of a point `x` of `U` is the morphism
+from the spectrum of the residue field at `x`. -/
 theorem toScheme_map_siteHom_schemePointRepresentative (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     (BigFppfOver.toScheme B S hS).map (schemePointRepresentative B S hS U x).siteHom =
@@ -313,8 +244,7 @@ theorem toScheme_map_siteHom_schemePointRepresentative (U : BigFppfOver B S hS)
     (Z.fromSpecResidueField x)) = Z.fromSpecResidueField x
   rw [B.inclusion.map_preimage]
 
-/-- The morphism of schemes underlying the canonical field-valued representative above a
-point of the representing scheme is a monomorphism. -/
+/-- The morphism of schemes of the canonical representative of a point of `U` is a monomorphism. -/
 theorem mono_toScheme_map_siteHom_schemePointRepresentative (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     Mono ((BigFppfOver.toScheme B S hS).map
@@ -324,16 +254,15 @@ theorem mono_toScheme_map_siteHom_schemePointRepresentative (U : BigFppfOver B S
   rw [← toScheme_map_siteHom_schemePointRepresentative] at h
   exact h
 
-/-- The canonical field-valued representative above a point of the representing scheme is
-presented by a monomorphism of the site. -/
+/-- The morphism of the site of the canonical representative of a point of `U` is a monomorphism. -/
 theorem mono_siteHom_schemePointRepresentative (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     Mono (schemePointRepresentative B S hS U x).siteHom :=
   Functor.mono_of_mono_map (BigFppfOver.toScheme B S hS)
     (mono_toScheme_map_siteHom_schemePointRepresentative B S hS U x)
 
-/-- The canonical field-valued representative above a point of the representing scheme
-presents it by a monomorphism of presheaves. -/
+/-- The morphism of presheaves given by the canonical representative of a point of `U` is a
+monomorphism. -/
 theorem mono_fieldMorphism_schemePointRepresentative (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     Mono (fieldMorphism B S hS (yoneda.obj U) (schemePointRepresentative B S hS U x)) := by
@@ -341,8 +270,7 @@ theorem mono_fieldMorphism_schemePointRepresentative (U : BigFppfOver B S hS)
   rw [fieldMorphism_yoneda]
   exact Functor.map_mono yoneda _
 
-/-- The canonical field-valued representative above the scheme point of a point of a
-represented presheaf represents that very point. -/
+/-- The canonical representative of the scheme point of a point `a` of `h_U` represents `a`. -/
 theorem class_schemePointRepresentative_pointsToScheme (U : BigFppfOver B S hS)
     (a : points B S hS (yoneda.obj U)) :
     (schemePointRepresentative B S hS U (pointsToScheme B S hS U a)).class
@@ -351,10 +279,7 @@ theorem class_schemePointRepresentative_pointsToScheme (U : BigFppfOver B S hS)
 
 /-! ### Monomorphisms into a scheme étale over a field -/
 
-/-- A monomorphism into a scheme étale over the spectrum of a field is an open immersion.
-Such a scheme is a disjoint union of spectra of fields by Stacks 03PC, and a monomorphism into
-a disjoint union of spectra of fields is the inclusion of a subfamily of its components by
-Stacks 03DP. -/
+/-- A monomorphism into a scheme étale over the spectrum of a field is an open immersion. -/
 @[sga "3 XI 3.10" "special case"]
 private theorem isOpenImmersion_of_mono_of_etale_over_field {k : Type u} [Field k]
     {E T : Scheme.{u}} (f : E ⟶ Spec (.of k)) (hf : AlgebraicGeometry.Etale f) (g : T ⟶ E)
@@ -378,9 +303,8 @@ private theorem isOpenImmersion_of_mono_of_etale_over_field {k : Type u} [Field 
   rw [← hcomp]
   infer_instance
 
-/-- A monomorphism with finitely many points into a scheme étale over the spectrum of a field
-composes with the structure morphism to an étale quasi-compact morphism: the monomorphism is
-an open immersion, hence étale, and a scheme with finitely many points is quasi-compact. -/
+/-- A monomorphism from a scheme with finitely many points into a scheme étale over the spectrum of
+a field is étale and quasi-compact over the field. -/
 private theorem etale_and_quasiCompact_comp_of_mono_of_etale_over_field {k : Type u} [Field k]
     {E T : Scheme.{u}} (f : E ⟶ Spec (.of k)) (hf : AlgebraicGeometry.Etale f) (g : T ⟶ E)
     (hg : Mono g) (hT : Finite T) :
@@ -396,10 +320,8 @@ private theorem etale_and_quasiCompact_comp_of_mono_of_etale_over_field {k : Typ
 
 /-! ### Étale quasi-compact morphisms of presheaves -/
 
-/-- Étaleness together with quasi-compactness of morphisms of schemes, read as a property of
-morphisms of presheaves on the big fppf site of `S` by testing it on every representable base
-change. This is the property of the two self-intersection projections in condition (3) of
-Stacks 03JU. -/
+/-- The property of morphisms of presheaves on the big fppf site to be étale and quasi-compact after
+every representable base change ([Stacks, Tag 03JU (3)]). -/
 private abbrev etaleQuasiCompactPresheaf :
     MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
   (MorphismProperty.inverseImage
@@ -437,16 +359,15 @@ private instance etaleQuasiCompactPresheaf_isStableUnderComposition :
     etaleQuasiCompact_isStableUnderComposition.{u}
   MorphismProperty.relative_isStableUnderComposition _
 
-/-- A morphism of the site whose underlying morphism of schemes is étale and quasi-compact is
-étale and quasi-compact after Yoneda. -/
+/-- The Yoneda image of an étale quasi-compact morphism of schemes is étale and quasi-compact after
+every representable base change. -/
 private theorem etaleQuasiCompactPresheaf_yoneda_map {U V : BigFppfOver B S hS} (φ : U ⟶ V)
     (h : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map φ) ∧
       AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme B S hS).map φ)) :
     etaleQuasiCompactPresheaf B S hS (yoneda.map φ) :=
-  (presheaf_yoneda_map_iff B S hS etaleQuasiCompact_isStableUnderBaseChange.{u} φ).2 h
+  (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ φ).2 h
 
-/-- Every fibre of a quasi-compact étale morphism of schemes is finite: an étale morphism is
-locally quasi-finite by Stacks 03II. -/
+/-- The fibres of a quasi-compact étale morphism of schemes are finite. -/
 private theorem finite_preimage_singleton_of_etale_of_quasiCompact {X Y : Scheme.{u}}
     (f : X ⟶ Y) (hf : AlgebraicGeometry.Etale f) (hq : AlgebraicGeometry.QuasiCompact f)
     (y : Y) : (f ⁻¹' {y}).Finite :=
@@ -472,14 +393,8 @@ private theorem finite_pointFiber_of_etaleQuasiCompactPresheaf
     exact Set.finite_univ_iff.1 (hh.subset fun z _ ↦ Subsingleton.elim _ _)
   have := finite_points_yoneda B S hS
     (hf.rep.pullback (fieldMorphism B S hS H p)) hfinite
-  refine (Set.finite_range (pointsMap B S hS
-    (yoneda.obj (hf.rep.pullback (fieldMorphism B S hS H p)))
-    (hf.rep.fst (fieldMorphism B S hS H p)))).subset fun a ha ↦ ?_
-  obtain ⟨r, hr, -⟩ := exists_points_of_isPullback B S hS
-    (hf.rep.isPullback (fieldMorphism B S hS H p)) a
-    ((p.tautologicalPoint B S hS H).class B S hS (yoneda.obj p.siteObject))
-    (ha.trans (pointsMap_fieldMorphism_tautologicalPoint B S hS H p).symm)
-  exact ⟨r, hr⟩
+  exact (Set.finite_range _).subset
+    (range_pointsMap_of_isPullback B S hS (hf.rep.isPullback (fieldMorphism B S hS H p))).ge
 
 /-- The source of a morphism of presheaves which is étale and quasi-compact after every
 representable base change has finitely many points as soon as the target does. -/
@@ -497,8 +412,7 @@ section PullbackChange
 
 variable {C : Type*} [Category C]
 
-/-- A property of morphisms stable under isomorphisms transfers along an isomorphism of the
-source. -/
+/-- A property that respects isomorphisms passes along an isomorphism of the source. -/
 private theorem mem_of_iso_source (P : MorphismProperty C) [P.RespectsIso] {A A' D : C}
     (e : A ≅ A') (f : A ⟶ D) (g : A' ⟶ D) (he : e.hom ≫ g = f) (hf : P f) : P g :=
   (MorphismProperty.arrow_mk_iso_iff P
@@ -506,14 +420,13 @@ private theorem mem_of_iso_source (P : MorphismProperty C) [P.RespectsIso] {A A'
 
 variable [HasPullbacks C]
 
-/-- For a self-fibre product, the second projection has an isomorphism-stable property as soon
-as the first does. -/
+/-- If the first projection of `A ×_K A` has a property that respects isomorphisms, so has the
+second. -/
 private theorem pullback_snd_self_mem (P : MorphismProperty C) [P.RespectsIso] {A K : C}
     (f : A ⟶ K) (h : P (pullback.fst f f)) : P (pullback.snd f f) :=
   mem_of_iso_source P (pullbackSymmetry f f) (pullback.fst f f) (pullback.snd f f) (by simp) h
 
-/-- Precomposing the first leg of a fibre product square exhibits the comparison morphism as
-a base change of that leg. -/
+/-- For `i : A ⟶ G` the map `A ×_K H ⟶ G ×_K H` is a base change of `i`. -/
 private theorem isPullback_pullbackMap_left {A G H K : C} (i : A ⟶ G) (f : G ⟶ K) (g : H ⟶ K)
     (e₁ : (i ≫ f) ≫ 𝟙 K = i ≫ f) (e₂ : g ≫ 𝟙 K = 𝟙 H ≫ g) :
     IsPullback (pullback.map (i ≫ f) g f g i (𝟙 H) (𝟙 K) e₁ e₂)
@@ -525,8 +438,7 @@ private theorem isPullback_pullbackMap_left {A G H K : C} (i : A ⟶ G) (f : G �
     exact (IsPullback.of_hasPullback (i ≫ f) g).flip
   · simp [pullback.map]
 
-/-- Precomposing the second leg of a fibre product square exhibits the comparison morphism as
-a base change of that leg. -/
+/-- For `j : A ⟶ H` the map `G ×_K A ⟶ G ×_K H` is a base change of `j`. -/
 private theorem isPullback_pullbackMap_right {A G H K : C} (j : A ⟶ H) (f : G ⟶ K) (g : H ⟶ K)
     (e₁ : f ≫ 𝟙 K = 𝟙 G ≫ f) (e₂ : (j ≫ g) ≫ 𝟙 K = j ≫ g) :
     IsPullback (pullback.map f (j ≫ g) f g (𝟙 G) j (𝟙 K) e₁ e₂)
@@ -538,8 +450,8 @@ private theorem isPullback_pullbackMap_right {A G H K : C} (j : A ⟶ H) (f : G 
     exact IsPullback.of_hasPullback f (j ≫ g)
   · simp [pullback.map]
 
-/-- Precomposing both legs of a fibre product square by monomorphisms gives a monomorphic
-comparison morphism. -/
+/-- For monomorphisms `i : A' ⟶ A` and `j : D' ⟶ D` the map `A' ×_K D' ⟶ A ×_K D` is a monomorphism.
+-/
 private theorem mono_pullbackMap {A A' D D' K : C} (i : A' ⟶ A) (j : D' ⟶ D)
     (hi : Mono i) (hj : Mono j) (f : A ⟶ K) (g : D ⟶ K) :
     Mono (pullback.map (i ≫ f) (j ≫ g) f g i j (𝟙 K) (by simp) (by simp)) := by
@@ -553,8 +465,8 @@ private theorem mono_pullbackMap {A A' D D' K : C} (i : A' ⟶ A) (j : D' ⟶ D)
     simpa only [pullback.map, Category.assoc, pullback.lift_snd] using
       congrArg (fun k ↦ k ≫ pullback.snd f g) hab
 
-/-- Precomposing the two legs of a fibre product square by morphisms with a base-change and
-composition stable property keeps the first projection in that property. -/
+/-- Let `P` be stable under base change and composition. If `A ×_K D ⟶ A` and `j : D' ⟶ D` have `P`,
+so has `A' ×_K D' ⟶ A'`. -/
 private theorem pullback_fst_comp_mem (P : MorphismProperty C) [P.IsStableUnderBaseChange]
     [P.IsStableUnderComposition] {A A' D D' K : C} (i : A' ⟶ A) (j : D' ⟶ D) (f : A ⟶ K)
     (g : D ⟶ K) (h : P (pullback.fst f g)) (hj : P j) :
@@ -568,8 +480,8 @@ private theorem pullback_fst_comp_mem (P : MorphismProperty C) [P.IsStableUnderB
 
 end PullbackChange
 
-/-- Precomposing the two legs of a fibre product of presheaves by morphisms which are étale
-and quasi-compact after every representable base change keeps the point set finite. -/
+/-- Let `i : A' ⟶ A` and `j : D' ⟶ D` be étale and quasi-compact after every representable base
+change. If `A ×_K D` has finitely many points, so has `A' ×_K D'`. -/
 private theorem finite_points_pullback_comp
     {A A' D D' K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (i : A' ⟶ A) (j : D' ⟶ D) (f : A ⟶ K)
     (g : D ⟶ K) (hi : etaleQuasiCompactPresheaf B S hS i)
@@ -579,8 +491,7 @@ private theorem finite_points_pullback_comp
   finite_points_of_etaleQuasiCompactPresheaf B S hS _
     (MorphismProperty.pullbackMap (P := etaleQuasiCompactPresheaf B S hS) hi hj rfl rfl) hfg
 
-/-- Flipping the two legs of a fibre product of presheaves preserves finiteness of the point
-set. -/
+/-- If `A ×_K D` has finitely many points, so has `D ×_K A`. -/
 private theorem finite_points_pullback_symm
     {A D K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : A ⟶ K) (b : D ⟶ K)
     (h : Finite (points B S hS (pullback a b))) :
@@ -591,7 +502,7 @@ private theorem finite_points_pullback_symm
   rw [← Function.comp_apply (f := pointsMap B S hS _ (pullbackSymmetry a b).hom),
     ← pointsMap_comp, Iso.inv_hom_id, pointsMap_id, id_eq]
 
-/-- The point set of a fibre product of presheaves depends only on the two morphisms. -/
+/-- Finiteness of the point set of `A ×_K D` for equal morphisms to `K`. -/
 private theorem finite_points_pullback_congr
     {A D K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (c c' : A ⟶ K) (d d' : D ⟶ K)
     (hc : c = c') (hd : d = d') (h : Finite (points B S hS (pullback c d))) :
@@ -599,8 +510,8 @@ private theorem finite_points_pullback_congr
   subst hc hd
   exact h
 
-/-- If the fibre product of the two precomposed legs has finitely many points, then the
-relation fibre of the original fibre product above the two images is finite. -/
+/-- For `i : A ⟶ G` and `j : D ⟶ H`, if `A ×_K D` has finitely many points, then the fibre of
+`|G ×_K H|` over the images of a point of `A` and a point of `D` is finite. -/
 private theorem finite_relationFiber_of_finite_points_pullback_comp
     {A D G H K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (i : A ⟶ G) (j : D ⟶ H) (f : G ⟶ K)
     (g : H ⟶ K) (a : points B S hS A) (b : points B S hS D)
@@ -626,8 +537,9 @@ private theorem finite_relationFiber_of_finite_points_pullback_comp
   obtain ⟨r₂, h₂, -⟩ := exists_points_of_isPullback B S hS sq₂ r₁ b h₁b
   exact ⟨r₂, by rw [pointsMap_comp, Function.comp_apply, h₂, h₁]⟩
 
-/-- Precomposing the two legs of a fibre product of presheaves by monomorphisms whose sources
-have at most one point bounds its point set by one relation fibre. -/
+/-- Let `A'` and `D'` have at most one point and let `A' ×_K D' ⟶ A ×_K D` be a monomorphism. If the
+fibre of `|A ×_K D|` over the images of these points is finite, then `A' ×_K D'` has finitely many
+points. -/
 private theorem finite_points_of_mono_pullbackMap
     {A A' D D' K : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (i : A' ⟶ A) (j : D' ⟶ D) (f : A ⟶ K)
     (g : D ⟶ K) (m : pullback (i ≫ f) (j ≫ g) ⟶ pullback f g) (hm : Mono m)
@@ -652,9 +564,8 @@ private theorem finite_points_of_mono_pullbackMap
       hmsnd, pointsMap_comp, Function.comp_apply,
       Subsingleton.elim (pointsMap B S hS _ (pullback.snd (i ≫ f) (j ≫ g)) r) b]
 
-/-- A finite relation fibre of a chart above the classes of two monomorphically presented
-field-valued points of that chart bounds the point set of the fibre product of their
-presenting morphisms. -/
+/-- Let `p` and `q` be field-valued points of a chart `h_U ⟶ F` that are monomorphisms. If the
+relation fibre over their classes is finite, then `Spec k ×_F Spec k'` has finitely many points. -/
 private theorem finite_points_pullback_fieldMorphism_comp (U : BigFppfOver B S hS)
     (f : yoneda.obj U ⟶ F) (p q : FieldValuedPoint B S hS (yoneda.obj U))
     (hp : Mono (fieldMorphism B S hS (yoneda.obj U) p))
@@ -672,18 +583,17 @@ private theorem finite_points_pullback_fieldMorphism_comp (U : BigFppfOver B S h
     (mono_pullbackMap (fieldMorphism B S hS (yoneda.obj U) p)
       (fieldMorphism B S hS (yoneda.obj U) q) hp hq f f)
     (by simp [pullback.map]) (by simp [pullback.map])
-    ((p.tautologicalPoint B S hS (yoneda.obj U)).class B S hS (yoneda.obj p.siteObject))
-    ((q.tautologicalPoint B S hS (yoneda.obj U)).class B S hS (yoneda.obj q.siteObject))
+    ((p.tautological B S hS).class B S hS (yoneda.obj p.siteObject))
+    ((q.tautological B S hS).class B S hS (yoneda.obj q.siteObject))
     (subsingleton_points_yoneda_siteObject B S hS p)
     (subsingleton_points_yoneda_siteObject B S hS q)
-    (by rwa [pointsMap_fieldMorphism_tautologicalPoint,
-      pointsMap_fieldMorphism_tautologicalPoint])
+    (by rwa [FieldValuedPoint.pointsMap_class_tautological,
+      FieldValuedPoint.pointsMap_class_tautological])
 
 /-! ### Étale quasi-compactness of the self-intersection projections -/
 
-/-- A morphism of the site out of the spectrum of a residue field of its source, followed by
-an étale morphism to a field spectrum of the site, is étale and quasi-compact after every
-representable base change. -/
+/-- Let `R ⟶ Spec k` be étale. The composite `Spec κ(r) ⟶ R ⟶ Spec k`, for a point `r` of `R`, is
+étale and quasi-compact after every representable base change. -/
 private theorem etaleQuasiCompactPresheaf_siteHom_comp
     {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : FieldValuedPoint B S hS G)
     (R : BigFppfOver B S hS) (s : R ⟶ p.siteObject)
@@ -700,21 +610,24 @@ private theorem etaleQuasiCompactPresheaf_siteHom_comp
     (finite_toScheme_siteObject B S hS (yoneda.obj R)
       (schemePointRepresentative B S hS R r))
 
-/-- A morphism between two represented presheaves which is étale and quasi-compact after every
-representable base change comes from a morphism of the site with those properties. -/
-private theorem etale_and_quasiCompact_of_isPullback_fst
+/-- If the base change `R ⟶ U` of `g : G ⟶ H` along `h_U ⟶ H` is étale and quasi-compact after every
+representable base change, then it is an étale quasi-compact morphism of schemes. -/
+theorem etale_and_quasiCompact_of_isPullback_fst
     {G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U R : BigFppfOver B S hS}
     {f : yoneda.obj U ⟶ H} {g : G ⟶ H} (s : R ⟶ U) (t : yoneda.obj R ⟶ G)
     (sq : IsPullback (yoneda.map s) t f g)
-    (h : etaleQuasiCompactPresheaf B S hS (pullback.fst f g)) :
+    (h : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      ((@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) ⊓
+        (@AlgebraicGeometry.QuasiCompact.{u} : MorphismProperty Scheme.{u}))
+      (BigFppfOver.toScheme B S hS))) (pullback.fst f g)) :
     AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map s) ∧
       AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme B S hS).map s) :=
   h.property (𝟙 _) sq.isoPullback.hom s
     (IsPullback.of_horiz_isIso ⟨by simp [sq.isoPullback_hom_fst]⟩)
 
-/-- The fibre product of two morphisms out of represented presheaves into an algebraic space is
+/-- The fibre product of two morphisms from representable presheaves to an algebraic space is
 represented by an object of the site. -/
-private theorem exists_isPullback_yoneda_map (hF : IsAlgebraicSpace B S hS F)
+theorem exists_isPullback_yoneda_map (hF : IsAlgebraicSpace B S hS F)
     {A V : BigFppfOver B S hS} (a : yoneda.obj A ⟶ F) (b : yoneda.obj V ⟶ F) :
     ∃ (P : BigFppfOver B S hS) (s : P ⟶ A) (t : P ⟶ V),
       IsPullback (yoneda.map s) (yoneda.map t) a b := by
@@ -722,14 +635,30 @@ private theorem exists_isPullback_yoneda_map (hF : IsAlgebraicSpace B S hS F)
   refine ⟨hrep.pullback b, yoneda.preimage (hrep.fst b), hrep.snd b, ?_⟩
   simpa using hrep.isPullback b
 
-/-- The first projection of the fibre product of the presenting morphisms of two field-valued
-points of an algebraic space is étale and quasi-compact after every representable base change,
-as soon as the second of them factors as a monomorphism of the site through an étale chart and
-the fibre product has finitely many points.
+/-- Let `T` represent `h_A ×_F h_V` and let `W` represent `h_A ×_F h_U`, where `h_V ⟶ F` factors
+through a monomorphism `i : V ⟶ U`. Then `T ⟶ A` factors through a monomorphism `T ⟶ W`. -/
+private theorem exists_mono_comp_eq_of_isPullback {A U V T W : BigFppfOver B S hS}
+    {a : yoneda.obj A ⟶ F} {b : yoneda.obj V ⟶ F} {f : yoneda.obj U ⟶ F} {i : V ⟶ U} [Mono i]
+    (hi : b = yoneda.map i ≫ f) {s : T ⟶ A} {t : T ⟶ V} {w : W ⟶ A} {z : W ⟶ U}
+    (hT : IsPullback (yoneda.map s) (yoneda.map t) a b)
+    (hW : IsPullback (yoneda.map w) (yoneda.map z) a f) :
+    ∃ j : T ⟶ W, Mono j ∧ j ≫ w = s := by
+  set ℓ := hW.lift (yoneda.map s) (yoneda.map (t ≫ i))
+    (by simpa [Functor.map_comp, ← hi, Category.assoc] using hT.w) with hℓ
+  set j : T ⟶ W := yoneda.preimage ℓ with hjdef
+  have hjw : j ≫ w = s := yoneda.map_injective (by simp [hjdef, hℓ])
+  have hjz : j ≫ z = t ≫ i := yoneda.map_injective (by simp [hjdef, hℓ])
+  refine ⟨j, ⟨fun α β hab ↦ yoneda.map_injective (hT.hom_ext ?_ ?_)⟩, hjw⟩
+  · have hh := congrArg (fun k ↦ yoneda.map (k ≫ w)) hab
+    simpa [Functor.map_comp, hjw, Category.assoc] using hh
+  · have hh := congrArg (fun k ↦ k ≫ z) hab
+    have ht : α ≫ t = β ≫ t := (cancel_mono i).1 (by simpa [Category.assoc, hjz] using hh)
+    simpa [Functor.map_comp] using congrArg (fun k ↦ yoneda.map k) ht
 
-This is the step in the proof of Stacks 03JU which makes `Spec k ×_X Spec k'` étale and
-quasi-compact over `Spec k`: that fibre product is the base change of an étale morphism along
-a monomorphism, hence a monomorphism into a scheme étale over a field. -/
+/-- Let `p` and `q` be field-valued points of an algebraic space, with fields `k` and `k'`, such
+that `q` factors through an étale chart `h_U ⟶ F` by a monomorphism `Spec k' ⟶ U`. If
+`Spec k ×_F Spec k'` has finitely many points, then its projection to `Spec k` is étale and
+quasi-compact after every representable base change. -/
 private theorem etaleQuasiCompactPresheaf_pullback_fst_fieldMorphism
     (hF : IsAlgebraicSpace B S hS F) (U : BigFppfOver B S hS) (f : yoneda.obj U ⟶ F)
     (hf : (MorphismProperty.inverseImage
@@ -747,23 +676,7 @@ private theorem etaleQuasiCompactPresheaf_pullback_fst_fieldMorphism
   set b := fieldMorphism B S hS F q
   obtain ⟨T, s, t, hT⟩ := exists_isPullback_yoneda_map B S hS F hF a b
   obtain ⟨W, w, z, hW⟩ := exists_isPullback_yoneda_map B S hS F hF a f
-  set ℓ := hW.lift (yoneda.map s) (yoneda.map (t ≫ i))
-    (by simpa [Functor.map_comp, ← hi, Category.assoc] using hT.w) with hℓ
-  set j : T ⟶ W := yoneda.preimage ℓ with hjdef
-  have hjw : j ≫ w = s := by
-    refine yoneda.map_injective ?_
-    simp [hjdef, hℓ]
-  have hjz : j ≫ z = t ≫ i := by
-    refine yoneda.map_injective ?_
-    simp [hjdef, hℓ]
-  have hmj : Mono j := by
-    refine ⟨fun α β hab ↦ yoneda.map_injective (hT.hom_ext ?_ ?_)⟩
-    · have hh := congrArg (fun k ↦ yoneda.map (k ≫ w)) hab
-      simpa [Functor.map_comp, hjw, Category.assoc] using hh
-    · have hh := congrArg (fun k ↦ k ≫ z) hab
-      have ht : α ≫ t = β ≫ t := (cancel_mono i).1 (by
-        simpa [Category.assoc, hjz] using hh)
-      simpa [Functor.map_comp] using congrArg (fun k ↦ yoneda.map k) ht
+  obtain ⟨j, hmj, hjw⟩ := exists_mono_comp_eq_of_isPullback B S hS F hi hT hW
   have hwE : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map w) :=
     hf.property a (yoneda.map z) w hW.flip
   have hfinT : Finite ((BigFppfOver.toScheme B S hS).obj T) := by
@@ -780,8 +693,9 @@ private theorem etaleQuasiCompactPresheaf_pullback_fst_fieldMorphism
 
 /-! ### The equivalences of Stacks 03JU -/
 
-/-- Condition (3) at a field-valued representative can be checked after replacing its
-presenting morphism by any two morphisms equal to it. -/
+/-- Let `c` and `d` be equal to the morphism `Spec k ⟶ F` of a representative of `x`. If the first
+projection of their fibre product is étale and quasi-compact after every representable base change,
+then `x` has a representative as in [Stacks, Tag 03JU (3)]. -/
 private theorem hasEtaleQuasiCompactFieldRepresentative_of_eq (x : points B S hS F)
     (p : FieldValuedPoint B S hS F) (hp : p.class B S hS F = x)
     (c d : yoneda.obj p.siteObject ⟶ F)
@@ -791,8 +705,9 @@ private theorem hasEtaleQuasiCompactFieldRepresentative_of_eq (x : points B S hS
   subst hc hd
   exact ⟨p, hp, hfst, pullback_snd_self_mem (etaleQuasiCompactPresheaf B S hS) _ hfst⟩
 
-/-- The passage from condition (1) to condition (3) of Stacks 03JU, with the two field-valued
-points above `x` already presented by monomorphisms of the site through the chart. -/
+/-- Let `p` and `q` be representatives of a point `x` of an algebraic space that factor through an
+étale chart by monomorphisms, and let their fibre product have finitely many points. Then `x` has a
+representative as in [Stacks, Tag 03JU (3)]. -/
 private theorem hasEtaleQuasiCompactFieldRepresentative_of_mono_siteHom
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F) (U : BigFppfOver B S hS)
     (f : yoneda.obj U ⟶ F)
@@ -809,20 +724,18 @@ private theorem hasEtaleQuasiCompactFieldRepresentative_of_mono_siteHom
     (hab : Finite (points B S hS (pullback a b))) :
     HasEtaleQuasiCompactFieldRepresentative B S hS F x := by
   subst hap hbq
-  have hba := finite_points_pullback_symm B S hS
-    (fieldMorphism B S hS F p) (fieldMorphism B S hS F q) hab
   have hfst := etaleQuasiCompactPresheaf_pullback_fst_fieldMorphism B S hS F hF U f hf
     p q iq hmq hiq hab
   have hsnd := etaleQuasiCompactPresheaf_pullback_fst_fieldMorphism B S hS F hF U f hf
-    q p ip hmp hip hba
+    q p ip hmp hip (finite_points_pullback_symm B S hS _ _ hab)
   obtain ⟨P, s, t, sq⟩ := exists_isPullback_yoneda_map B S hS F hF
     (fieldMorphism B S hS F p) (fieldMorphism B S hS F q)
   have ht := etale_and_quasiCompact_of_isPullback_fst B S hS t (yoneda.map s) sq.flip hsnd
   obtain ⟨c, hc, -⟩ := exists_points_of_isPullback B S hS sq
-    ((p.tautologicalPoint B S hS F).class B S hS (yoneda.obj p.siteObject))
-    ((q.tautologicalPoint B S hS F).class B S hS (yoneda.obj q.siteObject))
-    (by rw [pointsMap_fieldMorphism_tautologicalPoint,
-      pointsMap_fieldMorphism_tautologicalPoint, hp, hq])
+    ((p.tautological B S hS).class B S hS (yoneda.obj p.siteObject))
+    ((q.tautological B S hS).class B S hS (yoneda.obj q.siteObject))
+    (by rw [FieldValuedPoint.pointsMap_class_tautological,
+      FieldValuedPoint.pointsMap_class_tautological, hp, hq])
   refine hasEtaleQuasiCompactFieldRepresentative_of_eq B S hS F x
     (FieldValuedPoint.map B S hS (yoneda.obj P) (yoneda.map s ≫ fieldMorphism B S hS F p)
       (schemePointRepresentative B S hS P (pointsToScheme B S hS _ c))) ?_
@@ -832,7 +745,7 @@ private theorem hasEtaleQuasiCompactFieldRepresentative_of_mono_siteHom
       (pointsToScheme B S hS _ c)).siteHom ≫ t) ≫ fieldMorphism B S hS F q) ?_ ?_ ?_
   · rw [← pointsMap_class, class_schemePointRepresentative_pointsToScheme,
       pointsMap_comp, Function.comp_apply, hc,
-      pointsMap_fieldMorphism_tautologicalPoint, hp]
+      FieldValuedPoint.pointsMap_class_tautological, hp]
   · exact yoneda_map_siteHom_comp B S hS F _ s (fieldMorphism B S hS F p)
   · exact yoneda_map_siteHom_comp' B S hS F _ t (fieldMorphism B S hS F q) _ sq.w.symm
   · exact pullback_fst_comp_mem (etaleQuasiCompactPresheaf B S hS) _ _
@@ -840,14 +753,9 @@ private theorem hasEtaleQuasiCompactFieldRepresentative_of_mono_siteHom
       (etaleQuasiCompactPresheaf_siteHom_comp B S hS q _ t ht.1
         (pointsToScheme B S hS _ c))
 
-/-- **Stacks 03JU, (1) implies (3).** A point with one finite relation fibre in one étale
-chart has a field-valued representative whose self-intersection projections are étale and
-quasi-compact.
-
-Two points `u` and `u'` of the chart above `x` are presented by the spectra of their residue
-fields, and `u ×_X u'` is then the base change of the étale chart along a monomorphism, hence
-étale and quasi-compact over each of `u` and `u'`. The representative is the one presented by
-a point of `u ×_X u'` above `x`. -/
+/-- If two points above `x` in some étale chart of an algebraic space have finite relation fibre,
+then `x` has a representative `Spec k ⟶ F` such that both projections of `Spec k ×_F Spec k` are
+étale and quasi-compact: in [Stacks, Tag 03JU], (1) implies (3). -/
 theorem hasEtaleQuasiCompactFieldRepresentative_of_hasFiniteRelationFiberAt
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F)
     (h : HasFiniteRelationFiberAt B S hS F x) :
@@ -881,14 +789,31 @@ theorem hasEtaleQuasiCompactFieldRepresentative_of_hasFiniteRelationFiberAt
       (by rwa [class_schemePointRepresentative_pointsToScheme,
         class_schemePointRepresentative_pointsToScheme]))
 
-/-- **Stacks 03JU, (3) implies (2).** If a point has a field-valued representative whose
-self-intersection projections are étale and quasi-compact, then every pair of points above it
-in every étale chart has finite relation fibre.
+/-- Let `P` represent `Spec k ×_F h_U` for a field-valued point `p` and a chart `f : h_U ⟶ F`, with
+`P ⟶ Spec k` étale. Every point of `h_U` above the class of `p` is the image of a field-valued point
+of `h_P` whose morphism to `Spec k` is étale and quasi-compact after every representable base
+change. -/
+private theorem exists_fieldValuedPoint_of_isPullback (p : FieldValuedPoint B S hS F)
+    {U P : BigFppfOver B S hS} {f : yoneda.obj U ⟶ F} {w : P ⟶ p.siteObject} {z : P ⟶ U}
+    (sq : IsPullback (yoneda.map w) (yoneda.map z) (fieldMorphism B S hS F p) f)
+    (hw : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map w))
+    (y : points B S hS (yoneda.obj U)) (hy : pointsMap B S hS _ f y = p.class B S hS F) :
+    ∃ r : FieldValuedPoint B S hS (yoneda.obj P),
+      etaleQuasiCompactPresheaf B S hS (yoneda.map (r.siteHom ≫ w)) ∧
+      pointsMap B S hS _ (yoneda.map (r.siteHom ≫ z))
+        ((r.tautological B S hS).class B S hS (yoneda.obj r.siteObject)) = y := by
+  obtain ⟨c, -, hc⟩ := exists_points_of_isPullback B S hS sq
+    ((p.tautological B S hS).class B S hS (yoneda.obj p.siteObject)) y
+    (by rw [FieldValuedPoint.pointsMap_class_tautological, hy])
+  refine ⟨schemePointRepresentative B S hS P (pointsToScheme B S hS _ c),
+    etaleQuasiCompactPresheaf_siteHom_comp B S hS p _ w hw _, ?_⟩
+  rw [Functor.map_comp, pointsMap_comp, Function.comp_apply, ← fieldMorphism_yoneda,
+    FieldValuedPoint.pointsMap_class_tautological, class_schemePointRepresentative_pointsToScheme,
+    hc]
 
-Given a chart `ψ : h_W ⟶ X` and two points `w`, `w'` of `W` above `x`, both lift to the fibre
-product of `ψ` with the representative, whose residue fields are finite separable over the
-field of the representative. The relation fibre above `(w, w')` is then dominated by the point
-set of `Spec k ×_X Spec k`, which is finite. -/
+/-- If a point `x` of an algebraic space has a representative `Spec k ⟶ F` such that both
+projections of `Spec k ×_F Spec k` are étale and quasi-compact, then every pair of points above `x`
+in every étale chart has finite relation fibre: in [Stacks, Tag 03JU], (3) implies (2). -/
 theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasEtaleQuasiCompactFieldRepresentative
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F)
     (h : HasEtaleQuasiCompactFieldRepresentative B S hS F x) :
@@ -899,23 +824,9 @@ theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasEtaleQuasiCompactFieldRepr
   obtain ⟨P, w, z, sq⟩ := exists_isPullback_yoneda_map B S hS F hF fp f
   have hw : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map w) :=
     (presheaf_etale_of_isEtale B S hS hf).property fp (yoneda.map z) w sq.flip
-  have key : ∀ y : points B S hS (yoneda.obj U), pointsMap B S hS _ f y = x →
-      ∃ r : FieldValuedPoint B S hS (yoneda.obj P),
-        etaleQuasiCompactPresheaf B S hS (yoneda.map (r.siteHom ≫ w)) ∧
-        pointsMap B S hS _ (yoneda.map (r.siteHom ≫ z))
-          ((r.tautologicalPoint B S hS (yoneda.obj P)).class B S hS (yoneda.obj r.siteObject)) =
-            y := by
-    intro y hy
-    obtain ⟨c, -, hc⟩ := exists_points_of_isPullback B S hS sq
-      ((p.tautologicalPoint B S hS F).class B S hS (yoneda.obj p.siteObject)) y
-      (by rw [pointsMap_fieldMorphism_tautologicalPoint, hp, hy])
-    refine ⟨schemePointRepresentative B S hS P (pointsToScheme B S hS _ c),
-      etaleQuasiCompactPresheaf_siteHom_comp B S hS p _ w hw _, ?_⟩
-    rw [Functor.map_comp, pointsMap_comp, Function.comp_apply, ← fieldMorphism_yoneda,
-      pointsMap_fieldMorphism_tautologicalPoint, class_schemePointRepresentative_pointsToScheme,
-      hc]
-  obtain ⟨r, hr, hra⟩ := key a ha
-  obtain ⟨r', hr', hrb⟩ := key b hb
+  obtain ⟨r, hr, hra⟩ := exists_fieldValuedPoint_of_isPullback B S hS F p sq hw a (ha.trans hp.symm)
+  obtain ⟨r', hr', hrb⟩ := exists_fieldValuedPoint_of_isPullback B S hS F p sq hw b
+    (hb.trans hp.symm)
   have hsub := subsingleton_points_yoneda_siteObject B S hS p
   have hfinfp : Finite (points B S hS (pullback fp fp)) :=
     finite_points_of_etaleQuasiCompactPresheaf B S hS _ hfst Finite.of_subsingleton
@@ -928,27 +839,26 @@ theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasEtaleQuasiCompactFieldRepr
       (finite_points_pullback_comp B S hS _ _ fp fp hr hr' hfinfp)
   have hfin := finite_relationFiber_of_finite_points_pullback_comp B S hS
     (yoneda.map (r.siteHom ≫ z)) (yoneda.map (r'.siteHom ≫ z)) f f
-    ((r.tautologicalPoint B S hS (yoneda.obj P)).class B S hS (yoneda.obj r.siteObject))
-    ((r'.tautologicalPoint B S hS (yoneda.obj P)).class B S hS (yoneda.obj r'.siteObject))
+    ((r.tautological B S hS).class B S hS (yoneda.obj r.siteObject))
+    ((r'.tautological B S hS).class B S hS (yoneda.obj r'.siteObject))
     hfinpb
   change {y : points B S hS (pullback f f) |
     pointsMap B S hS _ (pullback.fst f f) y = a ∧
     pointsMap B S hS _ (pullback.snd f f) y = b}.Finite
   simpa only [hra, hrb] using hfin
 
-/-- Every point of an algebraic space over `S` lies in the image of some étale chart of it,
-by Stacks 03H5 applied to an étale atlas. -/
+/-- Every point of an algebraic space over `S` lies in the image of an étale chart. -/
 theorem exists_etale_chart_point_of_point (hF : IsAlgebraicSpace B S hS F)
     (x : points B S hS F) :
     ∃ (U : BigFppfOver B S hS) (f : yoneda.obj U ⟶ F) (a : points B S hS (yoneda.obj U)),
       IsEtale B S hS f ∧ pointsMap B S hS (yoneda.obj U) f a = x := by
   obtain ⟨U, f, hsurj, hetale⟩ := hF.exists_atlas
-  obtain ⟨a, ha⟩ := (surjective_iff_surjective_pointsMap B S hS F hF U f).1 hsurj x
+  obtain ⟨a, ha⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U f).1 hsurj x
   exact ⟨U, f, a, isEtale_of_presheaf_etale B S hS hetale, ha⟩
 
-/-- **Stacks 03JU, (1) implies (2).** If some étale chart of an algebraic space has two points
-above `x` with finite relation fibre, then every pair of points above `x` in every étale chart
-has finite relation fibre. -/
+/-- If two points above `x` in some étale chart of an algebraic space have finite relation fibre,
+then so has every pair of points above `x` in every étale chart: in [Stacks, Tag 03JU], (1) implies
+(2). -/
 theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasFiniteRelationFiberAt
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F)
     (h : HasFiniteRelationFiberAt B S hS F x) :
@@ -957,9 +867,9 @@ theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasFiniteRelationFiberAt
     B S hS F hF x
     (hasEtaleQuasiCompactFieldRepresentative_of_hasFiniteRelationFiberAt B S hS F hF x h)
 
-/-- **Stacks 03JU, conditions (2) and (3).** For a point of an algebraic space over `S`,
-finiteness of every relation fibre in every étale chart is equivalent to having a field-valued
-representative with étale quasi-compact self-intersection projections. -/
+/-- For a point `x` of an algebraic space, every pair of points above `x` in every étale chart has
+finite relation fibre if and only if `x` has a representative `Spec k ⟶ F` such that both
+projections of `Spec k ×_F Spec k` are étale and quasi-compact ([Stacks, Tag 03JU (2), (3)]). -/
 @[stacks 03JU "conditions (2) and (3)"]
 theorem hasFiniteRelationFiberAtEveryEtaleChart_iff_hasEtaleQuasiCompactFieldRepresentative
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F) :
@@ -972,8 +882,9 @@ theorem hasFiniteRelationFiberAtEveryEtaleChart_iff_hasEtaleQuasiCompactFieldRep
   exact hasEtaleQuasiCompactFieldRepresentative_of_hasFiniteRelationFiberAt B S hS F hF x
     (hasFiniteRelationFiberAt_of_everyEtaleChart B S hS F h U f hetale a hax)
 
-/-- **Stacks 03JU, (4) implies (3).** A monomorphic field-valued representative has étale and
-quasi-compact self-intersection projections: both of them are isomorphisms. -/
+/-- If a point has a representative `Spec k ⟶ F` that is a monomorphism, then it has one such that
+both projections of `Spec k ×_F Spec k` are étale and quasi-compact: in [Stacks, Tag 03JU], (4)
+implies (3). -/
 theorem hasEtaleQuasiCompactFieldRepresentative_of_hasMonomorphicFieldRepresentative
     (x : points B S hS F) (h : HasMonomorphicFieldRepresentative B S hS F x) :
     HasEtaleQuasiCompactFieldRepresentative B S hS F x := by
@@ -988,9 +899,9 @@ theorem hasEtaleQuasiCompactFieldRepresentative_of_hasMonomorphicFieldRepresenta
   have := hmono
   exact ⟨p, hp, hiso _ inferInstance, hiso _ inferInstance⟩
 
-/-- **Stacks 03JU, (4) implies (2).** If a point of an algebraic space over `S` has a
-monomorphic field-valued representative, then every pair of points above it in every étale
-chart has finite relation fibre. -/
+/-- If a point of an algebraic space has a representative `Spec k ⟶ F` that is a monomorphism, then
+every pair of points above it in every étale chart has finite relation fibre: in [Stacks, Tag 03JU],
+(4) implies (2). -/
 theorem hasFiniteRelationFiberAtEveryEtaleChart_of_hasMonomorphicFieldRepresentative
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F)
     (h : HasMonomorphicFieldRepresentative B S hS F x) :

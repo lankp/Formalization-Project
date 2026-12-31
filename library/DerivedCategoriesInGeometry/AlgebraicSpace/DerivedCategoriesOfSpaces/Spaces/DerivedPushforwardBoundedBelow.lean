@@ -2,60 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedPushforwardBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The derived direct image along a morphism of algebraic spaces is left t-exact
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  The unbounded derived direct image `Rf_*` exists with no hypothesis on `f`
-(`AlgebraicGeometry.Space.hasRightDerivedFunctor_modulePushforward`), and this file proves that
-it carries `D^{≥ n}(𝒪_X)` into `D^{≥ n}(𝒪_Y)`: an object of `D(𝒪_X)` with no cohomology below
-degree `n` has derived direct image with no cohomology below degree `n`.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf site
+`B`. The unbounded derived direct image `Rf_*` carries `D^{≥ n}(𝒪_X)` into `D^{≥ n}(𝒪_Y)`: an object
+of `D(𝒪_X)` with no cohomology below degree `n` has derived direct image with no cohomology below
+degree `n`.
 
-This is the clause "boundedness from below is trivial" of the conclusion of Stacks 08GK, that
-`Rf_*E` lies in `D^b_{Coh}(𝒪_Y)`.  Only additivity of the degreewise direct image is used, so
-the statements below assume nothing of `f`, of `Y` or of the cohomology sheaves of `E`.
+This is the boundedness from below in Stacks 08GK, for every `f`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isGE_derivedModulePushforward_obj`: `Rf_*` is left t-exact.
 * `AlgebraicGeometry.Space.isZero_homology_derivedModulePushforward_obj`: the same, read as
   vanishing of the cohomology sheaves of `Rf_*E` below a bound of `E`.
-* `AlgebraicGeometry.Space.isZero_homology_derivedModulePushforward_single`: the case of a
-  module placed in degree zero, where the vanishing is in all negative degrees.
-
-## Implementation notes
-
-The derived functor is `DCAG.DerivedFunctor.totalRightDerived` of
-`AlgebraicGeometry.Space.modulePushforward`, which is the functor written out in
-`AlgebraicGeometry.Space.hasRightDerivedFunctor_modulePushforward`; left t-exactness is
-`DCAG.DerivedFunctor.isGE_totalRightDerived_obj`, whose hypotheses on the source category are
-that it be Grothendieck abelian with enough injectives.  Both are supplied for the
-`𝒪_X`-modules at the module universe `u` of the structure rings by
-`AlgebraicGeometry.Space.isGrothendieckAbelian_modules` and
-`CategoryTheory.IsGrothendieckAbelian.enoughInjectives`, introduced here as file-scoped local
-instances; no global instance is added.
-
-The other two clauses of Stacks 08GK's conclusion are not proved here.  Coherence of the
-cohomology sheaves of `Rf_*E` is Stacks 08GC, proved as
-`AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_hasProperSupport`.  Boundedness from
-above is Stacks 073G or Stacks 08FA; Stacks 073G is
-`AlgebraicGeometry.Space.exists_forall_isZero_rightDerived_modulePushforward_of_qcqs`, which
-bounds the higher direct images of a quasi-coherent module rather than of a complex, and
-Stacks 08FA has no presence.
-
-## References
-
-* [Stacks Project, Lemma 75.8.1 (Tag 08GK)](https://stacks.math.columbia.edu/tag/08GK)
-* [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
-* [Stacks Project, Tag 013K](https://stacks.math.columbia.edu/tag/013K)
+* `AlgebraicGeometry.Space.isZero_homology_derivedModulePushforward_single`: the case of a module
+  placed in degree zero, where the vanishing is in all negative degrees.
 -/
 
 @[expose] public section
@@ -77,9 +47,8 @@ attribute [local instance] isGrothendieckAbelian_modules
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **Left t-exactness of the derived direct image.**  If an object `E` of `D(𝒪_X)` has no
-cohomology below degree `n`, then `Rf_*E` has no cohomology below degree `n`, for every morphism
-`f : X ⟶ Y` of algebraic spaces and with no further hypothesis. -/
+/-- **Left t-exactness of the derived direct image.** If an object `E` of `D(𝒪_X)` has no cohomology
+below degree `n`, then `Rf_*E` has no cohomology below degree `n`. -/
 theorem isGE_derivedModulePushforward_obj (f : X ⟶ Y)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hE : E.IsGE n) :
     ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E).IsGE n :=

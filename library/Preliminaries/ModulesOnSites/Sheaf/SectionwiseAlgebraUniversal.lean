@@ -2,161 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SectionwiseAlgebraUniversal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseExteriorSymmetricAlgebra
-public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
 
 /-!
-# The universal properties of the sectionwise tensor, exterior and symmetric algebras
-
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SectionwiseTensorAlgebra` and
-`Preliminaries.ModulesOnSites.Sheaf.SectionwiseExteriorSymmetricAlgebra` build the
-three sectionwise graded algebras of a presheaf of modules `F` over a presheaf of commutative
-rings `O` — `U ↦ T_{O(U)}(F(U))`, `U ↦ ⋀_{O(U)}(F(U))` and `U ↦ Sym_{O(U)}(F(U))` — as
-`DCAG.GradedAlgebra`s, with their degree-one generators. This file proves their universal
-properties: a degree-one morphism of presheaves of modules into any graded algebra of presheaves
-of modules extends to a *unique* unital homomorphism out of the sectionwise tensor algebra, and
-likewise out of its exterior and symmetric quotients once the degree-one morphism satisfies the
-corresponding side condition.
-
-This is the input that `DCAG.GradedAlgebra.isTensorAlgebra_sheafify`,
-`isExteriorAlgebra_sheafify` and `isSymmetricAlgebra_sheafify` (in
-`Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction`) consume, and which the
-implementation notes of that file record as missing: with it, the three `IsTensorAlgebra`,
-`IsExteriorAlgebra` and `IsSymmetricAlgebra` fields of
-`SheafOfModules.TensorExteriorSymmetricAlgebras` are available for the sheafification of the
-sectionwise algebras. See the implementation notes for what is still missing for an inhabitant
-of that bundle.
-
-## Main definitions
-
-* `PresheafOfModules.tensorAlgebraTotalLift`, `exteriorAlgebraTotalLift` and
-  `symmetricAlgebraTotalLift`: the ring homomorphism from the tensor, exterior respectively
-  symmetric algebra of the sections of `F` over an object of the site into the ungraded
-  realization `DCAG.GradedAlgebra.Total` of the target graded algebra, determined by the
-  degree-one morphism.
-* `PresheafOfModules.tensorAlgebraDesc`, `exteriorAlgebraDesc` and `symmetricAlgebraDesc`: the
-  unital homomorphism of graded algebras of presheaves of modules those lifts assemble into,
-  degreewise the degree-`n` component of the lift.
-* `PresheafOfModules.tensorAlgebraPieceMk`, `exteriorAlgebraPieceMk` and
-  `symmetricAlgebraPieceMk`: an element of the algebra of sections, read as a local section of
-  the homogeneous piece it lies in. These exist only because the sections of a homogeneous piece
-  are a `ModuleCat` object rather than syntactically a subtype, so the anonymous constructor
-  does not elaborate at that type.
-* `PresheafOfModules.restrictGen`: a degree-one generator of a sheaf of graded algebras, read
-  along the sheafification unit as a degree-one morphism into the restriction of scalars. This is
-  the translation between the shape `DCAG.GradedAlgebra.isUniversal_sheafify` asks for and the
-  shape the three universal properties below are stated in.
-
-## Main results
-
-* `DCAG.GradedAlgebra.incl_injective`: a homogeneous local section is determined by its image
-  in the ungraded realization. Every proof below is an application of this: an equation between
-  local sections of one homogeneous piece is proved by comparing the two ungraded images, where
-  the graded transports disappear and the laws are ring laws.
-* `PresheafOfModules.existsUnique_unitalHom_exteriorAlgebra` and
-  `existsUnique_unitalHom_symmetricAlgebra`: the same for the exterior and symmetric algebras,
-  under the hypothesis that the image of `lam` squares to zero, respectively commutes pairwise.
-  Those are exactly the side conditions `SheafOfModules.GradedAlgebra.SquareZero` and
-  `PairwiseCommutes` impose on a degree-one generator.
-* `PresheafOfModules.isTensorAlgebra_sheafify_tensorAlgebra`,
-  `isExteriorAlgebra_sheafify_exteriorAlgebra` and `isSymmetricAlgebra_sheafify_symmetricAlgebra`:
-  **the three universal properties of the sheafified sectionwise algebras**, which are the
-  `tensor_isTensorAlgebra`, `exterior_isExteriorAlgebra` and `symmetric_isSymmetricAlgebra` fields
-  of `SheafOfModules.TensorExteriorSymmetricAlgebras` for those algebras. These are the three
-  results `Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction` reduces to
-  sectionwise data and leaves open.
-
-## Implementation notes
-
-**Why the ungraded realization.** A unital homomorphism out of one of these algebras is a family
-of morphisms of presheaves of modules, one in each degree, multiplicative on homogeneous local
-sections. Constructing it degree by degree would mean lifting out of each homogeneous piece
-separately, and the multiplicativity law relates three different degrees. Instead everything is
-done at once in `DCAG.GradedAlgebra.Total`, the direct sum of the homogeneous pieces over a
-fixed object of the site: there the target is a single *ring* with a compatible module
-structure, which is precisely what `TensorAlgebra.liftRing`, `ExteriorAlgebra.liftRing` and
-`SymmetricAlgebra.liftComm` map into, and the degreewise morphism is recovered as the
-degree-`n` component `DCAG.GradedAlgebra.proj` of the lift. The only thing to prove is that
-the lift of a degree-`n` element is *concentrated* in degree `n`
-(`PresheafOfModules.exists_incl_tensorAlgebraTotalLift` and its two analogues), which is an
-induction over `Submodule.pow_induction_on_right'` on the homogeneous piece.
-
-**Why the induction multiplies on the right.** The homogeneous pieces are the submodules
-`LinearMap.range ι ^ n` of a single algebra, with `n : ℕ`, while the graded algebra is indexed by
-`ℤ`. `Submodule.pow_induction_on_right'` produces the degree-`n + 1` case as `x * m` with
-`x` of degree `n`, so the degree of the product is `(n : ℤ) + 1`, which is *definitionally*
-`((n + 1 : ℕ) : ℤ)`. The left-handed induction gives `1 + (n : ℤ)`, which is not, and would force
-a transport along `Int.add_comm` into every step. This is the same reason
-`DCAG.GradedAlgebra.homogeneousProd` multiplies on the right.
-
-**The degree spellings.** `((n : ℕ) : ℤ)` and `Int.ofNat n` are definitionally equal but not
-syntactically so, and `rw` works at reducible transparency, so a rewrite stated at one spelling
-does not fire at the other. The two places where this bites — splitting an integer degree into
-the nonnegative and the negative case, and the inductive step — are handled by
-`Int.eq_ofNat_of_zero_le`, which produces the `((n : ℕ) : ℤ)` spelling in the goal, and by
-stating the inductive step as its own lemma at a free integer degree
-(`PresheafOfModules.incl_unitalHom_tensorAlgebra_app_mul_gen` and its two analogues) and
-`exact`ing it, which checks at default transparency. No transparency option and no `erw` is
-used.
-
-**One proof is written in tactic mode for a reason.**
-`PresheafOfModules.isSymmetricAlgebra_sheafify_symmetricAlgebra` is `refine ... ?_ ?_` followed
-by two `exact`s rather than a single application, because as one term the elaborator unifies the
-two arguments against the expected type at once and exhausts its budget at `whnf`: the written-out
-commutation condition of `DCAG.GradedAlgebra.isSymmetricAlgebra_sheafify` mentions the
-degree-`1 + 1` symmetric piece, and unfolding `SymPow.symmetricPower` there is the same cost that
-the implementation notes of
-`Preliminaries.ModulesOnSites.Sheaf.SectionwiseExteriorSymmetricAlgebra` record for
-`symPowIntGradedAlgebra_genCommutes`. Splitting the application postpones each unification until its
-own goal is fixed, and both then check cheaply.
-
-**What is still missing for an inhabitant of the bundle.** The bundle
-`SheafOfModules.TensorExteriorSymmetricAlgebras` has twenty-three fields. For the
-sheafifications of the three sectionwise algebras, `DCAG.GradedAlgebra.sheafify` and
-`sheafifyGen` supply the three algebras and their three generators;
-`sheafify_piece_eq_zero` together with
-`PresheafOfModules.tensorAlgebraPiece_eq_zero_of_neg` and its two analogues supplies the three
-vanishing fields; this file supplies the three universal properties, and the two quotient maps and
-their two compatibilities then follow from the tensor algebra's universal property
-(`SheafOfModules.GradedAlgebra.IsTensorAlgebra.descAny`). That is fifteen. The eight that remain
-are the ones about the *tensor powers* and about degree zero:
-
-* `tensorGenerator` is a morphism out of the sheaf `F`, while `sheafifyGen` produces one out of
-  `(sheafification α).obj F.val`; the two agree through the sheafification unit, which is an
-  isomorphism because `F` is a sheaf, and `IsTensorAlgebra` has to be transported along it.
-* `tensorPieceIso`, `tensorPieceIso_one` and `tensorPieceIso_mul_left`:
-  `SheafOfModules.tensorPowerSheafifyIso` reduces these to the *sectionwise* recursion
-  `Tⁿ⁺²(F(U)) ≅ Tⁿ⁺¹⁻ᵒⁿᵉ · T¹`, i.e. to the assertion that multiplication
-  `range ι ^ 1 ⊗_{O(U)} range ι ^ (n + 1) ⟶ range ι ^ (n + 2)` is bijective. Taking the
-  comparison to *be* the multiplication map makes its naturality in `U` free — ring
-  multiplication commutes with `TensorAlgebra.mapₛₗ` — and leaves only bijectivity, which is
-  pointwise algebra. The pieces Mathlib has for that are `TensorPower.mulEquiv`
-  (`⨂[R]^i M ⊗ ⨂[R]^j M ≃ ⨂[R]^(i + j) M`), `TensorPower.toTensorAlgebra` with
-  `toTensorAlgebra_tprod` and `toTensorAlgebra_gMul`, and `TensorAlgebra.toDirectSum` with
-  `toDirectSum_tensorPower_tprod`. What Mathlib does *not* have is the bridge between the
-  external tensor powers and the internal grading: no statement that `toTensorAlgebra` is
-  injective with range `LinearMap.range (ι R) ^ n`. Both halves of that are available here —
-  surjectivity onto the piece is `TensorAlgebra.pow_range_ι_eq_span_prod_ι`, and injectivity
-  follows from `toDirectSum (toTensorAlgebra x) = DirectSum.lof n x`, proved on `tprod`s. This is
-  the one missing mathematical input, and it is a module-level statement about
-  `TensorAlgebra`, with no sheaf theory in it.
-* `tensorPieceIso_zero`, `exteriorPieceIso_zero` and `exteriorPieceIso_zero_one`: the degree-zero
-  pieces are free of rank one on the unit, by `Submodule.mem_one` and the injectivity of
-  `algebraMap`, which for the tensor algebra is
-  `TensorAlgebra.algebraMap_algebraMapInv_of_mem_intPiece_zero`.
-* `tensorDirectSumIso` and `tensorDirectSumIso_ι`: formal consequences of `tensorPieceIso`, by
-  `Limits.Sigma.mapIso`; `TensorExteriorSymmetricAlgebras.tensorDirectSumIso_unique` shows the
-  field is determined by the one below it.
+# The universal properties of the exterior and symmetric algebras of a presheaf of modules
 
 ## References
 
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
+* [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
 -/
 
 @[expose] public section
@@ -174,12 +35,9 @@ section Incl
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{w}}
   {Q : ℤ → PresheafOfModules.{a} R} (D : DCAG.GradedAlgebra Q)
 
-/-- A homogeneous local section is determined by its image in the ungraded realization. This is
-`DirectSum.of_injective`, and it is what every law below is proved through: an equation between
-sections of a single homogeneous piece becomes an equation in a ring, where the graded degrees
-no longer appear. -/
+/-- A homogeneous section is determined by its image in the direct sum. -/
 theorem incl_injective (i : ℤ) (X : Cᵒᵖ) : Function.Injective (D.incl (X := X) i) :=
-  DirectSum.of_injective (β := fun j => ((Q j).obj X : Type a)) i
+  DirectSum.of_injective (β := fun j ↦ ((Q j).obj X : Type a)) i
 
 end Incl
 
@@ -197,10 +55,8 @@ variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 variable {Q : ℤ → PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
   (D : DCAG.GradedAlgebra Q) (lam : F ⟶ Q 1)
 
-/-- A ring homomorphism `φ` into the ungraded realization that sends scalars to degree zero and the
-generators `ι m` to the degree-one section `lam m` sends the `n`-th power of the range of `ι` to
-degree `n`. The induction multiplies on the right, so that the degree of the inductive step is
-`(i : ℤ) + 1`, which is definitionally the cast of `i + 1`. -/
+/-- A ring homomorphism that sends the generators to degree one sends products of `n` generators to
+degree `n`. -/
 private theorem exists_incl_of_mem_pow_range (X : Cᵒᵖ) {A : Type*} [Semiring A]
     [Algebra ((O ⋙ forget₂ _ RingCat).obj X) A]
     (ι : F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] A) (φ : A →+* D.Total X)
@@ -221,9 +77,7 @@ private theorem exists_incl_of_mem_pow_range (X : Cᵒᵖ) {A : Type*} [Semiring
       rw [map_mul, hp, h₁, D.incl_mul_incl]
       rfl
 
-/-- The degree-`n` component `proj` of a ring homomorphism `φ` into the ungraded realization loses
-nothing on the image of `val`, provided `φ` is concentrated in degree `k` on degree-`k` elements
-and the negative degrees are trivial. -/
+/-- A value in degree `n` is its component in degree `n`. -/
 private theorem incl_proj_of_exists_incl (X : Cᵒᵖ) {A : Type*} [Semiring A] (φ : A →+* D.Total X)
     {P : ℤ → PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)} (val : ∀ n, (P n).obj X → A)
     (hval₀ : ∀ n, val n 0 = 0) (hneg : ∀ n, n < 0 → ∀ y : (P n).obj X, y = 0)
@@ -235,8 +89,7 @@ private theorem incl_proj_of_exists_incl (X : Cᵒᵖ) {A : Type*} [Semiring A] 
     rw [hz, D.proj_incl]
   · rw [hneg n hn y, hval₀, map_zero, map_zero, D.incl_zero]
 
-/-- Degree-zero case of the uniqueness argument shared by the three sectionwise algebras: degree
-zero sections are scalar multiples of the unit, which a unital homomorphism preserves. -/
+/-- A unital homomorphism is determined in degree zero. -/
 private theorem incl_unitalHom_app_zero_of_pow_range (X : Cᵒᵖ) {A : Type*} [Semiring A]
     [Algebra ((O ⋙ forget₂ _ RingCat).obj X) A]
     (ι : F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] A) (φ : A →+* D.Total X)
@@ -253,10 +106,7 @@ private theorem incl_unitalHom_app_zero_of_pow_range (X : Cᵒᵖ) {A : Type*} [
   obtain rfl : y = r • G.one.eval X := hinj (by rw [hone, hr])
   rw [map_smul, g.map_one X, hone, h₀]
 
-/-- Uniqueness argument shared by the three sectionwise algebras: a unital homomorphism `g` out of
-a graded algebra `G` whose pieces are identified (through `val`) with the powers of the range of
-`ι` in an algebra `A` agrees in every degree with `φ ∘ val`, once it does so in degree zero and in
-the inductive step `y ↦ y * ι m`. -/
+/-- A unital homomorphism is determined by its values on the generators. -/
 private theorem incl_unitalHom_app_of_pow_range (X : Cᵒᵖ) {A : Type*} [Semiring A]
     [Algebra ((O ⋙ forget₂ _ RingCat).obj X) A]
     (ι : F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] A) (φ : A →+* D.Total X)
@@ -312,16 +162,14 @@ section Exterior
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
-/-- An element of the exterior algebra of the sections, read as a local section of the
-homogeneous piece it lies in. -/
+/-- An element of the exterior algebra of degree `n`, as a section of the degree-`n` piece. -/
 noncomputable def exteriorAlgebraPieceMk (n : ℤ) (X : Cᵒᵖ)
     (v : ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
     (hv : v ∈ ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n) :
     (exteriorAlgebraPiece n F).obj X :=
   (⟨v, hv⟩ : ↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n))
 
-/-- Reading `exteriorAlgebraPieceMk` back in the exterior algebra of the sections returns the
-element it was built from. -/
+/-- The element of `exteriorAlgebraPieceMk n X v` is `v`. -/
 @[simp]
 theorem exteriorAlgebraPieceVal_mk (n : ℤ) (X : Cᵒᵖ)
     (v : ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
@@ -334,40 +182,39 @@ variable {Q : ℤ → PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
     (D.mul 1 1).app X (lam.app X m) (lam.app X m) = 0)
 
 include hsq in
-/-- The degree-one sections `lam` names square to zero in the ungraded realization. This is the
-hypothesis `ExteriorAlgebra.liftRing` needs. -/
+/-- The images of the generators square to zero. -/
 theorem genLin_mul_self (X : Cᵒᵖ) (m : F.obj X) :
     D.genLin lam X m * D.genLin lam X m = 0 := by
   rw [DCAG.GradedAlgebra.genLin_apply, D.incl_mul_incl, hsq X m, D.incl_zero]
 
-/-- **The ring homomorphism out of the sectionwise exterior algebra.** -/
+/-- The ring homomorphism from the exterior algebra that extends `lam`. -/
 noncomputable def exteriorAlgebraTotalLift (X : Cᵒᵖ) :
     ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) →+* D.Total X :=
-  ExteriorAlgebra.liftRing (fun r x y => D.smul_mul_eq (X := X) r x y)
-    (fun r x y => D.mul_smul_eq (X := X) r x y) (D.genLin lam X)
+  ExteriorAlgebra.liftRing (fun r x y ↦ D.smul_mul_eq (X := X) r x y)
+    (fun r x y ↦ D.mul_smul_eq (X := X) r x y) (D.genLin lam X)
     (genLin_mul_self F D lam hsq X)
 
-/-- The lift sends a degree-one generator to the degree-one section that `lam` names. -/
+/-- `exteriorAlgebraTotalLift` sends a generator to its image under `lam`. -/
 @[simp]
 theorem exteriorAlgebraTotalLift_ι (X : Cᵒᵖ) (m : F.obj X) :
     exteriorAlgebraTotalLift F D lam hsq X (ExteriorAlgebra.ι _ m) = D.incl 1 (lam.app X m) :=
   ExteriorAlgebra.liftRing_ι m
 
-/-- The lift is linear over the ring of sections. -/
+/-- `exteriorAlgebraTotalLift` is linear. -/
 theorem exteriorAlgebraTotalLift_smul (X : Cᵒᵖ) (r : (O ⋙ forget₂ _ RingCat).obj X)
     (x : ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     exteriorAlgebraTotalLift F D lam hsq X (r • x) =
       r • exteriorAlgebraTotalLift F D lam hsq X x :=
   ExteriorAlgebra.liftRing_smul r x
 
-/-- The lift sends a scalar to its image under the structure map of `D`. -/
+/-- `exteriorAlgebraTotalLift` sends a scalar to its image in `D`. -/
 theorem exteriorAlgebraTotalLift_algebraMap (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     exteriorAlgebraTotalLift F D lam hsq X (algebraMap _ _ r) = D.structureMap X r := by
   rw [Algebra.algebraMap_eq_smul_one, exteriorAlgebraTotalLift_smul, map_one]
   rfl
 
-/-- The lift sends a scalar `r` to the degree-zero section `r • 1`. -/
+/-- `exteriorAlgebraTotalLift` sends a scalar `r` to `r • 1` in degree zero. -/
 theorem exteriorAlgebraTotalLift_algebraMap_incl (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     exteriorAlgebraTotalLift F D lam hsq X (algebraMap _ _ r) =
@@ -375,7 +222,7 @@ theorem exteriorAlgebraTotalLift_algebraMap_incl (X : Cᵒᵖ)
   rw [exteriorAlgebraTotalLift_algebraMap, D.incl_smul, ← D.one_eq_incl]
   rfl
 
-/-- **The lift is concentrated in a single degree on each exterior power.** -/
+/-- `exteriorAlgebraTotalLift` sends degree `n` to degree `n`. -/
 theorem exists_incl_exteriorAlgebraTotalLift (X : Cᵒᵖ) (n : ℕ)
     {x : ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)}
     (hx : x ∈ LinearMap.range (ExteriorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) :
@@ -385,7 +232,7 @@ theorem exists_incl_exteriorAlgebraTotalLift (X : Cᵒᵖ) (n : ℕ)
     (exteriorAlgebraTotalLift_algebraMap_incl F D lam hsq X)
     (exteriorAlgebraTotalLift_ι F D lam hsq X) n hx
 
-/-- The lift commutes with restriction along a morphism of the site. -/
+/-- `exteriorAlgebraTotalLift` commutes with restriction. -/
 theorem exteriorAlgebraTotalLift_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : ExteriorAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     D.totalRestrict f (exteriorAlgebraTotalLift F D lam hsq X x) =
@@ -394,7 +241,7 @@ theorem exteriorAlgebraTotalLift_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
   have key : (D.totalRestrictRingHom f).comp (exteriorAlgebraTotalLift F D lam hsq X) =
       (exteriorAlgebraTotalLift F D lam hsq Y).comp
         (ExteriorAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)) := by
-    refine ExteriorAlgebra.ringHom_ext (fun r => ?_) (fun m => ?_)
+    refine ExteriorAlgebra.ringHom_ext (fun r ↦ ?_) (fun m ↦ ?_)
     · change D.totalRestrict f (exteriorAlgebraTotalLift F D lam hsq X (algebraMap _ _ r)) =
         exteriorAlgebraTotalLift F D lam hsq Y (ExteriorAlgebra.mapₛₗ _ (F.restrictₛₗ f)
           (algebraMap _ _ r))
@@ -408,32 +255,31 @@ theorem exteriorAlgebraTotalLift_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
       refine congrArg (D.incl 1) ?_
       rw [DCAG.sectionRestrict_apply]
       exact (PresheafOfModules.naturality_apply lam f m).symm
-  exact congrFun (congrArg (fun g : ExteriorAlgebra _ _ →+* D.Total Y => g.toFun) key) x
+  exact congrFun (congrArg (fun g : ExteriorAlgebra _ _ →+* D.Total Y ↦ g.toFun) key) x
 
-/-- The lift, read on a local section of an exterior power. -/
+/-- `exteriorAlgebraTotalLift` on the degree-`n` piece. -/
 noncomputable def exteriorAlgebraDescLin (n : ℤ) (X : Cᵒᵖ) :
     (exteriorAlgebraPiece n F).obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] D.Total X where
   toFun x := exteriorAlgebraTotalLift F D lam hsq X (exteriorAlgebraPieceVal n F X x)
   map_add' _ _ := map_add (exteriorAlgebraTotalLift F D lam hsq X) _ _
   map_smul' r _ := exteriorAlgebraTotalLift_smul F D lam hsq X r _
 
-/-- The degree-`n` component of the lift. -/
+/-- The degree-`n` component of `exteriorAlgebraTotalLift`. -/
 noncomputable def exteriorAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ) :
     (exteriorAlgebraPiece n F).obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] (Q n).obj X :=
   (D.proj X n).comp (exteriorAlgebraDescLin F D lam hsq n X)
 
-/-- The degree-`n` component of the lift loses nothing: its ungraded image is the lift itself,
-because the lift of a degree-`n` element is concentrated in degree `n`. -/
+/-- The image of `exteriorAlgebraDescAppLin` in the direct sum is `exteriorAlgebraTotalLift`. -/
 theorem incl_exteriorAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ)
     (x : (exteriorAlgebraPiece n F).obj X) :
     D.incl n (exteriorAlgebraDescAppLin F D lam hsq n X x) =
       exteriorAlgebraTotalLift F D lam hsq X (exteriorAlgebraPieceVal n F X x) :=
-  incl_proj_of_exists_incl D X _ (fun n => exteriorAlgebraPieceVal n F X) (fun _ => rfl)
-    (fun _ hn y => exteriorAlgebraPiece_eq_zero_of_neg hn F X y)
-    (fun k y => exists_incl_exteriorAlgebraTotalLift F D lam hsq X k
+  incl_proj_of_exists_incl D X _ (fun n ↦ exteriorAlgebraPieceVal n F X) (fun _ ↦ rfl)
+    (fun _ hn y ↦ exteriorAlgebraPiece_eq_zero_of_neg hn F X y)
+    (fun k y ↦ exists_incl_exteriorAlgebraTotalLift F D lam hsq X k
       (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).2) n x
 
-/-- The degree-`n` component of the lift commutes with restriction along a morphism of the site. -/
+/-- `exteriorAlgebraDescAppLin` commutes with restriction. -/
 theorem exteriorAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : (exteriorAlgebraPiece n F).obj X) :
     DCAG.sectionRestrict (Q n) f (exteriorAlgebraDescAppLin F D lam hsq n X x) =
@@ -445,13 +291,13 @@ theorem exteriorAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X �
     exteriorAlgebraTotalLift_naturality]
   rfl
 
-/-- The degreewise morphism out of the sectionwise exterior algebra determined by `lam`. -/
+/-- The morphism from the degree-`n` piece of the exterior algebra that `lam` determines. -/
 noncomputable def exteriorAlgebraDescApp (n : ℤ) : exteriorAlgebraPiece n F ⟶ Q n where
   app X := ModuleCat.ofHom (exteriorAlgebraDescAppLin F D lam hsq n X)
-  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x =>
+  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x ↦
     (exteriorAlgebraDescAppLin_naturality F D lam hsq _ f x).symm)
 
-/-- The ungraded image of `exteriorAlgebraDescApp` is the lift. -/
+/-- The image of `exteriorAlgebraDescApp` in the direct sum is `exteriorAlgebraTotalLift`. -/
 @[simp]
 theorem incl_exteriorAlgebraDescApp (n : ℤ) (X : Cᵒᵖ)
     (x : (exteriorAlgebraPiece n F).obj X) :
@@ -459,8 +305,7 @@ theorem incl_exteriorAlgebraDescApp (n : ℤ) (X : Cᵒᵖ)
       exteriorAlgebraTotalLift F D lam hsq X (exteriorAlgebraPieceVal n F X x) :=
   incl_exteriorAlgebraDescAppLin F D lam hsq n X x
 
-/-- **The unital homomorphism out of the sectionwise exterior algebra determined by a degree-one
-morphism with square-zero image.** -/
+/-- The unital homomorphism from the exterior algebra that extends `lam`. -/
 noncomputable def exteriorAlgebraDesc :
     DCAG.GradedAlgebra.UnitalHom (exteriorAlgebraGradedAlgebra F) D where
   app := exteriorAlgebraDescApp F D lam hsq
@@ -474,7 +319,7 @@ noncomputable def exteriorAlgebraDesc :
     rw [incl_exteriorAlgebraDescApp, ← D.one_eq_incl]
     exact map_one _
 
-/-- `exteriorAlgebraDesc` carries the degree-one generator to `lam`. -/
+/-- `exteriorAlgebraDesc` extends `lam`. -/
 theorem exteriorAlgebraDesc_gen (X : Cᵒᵖ) (m : F.obj X) :
     PresheafOfModules.Hom.app ((exteriorAlgebraDesc F D lam hsq).app 1) X
         (PresheafOfModules.Hom.app (exteriorAlgebraGen F) X m) =
@@ -485,22 +330,21 @@ theorem exteriorAlgebraDesc_gen (X : Cᵒᵖ) (m : F.obj X) :
 
 variable (g : DCAG.GradedAlgebra.UnitalHom (exteriorAlgebraGradedAlgebra F) D)
 
-/-- A degree-zero local section of the sectionwise exterior algebra is a scalar multiple of the
-unit, so a unital homomorphism has no freedom there. -/
+/-- A unital homomorphism from the exterior algebra is `exteriorAlgebraTotalLift` in degree zero. -/
 theorem incl_unitalHom_exteriorAlgebra_app_zero (X : Cᵒᵖ)
     (y : (exteriorAlgebraPiece (0 : ℤ) F).obj X) :
     D.incl 0 (PresheafOfModules.Hom.app (g.app 0) X y) =
       exteriorAlgebraTotalLift F D lam hsq X (exteriorAlgebraPieceVal 0 F X y) :=
   incl_unitalHom_app_zero_of_pow_range F D X _ _ g (exteriorAlgebraPieceVal 0 F X)
     (exteriorAlgebraPieceVal_injective _ F X)
-    (fun y => (y : ↥(ExteriorAlgebra.intPiece _ _ 0)).2)
-    (fun r => by
+    (fun y ↦ (y : ↥(ExteriorAlgebra.intPiece _ _ 0)).2)
+    (fun r ↦ by
       change r • exteriorAlgebraPieceVal 0 F X ((exteriorAlgebraOne F).eval X) = _
       rw [exteriorAlgebraPieceVal_one, Algebra.algebraMap_eq_smul_one])
     (exteriorAlgebraTotalLift_algebraMap_incl F D lam hsq X) y
 
-/-- The inductive step of the uniqueness argument for the exterior algebra, at a free integer
-degree so that no transport along the cast of `n + 1` appears. -/
+/-- If a unital homomorphism from the exterior algebra is `exteriorAlgebraTotalLift` in degree `i`,
+then it is so on products with a generator. -/
 theorem incl_unitalHom_exteriorAlgebra_app_mul_gen
     (hg : ∀ (X : Cᵒᵖ) (m : F.obj X),
       PresheafOfModules.Hom.app (g.app 1) X
@@ -517,9 +361,8 @@ theorem incl_unitalHom_exteriorAlgebra_app_mul_gen
   rw [g.map_mul i 1 X y (PresheafOfModules.Hom.app (exteriorAlgebraGen F) X m₀),
     ← D.incl_mul_incl, h, hg X m₀, ← exteriorAlgebraTotalLift_ι F D lam hsq X m₀, ← map_mul]
 
-/-- **A unital homomorphism out of the sectionwise exterior algebra is determined by its
-degree-one component**, because the ungraded image of a local section of a homogeneous piece is
-forced by the lift. -/
+/-- A unital homomorphism from the exterior algebra that extends `lam` is
+`exteriorAlgebraTotalLift`. -/
 theorem incl_unitalHom_exteriorAlgebra_app
     (hg : ∀ (X : Cᵒᵖ) (m : F.obj X),
       PresheafOfModules.Hom.app (g.app 1) X
@@ -529,31 +372,26 @@ theorem incl_unitalHom_exteriorAlgebra_app
     D.incl n (PresheafOfModules.Hom.app (g.app n) X x) =
       exteriorAlgebraTotalLift F D lam hsq X (exteriorAlgebraPieceVal n F X x) :=
   incl_unitalHom_app_of_pow_range F D X _ _ (exteriorAlgebraGen F) g
-    (fun n => exteriorAlgebraPieceVal n F X) (fun n => exteriorAlgebraPieceVal_injective n F X)
-    (fun k v => ⟨fun hv => ⟨exteriorAlgebraPieceMk F k X v hv, rfl⟩,
-      fun ⟨y, hy⟩ => hy ▸ (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).2⟩)
-    (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
-    (fun _ hn y => exteriorAlgebraPiece_eq_zero_of_neg hn F X y)
+    (fun n ↦ exteriorAlgebraPieceVal n F X) (fun n ↦ exteriorAlgebraPieceVal_injective n F X)
+    (fun k v ↦ ⟨fun hv ↦ ⟨exteriorAlgebraPieceMk F k X v hv, rfl⟩,
+      fun ⟨y, hy⟩ ↦ hy ▸ (y : ↥(ExteriorAlgebra.intPiece _ _ (k : ℤ))).2⟩)
+    (fun _ _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+    (fun _ hn y ↦ exteriorAlgebraPiece_eq_zero_of_neg hn F X y)
     (incl_unitalHom_exteriorAlgebra_app_zero F D lam hsq g X)
-    (fun i y m h => incl_unitalHom_exteriorAlgebra_app_mul_gen F D lam hsq g hg i X y m h) n x
+    (fun i y m h ↦ incl_unitalHom_exteriorAlgebra_app_mul_gen F D lam hsq g hg i X y m h) n x
 
 include hsq in
-/-- **The universal property of the sectionwise exterior algebra.** A degree-one morphism of
-presheaves of modules whose image squares to zero extends to a unique unital homomorphism out of
-the sectionwise exterior algebra.
-
-This is the second hypothesis of `DCAG.GradedAlgebra.isExteriorAlgebra_sheafify`, hence the
-`exterior_isExteriorAlgebra` field of `SheafOfModules.TensorExteriorSymmetricAlgebras` for the
-sheafification of `exteriorAlgebraGradedAlgebra`. -/
+/-- A morphism `lam` to degree one whose values square to zero extends uniquely to a unital
+homomorphism from the exterior algebra. -/
 theorem existsUnique_unitalHom_exteriorAlgebra :
     ∃! g : DCAG.GradedAlgebra.UnitalHom (exteriorAlgebraGradedAlgebra F) D,
       ∀ (X : Cᵒᵖ) (m : F.obj X),
         PresheafOfModules.Hom.app (g.app 1) X
             (PresheafOfModules.Hom.app (exteriorAlgebraGen F) X m) =
           PresheafOfModules.Hom.app lam X m := by
-  refine ⟨exteriorAlgebraDesc F D lam hsq, exteriorAlgebraDesc_gen F D lam hsq, fun h hh => ?_⟩
-  refine DCAG.GradedAlgebra.UnitalHom.ext fun n => ?_
-  refine PresheafOfModules.hom_ext fun X => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  refine ⟨exteriorAlgebraDesc F D lam hsq, exteriorAlgebraDesc_gen F D lam hsq, fun h hh ↦ ?_⟩
+  refine DCAG.GradedAlgebra.UnitalHom.ext fun n ↦ ?_
+  refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
   refine D.incl_injective n X ?_
   rw [incl_unitalHom_exteriorAlgebra_app F D lam hsq h hh n X x]
   exact (incl_exteriorAlgebraDescApp F D lam hsq n X x).symm
@@ -571,16 +409,14 @@ section Symmetric
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
-/-- An element of the symmetric algebra of the sections, read as a local section of the
-homogeneous piece it lies in. -/
+/-- An element of the symmetric algebra of degree `n`, as a section of the degree-`n` piece. -/
 noncomputable def symmetricAlgebraPieceMk (n : ℤ) (X : Cᵒᵖ)
     (v : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
     (hv : v ∈ SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     (symPowInt n F).obj X :=
   (⟨v, hv⟩ : ↥(SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)))
 
-/-- Reading `symmetricAlgebraPieceMk` back in the symmetric algebra of the sections returns the
-element it was built from. -/
+/-- The element of `symmetricAlgebraPieceMk n X v` is `v`. -/
 @[simp]
 theorem symPowIntVal_mk (n : ℤ) (X : Cᵒᵖ)
     (v : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
@@ -590,35 +426,35 @@ theorem symPowIntVal_mk (n : ℤ) (X : Cᵒᵖ)
 variable {Q : ℤ → PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
   (D : DCAG.GradedAlgebra Q) (lam : F ⟶ Q 1) (hcomm : D.GenCommutes lam)
 
-/-- **The ring homomorphism out of the sectionwise symmetric algebra.** -/
+/-- The ring homomorphism from the symmetric algebra that extends `lam`. -/
 noncomputable def symmetricAlgebraTotalLift (X : Cᵒᵖ) :
     SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) →+* D.Total X :=
-  SymmetricAlgebra.liftComm (fun r x y => D.smul_mul_eq (X := X) r x y)
-    (fun r x y => D.mul_smul_eq (X := X) r x y) (D.genLin lam X)
+  SymmetricAlgebra.liftComm (fun r x y ↦ D.smul_mul_eq (X := X) r x y)
+    (fun r x y ↦ D.mul_smul_eq (X := X) r x y) (D.genLin lam X)
     (D.genLin_mul_comm lam hcomm X)
 
-/-- The lift sends a degree-one generator to the degree-one section that `lam` names. -/
+/-- `symmetricAlgebraTotalLift` sends a generator to its image under `lam`. -/
 @[simp]
 theorem symmetricAlgebraTotalLift_ι (X : Cᵒᵖ) (m : F.obj X) :
     symmetricAlgebraTotalLift F D lam hcomm X (SymmetricAlgebra.ι _ _ m) =
       D.incl 1 (lam.app X m) :=
   SymmetricAlgebra.liftComm_ι m
 
-/-- The lift is linear over the ring of sections. -/
+/-- `symmetricAlgebraTotalLift` is linear. -/
 theorem symmetricAlgebraTotalLift_smul (X : Cᵒᵖ) (r : (O ⋙ forget₂ _ RingCat).obj X)
     (x : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     symmetricAlgebraTotalLift F D lam hcomm X (r • x) =
       r • symmetricAlgebraTotalLift F D lam hcomm X x :=
   SymmetricAlgebra.liftComm_smul r x
 
-/-- The lift sends a scalar to its image under the structure map of `D`. -/
+/-- `symmetricAlgebraTotalLift` sends a scalar to its image in `D`. -/
 theorem symmetricAlgebraTotalLift_algebraMap (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     symmetricAlgebraTotalLift F D lam hcomm X (algebraMap _ _ r) = D.structureMap X r := by
   rw [Algebra.algebraMap_eq_smul_one, symmetricAlgebraTotalLift_smul, map_one]
   rfl
 
-/-- The lift sends a scalar `r` to the degree-zero section `r • 1`. -/
+/-- `symmetricAlgebraTotalLift` sends a scalar `r` to `r • 1` in degree zero. -/
 theorem symmetricAlgebraTotalLift_algebraMap_incl (X : Cᵒᵖ)
     (r : (O ⋙ forget₂ _ RingCat).obj X) :
     symmetricAlgebraTotalLift F D lam hcomm X (algebraMap _ _ r) =
@@ -626,7 +462,7 @@ theorem symmetricAlgebraTotalLift_algebraMap_incl (X : Cᵒᵖ)
   rw [symmetricAlgebraTotalLift_algebraMap, D.incl_smul, ← D.one_eq_incl]
   rfl
 
-/-- **The lift is concentrated in a single degree on each symmetric power.** -/
+/-- `symmetricAlgebraTotalLift` sends degree `n` to degree `n`. -/
 theorem exists_incl_symmetricAlgebraTotalLift (X : Cᵒᵖ) (n : ℕ)
     {x : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)}
     (hx : x ∈ LinearMap.range (SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X)
@@ -637,7 +473,7 @@ theorem exists_incl_symmetricAlgebraTotalLift (X : Cᵒᵖ) (n : ℕ)
     (symmetricAlgebraTotalLift_algebraMap_incl F D lam hcomm X)
     (symmetricAlgebraTotalLift_ι F D lam hcomm X) n hx
 
-/-- The lift commutes with restriction along a morphism of the site. -/
+/-- `symmetricAlgebraTotalLift` commutes with restriction. -/
 theorem symmetricAlgebraTotalLift_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     D.totalRestrict f (symmetricAlgebraTotalLift F D lam hcomm X x) =
@@ -646,7 +482,7 @@ theorem symmetricAlgebraTotalLift_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
   have key : (D.totalRestrictRingHom f).comp (symmetricAlgebraTotalLift F D lam hcomm X) =
       (symmetricAlgebraTotalLift F D lam hcomm Y).comp
         (SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)) := by
-    refine SymmetricAlgebra.ringHom_ext (fun r => ?_) (fun m => ?_)
+    refine SymmetricAlgebra.ringHom_ext (fun r ↦ ?_) (fun m ↦ ?_)
     · change D.totalRestrict f (symmetricAlgebraTotalLift F D lam hcomm X (algebraMap _ _ r)) =
         symmetricAlgebraTotalLift F D lam hcomm Y (SymmetricAlgebra.mapₛₗ _ (F.restrictₛₗ f)
           (algebraMap _ _ r))
@@ -661,32 +497,31 @@ theorem symmetricAlgebraTotalLift_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y)
       refine congrArg (D.incl 1) ?_
       rw [DCAG.sectionRestrict_apply]
       exact (PresheafOfModules.naturality_apply lam f m).symm
-  exact congrFun (congrArg (fun g : SymmetricAlgebra _ _ →+* D.Total Y => g.toFun) key) x
+  exact congrFun (congrArg (fun g : SymmetricAlgebra _ _ →+* D.Total Y ↦ g.toFun) key) x
 
-/-- The lift, read on a local section of a symmetric power. -/
+/-- `symmetricAlgebraTotalLift` on the degree-`n` piece. -/
 noncomputable def symmetricAlgebraDescLin (n : ℤ) (X : Cᵒᵖ) :
     (symPowInt n F).obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] D.Total X where
   toFun x := symmetricAlgebraTotalLift F D lam hcomm X (symPowIntVal x)
   map_add' _ _ := map_add (symmetricAlgebraTotalLift F D lam hcomm X) _ _
   map_smul' r _ := symmetricAlgebraTotalLift_smul F D lam hcomm X r _
 
-/-- The degree-`n` component of the lift. -/
+/-- The degree-`n` component of `symmetricAlgebraTotalLift`. -/
 noncomputable def symmetricAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ) :
     (symPowInt n F).obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] (Q n).obj X :=
   (D.proj X n).comp (symmetricAlgebraDescLin F D lam hcomm n X)
 
-/-- The degree-`n` component of the lift loses nothing: its ungraded image is the lift itself,
-because the lift of a degree-`n` element is concentrated in degree `n`. -/
+/-- The image of `symmetricAlgebraDescAppLin` in the direct sum is `symmetricAlgebraTotalLift`. -/
 theorem incl_symmetricAlgebraDescAppLin (n : ℤ) (X : Cᵒᵖ)
     (x : (symPowInt n F).obj X) :
     D.incl n (symmetricAlgebraDescAppLin F D lam hcomm n X x) =
       symmetricAlgebraTotalLift F D lam hcomm X (symPowIntVal x) :=
-  incl_proj_of_exists_incl D X _ (fun _ y => symPowIntVal y) (fun _ => rfl)
-    (fun n hn y => symPowInt_eq_zero_of_neg n F hn X y)
-    (fun k y => exists_incl_symmetricAlgebraTotalLift F D lam hcomm X k
+  incl_proj_of_exists_incl D X _ (fun _ y ↦ symPowIntVal y) (fun _ ↦ rfl)
+    (fun n hn y ↦ symPowInt_eq_zero_of_neg n F hn X y)
+    (fun k y ↦ exists_incl_symmetricAlgebraTotalLift F D lam hcomm X k
       (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).2) n x
 
-/-- The degree-`n` component of the lift commutes with restriction along a morphism of the site. -/
+/-- `symmetricAlgebraDescAppLin` commutes with restriction. -/
 theorem symmetricAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : (symPowInt n F).obj X) :
     DCAG.sectionRestrict (Q n) f (symmetricAlgebraDescAppLin F D lam hcomm n X x) =
@@ -698,13 +533,13 @@ theorem symmetricAlgebraDescAppLin_naturality (n : ℤ) {X Y : Cᵒᵖ} (f : X �
     symmetricAlgebraTotalLift_naturality]
   rfl
 
-/-- The degreewise morphism out of the sectionwise symmetric algebra determined by `lam`. -/
+/-- The morphism from the degree-`n` piece of the symmetric algebra that `lam` determines. -/
 noncomputable def symmetricAlgebraDescApp (n : ℤ) : symPowInt n F ⟶ Q n where
   app X := ModuleCat.ofHom (symmetricAlgebraDescAppLin F D lam hcomm n X)
-  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x =>
+  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x ↦
     (symmetricAlgebraDescAppLin_naturality F D lam hcomm _ f x).symm)
 
-/-- The ungraded image of `symmetricAlgebraDescApp` is the lift. -/
+/-- The image of `symmetricAlgebraDescApp` in the direct sum is `symmetricAlgebraTotalLift`. -/
 @[simp]
 theorem incl_symmetricAlgebraDescApp (n : ℤ) (X : Cᵒᵖ)
     (x : (symPowInt n F).obj X) :
@@ -712,8 +547,7 @@ theorem incl_symmetricAlgebraDescApp (n : ℤ) (X : Cᵒᵖ)
       symmetricAlgebraTotalLift F D lam hcomm X (symPowIntVal x) :=
   incl_symmetricAlgebraDescAppLin F D lam hcomm n X x
 
-/-- **The unital homomorphism out of the sectionwise symmetric algebra determined by a degree-one
-morphism with pairwise commuting image.** -/
+/-- The unital homomorphism from the symmetric algebra that extends `lam`. -/
 noncomputable def symmetricAlgebraDesc :
     DCAG.GradedAlgebra.UnitalHom (symPowIntGradedAlgebra F) D where
   app := symmetricAlgebraDescApp F D lam hcomm
@@ -727,7 +561,7 @@ noncomputable def symmetricAlgebraDesc :
     rw [incl_symmetricAlgebraDescApp, ← D.one_eq_incl]
     exact map_one _
 
-/-- `symmetricAlgebraDesc` carries the degree-one generator to `lam`. -/
+/-- `symmetricAlgebraDesc` extends `lam`. -/
 theorem symmetricAlgebraDesc_gen (X : Cᵒᵖ) (m : F.obj X) :
     PresheafOfModules.Hom.app ((symmetricAlgebraDesc F D lam hcomm).app 1) X
         (PresheafOfModules.Hom.app (symPowIntGen F) X m) =
@@ -740,22 +574,22 @@ theorem symmetricAlgebraDesc_gen (X : Cᵒᵖ) (m : F.obj X) :
 
 variable (g : DCAG.GradedAlgebra.UnitalHom (symPowIntGradedAlgebra F) D)
 
-/-- A degree-zero local section of the sectionwise symmetric algebra is a scalar multiple of the
-unit, so a unital homomorphism has no freedom there. -/
+/-- A unital homomorphism from the symmetric algebra is `symmetricAlgebraTotalLift` in degree zero.
+-/
 theorem incl_unitalHom_symmetricAlgebra_app_zero (X : Cᵒᵖ)
     (y : (symPowInt (0 : ℤ) F).obj X) :
     D.incl 0 (PresheafOfModules.Hom.app (g.app 0) X y) =
       symmetricAlgebraTotalLift F D lam hcomm X (symPowIntVal y) :=
   incl_unitalHom_app_zero_of_pow_range F D X _ _ g symPowIntVal
-    (fun _ _ h => symPowIntVal_injective _ F h)
-    (fun y => (y : ↥(SymPow.symmetricPowerInt 0 _ _)).2)
-    (fun r => by
+    (fun _ _ h ↦ symPowIntVal_injective _ F h)
+    (fun y ↦ (y : ↥(SymPow.symmetricPowerInt 0 _ _)).2)
+    (fun r ↦ by
       change r • symPowIntVal ((symPowIntOne F).eval X) = _
       rw [symPowIntVal_one, Algebra.algebraMap_eq_smul_one])
     (symmetricAlgebraTotalLift_algebraMap_incl F D lam hcomm X) y
 
-/-- The inductive step of the uniqueness argument for the symmetric algebra, at a free integer
-degree so that no transport along the cast of `n + 1` appears. -/
+/-- If a unital homomorphism from the symmetric algebra is `symmetricAlgebraTotalLift` in degree
+`i`, then it is so on products with a generator. -/
 theorem incl_unitalHom_symmetricAlgebra_app_mul_gen
     (hg : ∀ (X : Cᵒᵖ) (m : F.obj X),
       PresheafOfModules.Hom.app (g.app 1) X
@@ -772,9 +606,8 @@ theorem incl_unitalHom_symmetricAlgebra_app_mul_gen
   rw [g.map_mul i 1 X y (PresheafOfModules.Hom.app (symPowIntGen F) X m₀),
     ← D.incl_mul_incl, h, hg X m₀, ← symmetricAlgebraTotalLift_ι F D lam hcomm X m₀, ← map_mul]
 
-/-- **A unital homomorphism out of the sectionwise symmetric algebra is determined by its
-degree-one component**, because the ungraded image of a local section of a homogeneous piece is
-forced by the lift. -/
+/-- A unital homomorphism from the symmetric algebra that extends `lam` is
+`symmetricAlgebraTotalLift`. -/
 theorem incl_unitalHom_symmetricAlgebra_app
     (hg : ∀ (X : Cᵒᵖ) (m : F.obj X),
       PresheafOfModules.Hom.app (g.app 1) X
@@ -783,23 +616,18 @@ theorem incl_unitalHom_symmetricAlgebra_app
     (n : ℤ) (X : Cᵒᵖ) (x : (symPowInt n F).obj X) :
     D.incl n (PresheafOfModules.Hom.app (g.app n) X x) =
       symmetricAlgebraTotalLift F D lam hcomm X (symPowIntVal x) :=
-  incl_unitalHom_app_of_pow_range F D X _ _ (symPowIntGen F) g (fun _ y => symPowIntVal y)
-    (fun n _ _ h => symPowIntVal_injective n F h)
-    (fun k v => ⟨fun hv => ⟨symmetricAlgebraPieceMk F k X v hv, rfl⟩,
-      fun ⟨y, hy⟩ => hy ▸ (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).2⟩)
-    (fun _ _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
-    (fun n hn y => symPowInt_eq_zero_of_neg n F hn X y)
+  incl_unitalHom_app_of_pow_range F D X _ _ (symPowIntGen F) g (fun _ y ↦ symPowIntVal y)
+    (fun n _ _ h ↦ symPowIntVal_injective n F h)
+    (fun k v ↦ ⟨fun hv ↦ ⟨symmetricAlgebraPieceMk F k X v hv, rfl⟩,
+      fun ⟨y, hy⟩ ↦ hy ▸ (y : ↥(SymPow.symmetricPowerInt (k : ℤ) _ _)).2⟩)
+    (fun _ _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+    (fun n hn y ↦ symPowInt_eq_zero_of_neg n F hn X y)
     (incl_unitalHom_symmetricAlgebra_app_zero F D lam hcomm g X)
-    (fun i y m h => incl_unitalHom_symmetricAlgebra_app_mul_gen F D lam hcomm g hg i X y m h) n x
+    (fun i y m h ↦ incl_unitalHom_symmetricAlgebra_app_mul_gen F D lam hcomm g hg i X y m h) n x
 
 include hcomm in
-/-- **The universal property of the sectionwise symmetric algebra.** A degree-one morphism of
-presheaves of modules whose image commutes pairwise extends to a unique unital homomorphism out
-of the sectionwise symmetric algebra.
-
-This is the second hypothesis of `DCAG.GradedAlgebra.isSymmetricAlgebra_sheafify`, hence the
-`symmetric_isSymmetricAlgebra` field of `SheafOfModules.TensorExteriorSymmetricAlgebras` for the
-sheafification of `symPowIntGradedAlgebra`. -/
+/-- A morphism `lam` to degree one whose values commute extends uniquely to a unital homomorphism
+from the symmetric algebra. -/
 theorem existsUnique_unitalHom_symmetricAlgebra :
     ∃! g : DCAG.GradedAlgebra.UnitalHom (symPowIntGradedAlgebra F) D,
       ∀ (X : Cᵒᵖ) (m : F.obj X),
@@ -807,9 +635,9 @@ theorem existsUnique_unitalHom_symmetricAlgebra :
             (PresheafOfModules.Hom.app (symPowIntGen F) X m) =
           PresheafOfModules.Hom.app lam X m := by
   refine ⟨symmetricAlgebraDesc F D lam hcomm, symmetricAlgebraDesc_gen F D lam hcomm,
-    fun h hh => ?_⟩
-  refine DCAG.GradedAlgebra.UnitalHom.ext fun n => ?_
-  refine PresheafOfModules.hom_ext fun X => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+    fun h hh ↦ ?_⟩
+  refine DCAG.GradedAlgebra.UnitalHom.ext fun n ↦ ?_
+  refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
   refine D.incl_injective n X ?_
   rw [incl_unitalHom_symmetricAlgebra_app F D lam hcomm h hh n X x]
   exact (incl_symmetricAlgebraDescApp F D lam hcomm n X x).symm
@@ -834,28 +662,25 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{max w a}]
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
-/-- The degree-one morphism into the restriction of scalars of a sheaf of graded algebras that a
-degree-one generator of the sheafification determines. -/
+/-- The morphism `F ⟶ B_1` of presheaves of one from the sheafification of `F`. -/
 noncomputable def restrictGen {B : SheafOfModules.GradedAlgebra.{w, max w a} R}
     (κ : (sheafification α).obj F ⟶ B.piece 1) :
     F ⟶ (SheafOfModules.forget R ⋙ PresheafOfModules.restrictScalars α).obj (B.piece 1) :=
   sheafifyUnit α F ≫ (SheafOfModules.forget R ⋙ PresheafOfModules.restrictScalars α).map κ
 
-/-- **The sheafification of the sectionwise exterior algebra is the exterior algebra of the
-sheafification.** This is the `exterior_isExteriorAlgebra` field of
-`SheafOfModules.TensorExteriorSymmetricAlgebras`. -/
+/-- The sheafification of the exterior algebra of `F` is the exterior algebra of the sheafification
+of `F`. -/
 theorem isExteriorAlgebra_sheafify_exteriorAlgebra :
     SheafOfModules.GradedAlgebra.IsExteriorAlgebra
       ((exteriorAlgebraGradedAlgebra F).sheafify α)
       ((exteriorAlgebraGradedAlgebra F).sheafifyGen α (exteriorAlgebraGen F)) :=
   (exteriorAlgebraGradedAlgebra F).isExteriorAlgebra_sheafify α (exteriorAlgebraGen F)
     (exteriorAlgebraGen_squareZero F)
-    fun B κ hκ => existsUnique_unitalHom_exteriorAlgebra F (B.restrictScalars α)
-      (restrictGen α F κ) fun X _ => hκ X _
+    fun B κ hκ ↦ existsUnique_unitalHom_exteriorAlgebra F (B.restrictScalars α)
+      (restrictGen α F κ) fun X _ ↦ hκ X _
 
-/-- **The sheafification of the sectionwise symmetric algebra is the symmetric algebra of the
-sheafification.** This is the `symmetric_isSymmetricAlgebra` field of
-`SheafOfModules.TensorExteriorSymmetricAlgebras`. -/
+/-- The sheafification of the symmetric algebra of `F` is the symmetric algebra of the
+sheafification of `F`. -/
 theorem isSymmetricAlgebra_sheafify_symmetricAlgebra :
     SheafOfModules.GradedAlgebra.IsSymmetricAlgebra
       ((symPowIntGradedAlgebra F).sheafify α)
@@ -864,8 +689,8 @@ theorem isSymmetricAlgebra_sheafify_symmetricAlgebra :
   refine (symPowIntGradedAlgebra F).isSymmetricAlgebra_sheafify α
     (symPowIntGen F) ?_ ?_
   · exact symPowIntGradedAlgebra_genCommutes F
-  · exact fun B κ hκ => existsUnique_unitalHom_symmetricAlgebra F (B.restrictScalars α)
-      (restrictGen α F κ) fun X _ _ => hκ X _ _
+  · exact fun B κ hκ ↦ existsUnique_unitalHom_symmetricAlgebra F (B.restrictScalars α)
+      (restrictGen α F κ) fun X _ _ ↦ hκ X _ _
 
 end Sheafify
 

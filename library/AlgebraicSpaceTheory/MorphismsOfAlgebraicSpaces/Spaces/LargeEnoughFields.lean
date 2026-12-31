@@ -2,52 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/LargeEnoughFields.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsAndCoverings.LargeFieldFibre
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsAndCoverings.LargeFieldSurjective
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Geometric points over large enough algebraically closed fields
+# Geometric points over large fields
 
-Let `X` and `Y` be algebraic spaces over a scheme `S`.  Geometric points of `Y` cover the
-point set `|Y|`, and the algebraically closed field may be taken as large as one pleases
-relative to the cardinals `λ(X)` and `λ(Y)`; over such a field every point of a fibre of `X`,
-and more generally every point of `X` above a given geometric point of `Y`, is represented by
-a field-valued point; and surjectivity of a morphism `X → Y` may be tested on the
-field-valued points over such fields.
-
-## Main results
-
-* `AlgebraicGeometry.Space.geometricPoints_large_enough` is the whole of Stacks 0488: its
-  five parts, conjoined, under the sole hypotheses that `X` and `Y` are algebraic spaces
-  over `S`.
-
-## Implementation notes
-
-The five parts are already available separately:
-`AlgebraicGeometry.Space.exists_geometricRepresentative` (part 1),
-`AlgebraicGeometry.Space.exists_geometricPoint_liesOver_of_lambdaCard` (part 2),
-`AlgebraicGeometry.Space.surjective_fibrePointOfFieldPoint` (part 3),
-`AlgebraicGeometry.Space.exists_lift_of_large_field` (part 4) and
-`AlgebraicGeometry.Space.isSurjective_iff_surjective_app_of_lambdaCard` (part 5); the proof
-here only assembles them.
-
-The source writes `λ(X)` for the cardinal `λ` of a scheme carrying a surjective étale
-morphism onto `X`.  Such an atlas exists by the algebraic-space hypothesis, and rather than
-choosing one the clauses that mention `λ` quantify over every atlas, so each holds for the
-source's chosen one whichever it is.  Likewise the morphism `X → Y` of parts (4) and (5) is
-quantified over inside those clauses, which is where the source introduces it, so that
-parts (1), (2) and (3) are not made to depend on the existence of a morphism.
-
-The fibre `X_s = Spec κ(s) ×_S X` of part (3) is presented, as in
-`AlgebraicGeometry.Space.surjective_fibrePointOfFieldPoint`, as an arbitrary cartesian
-square over the terminal object `S` of the big fppf site, and `X(k) → |X_s|` is
-`AlgebraicGeometry.Space.fibrePointOfFieldPoint`.  The target `|X| ×_{|Y|} Y(k)` of part (4)
-is spelled out as the pairs consisting of a point of `|X|` and a `k`-valued point of `Y`
-with the same image in `|Y|`.
+Let `X` and `Y` be algebraic spaces over `S`. Every point of `Y` is the image of a geometric point
+over an algebraically closed field that may be taken large. Over a large field `k`, every point of
+`X` above a `k`-point of `Y` comes from a `k`-point of `X`. Surjectivity of `X ⟶ Y` can be tested on
+points over large fields.
 
 ## References
 
@@ -62,22 +31,14 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Stacks 0488.** Let `S` be a scheme and let `X`, `Y` be algebraic spaces over `S`.
-
-1. As `k` ranges over all algebraically closed fields over `S` the geometric points
-   `ȳ ∈ Y(k)` cover all of `|Y|`.
-2. As `k` ranges over all algebraically closed fields over `S` with `|k| ≥ λ(Y)` and
-   `|k| > λ(X)` the geometric points `ȳ ∈ Y(k)` cover all of `|Y|`.
-3. For any geometric point `s̄ : Spec k → S` where `k` has cardinality `> λ(X)` the map
-   `X(k) → |X_s|` is surjective.
-4. For a morphism `X → Y` and any geometric point `s̄ : Spec k → S` where `k` has
-   cardinality `> λ(X)`, the map `X(k) → |X| ×_{|Y|} Y(k)` is surjective.
-5. A morphism `X → Y` is surjective if and only if `X(k) → Y(k)` is surjective for all
-   algebraically closed fields `k` over `S` with `|k| > λ(X)` and `|k| ≥ λ(Y)`.
-
-Following the source, `λ(X)` and `λ(Y)` are the cardinals `AlgebraicGeometry.Scheme.lambdaCard`
-of schemes carrying a surjective étale morphism onto `X` and onto `Y`; the clauses quantify
-over all such atlases. -/
+/-- Let `X` and `Y` be algebraic spaces over `S`, and let `λ(X)` and `λ(Y)` be the cardinals
+`AlgebraicGeometry.Scheme.lambdaCard` of a surjective étale chart of each. In (1), (2) and (5) the
+field `k` ranges over the algebraically closed fields over `S`. 1. The geometric points `ȳ ∈ Y(k)`
+cover `|Y|`. 2. The geometric points `ȳ ∈ Y(k)` with `|k| ≥ λ(Y)` and `|k| > λ(X)` cover `|Y|`. 3.
+For a geometric point `Spec k → S` with image `s` and `|k| > λ(X)`, the map `X(k) → |X_s|` is
+surjective. 4. For a morphism `X → Y` and a geometric point `Spec k → S` with `|k| > λ(X)`, the map
+`X(k) → |X| ×_{|Y|} Y(k)` is surjective. 5. A morphism `X → Y` is surjective if and only if `X(k) →
+Y(k)` is surjective for all `k` with `|k| > λ(X)` and `|k| ≥ λ(Y)`. -/
 @[stacks 0488]
 theorem geometricPoints_large_enough
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -158,15 +119,15 @@ theorem geometricPoints_large_enough
           ((BigFppfOver.toScheme B S hS).obj UY).lambdaCard ≤ Cardinal.mk k →
           Function.Surjective
             (a.app (Opposite.op (Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)))))) :=
-  ⟨fun y => exists_geometricRepresentative B S hS Y y,
-   fun UX UY fX fY hXs hXe hYs hYe y =>
+  ⟨fun y ↦ exists_geometricRepresentative B S hS Y y,
+   fun UX UY fX fY hXs hXe hYs hYe y ↦
      exists_geometricPoint_liesOver_of_lambdaCard B S hS X Y hX hY UX UY fX fY
        hXs hXe hYs hYe y,
-   fun U f hfs hfe k _ _ hk b hlarge s hs _Xs pr pr' hpb =>
+   fun U f hfs hfe k _ _ hk b hlarge s hs _Xs pr pr' hpb ↦
      surjective_fibrePointOfFieldPoint B S hS hX U f hfs hfe k hk b hlarge s hs pr pr' hpb,
-   fun a U f hfs hfe k _ _ hk b hlarge x y hxy =>
+   fun a U f hfs hfe k _ _ hk b hlarge x y hxy ↦
      exists_lift_of_large_field B S hS hX hY a U f hfs hfe k hk b hlarge x y hxy,
-   fun a UX UY fX fY hXs hXe hYs hYe =>
+   fun a UX UY fX fY hXs hXe hYs hYe ↦
      isSurjective_iff_surjective_app_of_lambdaCard B S hS hX hY a UX UY fX fY
        hXs hXe hYs hYe⟩
 

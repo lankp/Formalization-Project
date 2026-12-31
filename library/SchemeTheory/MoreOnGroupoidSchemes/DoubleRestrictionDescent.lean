@@ -2,42 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/More/DoubleRestrictionDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
-public import Mathlib.CategoryTheory.MorphismProperty.Local
-public import Mathlib.CategoryTheory.Sites.Precoverage
 public import SchemeTheory.MoreOnGroupoidSchemes.DoubleRestriction
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Descent of a property of the source map along a double restriction
+# Descent of properties of `U'' ×_{U'} R' ⟶ U'`
 
-Let `G` be a groupoid scheme restricted successively along `g : U' ⟶ U` and `g' : U'' ⟶ U'`.
-The two cartesian squares of `AlgebraicGeometry.doubleRestrictionDiagram` make the source map
-of the second restriction a base change of the source map over the composite restriction, so a
-property which is stable under base change and local on the target descends in both directions:
-upwards to the second restriction, when the original target map is a covering, and downwards to
-the open image of the first source map, when that image is covered.
+Let `(U, R, s, t, c)` be a groupoid scheme, `g : U' ⟶ U` and `g' : U'' ⟶ U'`, and `R'` the scheme of
+arrows of the restriction along `g`.
 
 ## Main results
 
-* `AlgebraicGeometry.descent_to_open_image` gives the factorization of the composite-restriction
-  source map through the open image and its morphism property.
-
-## Implementation notes
-
-The source and target maps of the first restriction are the canonical maps
-`AlgebraicGeometry.restrictionSource` and `AlgebraicGeometry.restrictionTarget`.  The statements
-use an arbitrary base-change-stable precoverage, which specializes to each of the six topologies
-in the source.  Pullbacks are taken in `Over S`, and morphism properties are asserted of the
-underlying scheme maps.
-
-The first source map's open image is represented by an open subscheme `V` together with the
-covering morphism into `V`; its equality with the image is explicit.  The conclusion supplies
-the factorization of the composite source map, rather than assuming this factorization.
+* `AlgebraicGeometry.descent_to_open_image`: a property of `U'' ×_{U'} R' ⟶ U'` that is local on the
+  target passes to `U'' ×_U R ⟶ U`, over the open image of `U' ×_U R`.
 
 ## References
 
@@ -52,8 +33,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A property respecting isomorphisms holds for `pullback.snd` once it holds for the second
-projection of any other pullback square on the same cospan. -/
+/-- If the projection of a cartesian square has a property that respects isomorphisms, then so does
+that of `pullback f g`. -/
 private theorem mem_pullback_snd_of_isPullback {C : Type*} [Category C]
     (P : MorphismProperty C) [P.RespectsIso] {A X Y Z : C} {fst : A ⟶ X} {snd : A ⟶ Y}
     {f : X ⟶ Z} {g : Y ⟶ Z} [HasPullback f g] (h : IsPullback fst snd f g) (hs : P snd) :
@@ -62,11 +43,12 @@ private theorem mem_pullback_snd_of_isPullback {C : Type*} [Category C]
   apply (P.cancel_left_of_respectsIso (h.isoIsPullback _ _ hcanon).hom _).mp
   rwa [h.isoIsPullback_hom_snd _ _ hcanon]
 
-/-- A morphism property local on the target descends from the source map of a
-restriction to the source map after a further restriction, viewed over the
-open image of the first source map. -/
-@[stacks 04MX "descent_to_open_image"]
-public theorem descent_to_open_image {S : Scheme.{u}} (G : GroupoidScheme S)
+/-- Let `P` be a property of morphisms that is stable under base change and local on the target for
+a topology, and let `s ∘ pr₁ : U' ×_U R ⟶ U` be a covering of an open `V ⊆ U`. If `s' ∘ pr₁ : U''
+×_{U'} R' ⟶ U'` has `P`, then `s ∘ pr₁ : U'' ×_U R ⟶ U` factors through `V` and the morphism to `V`
+has `P`. -/
+@[stacks 04MX "descent to the open image"]
+theorem descent_to_open_image {S : Scheme.{u}} (G : GroupoidScheme S)
     {U' U'' : Over S} (g : U' ⟶ G.objects) (g' : U'' ⟶ U')
     (K : Precoverage Scheme.{u}) (P : MorphismProperty Scheme.{u})
     [P.IsStableUnderBaseChange] [P.IsLocalAtTarget K]
@@ -85,14 +67,14 @@ public theorem descent_to_open_image {S : Scheme.{u}} (G : GroupoidScheme S)
       ((Category.assoc _ _ _).trans pullback.condition)
   have hj : j ≫ firstSourceMap G g = compositeSourceMap G g g' := by
     dsimp [j, firstSourceMap, compositeSourceMap, firstArrowSource, compositeArrowSource]
-    exact congrArg (fun f : compositeArrowSource G g g' ⟶ G.arrows => f ≫ G.source)
+    exact congrArg (fun f : compositeArrowSource G g g' ⟶ G.arrows ↦ f ≫ G.source)
       (pullback.lift_snd _ _ _)
   let hV' : (compositeArrowSource G g g').left ⟶ V.toScheme := j.left ≫ hV
   have hV'_fac : hV' ≫ V.ι = (compositeSourceMap G g g').left := by
     dsimp [hV']
     rw [Category.assoc, hV_fac]
     simpa only [Over.comp_left] using
-      congrArg (fun f : compositeArrowSource G g g' ⟶ G.objects => f.left) hj
+      congrArg (fun f : compositeArrowSource G g g' ⟶ G.objects ↦ f.left) hj
   let D := doubleRestrictionDiagram G g g'
   have hPx : P ((Over.forget S).map
       (pullback.fst (firstSourceMap G g) (compositeSourceMap G g g'))) :=

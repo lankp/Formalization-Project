@@ -2,61 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisRestrictComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZero
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleUnitCompJoin
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisGlueing
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 
 /-!
-# The two identifications of iterated étale restriction with restriction along a composite
+# Two isomorphisms between iterated étale restriction and restriction along the composite
 
-Let `f : X ⟶ Y` and `g : Y ⟶ Z` be étale morphisms of algebraic spaces over a scheme `S`.
-Restriction of modules along `g` followed by restriction along `f` is restriction along `f ≫ g`
-in two ways.  `AlgebraicGeometry.Space.etaleModulePullbackComp` is the strict one: étale
-restriction is the pushforward of modules along postcomposition of charts, postcomposition
-composes on the nose, and the identification is `SheafOfModules.pushforwardComp`.
-`AlgebraicGeometry.Space.etaleModulePullbackFactorIso` passes instead through the inverse image
-of modules: it is the composition comparison of Stacks 03LU, transported along the
-identification of Stacks 03LW of the inverse image along an étale morphism with étale
-restriction.  **The two agree**, which is what this file proves, for a composite and for an
-elementary distinguished square, and on unbounded derived categories.  So the Mayer–Vietoris
-comparison of Stacks 08GV, written with the second, and the Mayer–Vietoris triangle that
-Stacks 08HB is stated with, written with the first, speak of the same map.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be étale morphisms of algebraic spaces.  The restriction of modules
+along `g` and then along `f` is the restriction along `f ≫ g`, by
+`AlgebraicGeometry.Space.etaleModulePullbackComp` and by
+`AlgebraicGeometry.Space.etaleModulePullbackFactorIso`.  The two isomorphisms are equal.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleModulePullbackFactorIso_eq_etaleModulePullbackComp`: **the two
-  identifications agree**, and `AlgebraicGeometry.Space.etaleModulePullbackFactorIso_eq` is the
-  same for a morphism presented as a composite.
-* `AlgebraicGeometry.Space.edsRestrictCompOpen_eq_edsFactorIsoOpen` and
-  `AlgebraicGeometry.Space.edsRestrictCompEtale_eq_edsFactorIsoEtale`: the two identifications
-  of iterated restriction with restriction to the intersection of an elementary distinguished
-  square agree, through the open subspace and through the étale algebraic space.
-* `AlgebraicGeometry.Space.edsDerivedRestrictCompOpen_eq` and
-  `AlgebraicGeometry.Space.edsDerivedRestrictCompEtale_eq`: the same on unbounded derived
-  categories.
-
-## Implementation notes
-
-The content is `AlgebraicGeometry.Space.modulePullbackCompIso_hom_comp_etaleRestriction`, which
-compares the composition comparison of Stacks 03LU with the strict composition of étale
-restrictions once the two adjunctions of étale restriction along a composite are known to have
-the same unit, and that comparison of units is
-`AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit`.  What is added is the
-bookkeeping of the two transports of Stacks 03LW, which cancel.
-
-Everything on the derived categories is read off the underived statement through
-`CategoryTheory.NatTrans.mapDerivedCategory`, so no derived computation occurs.
+* `AlgebraicGeometry.Space.etaleModulePullbackFactorIso_eq_etaleModulePullbackComp`,
+  `AlgebraicGeometry.Space.etaleModulePullbackFactorIso_eq`
+* `AlgebraicGeometry.Space.edsRestrictCompOpen_eq_edsFactorIsoOpen`,
+  `AlgebraicGeometry.Space.edsRestrictCompEtale_eq_edsFactorIsoEtale`: the case of an elementary
+  distinguished square.
+* `AlgebraicGeometry.Space.edsDerivedRestrictCompOpen_eq`,
+  `AlgebraicGeometry.Space.edsDerivedRestrictCompEtale_eq`: the same on derived categories.
 
 ## References
 
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
-* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
-* [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
 @[expose] public noncomputable section
@@ -73,10 +51,8 @@ section Factor
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The two identifications of iterated étale restriction with restriction along the composite
-agree.**  Restricting modules along `g` and then along `f` is restricting along `f ≫ g`, and the
-strict identification is the one carried by the composition comparison for the inverse image of
-modules. -/
+/-- The isomorphisms `etaleModulePullbackFactorIso` and `etaleModulePullbackComp` between the
+iterated restriction and the restriction along `f ≫ g` are equal. -/
 theorem etaleModulePullbackFactorIso_eq_etaleModulePullbackComp (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : IsEtale B S hS f.hom) (hg : IsEtale B S hS g.hom)
     (hfg : IsEtale B S hS (f ≫ g).hom) :
@@ -101,14 +77,13 @@ theorem etaleModulePullbackFactorIso_eq_etaleModulePullbackComp (f : X ⟶ Y) (g
         modulePullbackIsoEtaleModulePullback B S hS (f ≫ g) hfg).hom = _
   simp only [Iso.trans_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
     Iso.symm_hom]
-  rw [modulePullbackCompIso_hom_comp_etaleRestriction B S hS f g hf hg hfg
-      (etaleModulePullbackCompAdjunction_unit B S hS f g hf hg hfg),
+  rw [modulePullbackCompIso_hom_comp_etaleRestriction B S hS f g hf hg hfg,
     ← assoc (Functor.whiskerLeft (modulePullback B S hS g)
       (modulePullbackIsoEtaleModulePullback B S hS f hf).inv),
     h1, id_comp, ← assoc, h2, id_comp]
 
-/-- The two identifications agree for an étale morphism presented as a composite, read through
-the comparison of étale restrictions along equal morphisms. -/
+/-- Let `f ≫ g = k`.  The isomorphism `etaleModulePullbackFactorIso` is `etaleModulePullbackComp`
+followed by the isomorphism of the restrictions along equal morphisms. -/
 theorem etaleModulePullbackFactorIso_eq (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : IsEtale B S hS f.hom) (hg : IsEtale B S hS g.hom)
     (hfg : IsEtale B S hS (f ≫ g).hom) {k : X ⟶ Z} (hk : f ≫ g = k)
@@ -132,16 +107,16 @@ variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
   {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- **The two identifications of iterated restriction with restriction to the intersection of an
-elementary distinguished square agree, through the open subspace.** -/
+/-- The two isomorphisms between restriction to `U` and then to `U ×_X V` and restriction to `U ×_X
+V` are equal. -/
 theorem edsRestrictCompOpen_eq_edsFactorIsoOpen :
     edsRestrictCompOpen B S hS hsq = edsFactorIsoOpen B S hS hsq :=
   (etaleModulePullbackFactorIso_eq_etaleModulePullbackComp B S hS (edsFst B S hS hsq)
     (edsOpenHom B S hS hsq) (isEtale_edsFst B S hS hsq) (isEtale_edsOpenHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq)).symm
 
-/-- **The two identifications of iterated restriction with restriction to the intersection of an
-elementary distinguished square agree, through the étale algebraic space.** -/
+/-- The two isomorphisms between restriction to `V` and then to `U ×_X V` and restriction to `U ×_X
+V` are equal. -/
 theorem edsRestrictCompEtale_eq_edsFactorIsoEtale :
     edsRestrictCompEtale B S hS hsq = edsFactorIsoEtale B S hS hsq :=
   (etaleModulePullbackFactorIso_eq B S hS (edsSnd B S hS hsq) (edsEtaleHom B S hS hsq)
@@ -149,8 +124,8 @@ theorem edsRestrictCompEtale_eq_edsFactorIsoEtale :
     (isEtale_comp B S hS (isEtale_edsSnd B S hS hsq) (isEtale_edsEtaleHom B S hS hsq))
     (edsSnd_comp_edsEtaleHom B S hS hsq) (isEtale_edsInterHom B S hS hsq)).symm
 
-/-- **On unbounded derived categories the two identifications of iterated restriction with
-restriction to the intersection agree, through the open subspace.** -/
+/-- On derived categories, the two isomorphisms between restriction to `U` and then to `U ×_X V` and
+restriction to `U ×_X V` are equal. -/
 theorem edsDerivedRestrictCompOpen_eq :
     (Functor.mapDerivedCategoryComp (edsRestrictOpen B S hS hsq)
           (edsRestrictFst B S hS hsq)).symm ≪≫
@@ -158,8 +133,8 @@ theorem edsDerivedRestrictCompOpen_eq :
       edsDerivedRestrictCompOpen B S hS hsq :=
   by rw [← edsRestrictCompOpen_eq_edsFactorIsoOpen]; rfl
 
-/-- **On unbounded derived categories the two identifications of iterated restriction with
-restriction to the intersection agree, through the étale algebraic space.** -/
+/-- On derived categories, the two isomorphisms between restriction to `V` and then to `U ×_X V` and
+restriction to `U ×_X V` are equal. -/
 theorem edsDerivedRestrictCompEtale_eq :
     (Functor.mapDerivedCategoryComp (edsRestrictEtale B S hS hsq)
           (edsRestrictSnd B S hS hsq)).symm ≪≫
@@ -170,5 +145,3 @@ theorem edsDerivedRestrictCompEtale_eq :
 end Square
 
 end AlgebraicGeometry.Space
-
-end

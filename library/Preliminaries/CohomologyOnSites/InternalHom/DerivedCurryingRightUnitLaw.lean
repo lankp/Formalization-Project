@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedCurryingRightUnitLaw.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -10,41 +11,16 @@ public import Preliminaries.CohomologyOnSites.InternalHom.CurryingRightUnitLaw
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingNaturality
 
 /-!
-# The right unit law of the derived currying isomorphism, at representatives
+# The derived currying isomorphism for the structure sheaf in the second variable
 
-Let `(C, O)` be a ringed site. The derived currying isomorphism of **Stacks 08J9**
-
-`RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L_O L, M)`
-
-is read here at `L = O[0]`. Its source then collapses by
-`AlgebraicGeometry.RingedSite.derivedStructureSheafHomIso` applied inside `RSheafHom(K, -)`, and
-what survives is the map induced by the right unit collapse `ρ_ A : Tot(A ⊗_O O[0]) ≅ A` of
-Tag 0FNG. This is stated at an arbitrary complex `A` and a K-injective `I`, where both sides are
-the classes of internal Hom complexes.
+Let `X` be a ringed site, let `A` be a complex of `O`-modules and let `I` be a K-injective complex.
+Under `RSheafHom(O, I) ≅ I` the isomorphism `RSheafHom(A, RSheafHom(O, I)) ≅ RSheafHom(A ⊗ᴸ O, I)`
+is the class of the morphism of internal Hom complexes that `Tot(A ⊗ O) ≅ A` induces.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.homMap_derivedStructureSheafHomIso_inv_comp_derivedCurryIso'`:
-  the right unit law at representatives, with the collapse spelled
-  `AlgebraicGeometry.RingedSite.structureSheafComplexTensorRightIso`.
-
-## Implementation notes
-
-The statement is phrased with the representative isomorphisms
-`AlgebraicGeometry.RingedSite.iteratedHomRepresentativeIso` and
-`AlgebraicGeometry.RingedSite.tensorHomRepresentativeIso` rather than with the right unitor of
-`D(O)`, so that it needs no instance pinning for the monoidal structure of `D(O)`.
-
-Some goals in the proof carry the source of the iterated representative isomorphism at two
-definitionally equal spellings, so they are not type-correct at the `implicit` transparency level
-and no rewriting tactic acts on them. Those steps are closed by `exact` against lemmas over an
-arbitrary category with every object and morphism a variable (`map_comp_paste`, `paste_left`,
-`inv_comp_eq_inv_of_hom_eq`).
-
-The K-flatness of `O[0]` is an argument of the statements rather than supplied from
-`DCAG.SheafOfModules.isKFlat_single_unit`, so that the proof term appearing inside
-`tensorHomRepresentativeIso` is a variable and the rewrite with `derivedCurryIso_comparison`
-matches it syntactically.
+* `AlgebraicGeometry.RingedSite.homMap_derivedStructureSheafHomIso_inv_comp_derivedCurryIso'`: this
+  description.
 
 ## References
 
@@ -58,6 +34,7 @@ matches it syntactically.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -75,15 +52,9 @@ attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   CochainComplex.symmetricCategory
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-! ### Diagram lemmas over an abstract category -/
+/-! ### Two identities in an arbitrary category -/
 
 /-- If `A.hom = c.hom ≫ q.hom` for isomorphisms `A`, `c` and `q`, then
 `A.inv ≫ c.hom = q.inv`. -/
@@ -98,25 +69,13 @@ private lemma map_comp_paste {D E : Type*} [Category D] [Category E] (G : D ⥤ 
     G.map f ≫ (G.map g ≫ h) ≫ k = G.map (f ≫ g) ≫ h ≫ k := by
   simp
 
-/-- If `u ≫ v = s ≫ t`, then `u ≫ v ≫ w = s ≫ t ≫ w`. -/
-private lemma paste_left {D : Type*} [Category D] {a b c e p : D}
-    (u : a ⟶ b) (v : b ⟶ c) (w : c ⟶ e) (s : a ⟶ p) (t : p ⟶ c)
-    (h : u ≫ v = s ≫ t) :
-    u ≫ v ≫ w = s ≫ t ≫ w := by
-  rw [← Category.assoc, h, Category.assoc]
+variable (A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
-variable (A I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+/-! ### The structure sheaf in the second variable -/
 
-/-! ### The right unit coherence at representatives -/
-
-/-- The right unit law of the derived currying isomorphism, at an arbitrary source complex `A`
-and a K-injective target `I`, with the collapse spelled
-`AlgebraicGeometry.RingedSite.structureSheafComplexTensorRightIso`.
-
-Identifying `RSheafHom(QA, QI)` and `RSheafHom(QA ⊗^L_O O[0], QI)` with the classes of internal
-Hom complexes, the collapse `RSheafHom(O[0], QI) ≅ QI` run backwards inside `RSheafHom(QA, -)`
-and followed by the derived currying isomorphism is the map induced by the right unit collapse
-`Tot(A ⊗_O O[0]) ≅ A`. -/
+/-- Let `A` be a complex and `I` a K-injective complex. The composite `RSheafHom(A, I) ≅
+RSheafHom(A, RSheafHom(O, I)) ≅ RSheafHom(A ⊗ᴸ O, I)` is the class of the morphism `SheafHom(A, I) ⟶
+SheafHom(Tot(A ⊗ O), I)` that `Tot(A ⊗ O) ≅ A` induces. -/
 theorem homMap_derivedStructureSheafHomIso_inv_comp_derivedCurryIso'
     (hO : DCAG.SheafOfModules.IsKFlat X.O (structureSheafComplex X)) [I.IsKInjective] :
     (derivedSheafHomComparison X A I).inv ≫
@@ -145,8 +104,7 @@ theorem homMap_derivedStructureSheafHomIso_inv_comp_derivedCurryIso'
   rw [derivedCurryIso_comparison X A (structureSheafComplex X) I hO, hiterhom]
   refine Eq.trans (map_comp_paste _ _ _ _ _) ?_
   rw [hd]
-  refine Eq.trans (paste_left _ _ _ _ _ hnat) ?_
-  rw [← CategoryTheory.Functor.map_comp,
+  rw [reassoc_of% hnat, ← CategoryTheory.Functor.map_comp,
     homMap_structureSheafHomIso_inv_comp_sheafHomTensorCurryIso' X A I]
 
 end AlgebraicGeometry.RingedSite

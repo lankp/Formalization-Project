@@ -58,10 +58,7 @@ universe u
 
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance 100] HasDerivedCategory.standard
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -106,7 +103,7 @@ def representedShriekIso :
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (representedQuasicoherentDerivedPullbackIso gj) ≪≫
     (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (representedRightAdjointIso B.contains_terminal gp hTbqc hTbqs hTqc
+    Functor.isoWhiskerRight (representedRightAdjointIso gp hTbqc hTbqs hTqc
       hTqs) _ ≪≫
     Functor.associator _ _ _
 
@@ -131,11 +128,11 @@ theorem nonempty_representedShriek_iso_of_fac {T' Tb T : BigFppfOver B S hS} {g 
       (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor ⋙
         upperShriek c (isNoetherian_yoneda_of_isNoetherian T).1
           (isNoetherian_yoneda_of_isNoetherian T).2.1) := by
-  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+  have hTN : Space.IsNoetherian B S hS (representedSpace T).1 :=
     isNoetherian_yoneda_of_isNoetherian T
   have hqs (U : BigFppfOver B S hS) [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U)] :
       IsQuasiSeparatedSpace (representedSpace U) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal U).2
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS U).2
       inferInstance
   obtain ⟨e⟩ := nonempty_upperShriek_iso (representedCompactification gj gp hj inferInstance h) c
     hTN (isQuasiCompactSpace_yoneda_obj B S hS inferInstance) (hqs T')
@@ -203,7 +200,7 @@ theorem nonempty_upperShriek_representedSpaceMap_iso_pullQc {T' T : BigFppfOver 
     [AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g)]
     [Etale ((BigFppfOver.toScheme B S hS).map g)]
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map g)]
-    (hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1)
+    (hTN : Space.IsNoetherian B S hS (representedSpace T).1)
     (c : Compactification (representedSpaceMap B S hS g))
     (E : (Dqc (representedSpace T)).FullSubcategory) (hE : DplusQc (representedSpace T) E.obj) :
     Nonempty ((upperShriek c hTN.1 hTN.2.1).obj E ≅

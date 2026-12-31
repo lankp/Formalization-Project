@@ -2,47 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/DualPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import SchemeTheory.Divisors.Reflexive.DoubleDual
 public import SchemeTheory.PropertiesOfSchemes.KoszulCosection
 public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
 
 /-!
-# The pairing of a module with the dual of its target
+# The pairing of a module with the dual of a target
 
-Let `X` be a scheme and `τ : M ⟶ L` a morphism of `𝒪_X`-modules. Evaluating local functionals on
-`L` at the images under `τ` of local sections of `M` is a bilinear pairing
-`M(U) × L^∨(U) ⟶ 𝒪_X(U)`, compatible with restriction; it induces a morphism
-
-  `M ⊗_{𝒪_X} L^∨ ⟶ 𝒪_X`,  `m ⊗ λ ↦ λ(τ m)`
-
-out of the tensor product sheaf, the sheafification of the sectionwise tensor product (Stacks
-Tag 01CA). For `τ = id_L` this is the evaluation pairing `L ⊗ L^∨ ⟶ 𝒪_X`; in general it is the
-cosection of `M ⊗ L^∨` attached to `τ`, whose Koszul complex is studied in
-`SchemeTheory.PropertiesOfSchemes.KoszulCosection`.
+Let `τ : M ⟶ L` be a morphism of modules on a scheme `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ReflexiveModules.pairingPresheaf`: the sectionwise pairing.
-* `DCAG.AlgebraicGeometry.ReflexiveModules.pairing`: the induced cosection of `M ⊗ L^∨`.
+* `DCAG.AlgebraicGeometry.ReflexiveModules.pairing`: the morphism `M ⊗ L^∨ ⟶ 𝒪_X`, `m ⊗ λ ↦ λ(τ m)`.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.ReflexiveModules.pairing_tmul`: its value on a pure tensor.
-* `DCAG.AlgebraicGeometry.ReflexiveModules.koszulStalkDual_pairing_tensorStalkTmul`: its stalk
-  on a product of germs.
-
-## Implementation notes
-
-The dual is `DCAG.AlgebraicGeometry.ReflexiveModules.dualSheaf`, the internal Hom into
-`𝒪_X`, and the tensor product is `DCAG.SheafOfModules.Tensor.sheafTensor`; these are the
-spellings of `DCAG.ProjectiveCompletion.koszulModule`. The library's other evaluation pairing,
-`DCAG.SheafOfModules.evaluation`, is stated for the dual `DCAG.SheafOfModules.dualSheaf`
-built from `DCAG.SheafOfModules.sheafHom`, a different construction of the dual.
+* `DCAG.AlgebraicGeometry.ReflexiveModules.koszulStalkDual_pairing_tensorStalkTmul`: its value on a
+  product of germs.
 
 ## References
 
@@ -62,7 +44,7 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} {M L : X.Modules}
 
-/-- The sectionwise pairing `M(U) ⊗ L^∨(U) ⟶ 𝒪(U)`, `m ⊗ λ ↦ λ(τ m)`. -/
+/-- The pairing `M(U) ⊗ L^∨(U) ⟶ 𝒪(U)`, `m ⊗ λ ↦ λ(τ m)`, as a morphism of presheaves. -/
 def pairingPresheaf (τ : M ⟶ L) :
     PresheafOfModules.tensorObj.{u, u} M.val (dualSheaf L).val ⟶
       (SheafOfModules.unit X.ringCatSheaf).val := by
@@ -70,14 +52,14 @@ def pairingPresheaf (τ : M ⟶ L) :
   · exact ModuleCat.MonoidalCategory.tensorLift
       (fun (m : M.val.obj U) (l : (dualSheaf L).val.obj U) ↦
         (evalAt L (V := U.unop) l (τ.app U.unop m) : Γ(X, U.unop)))
-      (fun m m' l => (congrArg (fun z => evalAt L (V := U.unop) l z)
+      (fun m m' l ↦ (congrArg (fun z ↦ evalAt L (V := U.unop) l z)
           (map_add (ConcreteCategory.hom (Scheme.Modules.Hom.app τ U.unop)) m m')).trans
         (evalAt_add_right L (V := U.unop) l _ _))
-      (fun a m l => (congrArg (fun z => evalAt L (V := U.unop) l z)
+      (fun a m l ↦ (congrArg (fun z ↦ evalAt L (V := U.unop) l z)
           (Scheme.Modules.Hom.app_smul τ (U := U.unop) a m)).trans
         (evalAt_smul_right L (V := U.unop) a l _))
-      (fun m l l' => evalAt_add L l l' _)
-      (fun a m l => evalAt_smul L a l _)
+      (fun m l l' ↦ evalAt_add L l l' _)
+      (fun a m l ↦ evalAt_smul L a l _)
   · intro U V i
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro m l
@@ -91,14 +73,14 @@ def pairingPresheaf (τ : M ⟶ L) :
     rw [hτ]
     exact evalAt_map L (leOfHom i) l _
 
-/-- **The pairing `M ⊗ L^∨ ⟶ 𝒪`, `m ⊗ λ ↦ λ(τ m)`**, of a morphism `τ : M ⟶ L`. -/
+/-- The pairing `M ⊗ L^∨ ⟶ 𝒪`, `m ⊗ λ ↦ λ(τ m)`, of a morphism `τ : M ⟶ L`. -/
 def pairing (τ : M ⟶ L) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf).obj M).obj (dualSheaf L) ⟶
       SheafOfModules.unit X.ringCatSheaf :=
   PresheafOfModules.tensorSheafDesc (J := Opens.grothendieckTopology X) (Osharp := X.sheaf)
     (F := M) (G := dualSheaf L) (Q := SheafOfModules.unit X.ringCatSheaf) (pairingPresheaf τ)
 
-/-- The pairing on the image of a pure tensor of sections is the value `l(τ m)`. -/
+/-- The pairing sends a pure tensor `m ⊗ l` of sections to `l(τ m)`. -/
 theorem pairing_tmul (τ : M ⟶ L) (U : X.Opens) (m : M.val.obj (op U))
     (l : (dualSheaf L).val.obj (op U)) :
     (pairing τ).val.app (op U)
@@ -106,8 +88,7 @@ theorem pairing_tmul (τ : M ⟶ L) (U : X.Opens) (m : M.val.obj (op U))
       evalAt L (V := U) l (Scheme.Modules.Hom.app τ U m) :=
   PresheafOfModules.tensorSheafDesc_unit (pairingPresheaf τ) (op U) m l
 
-/-- **The stalk of the pairing on a product of germs**: the functional induced by the pairing on
-the stalk at `x` sends the product of the germs of `m` and `l` to the germ of `l(τ m)`. -/
+/-- On stalks the pairing sends the product of the germs of `m` and `l` to the germ of `l(τ m)`. -/
 theorem koszulStalkDual_pairing_tensorStalkTmul (τ : M ⟶ L) (x : X) (U : X.Opens) (hx : x ∈ U)
     (m : M.val.obj (op U)) (l : (dualSheaf L).val.obj (op U)) :
     Scheme.Modules.koszulStalkDual (pairing τ) x
@@ -120,5 +101,3 @@ theorem koszulStalkDual_pairing_tensorStalkTmul (τ : M ⟶ L) (x : X) (U : X.Op
     (congrArg (TopCat.Presheaf.germ X.sheaf.obj U x hx) (pairing_tmul τ U m l))
 
 end DCAG.AlgebraicGeometry.ReflexiveModules
-
-end

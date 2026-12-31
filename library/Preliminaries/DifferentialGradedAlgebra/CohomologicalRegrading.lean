@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DGA/CohomologicalRegrading.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Abelian.Basic
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.ProductCoproduct
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.AbelianComplete
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
@@ -16,38 +15,16 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Basic
 
 /-!
-# A nonnegatively graded differential graded algebra, read cohomologically
+# Differential graded algebras with a homological grading
 
-A differential graded algebra in the sense of divided-power algebra is graded by `ℕ` and its
-differential lowers degrees by one. Chapter 22's bundled `DifferentialGradedAlgebra` is graded
-by `ℤ` and its differential raises degrees by one. Reading the homological degree `k` in
-cohomological degree `-k` converts the first into the second: the underlying algebra, its
-multiplication and its differential are unchanged, and only the index set is renamed.
+An algebra graded by `ℕ` with a differential that lowers degrees by one is a differential graded
+algebra, graded by `ℤ` with a differential that raises degrees by one: homological degree `k` is
+degree `-k`.
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.cohomologicalGrade`: a nonnegative grading read cohomologically,
-  with the homological degree `k` in degree `-k` and nothing in positive degrees.
-* `DividedPowers.TateResolution.regradedDifferentialGradedAlgebra`: a nonnegatively graded
-  algebra with a differential satisfying `IsDifferentialGradedAlgebra`, as an object of
-  `DifferentialGradedAlgebra`.
-
-## Main results
-
-* `DividedPowers.TateResolution.cohomologicalGrade_neg_natCast`: degree `-k` is the homogeneous
-  piece of homological degree `k`.
-* `DividedPowers.TateResolution.cohomologicalGrade.gradedAlgebra`: the regraded pieces still
-  decompose the algebra.
-
-## Implementation notes
-
-`DifferentialGradedAlgebra` bundles its grading as a `GradedAlgebra`, hence as a genuine
-`DirectSum.Decomposition` indexed by `ℤ`, so the `ℕ`-indexed decomposition has to be transported
-along `k ↦ -k`. The additive map `toCohomologicalGradeDirectSum` reindexes the direct sum
-summandwise, using `LinearEquiv.ofEq` to identify the piece of homological degree `k` with the
-piece of cohomological degree `-k`, and the two round-trip identities are checked on the
-summands with `DirectSum.addHom_ext`. The sign in the Leibniz rule is unchanged by the
-regrading, because `(-1) ^ (-k) = (-1) ^ k`.
+* `DividedPowers.TateResolution.cohomologicalGrade`: the grading by `ℤ`
+* `DividedPowers.TateResolution.regradedDifferentialGradedAlgebra`: the differential graded algebra
 
 ## References
 
@@ -82,15 +59,15 @@ theorem cohomologicalGrade_of_nonpos {n : ℤ} (hn : n ≤ 0) :
 
 /-- The cohomological pieces in positive degrees vanish. -/
 theorem cohomologicalGrade_of_pos {n : ℤ} (hn : 0 < n) : cohomologicalGrade 𝒜 n = ⊥ := by
-  simp [cohomologicalGrade, show ¬ n ≤ 0 from by omega]
+  simp [cohomologicalGrade, show ¬ n ≤ 0 from by lia]
 
 /-- The piece of cohomological degree `-k` is the piece of homological degree `k`. -/
 @[simp]
 theorem cohomologicalGrade_neg_natCast (k : ℕ) :
     cohomologicalGrade 𝒜 (-(k : ℤ)) = 𝒜 k := by
-  rw [cohomologicalGrade_of_nonpos 𝒜 (by omega)]
+  rw [cohomologicalGrade_of_nonpos 𝒜 (by lia)]
   congr 1
-  omega
+  lia
 
 /-- The cohomological piece of degree `0` is the homological piece of degree `0`. -/
 theorem cohomologicalGrade_zero : cohomologicalGrade 𝒜 0 = 𝒜 0 := by
@@ -113,15 +90,15 @@ instance cohomologicalGrade.gradedMonoid [SetLike.GradedMonoid 𝒜] :
     intro i j a b ha hb
     by_cases hi : i ≤ 0
     · by_cases hj : j ≤ 0
-      · obtain ⟨p, rfl⟩ : ∃ p : ℕ, i = -(p : ℤ) := ⟨(-i).toNat, by omega⟩
-        obtain ⟨q, rfl⟩ : ∃ q : ℕ, j = -(q : ℤ) := ⟨(-j).toNat, by omega⟩
+      · obtain ⟨p, rfl⟩ : ∃ p : ℕ, i = -(p : ℤ) := ⟨(-i).toNat, by lia⟩
+        obtain ⟨q, rfl⟩ : ∃ q : ℕ, j = -(q : ℤ) := ⟨(-j).toNat, by lia⟩
         rw [cohomologicalGrade_neg_natCast] at ha hb
         rw [show -(p : ℤ) + -(q : ℤ) = -((p + q : ℕ) : ℤ) by push_cast; ring,
           cohomologicalGrade_neg_natCast]
         exact SetLike.mul_mem_graded ha hb
-      · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) hb, mul_zero]
+      · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) hb, mul_zero]
         exact Submodule.zero_mem _
-    · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) ha, zero_mul]
+    · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) ha, zero_mul]
       exact Submodule.zero_mem _
 
 /-- The piece of homological degree `k`, read as the piece of cohomological degree `-k`. -/
@@ -137,7 +114,7 @@ theorem coe_gradeToCohomologicalGrade (k : ℕ) (x : 𝒜 k) :
 cohomological pieces. -/
 def toCohomologicalGradeDirectSum :
     (⨁ k : ℕ, 𝒜 k) →+ ⨁ n : ℤ, cohomologicalGrade 𝒜 n :=
-  DirectSum.toAddMonoid fun k =>
+  DirectSum.toAddMonoid fun k ↦
     (DirectSum.of _ (-(k : ℤ))).comp
       (gradeToCohomologicalGrade 𝒜 k).toLinearMap.toAddMonoidHom
 
@@ -156,7 +133,7 @@ theorem coe_toCohomologicalGradeDirectSum (x : ⨁ k : ℕ, 𝒜 k) :
       DirectSum.coeAddMonoidHom 𝒜 x := by
   have h : (DirectSum.coeAddMonoidHom (cohomologicalGrade 𝒜)).comp
       (toCohomologicalGradeDirectSum 𝒜) = DirectSum.coeAddMonoidHom 𝒜 :=
-    DirectSum.addHom_ext fun k y => by simp
+    DirectSum.addHom_ext fun k y ↦ by simp
   exact DFunLike.congr_fun h x
 
 /-- The decomposition of the algebra into its cohomological pieces: decompose into homological
@@ -183,7 +160,7 @@ theorem cohomologicalGradeDecompose_coe [GradedRing 𝒜] (y : ⨁ n : ℤ, coho
         (DirectSum.coeAddMonoidHom (cohomologicalGrade 𝒜) y) = y := by
   have h : (cohomologicalGradeDecompose 𝒜).comp
       (DirectSum.coeAddMonoidHom (cohomologicalGrade 𝒜)) = AddMonoidHom.id _ := by
-    refine DirectSum.addHom_ext fun n x => ?_
+    refine DirectSum.addHom_ext fun n x ↦ ?_
     simp only [AddMonoidHom.coe_comp, Function.comp_apply, DirectSum.coeAddMonoidHom_of,
       AddMonoidHom.id_apply]
     by_cases hn : n ≤ 0
@@ -195,9 +172,9 @@ theorem cohomologicalGradeDecompose_coe [GradedRing 𝒜] (y : ⨁ n : ℤ, coho
           DirectSum.of _ k (⟨(x : A), hx⟩ : 𝒜 k) :=
         DirectSum.decompose_coe 𝒜 (⟨(x : A), hx⟩ : 𝒜 k)
       rw [cohomologicalGradeDecompose_apply, hdec, toCohomologicalGradeDirectSum_of]
-      exact congrArg (fun z => DirectSum.of _ (-(k : ℤ)) z) (Subtype.ext rfl)
+      exact congrArg (fun z ↦ DirectSum.of _ (-(k : ℤ)) z) (Subtype.ext rfl)
     · have hx0 : x = 0 :=
-        Subtype.ext (eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) x.2)
+        Subtype.ext (eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) x.2)
       rw [hx0]
       simp
   exact DFunLike.congr_fun h y
@@ -231,18 +208,17 @@ theorem d_mem_cohomologicalGrade {n : ℤ} {a : A} (ha : a ∈ cohomologicalGrad
     rw [cohomologicalGrade_neg_natCast] at ha
     cases k with
     | zero =>
-      rw [show -((0 : ℕ) : ℤ) + 1 = 1 by norm_num, cohomologicalGrade_of_pos 𝒜 (by omega),
+      rw [show -((0 : ℕ) : ℤ) + 1 = 1 by norm_num, cohomologicalGrade_of_pos 𝒜 (by lia),
         IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := d) ha]
       exact Submodule.zero_mem _
     | succ j =>
       rw [show -((j + 1 : ℕ) : ℤ) + 1 = -(j : ℤ) by push_cast; ring,
         cohomologicalGrade_neg_natCast]
       exact IsDifferentialGradedAlgebra.d_mem (𝒜 := 𝒜) (d := d) ha
-  · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) ha, map_zero]
+  · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) ha, map_zero]
     exact Submodule.zero_mem _
 
-/-- The signed Leibniz rule read in the cohomological grading. The sign is unchanged by the
-regrading, since `(-1) ^ (-k) = (-1) ^ k`. -/
+/-- The Leibniz rule for the grading by `ℤ`. -/
 theorem d_mul_of_mem_cohomologicalGrade {n m : ℤ} {a b : A}
     (ha : a ∈ cohomologicalGrade 𝒜 n) (hb : b ∈ cohomologicalGrade 𝒜 m) :
     d (a * b) = d a * b + (n.negOnePow : ℤ) • (a * d b) := by
@@ -254,21 +230,20 @@ theorem d_mul_of_mem_cohomologicalGrade {n m : ℤ} {a b : A}
       have hcast : (((-1 : ℤ) ^ k : ℤ) : R) = (-1 : R) ^ k := by push_cast; ring
       rw [IsDifferentialGradedAlgebra.leibniz (𝒜 := 𝒜) (d := d) ha hb, Int.negOnePow_neg,
         Int.coe_negOnePow_natCast, ← Int.cast_smul_eq_zsmul R, hcast]
-    · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) hb]
+    · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) hb]
       simp
-  · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by omega) ha]
+  · rw [eq_zero_of_mem_cohomologicalGrade_of_pos 𝒜 (by lia) ha]
     simp
 
-/-- A nonnegatively graded algebra whose differential lowers degrees by one, read as an object
-of `DifferentialGradedAlgebra`: the piece of homological degree `k` sits in cohomological
-degree `-k`, and the algebra and its differential are unchanged. -/
+/-- An algebra graded by `ℕ` with a differential that lowers degrees by one, as a differential
+graded algebra with homological degree `k` in degree `-k`. -/
 noncomputable def regradedDifferentialGradedAlgebra : DifferentialGradedAlgebra.{u, v} R where
   A := A
   grading := cohomologicalGrade 𝒜
   d := d
-  d_comp_d := LinearMap.ext fun x => IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) (d := d) x
-  d_mem := fun _ _ ha => d_mem_cohomologicalGrade 𝒜 d ha
-  leibniz := fun _ _ _ _ ha hb => d_mul_of_mem_cohomologicalGrade 𝒜 d ha hb
+  d_comp_d := LinearMap.ext fun x ↦ IsDifferentialGradedAlgebra.d_sq_zero (𝒜 := 𝒜) (d := d) x
+  d_mem := fun _ _ ha ↦ d_mem_cohomologicalGrade 𝒜 d ha
+  leibniz := fun _ _ _ _ ha hb ↦ d_mul_of_mem_cohomologicalGrade 𝒜 d ha hb
 
 /-- The grading of `regradedDifferentialGradedAlgebra` is the cohomological grading. -/
 @[simp]

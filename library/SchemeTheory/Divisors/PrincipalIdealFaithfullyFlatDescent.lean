@@ -2,44 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/PrincipalIdealFaithfullyFlatDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Span
+public import Mathlib.RingTheory.Finiteness.Descent
+public import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 public import Preliminaries.CommutativeAlgebra.Descent.FaithfullyFlatModules
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
 
 /-!
-# Descent of membership in a principal ideal along a faithfully flat ring map
+# Principal ideals and faithfully flat ring maps
 
-Let `R → S` be a faithfully flat ring map and let `a : R`. An element of `R` whose image in `S`
-is a multiple of the image of `a` is already a multiple of `a`; consequently the principal ideal
-`(a)` is recovered from its extension `(a)S` by contraction, and an ideal of `R` whose extension
-to `S` is contained in `(a)S` is contained in `(a)`.
-
-This is the elementwise half of faithfully flat descent for ideals, and it is what the étale
-descent of local principality consumes: the defining ideal of a closed subspace on an affine
-étale chart becomes a multiple of a single generator only after a further étale covering, and a
-covering family of affine charts makes the product of their rings of global functions faithfully
-flat over the ring of the chart, so each individual membership descends.
-
-No finiteness of the ideal is needed anywhere: membership descends one element at a time.
+Let `S` be a faithfully flat algebra over a ring `R`. An element of `R` is a multiple of `a` if its
+image in `S` is a multiple of the image of `a`.
 
 ## Main results
 
-* `DCAG.Divisors.mem_span_singleton_of_map_mem_span_singleton`: membership in a principal ideal
-  descends along a faithfully flat ring map.
-
-## Implementation notes
-
-The descent is `Module.Descent.mem_range_of_one_tmul_mem_range`, which detects membership in the
-image of an `R`-linear map by a faithfully flat base change. The principal ideal `(a)` is the
-image of multiplication by `a`, `LinearMap.span_singleton_eq_range`, and the hypothesis is
-transported to the required membership of `1 ⊗ₜ t` in the image of the base change by the
-identification `S ⊗[R] R ≅ S` of `TensorProduct.rid`: it takes `1 ⊗ₜ t` to the image of `t` and
-`c ⊗ₜ a` to `c` times the image of `a`, so the two pure tensors agree exactly when the given
-factorisation holds in `S`.
+* `DCAG.Divisors.mem_span_singleton_of_map_mem_span_singleton`
 
 ## References
 
@@ -52,8 +33,8 @@ open TensorProduct
 
 namespace DCAG.Divisors
 
-/-- **Membership in a principal ideal descends along a faithfully flat ring map.** If the image
-of `t` in `S` is a multiple of the image of `a`, then `t` is a multiple of `a` in `R`. -/
+/-- Let `S` be a faithfully flat algebra over `R`. If the image of `t` in `S` is a multiple of the
+image of `a`, then `t` is a multiple of `a`. -/
 theorem mem_span_singleton_of_map_mem_span_singleton
     {R : Type*} [CommRing R] (S : Type*) [CommRing S] [Algebra R S]
     [Module.FaithfullyFlat R S] {a t : R}

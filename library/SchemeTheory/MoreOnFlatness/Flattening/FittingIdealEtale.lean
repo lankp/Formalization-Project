@@ -2,91 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/FittingIdealEtale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.RingTheory.Etale.Basic
-public import Mathlib.RingTheory.Etale.StandardEtale
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Mathlib.RingTheory.Localization.Ideal
-public import Mathlib.RingTheory.TensorProduct.Quotient
+public import Mathlib.Algebra.Category.CommAlgCat.Basic
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.RingHom.QuasiFinite
 public import Mathlib.RingTheory.Unramified.LocalStructure
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CommutativeAlgebra.Etale.Basic.FirstProperties
-public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-public import Mathlib.Algebra.Algebra.Tower
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Algebra.Order.Ring.Nat
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Order.SuccPred.Nat
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.RingTheory.RingHom.Etale
 public import Preliminaries.CommutativeAlgebra.TensorProduct.IsBaseChangeSpan
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 
 /-!
-# Fitting ideals and étale localizations
-
-Let `C` be a finite locally free algebra over `A` and let `J` be an ideal of `C`. After
-localizing `C` at an element where it becomes étale over `A`, the zeroth Fitting ideal of
-`C ⧸ J` becomes a multiple of the localized `J`. Pushing this through a presentation of a
-general étale algebra as a standard étale one lets a finitely generated ideal of an étale
-`A`-algebra `B` be factored, near any prime of `B`, as the extension of a finitely generated
-ideal of `A` times another finitely generated ideal.
+# Fitting ideals of quotients of étale algebras
 
 ## Main results
 
-* `fittingIdealZero_quotient_fg`: the zeroth Fitting ideal of a quotient of a finite
-  projective algebra by a finitely generated ideal is finitely generated.
-* `map_fittingIdealZero_quotient_eq_mul_of_etale_away`: the localized Fitting ideal is a
-  multiple of the localized defining ideal.
-* `exists_ideal_map_eq_mul_after_localization`: an ideal of an étale algebra descends, after
-  a principal localization, to a product involving an ideal of the base.
-
-## Implementation notes
-
-The zeroth Fitting ideal is `fittingIdeal` from Tag 07Z9 evaluated at `0`. Finite locally
-free is represented by finite projective; the results do not depend on the locally constant
-rank, so no rank is fixed. The finite-generation assertion about the Fitting ideal, which
-does not involve the localization, is stated separately from the existence of the factor
-ideal.
-
-The inclusions of closed subsets of spectra `V(J) ⊆ V(aB)` and `V(I) ⊆ V(a)` are expressed
-algebraically as `algebraMap A B a ∈ J.radical` and `a ∈ I.radical`, their standard
-ideal-theoretic form. The extension of `I` to the localization is written using the
-composite ring homomorphism in order to make its base ring explicit. The source of Tag 0813
-assumes that `a` is a nonzerodivisor, but neither its proof nor its conclusion uses that
-assumption, so the statement is given in the stronger form.
+* `map_fittingIdealZero_quotient_eq_mul_of_etale_away`: let `C` be a finite locally free `A`-algebra
+  that is étale over `A` after inverting `h`, and `J` an ideal of `C`. After inverting `h`, the
+  ideal `J` divides the extension of the zeroth Fitting ideal of `C ⧸ J` over `A`.
+* `exists_ideal_map_eq_mul_after_localization`: let `A → B` be étale and `J` a finitely generated
+  ideal of `B` with radical containing the image of `a ∈ A`. Locally on `B`, the ideal `J` divides
+  the extension of a finitely generated ideal of `A` with radical containing `a`.
 
 ## References
 
@@ -100,8 +38,8 @@ universe u v
 
 open scoped TensorProduct
 
-/-- The quotient of a finitely presented ring by a finitely generated ideal is
-finitely presented. -/
+/-- The quotient of a finitely presented algebra by a finitely generated ideal is a finitely
+presented module. -/
 private theorem finitePresentation_quotient_of_fg
     {R : Type*} {C : Type*} [CommRing R] [CommRing C] [Module R C]
     [IsScalarTower R C C] [Module.FinitePresentation R C] (J : Ideal C) (hJ : J.FG) :
@@ -111,338 +49,205 @@ private theorem finitePresentation_quotient_of_fg
   rw [LinearMap.ker_restrictScalars, Submodule.ker_mkQ]
   exact Submodule.FG.restrictScalars (R := R) hJ
 
-/-- The zeroth Fitting ideal of a quotient of a finitely presented algebra by a finitely
-generated ideal is finitely generated. -/
+/-- Let `C` be an algebra that is finitely presented as a module.  The zeroth Fitting ideal of the
+quotient by a finitely generated ideal is finitely generated. -/
 private theorem fittingIdealZero_quotient_fg_of_finitePresentation
     {R : Type u} {C : Type v} [CommRing R] [CommRing C] [Module R C]
     [IsScalarTower R C C] [Module.FinitePresentation R C] (J : Ideal C) (hJ : J.FG) :
-    (fittingIdeal (R := R) (M := C ⧸ J) 0).FG := by
+    (Module.fittingIdeal (R := R) (M := C ⧸ J) 0).FG := by
   have := finitePresentation_quotient_of_fg (R := R) J hJ
-  exact (fittingIdeal_basic_properties.{u, v, v, u} (R := R) (M := C ⧸ J)).2.2.2.1
+  exact (Module.fittingIdeal_basic_properties.{u, v, v, u} (R := R) (M := C ⧸ J)).2.2.2.1
     inferInstance 0
 
-/-- **Stacks Project, Tag 0812.** The zeroth Fitting ideal of a quotient of a finite
-projective algebra by a finitely generated ideal is finitely generated. -/
+/-- Let `C` be a finite locally free `A`-algebra and `J` a finitely generated ideal of `C`.  The
+zeroth Fitting ideal of `C ⧸ J` over `A` is finitely generated. -/
 @[stacks 0812 "finite generation of the Fitting ideal"]
 theorem fittingIdealZero_quotient_fg
     (A : Type u) (C : Type v) [CommRing A] [CommRing C] [Algebra A C]
     [Module.Finite A C] [Module.Projective A C] (J : Ideal C) (hJ : J.FG) :
-    (fittingIdeal (R := A) (M := C ⧸ J) 0).FG := by
+    (Module.fittingIdeal (R := A) (M := C ⧸ J) 0).FG := by
   have := Module.finitePresentation_of_projective A C
   exact fittingIdealZero_quotient_fg_of_finitePresentation J hJ
 
-/-- A surjective ring map with kernel `I` induces a ring isomorphism from the quotient by `I`
-compatible with the quotient map. -/
-private theorem exists_ringEquiv_quotient_comp_mk {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (hf : Function.Surjective f) (I : Ideal R) (h : RingHom.ker f = I) :
-    ∃ e : R ⧸ I ≃+* S, e.toRingHom.comp (Ideal.Quotient.mk I) = f :=
-  ⟨(Ideal.quotEquivOfEq h.symm).trans (RingHom.quotientKerEquivOfSurjective hf), by
-    ext x
-    rw [RingHom.comp_apply]
-    exact RingHom.quotientKerEquivOfSurjective_apply_mk hf x⟩
+/-- For an idempotent `e`, an ideal `Q` is the intersection of `Q + (1 - e)` and `Q + (e)`. -/
+private theorem inf_sup_span_idempotent {T : Type*} [CommRing T] {e : T}
+    (he : IsIdempotentElem e) (Q : Ideal T) :
+    (Q ⊔ Ideal.span {1 - e}) ⊓ (Q ⊔ Ideal.span {e}) = Q := by
+  refine le_antisymm (fun x hx ↦ ?_) (le_inf le_sup_left le_sup_left)
+  obtain ⟨p, hp, _, hs, h₁⟩ := Submodule.mem_sup.mp hx.1
+  obtain ⟨q, hq, _, ht, h₂⟩ := Submodule.mem_sup.mp hx.2
+  obtain ⟨s, rfl⟩ := Ideal.mem_span_singleton'.mp hs
+  obtain ⟨t, rfl⟩ := Ideal.mem_span_singleton'.mp ht
+  have h : x = e * p + (1 - e) * q := by
+    linear_combination (-e) * h₁ - (1 - e) * h₂ - (s + t) * he.eq
+  exact h ▸ Q.add_mem (Q.mul_mem_left _ hp) (Q.mul_mem_left _ hq)
 
-/-- If a finitely presented algebra `T` over `L` splits off `L` as the quotient by the
-complement of an idempotent, then the zeroth Fitting ideal of any quotient `T ⧸ Q` factors
-as the image of `Q` in `L` times the Fitting ideal of the complementary factor. -/
-private theorem fittingIdeal_split_quotient
+/-- Let `T` be an `L`-algebra, finitely presented as a module, and `μ : T → L` a surjective morphism
+of algebras with kernel generated by `1 - e` for an idempotent `e`.  For every ideal `Q` of `T`, the
+ideal of `L` generated by `μ(Q)` divides the zeroth Fitting ideal of `T ⧸ Q`, with a finitely
+generated quotient if `Q` is finitely generated. -/
+private theorem exists_fittingIdeal_quotient_eq_mul
     {L T : Type*} [CommRing L] [CommRing T] [Algebra L T]
     [Module.Finite L T] [Module.FinitePresentation L T]
-    (μ : T →ₐ[L] L) (hμ : Function.Surjective μ) (e : T)
-    (he : IsIdempotentElem e)
+    (μ : T →ₐ[L] L) (hμ : Function.Surjective μ) (e : T) (he : IsIdempotentElem e)
     (hker : RingHom.ker μ.toRingHom = Ideal.span {1 - e}) (Q : Ideal T) :
-    ∃ J₀ : Ideal L,
-      fittingIdeal (R := L) (M := T ⧸ Q) 0 = Ideal.map μ.toRingHom Q * J₀ ∧
-      (Q.FG → J₀.FG) := by
-  classical
-  let I : Ideal T := Ideal.span {1 - e}
-  let D := T ⧸ Ideal.span {e}
-  have hmul : (1 - e) * e = 0 := by
-    rw [sub_mul, one_mul, he.eq]
-    ring
-  obtain ⟨q1, hq1⟩ := exists_ringEquiv_quotient_comp_mk μ.toRingHom hμ I hker
-  let ψ₀ : T ≃+* (T ⧸ I) × D :=
-    (AlgEquiv.prodQuotientOfIsIdempotentElem T he.one_sub he (by ring) hmul).toRingEquiv
-  let ψ : T ≃+* L × D := ψ₀.trans (RingEquiv.prodCongr q1 (RingEquiv.refl _))
-  have hproj₀ : (RingHom.fst (T ⧸ I) D).comp ψ₀.toRingHom = Ideal.Quotient.mk I := by
-    ext x
-    change ((AlgEquiv.prodQuotientOfIsIdempotentElem T he.one_sub he (by ring)
-      hmul) x).1 = _
-    rw [AlgEquiv.prodQuotientOfIsIdempotentElem_apply]
-  have hprojD₀ : (RingHom.snd (T ⧸ I) D).comp ψ₀.toRingHom =
-      Ideal.Quotient.mk (Ideal.span {e}) := by
-    ext x
-    change ((AlgEquiv.prodQuotientOfIsIdempotentElem T he.one_sub he (by ring)
-      hmul) x).2 = _
-    rw [AlgEquiv.prodQuotientOfIsIdempotentElem_apply]
-  have hprojD : (RingHom.snd L D).comp ψ.toRingHom =
-      Ideal.Quotient.mk (Ideal.span {e}) := by
-    ext x
-    change (RingHom.snd (T ⧸ I) D) (ψ₀ x) = _
-    exact DFunLike.congr_fun hprojD₀ x
-  let s : L →+* D := (RingHom.snd L D).comp (ψ.toRingHom.comp (algebraMap L T))
-  let : Algebra L D := s.toAlgebra
-  have hfirst : (RingHom.fst L D).comp ψ.toRingHom = μ.toRingHom := by
-    calc
-      (RingHom.fst L D).comp ψ.toRingHom =
-          q1.toRingHom.comp ((RingHom.fst (T ⧸ I) D).comp ψ₀.toRingHom) := by
-            ext x
-            rfl
-      _ = μ.toRingHom := by rw [hproj₀, hq1]
-  let : Algebra L (L × D) := inferInstance
-  let ψA : T ≃ₐ[L] L × D := AlgEquiv.ofRingEquiv (f := ψ) (by
-    intro x
-    apply Prod.ext
-    · change ((RingHom.fst L D).comp ψ.toRingHom) (algebraMap L T x) = x
-      rw [hfirst]
-      simp
-    · rfl)
-  let Q' : Ideal (L × D) := Ideal.map ψ.toRingHom Q
-  let K : Ideal D := Ideal.map (RingHom.snd L D) Q'
-  have hs (r : L) : s r = Ideal.Quotient.mk (Ideal.span {e}) (algebraMap L T r) := by
-    change (RingHom.snd L D) (ψ (algebraMap L T r)) = _
-    exact DFunLike.congr_fun hprojD (algebraMap L T r)
-  have hsmul (r : L) (y : D) : r • y = s r * y := by
-    induction y using Submodule.Quotient.induction_on with
-    | H z =>
-      rw [← Submodule.Quotient.mk_smul (Ideal.span {e}) r z, Algebra.smul_def,
-        hs r]
-      exact map_mul (Ideal.Quotient.mk (Ideal.span {e})) _ _
-  have hQfirst : Ideal.map (RingHom.fst L D) Q' = Ideal.map μ.toRingHom Q := by
-    simp only [Q', Ideal.map_map, hfirst]
-  have hQprod : Q' = Ideal.prod (Ideal.map μ.toRingHom Q) K := by
-    rw [Ideal.ideal_prod_eq Q', hQfirst]
-  let q1' : T ⧸ Q ≃+* ((L × D) ⧸ Ideal.prod (Ideal.map μ.toRingHom Q) K) :=
-    Ideal.quotientEquiv Q (Ideal.prod (Ideal.map μ.toRingHom Q) K) ψ hQprod.symm
-  let p : (L × D) →+* (L ⧸ Ideal.map μ.toRingHom Q) × (D ⧸ K) :=
-    (Ideal.Quotient.mk _).prodMap (Ideal.Quotient.mk _)
-  have hpker : RingHom.ker p = Ideal.prod (Ideal.map μ.toRingHom Q) K := by
-    rw [show p = (Ideal.Quotient.mk (Ideal.map μ.toRingHom Q)).prodMap
-        (Ideal.Quotient.mk K) by rfl, RingHom.ker_prodMap, Ideal.mk_ker, Ideal.mk_ker]
-  have hpsurj : Function.Surjective p := by
-    rintro ⟨x, y⟩
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
-    exact ⟨(x, y), rfl⟩
-  obtain ⟨pRing, hpRing⟩ := exists_ringEquiv_quotient_comp_mk p hpsurj _ hpker
-  let qTotalRing : T ⧸ Q ≃+* (L ⧸ Ideal.map μ.toRingHom Q) × (D ⧸ K) :=
-    q1'.trans pRing
-  have hqTotal_mk (x : T) : qTotalRing (Ideal.Quotient.mk Q x) =
-      (Ideal.Quotient.mk (Ideal.map μ.toRingHom Q) (μ x),
-        Ideal.Quotient.mk K ((RingHom.snd L D) (ψ x))) := by
-    change pRing (Ideal.Quotient.mk (Ideal.prod (Ideal.map μ.toRingHom Q) K)
-      (ψ x)) = _
-    change (pRing.toRingHom.comp
-      (Ideal.Quotient.mk (Ideal.prod (Ideal.map μ.toRingHom Q) K))) (ψ x) = _
-    rw [hpRing]
-    apply Prod.ext
-    · have hx := DFunLike.congr_fun hfirst x
-      have hx' : (RingHom.fst L D) (ψ.toRingHom x) = μ.toRingHom x := by
-        simpa only [RingHom.comp_apply] using hx
-      change Ideal.Quotient.mk (Ideal.map μ.toRingHom Q)
-          ((RingHom.fst L D) (ψ.toRingHom x)) = _
-      exact congrArg (Ideal.Quotient.mk (Ideal.map μ.toRingHom Q)) hx'
-    · rfl
-  let qTotalMap : (T ⧸ Q) →ₗ[L] (L ⧸ Ideal.map μ.toRingHom Q) × (D ⧸ K) :=
-    { toFun := qTotalRing
-      map_add' := map_add qTotalRing
-      map_smul' := by
-        intro r x
-        induction x using Submodule.Quotient.induction_on with
-        | H x =>
-          have hscalar : qTotalRing (algebraMap L (T ⧸ Q) r) =
-              (algebraMap L (L ⧸ Ideal.map μ.toRingHom Q) r,
-                algebraMap L (D ⧸ K) r) := by
-            have hμr : μ (algebraMap L T r) = r := by simp
-            have hψr : ψ (algebraMap L T r) = (r, algebraMap L D r) := by
-              change ψA (algebraMap L T r) = (r, algebraMap L D r)
-              rw [ψA.commutes r]
-              rfl
-            rw [← Ideal.Quotient.mk_algebraMap L Q r, hqTotal_mk]
-            apply Prod.ext
-            · rw [hμr]
-              exact (Ideal.Quotient.mk_algebraMap L (Ideal.map μ.toRingHom Q) r).symm
-            · rw [hψr]
-              exact (Ideal.Quotient.mk_algebraMap L K r).symm
-          rw [Algebra.smul_def, map_mul]
-          rw [hscalar]
-          rw [show Submodule.Quotient.mk x = Ideal.Quotient.mk Q x by rfl,
-            hqTotal_mk]
-          apply Prod.ext
-          · simp only [Prod.fst_mul, Prod.smul_fst, Algebra.smul_def,
-              RingHom.id_apply]
-          · simp only [Prod.snd_mul, Prod.smul_snd]
-            change (algebraMap L (D ⧸ K) r) *
-                (Ideal.Quotient.mk K ((RingHom.snd L D) (ψ x))) =
-              r • (Submodule.Quotient.mk ((RingHom.snd L D) (ψ x)))
-            rw [← Submodule.Quotient.mk_smul K r ((RingHom.snd L D) (ψ x))]
-            rw [hsmul, ← Ideal.Quotient.mk_algebraMap L K r, ← map_mul]
-            rfl }
-  let qTotal : (T ⧸ Q) ≃ₗ[L] (L ⧸ Ideal.map μ.toRingHom Q) × (D ⧸ K) :=
-    LinearEquiv.ofBijective qTotalMap ⟨qTotalRing.injective, qTotalRing.surjective⟩
-  let J' : Ideal L := fittingIdeal (R := L) (M := D ⧸ K) 0
-  refine ⟨J', ?_, ?_⟩
-  · have hfit : fittingIdeal (R := L) (M := T ⧸ Q) 0 =
-        fittingIdeal (R := L)
-          (M := (L ⧸ Ideal.map μ.toRingHom Q) × (D ⧸ K)) 0 :=
-      fittingIdeal_eq_of_linearEquiv qTotal 0
-    have hprod := (fittingIdeal_basic_properties.{u_1, u_1, u_2, u_1}
-      (R := L) (M := L ⧸ Ideal.map μ.toRingHom Q)).2.1 (D ⧸ K) |>.1
-    have hquot := (fittingIdeal_basic_properties.{u_1, u_1, u_2, u_1}
-      (R := L) (M := L ⧸ Ideal.map μ.toRingHom Q)).2.2.2.2.2.2.2
-      (Ideal.map μ.toRingHom Q)
-    rw [hquot] at hprod
-    simpa [J'] using hfit.trans hprod
-  · intro hQ
-    have hK : K.FG := (hQ.map ψ.toRingHom).map (RingHom.snd L D)
-    have : Module.FinitePresentation L D :=
-      finitePresentation_quotient_of_fg (Ideal.span {e}) ⟨{e}, by simp⟩
-    exact fittingIdealZero_quotient_fg_of_finitePresentation K hK
+    ∃ J : Ideal L, Module.fittingIdeal (R := L) (M := T ⧸ Q) 0 = Q.map μ.toRingHom * J ∧
+      (Q.FG → J.FG) := by
+  let I₁ := Q ⊔ Ideal.span {1 - e}
+  let I₂ := Q ⊔ Ideal.span {e}
+  have hI : IsCoprime I₁ I₂ := Ideal.isCoprime_iff_exists.mpr
+    ⟨1 - e, Ideal.mem_sup_right (Ideal.mem_span_singleton_self _), e,
+      Ideal.mem_sup_right (Ideal.mem_span_singleton_self _), by ring⟩
+  let φ : T →ₐ[L] L ⧸ Q.map μ.toRingHom := (Ideal.Quotient.mkₐ L _).comp μ
+  have hφ : I₁ = RingHom.ker φ := by
+    refine Eq.trans ?_ (RingHom.comap_ker (Ideal.Quotient.mk (Q.map μ.toRingHom)) μ.toRingHom)
+    rw [Ideal.mk_ker, Ideal.comap_map_of_surjective μ.toRingHom hμ]
+    exact congrArg (Q ⊔ ·) hker.symm
+  let α : (T ⧸ Q) ≃ₐ[L] (T ⧸ I₁) × (T ⧸ I₂) :=
+    (Ideal.quotientEquivAlgOfEq L (inf_sup_span_idempotent he Q).symm).trans
+      (AlgEquiv.ofRingEquiv (f := Ideal.quotientInfEquivQuotientProd I₁ I₂ hI) fun _ ↦ rfl)
+  let β : (T ⧸ I₁) ≃ₐ[L] L ⧸ Q.map μ.toRingHom := (Ideal.quotientEquivAlgOfEq L hφ).trans
+    (Ideal.quotientKerAlgEquivOfSurjective ((Ideal.Quotient.mk_surjective).comp hμ))
+  refine ⟨Module.fittingIdeal (R := L) (M := T ⧸ I₂) 0, ?_, fun hQ ↦
+    fittingIdealZero_quotient_fg_of_finitePresentation _ (Submodule.FG.sup hQ ⟨{e}, by simp⟩)⟩
+  have h₁ := Module.fittingIdeal_eq_of_linearEquiv α.toLinearEquiv 0
+  have h₂ := Module.fittingIdeal_eq_of_linearEquiv β.toLinearEquiv 0
+  have h₃ := (Module.fittingIdeal_basic_properties.{u_1, u_2, u_2, u_1}
+    (R := L) (M := T ⧸ I₁)).2.1 (T ⧸ I₂) |>.1
+  have h₄ := (Module.fittingIdeal_basic_properties.{u_1, u_1, u_2, u_1}
+    (R := L) (M := L ⧸ Q.map μ.toRingHom)).2.2.2.2.2.2.2 (Q.map μ.toRingHom)
+  simp only [Nat.cast_zero] at h₁ h₂
+  rw [h₁, h₃, h₂, h₄]
 
-/-- **Stacks Project, Tag 0812.** Let `C` be a finite locally free `A`-algebra and let `J` be
-an ideal of `C`. If `C` becomes étale over `A` after inverting `h`, then the extension of
-the zeroth Fitting ideal of `C ⧸ J` is the product of the extension of `J` with another
-ideal. This other ideal can be chosen finitely generated whenever `J` is finitely
-generated. -/
+/-- The composite of `C → L ⊗[A] C` and the multiplication `L ⊗[A] C → L` is the structure map. -/
+private theorem lift_comp_includeRight
+    (A : Type u) (C L : Type v) [CommRing A] [CommRing C] [CommRing L] [Algebra A C] [Algebra A L]
+    [Algebra C L] [IsScalarTower A C L] :
+    (Algebra.TensorProduct.lift (AlgHom.id L L) (IsScalarTower.toAlgHom A C L)
+      fun _ _ ↦ Commute.all _ _).toRingHom.comp
+        (Algebra.TensorProduct.includeRight : C →ₐ[A] L ⊗[A] C).toRingHom = algebraMap C L := by
+  ext x
+  simp
+
+/-- Let `C` be an `A`-algebra and `L` an étale `C`-algebra that is étale over `A`.  The kernel of
+the multiplication `L ⊗[A] C → L` is generated by an idempotent. -/
+private theorem exists_isIdempotentElem_ker_lift
+    (A : Type u) (C L : Type v) [CommRing A] [CommRing C] [CommRing L] [Algebra A C] [Algebra A L]
+    [Algebra C L] [IsScalarTower A C L] [Algebra.Etale A L] [Algebra.Etale C L] :
+    ∃ e : L ⊗[A] C, IsIdempotentElem e ∧
+      RingHom.ker (Algebra.TensorProduct.lift (AlgHom.id L L) (IsScalarTower.toAlgHom A C L)
+        fun _ _ ↦ Commute.all _ _).toRingHom = Ideal.span {1 - e} := by
+  let μ : L ⊗[A] C →ₐ[L] L := Algebra.TensorProduct.lift (AlgHom.id L L)
+    (IsScalarTower.toAlgHom A C L) fun _ _ ↦ Commute.all _ _
+  let : Algebra C (L ⊗[A] C) := Algebra.TensorProduct.rightAlgebra
+  have : Algebra.Etale C (L ⊗[A] C) := Algebra.Etale.of_equiv
+    (AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm A C L).toRingEquiv) (by
+      intro x
+      change Algebra.TensorProduct.comm A C L (x ⊗ₜ[A] 1) = 1 ⊗ₜ[A] x
+      rw [Algebra.TensorProduct.comm_tmul]) : C ⊗[A] L ≃ₐ[C] L ⊗[A] C)
+  have hC : (algebraMap C (L ⊗[A] C)).Etale := RingHom.etale_algebraMap.mpr inferInstance
+  have hμ : μ.toRingHom.Etale := by
+    refine RingHom.Etale.of_comp (f := algebraMap C (L ⊗[A] C))
+      (RingHom.Etale.formallyUnramified _ hC) (RingHom.FiniteType.of_finitePresentation
+        (RingHom.finitePresentation_algebraMap.mpr inferInstance)) ?_
+    rw [show μ.toRingHom.comp (algebraMap C (L ⊗[A] C)) = algebraMap C L from
+      lift_comp_includeRight A C L]
+    exact RingHom.etale_algebraMap.mpr inferInstance
+  let : Algebra (L ⊗[A] C) L := μ.toRingHom.toAlgebra
+  have : Algebra.Etale (L ⊗[A] C) L := RingHom.etale_algebraMap.mp hμ
+  obtain ⟨e, he, hker, -⟩ := Algebra.exists_isIdempotentElem_isLocalizationAway_of_surjective
+    (L ⊗[A] C) L fun x ↦ ⟨algebraMap L _ x, μ.commutes x⟩
+  exact ⟨e, he, hker⟩
+
+/-- Let `C` be a finite locally free `A`-algebra that is étale over `A` after inverting `h`, and `J`
+an ideal of `C`.  After inverting `h`, the ideal `J` divides the extension of the zeroth Fitting
+ideal of `C ⧸ J` over `A`, with a finitely generated quotient if `J` is finitely generated. -/
 @[stacks 0812 "factorization after localization"]
 theorem map_fittingIdealZero_quotient_eq_mul_of_etale_away
     (A : Type u) (C : Type v) [CommRing A] [CommRing C] [Algebra A C]
     [Module.Finite A C] [Module.Projective A C] (h : C)
     (het : Algebra.Etale A (Localization.Away h)) (J : Ideal C) :
     ∃ J' : Ideal (Localization.Away h),
-      (fittingIdeal (R := A) (M := C ⧸ J) 0).map (algebraMap A (Localization.Away h)) =
+      (Module.fittingIdeal (R := A) (M := C ⧸ J) 0).map (algebraMap A (Localization.Away h)) =
           J.map (algebraMap C (Localization.Away h)) * J' ∧
         (J.FG → J'.FG) := by
-  classical
   let L := Localization.Away h
-  let T := L ⊗[A] C
-  let : Algebra L T := Algebra.TensorProduct.leftAlgebra
-  let : IsScalarTower A L T := inferInstance
-  let : Algebra C T := Algebra.TensorProduct.rightAlgebra
-  let : Module.Finite L T := inferInstance
-  let : Module.Projective L T :=
-    Module.Projective.tensorProduct (R := L) (R₀ := A) (M := L) (N := C)
-  let : Module.FinitePresentation L T := Module.finitePresentation_of_projective L T
-  let : Algebra.Etale A L := het
-  let : IsLocalization.Away h L := inferInstance
-  let : Algebra.Etale C (C ⊗[A] L) := Algebra.Etale.baseChange (R := A) (A := L) (B := C)
-  let ecomm : C ⊗[A] L ≃ₐ[C] T := AlgEquiv.ofRingEquiv
-    (f := (Algebra.TensorProduct.comm A C L).toRingEquiv) (by
-      intro x
-      change (Algebra.TensorProduct.comm A C L) (x ⊗ₜ[A] (1 : L)) =
-        (1 : L) ⊗ₜ[A] x
-      rw [Algebra.TensorProduct.comm_tmul])
-  let : Algebra.Etale C T := Algebra.Etale.of_equiv ecomm
-  let hcomm : ∀ x : L, ∀ y : C,
-      Commute ((AlgHom.id L L) x) ((IsScalarTower.toAlgHom A C L) y) :=
-    fun x y => Commute.all _ _
-  let μ : T →ₐ[L] L := Algebra.TensorProduct.lift (AlgHom.id L L)
-    (IsScalarTower.toAlgHom A C L) hcomm
-  have hcomp : μ.toRingHom.comp
-      (Algebra.TensorProduct.includeRight (R := A) (A := L) (B := C)).toRingHom =
-      algebraMap C L := by
-    ext x
-    exact DFunLike.congr_fun
-      (Algebra.TensorProduct.lift_comp_includeRight
-        (f := AlgHom.id L L) (g := IsScalarTower.toAlgHom A C L) (hfg := hcomm)) x
-  have hμet : μ.toRingHom.Etale := by
-    have hf : (algebraMap C T).Etale :=
-      (RingHom.etale_algebraMap (R := C) (S := T)).2 inferInstance
-    have hfft : (algebraMap C T).FiniteType :=
-      RingHom.FiniteType.of_finitePresentation
-        ((RingHom.finitePresentation_algebraMap (A := C) (B := T)).2 inferInstance)
-    apply RingHom.Etale.of_comp (f := algebraMap C T) (g := μ.toRingHom)
-      (RingHom.Etale.formallyUnramified _ hf) hfft
-    rw [show μ.toRingHom.comp (algebraMap C T) = algebraMap C L from hcomp]
-    exact (RingHom.etale_algebraMap (R := C) (S := L)).mpr
-      (Algebra.Etale.of_isLocalizationAway h)
-  let : μ.toRingHom.Etale := hμet
-  let : Algebra T L := μ.toRingHom.toAlgebra
-  let : Algebra.Etale T L := (RingHom.etale_algebraMap (R := T) (S := L)).mp hμet
-  let : Module.Flat T L := inferInstance
-  have hsec : μ.comp (Algebra.TensorProduct.includeLeft (R := A) (S := L)
-      (A := L) (B := C)) = AlgHom.id L L := by
-    simpa only [μ] using
-      (Algebra.TensorProduct.lift_comp_includeLeft
-        (f := AlgHom.id L L) (g := IsScalarTower.toAlgHom A C L) (hfg := hcomm))
-  have hμsurj : Function.Surjective (algebraMap T L) := by
-    intro x
-    refine ⟨algebraMap L T x, ?_⟩
-    change (μ.comp (Algebra.TensorProduct.includeLeft (R := A) (S := L)
-      (A := L) (B := C))) x = x
-    rw [hsec]
-    rfl
-  have : Algebra.FinitePresentation T L := inferInstance
-  obtain ⟨e, he, hker, _⟩ :=
-    Algebra.exists_isIdempotentElem_isLocalizationAway_of_surjective T L hμsurj
-  let Q : Ideal T :=
-    Ideal.map (Algebra.TensorProduct.includeRight (R := A) (A := L) (B := C)) J
-  have hfitBase : fittingIdeal (R := L) (M := T ⧸ Q) 0 =
-      (fittingIdeal (R := A) (M := C ⧸ J) 0).map (algebraMap A L) := by
-    let eQ : L ⊗[A] (C ⧸ J) ≃ₐ[L] T ⧸ Q :=
-      Algebra.TensorProduct.tensorQuotientEquiv (R := A) L C L J
-    have hbase := (fittingIdeal_basic_properties.{u, v, v, v}
-      (R := A) (M := C ⧸ J)).2.2.1 L 0
-    have hlin : (L ⊗[A] (C ⧸ J)) ≃ₗ[L] T ⧸ Q := eQ.toLinearEquiv
-    calc
-      fittingIdeal (R := L) (M := T ⧸ Q) 0 =
-          fittingIdeal (R := L) (M := L ⊗[A] (C ⧸ J)) 0 :=
-        (fittingIdeal_eq_of_linearEquiv hlin 0).symm
-      _ = (fittingIdeal (R := A) (M := C ⧸ J) 0).map (algebraMap A L) := hbase
-  obtain ⟨J', hsplit, hfg⟩ :=
-    fittingIdeal_split_quotient μ hμsurj e he hker Q
-  have hmap : Ideal.map μ.toRingHom Q = J.map (algebraMap C L) := by
-    change (J.map (Algebra.TensorProduct.includeRight
-      (R := A) (A := L) (B := C)).toRingHom).map μ.toRingHom =
-      J.map (algebraMap C L)
-    rw [Ideal.map_map, hcomp]
-  refine ⟨J', ?_, ?_⟩
-  · rw [← hfitBase, hsplit, hmap]
-  · intro hJ
-    apply hfg
-    exact hJ.map _
+  have : Algebra.Etale C L := Algebra.Etale.of_isLocalizationAway h
+  have : Module.FinitePresentation L (L ⊗[A] C) := Module.finitePresentation_of_projective _ _
+  obtain ⟨e, he, hker⟩ := exists_isIdempotentElem_ker_lift A C L
+  let i := (Algebra.TensorProduct.includeRight : C →ₐ[A] L ⊗[A] C)
+  obtain ⟨J', hJ', hfg⟩ := exists_fittingIdeal_quotient_eq_mul _
+    (fun x ↦ ⟨algebraMap L _ x, AlgHom.commutes _ x⟩) e he hker (J.map i)
+  refine ⟨J', ?_, fun hJ ↦ hfg (hJ.map _)⟩
+  have h₁ := (Module.fittingIdeal_basic_properties.{u, v, v, v} (R := A) (M := C ⧸ J)).2.2.1 L 0
+  have h₂ := Module.fittingIdeal_eq_of_linearEquiv
+    (Algebra.TensorProduct.tensorQuotientEquiv (R := A) L C L J).toLinearEquiv 0
+  simp only [Nat.cast_zero] at h₁ h₂
+  rw [← h₁, h₂]
+  refine hJ'.trans (congrArg (· * J') ?_)
+  exact (Ideal.map_map i.toRingHom _).trans (congrArg (J.map ·) (lift_comp_includeRight A C L))
 
-/-- An element of the annihilator of a finite module lies in the radical of the module's
-zeroth Fitting ideal. -/
-private lemma mem_radical_fittingIdeal_zero_of_mem_annihilator
+/-- An element that annihilates a finite module lies in the radical of its zeroth Fitting ideal. -/
+private theorem mem_radical_fittingIdeal_zero_of_mem_annihilator
     {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M]
     [Module.Finite R M] (x : R) (hx : x ∈ Module.annihilator R M) :
-    x ∈ (fittingIdeal (R := R) (M := M) 0).radical := by
-  have hs := (fittingIdeal_basic_properties.{u, v, v, u}
+    x ∈ (Module.fittingIdeal (R := R) (M := M) 0).radical := by
+  have hs := (Module.fittingIdeal_basic_properties.{u, v, v, u}
     (R := R) (M := M)).2.2.2.2.2.2.1
   rw [Module.support_eq_zeroLocus] at hs
   exact ((PrimeSpectrum.zeroLocus_subset_zeroLocus_iff _ _).mp hs.le) hx
 
-/-- Every finitely generated ideal of a localization is the extension of a finitely generated
-ideal of the base ring. -/
-private lemma exists_fg_ideal_map_eq {R S : Type*} [CommRing R] [CommRing S]
-    [Algebra R S] (M : Submonoid R) [IsLocalization M S]
-    (I : Ideal S) (hI : I.FG) :
-    ∃ K : Ideal R, K.FG ∧ K.map (algebraMap R S) = I := by
+/-- A finitely generated ideal of a localization that contains the image of `x` is the extension of
+a finitely generated ideal that contains `x`. -/
+private theorem exists_fg_mem_map_eq {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] (M : Submonoid R) [IsLocalization M S] (I : Ideal S) (hI : I.FG) (x : R)
+    (hx : algebraMap R S x ∈ I) :
+    ∃ K : Ideal R, K.FG ∧ x ∈ K ∧ K.map (algebraMap R S) = I := by
   classical
-  obtain ⟨t, htfin, ht⟩ := Submodule.fg_def.mp hI
-  choose num den hnum using fun x : S => IsLocalization.exists_mk'_eq M x
-  let K : Ideal R := Ideal.span (num '' t)
-  refine ⟨K, Submodule.fg_span (htfin.image num), ?_⟩
-  rw [Ideal.map_span, ← ht]
-  apply le_antisymm
-  · rw [Ideal.span_le]
-    rintro y ⟨x, ⟨z, hz, rfl⟩, rfl⟩
-    rw [← IsLocalization.mk'_spec S (num z) (den z), hnum z]
-    exact (Ideal.span t).mul_mem_right _ (Ideal.subset_span hz)
-  · rw [Ideal.span_le]
-    intro x hx
-    have hnum_mem : algebraMap R S (num x) ∈
-        Ideal.span ((algebraMap R S) '' (num '' t)) :=
-      Ideal.subset_span ⟨num x, ⟨x, hx, rfl⟩, rfl⟩
-    rw [← IsLocalization.mk'_spec S (num x) (den x), hnum x] at hnum_mem
-    exact (Ideal.unit_mul_mem_iff_mem _ (IsLocalization.map_units S (den x))).mp
-      (by simpa [mul_comm] using hnum_mem)
+  obtain ⟨t, rfl⟩ := hI
+  choose num den hnum using fun y : S ↦ IsLocalization.exists_mk'_eq M y
+  have h (y : S) : Ideal.span {algebraMap R S (num y)} = Ideal.span {y} := by
+    rw [← IsLocalization.mk'_spec S (num y) (den y), hnum y]
+    exact Ideal.span_singleton_mul_right_unit (IsLocalization.map_units S (den y)) y
+  refine ⟨Ideal.span (insert x (t.image num) : Finset R), ⟨_, rfl⟩,
+    Ideal.subset_span (Finset.mem_insert_self ..), ?_⟩
+  refine le_antisymm (Ideal.map_le_iff_le_comap.mpr (Ideal.span_le.mpr fun y hy ↦ ?_))
+    (Ideal.span_le.mpr fun z hz ↦ ?_)
+  · rcases Finset.mem_insert.mp hy with rfl | hy
+    · exact hx
+    · obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hy
+      exact Ideal.span_mono (Set.singleton_subset_iff.mpr hz)
+        ((h z).le (Ideal.mem_span_singleton_self _))
+  · exact (Ideal.span_singleton_le_iff_mem _).mpr (Ideal.mem_map_of_mem _ (Ideal.subset_span
+      (Finset.mem_insert_of_mem (Finset.mem_image_of_mem num hz))))
+        ((h z).ge (Ideal.mem_span_singleton_self _))
 
-/-- **Stacks Project, Tag 0813.** Let `A → B` be étale, let `a ∈ A`, and let `J` be a
-finitely generated ideal of `B` with `V(J) ⊆ V(aB)`. At every prime `q` of `B`,
-after localizing at some `g ∉ q`, the extension of a finitely generated ideal
-`I` of `A`, with `V(I) ⊆ V(a)`, is the product of the extension of `J` and a
-finitely generated ideal. -/
+/-- Let `C` be a finite free `A`-algebra that is étale over `A` after inverting `h`, and `J` a
+finitely generated ideal of the localization that contains a power of the image of `a`.  Some
+finitely generated ideal of `A` with radical containing `a` has an extension that is divisible by
+`J`. -/
+private theorem exists_ideal_map_eq_mul_of_finite
+    (A : Type u) (C : Type v) [CommRing A] [CommRing C] [Algebra A C]
+    [Module.Finite A C] [Module.Projective A C] (h : C)
+    (het : Algebra.Etale A (Localization.Away h)) (a : A) (J : Ideal (Localization.Away h))
+    (hJ : J.FG) (n : ℕ)
+    (hn : algebraMap A (Localization.Away h) (a ^ n) ∈ J) :
+    ∃ I : Ideal A, I.FG ∧ a ∈ I.radical ∧ ∃ J' : Ideal (Localization.Away h), J'.FG ∧
+      I.map (algebraMap A (Localization.Away h)) = J * J' := by
+  obtain ⟨K, hK, haK, rfl⟩ := exists_fg_mem_map_eq (Submonoid.powers h) J hJ
+    (algebraMap A C (a ^ n)) (by rwa [← IsScalarTower.algebraMap_apply])
+  obtain ⟨J', hJ', hfg⟩ := map_fittingIdealZero_quotient_eq_mul_of_etale_away A C h het K
+  refine ⟨_, fittingIdealZero_quotient_fg A C K hK, ?_, J', hfg hK, hJ'⟩
+  refine (Ideal.radical_idem _).le ⟨n, mem_radical_fittingIdeal_zero_of_mem_annihilator _ ?_⟩
+  refine Module.mem_annihilator.mpr fun z ↦ ?_
+  obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
+  rw [Algebra.smul_def, IsScalarTower.algebraMap_apply A C (C ⧸ K), Ideal.Quotient.algebraMap_eq,
+    Ideal.Quotient.eq_zero_iff_mem.mpr haK, zero_mul]
+
+/-- Let `A → B` be étale, `a ∈ A` and `J` a finitely generated ideal of `B` with radical containing
+the image of `a`.  For every prime ideal `q` of `B` there are `g ∉ q` and a finitely generated ideal
+of `A` with radical containing `a`, such that `J` divides its extension after inverting `g`, with a
+finitely generated quotient. -/
 @[stacks 0813]
 theorem exists_ideal_map_eq_mul_after_localization
     (A : Type u) (B : Type v) [CommRing A] [CommRing B] [Algebra A B]
@@ -453,71 +258,24 @@ theorem exists_ideal_map_eq_mul_after_localization
         ∃ J' : Ideal (Localization.Away g), J'.FG ∧
           Ideal.map ((algebraMap B (Localization.Away g)).comp (algebraMap A B)) I =
             Ideal.map (algebraMap B (Localization.Away g)) J * J' := by
-  classical
-  obtain ⟨g, hgq, hstd⟩ :=
-    Algebra.IsEtaleAt.exists_isStandardEtale (R := A) (S := B) q
-  let _ : Algebra.IsStandardEtale A (Localization.Away g) := hstd
+  obtain ⟨g, hgq, _⟩ := Algebra.IsEtaleAt.exists_isStandardEtale (R := A) (S := B) q
   let P : StandardEtalePresentation A (Localization.Away g) :=
     Algebra.IsStandardEtale.nonempty_standardEtalePresentation.some
-  let C := AdjoinRoot P.f
-  let h : C := AdjoinRoot.mk P.f P.g
-  let e : Localization.Away g ≃ₐ[A] Localization.Away h :=
+  let e : Localization.Away g ≃ₐ[A] Localization.Away (AdjoinRoot.mk P.f P.g) :=
     P.equivRing.trans P.P.equivAwayAdjoinRoot
-  let _ : Module.Free A C := P.monic_f.free_adjoinRoot
-  let _ : Module.Finite A C := P.monic_f.finite_adjoinRoot
-  let _ : Algebra.Etale A (Localization.Away h) := Algebra.Etale.of_equiv e
-  let JL : Ideal (Localization.Away g) := J.map (algebraMap B (Localization.Away g))
-  let JC : Ideal (Localization.Away h) := JL.map e.toRingHom
-  have hJC : JC.FG := (hJ.map _).map _
-  obtain ⟨K₀, hK₀, hK₀map⟩ :=
-    exists_fg_ideal_map_eq (Submonoid.powers h) JC hJC
-  obtain ⟨n, hn⟩ := Ideal.mem_radical_iff.mp hV
-  let K : Ideal C := K₀ ⊔ Ideal.span {algebraMap A C (a ^ n)}
-  have hpowJC : algebraMap A (Localization.Away h) (a ^ n) ∈ JC := by
-    rw [← e.commutes]
-    change e (algebraMap B (Localization.Away g) (algebraMap A B (a ^ n))) ∈ JC
-    apply Ideal.mem_map_of_mem
-    exact Ideal.mem_map_of_mem _ (by simpa using hn)
-  have hKmap : K.map (algebraMap C (Localization.Away h)) = JC := by
-    rw [Ideal.map_sup, hK₀map, sup_eq_left, Ideal.map_span, Ideal.span_le]
-    rintro x ⟨y, hy, rfl⟩
-    rcases hy with rfl
-    simpa [IsScalarTower.algebraMap_apply A C (Localization.Away h)] using hpowJC
-  have hK : K.FG := Submodule.FG.sup hK₀ (Submodule.fg_span (Set.finite_singleton _))
-  let I : Ideal A := fittingIdeal (R := A) (M := C ⧸ K) 0
-  have haann : a ^ n ∈ Module.annihilator A (C ⧸ K) := by
-    apply Module.mem_annihilator.mpr
-    intro z
-    induction z using Quotient.inductionOn with
-    | _ z =>
-      apply Ideal.Quotient.eq_zero_iff_mem.mpr
-      simpa [Algebra.smul_def] using K.mul_mem_right z
-        (show algebraMap A C (a ^ n) ∈ K from
-          le_sup_right (a := K₀) (b := Ideal.span {algebraMap A C (a ^ n)})
-            (Ideal.subset_span (Set.mem_singleton _)))
-  have haI : a ∈ I.radical := by
-    obtain ⟨m, hm⟩ := Ideal.mem_radical_iff.mp
-      (mem_radical_fittingIdeal_zero_of_mem_annihilator (a ^ n) haann)
-    rw [Ideal.mem_radical_iff]
-    exact ⟨n * m, by simpa [pow_mul] using hm⟩
-  obtain ⟨J', hfac, hJ'⟩ :=
-    map_fittingIdealZero_quotient_eq_mul_of_etale_away A C h
-      (show Algebra.Etale A (Localization.Away h) from inferInstance) K
-  refine ⟨I, fittingIdealZero_quotient_fg A C K hK, haI, g, hgq,
-    J'.map e.symm.toRingHom, hJ' hK |>.map _, ?_⟩
-  rw [hKmap] at hfac
-  have heq := congrArg (Ideal.map e.symm.toRingHom) hfac
-  have hbase : e.symm.toRingHom.comp (algebraMap A (Localization.Away h)) =
-      (algebraMap B (Localization.Away g)).comp (algebraMap A B) := by
-    ext x
-    change e.symm (algebraMap A (Localization.Away h) x) = _
-    rw [e.symm.commutes]
-    exact IsScalarTower.algebraMap_apply A B (Localization.Away g) x
-  have hcancelB : e.symm.toRingHom.comp
-      (e.toRingHom.comp (algebraMap B (Localization.Away g))) =
-      algebraMap B (Localization.Away g) := by
-    ext x
-    simp
-  simp only [JC, JL, Ideal.map_mul, Ideal.map_map] at heq
-  rw [hbase, hcancelB] at heq
-  simpa [I] using heq
+  have := P.monic_f.free_adjoinRoot
+  have := P.monic_f.finite_adjoinRoot
+  obtain ⟨n, hn⟩ := hV
+  obtain ⟨I, hI, haI, J', hJ', h⟩ := exists_ideal_map_eq_mul_of_finite A (AdjoinRoot P.f) _
+    (Algebra.Etale.of_equiv e) a ((J.map (algebraMap B (Localization.Away g))).map e.toRingHom)
+    ((hJ.map _).map _) n (by
+      rw [← e.commutes, IsScalarTower.algebraMap_apply A B, map_pow]
+      exact Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hn))
+  refine ⟨I, hI, haI, g, hgq, J'.map e.symm.toRingHom, hJ'.map _, ?_⟩
+  have h := congrArg (Ideal.map e.symm.toRingHom) h
+  simp only [Ideal.map_mul, Ideal.map_map] at h
+  rwa [show e.symm.toRingHom.comp (algebraMap A _) =
+      (algebraMap B (Localization.Away g)).comp (algebraMap A B) from RingHom.ext fun x ↦
+        (e.symm.commutes x).trans (IsScalarTower.algebraMap_apply A B _ x),
+    show e.symm.toRingHom.comp (e.toRingHom.comp (algebraMap B (Localization.Away g))) =
+      algebraMap B (Localization.Away g) from RingHom.ext fun x ↦ e.symm_apply_apply _] at h

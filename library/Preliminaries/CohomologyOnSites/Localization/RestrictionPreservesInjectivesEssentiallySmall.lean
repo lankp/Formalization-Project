@@ -2,75 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Localization/RestrictionPreservesInjectivesEssentiallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionExact
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Mathlib.Topology.Sheaves.Sheaf
+public import Mathlib.CategoryTheory.Sites.Pullback
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
+public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+public import Preliminaries.Categories.Comma.Over.EssentiallySmall
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackEssentiallySmall
 import Mathlib.CategoryTheory.Sites.Equivalence
-import Preliminaries.Tags.EgaSgaAttribute
 
-/-! # Restriction to a localized site preserves injectives, over a site with large objects
+/-!
+# The extension by zero preserves monomorphisms, for essentially small sites
 
-Let `(C, J)` be a site whose objects form a type in an arbitrary universe `c` while its
-morphisms, its sheaf of rings `R` and its modules all live in one universe `u`, and let `U` be
-an object of `C`. Restriction along `Over.forget U` sends a sheaf of `R`-modules to a sheaf of
-`R_U`-modules on the localized site `C/U`; it is `SheafOfModules.overFunctor R U`, written
-`j_U^{-1}` in Stacks 03DH, and its left adjoint is extension by zero `j_{U!}`. The sections of
-the presheaf whose sheafification is `j_{U!} G` over an object `V` are the direct sum of the
-`G(φ)` over all `φ : V ⟶ U` (Stacks 03DI), so a monomorphism of sheaves of `R_U`-modules
-induces a coproduct of monomorphisms of modules, which is again a monomorphism by
-Grothendieck's axiom AB4 for `ModuleCat`. Hence `j_{U!}` preserves monomorphisms and its right
-adjoint preserves injective objects (Stacks 015Z), which is part (1) of Stacks 03F3.
+Let `(C, J)` be an essentially small site whose objects may lie in a larger universe than its
+morphisms, `R` a sheaf of rings on it and `U` an object of `C`. The restriction of sheaves of
+`R`-modules to `C/U` has a left adjoint, the extension by zero. It is the sheafification of a
+presheaf whose sections over `V` are the direct sum of the modules `G(φ)` over all `φ : V ⟶ U`. So
+it preserves monomorphisms.
+
+## Main definitions
+
+* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.extensionByZeroPresheafSectionIso`: the sections
+  over `V` of the presheaf.
 
 ## Main results
 
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.extensionByZero_preservesMonomorphisms`:
+* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.extensionByZero_preservesMonomorphisms`: the
   extension by zero preserves monomorphisms.
-* `DCAG.Sites.ExtensionByZero.OfEssentiallySmall.extensionByZeroPresheafSectionIso`: the
-  direct-sum formula for the presheaf computing `j_{U!}`.
-
-## Implementation notes
-
-This restates the development of `DCAG.Sites.ExtensionByZero` and
-`DCAG.Cohomology.Localization` with the universe of the objects of the site freed from the
-universe of its morphisms, everything else staying in the single universe `u`. The reason is
-that the small étale ringed site of an algebraic space has its objects one universe above its
-morphisms: it is a `AlgebraicGeometry.RingedSite.{u + 1, u, u}`, so the single-universe
-statements cannot be instantiated at it. Taking the object universe to be `u + 1` recovers
-exactly that configuration.
-
-The presheaf-level construction of the direct sum is not restated: the declarations of
-`DCAG.Sites.ExtensionByZero` from `presheafSummands` to `directSumPresheafIso` already carry
-the objects of `C` in a universe of their own, and the adjointness hypothesis the last few of
-them ask for is exactly the instance provided here. They are therefore reused verbatim, and
-what this file adds at the presheaf level is only that instance.
-
-That instance, `OfEssentiallySmall.presheafRestrictionIsRightAdjoint`, asserts that restriction
-of presheaves of modules along `Over.forget U` is a right adjoint. Mathlib discharges that from
-smallness of `Over U`, which fails as soon as the objects of `C` are large; here it comes from
-`PresheafOfModules.isRightAdjoint_pushforward_of_essentiallySmall`, which asks only that the
-source site be essentially `u`-small, and `Over U` is essentially `u`-small because `C` is and
-`C` is locally `u`-small.
-
-Apart from that, the only change from the single-universe development is bookkeeping in
-`OfEssentiallySmall.extensionByZero_preservesMonomorphisms`: left exactness of sheafification
-of presheaves of modules is stated by Mathlib under `HasSheafify`, which over a small site is
-an instance but over a site with large objects has to be produced from essential smallness by
-`CategoryTheory.hasSheafifyEssentiallySmallSite`. No new hypothesis is needed for it. Every
-remaining proof is the single-universe one verbatim: the direct sum realizing AB4 is indexed by
-the hom-set `V ⟶ U`, which lies in `Type u` whatever the universe of the objects, so
-`DCAG.Sites.ExtensionByZero.mono_sigmaMap` applies as it stands and is reused rather than
-restated.
 
 ## References
 
-* [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
 * [Stacks Project, Tag 03DI](https://stacks.math.columbia.edu/tag/03DI)
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
-* [Stacks Project, Tag 015Z](https://stacks.math.columbia.edu/tag/015Z)
 -/
 
 @[expose] public section
@@ -84,37 +58,28 @@ universe u c
 variable {C : Type c} [Category.{u} C] [EssentiallySmall.{u} C]
   (J : GrothendieckTopology C) (R : Sheaf J RingCat.{u}) (U : C)
 
-/-- Every slice of an essentially `u`-small category whose morphisms lie in `Type u` is again
-essentially `u`-small. -/
-lemma essentiallySmall_over : EssentiallySmall.{u} (Over U) :=
-  CostructuredArrow.essentiallySmall (S := 𝟭 C) (T := U)
-
-/-- The family of modules indexed by the maps from `V` to `U`. -/
+/-- The family of the modules `G(φ)`, for `φ : V ⟶ U`. -/
 abbrev extensionByZeroSummands (G : SheafOfModules.{u} (R.over U)) (V : C) :
     (V ⟶ U) → ModuleCat (R.obj.obj (op V)) :=
-  fun φ => G.val.obj (op (Over.mk φ))
+  fun φ ↦ G.val.obj (op (Over.mk φ))
 
 variable (S : Cᵒᵖ ⥤ RingCat.{u})
 
-/-- Restriction of presheaves of modules along `Over.forget U` has a left adjoint, because
-`Over U` is essentially small in the universe of the rings and the module sections. -/
+/-- The restriction of presheaves of modules to `C/U` has a left adjoint. -/
 instance presheafRestrictionIsRightAdjoint :
     (PresheafOfModules.pushforward.{u} (F := Over.forget U)
       (𝟙 ((Over.forget U).op ⋙ S))).IsRightAdjoint :=
-  have := essentiallySmall_over U
   PresheafOfModules.isRightAdjoint_pushforward_of_essentiallySmall.{u} _
 
-/-- The previous instance restated with the morphism of presheaves of rings spelled as the
-identity of `R.over U`, which is the form the declarations about a sheaf of rings ask for and
-which the instance discrimination tree does not match against the generic spelling. -/
+/-- The restriction to `C/U` of presheaves of modules over a sheaf of rings has a left adjoint. -/
 instance presheafRestrictionSheafIsRightAdjoint :
     (PresheafOfModules.pushforward.{u} (F := Over.forget U) (R := R.obj)
       (S := (R.over U).obj)
       (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom).IsRightAdjoint :=
   presheafRestrictionIsRightAdjoint U R.obj
 
-/-- The presheaf whose sheafification is extension by zero has over `V` the direct sum of
-the sections over all maps from `V` to `U`. -/
+/-- The sections over `V` of the presheaf whose sheafification is the extension by zero of `G` are
+the direct sum of the modules `G(φ)` over all `φ : V ⟶ U`. See [Stacks, Tag 03DI]. -/
 noncomputable def extensionByZeroPresheafSectionIso
     (G : SheafOfModules.{u} (R.over U)) (V : C) :
     ((PresheafOfModules.pullback.{u} (F := Over.forget U) (R := R.obj)
@@ -125,7 +90,7 @@ noncomputable def extensionByZeroPresheafSectionIso
       ((PresheafOfModules.pullback.{u} (F := Over.forget U) (R := R.obj)
         (S := (R.over U).obj) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom).obj
           G.val).obj (op V) :=
-    Sigma.desc fun φ =>
+    Sigma.desc fun φ ↦
       (((PresheafOfModules.pullbackPushforwardAdjunction.{u}
         (F := Over.forget U) (R := R.obj) (S := (R.over U).obj)
         (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom).unit.app G.val).app
@@ -136,11 +101,8 @@ noncomputable def extensionByZeroPresheafSectionIso
     infer_instance
   exact (asIso comparison).symm
 
-/-- The direct-sum comparison is the canonical one: on the summand indexed by
-`φ : V ⟶ U`, its inverse is the unit of the presheaf adjunction at `φ`.
-
-It is stated with `HEq` because the two sides live in `ModuleCat` over rings that are equal but
-not syntactically identical. -/
+/-- On the summand of `φ : V ⟶ U`, the inverse of `extensionByZeroPresheafSectionIso` is the unit of
+the adjunction for presheaves at `φ`. -/
 theorem extensionByZeroPresheafSectionIso_inv_ι
     (G : SheafOfModules.{u} (R.over U)) (V : C) (φ : V ⟶ U) :
     HEq (Limits.Sigma.ι (extensionByZeroSummands J R U G V) φ ≫
@@ -154,8 +116,7 @@ theorem extensionByZeroPresheafSectionIso_inv_ι
 variable [HasWeakSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Restriction of sheaves of modules along `Over.forget U` has a left adjoint, namely
-extension by zero. -/
+/-- The restriction of sheaves of modules to `C/U` has a left adjoint, the extension by zero. -/
 instance sheafRestrictionIsRightAdjoint :
     (SheafOfModules.pushforward.{u} (F := Over.forget U)
       (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))).IsRightAdjoint :=
@@ -163,35 +124,30 @@ instance sheafRestrictionIsRightAdjoint :
   (SheafOfModules.PullbackConstruction.adjunction.{u}
     (F := Over.forget U) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))).isRightAdjoint
 
-/-- The map of direct sums induced on the sections over `V` of the extension-by-zero presheaf by
-a map `f : G ⟶ H` of sheaves of `R_U`-modules: on the summand indexed by `φ : V ⟶ U` it is the
-component of `f` at `φ`. -/
+/-- The map between the direct sums over all `φ : V ⟶ U` of the modules `G(φ)` and `H(φ)` that a
+morphism `f : G ⟶ H` induces. -/
 noncomputable def extensionByZeroSummandsMap {G H : SheafOfModules.{u} (R.over U)}
     (f : G ⟶ H) (V : C) :
     (∐ extensionByZeroSummands J R U G V) ⟶ (∐ extensionByZeroSummands J R U H V) :=
   Limits.Sigma.map
     (g := extensionByZeroSummands J R U G V)
     (f := extensionByZeroSummands J R U H V)
-    (fun φ => (f.val.app (op (Over.mk φ)) :
+    (fun φ ↦ (f.val.app (op (Over.mk φ)) :
       extensionByZeroSummands J R U G V φ ⟶ extensionByZeroSummands J R U H V φ))
 
 omit [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- `extensionByZeroSummandsMap` is a monomorphism as soon as `f` is: each summand component is
-a monomorphism of modules, the index type `V ⟶ U` lies in the universe of the modules, and
-`ModuleCat` satisfies AB4 there. -/
+/-- If `f` is a monomorphism, then so is `extensionByZeroSummandsMap`. -/
 lemma extensionByZeroSummandsMap_mono {G H : SheafOfModules.{u} (R.over U)}
     (f : G ⟶ H) (V : C) [Mono f] :
     Mono (extensionByZeroSummandsMap J R U f V) := by
   have hval : Mono f.val := by
     change Mono ((SheafOfModules.forget (R.over U)).map f)
     infer_instance
-  exact DCAG.Sites.ExtensionByZero.mono_sigmaMap _ fun φ =>
+  exact DCAG.Sites.OverModules.mono_sigmaMap _ fun φ ↦
     (ModuleCat.mono_iff_injective _).2 (PresheafOfModules.injective_of_mono f.val (op (Over.mk φ)))
 
 omit [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- The direct-sum formula of Stacks 03DI is natural in the sheaf of modules: the map induced by
-`f : G ⟶ H` on the sections of the extension-by-zero presheaf over `V` is
-`extensionByZeroSummandsMap`. -/
+/-- The isomorphism `extensionByZeroPresheafSectionIso` is natural in the sheaf of modules. -/
 lemma extensionByZeroSectionMap_naturality
     {G H : SheafOfModules.{u} (R.over U)} (f : G ⟶ H) (V : C) :
     ((PresheafOfModules.pullback.{u} (F := Over.forget U)
@@ -200,48 +156,29 @@ lemma extensionByZeroSectionMap_naturality
       (extensionByZeroPresheafSectionIso J R U H V).hom =
       (extensionByZeroPresheafSectionIso J R U G V).hom ≫
       extensionByZeroSummandsMap J R U f V := by
-  let eG := extensionByZeroPresheafSectionIso J R U G V
   let eH := extensionByZeroPresheafSectionIso J R U H V
-  let P : PresheafOfModules (R.over U).obj ⥤ PresheafOfModules R.obj :=
-    PresheafOfModules.pullback.{u} (F := Over.forget U)
-      (R := R.obj) (S := (R.over U).obj)
-      (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom
-  let adj : P ⊣ PresheafOfModules.pushforward.{u} (F := Over.forget U)
-      (R := R.obj) (S := (R.over U).obj)
-      (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom :=
-    PresheafOfModules.pullbackPushforwardAdjunction.{u}
-      (F := Over.forget U) (R := R.obj) (S := (R.over U).obj)
-      (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom
-  apply (Iso.inv_comp_eq eG).1
-  refine Sigma.hom_ext _ _ fun φ => ?_
-  have hG' := eq_of_heq (extensionByZeroPresheafSectionIso_inv_ι J R U G V φ)
-  have hH' := eq_of_heq (extensionByZeroPresheafSectionIso_inv_ι J R U H V φ)
-  have hnat' :
-      ((adj.unit.app G.val).app (op (Over.mk φ))) ≫ (P.map f.val).app (op V) =
-        f.val.app (op (Over.mk φ)) ≫ ((adj.unit.app H.val).app (op (Over.mk φ))) :=
-    (congrArg (fun g => g.app (op (Over.mk φ))) (adj.unit.naturality f.val)).symm
-  have hUnit : ((adj.unit.app H.val).app (op (Over.mk φ))) ≫ eH.hom =
+  let adj := PresheafOfModules.pullbackPushforwardAdjunction.{u} (F := Over.forget U)
+    (R := R.obj) (S := (R.over U).obj) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom
+  refine (Iso.inv_comp_eq (extensionByZeroPresheafSectionIso J R U G V)).1
+    (Sigma.hom_ext _ _ fun φ ↦ ?_)
+  have hG := eq_of_heq (extensionByZeroPresheafSectionIso_inv_ι J R U G V φ)
+  have hH : (adj.unit.app H.val).app (op (Over.mk φ)) ≫ eH.hom =
       Sigma.ι (extensionByZeroSummands J R U H V) φ :=
-    ((Iso.comp_inv_eq eH).1 hH').symm
-  have hι : (f.val.app (op (Over.mk φ)) :
-        extensionByZeroSummands J R U G V φ ⟶ extensionByZeroSummands J R U H V φ) ≫
-      Sigma.ι (extensionByZeroSummands J R U H V) φ =
-      Sigma.ι (extensionByZeroSummands J R U G V) φ ≫
-        extensionByZeroSummandsMap J R U f V :=
-    (Limits.Sigma.ι_map (g := extensionByZeroSummands J R U G V)
-      (f := extensionByZeroSummands J R U H V)
-      (fun ψ => (f.val.app (op (Over.mk ψ)) :
-        extensionByZeroSummands J R U G V ψ ⟶ extensionByZeroSummands J R U H V ψ)) φ).symm
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun x => x ≫ ((P.map f.val).app (op V) ≫ eH.hom)) hG').trans
-      ((Category.assoc _ _ _).symm.trans
-        ((congrArg (fun x => x ≫ eH.hom) hnat').trans
-          ((Category.assoc _ _ _).trans
-            ((congrArg (fun x => f.val.app (op (Over.mk φ)) ≫ x) hUnit).trans hι)))))
+    ((Iso.comp_inv_eq eH).1
+      (eq_of_heq (extensionByZeroPresheafSectionIso_inv_ι J R U H V φ))).symm
+  have hf := congrArg (fun g ↦ g.app (op (Over.mk φ))) (adj.unit.naturality f.val)
+  have hι := Limits.Sigma.ι_map (g := extensionByZeroSummands J R U G V)
+    (f := extensionByZeroSummands J R U H V)
+    (fun ψ ↦ (f.val.app (op (Over.mk ψ)) :
+      extensionByZeroSummands J R U G V ψ ⟶ extensionByZeroSummands J R U H V ψ)) φ
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _ ≫ eH.hom) hG).trans
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ eH.hom) hf.symm).trans
+      ((Category.assoc _ _ _).trans
+        ((congrArg (f.val.app (op (Over.mk φ)) ≫ ·) hH).trans hι.symm)))))
 
 omit [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- The presheaf whose sheafification is extension by zero depends on the sheaf of modules
-through a functor preserving monomorphisms. -/
+/-- A monomorphism of sheaves of modules on `C/U` induces a monomorphism of the presheaves whose
+sheafifications are the extensions by zero. -/
 lemma extensionByZeroPresheaf_map_mono {G H : SheafOfModules.{u} (R.over U)}
     (f : G ⟶ H) [Mono f] :
     Mono ((PresheafOfModules.pullback.{u} (F := Over.forget U)
@@ -254,14 +191,14 @@ lemma extensionByZeroPresheaf_map_mono {G H : SheafOfModules.{u} (R.over U)}
   have := extensionByZeroSummandsMap_mono J R U f V
   infer_instance
 
-/-- Extension by zero preserves monomorphisms. -/
+/-- The extension by zero of sheaves of modules from `C/U` preserves monomorphisms. -/
 lemma extensionByZero_preservesMonomorphisms :
     Functor.PreservesMonomorphisms (SheafOfModules.pullback.{u}
       (F := Over.forget U) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))) := by
   have := presheafRestrictionSheafIsRightAdjoint J R U
   have : HasSheafify J AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{u} J AddCommGrpCat.{u}
-  refine ⟨fun {G H} f _ => ?_⟩
+  refine ⟨fun {G H} f _ ↦ ?_⟩
   have := extensionByZeroPresheaf_map_mono J R U f
   let e := SheafOfModules.pullbackIso (𝟙 (R.over U))
   have hcomp : Mono ((SheafOfModules.forget (R.over U) ⋙

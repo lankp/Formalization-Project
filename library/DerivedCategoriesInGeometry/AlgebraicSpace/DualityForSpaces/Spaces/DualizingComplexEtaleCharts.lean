@@ -2,10 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DualizingComplexEtaleCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.Varieties.Geometrically.Reduced
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.RestrictionIsPullback
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.StrictlyPerfectIsKFlat
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.LocalProperties.Noetherian
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexSyntomicDescent
@@ -19,68 +33,31 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Represente
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# Dualizing complexes on algebraic spaces (Stacks 0E4X, 0E4Y, 0E4Z)
+# Dualizing complexes on algebraic spaces
 
-Let `X` be a locally Noetherian algebraic space over a scheme `S` contained in a big fppf site
-`B`, and let `K` be an object of `D_QCoh(𝒪_X)`. Stacks 0E4X calls an object of `D_QCoh` of the
-small étale site of a locally Noetherian scheme `U` a dualizing complex when it is `ε^*ω_U` for a
-dualizing complex `ω_U` on `U` (Stacks 0A87), `ε^*` being the equivalence of Stacks 071Q. Stacks
-0E4Y says that `K|_U` is such a dualizing complex for *every* étale morphism `h_U ⟶ X` with `U` a
-scheme exactly when it is one for *one* surjective such morphism, and Stacks 0E4Z defines a
-dualizing complex on `X` by these equivalent conditions.
+Let `X` be a locally Noetherian algebraic space and `K` in `D_QCoh(𝒪_X)`. For an étale chart `U ⟶ X`
+by a scheme, `D_QCoh` of the small étale site of `U` is `D_QCoh(𝒪_U)`. So one can ask whether the
+restriction of `K` to `U` is a dualizing complex. This holds for every étale chart if it holds for
+one that is surjective, since dualizing complexes ascend and descend along étale morphisms.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsDualizingOnRepresented` — **Stacks 0E4X**: an object `M` of
-  `D(𝒪_{h_U})`, the derived category of the small étale site of the scheme of `U`, is a dualizing
-  complex when `M ≅ ε^*ω` for a dualizing complex `ω` on that scheme.
-* `AlgebraicGeometry.Space.IsDualizingRestriction` — the restriction `K|_U` of `K` along an étale
-  chart `h_U ⟶ X` is a dualizing complex on `U` in that sense.
-* `AlgebraicGeometry.Space.IsDualizingComplexOnSpace` — **Stacks 0E4Z**: `K` is a dualizing complex
-  on `X` when `K|_U` is one for every étale chart.
+* `AlgebraicGeometry.Space.IsDualizingOnRepresented`: a complex on the small étale site of a scheme
+  `U` is dualizing if it comes from a dualizing complex on `U`.
+* `AlgebraicGeometry.Space.IsDualizingRestriction`: the restriction of `K` to an étale chart is
+  dualizing.
+* `AlgebraicGeometry.Space.IsDualizingComplexOnSpace`: `K` is a dualizing complex on `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocallyNoetherian_of_etaleChart` — the scheme under an étale chart of
-  a locally Noetherian algebraic space is locally Noetherian, by Stacks 03E8.
-* `AlgebraicGeometry.Space.forall_isDualizingOnChart_iff_exists_surjective` — **Stacks 0E4Y**, both
-  implications, for an object `K` of `D_QCoh(𝒪_X)`.
-
-## Implementation notes
-
-**The restriction and `ε^*`.** `K|_U` is the étale pullback of `K` along the chart, on derived
-categories (`AlgebraicGeometry.Space.representedChartDerivedRestriction`); the small étale site of
-`h_U` is that of the scheme of `U`, and `ε^*` is
-`AlgebraicGeometry.Space.representedDerivedAssociatedModule`. Both are in
-`PropertiesOfAlgebraicSpaces/Spaces/RepresentedAssociatedModuleEtalePullback.lean`,
-together with
-the two facts the proof uses about them: `ε^*` commutes with étale pullback
-(`AlgebraicGeometry.Space.representedDerivedAssociatedModulePullbackIso`), and, by Stacks 071Q,
-every object with quasi-coherent cohomology is `ε^*` of one
-(`exists_representedDerivedAssociatedModule_iso`)
-while `ε^*` reflects isomorphisms there (`nonempty_iso_of_representedDerivedAssociatedModule_iso`).
-
-**The proof of 0E4Y.** Given a surjective étale chart `φ : h_U ⟶ X` with `K|_U ≅ ε^*ω_U` and an
-arbitrary étale chart `ψ : h_V ⟶ X`, the fibre product `h_U ×_X h_V` is represented by an object
-`W`, with an étale projection `q : W ⟶ U` and a surjective étale projection `r : W ⟶ V`. Then
-`K|_W ≅ ε^*(q^*ω_U)` and `q^*ω_U` is dualizing, by the ascent half of Stacks 0E4N
-(`DCAG.Duality.isDualizingComplex_derivedPullback_of_syntomic`). By Stacks 071Q,
-`K|_V ≅ ε^*ω_V` for some `ω_V` with quasi-coherent cohomology; then `ε^*(r^*ω_V) ≅ K|_W`, so
-`r^*ω_V ≅ q^*ω_U` because `ε^*` reflects isomorphisms, and `ω_V` is dualizing by the descent half
-of Stacks 0E4N along the flat surjection `r`
-(`DCAG.Duality.isDualizingComplex_of_isDualizingComplex_derivedPullback`).
-
-The chart `ψ` is relatively representable because the diagonal of `X` is, so the fibre product
-`h_U ×_X h_V` is represented by an object `W` of the site; the projection `W ⟶ U` is étale as a
-represented base change of `ψ`, the projection `W ⟶ V` is surjective and étale as a represented
-base change of `φ`, and `W ⟶ X` is again an étale chart by Stacks 03EC. Local Noetherianity of
-`U`, `V` and `W` is the hypothesis `hN` read on those charts through Stacks 03E8.
+* `AlgebraicGeometry.Space.isLocallyNoetherian_of_etaleChart`: an étale chart of a locally
+  Noetherian algebraic space is locally Noetherian.
+* `AlgebraicGeometry.Space.forall_isDualizingOnChart_iff_exists_surjective`: the restriction of `K`
+  to every étale chart is dualizing if and only if that to some surjective one is.
 
 ## References
 
-* [Stacks Project, Tag 03E6](https://stacks.math.columbia.edu/tag/03E6)
 * [Stacks Project, Tag 03E8](https://stacks.math.columbia.edu/tag/03E8)
-* [Stacks Project, Tag 03EC](https://stacks.math.columbia.edu/tag/03EC)
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 * [Stacks Project, Tag 0A87](https://stacks.math.columbia.edu/tag/0A87)
 * [Stacks Project, Tag 0E4N](https://stacks.math.columbia.edu/tag/0E4N)
@@ -98,19 +75,16 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] AlgebraicGeometry.preservesFiniteLimits_modulesPullback_of_flat
-  AlgebraicGeometry.preservesFiniteColimits_modulesPullback AlgebraicGeometry.pullback_additive
+  AlgebraicGeometry.preservesFiniteColimits_modulesPullback
+    AlgebraicGeometry.Scheme.Modules.instAdditivePullback
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- The scheme under an étale chart of an algebraic space whose charts are locally Noetherian
-is itself locally Noetherian. This is the every-chart form of Stacks 03E8 at local
-Noetherianity, which is étale local on schemes. -/
+/-- An étale chart of a locally Noetherian algebraic space is locally Noetherian. -/
 theorem isLocallyNoetherian_of_etaleChart (hX : IsAlgebraicSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X)
@@ -121,12 +95,10 @@ theorem isLocallyNoetherian_of_etaleChart (hX : IsAlgebraicSpace B S hS X)
   ((exists_atlas_iff_forall_etale B S hS X
     (fun T : Scheme.{u} => IsLocallyNoetherian T) hX).mp hN) U φ hφ
 
-/-- **The dualizing complexes on the small étale site of a scheme (Stacks 0E4X).** Let `U` be an
-object of the big fppf site over `S` whose scheme is locally Noetherian, so that the algebraic
-space `h_U` it represents has the small étale site of that scheme as its small étale site. An
-object `M` of `D(𝒪_{h_U})` is a *dualizing complex* when `M = ε^*ω` for a dualizing complex `ω`
-on the scheme in the sense of Stacks 0A87, where `ε^*` is the associated-module functor on derived
-categories, `AlgebraicGeometry.Space.representedDerivedAssociatedModule`. -/
+/-- Let `U` be a locally Noetherian scheme of the site. An object `M` of the derived category of
+modules on the small étale site of `U` is a dualizing complex if it is isomorphic to `ε^* ω` for a
+dualizing complex `ω` on `U`, where `ε` is the morphism from the small étale site to the Zariski
+site. -/
 def IsDualizingOnRepresented (U : BigFppfOver B S hS)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     (M : DerivedCategory (Modules.{u, u} B S hS (yoneda.obj U)
@@ -135,10 +107,8 @@ def IsDualizingOnRepresented (U : BigFppfOver B S hS)
     DCAG.Duality.IsDualizingComplex ω ∧
       Nonempty (M ≅ (representedDerivedAssociatedModule B S hS U).obj ω)
 
-/-- The restriction `K|_U` of an object `K` of `D(𝒪_X)` to an étale scheme chart `φ : h_U ⟶ X` of
-a locally Noetherian algebraic space is a dualizing complex on `U`, in the sense of Stacks 0E4X
-(`AlgebraicGeometry.Space.IsDualizingOnRepresented`). The restriction is the étale pullback of
-`K` along the chart, `AlgebraicGeometry.Space.representedChartDerivedRestriction`. -/
+/-- The restriction of a complex `K` on a locally Noetherian algebraic space `X` to an étale chart
+`φ : U ⟶ X` is a dualizing complex. -/
 def IsDualizingRestriction (hX : IsAlgebraicSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (K : DerivedCategory (Modules.{u, u} B S hS X hX))
@@ -150,9 +120,9 @@ def IsDualizingRestriction (hX : IsAlgebraicSpace B S hS X)
   IsDualizingOnRepresented B S hS U
     ((representedChartDerivedRestriction B S hS hX U φ (isEtale_of_presheaf_etale B S hS hφ)).obj K)
 
-/-- For an étale chart `ψ : h_V ⟶ X` and a surjective étale chart `φ : h_U ⟶ X`, the fibre
-product `U ×_X V` is represented by some `W` with an étale projection `q` to `U` and a surjective
-étale projection `r` to `V`, and `W ⟶ X` is an étale chart. -/
+/-- Let `φ : U ⟶ X` and `ψ : V ⟶ X` be étale charts of an algebraic space, with `φ` surjective. Then
+`U ×_X V` is a scheme `W` with an étale projection to `U` and a surjective étale projection to `V`,
+and `W ⟶ X` is an étale chart. -/
 private theorem exists_etale_surjective_fibre_product
     (hX : IsAlgebraicSpace B S hS X)
     (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X)
@@ -190,9 +160,53 @@ private theorem exists_etale_surjective_fibre_product
     hφs.property ψ (yoneda.map q) r (by simpa [hrMap] using hpull.flip),
     etale_comp_of_scheme B S hS q φ hqEtale hφ⟩
 
-/-- The ascent-and-descent step of Stacks 0E4Y: dualizing on a surjective étale chart `h_U ⟶ X`
-implies dualizing on every étale chart `h_V ⟶ X`, through `U ×_X V`, by Stacks 0E4N and the
-equivalence of Stacks 071Q on the schemes of the three charts. -/
+/-- Let `ψ : V ⟶ X` be an étale chart and `r : W ⟶ V` étale. If the restriction of `K` to `V` is
+`ε^* ω`, then the restriction of `K` to `W` is `ε^*` of the derived pullback of `ω`. -/
+private theorem nonempty_iso_restriction_comp (hX : IsAlgebraicSpace B S hS X)
+    (K : DerivedCategory (Modules.{u, u} B S hS X hX)) {V W : BigFppfOver B S hS}
+    (ψ : yoneda.obj V ⟶ X) (hψ : IsEtale B S hS ψ) (r : W ⟶ V)
+    (hr : Etale ((BigFppfOver.toScheme B S hS).map r))
+    (hχ : IsEtale B S hS (yoneda.map r ≫ ψ))
+    {ω : DerivedCategory ((BigFppfOver.toScheme B S hS).obj V).Modules}
+    (e : (representedChartDerivedRestriction B S hS hX V ψ hψ).obj K ≅
+      (representedDerivedAssociatedModule B S hS V).obj ω) :
+    Nonempty ((representedChartDerivedRestriction B S hS hX W (yoneda.map r ≫ ψ) hχ).obj K ≅
+      (representedDerivedAssociatedModule B S hS W).obj
+        ((derivedPullback ((BigFppfOver.toScheme B S hS).map r).toLRSHom.toShHom).obj ω)) :=
+  have hr' := isEtale_schemeSpaceMap B S hS _ r hr
+  ⟨(representedChartDerivedRestrictionCompIso B S hS hX ψ hψ r hr' hχ).app K ≪≫
+    (representedDerivedPullback B S hS r hr').mapIso e ≪≫
+    (representedDerivedAssociatedModulePullbackIso B S hS r hr').app ω⟩
+
+/-- The derived pullback along an étale morphism of schemes preserves quasi-coherent cohomology. -/
+private theorem isQuasicoherent_homology_derivedPullback_of_etale {T' T : Scheme.{u}} (r : T' ⟶ T)
+    [Etale r] (ω : DerivedCategory T.Modules)
+    (hω : ∀ i, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent) (i : ℤ) :
+    ((DerivedCategory.homologyFunctor _ i).obj
+      ((derivedPullback r.toLRSHom.toShHom).obj ω)).IsQuasicoherent :=
+  (SheafOfModules.isQuasicoherent _).prop_of_iso
+    (((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
+        (Scheme.Modules.pullback r) i).app ω).symm ≪≫
+      (DerivedCategory.homologyFunctor _ i).mapIso
+        ((Scheme.Modules.derivedPullbackIsoMapDerivedCategory r).app ω).symm)
+    (DCAG.Modules.isQuasicoherent_pullback r _ (hω i))
+
+/-- The restriction of `K` in `D_QCoh(𝒪_X)` to an étale chart `ψ : V ⟶ X` is `ε^* ω` for a complex
+`ω` on `V` with quasi-coherent cohomology. -/
+private theorem exists_iso_restriction_of_quasicoherent (hX : IsAlgebraicSpace B S hS X)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X hX) {V : BigFppfOver B S hS}
+    (ψ : yoneda.obj V ⟶ X) (hψ : IsEtale B S hS ψ) :
+    ∃ ω : DerivedCategory ((BigFppfOver.toScheme B S hS).obj V).Modules,
+      (∀ i, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent) ∧
+        Nonempty ((representedDerivedAssociatedModule B S hS V).obj ω ≅
+          (representedChartDerivedRestriction B S hS hX V ψ hψ).obj K.obj) :=
+  exists_representedDerivedAssociatedModule_iso B S hS V _
+    (derivedQuasicoherent_etaleModulePullback B S hS (ObjectProperty.homMk ψ :
+      (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
+        AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩) hψ K.obj K.property)
+
+/-- If the restriction of `K` in `D_QCoh(𝒪_X)` to a surjective étale chart is dualizing, then so is
+the restriction to every étale chart. -/
 private theorem isDualizingRestriction_of_surjective
     (hX : IsAlgebraicSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
@@ -210,78 +224,39 @@ private theorem isDualizingRestriction_of_surjective
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) ψ) :
     IsDualizingRestriction B S hS X hX hN K.obj V ψ hψ := by
-  classical
   let T := BigFppfOver.toScheme B S hS
-  obtain ⟨W, q, r, hw, hqEtale, hrEtale, hrSurj, hχ⟩ :=
+  obtain ⟨W, q, r, hw, hq, hr, hrSurj, hχ⟩ :=
     exists_etale_surjective_fibre_product B S hS X hX U φ hφ hφs V ψ hψ
-  let _ : IsLocallyNoetherian (T.obj U) :=
-    isLocallyNoetherian_of_etaleChart B S hS X hX hN U φ hφ
-  let _ : IsLocallyNoetherian (T.obj V) :=
-    isLocallyNoetherian_of_etaleChart B S hS X hX hN V ψ hψ
-  let _ : IsLocallyNoetherian (T.obj W) :=
-    isLocallyNoetherian_of_etaleChart B S hS X hX hN _ _ hχ
-  have := hrEtale
-  have := hrSurj
-  have := hqEtale
-  have hqφ : IsEtale B S hS (representedSpaceMap B S hS q).hom :=
-    isEtale_schemeSpaceMap B S hS _ q hqEtale
-  have hrφ : IsEtale B S hS (representedSpaceMap B S hS r).hom :=
-    isEtale_schemeSpaceMap B S hS _ r hrEtale
-  have hφE := isEtale_of_presheaf_etale B S hS hφ
+  let _ : IsLocallyNoetherian (T.obj U) := isLocallyNoetherian_of_etaleChart B S hS X hX hN U φ hφ
+  let _ : IsLocallyNoetherian (T.obj V) := isLocallyNoetherian_of_etaleChart B S hS X hX hN V ψ hψ
+  let _ : IsLocallyNoetherian (T.obj W) := isLocallyNoetherian_of_etaleChart B S hS X hX hN _ _ hχ
   have hψE := isEtale_of_presheaf_etale B S hS hψ
   have hχE := isEtale_of_presheaf_etale B S hS hχ
-  have hχE' : IsEtale B S hS (yoneda.map r ≫ ψ) := hw ▸ hχE
-  have hres : ∀ (a b : yoneda.obj W ⟶ X) (ha : IsEtale B S hS a)
-      (hb : IsEtale B S hS b), a = b →
-      Nonempty (representedChartDerivedRestriction B S hS hX _ a ha ≅
-        representedChartDerivedRestriction B S hS hX _ b hb) := by
-    rintro a _ ha hb rfl
-    exact ⟨Iso.refl _⟩
   obtain ⟨ωU, hωU, ⟨eU⟩⟩ := hdual
-  -- the restriction to `U ×_X V` through `U`
-  have hqcU := DCAG.Duality.isQuasicoherent_homology_of_isDualizingComplex hωU
-  let eW₁ := (representedChartDerivedRestrictionCompIso B S hS hX φ hφE q hqφ hχE).app K.obj ≪≫
-    (representedDerivedPullback B S hS q hqφ).mapIso eU ≪≫
-    (representedDerivedAssociatedModulePullbackIso B S hS q hqφ).app ωU
+  -- the restriction to `U ×_X V` is dualizing
   have hW : DCAG.Duality.IsDualizingComplex
       ((derivedPullback (T.map q).toLRSHom.toShHom).obj ωU) :=
     DCAG.Duality.isDualizingComplex_derivedPullback_of_syntomic (T.map q)
-      (@syntomic_of_etale _ _ (T.map q) hqEtale) ωU hqcU hωU
-  -- the restriction to `V`, which lies in `D_QCoh`
-  have hKV := derivedQuasicoherent_etaleModulePullback B S hS
-    (ObjectProperty.homMk ψ : (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
-      AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩) hψE K.obj K.property
-  obtain ⟨ωV, hqcV, ⟨eV⟩⟩ :=
-    exists_representedDerivedAssociatedModule_iso B S hS V
-      ((representedChartDerivedRestriction B S hS hX V ψ hψE).obj K.obj) hKV
-  let eW₂ := (representedChartDerivedRestrictionCompIso B S hS hX ψ hψE r hrφ hχE').app K.obj ≪≫
-    (representedDerivedPullback B S hS r hrφ).mapIso eV.symm ≪≫
-    (representedDerivedAssociatedModulePullbackIso B S hS r hrφ).app ωV
-  obtain ⟨eχ⟩ := hres _ _ hχE' hχE hw
-  have hqcW : ∀ i : ℤ, ((DerivedCategory.homologyFunctor _ i).obj
-      ((derivedPullback (T.map r).toLRSHom.toShHom).obj ωV)).IsQuasicoherent := fun i =>
-    (SheafOfModules.isQuasicoherent _).prop_of_iso
-      (((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
-          (Scheme.Modules.pullback (T.map r)) i).app ωV).symm ≪≫
-        (DerivedCategory.homologyFunctor _ i).mapIso
-          ((Scheme.Modules.derivedPullbackIsoMapDerivedCategory (T.map r)).app ωV).symm)
-      (DCAG.Modules.isQuasicoherent_pullback (T.map r) _ (hqcV i))
-  obtain ⟨e⟩ := nonempty_iso_of_representedDerivedAssociatedModule_iso B S hS _
-    _ _ hqcW
+      (@syntomic_of_etale _ _ (T.map q) hq) ωU
+      (DCAG.Duality.isQuasicoherent_homology_of_isDualizingComplex hωU) hωU
+  obtain ⟨e₁⟩ := nonempty_iso_restriction_comp B S hS X hX K.obj φ _ q hq hχE eU
+  -- the restriction to `V` is given by a complex with quasi-coherent cohomology
+  obtain ⟨ωV, hωV, ⟨eV⟩⟩ := exists_iso_restriction_of_quasicoherent B S hS X hX K ψ hψE
+  obtain ⟨e₂⟩ := nonempty_iso_restriction_comp B S hS X hX K.obj ψ hψE r hr (hw ▸ hχE) eV.symm
+  have e₃ : Nonempty ((representedChartDerivedRestriction B S hS hX W _ (hw ▸ hχE)).obj K.obj ≅
+      (representedChartDerivedRestriction B S hS hX W _ hχE).obj K.obj) := by
+    simp only [hw]
+    exact ⟨Iso.refl _⟩
+  obtain ⟨e⟩ := nonempty_iso_of_representedDerivedAssociatedModule_iso B S hS _ _ _
+    (isQuasicoherent_homology_derivedPullback_of_etale (T.map r) ωV hωV)
     (DCAG.Duality.isQuasicoherent_homology_of_isDualizingComplex hW)
-    (eW₂.symm ≪≫ (eχ.app K.obj) ≪≫ eW₁)
-  exact ⟨ωV, DCAG.Duality.isDualizingComplex_of_isDualizingComplex_derivedPullback
-    (T.map r) ωV hqcV (DCAG.Duality.isDualizingComplex_of_iso e.symm hW), ⟨eV.symm⟩⟩
+    (e₂.symm ≪≫ e₃.some ≪≫ e₁)
+  exact ⟨ωV, DCAG.Duality.isDualizingComplex_of_isDualizingComplex_derivedPullback (T.map r) ωV hωV
+    (DCAG.Duality.isDualizingComplex_of_iso e.symm hW), ⟨eV.symm⟩⟩
 
-/-- **Stacks Project, Tag 0E4Y.** Let `X` be a locally Noetherian algebraic space over `S` and
-let `K` be an object of `D_QCoh(𝒪_X)`. Then the restriction `K|_U` is a dualizing complex on `U`,
-in the sense of Stacks 0E4X, for every étale morphism `h_U ⟶ X` with `U` a scheme if and only if
-it is one for some surjective such morphism.
-
-The ascent from `U` to `U ×_X V` and the descent from there to `V` are Stacks 0E4N, applied to the
-dualizing complex `ω_U` with `K|_U = ε^*ω_U` and to the complex `ω_V` with `K|_V = ε^*ω_V` that
-Stacks 071Q provides; the two pullbacks to `U ×_X V` agree because `ε^*` commutes with étale
-pullback and is fully faithful on `D_QCoh`. -/
+/-- Let `X` be a locally Noetherian algebraic space and `K` in `D_QCoh(𝒪_X)`. The restriction of `K`
+to every étale chart of `X` by a scheme is a dualizing complex if and only if the restriction to
+some surjective étale chart is one. -/
 @[stacks 0E4Y]
 theorem forall_isDualizingOnChart_iff_exists_surjective
     (hX : IsAlgebraicSpace B S hS X)
@@ -307,13 +282,8 @@ theorem forall_isDualizingOnChart_iff_exists_surjective
   · rintro ⟨U, φ, hφ, hφs, hdual⟩ V ψ hψ
     exact isDualizingRestriction_of_surjective B S hS X hX hN K U φ hφ hφs hdual V ψ hψ
 
-/-- **Stacks Project, Tag 0E4Z.** An object `K` of `D_QCoh(𝒪_X)` on a locally Noetherian algebraic
-space `X` over `S` is a *dualizing complex* when it satisfies the equivalent conditions of Stacks
-0E4Y: its restriction `K|_U` to every étale morphism `h_U ⟶ X` with `U` a scheme is a dualizing
-complex on `U` in the sense of Stacks 0E4X, that is `K|_U = ε^*ω_U` for a dualizing complex `ω_U`
-on `U` (`AlgebraicGeometry.Space.IsDualizingRestriction`). By
-`AlgebraicGeometry.Space.forall_isDualizingOnChart_iff_exists_surjective` it is enough to ask this
-for one surjective such morphism. -/
+/-- An object `K` of `D_QCoh(𝒪_X)`, for a locally Noetherian algebraic space `X`, is a dualizing
+complex if its restriction to every étale chart of `X` by a scheme is one. -/
 @[stacks 0E4Z]
 def IsDualizingComplexOnSpace (hX : IsAlgebraicSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))

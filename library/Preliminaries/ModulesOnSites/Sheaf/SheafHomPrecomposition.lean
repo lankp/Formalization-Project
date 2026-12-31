@@ -2,57 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SheafHomPrecomposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.Tactic.IntervalCases
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
 
 /-!
-# Precomposition on the internal hom of sheaves of modules
-
-Let `O_X` be a sheaf of commutative rings on a topological space `X` and let `F₁`, `F`, `G` be
-sheaves of `O_X`-modules. A map `β : F₁ ⟶ F` induces, by precomposition on sections, a map
-
-`β^* : SheafHom_{O_X}(F, G) ⟶ SheafHom_{O_X}(F₁, G)`
-
-of internal homs. Stacks 01CO records the existence of this map and the fact that the section
-identifications determine it uniquely; this file constructs it, from the characterising data
-alone, and proves that it is contravariantly functorial in `β`.
-
-Because the construction takes the internal homs as *characterised* objects rather than as a
-particular model, the map it produces is available for any pair of objects satisfying the
-characterisation, and `precomp_id` identifies the two internal homs of one pair of modules.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.overSmul`: multiplication by a section of `O_X` over `U`, as an
-  endomorphism of the restriction `G|_U`.
-* `DCAG.SheafOfModules.restrictOverHom`: the restriction of a map `F|_U ⟶ G|_U` to a smaller
-  open.
-* `SheafHom.precomp`: the precomposition map `β^*` of internal homs.
-
-## Main results
-
-* `SheafHom.sectionsEquiv_restrict` and `SheafHom.sectionsEquiv_smul`: the two naturality axioms
-  of `SheafHom`, restated as equalities of morphisms of sheaves of modules rather than
-  componentwise.
-* `SheafHom.eq_of_isPrecomp`: a precomposition map is unique, so `SheafHom.isPrecomp_precomp`
-  characterises `SheafHom.precomp`.
-* `SheafHom.precomp_id` and `SheafHom.precomp_comp`: contravariant functoriality.
-
-## Implementation notes
-
-The restriction `G|_U` is `SheafOfModules.over`, whose site is the over-category of `U`; the
-component of a map `F|_U ⟶ G|_U` at an open `W ≤ U` is its value at the object
-`Over.mk (homOfLE hWU)`, definitionally. Because the morphisms of `Opens X` are
-proof-irrelevant, that is also the component of a restricted map, so `restrictOverHom_app` holds
-by definition and the restriction axiom of `SheafHom` needs no transport.
-
-Compatibility with scalars is phrased through `overSmul` rather than componentwise: a section of
-the internal hom is multiplied by `r` exactly when the corresponding map of restrictions is
-postcomposed with multiplication by `r`. In that form it composes, which is what makes the
-semilinearity of a precomposition map a one-line associativity argument.
+# Precomposition on the internal Hom
 
 ## References
 
@@ -73,9 +39,7 @@ section OverSmul
 
 variable (G : SheafOfModules.{u} (structureSheaf Rc)) (U : Opens X)
 
-/-- Multiplication by a section `r` of the structure sheaf over `U`, as an endomorphism of the
-restriction `G|_U`: on the component at `W ≤ U` it is multiplication by the restriction of `r`
-to `W`. It is a morphism of sheaves of modules because the rings of sections are commutative. -/
+/-- Multiplication by a section `r` of the structure sheaf, as an endomorphism of `G|_U`. -/
 def overSmul (r : (structureSheaf Rc).obj.obj (op U)) : G.over U ⟶ G.over U := by
   let R := (structureSheaf Rc).over U
   let top : (Over U)ᵒᵖ := op (Over.mk (𝟙 U))
@@ -87,25 +51,24 @@ def overSmul (r : (structureSheaf Rc).obj.obj (op U)) : G.over U ⟶ G.over U :=
     calc R.obj.map f (R.obj.map (res W) r₀) = R.obj.map (res W ≫ f) r₀ :=
           (R.obj.map_comp_apply (res W) f r₀).symm
       _ = R.obj.map (res Z) r₀ :=
-          congrArg (fun g : top ⟶ Z => R.obj.map g r₀)
+          congrArg (fun g : top ⟶ Z ↦ R.obj.map g r₀)
             (Quiver.Hom.unop_inj (Over.OverMorphism.ext (Subsingleton.elim _ _)))
   let p : (G.over U).val.presheaf ⟶ (G.over U).val.presheaf :=
-    { app := fun W => AddCommGrpCat.ofHom
-        (AddMonoidHom.mk' (fun x => coeff W • x) (fun x y => smul_add _ _ _))
+    { app := fun W ↦ AddCommGrpCat.ofHom
+        (AddMonoidHom.mk' (fun x ↦ coeff W • x) (fun x y ↦ smul_add _ _ _))
       naturality := by
         intro W Z f
         ext x
         change coeff Z • (G.over U).val.map f x = (G.over U).val.map f (coeff W • x)
-        exact (congrArg (fun c => c • (G.over U).val.map f x) (coeff_natural f)).symm.trans
+        exact (congrArg (fun c ↦ c • (G.over U).val.map f x) (coeff_natural f)).symm.trans
           ((G.over U).val.map_smul f (coeff W) x).symm }
   exact ⟨PresheafOfModules.homMk p (by
     intro W a x
     change coeff W • (a • x) = a • (coeff W • x)
     rw [smul_smul, smul_smul]
-    exact congrArg (· • x) (@mul_comm (Rc.obj.obj (op W.unop.left)) _ (coeff W) a))⟩
+    exact congrArg (· • x) (mul_comm (G := Rc.obj.obj (op W.unop.left)) (coeff W) a))⟩
 
-/-- The component of `overSmul` at an object of the slice site is multiplication by the
-corresponding restriction of the scalar. -/
+/-- `overSmul G U r` is multiplication by the restriction of `r`. -/
 lemma overSmul_app (r : (structureSheaf Rc).obj.obj (op U)) (W : (Over U)ᵒᵖ)
     (x : (G.over U).val.obj W) :
     (overSmul G U r).val.app W x =
@@ -113,8 +76,7 @@ lemma overSmul_app (r : (structureSheaf Rc).obj.obj (op U)) (W : (Over U)ᵒᵖ)
         (show op (Over.mk (𝟙 U)) ⟶ W from (Over.homMk W.unop.hom).op) r • x :=
   rfl
 
-/-- At the terminal object of the slice site, `overSmul` is multiplication by the scalar
-itself. -/
+/-- `overSmul G U r` is multiplication by `r` over `U`. -/
 lemma overSmul_app_top (r : (structureSheaf Rc).obj.obj (op U)) (x : G.val.obj (op U)) :
     (overSmul G U r).val.app (op (Over.mk (𝟙 U))) x = r • x := by
   let W : (Over U)ᵒᵖ := op (Over.mk (𝟙 U))
@@ -128,7 +90,7 @@ lemma overSmul_app_top (r : (structureSheaf Rc).obj.obj (op U)) (x : G.val.obj (
     _ = r₀ • x₀ := by
         simp only [hq]
         exact congrArg (· • x₀) ((congrArg (fun f : ((structureSheaf Rc).over U).obj.obj W ⟶
-          ((structureSheaf Rc).over U).obj.obj W => f r₀)
+          ((structureSheaf Rc).over U).obj.obj W ↦ f r₀)
             (((structureSheaf Rc).over U).obj.map_id W)).trans (RingCat.id_apply _ r₀))
 
 end OverSmul
@@ -137,15 +99,14 @@ section Restrict
 
 variable (F G : SheafOfModules.{u} (structureSheaf Rc))
 
-/-- The restriction of a map `F|_U ⟶ G|_U` to a smaller open `V ≤ U`, read on the slice
-sites. -/
+/-- The restriction to `V ≤ U` of a morphism `F|_U ⟶ G|_U`. -/
 def restrictOverHom {U V : Opens X} (hVU : V ≤ U) (f : F.over U ⟶ G.over U) :
     F.over V ⟶ G.over V :=
   ((SheafOfModules.overFunctorMap (structureSheaf Rc) (homOfLE hVU)).app F).inv ≫
     (SheafOfModules.overMap (structureSheaf Rc) (homOfLE hVU)).map f ≫
       ((SheafOfModules.overFunctorMap (structureSheaf Rc) (homOfLE hVU)).app G).hom
 
-/-- Restriction of maps of restrictions is natural in the source. -/
+/-- Restriction to `V ≤ U` respects precomposition. -/
 lemma restrictOverHom_comp_left {F₁ : SheafOfModules.{u} (structureSheaf Rc)} {U V : Opens X}
     (hVU : V ≤ U) (β : F₁ ⟶ F) (f : F.over U ⟶ G.over U) :
     β.over V ≫ restrictOverHom F G hVU f = restrictOverHom F₁ G hVU (β.over U ≫ f) := by
@@ -163,8 +124,7 @@ open DCAG.SheafOfModules
 variable {X : TopCat.{u}} {Rc : TopCat.Sheaf CommRingCat.{u} X}
   {F₂ F₁ F G : SheafOfModules.{u} (structureSheaf Rc)}
 
-/-- **The restriction axiom of `SheafHom`, as an equality of morphisms.** Restricting a section
-of the internal hom restricts the corresponding map of restrictions. -/
+/-- The restriction of a section of `Hom(F, G)` is that of the morphism `F|_U ⟶ G|_U`. -/
 lemma sectionsEquiv_restrict (H : SheafHom Rc F G) {U V : Opens X} (hVU : V ≤ U)
     (s : H.obj.val.obj (op U)) :
     H.sectionsEquiv V (H.obj.val.map (homOfLE hVU).op s) =
@@ -172,9 +132,7 @@ lemma sectionsEquiv_restrict (H : SheafHom Rc F G) {U V : Opens X} (hVU : V ≤ 
   ext W y
   exact (H.restrict_natural hVU s (W := W.unop.left) W.unop.hom.le y).symm
 
-/-- **The scalar axiom of `SheafHom`, as an equality of morphisms.** Multiplying a section of the
-internal hom by a scalar postcomposes the corresponding map of restrictions with multiplication
-by that scalar. -/
+/-- A section `r • s` of `Hom(F, G)` is the morphism of `s` followed by multiplication by `r`. -/
 lemma sectionsEquiv_smul (H : SheafHom Rc F G) (U : Opens X)
     (r : (structureSheaf Rc).obj.obj (op U)) (s : H.obj.val.obj (op U)) :
     H.sectionsEquiv U (r • s) = H.sectionsEquiv U s ≫ overSmul G U r := by
@@ -182,27 +140,59 @@ lemma sectionsEquiv_smul (H : SheafHom Rc F G) (U : Opens X)
   exact (H.smul_natural U r s (W := W.unop.left) W.unop.hom.le x).trans
     (overSmul_app G U r W ((H.sectionsEquiv U s).val.app W x)).symm
 
-/-- **A precomposition map is unique.** Two morphisms of internal homs which both act on
-sections by precomposition with `β` are equal: the section identifications are bijective. -/
+/-- The precomposition with `β` on internal Homs is unique. -/
 lemma eq_of_isPrecomp {β : F₁ ⟶ F} {H : SheafHom Rc F G} {H' : SheafHom Rc F₁ G}
     {m m' : H.obj ⟶ H'.obj} (hm : IsPrecomp Rc β H H' m) (hm' : IsPrecomp Rc β H H' m') :
     m = m' := by
   ext U s
   exact (H'.sectionsEquiv U.unop).injective ((hm U.unop s).trans (hm' U.unop s).symm)
 
-/-- **Precomposition on the internal hom.** A map `β : F₁ ⟶ F` of sheaves of modules induces
-`β^* : SheafHom_{O_X}(F, G) ⟶ SheafHom_{O_X}(F₁, G)`, acting on sections over every open by
-precomposition with the restriction of `β`. -/
+/-- The map of `precomp` on sections is additive. -/
+lemma precomp_add (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G)
+    (U : Opens X) (s t : H.obj.val.obj (op U)) :
+    (H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U (s + t)) =
+      (H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U s) +
+        (H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U t) := by
+  refine Eq.trans (congrArg (H'.sectionsEquiv U).symm
+    (Eq.trans (congrArg (β.over U ≫ ·) (map_add (H.sectionsEquiv U) s t))
+      (Preadditive.comp_add _ _ _ _ _ _))) ?_
+  exact map_add (H'.sectionsEquiv U).symm _ _
+
+/-- The map of `precomp` on sections is compatible with restriction. -/
+lemma precomp_restrict (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G)
+    {U V : Opens X} (hle : V ≤ U) (s : H.obj.val.obj (op U)) :
+    (H'.sectionsEquiv V).symm (β.over V ≫ H.sectionsEquiv V (H.obj.val.map (homOfLE hle).op s)) =
+      H'.obj.val.map (homOfLE hle).op
+        ((H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U s)) := by
+  refine (H'.sectionsEquiv V).injective ?_
+  refine Eq.trans ((H'.sectionsEquiv V).apply_symm_apply _) ?_
+  refine Eq.trans (congrArg (β.over V ≫ ·) (sectionsEquiv_restrict H hle s)) ?_
+  refine Eq.trans (restrictOverHom_comp_left F G hle β (H.sectionsEquiv U s)) ?_
+  refine Eq.trans (congrArg (restrictOverHom F₁ G hle)
+    ((H'.sectionsEquiv U).apply_symm_apply _).symm) ?_
+  exact (sectionsEquiv_restrict H' hle _).symm
+
+/-- The map of `precomp` on sections is linear. -/
+lemma precomp_smul (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G)
+    (U : Opens X) (r : (structureSheaf Rc).obj.obj (op U)) (s : H.obj.val.obj (op U)) :
+    (H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U (r • s)) =
+      r • (H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U s) := by
+  refine (H'.sectionsEquiv U).injective ?_
+  refine Eq.trans ((H'.sectionsEquiv U).apply_symm_apply _) ?_
+  refine Eq.trans (congrArg (β.over U ≫ ·) (sectionsEquiv_smul H U r s)) ?_
+  refine Eq.trans (Category.assoc _ _ _).symm ?_
+  refine Eq.trans (congrArg (· ≫ overSmul G U r)
+    ((H'.sectionsEquiv U).apply_symm_apply _).symm) ?_
+  exact (sectionsEquiv_smul H' U r _).symm
+
+/-- The morphism `Hom(F, G) ⟶ Hom(F₁, G)` of `β : F₁ ⟶ F`. -/
 def precomp (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G) : H.obj ⟶ H'.obj := by
   let q (U : (Opens X)ᵒᵖ) (s : H.obj.val.obj U) : H'.obj.val.obj (op U.unop) :=
     (H'.sectionsEquiv U.unop).symm (β.over U.unop ≫ H.sectionsEquiv U.unop s)
   have hq_add (U : (Opens X)ᵒᵖ) (s t : H.obj.val.obj U) : q U (s + t) = q U s + q U t := by
-    refine Eq.trans (congrArg (H'.sectionsEquiv U.unop).symm
-      (Eq.trans (congrArg (β.over U.unop ≫ ·) (map_add (H.sectionsEquiv U.unop) s t))
-        (Preadditive.comp_add _ _ _ _ _ _))) ?_
-    exact map_add (H'.sectionsEquiv U.unop).symm _ _
+    exact precomp_add β H H' U.unop s t
   let p : H.obj.val.presheaf ⟶ H'.obj.val.presheaf :=
-    { app := fun U => AddCommGrpCat.ofHom (AddMonoidHom.mk' (q U) (hq_add U))
+    { app := fun U ↦ AddCommGrpCat.ofHom (AddMonoidHom.mk' (q U) (hq_add U))
       naturality := by
         intro U V f
         ext s
@@ -211,46 +201,32 @@ def precomp (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G) : 
         rw [hf]
         change q V (H.obj.val.map (homOfLE hle).op s) =
           H'.obj.val.map (homOfLE hle).op (q U s)
-        refine (H'.sectionsEquiv V.unop).injective ?_
-        refine Eq.trans ((H'.sectionsEquiv V.unop).apply_symm_apply _) ?_
-        refine Eq.trans (congrArg (β.over V.unop ≫ ·) (sectionsEquiv_restrict H hle s)) ?_
-        refine Eq.trans (restrictOverHom_comp_left F G hle β (H.sectionsEquiv U.unop s)) ?_
-        refine Eq.trans (congrArg (restrictOverHom F₁ G hle)
-          ((H'.sectionsEquiv U.unop).apply_symm_apply _).symm) ?_
-        exact (sectionsEquiv_restrict H' hle (q U s)).symm }
+        exact precomp_restrict β H H' hle s }
   exact ⟨PresheafOfModules.homMk p (by
     intro U r s
     change q U (r • s) = r • q U s
-    refine (H'.sectionsEquiv U.unop).injective ?_
-    refine Eq.trans ((H'.sectionsEquiv U.unop).apply_symm_apply _) ?_
-    refine Eq.trans (congrArg (β.over U.unop ≫ ·) (sectionsEquiv_smul H U.unop r s)) ?_
-    refine Eq.trans (Category.assoc _ _ _).symm ?_
-    refine Eq.trans (congrArg (· ≫ overSmul G U.unop r)
-      ((H'.sectionsEquiv U.unop).apply_symm_apply _).symm) ?_
-    exact (sectionsEquiv_smul H' U.unop r (q U s)).symm)⟩
+    exact precomp_smul β H H' U.unop r s)⟩
 
-/-- `SheafHom.precomp` acts on sections by precomposition, which by `SheafHom.eq_of_isPrecomp`
-determines it. -/
+/-- `precomp β H H'` is the precomposition with `β` on sections. -/
 lemma isPrecomp_precomp (β : F₁ ⟶ F) (H : SheafHom Rc F G) (H' : SheafHom Rc F₁ G) :
     IsPrecomp Rc β H H' (precomp β H H') := by
   intro U s
   change H'.sectionsEquiv U ((H'.sectionsEquiv U).symm (β.over U ≫ H.sectionsEquiv U s)) = _
   exact (H'.sectionsEquiv U).apply_symm_apply _
 
-/-- The identity induces the identity: precomposition with `𝟙` on the internal hom of one pair
-of modules is the identity. -/
+/-- The precomposition with the identity is the identity. -/
 lemma precomp_id (H : SheafHom Rc F G) : precomp (𝟙 F) H H = 𝟙 H.obj := by
-  refine eq_of_isPrecomp (isPrecomp_precomp (𝟙 F) H H) (fun U s => ?_)
+  refine eq_of_isPrecomp (isPrecomp_precomp (𝟙 F) H H) (fun U s ↦ ?_)
   have h : SheafOfModules.Hom.over (𝟙 F) U = 𝟙 (F.over U) :=
     (SheafOfModules.overFunctor (structureSheaf Rc) U).map_id F
   change H.sectionsEquiv U s = SheafOfModules.Hom.over (𝟙 F) U ≫ H.sectionsEquiv U s
   rw [h, Category.id_comp]
 
-/-- **Precomposition is contravariantly functorial.** -/
+/-- The precomposition respects composition. -/
 lemma precomp_comp (β₁ : F₂ ⟶ F₁) (β₂ : F₁ ⟶ F) (H : SheafHom Rc F G) (H₁ : SheafHom Rc F₁ G)
     (H₂ : SheafHom Rc F₂ G) :
     precomp (β₁ ≫ β₂) H H₂ = precomp β₂ H H₁ ≫ precomp β₁ H₁ H₂ := by
-  refine eq_of_isPrecomp (isPrecomp_precomp (β₁ ≫ β₂) H H₂) (fun U s => ?_)
+  refine eq_of_isPrecomp (isPrecomp_precomp (β₁ ≫ β₂) H H₂) (fun U s ↦ ?_)
   have h : SheafOfModules.Hom.over (β₁ ≫ β₂) U = β₁.over U ≫ β₂.over U :=
     (SheafOfModules.overFunctor (structureSheaf Rc) U).map_comp β₁ β₂
   refine Eq.trans (isPrecomp_precomp β₁ H₁ H₂ U _) ?_
@@ -258,5 +234,3 @@ lemma precomp_comp (β₁ : F₂ ⟶ F₁) (β₂ : F₁ ⟶ F) (H : SheafHom Rc
   rw [h, Category.assoc]
 
 end SheafHom
-
-end

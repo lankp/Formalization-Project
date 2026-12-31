@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ConjugateOplax.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,18 +12,9 @@ public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 /-!
 # Conjugates of monoidal transformations of right adjoints
 
-Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂` be monoidal adjunctions between monoidal categories, i.e. the left
-adjoints are oplax monoidal, the right adjoints lax monoidal and the two structures are mates.
-A natural transformation `α : L₂ ⟶ L₁` has a conjugate `R₁ ⟶ R₂`. If the conjugate is a monoidal
-natural transformation, then `α` is compatible with the two oplax tensorators:
-
-`α_{A ⊗ B} ≫ δ₁(A, B) = δ₂(A, B) ≫ (α_A ⊗ α_B)`.
-
-## Main results
-
-* `CategoryTheory.Adjunction.app_tensor_comp_δ_of_isMonoidal_conjugateEquiv`: the compatibility
-  of `α` with the oplax tensorators, from monoidality of its conjugate.
--/
+Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂` be monoidal adjunctions: the left adjoints are oplax monoidal, the right
+adjoints lax monoidal, and the structures are mates. If the conjugate `R₁ ⟶ R₂` of `α : L₂ ⟶ L₁` is
+monoidal, then `α_{A ⊗ B} ≫ δ₁(A, B) = δ₂(A, B) ≫ (α_A ⊗ α_B)`. -/
 
 @[expose] public section
 

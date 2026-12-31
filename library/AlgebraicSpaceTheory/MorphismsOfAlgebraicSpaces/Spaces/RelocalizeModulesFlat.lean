@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeModulesFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
@@ -97,7 +98,7 @@ theorem isFlatOver_relocalizeModulesEquivalence_inverse
     (h : IsFlatOver B S hS (isAlgebraicSpace_relocalize' B hT hS g X hX)
       ((OverShriek.relocalizePresheafFunctor g).map f) M) :
     IsFlatOver B T hT hX f ((relocalizeModulesEquivalence B hT hS g X hX).inverse.obj M) :=
-  fun d x => (flatOverAt_iff_of_iso ((BigFppfOver.toScheme B T hT).map d.g)
+  fun d x ↦ (flatOverAt_iff_of_iso ((BigFppfOver.toScheme B T hT).map d.g)
     (restrictToChartRelocalizeInverseIso B hT hS g hX d.U M) x).2
       (h (ChartDiagram.relocalize B hT hS g hX hY f d) x)
 
@@ -109,7 +110,7 @@ theorem isFlatOver_relocalizeModulesEquivalence_functor (F : Modules.{u, u} B T 
     IsFlatOver B S hS (isAlgebraicSpace_relocalize' B hT hS g X hX)
       ((OverShriek.relocalizePresheafFunctor g).map f)
       ((relocalizeModulesEquivalence B hT hS g X hX).functor.obj F) :=
-  fun d x => (flatOverAt_iff_of_iso ((BigFppfOver.toScheme B S hS).map d.g)
+  fun d x ↦ (flatOverAt_iff_of_iso ((BigFppfOver.toScheme B S hS).map d.g)
     (restrictToChartRelocalizeFunctorIso B hT hS g hX d.U F) x).2
       (h (ChartDiagram.derelocalize B hT hS g hX hY f d) x)
 

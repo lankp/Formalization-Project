@@ -2,29 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/MapHomologyIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 
 /-!
-# An exact functor commutes with derived homology
+# Exact functors and cohomology
 
-For an exact functor `F` between abelian categories with derived categories, applying `F` on
-derived categories and then taking `n`-th cohomology agrees with taking cohomology first. The
-complex-level comparison is `CategoryTheory.Functor.mapHomologicalComplexHomologyIso`, lifted
-through the localization `DerivedCategory.Q`.
+An exact functor between abelian categories commutes with the cohomology of complexes and with that
+of objects of the derived category.  If it is faithful, it reflects the vanishing of cohomology.
 
-That comparison is built by `CategoryTheory.Localization.liftNatIso` and therefore has **no
-component formula**: its naturality is all a calculation can use. The three theorems below are
-that naturality in the three readings a calculation meets — solved for the functor applied to a
-cohomology map (`map_homologyFunctor_map`), solved for the cohomology of the functor's image
-(`homologyFunctor_map_mapDerivedCategory_map`), and applied to a transformation into a model with
-a commuting square whose vertical edges are the functor on derived categories
-(`homologyFunctor_map_comp_eq_of_square`). None has any hypothesis beyond exactness.
+## Main definitions
+
+* `DCAG.DerivedCategoryHomology.mapHomologicalComplexHomologyIso`: the isomorphism for complexes.
+* `DCAG.DerivedCategoryHomology.mapDerivedCategoryHomologyIso`: the isomorphism for the derived
+  categories.
+
+## Main results
+
+* `DCAG.DerivedCategoryHomology.isZero_homology_mapDerivedCategory_iff`: the statement on vanishing.
 -/
 
 @[expose] public section
@@ -33,19 +33,18 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace DCAG.DerivedCategoryHomology
 
-/-- An exact functor commutes with the homology of complexes, degreewise: this is
-`ShortComplex.mapHomologyIso` read as a natural isomorphism of homology functors. -/
+/-- An exact functor commutes with the homology of complexes. -/
 noncomputable def mapHomologicalComplexHomologyIso
     {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     {ι : Type*} (c : ComplexShape ι) (i : ι) :
     F.mapHomologicalComplex c ⋙ HomologicalComplex.homologyFunctor D c i ≅
       HomologicalComplex.homologyFunctor C c i ⋙ F :=
-  NatIso.ofComponents (fun K => (K.sc i).mapHomologyIso F)
-    (fun φ => ShortComplex.mapHomologyIso_hom_naturality
+  NatIso.ofComponents (fun K ↦ (K.sc i).mapHomologyIso F)
+    (fun φ ↦ ShortComplex.mapHomologyIso_hom_naturality
       ((HomologicalComplex.shortComplexFunctor C c i).map φ) F)
 
-/-- An exact functor read on derived categories commutes with cohomology, degree by degree. -/
+/-- The functor on derived categories given by an exact functor commutes with cohomology. -/
 noncomputable def mapDerivedCategoryHomologyIso
     {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
@@ -67,5 +66,19 @@ noncomputable def mapDerivedCategoryHomologyIso
       Functor.associator _ _ _
   exact Localization.liftNatIso Q
     (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) _ _ _ _ e
+
+/-- Let `F` be a faithful exact functor. The cohomology of the image of `X` vanishes in a degree if
+and only if that of `X` does. -/
+theorem isZero_homology_mapDerivedCategory_iff
+    {C : Type*} {D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    [HasDerivedCategory C] [HasDerivedCategory D]
+    (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [F.Faithful] (X : DerivedCategory C) (degree : ℤ) :
+    IsZero ((DerivedCategory.homologyFunctor D degree).obj (F.mapDerivedCategory.obj X)) ↔
+      IsZero ((DerivedCategory.homologyFunctor C degree).obj X) := by
+  refine ((mapDerivedCategoryHomologyIso F degree).app X).isZero_iff.trans
+    ⟨fun h ↦ (IsZero.iff_id_eq_zero _).mpr (F.map_injective ?_), F.map_isZero⟩
+  rw [F.map_id, F.map_zero]
+  exact h.eq_zero_of_src (𝟙 _)
 
 end DCAG.DerivedCategoryHomology

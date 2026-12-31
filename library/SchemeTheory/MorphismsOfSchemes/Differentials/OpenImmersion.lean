@@ -7,7 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import SchemeTheory.Descent.QuasiCoherent.PullbackSections
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
 public import SchemeTheory.MorphismsOfSchemes.DifferentialsRestrict.Basic
 
 /-!

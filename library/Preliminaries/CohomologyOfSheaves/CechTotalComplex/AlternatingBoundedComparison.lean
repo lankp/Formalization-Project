@@ -2,38 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechTotalComplex/AlternatingBoundedComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexFlip
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
+public import Preliminaries.DerivedCategories.TricomplexRotation
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComparisonFunctorial
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AcyclicCoveringComputesDerivedSections
 
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CandidateKInjectiveResolution
 
 /-!
-# The alternating Čech comparison at one stage of a candidate K-injective resolution
+# The alternating Čech complex and truncations
 
-Let `(X, O_X)` be a ringed space, let `U : I → Opens X` be a *finite* open covering of `X`, let
-`F^•` be an arbitrary complex of `O_X`-modules and let `C` be a candidate K-injective
-resolution of `F^•` in the sense of Tag 071A: a tower of bounded below complexes of injectives
-`I_n` together with quasi-isomorphisms `f_n : τ_{≥ -n} F^• ⟶ I_n`. Assume, as in condition (3)
-of Tag 08C2, that there is a set `B` of opens containing every finite intersection of members
-of the covering on which the terms of `F^•` and the cokernels of its differentials are
-acyclic. Then for every `n` the induced map of *total alternating* Čech complexes
-
-`Tot(Č_alt^•(U, τ_{≥ -n} F^•)) ⟶ Tot(Č_alt^•(U, I_n))`
-
-is a quasi-isomorphism.
+Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a complex of `O_X`-modules.
+Let `B` be a set of opens that contains the finite intersections of members of `U`, such that the
+terms of `F` and the cokernels of its differentials have no higher cohomology on the members of `B`.
+Let `I_n` be a tower of bounded below complexes of injectives with quasi-isomorphisms
+`τ_{≥ -n} F ⟶ I_n` as in [Stacks, Tag 071A]. The induced maps
+`Tot(Č_alt(U, τ_{≥ -n} F)) ⟶ Tot(Č_alt(U, I_n))` are quasi-isomorphisms.
 
 ## Main results
 
-* `DCAG.Cech.isZero_rightDerived_truncGE_X`: under conditions (3)(a) and (3)(b) of Tag 08C2,
-  every term of every canonical truncation of `F^•` is acyclic for sections over every member
-  of `B`.
-* `DCAG.Cech.quasiIso_cechTotalMap_candidateStage`: the same conclusion for the total
-  ordinary Čech complexes.
-* `DCAG.Cech.quasiIso_alternatingCechTotalMap_candidateStage`: the conclusion.
+* `DCAG.Cech.isZero_rightDerived_truncGE_X`: the terms of the truncations of `F` have no higher
+  cohomology on the members of `B`.
+* `DCAG.Cech.quasiIso_cechTotalMap_candidateStage`,
+  `DCAG.Cech.quasiIso_alternatingCechTotalMap_candidateStage`: the quasi-isomorphisms for the Čech
+  complex and the alternating Čech complex.
 
 ## References
 
@@ -58,8 +59,7 @@ attribute [local instance] additive_sheafOfModulesEvaluation
 
 /-! ### Acyclicity of the terms of a canonical truncation -/
 
-/-- The opcycles of a cochain complex in degree `a` as the cokernel of the differential
-arriving in degree `a`. -/
+/-- The opcycles of a complex in degree `a` are the cokernel of the differential to degree `a`. -/
 private def opcyclesIsoCokernelPred {A : Type*} [Category A] [Abelian A]
     (K : CochainComplex A ℤ) (a : ℤ) :
     K.opcycles a ≅ cokernel (K.d (a - 1) a) :=
@@ -69,10 +69,8 @@ private def opcyclesIsoCokernelPred {A : Type*} [Category A] [Abelian A]
 
 variable (X : TopCat.{u})
 
-/-- **Conditions (3)(a) and (3)(b) of Tag 08C2 make every term of every canonical truncation
-acyclic.** If the terms of `F^•` and the cokernels of its differentials have vanishing higher
-derived sections over an open `W`, then so does every term of every canonical truncation
-`τ_{≥ a} F^•`. -/
+/-- If the terms of `F` and the cokernels of its differentials have no higher cohomology on the
+members of `B`, then neither do the terms of the truncations `τ_{≥ a} F`. -/
 theorem isZero_rightDerived_truncGE_X
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     (F : CochainComplex (SheafOfModules.{u} R) ℤ) (B : Set (Opens X))
@@ -84,7 +82,7 @@ theorem isZero_rightDerived_truncGE_X
     (W : Opens X) (hW : W ∈ B) (a q : ℤ) (p : ℕ) (hp : 0 < p) :
     IsZero (((SheafOfModules.evaluation R (op W)).rightDerived p).obj
       ((F.truncGE a).X q)) := by
-  obtain ⟨m, rfl⟩ : ∃ m : ℕ, p = m + 1 := ⟨p - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, p = m + 1 := ⟨p - 1, by lia⟩
   by_cases haq : a < q
   · exact (h_terms W hW q _ hp).of_iso
       (Functor.mapIso _ (CochainComplex.truncGEXIso F a q haq))
@@ -99,10 +97,9 @@ theorem isZero_rightDerived_truncGE_X
 
 /-! ### The comparison at one stage of the resolution -/
 
-/-- **The ordinary Čech form of the conclusion.** With conditions (3)(a) and (3)(b) of
-Tag 08C2 in force on a set of opens containing the finite intersections of the covering, the
-map of total Čech complexes induced by the `n`-th stage `f_n : τ_{≥ -n} F^• ⟶ I_n` of a
-candidate K-injective resolution is a quasi-isomorphism. -/
+/-- If the terms of `F` and the cokernels of its differentials have no higher cohomology on the
+intersections of members of `U`, then the map `τ_{≥ -n} F ⟶ I_n` induces a quasi-isomorphism of
+total Čech complexes. -/
 theorem quasiIso_cechTotalMap_candidateStage
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     {I : Type u} (U : I → Opens X)
@@ -127,11 +124,8 @@ theorem quasiIso_cechTotalMap_candidateStage
     (fun m s q i hi ↦
       isZero_rightDerived_truncGE_X X R F B h_terms h_cokernels _ (h_inter m s) _ q i hi)
 
-/-- **The alternating Čech comparison at one stage of a candidate K-injective resolution.**
-With conditions (3)(a) and (3)(b) of Tag 08C2 in force on a set of opens containing the finite
-intersections of a finite covering, the map of total *alternating* Čech complexes induced by
-the `n`-th stage `f_n : τ_{≥ -n} F^• ⟶ I_n` of a candidate K-injective resolution is a
-quasi-isomorphism. -/
+/-- The statement of `quasiIso_cechTotalMap_candidateStage` for the alternating Čech complex of a
+finite cover. -/
 theorem quasiIso_alternatingCechTotalMap_candidateStage
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
     [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat]

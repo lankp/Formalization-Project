@@ -2,47 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/LocalPerfectness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
-import Preliminaries.CohomologyOfSheaves.PerfectComplexes.MappingCone
 import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RepresentativeIndependence
 
 /-!
-# Perfectness of a derived object is local on the space
-
-An object of `D(O_X)` is perfect as soon as its restriction to each member of some open covering
-of `X` is perfect. This is the reduction every local argument about perfectness starts from: the
-source of Tag 08CQ phrases its converse direction as "the question is local on `X`, so we may
-assume `E` has finite Tor dimension", which is legitimate only because perfectness is local.
+# Perfectness is local
 
 ## Main results
 
-* `DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_forall_isPerfectComplex_restrict`: a
-  complex whose restrictions to the members of an open covering are perfect complexes represents
-  a perfect object of `D(O_X)`.
-* `DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_local_isPerfect`: an object of
-  `D(O_X)` whose restriction to a neighbourhood of every point is perfect is perfect.
-
-## Implementation notes
-
-The argument takes place at the level of complexes. A representative `E` of the object is fixed;
-over each open `U` of the covering, the restriction of `E` represents the restriction of the
-object, so it is a perfect complex by Stacks 08CN
-(`AlgebraicGeometry.RingedSpace.isPerfectComplex_of_isPerfect_representation`), and a complex
-whose restrictions to a covering are perfect complexes is perfect
-(`AlgebraicGeometry.RingedSpace.isPerfectComplex_of_forall_isPerfectComplex_restrict`).
-
-The hypothesis of `DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_local_isPerfect` is a
-statement about the derived categories of the open subspaces, so it is stated for any model of
-those as well as of `D(O_X)`; the complex-level form
-`DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_forall_isPerfectComplex_restrict` needs
-only the model of `D(O_X)`.
-
-The space, ring and module universes coincide, as they already must for the local models of
-Tag 08CN.
+* `DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_forall_isPerfectComplex_restrict`: a complex
+  with perfect restrictions to the members of an open cover represents a perfect object of `D(O_X)`.
+* `DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_local_isPerfect`: an object of `D(O_X)` with
+  perfect restriction to a neighbourhood of every point is perfect.
 
 ## References
 
@@ -60,39 +35,33 @@ universe u d d'
 
 variable {X : RingedSpace.{u, u}}
 
-/-- **Perfectness is local on the space, at the level of complexes.** A complex of
-`𝒪_X`-modules whose restrictions to the members of an open covering of `X` are perfect complexes
+/-- A complex of `𝒪_X`-modules with a perfect restriction to a neighbourhood of every point
 represents a perfect object of `D(𝒪_X)`. -/
 theorem isPerfect_of_forall_isPerfectComplex_restrict [HasDerivedCategory.{d} (OXMod.{u} X)]
     (E : CochainComplex (OXMod.{u} X) ℤ)
     (h : ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧
       DCAG.Cohomology.PerfectComplexes.IsPerfectComplex (X := X.restrict U.isOpenEmbedding)
-        (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex E U)) :
+        (RingedSpace.restrictComplex E U)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect (DerivedCategory.Q.obj E) :=
   ⟨E, AlgebraicGeometry.RingedSpace.isPerfectComplex_of_forall_isPerfectComplex_restrict h,
     ⟨Iso.refl _⟩⟩
 
-open AlgebraicGeometry.RingedSpace.PseudoCoherence in
-/-- **Perfectness is local on the space.** If every point of `X` has an open neighbourhood `U`
-such that the restriction of `K` to the open subspace `X|_U` is perfect, then `K` is perfect.
-
-The restriction of a representative `E` of `K` to `U` represents the restriction of `K`, so it is
-a perfect complex by Stacks 08CN; these restrictions assemble by
-`DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_forall_isPerfectComplex_restrict`. -/
+/-- An object of `D(𝒪_X)` with a perfect restriction to a neighbourhood of every point is
+perfect. -/
 theorem isPerfect_of_local_isPerfect [HasDerivedCategory.{d} (OXMod.{u} X)]
     [∀ U : Opens X.carrier,
       HasDerivedCategory.{d'} (OXMod.{u, u} (X.restrict U.isOpenEmbedding))]
     (K : DerivedCategory (OXMod.{u} X))
     (h : ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧
       DCAG.Cohomology.PerfectComplexes.IsPerfect
-        ((restrictModules.{u} X U).mapDerivedCategory.obj K)) :
+        ((RingedSpace.restrictModules.{u, u, u} X U).mapDerivedCategory.obj K)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect K := by
   refine isPerfect_of_iso (DerivedCategory.Q.objObjPreimageIso K)
-    (isPerfect_of_forall_isPerfectComplex_restrict _ fun x => ?_)
+    (isPerfect_of_forall_isPerfectComplex_restrict _ fun x ↦ ?_)
   obtain ⟨U, hxU, hU⟩ := h x
   exact ⟨U, hxU, AlgebraicGeometry.RingedSpace.isPerfectComplex_of_isPerfect_representation hU
-    ⟨((restrictModules.{u} X U).mapDerivedCategoryFactors.app _).symm ≪≫
-      (restrictModules.{u} X U).mapDerivedCategory.mapIso
+    ⟨((RingedSpace.restrictModules.{u, u, u} X U).mapDerivedCategoryFactors.app _).symm ≪≫
+      (RingedSpace.restrictModules.{u, u, u} X U).mapDerivedCategory.mapIso
         (DerivedCategory.Q.objObjPreimageIso K)⟩⟩
 
 end DCAG.Cohomology.PerfectComplexTriangles

@@ -2,43 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Etale/FiniteFreeDomination.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import Mathlib.AlgebraicGeometry.Sites.Etale
-public import Preliminaries.SitesAndSheaves.Hypercover.ZeroOver
 public import SchemeTheory.MoreOnMorphisms.Topologies.Etale.FiniteFreeDominationAffine
 
 /-!
-# Finite locally free morphisms locally dominate étale coverings
-
-This file proves [Stacks, Tag 02LI]: an étale covering `{U_i → S}` is refined by a family
-built in two Zariski steps out of surjective finite locally free morphisms. There is a Zariski
-open covering `S = ⋃ V_j`, for each `j` a surjective finite locally free `W_j → V_j`, and for
-each `j` a Zariski open covering `W_j = ⋃_k W_{j,k}`, such that every `W_{j,k} → S` factors
-through one of the `U_i → S`.
-
-The proof is local on `S`: around each point one shrinks the étale covering to a *surjective*
-étale morphism of affine schemes and applies [Stacks, Tag 02LH].
+# Refinement of étale coverings by finite locally free morphisms
 
 ## Main results
 
-* `DCAG.Topologies.Etale.exists_zariski_finiteLocallyFree_refinement` is [Stacks, Tag 02LI].
-
-## Implementation notes
-
-Covering families and their refinements are represented by
-`CategoryTheory.PreZeroHypercover` and its morphisms; the two Zariski coverings are
-`AlgebraicGeometry.Scheme.OpenCover`s, and the composite family is Mathlib's
-`CategoryTheory.PreZeroHypercover.bind` of the inner coverings pushed forward along the finite
-locally free morphisms. The refining morphism records, for every member of the composite
-family, a member of the original étale covering through which it factors.
-
-The local data produced around a point is bundled into the structure
-`DCAG.Topologies.Etale.LocalRefinementAt`, and is chosen at each point of `S` by a single
-`Classical.choice`.
+* `DCAG.Topologies.Etale.exists_zariski_finiteLocallyFree_refinement`: an étale covering of `S` is
+  refined by a family `W_{j,k} ⟶ W_j ⟶ V_j ⟶ S` with Zariski coverings `{V_j ⟶ S}` and `{W_{j,k} ⟶
+  W_j}` and surjective finite locally free morphisms `W_j ⟶ V_j`.
 
 ## References
 
@@ -54,78 +33,47 @@ universe u w
 
 namespace DCAG.Topologies.Etale
 
-/-- Around any point in the image of an étale morphism `f : X ⟶ S` there is an affine open
-`V ⊆ S` and a *surjective* étale morphism `U ⟶ V` of affine schemes factoring through `f`. -/
+/-- Let `g : U ⟶ V` be étale and `v` in its image.  Then `v` has an affine
+open neighbourhood in the image of `g`. -/
+private lemma exists_isAffineOpen_subset_range {U V : Scheme.{u}} (g : U ⟶ V) [Etale g]
+    (u : U) : ∃ W : V.Opens, IsAffineOpen W ∧ g u ∈ W ∧ (W : Set V) ⊆ Set.range g := by
+  have hopen : IsOpen (Set.range g) := by
+    simpa only [Set.image_univ] using g.isOpenMap _ isOpen_univ
+  obtain ⟨W, hW, hu, hle⟩ := exists_isAffineOpen_mem_and_subset
+    (show g u ∈ (⟨Set.range g, hopen⟩ : V.Opens) from ⟨u, rfl⟩)
+  exact ⟨W, hW, hu, hle⟩
+
+/-- Let `f : X ⟶ S` be étale and `s = f x`.  Then `s` has an affine open neighbourhood `V` with a
+surjective étale morphism `U ⟶ V`, `U` affine, that factors through `f`. -/
 private lemma exists_affine_etale_neighborhood
     {S X : Scheme.{u}} {s : S} (f : X ⟶ S) [Etale f] (x : X) (hx : f x = s) :
     ∃ (V : S.affineOpens) (_ : s ∈ V.1)
       (U : Scheme.{u}) (_ : IsAffine U) (q : U ⟶ V.1.toScheme)
       (_ : Etale q) (_ : Surjective q) (g : U ⟶ X),
         g ≫ f = q ≫ V.1.ι := by
-  classical
-  obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hs₀, -⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
-  let V₀ : S.affineOpens := ⟨V₀, hV₀⟩
-  let P : X.Opens := f ⁻¹ᵁ V₀.1
-  have hxP : x ∈ P := by
-    change f x ∈ V₀.1
-    rwa [hx]
-  let xP : P.toScheme := ⟨x, hxP⟩
-  obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU₀, -⟩ :=
-    P.toScheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ xP) isOpen_univ
-  let U₀ : P.toScheme.affineOpens := ⟨U₀, hU₀⟩
-  let f₀ := f.resLE V₀.1 P le_rfl
-  let f₁ : U₀.1.toScheme ⟶ V₀.1.toScheme := U₀.1.ι ≫ f₀
-  let b₀ : V₀.1.toScheme := ⟨s, hs₀⟩
-  let a₀ : U₀.1.toScheme := ⟨xP, hxU₀⟩
-  have : IsAffine U₀.1.toScheme := U₀.2
-  have : IsAffine V₀.1.toScheme := V₀.2
-  have hf₁a₀ : f₁ a₀ = b₀ := by
-    apply Subtype.ext
-    change (f₀ xP).1 = s
-    rwa [Scheme.Hom.coe_resLE_apply]
-  have hopen : IsOpen (Set.range f₁) := by
-    simpa only [Set.image_univ] using Scheme.Hom.isOpenMap f₁ _ isOpen_univ
-  have hb₀ : b₀ ∈ Set.range f₁ := ⟨a₀, hf₁a₀⟩
-  let O : V₀.1.toScheme.Opens := ⟨Set.range f₁, hopen⟩
-  obtain ⟨r, hrO, hrb₀⟩ := (isAffineOpen_top V₀.1.toScheme).exists_basicOpen_le
-    (V := O) ⟨b₀, hb₀⟩ (by trivial)
-  let B₁ : V₀.1.toScheme.Opens := V₀.1.toScheme.basicOpen r
-  let U₁ : U₀.1.toScheme.Opens := U₀.1.toScheme.basicOpen (f₁.appTop r)
-  have hpre : f₁ ⁻¹ᵁ B₁ = U₁ := Scheme.Hom.preimage_basicOpen_top f₁ r
-  have hB₁ : IsAffineOpen B₁ := (isAffineOpen_top V₀.1.toScheme).basicOpen r
-  let V : S.affineOpens := ⟨V₀.1.ι ''ᵁ B₁, hB₁.image_of_isOpenImmersion V₀.1.ι⟩
-  have hs : s ∈ V.1 := ⟨b₀, (by simpa using hrb₀), rfl⟩
-  let inc : B₁.toScheme ⟶ S := B₁.ι ≫ V₀.1.ι
-  let e : B₁.toScheme ≅ V.1.toScheme :=
-    IsOpenImmersion.isoOfRangeEq inc V.1.ι (by simp [inc, V, Set.range_comp])
-  let f₂ : U₁.toScheme ⟶ B₁.toScheme := f₁.resLE B₁ U₁ (by rw [hpre])
-  have hf₂ : Surjective f₂ := by
-    refine ⟨fun z ↦ ?_⟩
-    obtain ⟨a, ha⟩ : (z.1 : V₀.1.toScheme) ∈ Set.range f₁ := hrO z.2
-    have haU : a ∈ U₁ := by
-      rw [← hpre]
-      change f₁ a ∈ B₁
-      simpa [ha] using z.2
-    refine ⟨⟨a, haU⟩, Subtype.ext ?_⟩
-    simpa [f₂, Scheme.Hom.coe_resLE_apply] using ha
-  have hfactor : (U₁.ι ≫ U₀.1.ι ≫ P.ι) ≫ f = (f₂ ≫ e.hom) ≫ V.1.ι := by
-    have hleft : (U₁.ι ≫ U₀.1.ι ≫ P.ι) ≫ f = U₁.ι ≫ f₁ ≫ V₀.1.ι := by
-      simp [f₁, f₀, Scheme.Hom.resLE_comp_ι, Category.assoc]
-    have hrestrict : f₂ ≫ B₁.ι = U₁.ι ≫ f₁ := by simp [f₂, Scheme.Hom.resLE_comp_ι]
-    have hefac : e.hom ≫ V.1.ι = B₁.ι ≫ V₀.1.ι :=
-      IsOpenImmersion.isoOfRangeEq_hom_fac inc V.1.ι (by simp [inc, V, Set.range_comp])
-    calc
-      (U₁.ι ≫ U₀.1.ι ≫ P.ι) ≫ f = U₁.ι ≫ f₁ ≫ V₀.1.ι := hleft
-      _ = f₂ ≫ e.hom ≫ V.1.ι := by
-        rw [← Category.assoc, ← hrestrict, Category.assoc, ← hefac]
-      _ = (f₂ ≫ e.hom) ≫ V.1.ι := by rw [Category.assoc]
-  exact ⟨V, hs, U₁.toScheme, (by dsimp only [U₁]; infer_instance), f₂ ≫ e.hom,
-    inferInstance, inferInstance, U₁.ι ≫ U₀.1.ι ≫ P.ι, hfactor⟩
+  subst hx
+  obtain ⟨V₀, hV₀, hfx, -⟩ :=
+    exists_isAffineOpen_mem_and_subset (show f x ∈ (⊤ : S.Opens) from trivial)
+  obtain ⟨U₀, hU₀, hxU₀, (hle : U₀ ≤ f ⁻¹ᵁ V₀)⟩ :=
+    exists_isAffineOpen_mem_and_subset (show x ∈ f ⁻¹ᵁ V₀ from hfx)
+  have : IsAffine U₀.toScheme := hU₀
+  have : IsAffine V₀.toScheme := hV₀
+  let g := f.resLE V₀ U₀ hle
+  have : Etale g := inferInstanceAs (Etale (f.resLE V₀ U₀ hle))
+  obtain ⟨W, hW, hxW, hWg⟩ := exists_isAffineOpen_subset_range g ⟨x, hxU₀⟩
+  have : Surjective (g ∣_ W) := ⟨fun z ↦ by
+    obtain ⟨a, ha⟩ := hWg z.2
+    exact ⟨⟨a, show g a ∈ W from ha ▸ z.2⟩,
+      Subtype.ext ((morphismRestrict_base_coe g W _).trans ha)⟩⟩
+  have hfac : ((g ⁻¹ᵁ W).ι ≫ U₀.ι) ≫ f = (g ∣_ W ≫ (V₀.ι.isoImage W).hom) ≫ (V₀.ι ''ᵁ W).ι := by
+    rw [Category.assoc, Category.assoc, Scheme.Hom.isoImage_hom_ι, morphismRestrict_ι_assoc,
+      Scheme.Hom.resLE_comp_ι]
+  exact ⟨⟨V₀.ι ''ᵁ W, hW.image_of_isOpenImmersion V₀.ι⟩,
+    ⟨g ⟨x, hxU₀⟩, hxW, f.coe_resLE_apply hle _⟩, (g ⁻¹ᵁ W).toScheme, hW.preimage g,
+    g ∣_ W ≫ (V₀.ι.isoImage W).hom, inferInstance, inferInstance, _, hfac⟩
 
-/-- The local data produced around a point `s` of `S` by [Stacks, Tag 02LH]: an affine open
-neighbourhood `V` of `s`, a surjective finite locally free `W ⟶ V`, an open covering of `W`,
-and a member `i` of the given family through which every piece of that covering factors. -/
+/-- An affine open neighbourhood `V` of `s`, a surjective finite locally free morphism `W ⟶ V`, and
+an open covering of `W` whose members all factor through one member of the family `E`. -/
 private structure LocalRefinementAt {S : Scheme.{u}} (E : PreZeroHypercover.{w} S) (s : S) where
   /-- An affine open neighbourhood of `s` in `S`. -/
   V : S.affineOpens
@@ -167,9 +115,8 @@ private noncomputable def localRefinementAt {S : Scheme.{u}} (E : PreZeroHyperco
     (hE : E.presieve₀ ∈ Scheme.etalePrecoverage S) (s : S) : LocalRefinementAt E s :=
   Classical.choice (localRefinementAt_nonempty E hE s)
 
-/-- An étale covering is refined, after a Zariski covering of the base, by Zariski coverings of
-schemes which are finite locally free and surjective over the corresponding members of the base
-covering. -/
+/-- An étale covering of `S` is refined by a Zariski covering `{V_j ⟶ S}`, surjective finite locally
+free morphisms `W_j ⟶ V_j`, and Zariski coverings of the `W_j`. -/
 @[stacks 02LI]
 theorem exists_zariski_finiteLocallyFree_refinement {S : Scheme.{u}}
     (E : PreZeroHypercover.{w} S) (hE : E.presieve₀ ∈ Scheme.etalePrecoverage S) :
@@ -198,5 +145,3 @@ theorem exists_zariski_finiteLocallyFree_refinement {S : Scheme.{u}}
   simpa [Category.assoc] using ((D k.1).comm k.2).symm
 
 end DCAG.Topologies.Etale
-
-end

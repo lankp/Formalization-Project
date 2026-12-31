@@ -14,28 +14,23 @@ public import Preliminaries.Tags.Attribute
 /-!
 # Tensor products with a semi-free module preserve quasi-isomorphisms
 
-Let `A` be a differential graded algebra which vanishes in positive (cohomological) degrees, `F` a
-semi-free left differential graded `A`-module and $\beta\colon V\to V'$ a quasi-isomorphism of right
-differential graded `A`-modules.  Then $\beta\otimes_AF$ is a quasi-isomorphism
-([Avr98, Proposition 1.3.2]).
+Let `A` be a differential graded algebra that is zero in positive degrees, `F` a semi-free left
+differential graded `A`-module and $\beta\colon V\to V'$ a quasi-isomorphism of right differential
+graded `A`-modules. Then $\beta\otimes_AF$ is a quasi-isomorphism [Avr98, Proposition 1.3.2].
 
 ## Main definitions
 
-* `DifferentialGraded.tensorMapRight`: the map $\beta\otimes_AF$.
+* `DifferentialGraded.tensorMapRight`: the map $\beta\otimes_AF$
 
 ## Main results
 
-* `DifferentialGraded.LeftModule.IsSemiFree.quasiIso_tensorMapRight`: [Avr98, Proposition 1.3.2] for
-  the tensor product.
-
-## Implementation notes
-
-The tensor product is AxiomMath's `tensorComplex V F` (Stacks, Tag 09LL).  The complexes
-$V\otimes_AF^k$ and $V\otimes_A\overline{F^k}$ are taken in the coordinates of `LeftSemiFree`.
+* `DifferentialGraded.LeftModule.IsSemiFree.quasiIso_tensorMapRight`: $\beta\otimes_AF$ is a
+  quasi-isomorphism
 
 ## References
 
 * [Avr98] L. L. Avramov, *Infinite free resolutions*, Proposition 1.3.2.
+* [Stacks Project, Tag 09LL](https://stacks.math.columbia.edu/tag/09LL)
 
 ## Tags
 
@@ -95,8 +90,8 @@ theorem coordsD_single_apply (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     rw [coordsD_single b V l v.2, Finsupp.add_apply, Finsupp.smul_apply, tensorCoords_apply, h,
       MulOpposite.op_zero, zero_smul, smul_zero, add_zero]
 
-/-- Let `A` vanish in positive degrees, and let `c` have coordinates zero at the basis elements of
-degree less than `k`.  At a basis element $e_m$ of degree at most `k` the coordinate of the
+/-- Let `A` be zero in positive degrees and let the coordinates of `c` at the basis elements of
+degree less than `k` be zero. At a basis element $e_m$ of degree at most `k` the coordinate of the
 differential of `c` is $\partial(c_m)$. -/
 theorem coordsD_apply_of_forall_lt (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hb : ∀ l, b l ∈ F.grading (deg l)) {k : ℤ} {c : Λ →₀ V.M} (hc : ∀ l, deg l < k → c l = 0)
@@ -115,9 +110,8 @@ theorem coordsD_apply_of_forall_lt (hA : ∀ k : ℤ, 0 < k → A.grading k = �
   · rfl
   · rw [Finsupp.notMem_support_iff.1 h, map_zero]
 
-/-- If `A` vanishes in positive degrees and each $e_\lambda$ is homogeneous of degree `deg λ`, the
-differential of $V\otimes_AF$ in coordinates maps the elements of degree `n` of $V\otimes_AF^k$ to
-elements of degree `n + 1` of $V\otimes_AF^k$. -/
+/-- If `A` is zero in positive degrees and $e_\lambda$ has degree `deg λ`, the differential of
+$V\otimes_AF$ sends $V\otimes_AF^k$ to itself, in coordinates. -/
 theorem coordsD_mem_filtration (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
     (hb : ∀ l, b l ∈ F.grading (deg l)) (k n : ℤ) (c : Λ →₀ V.M)
     (hc : c ∈ coordsFiltration V deg k n) :
@@ -327,7 +321,7 @@ private theorem quasiIso_filtrationMap (hA : ∀ k : ℤ, 0 < k → A.grading k 
   obtain ⟨j, hj⟩ : ∃ j : ℕ, N + 1 - j ≤ k := ⟨(N + 1 - k).toNat, by lia⟩
   induction j generalizing k with
   | zero =>
-    have hk : N < k := by simpa using hj
+    have hk : N < k := by lia
     exact CochainComplex.quasiIso_ofEndomorphismMap_iff.2 ⟨fun n c hc _ _ _ _ ↦
       ⟨0, zero_mem _, by rw [map_zero, eq_zero_of_mem_coordsFiltration b hb hN hk hc]⟩,
       fun n y hy _ ↦ ⟨0, zero_mem _, map_zero _, 0, zero_mem _, by
@@ -335,13 +329,15 @@ private theorem quasiIso_filtrationMap (hA : ∀ k : ℤ, 0 < k → A.grading k 
   | succ j ih =>
     obtain ⟨h, hS⟩ := exists_shortExact_filtration b V hA hb k
     obtain ⟨h', hT⟩ := exists_shortExact_filtration b V' hA hb k
-    refine DifferentialGradedModule.quasiIso_τ₂_of_shortExact
-      (S := ShortComplex.mk _ _ h) (T := ShortComplex.mk _ _ h')
+    have := ih (k + 1) (by push_cast at hj; lia)
+    have := quasiIso_layerMap (deg := deg) hβ k
+    refine DCAG.TotalComplexQuasiIso.quasiIso_τ₂
+      (S₁ := ShortComplex.mk _ _ h) (S₂ := ShortComplex.mk _ _ h')
       { τ₁ := filtrationMap b hA hb β (k + 1)
         τ₂ := filtrationMap b hA hb β k
         τ₃ := layerMap deg β k
         comm₁₂ := rfl
-        comm₂₃ := ?_ } hS hT (ih (k + 1) (by push_cast at hj; lia)) (quasiIso_layerMap hβ k)
+        comm₂₃ := ?_ } hS hT
     refine HomologicalComplex.hom_ext _ _ fun n ↦ ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
     let c : coordsFiltration V deg k n := c
     refine Subtype.ext (Finsupp.ext fun l ↦ (layerProj_apply (R := R) k _ l).trans ?_)
@@ -391,8 +387,6 @@ theorem quasiIso_coordsComplexMap (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥
   · obtain ⟨k, hk⟩ := hex y 0
     obtain ⟨x, hx, hx0, z, hz, hzy⟩ := (key k).2 n y ⟨hy, fun l hl ↦ (hk l hl).1⟩ hy0
     exact ⟨x, hx.1, hx0, z, hz.1, hzy⟩
-
-/-! ### The coordinates as an isomorphism -/
 
 variable (V) in
 /-- The balanced bilinear map $(v,f)\mapsto$ the coordinates of $v\otimes f$. -/
@@ -542,18 +536,15 @@ theorem tensorMapRight_tmul (β : V ⟶ V') {p q n : ℤ} (h : p + q = n) (x : V
 
 variable {F}
 
-/-- **Proposition 1.3.2** [Avr98], for the tensor product. Let `A` be a differential graded algebra
-which vanishes in positive cohomological (negative homological) degrees and `F` a semi-free left
-differential graded `A`-module. If $\beta\colon V\to V'$ is a quasi-isomorphism of right
-differential graded `A`-modules, so is $\beta\otimes_AF$.
+/-- Let `A` be a differential graded algebra that is zero in positive degrees, that is, in negative
+homological degrees, and `F` a semi-free left differential graded `A`-module. If $\beta\colon V\to
+V'$ is a quasi-isomorphism of right differential graded `A`-modules, so is $\beta\otimes_AF$.
 
 Source statement: "If $F$ is a semi-free DG module, then each quasi-isomorphism $\beta\colon U\to V$
 of DG modules over $A$ induces quasi-isomorphisms $\operatorname{Hom}_A(F,\beta)\colon
 \operatorname{Hom}_A(F,U)\to\operatorname{Hom}_A(F,V)$; $F\otimes_A\beta\colon F\otimes_AU\to
-F\otimes_AV$."
-
-This is the second statement. The product is $V\otimes_AF$, with `V` a right and `F` a left module,
-as in the proof of the source. -/
+F\otimes_AV$." This is the second assertion of [Avr98, Proposition 1.3.2], for the product
+$V\otimes_AF$ of a right and a left module, as in the proof there. -/
 @[paper Avr98 "1.3.2" "(the statement on the tensor product)"]
 theorem LeftModule.IsSemiFree.quasiIso_tensorMapRight [F.IsSemiFree]
     (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥) {β : V ⟶ V'}

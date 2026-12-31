@@ -2,51 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/KFlat/TensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
-public import Mathlib.Algebra.Homology.BifunctorAssociator
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.CategoryTheory.Localization.Trifunctor
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
-public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedSymmetry
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.CategoryTheory.Abelian.Subcategory
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import Preliminaries.CohomologyOfSheaves.KFlat.Defs
+public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedSymmetry
 import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 
 /-!
-# The tensor product of complexes with a K-flat complex is K-flat
+# The tensor product of K-flat complexes is K-flat
 
 Let `R` be a sheaf of commutative rings on a site. If `K` and `L` are K-flat complexes of
-`R`-modules then the total tensor product `Tot(K ⊗_R L)` is K-flat.
+`R`-modules then `Tot(K ⊗_R L)` is K-flat ([Stacks, Tag 079R]), because the tensor product of
+complexes is associative.
 
-The proof transports the associativity of the objectwise tensor product of presheaves of
-modules through sheafification, using the localization-theoretic associator, and then applies
-the mapping-bifunctor associator for complexes.
+## Main definitions
+
+* `DCAG.SheafOfModules.sheafTensorAssociator`: associativity of the tensor product of sheaves of
+  modules, from that of the objectwise tensor product of presheaves by localization.
 
 ## Main results
 
+* `DCAG.SheafOfModules.sheafTensor_obj_preservesSmallestColimits`,
+  `DCAG.SheafOfModules.sheafTensor_flip_obj_preservesSmallestColimits`: the tensor product preserves
+  colimits in each variable ([Stacks, Tag 05NB]).
 * `DCAG.SheafOfModules.kFlat_tensorComplex`: K-flatness of the total tensor product.
-
-## Implementation notes
-
-Every object here is spelled over `(DCAG.SheafOfModules.Tensor.ringSheaf R).obj`, the structure
-presheaf used by `PresheafOfModules.sheafification` and `SheafOfModules.forget`, rather than over
-`AlgebraicGeometry.SheafOfModules.ringPresheaf R.obj`. The two are definitionally but not
-reducibly equal, so a rewrite whose pattern mixes them does not fire; the boundary is crossed
-only in term position, where a single definitional check settles it. Sheafification, its
-adjunction and unit, and the canonical `PresheafOfModules.tensorBifunctor` and `Tensor.sheafTensor`
-bifunctors are used directly, without file-local spelling wrappers. Mathlib's sheafification is
-the localization functor throughout; `Tensor.sheafTensor` ends with the sealed
-`Tensor.sheafification`, and the comparison `sheafTensorSheafifyIso` crosses to it through
-`Tensor.sheafificationIso`.
 
 ## References
 
+* [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
 * [Stacks Project, Tag 079R](https://stacks.math.columbia.edu/tag/079R)
 -/
 
@@ -78,9 +75,9 @@ noncomputable def tensorCommIso
     (PresheafOfModules.tensorBifunctor.{v, u, w, w, w} R.obj).obj F ≅
       (PresheafOfModules.tensorBifunctor.{v, u, w, w, w} R.obj).flip.obj F :=
   NatIso.ofComponents
-    (fun module => DCAG.SheafOfModules.TensorRaised.presheafTensorSwapIso.{u, v, w, w}
+    (fun module ↦ DCAG.SheafOfModules.TensorRaised.presheafTensorSwapIso.{u, v, w, w}
       (O := R.obj) F module)
-    (fun morphism =>
+    (fun morphism ↦
       DCAG.SheafOfModules.TensorRaised.presheafTensorSwap_naturality.{u, v, w, w}
         (O := R.obj) (𝟙 F) morphism)
 
@@ -98,7 +95,7 @@ private theorem tensorHom_comp_eq_tensorHom_comp {D : Type*} [Category D]
     PresheafOfModules.tensorHom f u ≫ PresheafOfModules.tensorHom g v =
       PresheafOfModules.tensorHom f' u' ≫ PresheafOfModules.tensorHom g' v' :=
   (PresheafOfModules.tensorHom_comp f u g v).trans
-    ((congrArg₂ (fun a b => PresheafOfModules.tensorHom a b) hfg huv).trans
+    ((congrArg₂ (fun a b ↦ PresheafOfModules.tensorHom a b) hfg huv).trans
       (PresheafOfModules.tensorHom_comp f' u' g' v').symm)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
@@ -155,10 +152,8 @@ private lemma map_comp_map_comp_app_eq_map_comp_app_comp_map {A B : Type*} [Cate
     L.map a ≫ L.map u' ≫ α.app Y' = (L.map u ≫ α.app Y) ≫ S.map b := by
   rw [← L.map_comp_assoc, h, L.map_comp_assoc, α.naturality, Category.assoc]
 
-/-- Sheafifying the objectwise tensor product of two presheaves gives the tensor product of
-their sheafifications: Mathlib's sheafification applied to the tensor of the two units, followed
-by the identification `Tensor.sheafificationIso` with the sealed sheafification that ends
-`Tensor.sheafTensor`. -/
+/-- The sheafification of the objectwise tensor product of two presheaves is the tensor product of
+their sheafifications. -/
 noncomputable def sheafTensorSheafifyIso
     (P Q : PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
     (PresheafOfModules.sheafification (𝟙 (Tensor.ringSheaf R).obj)).obj
@@ -184,7 +179,7 @@ noncomputable def sheafTensorSheafifyNatIso
       PresheafOfModules.sheafification (𝟙 (Tensor.ringSheaf R).obj) ⋙
         (Tensor.sheafTensor.{u, v, w, w, w} R).obj
           ((PresheafOfModules.sheafification (𝟙 (Tensor.ringSheaf R).obj)).obj P) :=
-  NatIso.ofComponents (fun Q => sheafTensorSheafifyIso R P Q) (by
+  NatIso.ofComponents (fun Q ↦ sheafTensorSheafifyIso R P Q) (by
     intro Q Q' g
     have hbase := tensorHomMod_naturality_right R
       ((PresheafOfModules.sheafificationAdjunction (𝟙 (Tensor.ringSheaf R).obj)).unit.app P)
@@ -235,14 +230,12 @@ noncomputable def sheafTensorLifting₂ :
         (Functor.whiskeringRight _ _ _).obj
           (PresheafOfModules.sheafification (𝟙 (Tensor.ringSheaf R).obj)))
       (Tensor.sheafTensor.{u, v, w, w, w} R) where
-  iso := (NatIso.ofComponents (fun P => sheafTensorSheafifyNatIso R P) fun f =>
-    NatTrans.ext (funext fun Q => (sheafTensorSheafifyIso_naturality_left R f Q).symm)).symm
+  iso := (NatIso.ofComponents (fun P ↦ sheafTensorSheafifyNatIso R P) fun f ↦
+    NatTrans.ext (funext fun Q ↦ (sheafTensorSheafifyIso_naturality_left R f Q).symm)).symm
 
 /-! ### The associator -/
 
-/-- Associativity of the objectwise tensor product, as an isomorphism of trifunctors. This is
-the monoidal associator of `PresheafOfModules`, curried; the monoidal structure is the one
-`Tag 05NB`'s module provides at this file's spelling of the structure presheaf. -/
+/-- Associativity of the objectwise tensor product, as an isomorphism of trifunctors. -/
 noncomputable def presheafTensorAssocNatIso :
     CategoryTheory.bifunctorComp₁₂
         (PresheafOfModules.tensorBifunctor.{v, u, w, w, w} R.obj)
@@ -253,9 +246,9 @@ noncomputable def presheafTensorAssocNatIso :
   CategoryTheory.MonoidalCategory.curriedAssociatorNatIso
     (PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
 
-/-- The associator for the tensor product of sheaves of modules, obtained by transporting the
-objectwise associator through sheafification. -/
-noncomputable def sheafTensorAssociatorAux :
+/-- Associativity of the tensor product of sheaves of modules, from that of the objectwise tensor
+product of presheaves. -/
+noncomputable def sheafTensorAssociator :
     CategoryTheory.bifunctorComp₁₂
         (Tensor.sheafTensor.{u, v, w, w, w} R) (Tensor.sheafTensor.{u, v, w, w, w} R) ≅
       CategoryTheory.bifunctorComp₂₃
@@ -284,30 +277,22 @@ noncomputable def sheafTensorAssociatorAux :
     (F₁₂' := Tensor.sheafTensor.{u, v, w, w, w} R) (G' := Tensor.sheafTensor.{u, v, w, w, w} R)
     (F' := Tensor.sheafTensor.{u, v, w, w, w} R) (G₂₃' := Tensor.sheafTensor.{u, v, w, w, w} R)
 
-/-- **The associator for the tensor product of sheaves of modules**, at Tag 06YM's spelling. -/
-noncomputable def sheafTensorAssociator :
-    CategoryTheory.bifunctorComp₁₂ (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R)
-        (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R) ≅
-      CategoryTheory.bifunctorComp₂₃ (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R)
-        (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R) :=
-  sheafTensorAssociatorAux R
-
 /-! ### Colimit preservation in each variable -/
 
 /-- Tensoring on the left and tensoring on the right agree, after sheafification. -/
-noncomputable def sheafTensorMod_flipIso
+noncomputable def sheafTensorObjFlipIso
     (P : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor (J := J) (R)).obj P ≅
       (Tensor.sheafTensor.{u, v, w, w, w} R).flip.obj P :=
   NatIso.ofComponents
-    (fun Q => (Tensor.sheafification R).mapIso
+    (fun Q ↦ (Tensor.sheafification R).mapIso
       ((tensorCommIso R ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj
         P)).app
         ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj Q)))
     (by
       intro Q Q' f
       have h := congrArg
-        (fun k => (Tensor.sheafification R).map k)
+        (fun k ↦ (Tensor.sheafification R).map k)
         ((tensorCommIso R
           ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj P)).hom.naturality
           ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).map f))
@@ -316,7 +301,7 @@ noncomputable def sheafTensorMod_flipIso
         (h.trans ((Tensor.sheafification R).map_comp _ _)))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **Tag 05NB.** Tensoring with a fixed sheaf of modules on the left preserves colimits. -/
+/-- Tensoring with a fixed sheaf of modules on the left preserves colimits. -/
 @[ega "0 4.1.5" "partial, tensor product"]
 theorem sheafTensorMod_obj_preservesColimits
     (P : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
@@ -327,13 +312,13 @@ theorem sheafTensorMod_obj_preservesColimits
   DCAG.SheafOfModules.TensorColimits.tensorLeft_preservesColimits J R P
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **Tag 05NB.** Tensoring with a fixed sheaf of modules on the right preserves colimits. -/
+/-- Tensoring with a fixed sheaf of modules on the right preserves colimits. -/
 @[ega "0 4.1.5" "partial, tensor product"]
 theorem sheafTensorMod_flip_obj_preservesColimits
     (P : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     PreservesColimitsOfSize.{0, w} ((Tensor.sheafTensor.{u, v, w, w, w} R).flip.obj P) := by
   have := sheafTensorMod_obj_preservesColimits R P
-  exact preservesColimits_of_natIso (sheafTensorMod_flipIso R P)
+  exact preservesColimits_of_natIso (sheafTensorObjFlipIso R P)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- Tensoring on the left preserves colimits indexed in the smallest universe. -/
@@ -366,7 +351,7 @@ variable [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R).Additive]
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R) (ComplexShape.up ℤ)]
 
-/-- **Stacks 079R.** The total tensor product of two K-flat complexes of sheaves of modules is
+/-- The total tensor product of two K-flat complexes of sheaves of modules is
 K-flat. -/
 @[stacks 079R]
 theorem kFlat_tensorComplex
@@ -380,11 +365,11 @@ theorem kFlat_tensorComplex
   let _ : HomologicalComplex.HasGoodTrifunctor₁₂Obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R)
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R) F K L
-      (ComplexShape.up ℤ) (ComplexShape.up ℤ) := fun i j => by infer_instance
+      (ComplexShape.up ℤ) (ComplexShape.up ℤ) := fun i j ↦ by infer_instance
   let _ : HomologicalComplex.HasGoodTrifunctor₂₃Obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R)
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R) F K L
-      (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) := fun i j => by infer_instance
+      (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) := fun i j ↦ by infer_instance
   let e := HomologicalComplex.mapBifunctorAssociator (sheafTensorAssociator R)
     F K L (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
   exact ((hL _ (hK F hF)) i).of_iso e

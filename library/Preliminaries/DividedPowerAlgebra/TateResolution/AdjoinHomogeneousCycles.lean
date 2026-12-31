@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.Canonical
+public import Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.Tower
 public import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycle
 public import Preliminaries.DividedPowerAlgebra.TateResolution.StrictCommDGAlgebraColimit
 

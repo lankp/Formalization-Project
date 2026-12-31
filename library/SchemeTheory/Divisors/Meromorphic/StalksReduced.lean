@@ -2,50 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/StalksReduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.AssociatedPoints.Reduced
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.Topology.Sheaves.CommRingCat
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Mathlib.Topology.Sheaves.Presheaf
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.Algebra.Category.Ring.Limits
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
 
 /-!
-# Meromorphic functions on a reduced scheme
-
-Let `X` be a reduced scheme all of whose quasi-compact opens have finitely many irreducible
-components. Then the germs of regular sections at a point are exactly the nonzerodivisors of
-its local ring, and the stalk of the presheaf of meromorphic functions is the total quotient
-ring of that local ring.
-
-On an affine open no hypothesis at all is needed: the meromorphic functions on an affine open
-of *any* scheme are the localization of its regular functions at all nonzerodivisors.
+# Meromorphic functions on an affine open
 
 ## Main results
 
-* `AlgebraicGeometry.IsAffineOpen.isLocalization_totalQuotientPresheaf_obj`: on an affine open
-  of an arbitrary scheme, the meromorphic functions are the localization at all
-  nonzerodivisors.
-
-## Implementation notes
-
-The presheaf of meromorphic functions is Mathlib's `TopCat.Presheaf.totalQuotientPresheaf`,
-the sectionwise localization at `TopCat.Presheaf.submonoidPresheafOfStalk` applied to the
-nonzerodivisors of the stalks. Rather than choosing an isomorphism with a particular
-localization type, the affine statement records the universal localization property, with the
-algebra structure induced by the canonical map from the structure sheaf.
+* `AlgebraicGeometry.IsAffineOpen.isLocalization_totalQuotientPresheaf_obj`: the presheaf of
+  meromorphic functions has on an affine open the localization at the nonzerodivisors.
 
 ## References
 
@@ -61,11 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- On an affine open of any scheme, the sections of the *presheaf* of meromorphic functions
-form the total quotient ring of the ring of regular functions: the localization at all
-nonzerodivisors. This is not part (5) of [Stacks, Tag 02OW], which is about the sections of the
-sheafification `K_X`; that statement is
-`AlgebraicGeometry.isLocalization_totalQuotientSheaf_obj_of_isReduced`. -/
+/-- On an affine open, the sections of the presheaf of meromorphic functions are the total quotient
+ring of the ring of regular functions. -/
 theorem IsAffineOpen.isLocalization_totalQuotientPresheaf_obj
     {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U) :
     letI : Algebra Γ(X, U)

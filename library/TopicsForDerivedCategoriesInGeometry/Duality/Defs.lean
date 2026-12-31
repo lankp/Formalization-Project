@@ -105,7 +105,7 @@ def upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactificati
   upperTimes c.p
       ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXqc c.p.hom
           c.isProper_p.2.1.2,
-        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs
+        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS c.space.2 hXqs
           hqs, hXqs,
         c.isProper_p.2.1.2, hqs⟩ ⋙
     pullQc c.j
@@ -167,14 +167,14 @@ def upperTimesBaseChange (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hv : IsFlat B S hS v.hom) :
     upperTimes g hg ⋙ pullQc u ⟶
       pullQc v ⋙ upperTimes f
-        ⟨isQuasiCompactSpace_of_isPullback B.contains_terminal sq hg.srcQc hg.tgtQs hYqc,
-          isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hg.srcQs hYqs, hYqs,
-          isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs
-            (isQuasiCompactSpace_of_isPullback B.contains_terminal sq hg.srcQc hg.tgtQs hYqc) f.hom,
-          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal W.2
-            (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hg.srcQs hYqs)
+        ⟨isQuasiCompactSpace_of_isPullback sq hg.srcQc hg.tgtQs hYqc,
+          isAbsolutelyQuasiSeparated_of_isPullback sq hg.srcQs hYqs, hYqs,
+          isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs
+            (isQuasiCompactSpace_of_isPullback sq hg.srcQc hg.tgtQs hYqc) f.hom,
+          isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS W.2
+            (isAbsolutelyQuasiSeparated_of_isPullback sq hg.srcQs hYqs)
             f.hom⟩ :=
-  quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs
+  quasicoherentDerivedRightAdjointBaseChangeMap sq hg.srcQc hg.srcQs hg.tgtQs
     hYqc hYqs
     (torIndependent_of_isFlat_left v g hv).symm
 
@@ -209,8 +209,8 @@ def compactificationBaseChange : Compactification f' where
 
 /-- **The base change morphism `Lu^* f^! ⟶ f'^! Lv^*`** (GL26 `lem:neeman188`, first part) for
 the compactification `c` of `f` and its base change `compactificationBaseChange sq c` of `f'`. -/
-def shriekBaseChange (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hX'N : IsNoetherian B S hS B.contains_terminal X'.1)
+def shriekBaseChange (hXN : IsNoetherian B S hS X.1)
+    (hX'N : IsNoetherian B S hS X'.1)
     (hvf : IsFlat B S hS v.hom) :
     upperShriek c hXN.1 hXN.2.1 ⋙ pullQc u ⟶
       pullQc v ⋙ upperShriek (compactificationBaseChange sq c) hX'N.1 hX'N.2.1 :=
@@ -219,7 +219,7 @@ def shriekBaseChange (hXN : IsNoetherian B S hS B.contains_terminal X.1)
   have hp : IsQcqsHom c.p :=
     ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXN.1 c.p.hom
         c.isProper_p.2.1.2,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXN.2.1
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS c.space.2 hXN.2.1
         hqs, hXN.2.1,
       c.isProper_p.2.1.2, hqs⟩
   (Functor.isoWhiskerLeft (upperTimes c.p hp)
@@ -303,7 +303,7 @@ def sigmaNat {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification 
   have hp : IsQcqsHom c.p :=
     ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXqc c.p.hom
         c.isProper_p.2.1.2,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs hqs,
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS c.space.2 hXqs hqs,
         hXqs,
       c.isProper_p.2.1.2, hqs⟩
   (Functor.isoWhiskerRight (NatIso.prod (pullQcCompactificationIso c) (Iso.refl _)) _).hom ≫
@@ -372,8 +372,8 @@ composite
 * `Lj₁^* i^× p'^× Lj₂^* p₂^× ≅ Lj₁^* p₁^× Lj₂^* p₂^×`, the isomorphism `δ(i,p')`, from
   `p₁ = p' ∘ i`. -/
 def rhoOfIso {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
+    (hXN : IsNoetherian B S hS X.1) (hYN :
+      IsNoetherian B S hS Y.1)
     (hi : IsQcqsHom D.i) (e : upperTimes D.i hi ≅ pullQc D.i) :
     upperShriek D.comp hXN.1 hXN.2.1 ⟶
       upperShriek D.c₂ hXN.1 hXN.2.1 ⋙ upperShriek D.c₁ hYN.1 hYN.2.1 :=
@@ -383,7 +383,7 @@ def rhoOfIso {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : R
       (hWqs : IsQuasiSeparatedSpace W) : IsQcqsHom q :=
     have hqs := isQuasiSeparated_of_isSeparated B S hS hq.1
     ⟨AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS W.2 hWqc q.hom hq.2.1.2,
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal V.2 hWqs hqs, hWqs,
+      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS V.2 hWqs hqs, hWqs,
         hq.2.1.2, hqs⟩
   have hp₂ := hq D.c₂.p D.c₂.isProper_p hXN.1 hXN.2.1
   have hp₁ := hq D.c₁.p D.c₁.isProper_p hYN.1 hYN.2.1

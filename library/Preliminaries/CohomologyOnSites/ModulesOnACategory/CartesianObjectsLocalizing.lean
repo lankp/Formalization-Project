@@ -2,71 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianObjectsLocalizing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
-public import Mathlib.CategoryTheory.Triangulated.Adjunction
-public import Preliminaries.DerivedCategories.DerivedCategory.Coproducts
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyInjective
+public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
+public import Mathlib.CategoryTheory.Sites.GlobalSections
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.Noetherian.Nilpotent
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Preliminaries.Categories.Shift.AdjunctionMateCommShift
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.DerivedObjectSize
+public import Preliminaries.DerivedCategories.DerivedCategory.Basic
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
 public import Preliminaries.DerivedCategories.HomotopyCategory.InducedCommShift
-public import Preliminaries.Injectives.EtaleCohomology.SmallEtaleModuleDerivedFunctors
-public import Preliminaries.Categories.Shift.AdjunctionMateCommShift
-public import Preliminaries.DerivedCategories.Quotient
 public import Preliminaries.Injectives.DerivedCategory.ProductsAndCoproducts
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.BrownRepresentability
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.DerivedObjectSizeSmall
+public import Preliminaries.Injectives.EtaleCohomology.SmallEtaleModuleDerivedFunctors
+public import SchemeTheory.EtaleCohomology.BaseChangeContinuous
+public import SchemeTheory.EtaleCohomology.ExtensionByZero.Basic
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Cartesian objects form a localizing subcategory
+# The quasi-coherent objects form a localizing subcategory
 
-Let `C` be a category, regarded as a site with the chaotic topology, let `O` be a presheaf of
-rings on `C` and let `bc` be derived base-change data for `O` in the sense of
-`DCAG.ModulesOnACategory.QuasiCoherentEquivalence.BaseChangeData`. Stacks 0GYW says that the
-full subcategory `QC(O)` of the derived category `D(O)` cut out by the cartesian condition
-`DCAG.ModulesOnACategory.QuasiCoherentEquivalence.IsQC bc` is strictly full, saturated,
-triangulated, and closed under arbitrary direct sums.
-
-For each morphism `a : V ⟶ U` of `Cᵒᵖ` the comparison maps assemble into a natural
-transformation `RΓ(V, -) ⋙ baseChange a ⟶ RΓ(U, -)`, and `IsQC bc` is the intersection over all
-`a` of the loci where these transformations are invertible. The four assertions are properties
-of such loci:
-
-* strict fullness and stability under retracts hold for the invertibility locus of any natural
-  transformation;
-* triangulatedness holds once both functors are triangulated and the transformation commutes
-  with the shift;
-* closure under direct sums holds once both functors preserve the direct sums in question; here
-  coproducts in `D(O)` and in `D(O(U))` exist at the module universe (Tag 079Q), and the
-  localization functor of a Grothendieck abelian category preserves direct sums (Tag 07D9).
+Let `C` be a category with the chaotic topology and `O` a presheaf of rings on `C` with derived base
+change along its restriction maps. The subcategory `QC(O)` of `D(O)` is strictly full, saturated,
+triangulated and closed under arbitrary direct sums.
 
 ## Main results
 
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isClosedUnderIsomorphisms`: `QC(O)` is a
-  strictly full subcategory.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isSaturated`: `QC(O)` is closed under
-  direct summands.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isTriangulated`: `QC(O)` is a
-  triangulated subcategory.
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isClosedUnderColimitsOfShape`: `QC(O)`
-  is closed under arbitrary direct sums.
-
-## Implementation notes
-
-The source states the four assertions for the canonical base-change data, derived extension of
-scalars along the restriction maps of `O`. Here they are stated for arbitrary base-change data
-`bc`; base-change data is determined up to canonical natural isomorphism by its adjunction, so
-specializing `bc` recovers the assertions of the source.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isClosedUnderIsomorphisms`: strict
+  fullness.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isSaturated`: saturation.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isTriangulated`: it is triangulated.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isQC_isClosedUnderColimitsOfShape`: closure
+  under direct sums.
 
 ## References
 
 * [Stacks Project, Tag 0GYW](https://stacks.math.columbia.edu/tag/0GYW)
-* [Stacks Project, Tag 0GYV](https://stacks.math.columbia.edu/tag/0GYV)
-* [Stacks Project, Tag 079Q](https://stacks.math.columbia.edu/tag/079Q)
-* [Stacks Project, Tag 07D9](https://stacks.math.columbia.edu/tag/07D9)
 -/
 
 @[expose] public section
@@ -85,49 +68,47 @@ universe w u v r j q
 
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ RingCat.{r}}
 
-/-! ### Generalities on the invertibility locus of a natural transformation -/
+/-! ### Nonzero summands of a coproduct -/
 
-/-- In a `q`-locally small preadditive category with a zero object, a direct sum has a `q`-small
+/-- In a preadditive category that is locally small in the universe `q`, a coproduct has a `q`-small
 set of nonzero summands. -/
 private lemma small_nonzero_support_of_isColimit
-    {D : Type*} [Category D] [Preadditive D] [HasZeroObject D]
-    [LocallySmall.{q} D] {J : Type j} (K : Discrete J ⥤ D)
-    (s : Cocone K) (hs : IsColimit s) :
+    {D : Type*} [Category* D] [Preadditive D] [HasZeroObject D]
+    [LocallySmall.{q} D] {J : Type j} {K : Discrete J ⥤ D}
+    {s : Cocone K} (hs : IsColimit s) :
     Small.{q} {i : J // ¬ IsZero (K.obj ⟨i⟩)} := by
   classical
-  let S := {i : J // ¬ IsZero (K.obj ⟨i⟩)}
-  let f (T : Set S) : s.pt ⟶ s.pt :=
-    hs.desc {
-      pt := s.pt
-      ι := Discrete.natTrans (fun i => if hi : ¬ IsZero (K.obj i) then
-          if (⟨i.as, hi⟩ : S) ∈ T then s.ι.app i else 0 else 0
-      )
-    }
-  have hf (T : Set S) (i : S) :
-      s.ι.app ⟨i.1⟩ ≫ f T = if i ∈ T then s.ι.app ⟨i.1⟩ else 0 := by
-    dsimp [f]
-    rw [hs.fac]
-    simp [i.2]
-  have hι (i : S) : s.ι.app ⟨i.1⟩ ≠ 0 := by
-    intro hz
-    let t : Cocone K := {
-      pt := K.obj ⟨i.1⟩
-      ι := Discrete.natTrans (fun k => if hk : k.as = i.1 then
-          eqToHom (congrArg K.obj (Discrete.ext hk)) else 0
-      )
-    }
-    have hid : s.ι.app ⟨i.1⟩ ≫ hs.desc t = 𝟙 (K.obj ⟨i.1⟩) := by
-      simp [t]
-    rw [hz, zero_comp] at hid
-    exact i.2 ((IsZero.iff_id_eq_zero _).2 hid.symm)
-  have hinj : Function.Injective f := by
-    intro T T' h
-    ext i
-    have heq : s.ι.app ⟨i.1⟩ ≫ f T = s.ι.app ⟨i.1⟩ ≫ f T' := by rw [h]
-    rw [hf, hf] at heq
-    by_cases hiT : i ∈ T <;> by_cases hiT' : i ∈ T' <;> simp_all [hι i, (hι i).symm]
-  have : Small.{q} (Set S) := small_of_injective hinj
-  exact small_of_injective (f := fun i : S => ({i} : Set S)) Set.singleton_injective
+  let e (i : {i : J // ¬ IsZero (K.obj ⟨i⟩)}) : s.pt ⟶ s.pt :=
+    hs.desc ⟨s.pt, Discrete.natTrans fun k ↦ if k.as = i.1 then s.ι.app k else 0⟩
+  refine small_of_injective (f := e) fun i i' h ↦ ?_
+  by_contra hne
+  have h₀ : s.ι.app ⟨i.1⟩ = 0 := by
+    have h₁ : s.ι.app ⟨i.1⟩ ≫ e i = s.ι.app ⟨i.1⟩ := by simp [e]
+    have h₂ : s.ι.app ⟨i.1⟩ ≫ e i' = 0 := by simp [e, Subtype.val_injective.ne hne]
+    rw [← h₁, h, h₂]
+  let t : Cocone K := ⟨K.obj ⟨i.1⟩, Discrete.natTrans fun k ↦
+    if hk : k.as = i.1 then eqToHom (congrArg K.obj (Discrete.ext hk)) else 0⟩
+  have hid : s.ι.app ⟨i.1⟩ ≫ hs.desc t = 𝟙 (K.obj ⟨i.1⟩) := by simp [t]
+  rw [h₀, zero_comp] at hid
+  exact i.2 ((IsZero.iff_id_eq_zero _).2 hid.symm)
+
+/-- A coproduct is the coproduct of its nonzero summands. -/
+private noncomputable def isColimitNonzeroSummands {D : Type*} [Category* D] [HasZeroMorphisms D]
+    {J : Type j} {K : Discrete J ⥤ D} {s : Cocone K} (hs : IsColimit s) :
+    IsColimit (s.whisker (Discrete.functor fun i : {i : J // ¬ IsZero (K.obj ⟨i⟩)} ↦
+      Discrete.mk i.1)) := by
+  classical
+  let extend (t : Cocone (Discrete.functor (fun i : {i : J // ¬ IsZero (K.obj ⟨i⟩)} ↦
+      Discrete.mk i.1) ⋙ K)) : Cocone K := ⟨t.pt, Discrete.natTrans fun k ↦
+    if h : ¬ IsZero (K.obj k) then t.ι.app ⟨k.as, h⟩ else 0⟩
+  refine ⟨fun t ↦ hs.desc (extend t), fun t k ↦ ?_, fun t m hm ↦ hs.hom_ext fun k ↦ ?_⟩
+  · refine (hs.fac (extend t) ⟨k.as.1⟩).trans ?_
+    simp [extend, k.as.2]
+  · by_cases h : IsZero (K.obj k)
+    · exact h.eq_of_src _ _
+    · rw [hs.fac]
+      refine (hm ⟨k.as, h⟩).trans ?_
+      simp [extend, h]
 
 /-! ### Shift compatibility of the comparison map -/
 
@@ -171,79 +152,48 @@ private lemma restrictionD_commShift {U V : Cᵒᵖ} (a : V ⟶ U) :
   apply localization_liftNatTrans_commShift
 
 variable (O) in
+/-- The derived restriction of scalars commutes with the shift. -/
+private noncomputable abbrev derivedRestrictionCommShift {U V : Cᵒᵖ} (a : V ⟶ U) :
+    (DRestrict.{w} O a).CommShift ℤ := by
+  dsimp [DRestrict]
+  infer_instance
+
+attribute [local instance] derivedRestrictionCommShift
+
+variable (O) in
+/-- The isomorphism by which `RΓ(U, -) ⋙ DRestrict a` extends the functor on complexes commutes with
+the shift. -/
+private lemma liftComp_iso_hom_commShift {U V : Cᵒᵖ} (a : V ⟶ U) :
+    NatTrans.CommShift (liftComp.{w} O a).iso.hom ℤ := by
+  let Ev := PresheafOfModules.evaluation.{max u v r w} O U
+  let Res := ModuleCat.restrictScalars.{max u v r w} (O.map a).hom
+  let : NatTrans.CommShift Ev.mapDerivedCategoryFactors.hom ℤ := inferInstance
+  let : NatTrans.CommShift Res.mapDerivedCategoryFactors.hom ℤ := inferInstance
+  change NatTrans.CommShift
+    ((Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight Ev.mapDerivedCategoryFactors (DRestrict.{w} O a) ≪≫
+      Functor.associator _ _ _ ≪≫
+      Functor.isoWhiskerLeft (Ev.mapHomologicalComplex (ComplexShape.up ℤ))
+        Res.mapDerivedCategoryFactors ≪≫ (Functor.associator _ _ _).symm).hom ℤ
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom]
+  infer_instance
+
+variable (O) in
 /-- The isomorphism `RGammaRestrictIso` commutes with the shift. -/
 private lemma RGammaRestrictIso_hom_commShift {U V : Cᵒᵖ} (a : V ⟶ U) :
     NatTrans.CommShift (RGammaRestrictIso.{w} O a).hom ℤ := by
-  let A := PresheafOfModules O
-  let Ev := PresheafOfModules.evaluation.{max u v r w} O U
   let EvU := PresheafOfModules.evaluation.{max u v r w} O U ⋙
     ModuleCat.restrictScalars.{max u v r w} (O.map a).hom
-  let Res := ModuleCat.restrictScalars.{max u v r w} (O.map a).hom
-  let W := HomologicalComplex.quasiIso A (ComplexShape.up ℤ)
-  let F' := RGammaRestrict.{w} O a
-  let G' := RGamma.{w} O U ⋙ DRestrict.{w} O a
-  let : (DRestrict.{w} (O := O) (U := U) (V := V) a).CommShift ℤ := by
-    dsimp [DRestrict]
-    infer_instance
-  let : NatTrans.CommShift Ev.mapDerivedCategoryFactors.hom ℤ := by infer_instance
-  let : NatTrans.CommShift Res.mapDerivedCategoryFactors.hom ℤ := by infer_instance
-  let : NatTrans.CommShift
-      (Functor.whiskerRight Ev.mapDerivedCategoryFactors.hom
-        (DRestrict.{w} (O := O) (U := U) (V := V) a)) ℤ := by
-    infer_instance
-  let : NatTrans.CommShift
-      (Functor.associator (DerivedCategory.Q (C := A)) Ev.mapDerivedCategory
-        (DRestrict.{w} (O := O) (U := U) (V := V) a)).hom ℤ := by
-    infer_instance
-  let : NatTrans.CommShift
-      (Functor.whiskerLeft (Ev.mapHomologicalComplex (ComplexShape.up ℤ))
-        Res.mapDerivedCategoryFactors.hom) ℤ := by
-    infer_instance
-  let : NatTrans.CommShift
-      (Functor.associator (Ev.mapHomologicalComplex (ComplexShape.up ℤ))
-        (DerivedCategory.Q (C := ModuleCat (O.obj U)))
-        (DRestrict.{w} (O := O) (U := U) (V := V) a)).hom ℤ := by
-    infer_instance
-  let : NatTrans.CommShift
-      (Functor.associator (Ev.mapHomologicalComplex (ComplexShape.up ℤ))
-        (Res.mapHomologicalComplex (ComplexShape.up ℤ))
-        (DerivedCategory.Q (C := ModuleCat (O.obj V)))).hom ℤ := by
-    infer_instance
-  let : F'.CommShift ℤ := by
-    dsimp [F']
-    infer_instance
-  let : G'.CommShift ℤ := by
-    dsimp [G']
-    infer_instance
-  let : NatTrans.CommShift
-      (Localization.Lifting.iso (DerivedCategory.Q (C := A)) W
-        (EvU.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-          DerivedCategory.Q (C := ModuleCat (O.obj V))) EvU.mapDerivedCategory).hom ℤ := by
+  let W := HomologicalComplex.quasiIso (PresheafOfModules O) (ComplexShape.up ℤ)
+  let L := EvU.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q
+  let : NatTrans.CommShift (Localization.Lifting.iso DerivedCategory.Q W L
+      (RGamma.{w} O U ⋙ DRestrict.{w} O a)).hom ℤ := liftComp_iso_hom_commShift.{w} O a
+  let : NatTrans.CommShift (Localization.Lifting.iso DerivedCategory.Q W L
+      (RGammaRestrict.{w} O a)).hom ℤ := by
     change NatTrans.CommShift EvU.mapDerivedCategoryFactors.hom ℤ
     infer_instance
-  let : NatTrans.CommShift
-      (Localization.Lifting.iso (DerivedCategory.Q (C := A)) W
-        (EvU.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-          DerivedCategory.Q (C := ModuleCat (O.obj V))) G').hom ℤ := by
-    change NatTrans.CommShift
-      (((Functor.associator _ _ _).symm ≪≫
-        Functor.isoWhiskerRight Ev.mapDerivedCategoryFactors
-          (DRestrict.{w} (O := O) (U := U) (V := V) a) ≪≫
-        Functor.associator _ _ _ ≪≫
-        Functor.isoWhiskerLeft
-          (Ev.mapHomologicalComplex (ComplexShape.up ℤ))
-          (ModuleCat.restrictScalars.{max u v r w} (O.map a).hom).mapDerivedCategoryFactors ≪≫
-        (Functor.associator _ _ _).symm).hom) ℤ
-    simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-      Functor.isoWhiskerLeft_hom]
-    infer_instance
-  change NatTrans.CommShift
-    (Localization.liftNatTrans (DerivedCategory.Q (C := A)) W
-      (EvU.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := ModuleCat (O.obj V)))
-      (EvU.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := ModuleCat (O.obj V)))
-      F' G' (𝟙 _)) ℤ
+  change NatTrans.CommShift (Localization.liftNatTrans DerivedCategory.Q W L L
+    (RGammaRestrict.{w} O a) (RGamma.{w} O U ⋙ DRestrict.{w} O a) (𝟙 _)) ℤ
   apply localization_liftNatTrans_commShift
 
 variable (O) in
@@ -255,18 +205,12 @@ private lemma restrictionMapNatTrans_commShift {U V : Cᵒᵖ} (a : V ⟶ U) :
     RGammaRestrictIso_hom_commShift.{w} O a
   exact NatTrans.CommShift.comp (A := ℤ) (restrictionD.{w} O a) (RGammaRestrictIso.{w} O a).hom
 
-/-- Derived restriction of scalars commutes with the shift. -/
-private noncomputable abbrev derivedRestrictionCommShift {U V : Cᵒᵖ} (a : V ⟶ U) :
-    (DRestrict.{w} O a).CommShift ℤ := by
-  dsimp [DRestrict]
-  infer_instance
-
 /-- Derived base change commutes with the shift. -/
 private noncomputable abbrev derivedBaseChangeCommShift (bc : BaseChangeData.{w} O)
     {U V : Cᵒᵖ} (a : V ⟶ U) : (bc.baseChange a).CommShift ℤ :=
   (bc.baseChangeAdj a).leftAdjointCommShift ℤ
 
-attribute [local instance] derivedRestrictionCommShift derivedBaseChangeCommShift
+attribute [local instance] derivedBaseChangeCommShift
 
 /-- The comparison transformation commutes with the shift. -/
 private lemma comparisonNatTrans_commShift (bc : BaseChangeData.{w} O)
@@ -292,10 +236,10 @@ private lemma comparisonNatTrans_commShift (bc : BaseChangeData.{w} O)
   let : NatTrans.CommShift τ ℤ := restrictionMapNatTrans_commShift.{w} O a
   exact Adjunction.natTrans_commShift_of_homEquiv_symm ℤ adj H K τ _ fun _ ↦ rfl
 
-/-! ### Grothendieck abelianness of the categories in play -/
+/-! ### Coproducts in derived categories -/
 
 /-- The localization functor to the derived category of a Grothendieck abelian category
-preserves direct sums, for any model of the derived category (Tag 07D9). -/
+preserves direct sums, for any model of the derived category. -/
 private lemma derivedCategoryQ_preservesCoproducts
     (A : Type*) [Category A] [Abelian A] [HasDerivedCategory A]
     [IsGrothendieckAbelian.{q} A] (I : Type q) :
@@ -323,15 +267,14 @@ private theorem mapDerivedCategory_preservesDiscreteColimits
   have : PreservesColimitsOfShape (Discrete J)
       (DerivedCategory.Q (C := A) ⋙ F.mapDerivedCategory) :=
     (preservesColimitsOfShape_iff_of_natIso F.mapDerivedCategoryFactors).2 inferInstance
-  exact preservesColimitsOfShape_discrete_of_essSurj_comp
+  exact CategoryTheory.Limits.preservesColimitsOfShape_discrete_of_essSurj_comp
     (DerivedCategory.Q (C := A)) F.mapDerivedCategory J
 
-/-! ### The four assertions of Stacks 0GYW -/
+/-! ### The subcategory `QC(O)` -/
 
 variable (bc : BaseChangeData.{w} O)
 
-/-- **Stacks 0GYW**, strict fullness: the cartesian objects form a subcategory of `D(O)` closed
-under isomorphisms. -/
+/-- [Stacks, Tag 0GYW], strict fullness: `QC(O)` is closed under isomorphisms. -/
 @[stacks 0GYW "strictly full"]
 instance isQC_isClosedUnderIsomorphisms :
     ObjectProperty.IsClosedUnderIsomorphisms (IsQC.{w} bc) :=
@@ -347,14 +290,14 @@ instance isQC_isClosedUnderIsomorphisms :
     exact IsIso.of_isIso_comp_left
       ((bc.baseChange a).map ((RGamma.{w} O V).map e.hom)) (comparison.{w} bc a K')⟩
 
-/-- The cartesian objects are stable under retracts. -/
+/-- The objects of `QC(O)` are stable under retracts. -/
 private lemma isQC_stableUnderRetracts :
     CategoryTheory.ObjectProperty.IsStableUnderRetracts (IsQC.{w} bc) := by
-  refine ⟨fun {K K'} rt hK' => ?_⟩
+  refine ⟨fun {K K'} rt hK' ↦ ?_⟩
   change ∀ {U V : Cᵒᵖ} (a : V ⟶ U), IsIso (comparison.{w} bc a K)
-  exact fun a => isIso_app_of_retract (comparisonNatTrans.{w} bc a) rt (hK' a)
+  exact fun a ↦ isIso_app_of_retract (comparisonNatTrans.{w} bc a) rt (hK' a)
 
-/-- **Stacks 0GYW**, saturation: a direct summand of a cartesian object is cartesian. -/
+/-- [Stacks, Tag 0GYW], saturation: a direct summand of an object of `QC(O)` is in `QC(O)`. -/
 @[stacks 0GYW "saturated"]
 instance isQC_isSaturated : ObjectProperty.IsSaturated (IsQC.{w} bc) :=
   letI : CategoryTheory.ObjectProperty.IsStableUnderRetracts (IsQC.{w} bc) :=
@@ -364,7 +307,7 @@ instance isQC_isSaturated : ObjectProperty.IsSaturated (IsQC.{w} bc) :=
 /-- For each `a`, the objects at which the comparison map at `a` is invertible form a triangulated
 subcategory of `D(O)`. -/
 private lemma isIso_comparisonNatTrans_isTriangulated {U V : Cᵒᵖ} (a : V ⟶ U) :
-    ObjectProperty.IsTriangulated (fun K => IsIso ((comparisonNatTrans.{w} bc a).app K)) := by
+    ObjectProperty.IsTriangulated (fun K ↦ IsIso ((comparisonNatTrans.{w} bc a).app K)) := by
   let F := RGamma.{w} O V ⋙ bc.baseChange a
   let G := RGamma.{w} O U
   let : F.CommShift ℤ := by dsimp [F]; infer_instance
@@ -375,110 +318,63 @@ private lemma isIso_comparisonNatTrans_isTriangulated {U V : Cᵒᵖ} (a : V ⟶
     CategoryTheory.Adjunction.IsTriangulated.mk'' (bc.baseChangeAdj a)
   exact isIso_app_isTriangulated F G (comparisonNatTrans.{w} bc a)
 
-/-- **Stacks 0GYW**, triangulatedness: the cartesian objects form a triangulated subcategory of
-`D(O)`. -/
+/-- [Stacks, Tag 0GYW]: `QC(O)` is a triangulated subcategory of `D(O)`. -/
 @[stacks 0GYW "triangulated"]
 instance isQC_isTriangulated : ObjectProperty.IsTriangulated (IsQC.{w} bc) := by
   let P : ObjectProperty (DMod.{w} O) :=
-    fun K => ∀ {U V : Cᵒᵖ} (a : V ⟶ U), IsIso (comparison.{w} bc a K)
+    fun K ↦ ∀ {U V : Cᵒᵖ} (a : V ⟶ U), IsIso (comparison.{w} bc a K)
   change ObjectProperty.IsTriangulated P
   refine {
-    exists_zero := ⟨0, isZero_zero _, fun a => ?_⟩
-    isStableUnderShiftBy := fun n => ⟨fun K hK _ _ a => ?_⟩
-    ext₂' := fun T hT h₁ h₃ => ⟨T.obj₂, fun a => ?_, ⟨Iso.refl _⟩⟩ }
+    exists_zero := ⟨0, isZero_zero _, fun a ↦ ?_⟩
+    isStableUnderShiftBy := fun n ↦ ⟨fun K hK _ _ a ↦ ?_⟩
+    ext₂' := fun T hT h₁ h₃ ↦ ⟨T.obj₂, fun a ↦ ?_, ⟨Iso.refl _⟩⟩ }
   all_goals
     have := isIso_comparisonNatTrans_isTriangulated.{w} bc a
     have := isIso_app_isClosedUnderIsomorphisms (comparisonNatTrans.{w} bc a)
   · simpa [comparisonNatTrans] using
-      ObjectProperty.prop_of_isZero (fun K => IsIso ((comparisonNatTrans.{w} bc a).app K))
+      ObjectProperty.prop_of_isZero (fun K ↦ IsIso ((comparisonNatTrans.{w} bc a).app K))
         (isZero_zero _)
-  · exact ObjectProperty.le_shift (P := fun K => IsIso ((comparisonNatTrans.{w} bc a).app K)) n K
+  · exact ObjectProperty.le_shift (P := fun K ↦ IsIso ((comparisonNatTrans.{w} bc a).app K)) n K
       (hK a)
   · exact ObjectProperty.ext_of_isTriangulatedClosed₂
-      (fun K => IsIso ((comparisonNatTrans.{w} bc a).app K)) T hT (h₁ a) (h₃ a)
+      (fun K ↦ IsIso ((comparisonNatTrans.{w} bc a).app K)) T hT (h₁ a) (h₃ a)
 
-/-- **Stacks 0GYW**, direct sums: a direct sum of cartesian objects, indexed by an arbitrary
-type, is cartesian. -/
+/-- The derived sections over an object preserve small coproducts. -/
+private lemma preservesCoproducts_RGamma (U : Cᵒᵖ) (I : Type (max u v r w)) :
+    PreservesColimitsOfShape (Discrete I) (RGamma.{w} O U) := by
+  have : IsGrothendieckAbelian.{max u v r w} (ModuleCat.{max u v r w} (O.obj U)) :=
+    DCAG.EtaleCohomology.moduleCat_isGrothendieckAbelian.{r, max u v r w} (O.obj U)
+  have : PreservesColimitsOfShape (Discrete I)
+      (DerivedCategory.Q (C := PresheafOfModules.{max u v r w} O)) :=
+    derivedCategoryQ_preservesCoproducts _ I
+  exact mapDerivedCategory_preservesDiscreteColimits (PresheafOfModules.evaluation O U) I
+
+/-- The comparison map at a small coproduct is an isomorphism if it is one at every summand. -/
+private lemma isIso_comparison_of_isColimit {I : Type (max u v r w)} {K : Discrete I ⥤ DMod.{w} O}
+    {s : Cocone K} (hs : IsColimit s) {U V : Cᵒᵖ} (a : V ⟶ U)
+    (h : ∀ i, IsIso (comparison.{w} bc a (K.obj i))) : IsIso (comparison.{w} bc a s.pt) := by
+  let η := comparisonNatTrans.{w} bc a
+  have : HasColimit K := ⟨s, hs⟩
+  have := preservesCoproducts_RGamma.{w} (O := O) V I
+  have := preservesCoproducts_RGamma.{w} (O := O) U I
+  have : (bc.baseChange a).IsLeftAdjoint := (bc.baseChangeAdj a).isLeftAdjoint
+  have hcol : IsIso (η.app (colimit K)) :=
+    DCAG.DerivedCategoryComparisons.isIso_app_colimit_of_preserves _ _ η K h
+  exact (NatTrans.isIso_app_iff_of_iso η
+    ((colimit.isColimit K).coconePointUniqueUpToIso hs)).1 hcol
+
+/-- [Stacks, Tag 0GYW], direct sums: a direct sum of objects of `QC(O)`, over any index type, is in
+`QC(O)`. -/
 @[stacks 0GYW "arbitrary direct sums"]
 instance isQC_isClosedUnderColimitsOfShape (J : Type j) :
     ObjectProperty.IsClosedUnderColimitsOfShape (IsQC.{w} bc) (Discrete J) := by
-  classical
-  let P : ObjectProperty (DMod.{w} O) :=
-    fun K => ∀ {U V : Cᵒᵖ} (a : V ⟶ U), IsIso (comparison.{w} bc a K)
-  change ObjectProperty.IsClosedUnderColimitsOfShape P (Discrete J)
-  refine ⟨?_⟩
-  intro X hX
-  obtain ⟨p⟩ := hX
-  let K := p.diag
-  let s : Cocone K := Cocone.mk X p.ι
-  let : HasColimit K := ⟨s, p.isColimit⟩
-  let S := {i : J // ¬ IsZero (K.obj (Discrete.mk i))}
-  let KS : Discrete S ⥤ DMod.{w} O :=
-    Discrete.functor (fun i => K.obj (Discrete.mk i.1))
-  let cS : Cocone KS := {
-    pt := X
-    ι := Discrete.natTrans (fun i => p.ι.app (Discrete.mk i.as.1))
-  }
-  let extendCocone (t : Cocone KS) : Cocone K := {
-    pt := t.pt
-    ι := Discrete.natTrans (fun i => if hi : ¬ IsZero (K.obj i) then
-      t.ι.app (Discrete.mk ⟨i.as, hi⟩) else 0)
-  }
-  have hcS : IsColimit cS := by
-    refine ⟨(fun t => p.isColimit.desc (extendCocone t)), ?_, ?_⟩
-    · intro t i
-      have hfac := p.isColimit.fac (extendCocone t) (Discrete.mk i.as.1)
-      simpa [cS, extendCocone, i.as.2] using hfac
-    · intro t m hm
-      apply p.isColimit.hom_ext
-      intro i
-      by_cases hi : ¬ IsZero (K.obj i)
-      · have hmi := hm (Discrete.mk ⟨i.as, hi⟩)
-        change p.ι.app i ≫ m = p.ι.app i ≫ p.isColimit.desc (extendCocone t)
-        rw [p.isColimit.fac]
-        simpa [extendCocone, cS, hi] using hmi
-      · exact (not_not.mp hi).eq_of_src _ _
-  let : LocallySmall.{max u v r w} (DMod.{w} O) := inferInstance
-  let : Small.{max u v r w} S :=
-    small_nonzero_support_of_isColimit (K := K) s p.isColimit
-  let I := Shrink.{max u v r w} S
-  let e : Discrete I ≌ Discrete S := Discrete.equivalence ((equivShrink S).symm)
-  let KI := e.functor ⋙ KS
-  let cI := cS.whisker e.functor
-  have hcI : IsColimit cI := hcS.whiskerEquivalence e
-  let : HasColimit KI := ⟨cI, hcI⟩
-  change ∀ {U V : Cᵒᵖ} (a : V ⟶ U), IsIso (comparison.{w} bc a X)
-  intro U V a
-  let η := comparisonNatTrans.{w} bc a
-  let F := RGamma.{w} O V ⋙ bc.baseChange a
-  let G := RGamma.{w} O U
-  have hmod (W : Cᵒᵖ) :
-      IsGrothendieckAbelian.{max u v r w} (ModuleCat.{max u v r w} (O.obj W)) :=
-    DCAG.EtaleCohomology.moduleCat_isGrothendieckAbelian.{r, max u v r w} (O.obj W)
-  let := hmod U
-  let := hmod V
-  let : PreservesColimitsOfShape (Discrete I)
-      (DerivedCategory.Q.{max u v r w} (C := PresheafOfModules.{max u v r w} O)) :=
-    derivedCategoryQ_preservesCoproducts _ I
-  let : PreservesColimitsOfShape (Discrete I) (RGamma.{w} O V) := by
-    dsimp [RGamma]
-    exact mapDerivedCategory_preservesDiscreteColimits
-      (PresheafOfModules.evaluation.{max u v r w} O V) I
-  let : PreservesColimitsOfShape (Discrete I) (RGamma.{w} O U) := by
-    dsimp [RGamma]
-    exact mapDerivedCategory_preservesDiscreteColimits
-      (PresheafOfModules.evaluation.{max u v r w} O U) I
-  let : (bc.baseChange a).IsLeftAdjoint := (bc.baseChangeAdj a).isLeftAdjoint
-  let : PreservesColimit KI F := by dsimp [F]; infer_instance
-  let : PreservesColimit KI G := by dsimp [G]; infer_instance
-  have hcol : IsIso (η.app (colimit KI)) :=
-    DCAG.DerivedCategoryComparisons.isIso_app_colimit_of_preserves F G η KI
-      (fun i => (p.prop_diag_obj (Discrete.mk (e.functor.obj i).as.1)) a)
-  let eX : colimit KI ≅ X := hcI.coconePointUniqueUpToIso (colimit.isColimit KI) |>.symm
-  have : IsIso (F.map eX.hom ≫ η.app X) := by
-    rw [η.naturality eX.hom]
-    infer_instance
-  exact IsIso.of_isIso_comp_left (F.map eX.hom) (η.app X)
+  refine ⟨fun X ⟨p⟩ U V a ↦ ?_⟩
+  have : Small.{max u v r w} {i : J // ¬ IsZero (p.diag.obj ⟨i⟩)} :=
+    small_nonzero_support_of_isColimit p.isColimit
+  let e := Discrete.equivalence
+    (equivShrink.{max u v r w} {i : J // ¬ IsZero (p.diag.obj ⟨i⟩)}).symm
+  exact isIso_comparison_of_isColimit.{w} bc
+    ((isColimitNonzeroSummands p.isColimit).whiskerEquivalence e) a fun _ ↦ p.prop_diag_obj _ a
 
 end DCAG.ModulesOnACategory.QuasiCoherentEquivalence
 

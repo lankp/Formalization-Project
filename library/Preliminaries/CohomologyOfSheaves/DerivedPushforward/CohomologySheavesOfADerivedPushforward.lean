@@ -2,46 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/CohomologySheavesOfADerivedPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.LerayForDerivedSections
+public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphism
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Cohomology sheaves of an unbounded derived pushforward
+# The cohomology sheaves of a derived pushforward
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces and let `K` be an object of the
-unbounded derived category `D(𝒪_X)`. Then the `i`-th cohomology sheaf of `Rf_* K` is the sheaf
-associated to the presheaf
-
-`V ↦ H^i(f⁻¹ V, K) = H^i(V, Rf_* K)`.
-
-The presheaf is `derivedPreimageCohomologyPresheaf`, the degree-`i` cohomology of the derived
-sections of `Rf_* K` over all opens of `Y`, with its restriction maps. All three statements below
-are natural isomorphisms of functors on `D(𝒪_X)`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. For `K` in `D(O_X)`, the `i`-th
+cohomology sheaf of `Rf_* K` is the sheaf associated to the presheaf `V ↦ H^i(f⁻¹ V, K)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.UnboundedHigherDirectImage.derivedPreimageCohomologyPresheaf`: the presheaf
-  `V ↦ H^i(f⁻¹ V, K)` on `Y`, with its restriction maps.
-
-## Main results
-
-* `DCAG.Cohomology.UnboundedHigherDirectImage.preimageCohomologyIso`: the displayed equality
-  `H^i(f⁻¹ V, K) = H^i(V, Rf_* K)`, as a natural isomorphism in `K`.
-* `DCAG.Cohomology.UnboundedHigherDirectImage.preimageCohomologyEvaluationIso`: the value of
-  `derivedPreimageCohomologyPresheaf` on an open `V` is `H^i(f⁻¹ V, K)`.
-* `DCAG.Cohomology.UnboundedHigherDirectImage.higherDirectImageIsoSheafifyPreimageCohomology`:
-  the `i`-th cohomology sheaf of `Rf_* K` is the sheafification of that presheaf.
+* `DCAG.Cohomology.UnboundedHigherDirectImage.derivedPreimageCohomologyPresheaf`: the presheaf.
+* `DCAG.Cohomology.UnboundedHigherDirectImage.higherDirectImageIsoSheafifyPreimageCohomology`: the
+  isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 0D5X](https://stacks.math.columbia.edu/tag/0D5X)
-* [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
-* [Stacks Project, Tag 0BKJ](https://stacks.math.columbia.edu/tag/0BKJ)
 -/
 
 @[expose] public noncomputable section
@@ -58,8 +42,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Sheaves of modules on a ringed space form a Grothendieck abelian category, in the module
-universe of the space. -/
+/-- The sheaves of modules on a ringed space form a Grothendieck abelian category. -/
 @[ega "0 12.4.1" "more general"]
 local instance isGrothendieckAbelian_moduleSheaves (Y : RingedSpace.{u, u}) :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u} (structureSheafRing Y)) :=
@@ -67,7 +50,7 @@ local instance isGrothendieckAbelian_moduleSheaves (Y : RingedSpace.{u, u}) :
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The presheaf `V ↦ H^i(f⁻¹ V, K)` on `Y`, together with its restriction maps: the degree-`i`
+/-- The presheaf `V ↦ H^i(f⁻¹ V, K)` on `Y`. It is reducible since it only abbreviates the
 cohomology presheaf of `Rf_* K`. -/
 abbrev derivedPreimageCohomologyPresheaf
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) (i : ℤ) :

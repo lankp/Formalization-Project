@@ -58,8 +58,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -87,8 +85,9 @@ theorem nonempty_upperTimes_structureQcObj_iso {W C P P' : AlgebraicSpaces B S h
     (Mates.torIndep_iff.2 <| Space.torIndependent_of_isFlat_left f₀.hom g₀.hom hfl)
   have := DCAG.BaseChange.isIso_upperTimesBeta_app_of_isProper sq' hP hP' hπ hfl
     (isNoethSepFpHom_of_isProperHom hC hP hπ).finitePresentation hθ (structureQcObj P)
-  have : IsIso (betaStructure sq' hθ) :=
-    IsIso.comp_isIso' this
+  have : IsIso (betaStructure sq' hθ) := by
+    rw [betaStructure_eq]
+    exact IsIso.comp_isIso' this
       (((upperTimes f' hq').mapIso (pullStructureQcIso g)).isIso_hom)
   exact ⟨((Dqc W).ι.mapIso (asIso (betaStructure sq' hθ))).symm ≪≫ (pull g').mapIso e ≪≫
     ((pull g').commShiftIso (1 : ℤ)).app _ ≪≫
@@ -141,14 +140,17 @@ theorem isRightAdjoint_resFunctor_transformOver (K : (Dqc (pullback π π)).Full
   obtain ⟨κ⟩ := nonempty_leftAdjointKernel_iso_rightAdjointKernel π hP hπ hfl hq e hp₁ hp₂ adjZ K
   have hL (A : (Dqc C).FullSubcategory) (hA : DbCoh C A.obj) : DbCoh C (L.obj A).obj :=
     dbCoh_obj_of_rightAdjointKernel π π hP hπ hπ K hKpc h₂ hp₂ adjZ L
-      (Functor.isoWhiskerLeft ((Dqc C).ι ⋙ pull (pullback.snd π π)) (Functor.isoWhiskerRight
-        ((tensor (pullback π π)).flip.mapIso ((Dqc _).ι.mapIso κ)) (push (pullback.fst π π)))) A hA
+      (BaseChange.transformCompιIso _ _ _ _ _ ≪≫ Functor.isoWhiskerLeft (Dqc C).ι
+        (spanTransformMapIso _ _ ((Dqc _).ι.mapIso κ))) A hA
   let i : (DbCoh C).FullSubcategory ⥤ (Dqc C).FullSubcategory :=
     ObjectProperty.ιOfLE (dbCoh_le_dqc (X := C))
   let L' : (DbCoh C).FullSubcategory ⥤ (DbCoh C).FullSubcategory :=
     (DbCoh C).lift (i ⋙ L ⋙ (Dqc C).ι) fun A ↦ hL (i.obj A) A.property
   have hi : i.FullyFaithful := ObjectProperty.fullyFaithfulιOfLE _
-  exact (adj.restrictFullyFaithful (L := L') hi hi (Iso.refl _) (Iso.refl _)).isRightAdjoint
+  let c : i ⋙ F ≅ Mates.resFunctor (transformOver π π K.obj) hT ⋙ i :=
+    ((Dqc C).fullyFaithfulι.whiskeringRight _).preimageIso
+      (Functor.isoWhiskerLeft i (BaseChange.transformCompιIso _ _ hp₂.qc hp₂.qs K))
+  exact (adj.restrictFullyFaithful (L := L') hi hi (Iso.refl _) c).isRightAdjoint
 
 include e in
 /-- `Hom(Rπ_*F, 𝒪_P) = 0` for `F ∈ D_qc(C)` with `Hom(F, 𝒪_C[1]) = 0`, if `π^×𝒪_P ≅ 𝒪_C[1]`: by

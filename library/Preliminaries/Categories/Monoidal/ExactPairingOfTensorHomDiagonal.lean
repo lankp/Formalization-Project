@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ExactPairingOfTensorHomDiagonal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -45,7 +46,7 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] (H : Cᵒᵖ ⥤ C �
 /-- The tensor–Hom diagonal `E ⊗ H(E, 𝟙) ⟶ H(E, E)` at the unit, followed by `H(E, ρ_E)`. -/
 def unitTensorHomDiagonal (E : C) :
     E ⊗ (H.obj (op E)).obj (𝟙_ C) ⟶ (H.obj (op E)).obj E :=
-  leftTensorHomDiagonal (curriedTensor C) H adj (fun A B D => α_ A B D) E E (𝟙_ C) ≫
+  leftTensorHomDiagonal (curriedTensor C) H adj (fun A B D ↦ α_ A B D) E E (𝟙_ C) ≫
     (H.obj (op E)).map (ρ_ E).hom
 
 /-- The adjoint of `f : A ⊗ X ⟶ K`, whiskered by `X` and followed by the counit, is `f`. -/
@@ -53,13 +54,13 @@ private theorem whiskerRight_homEquiv_comp_counit {X K A : C} (f : A ⊗ X ⟶ K
     (adj X).homEquiv A K f ▷ X ≫ (adj X).counit.app K = f :=
   ((adj X).homEquiv_counit (g := (adj X).homEquiv A K f)).symm.trans (Equiv.symm_apply_apply _ _)
 
-/-- **The diagonal followed by the counit is the evaluation of the second factor**:
-`(t ▷ E) ≫ ε_E = α ≫ (E ◁ ε_𝟙) ≫ ρ_E`. -/
+/-- The map `t : E ⊗ H(E, 𝟙) ⟶ H(E, E)` followed by the counit is the evaluation of the second
+factor: `(t ▷ E) ≫ ε_E = α ≫ (E ◁ ε_𝟙) ≫ ρ_E`. -/
 theorem whiskerRight_unitTensorHomDiagonal_comp_counit (E : C) :
     unitTensorHomDiagonal H adj E ▷ E ≫ (adj E).counit.app E =
       (α_ E ((H.obj (op E)).obj (𝟙_ C)) E).hom ≫ E ◁ (adj E).counit.app (𝟙_ C) ≫
         (ρ_ E).hom := by
-  have h1 : leftTensorHomDiagonal (curriedTensor C) H adj (fun A B D => α_ A B D) E E (𝟙_ C) ▷ E ≫
+  have h1 : leftTensorHomDiagonal (curriedTensor C) H adj (fun A B D ↦ α_ A B D) E E (𝟙_ C) ▷ E ≫
       (adj E).counit.app (E ⊗ 𝟙_ C) = (α_ E ((H.obj (op E)).obj (𝟙_ C)) E).hom ≫
         E ◁ (adj E).counit.app (𝟙_ C) :=
     whiskerRight_homEquiv_comp_counit H adj _
@@ -70,7 +71,7 @@ theorem whiskerRight_unitTensorHomDiagonal_comp_counit (E : C) :
   rw [h2]
   rw [← Category.assoc, h1, Category.assoc]
 
-variable (E : C) [IsIso (leftTensorHomDiagonal (curriedTensor C) H adj (fun A B D => α_ A B D) E E
+variable (E : C) [IsIso (leftTensorHomDiagonal (curriedTensor C) H adj (fun A B D ↦ α_ A B D) E E
   (𝟙_ C))]
 
 /-- The diagonal `E ⊗ H(E, 𝟙) ⟶ H(E, E)` is invertible. -/
@@ -131,9 +132,8 @@ theorem tensorHomDiagonalEvaluation_coevaluation :
     tensorHomDiagonalCoevaluation_evaluation]
   exact (reassoc_of% (unitors_structural ((H.obj (op E)).obj (𝟙_ C)) E)) _
 
-/-- **A left dual from an invertible tensor–Hom diagonal**: if `E ⊗ H(E, 𝟙) ⟶ H(E, E ⊗ 𝟙)` is
-invertible, then `H(E, 𝟙)` is a left dual of `E`, with evaluation the counit
-`H(E, 𝟙) ⊗ E ⟶ 𝟙`. -/
+/-- If `E ⊗ H(E, 𝟙) ⟶ H(E, E ⊗ 𝟙)` is an isomorphism, then `H(E, 𝟙)` is a left dual of `E`, with the
+counit `H(E, 𝟙) ⊗ E ⟶ 𝟙` as evaluation. -/
 @[instance_reducible]
 def exactPairingOfIsIsoLeftTensorHomDiagonal : ExactPairing E ((H.obj (op E)).obj (𝟙_ C)) where
   coevaluation' := tensorHomDiagonalCoevaluation H adj E

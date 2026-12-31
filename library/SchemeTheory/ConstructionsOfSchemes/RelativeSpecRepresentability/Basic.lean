@@ -2,51 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeSpecRepresentability/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpec.QuasicoherentSquare
 
 /-!
 # The relative spectrum over an affine base
 
-Let `X` be a scheme and let `A` be a quasi-coherent sheaf of commutative `𝒪_X`-algebras. The
-relative spectrum of `A` is described by the functor sending a test scheme `T` to the set of
-pairs `(f, φ)` consisting of a morphism `f : T ⟶ X` and an `𝒪_X`-algebra morphism
-`φ : A ⟶ f_* 𝒪_T`. This file proves that when `X` is affine this functor is represented by the
-spectrum of the ring `A(X)` of global sections of `A`.
+Let `X` be an affine scheme and let `A` be a quasi-coherent sheaf of commutative `𝒪_X`-algebras. The
+functor that sends a scheme `T` to the set of pairs of a morphism `f : T ⟶ X` and a morphism of
+`𝒪_X`-algebras `A ⟶ f_* 𝒪_T` is represented by the spectrum of `A(X)`.
 
 ## Main definitions
 
-* `DCAG.RelativeSpec.affineHomEquiv` identifies morphisms into an affine scheme with ring
-  maps on global sections.
-
-## Implementation notes
-
-The content is the bijection `pairEquivRingHom`, between the pairs `(f, φ)` over `T` and the
-ring maps `A(X) ⟶ Γ(T, ⊤)`; it is then composed with the Spec-Γ adjunction in the form
-`specHomEquiv`.
-
-Both directions of that bijection rest on one localization fact. Since `A` is quasi-coherent
-and `X` is affine, the restriction map `A(X) ⟶ A(X_a)` to a basic open exhibits `A(X_a)` as the
-localization of `A(X)` away from the image of `a`: this is
-`AlgebraSheaf.isLocalization_sections_basicOpen`, obtained from
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ` through
-`isLocalizedModule_iff_isLocalization`. Consequently a morphism `A ⟶ f_* 𝒪_T` is determined by
-its component on global sections (`AlgebraSheaf.sheafHom_ext`), and conversely a ring map
-`χ : A(X) ⟶ Γ(T, ⊤)` compatible with `f` extends to one: on the basic open `X_a` the composite
-of `χ` with restriction to `f⁻¹ X_a` sends the image of `a` to a unit, because
-`f⁻¹ X_a = T_{f^♯ a}`, so it factors uniquely through the localization `A(X_a)`. These
-components are natural in `a`, and `TopCat.Sheaf.restrictHomEquivHom` extends them from the
-basis of basic opens to all opens.
-
-Recovering the component on global sections from the components on basic opens uses
-`X.basicOpen 1 = ⊤`: the restriction `Γ(T, ⊤) ⟶ Γ(T, f⁻¹ X_1)` is then an isomorphism, with
-inverse the restriction in the other direction, so it can be cancelled.
+* `DCAG.RelativeSpec.affineHomEquiv`: Morphisms of schemes `T ⟶ X` into an affine scheme `X` are the
+  same thing as ring maps `Γ(X, ⊤) ⟶ Γ(T, ⊤)` on global sections.
 
 ## References
 
@@ -162,8 +135,8 @@ noncomputable abbrev res (U : X.Opens) : A.sections ⊤ ⟶ A.sections U :=
 noncomputable abbrev unitTop : Γ(X, ⊤) ⟶ A.sections ⊤ := A.hom.hom.app (op ⊤)
 
 /-- For a quasi-coherent algebra sheaf over an affine scheme, the sections over the basic open
-of `a` are the localization of the global sections away from the image of `a`. -/
-@[ega "I 9.6.2" "partial"]
+of `a` are the localization of the global sections away from the image of `a`. See also
+[EGA, I 9.6.2]. -/
 theorem isLocalization_sections_basicOpen [A.IsQuasicoherent] [IsAffine X] (a : Γ(X, ⊤)) :
     letI := A.algebraSections ⊤
     letI := A.algebraRestrict (le_top : X.basicOpen a ≤ ⊤)
@@ -180,8 +153,7 @@ theorem isLocalization_sections_basicOpen [A.IsQuasicoherent] [IsAffine X] (a : 
       (rfl : X.basicOpen a = X.basicOpen a) le_top
   have e : Submonoid.powers (A.unitTop.hom a)
       = Algebra.algebraMapSubmonoid (A.sections ⊤) (Submonoid.powers a) := by
-    rw [Algebra.algebraMapSubmonoid, Submonoid.map_powers]
-    rfl
+    exact (Submonoid.map_powers _ a).symm
   change IsLocalization (Submonoid.powers (A.unitTop.hom a)) _
   rw [e]
   exact isLocalizedModule_iff_isLocalization.mp key
@@ -228,5 +200,3 @@ theorem res_comp_sectionsLift [A.IsQuasicoherent] [IsAffine X] (a : Γ(X, ⊤))
 end AlgebraSheaf
 
 end DCAG.RelativeSpec
-
-end

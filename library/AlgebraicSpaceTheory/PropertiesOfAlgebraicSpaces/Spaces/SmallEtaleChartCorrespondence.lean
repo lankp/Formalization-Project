@@ -2,59 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartCorrespondence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleToposMorphism
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Maps of sheaves along a morphism of algebraic spaces
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, let `F` be a sheaf of sets on the small étale site of `X` and `G` one on the small
-étale site of `Y`. Three sets are canonically in bijection: the maps `G ⟶ f_{small, *}F`, the
-maps `f_{small}^{-1}G ⟶ F`, and the `f`-maps `G ⟶ F` — the families of maps of sections
-`G(V) ⟶ F(U)` indexed by the commutative diagrams of étale scheme charts over `f`, compatible
-with further étale restriction of both charts. This file constructs those bijections.
+# Diagrams of charts and arrows into a base change
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartDiagramOfBaseChangeArrow` and
-  `AlgebraicGeometry.Space.baseChangeArrowOfChartDiagram` are the two directions of the
-  identification of arrows into the cartesian base change `X ×_Y V` with commutative diagrams of
-  étale scheme charts.
-* `AlgebraicGeometry.Space.fMapDescendedSection` is the section of the direct image attached
-  to an `f`-map, `AlgebraicGeometry.Space.descendedHomPresheaf` the resulting map of
-  presheaves — the presheaf of sections on `Y` need not be a sheaf — and
-  `AlgebraicGeometry.Space.descendedHom` the map of sheaves it is when that presheaf is one;
-  `AlgebraicGeometry.Space.fMapOfPushforwardHom` is the inverse construction and
-  `AlgebraicGeometry.Space.descendedHomEquiv` the bijection they make up, for a sheaf on the
-  small étale site of `X` presented as the restriction of a spaces-étale sheaf.
+* `AlgebraicGeometry.Space.chartDiagramOfBaseChangeArrow`: the diagram of charts over `f` of an
+  arrow from a chart `U` of `X` to `X ×_Y V`.
+* `AlgebraicGeometry.Space.baseChangeArrowOfChartDiagram`: the arrow `U ⟶ X ×_Y V` of a diagram of
+  charts over `f`.
 
-## Implementation notes
+## Main results
 
-The sheaves here are valued in `Type (u + 1)`, the universe of the objects of the two étale
-sites. Consequently `AlgebraicGeometry.Space.comparisonRestriction` is a second instantiation of
-`AlgebraicGeometry.Space.smallEtaleComparisonRestriction`, which is pinned to the universe
-`Type u` of the structure rings, and `AlgebraicGeometry.Space.comparisonSectionsIso` is, for an
-arbitrary sheaf, the pointwise-limit description of the sections of the direct image that
-`AlgebraicGeometry.Space.chartIsLimit` gives for the structure sheaf.
-
-`AlgebraicGeometry.Space.descendedHomEquiv` is stated relative to a presentation of the
-source sheaf as the restriction of a spaces-étale sheaf;
-`AlgebraicGeometry.Space.fMapEquivPushforwardHom` is obtained from it by taking the preimage of
-the source sheaf under the comparison equivalence, and `AlgebraicGeometry.Space.descendedHom_map`
-makes that independent of the chosen presentation.
+* `AlgebraicGeometry.Space.chartBaseChangeMap_comm`: an arrow from a chart `U` of `X` to `X ×_Y V`
+  gives a commutative square of the charts `U` and `V` over `f`.
+* `AlgebraicGeometry.Space.yoneda_map_chartDiagramOfBaseChangeArrow_g`: the morphism `U ⟶ V` of the
+  diagram of an arrow `U ⟶ X ×_Y V` is its composition with the projection.
+* `AlgebraicGeometry.Space.chartBaseChangeMap_injective`: an arrow from a chart `U` of `X` to `X ×_Y
+  V` is determined by the morphism `U ⟶ V`.
+* `AlgebraicGeometry.Space.yoneda_map_baseChangeArrowOfChartDiagram`: the arrow of a diagram of
+  charts, composed with the projection, is the morphism `U ⟶ V` of the diagram.
+* `AlgebraicGeometry.Space.chartDiagramOfBaseChangeArrow_g_eq`: an arrow into `X ×_Y V` whose
+  composition with the projection is the morphism of a diagram has this morphism in its diagram.
+* `AlgebraicGeometry.Space.chartDiagramOfBaseChangeArrow_baseChangeArrow_g`: the diagram of the
+  arrow of a diagram has the same morphism `U ⟶ V`.
+* `AlgebraicGeometry.Space.baseChangeArrowOfChartDiagram_chartDiagram`: the arrow of the diagram of
+  an arrow is that arrow.
+* `AlgebraicGeometry.Space.chartDiagram_square_iff`: a square of arrows into base changes commutes
+  if and only if the square of their diagrams of charts does.
+* `AlgebraicGeometry.Space.hasPointwiseRightKanExtension_comparisonFunctor_succ`: Presheaves with
+  values in `Type (u + 1)` have pointwise right Kan extensions along the functor from charts to
+  étale spaces over `X`.
 
 ## References
 
-* [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
-* [Stacks Project, Tag 03G3](https://stacks.math.columbia.edu/tag/03G3)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 * [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
+* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
+* [Stacks Project, Tag 03G3](https://stacks.math.columbia.edu/tag/03G3)
 -/
 
 @[expose] public section
@@ -70,8 +62,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Arrows into the cartesian base change and diagrams of charts -/
 
-/-- An arrow from an étale scheme chart of `X` into the cartesian base change `X ×_Y V`
-makes a commutative square with the structure morphisms of the two charts and `f`. -/
+/-- An arrow from a chart `U` of `X` to `X ×_Y V` gives a commutative square of the charts `U` and
+`V` over `f`. -/
 theorem chartBaseChangeMap_comm (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     U.1.hom ≫ f.hom =
@@ -88,10 +80,7 @@ theorem chartBaseChangeMap_comm (U : SmallEtale B S hS X.1) (V : SmallEtale B S 
   rw [yoneda_map_chartBaseChangeMap]
   exact congrArg (fun k ↦ k.hom) key
 
-/-- The diagram of étale scheme charts over `f` attached to an arrow from a chart of the
-source into the cartesian base change `X ×_Y V` of a chart `V` of the target: its vertical
-morphism of schemes is `AlgebraicGeometry.Space.chartBaseChangeMap`, the Yoneda preimage of
-the composite of the arrow with the cartesian projection. -/
+/-- The diagram of charts over `f` of an arrow from a chart `U` of `X` to `X ×_Y V`. -/
 noncomputable def chartDiagramOfBaseChangeArrow (U : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
@@ -101,8 +90,8 @@ noncomputable def chartDiagramOfBaseChangeArrow (U : SmallEtale B S hS X.1)
   g := chartBaseChangeMap B S hS f V (StructuredArrow.mk h.op)
   comm := chartBaseChangeMap_comm B S hS f U V h
 
-/-- The vertical morphism of the diagram attached to an arrow into the cartesian base change
-has, as its Yoneda morphism, the composite of the arrow with the cartesian projection. -/
+/-- The morphism `U ⟶ V` of the diagram of an arrow `U ⟶ X ×_Y V` is its composition with the
+projection. -/
 theorem yoneda_map_chartDiagramOfBaseChangeArrow_g (U : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
@@ -112,10 +101,7 @@ theorem yoneda_map_chartDiagramOfBaseChangeArrow_g (U : SmallEtale B S hS X.1)
           ((comparisonFunctor B S hS Y).obj V)).hom :=
   yoneda_map_chartBaseChangeMap B S hS f V (StructuredArrow.mk h.op)
 
-/-- An arrow from a chart of the source into the cartesian base change `X ×_Y V` is
-determined by the chartwise morphism it induces: it is a map into a fibre product whose two
-projections are the Yoneda morphism of that chartwise morphism and the structure morphism of
-the chart. -/
+/-- An arrow from a chart `U` of `X` to `X ×_Y V` is determined by the morphism `U ⟶ V`. -/
 theorem chartBaseChangeMap_injective {U : SmallEtale B S hS X.1}
     {V : SmallEtale B S hS Y.1}
     {a b : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V}
@@ -131,8 +117,7 @@ theorem chartBaseChangeMap_injective {U : SmallEtale B S hS X.1}
           (yoneda_map_chartBaseChangeMap B S hS f V (StructuredArrow.mk b.op))))
   · exact (Over.w a.hom).trans (Over.w b.hom).symm
 
-/-- The square expressing that the Yoneda morphism of the vertical morphism of a diagram of
-charts and the structure morphism of its source chart agree over `Y`. -/
+/-- The morphism `U ⟶ V` of a diagram of charts and the structure morphism of `U` agree over `Y`. -/
 theorem baseChangeArrow_w (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (ObjectProperty.homMk (yoneda.map d.g) :
         (SpacesEtale.toSpaces B S hS X).obj ((comparisonFunctor B S hS X).obj d.U) ⟶
@@ -141,9 +126,7 @@ theorem baseChangeArrow_w (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
       ((comparisonFunctor B S hS X).obj d.U).1.hom ≫ f := by
   exact ObjectProperty.hom_ext _ d.comm.symm
 
-/-- The arrow into the cartesian base change `X ×_Y V` attached to a commutative diagram of
-étale scheme charts over `f`: the map into the fibre product given by the Yoneda morphism of
-the vertical morphism of schemes and the structure morphism of the source chart. -/
+/-- The arrow `U ⟶ X ×_Y V` of a diagram of charts over `f`. -/
 noncomputable def baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V :=
   ObjectProperty.homMk (Over.homMk
@@ -154,8 +137,8 @@ noncomputable def baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.1
     (((spacesBaseChange B S hS f).isPullback
       ((comparisonFunctor B S hS Y).obj d.V)).lift_snd _ _ (baseChangeArrow_w B S hS f d)))
 
-/-- The arrow attached to a diagram of charts composed with the cartesian projection is the
-Yoneda morphism of the vertical morphism of the diagram. -/
+/-- The arrow of a diagram of charts, composed with the projection, is the morphism `U ⟶ V` of the
+diagram. -/
 theorem yoneda_map_baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     ((SpacesEtale.toSpaces B S hS X).map (baseChangeArrowOfChartDiagram B S hS f d) ≫
         (spacesBaseChange B S hS f).projection.app
@@ -166,8 +149,8 @@ theorem yoneda_map_baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.
       (ObjectProperty.homMk (yoneda.map d.g))
       ((comparisonFunctor B S hS X).obj d.U).1.hom (baseChangeArrow_w B S hS f d))
 
-/-- An arrow into the cartesian base change whose composite with the cartesian projection is
-the Yoneda morphism of a given diagram of charts induces that diagram. -/
+/-- An arrow into `X ×_Y V` whose composition with the projection is the morphism of a diagram has
+this morphism in its diagram. -/
 theorem chartDiagramOfBaseChangeArrow_g_eq (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
     (hh : ((SpacesEtale.toSpaces B S hS X).map h ≫
@@ -177,7 +160,7 @@ theorem chartDiagramOfBaseChangeArrow_g_eq (d : ChartDiagram B S hS X.1 Y.1 f.ho
   yoneda.map_injective
     ((yoneda_map_chartDiagramOfBaseChangeArrow_g B S hS f d.U d.V h).trans hh)
 
-/-- The diagram attached to the arrow of a diagram has the same vertical morphism. -/
+/-- The diagram of the arrow of a diagram has the same morphism `U ⟶ V`. -/
 theorem chartDiagramOfBaseChangeArrow_baseChangeArrow_g
     (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     (chartDiagramOfBaseChangeArrow B S hS f d.U d.V
@@ -185,8 +168,7 @@ theorem chartDiagramOfBaseChangeArrow_baseChangeArrow_g
   chartDiagramOfBaseChangeArrow_g_eq B S hS f d _
     (yoneda_map_baseChangeArrowOfChartDiagram B S hS f d)
 
-/-- The two constructions are mutually inverse: the arrow attached to the diagram of an arrow
-is that arrow. -/
+/-- The arrow of the diagram of an arrow is that arrow. -/
 theorem baseChangeArrowOfChartDiagram_chartDiagram (U : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
@@ -196,8 +178,8 @@ theorem baseChangeArrowOfChartDiagram_chartDiagram (U : SmallEtale B S hS X.1)
     (chartDiagramOfBaseChangeArrow_baseChangeArrow_g B S hS f
       (chartDiagramOfBaseChangeArrow B S hS f U V h))
 
-/-- A square of arrows into cartesian base changes commutes exactly when the square of the
-diagrams of charts they induce commutes. -/
+/-- A square of arrows into base changes commutes if and only if the square of their diagrams of
+charts does. -/
 theorem chartDiagram_square_iff {U U' : SmallEtale B S hS X.1}
     {V V' : SmallEtale B S hS Y.1}
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
@@ -231,9 +213,8 @@ theorem chartDiagram_square_iff {U U' : SmallEtale B S hS X.1}
 
 /-! ### Sections of a spaces-étale sheaf as a limit over the scheme charts -/
 
-/-- Right Kan extensions of presheaves of sets valued in `Type (u + 1)` exist along the
-comparison functor of Stacks 03G1; instance search no longer finds the pointwise limits through
-the `HasPointwiseRightKanExtension` abbreviation on its own. -/
+/-- Presheaves with values in `Type (u + 1)` have pointwise right Kan extensions along the functor
+from charts to étale spaces over `X`. -/
 instance hasPointwiseRightKanExtension_comparisonFunctor_succ (X : AlgebraicSpaces B S hS)
     (F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type (u + 1)) :
     (comparisonFunctor B S hS X).op.HasPointwiseRightKanExtension F :=

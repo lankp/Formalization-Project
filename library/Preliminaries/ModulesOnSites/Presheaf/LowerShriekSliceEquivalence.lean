@@ -2,62 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/LowerShriekSliceEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
-public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
 public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
 
 /-!
-# Lower shriek of presheaves of modules along a functor with invertible slices
+# Extension of presheaves of modules along a functor that is an equivalence on slices
 
-Let `F : C ⥤ D` be a functor and `R` a presheaf of rings on `D`. Restriction of modules along
-`F`, from presheaves of `R`-modules to presheaves of `F.op ⋙ R`-modules, has a left adjoint
-*lower shriek*, and one may ask whether its underlying presheaf of abelian groups is the left
-Kan extension along `F.op` of the underlying presheaf of abelian groups. In general it is not:
-the canonical comparison is not an isomorphism, as
-`DCAG.SheafOfModules.lowerShriekForget_not_isomorphic` shows. This file proves that it *is*
-an isomorphism whenever every slice functor `Over x ⥤ Over (F.obj x)` of `F` is an equivalence.
-
-The reason is cofinality. The left Kan extension at `y` is the colimit of `M` over the
-costructured-arrow category of `F.op` above `y`, whose objects are the pairs `(x, F x ⟶ y)`. The
-slice hypothesis makes the pairs whose arrow is *invertible* final in that category, so the
-colimit may be taken over them alone — and on such a pair a section of `R` over `y` can be
-transported to `F x` along the inverse of the arrow, which is what defines the scalar action on
-the colimit. Over a general `F` there is no such transport, and the comparison fails.
+Let `F : C ⥤ D` be a functor for which every functor `Over x ⥤ Over (F x)` is an equivalence, and
+`R` a presheaf of rings on `D`. The left Kan extension of the presheaf of abelian groups of a
+presheaf of modules has a module structure. It is the value of the left adjoint of the restriction
+of presheaves of modules along `F`.
 
 ## Main definitions
 
-* `DCAG.ModuleLowerShriek.invertibleArrows`: the invertible costructured arrows above `y`.
-* `DCAG.ModuleLowerShriek.lanScalar`: the action of `R y` on the value at `y` of the left Kan
-  extension of the underlying abelian presheaf.
-* `DCAG.ModuleLowerShriek.moduleLan`: lower shriek of a presheaf of modules, namely that left
-  Kan extension carrying that action.
-* `DCAG.ModuleLowerShriek.presheafSmul`: multiplication by a section of the ring presheaf, as
-  an endomorphism of the underlying abelian presheaf at an object.
-
-## Main results
-
-* `DCAG.ModuleLowerShriek.invertibleArrows_final`: the invertible arrows are final.
-* `DCAG.ModuleLowerShriek.moduleLanAdjunction`: `moduleLan` is left adjoint to restriction.
-
-## Implementation notes
-
-The scalar action is obtained by descending `scalarDiagramEnd`, an endomorphism of the diagram
-of invertible arrows, through the colimit. Its ring-homomorphism axioms are proved on the legs
-of that colimit, and `presheafSmul` states `ModuleCat.smul` at the type it has in the diagram:
-`ModuleCat.smul` has the type of an endomorphism of `(forget₂ _ AddCommGrpCat).obj (M.obj X)`,
-which is the sections group only after unfolding `PresheafOfModules.presheaf`. `invertibleLeg`
-does the same for the legs of the cocone, whose codomain is otherwise `(invertibleCocone _).pt`;
-`invertibleLeg_eq` is the corresponding definitional identification.
-
-Lower shriek is built by hand rather than taken as `PresheafOfModules.pullback`, whose existence
-is an `IsRightAdjoint` hypothesis; `pullbackCompToPresheafIso` then compares the two by
-uniqueness of left adjoints, so the final statement carries that hypothesis while the construction
-does not.
+* `DCAG.ModuleLowerShriek.moduleLan`: the left Kan extension as a presheaf of modules.
+* `DCAG.ModuleLowerShriek.moduleLanAdjunction`: the adjunction with restriction along `F`.
 
 ## References
 
@@ -125,12 +91,20 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 abbrev invertibleArrows (y : Dᵒᵖ) : ObjectProperty (CostructuredArrow F.op y) :=
   fun k => IsIso k.hom
 
+/-- If the slice functor of `F` at `x` is full, then every morphism `F y ⟶ F z` over `F x` is the
+image of a morphism over `x`. -/
+private lemma exists_map_eq_of_post_full {x : C} [(Over.post (X := x) F).Full] {y z : Over x}
+    (w : F.obj y.left ⟶ F.obj z.left) (hw : w ≫ F.map z.hom = F.map y.hom) :
+    ∃ g : y.left ⟶ z.left, F.map g = w ∧ g ≫ z.hom = y.hom := by
+  let w' : (Over.post F).obj y ⟶ (Over.post F).obj z := Over.homMk w hw
+  exact ⟨((Over.post F).preimage w').left,
+    congrArg CommaMorphism.left ((Over.post F).map_preimage w'), ((Over.post F).preimage w').w⟩
+
 /-- If every slice functor `Over x ⥤ Over (F.obj x)` of `F` is an equivalence, then the
 invertible costructured arrows over `y` are final among all of them. -/
 theorem invertibleArrows_final [∀ x : C, (Over.post (X := x) F).IsEquivalence] (y : Dᵒᵖ) :
     (invertibleArrows F y).ι.Final := by
-  constructor
-  intro k
+  refine ⟨fun k ↦ ?_⟩
   let P := Over.post (X := k.left.unop) F
   let z := P.objPreimage (Over.mk k.hom.unop)
   let e := P.objObjPreimageIso (Over.mk k.hom.unop)
@@ -138,10 +112,8 @@ theorem invertibleArrows_final [∀ x : C, (Over.post (X := x) F).IsEquivalence]
   let s : (invertibleArrows F y).FullSubcategory :=
     ⟨CostructuredArrow.mk (Y := op z.left) i.inv.op, inferInstanceAs (IsIso i.inv.op)⟩
   have hi : F.map z.hom = i.hom ≫ k.hom.unop := e.hom.w.symm
-  let a : k ⟶ s.obj := CostructuredArrow.homMk z.hom.op (by
-    apply Quiver.Hom.unop_inj
-    change i.inv ≫ F.map z.hom = k.hom.unop
-    rw [hi, Iso.inv_hom_id_assoc])
+  let a : k ⟶ s.obj := CostructuredArrow.homMk z.hom.op
+    (Quiver.Hom.unop_inj ((Iso.inv_comp_eq i).2 hi))
   let t : StructuredArrow k (invertibleArrows F y).ι := StructuredArrow.mk (Y := s) a
   have ht (b : StructuredArrow k (invertibleArrows F y).ι) : Nonempty (t ⟶ b) := by
     have hb : IsIso b.right.obj.hom := b.right.property
@@ -149,22 +121,15 @@ theorem invertibleArrows_final [∀ x : C, (Over.post (X := x) F).IsEquivalence]
     let jb : y.unop ≅ F.obj b.right.obj.left.unop := asIso b.right.obj.hom.unop
     have hw : jb.hom ≫ F.map b.hom.left.unop = k.hom.unop :=
       congrArg Quiver.Hom.unop (CostructuredArrow.w b.hom)
-    let w : P.obj (Over.mk b.hom.left.unop) ⟶ P.obj z :=
-      Over.homMk (jb.inv ≫ i.inv) (by
-        change (jb.inv ≫ i.inv) ≫ F.map z.hom = F.map b.hom.left.unop
-        rw [hi]
-        simp only [Category.assoc, Iso.inv_hom_id_assoc]
-        rw [← hw, Iso.inv_hom_id_assoc])
-    have hf : F.map (P.preimage w).left = jb.inv ≫ i.inv :=
-      congrArg CommaMorphism.left (P.map_preimage w)
+    obtain ⟨g, hg, hgz⟩ := exists_map_eq_of_post_full F (y := Over.mk b.hom.left.unop) (z := z)
+      (jb.inv ≫ i.inv) (by
+        rw [hi, Category.assoc, Iso.inv_hom_id_assoc]
+        exact (Iso.inv_comp_eq jb).2 hw.symm)
     let c : s ⟶ b.right := ObjectProperty.homMk
-      (CostructuredArrow.homMk (P.preimage w).left.op (by
-        apply Quiver.Hom.unop_inj
-        change jb.hom ≫ F.map (P.preimage w).left = i.inv
-        rw [hf, Iso.hom_inv_id_assoc]))
+      (CostructuredArrow.homMk g.op (Quiver.Hom.unop_inj ((Iso.eq_inv_comp jb).1 hg)))
     exact ⟨StructuredArrow.homMk c (by
       ext
-      exact (P.preimage w).w)⟩
+      exact hgz)⟩
   have : Nonempty (StructuredArrow k (invertibleArrows F y).ι) := ⟨t⟩
   exact zigzag_isConnected (fun b c => Zigzag.of_inv_hom (ht b).some (ht c).some)
 
@@ -222,9 +187,7 @@ theorem transportScalar_mul {y : Dᵒᵖ} (k : (invertibleArrows F y).FullSubcat
     transportScalar F R k (r * s) = transportScalar F R k r * transportScalar F R k s :=
   map_mul _ _ _
 
-/-- Multiplication by a scalar of `R y` on the diagram of invertible costructured arrows over
-`y`: at the index `(x, φ : F x ≅ y)` it is multiplication by the scalar transported along
-`φ⁻¹`. The transport rule of `R` makes this an endomorphism of the whole diagram. -/
+/-- Multiplication by a scalar of `R(y)` on the diagram of the isomorphisms `F x ≅ y`. -/
 noncomputable def scalarDiagramEnd (y : Dᵒᵖ) (r : R.obj y) :
     ((invertibleArrows F y).ι ⋙ CostructuredArrow.proj F.op y ⋙ M.presheaf) ⟶
       ((invertibleArrows F y).ι ⋙ CostructuredArrow.proj F.op y ⋙ M.presheaf) where
@@ -282,10 +245,7 @@ theorem hom_ext_of_invertibleLeg {y : Dᵒᵖ} {W : AddCommGrpCat.{a}}
     (h : ∀ k, invertibleLeg F R M y k ≫ f = invertibleLeg F R M y k ≫ g) : f = g :=
   (isColimitInvertibleCocone F R M y).hom_ext h
 
-/-- Multiplication by a scalar of `R y` on the value at `y` of the left Kan extension of the
-abelian presheaf underlying `M`: the scalar acts on each invertible leg of the colimit by
-transport along the inverse of its structural isomorphism, and those actions are compatible, so
-they descend to the colimit. -/
+/-- Multiplication by a scalar of `R(y)` on the value at `y` of the left Kan extension. -/
 noncomputable def lanSmul (y : Dᵒᵖ) (r : R.obj y) :
     (abLan F R M).obj y ⟶ (abLan F R M).obj y :=
   (isColimitInvertibleCocone F R M y).desc
@@ -381,8 +341,8 @@ theorem lanSmul_leg {x : Cᵒᵖ} {y : Dᵒᵖ} (f : F.op.obj x ⟶ y) (r : R.ob
         (abLanUnit F R M).app s.obj.left ≫ (abLan F R M).map s.obj.hom := by rw [he]
     _ = M.presheaf.map a.left ≫ presheafSmul M s.obj.left (R.map (F.op.map a.left) r) ≫
         (abLanUnit F R M).app s.obj.left ≫ (abLan F R M).map s.obj.hom := by
-      rw [← Category.assoc, presheafSmul_comp_map, Category.assoc]
-      rfl
+      rw [← Category.assoc, presheafSmul_comp_map]
+      exact (Category.assoc ..)
     _ = M.presheaf.map a.left ≫ (abLanUnit F R M).app s.obj.left ≫
         (abLan F R M).map s.obj.hom ≫ lanSmul F R M y (R.map f r) := by
       simpa only [hr] using congrArg (fun t => M.presheaf.map a.left ≫ t)
@@ -405,7 +365,7 @@ theorem lanSmul_naturality {y z : Dᵒᵖ} (f : y ⟶ z) (r : R.obj y) :
   rw [← Category.assoc, invertibleLeg_comp_lanSmul, Category.assoc, invertibleLeg_eq]
   simpa only [Category.assoc] using h
 
-/-- **Lower shriek of a presheaf of modules.** The left Kan extension of the underlying abelian
+/-- Lower shriek of a presheaf of modules. The left Kan extension of the underlying abelian
 presheaf, with the scalar action of `lanScalar`, is a presheaf of `R`-modules. -/
 noncomputable def moduleLan : PresheafOfModules.{a} R where
   obj y := lanModule F R M y
@@ -440,49 +400,50 @@ theorem presheafSmul_comp_restrictionApp (N : PresheafOfModules.{a} R)
   ext m
   exact (α.app x).hom.map_smul r m
 
+/-- A morphism of presheaves of abelian groups from the left Kan extension of `M` to `N` commutes
+with scalars if it extends a morphism of presheaves of modules. -/
+private theorem lanSmul_comp_of_fac (N : PresheafOfModules.{a} R)
+    (α : M ⟶ (PresheafOfModules.pushforward (F := F) (𝟙 (F.op ⋙ R))).obj N)
+    (β : abLan F R M ⟶ N.presheaf)
+    (hβ : ∀ x, (abLanUnit F R M).app x ≫ β.app (F.op.obj x) = restrictionApp F R M N α x)
+    (y : Dᵒᵖ) (r : R.obj y) :
+    lanSmul F R M y r ≫ β.app y = β.app y ≫ presheafSmul N y r := by
+  refine hom_ext_of_invertibleLeg F R M (fun k => ?_)
+  have hk : IsIso k.obj.hom := k.property
+  have hr : R.map k.obj.hom (transportScalar F R k r) = r := by
+    change (R.map (inv k.obj.hom) ≫ R.map k.obj.hom) r = _
+    simp
+  have key : invertibleLeg F R M y k ≫ β.app y =
+      restrictionApp F R M N α k.obj.left ≫ N.presheaf.map k.obj.hom := by
+    rw [invertibleLeg_eq, Category.assoc, β.naturality, ← hβ]
+    exact (Category.assoc ..).symm
+  have hsmul' : presheafSmul M k.obj.left (transportScalar F R k r) ≫
+        restrictionApp F R M N α k.obj.left ≫ N.presheaf.map k.obj.hom =
+      restrictionApp F R M N α k.obj.left ≫
+        presheafSmul N (F.op.obj k.obj.left) (transportScalar F R k r) ≫
+          N.presheaf.map k.obj.hom := by
+    rw [← Category.assoc, presheafSmul_comp_restrictionApp, Category.assoc]
+  calc invertibleLeg F R M y k ≫ lanSmul F R M y r ≫ β.app y
+      = presheafSmul M k.obj.left (transportScalar F R k r) ≫
+          invertibleLeg F R M y k ≫ β.app y := by
+        rw [← Category.assoc, invertibleLeg_comp_lanSmul, Category.assoc]
+    _ = restrictionApp F R M N α k.obj.left ≫
+          presheafSmul N (F.op.obj k.obj.left) (transportScalar F R k r) ≫
+            N.presheaf.map k.obj.hom := by
+        rw [key, hsmul']
+    _ = invertibleLeg F R M y k ≫ β.app y ≫ presheafSmul N y r := by
+        rw [presheafSmul_comp_map, hr, ← Category.assoc, ← key, Category.assoc]
+
 /-- The universal property of lower shriek on presheaves of modules: a morphism from `M` to the
 restriction of `N` descends to a morphism `moduleLan M ⟶ N`. -/
 noncomputable def moduleLanDesc (N : PresheafOfModules.{a} R)
     (α : M ⟶ (PresheafOfModules.pushforward (F := F) (𝟙 (F.op ⋙ R))).obj N) :
-    moduleLan F R M ⟶ N := by
-  let β := (abLan F R M).descOfIsLeftKanExtension (abLanUnit F R M) N.presheaf
-    ((PresheafOfModules.toPresheaf _).map α)
-  have hb {x : Cᵒᵖ} {y : Dᵒᵖ} (f : F.op.obj x ⟶ y) :
-      (abLanUnit F R M).app x ≫ (abLan F R M).map f ≫ β.app y =
-        restrictionApp F R M N α x ≫ N.presheaf.map f := by
-    rw [β.naturality, ← Category.assoc]
-    exact congrArg (fun t => t ≫ N.presheaf.map f)
-      ((abLan F R M).descOfIsLeftKanExtension_fac_app (abLanUnit F R M)
-        N.presheaf ((PresheafOfModules.toPresheaf _).map α) x)
-  refine PresheafOfModules.homMk β (fun y r m => ?_)
-  have h : lanSmul F R M y r ≫ β.app y = β.app y ≫ presheafSmul N y r := by
-    refine hom_ext_of_invertibleLeg F R M (fun k => ?_)
-    have hk : IsIso k.obj.hom := k.property
-    have hr : R.map k.obj.hom (transportScalar F R k r) = r := by
-      change (R.map (inv k.obj.hom) ≫ R.map k.obj.hom) r = _
-      rw [← R.map_comp, IsIso.inv_hom_id, R.map_id]
-      rfl
-    have key : invertibleLeg F R M y k ≫ β.app y =
-        restrictionApp F R M N α k.obj.left ≫ N.presheaf.map k.obj.hom := by
-      rw [invertibleLeg_eq, Category.assoc]
-      exact hb k.obj.hom
-    have hsmul' : presheafSmul M k.obj.left (transportScalar F R k r) ≫
-          restrictionApp F R M N α k.obj.left ≫ N.presheaf.map k.obj.hom =
-        restrictionApp F R M N α k.obj.left ≫
-          presheafSmul N (F.op.obj k.obj.left) (transportScalar F R k r) ≫
-            N.presheaf.map k.obj.hom := by
-      rw [← Category.assoc, presheafSmul_comp_restrictionApp, Category.assoc]
-    calc invertibleLeg F R M y k ≫ lanSmul F R M y r ≫ β.app y
-        = presheafSmul M k.obj.left (transportScalar F R k r) ≫
-            invertibleLeg F R M y k ≫ β.app y := by
-          rw [← Category.assoc, invertibleLeg_comp_lanSmul, Category.assoc]
-      _ = restrictionApp F R M N α k.obj.left ≫
-            presheafSmul N (F.op.obj k.obj.left) (transportScalar F R k r) ≫
-              N.presheaf.map k.obj.hom := by
-          rw [key, hsmul']
-      _ = invertibleLeg F R M y k ≫ β.app y ≫ presheafSmul N y r := by
-          rw [presheafSmul_comp_map, hr, ← Category.assoc, ← key, Category.assoc]
-  exact ConcreteCategory.congr_hom h m
+    moduleLan F R M ⟶ N :=
+  PresheafOfModules.homMk ((abLan F R M).descOfIsLeftKanExtension (abLanUnit F R M) N.presheaf
+    ((PresheafOfModules.toPresheaf _).map α)) (by
+      exact fun y r m ↦ ConcreteCategory.congr_hom (lanSmul_comp_of_fac F R M N α _
+        ((abLan F R M).descOfIsLeftKanExtension_fac_app (abLanUnit F R M) N.presheaf
+          ((PresheafOfModules.toPresheaf _).map α)) y r) m)
 
 /-- Lower shriek on presheaves of modules is left adjoint to restriction, objectwise. -/
 noncomputable def moduleLanHomEquiv (N : PresheafOfModules.{a} R) :
@@ -514,7 +475,7 @@ theorem moduleLanHomEquiv_naturality (N N' : PresheafOfModules.{a} R)
 
 variable [∀ G : Cᵒᵖ ⥤ AddCommGrpCat.{a}, F.op.HasPointwiseLeftKanExtension G]
 
-/-- **Lower shriek on presheaves of modules is left adjoint to restriction.** -/
+/-- Lower shriek on presheaves of modules is left adjoint to restriction. -/
 noncomputable def moduleLanAdjunction :
     Adjunction.leftAdjointOfEquiv
       (fun M N => moduleLanHomEquiv F R M N)

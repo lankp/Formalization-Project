@@ -2,23 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularIdealSheaf/RegularToQuasiRegular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.Divisors.QuasiRegular
-public import SchemeTheory.Divisors.AlgebraicGeometry.RegularImmersion.Basic
-public import SchemeTheory.Divisors.AffineRegular
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
-public import Preliminaries.MoreOnAlgebra.Regular
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.Immersion
+public import SchemeTheory.Divisors.AffineRegular
+public import SchemeTheory.Divisors.QuasiRegular
 
 /-!
-# A regular ideal sheaf is quasi-regular
-
-A regular sheaf of ideals on a scheme is quasi-regular, and a regular immersion is a
-quasi-regular immersion. No Noetherian or quasi-coherence hypothesis is needed.
+# Regular implies quasi-regular
 
 ## Main results
 
@@ -26,8 +20,8 @@ quasi-regular immersion. No Noetherian or quasi-coherence hypothesis is needed.
   regular family in a commutative ring is quasi-regular.
 * `DCAG.AlgebraicGeometry.RegularIdealSheaf.isQuasiRegularIdealSheaf_of_isRegularIdealSheaf`: a
   regular ideal sheaf is quasi-regular.
-* `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_of_isRegularImmersion`: a regular immersion
-  is a quasi-regular immersion.
+* `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_of_isRegularImmersion`: a regular immersion is
+  quasi-regular.
 
 ## References
 

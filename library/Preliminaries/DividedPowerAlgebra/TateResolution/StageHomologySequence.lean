@@ -8,10 +8,10 @@ module
 public import Preliminaries.DividedPowerAlgebra.TateResolution.DerivationExtension
 public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableSequence
 public import Preliminaries.DividedPowerAlgebra.TateResolution.StageNilpotent
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenPolynomial
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenVariable
 public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.ExistsUnique
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionLeibniz
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionUnique
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddVariable
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.SignRule
 
 /-!
 # The homology sequence of a variable, on the stages of a divided power polynomial algebra
@@ -356,7 +356,7 @@ theorem d_variablePower_mul_of_even {j : G.Variable} (heven : Even (G.varDegree 
       obtain ⟨q, hq⟩ := h
       exact ⟨q - 1, by lia⟩
     rw [hq, signRingHom_add_of_even 1 (even_two_mul q)]
-  rw [differential_mul_signRingHom 𝒜 d, signRingHom_eq_self_of_mem_even 1 (heven.mul_left k)
+  rw [differential_mul_sign 𝒜 d, signRingHom_eq_self_of_mem_even 1 (heven.mul_left k)
     (G.variablePower_mem_grade j k fun ho ↦ absurd heven (Nat.not_even_iff_odd.2 ho))]
   congr 1
   cases k with

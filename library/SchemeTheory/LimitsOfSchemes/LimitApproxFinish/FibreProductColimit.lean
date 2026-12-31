@@ -2,57 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LimitApproxFinish/FibreProductColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Ring.Constructions
 public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.CategoryTheory.Limits.Types.Colimits
-public import Mathlib.CategoryTheory.Limits.Types.Filtered
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Fibre products along a filtered colimit of rings
 
-Let `R = colim_i R_i` be a filtered colimit of commutative rings and let `s : B ⟶ R` be a ring
-map. Form the fibre products `B_i = B ×_R R_i`. Then the first projections exhibit `B` as the
-filtered colimit of the `B_i`.
+Let `R = colim_i R_i` be a filtered colimit of commutative rings and let `s : B ⟶ R` be a ring map.
+Form the fibre products `B_i = B ×_R R_i`. Then the first projections exhibit `B` as the filtered
+colimit of the `B_i`.
 
 ## Main definitions
 
-* `DCAG.FibreProduct.subring`: the fibre product of two ring maps `s : B ⟶ R` and
-  `t : R' ⟶ R`, as a subring of `B × R'`.
+* `DCAG.FibreProduct.subring`: the fibre product of two ring maps `s : B ⟶ R` and `t : R' ⟶ R`, as a
+  subring of `B × R'`.
 * `DCAG.FibreProduct.obj`: the fibre product as an object of `CommRingCat`, with projections
   `DCAG.FibreProduct.fst` and `DCAG.FibreProduct.snd`.
 * `DCAG.FibreProduct.diagram`: the diagram `i ↦ B ×_R R_i` along a cocone with vertex `R`.
-* `DCAG.FibreProduct.cocone`: the cocone over `DCAG.FibreProduct.diagram` with vertex `B`
-  given by the first projections.
+* `DCAG.FibreProduct.cocone`: the cocone over `DCAG.FibreProduct.diagram` with vertex `B` given by
+  the first projections.
 
 ## Main results
 
 * `DCAG.FibreProduct.isPullback`: the fibre product square is cartesian.
-* `DCAG.FibreProduct.nonempty_isColimitCocone`: if `R` is the filtered colimit of the `R_i`,
-  then `B` is the colimit of the fibre products `B ×_R R_i`.
-
-## Implementation notes
-
-The index category is kept in the universe of the rings. `DCAG.FibreProduct.subring` is
-definitionally Mathlib's `RingHom.eqLocus` of the two composites with the product projections,
-so its fibre product square is that of `CommRingCat.pullbackCone`. The transition maps of
-`DCAG.FibreProduct.diagram` act on the second component only, so the first projections are
-natural by definition.
-
-## What is NOT done here
-
-Nothing in this file mentions schemes.  It does not identify `R` as the sections of the overlap,
-and it does not produce the finite-type subalgebras of `B_i` of Tag 01Z7.  Tag 07RN is not
-proved and no tag attribute is attached to anything in this file.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01Z9](https://stacks.math.columbia.edu/tag/01Z9)
+* `DCAG.FibreProduct.nonempty_isColimitCocone`: if `R` is the filtered colimit of the `R_i`, then
+  `B` is the colimit of the fibre products `B ×_R R_i`.
 -/
 
 @[expose] public section
@@ -69,8 +49,8 @@ section Square
 
 variable {B R R' : CommRingCat.{u}} (s : B ⟶ R) (t : R' ⟶ R)
 
-/-- The fibre product of two ring maps `s : B ⟶ R` and `t : R' ⟶ R`, as a subring of the
-product `B × R'`. -/
+/-- The fibre product of two ring maps `s : B ⟶ R` and `t : R' ⟶ R`, as a subring of the product
+`B × R'`. -/
 @[ega "IV 19.3.2.1"]
 def subring : Subring (B × R') :=
   RingHom.eqLocus (s.hom.comp (RingHom.fst B R')) (t.hom.comp (RingHom.snd B R'))
@@ -141,8 +121,8 @@ lemma exists_app_eq_fin (hτ : IsColimit (Cocone.mk R τ)) :
     · simpa using hy₀
     · simpa using hy₁ l
 
-/-- Two elements of a stage with the same image in a filtered colimit of rings already agree at
-a later stage. -/
+/-- Two elements of a stage with the same image in a filtered colimit of rings already agree at a
+later stage. -/
 lemma exists_map_eq (hτ : IsColimit (Cocone.mk R τ)) {i : K} (y z : F.obj i)
     (h : τ.app i y = τ.app i z) : ∃ (j : K) (f : i ⟶ j), F.map f y = F.map f z := by
   simpa using (Types.FilteredColimit.isColimit_eq_iff' (F := F ⋙ forget CommRingCat)
@@ -183,8 +163,7 @@ def diagram : K ⥤ CommRingCat.{u} where
   map_comp {i j k} f g := CommRingCat.hom_ext (RingHom.ext fun x ↦
     ext s (τ.app k) rfl (by simp [snd_diagramMap]))
 
-/-- The cocone over `DCAG.FibreProduct.diagram` with vertex `B`, given by the first
-projections. -/
+/-- The cocone over `DCAG.FibreProduct.diagram` with vertex `B`, given by the first projections. -/
 def cocone : Cocone (diagram F τ s) where
   pt := B
   ι.app i := fst s (τ.app i)
@@ -211,8 +190,8 @@ lemma nonempty_isColimitCocone (hτ : IsColimit (Cocone.mk R τ)) :
       (by rw [← compat s (τ.app i) x, ← compat s (τ.app i) y, h₁])
     exact ⟨j, f, ext s (τ.app j) h₁ hf⟩
 
-/-- A chosen colimit structure on `DCAG.FibreProduct.cocone`, when `R` is the filtered colimit
-of the `R_i`. -/
+/-- A chosen colimit structure on `DCAG.FibreProduct.cocone`, when `R` is the filtered colimit of
+the `R_i`. -/
 noncomputable def isColimitCocone (hτ : IsColimit (Cocone.mk R τ)) : IsColimit (cocone F τ s) :=
   (nonempty_isColimitCocone F τ s hτ).some
 

@@ -6,8 +6,9 @@ Authors: Pat Lank
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Injective
+public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.IntoFieldExtra
+public import Preliminaries.DerivedCategories.DerivedCategory.InjectiveRepresents
 
 /-!
 # Complexes over a field with no morphisms to the field
@@ -32,7 +33,7 @@ namespace DerivedCategory
 
 /-- Over a field `R`, a complex `M` of `D(R)` with only zero morphisms to `R[n]` has
 `H^{-n}(M) = 0`: `Hom(M, R[n])` is the dual of `H^{-n}(M)`, as `R` is injective
-(`DerivedCategory.homologyMapToInjectiveEquivAnyModel`). -/
+(`DerivedCategory.homologyToSingleShiftAddEquiv`). -/
 theorem isZero_homology_of_forall_hom_single_shift_eq_zero {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (hR : IsField R)
     (M : DerivedCategory (ModuleCat.{u} R)) (n : ℤ)
@@ -41,7 +42,7 @@ theorem isZero_homology_of_forall_hom_single_shift_eq_zero {R : Type u} [CommRin
   let _ : Field R := hR.toField
   have := Module.injective_of_isSemisimpleRing R R
   have : Injective (ModuleCat.of R R) := Module.injective_object_of_injective_module R R
-  let e := homologyMapToInjectiveEquivAnyModel M (ModuleCat.of R R) n
+  let e := homologyToSingleShiftAddEquiv M (ModuleCat.of R R) n
   have h2 (φ : (homologyFunctor (ModuleCat.{u} R) (-n)).obj M ⟶ ModuleCat.of R R) : φ = 0 := by
     rw [← e.apply_symm_apply φ, h (e.symm φ), map_zero]
   have hv (v : (homologyFunctor (ModuleCat.{u} R) (-n)).obj M) : v = 0 :=

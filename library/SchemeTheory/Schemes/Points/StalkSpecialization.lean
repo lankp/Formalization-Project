@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Points/StalkSpecialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -11,68 +12,18 @@ public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.Localization.LocalizationLocalization
 
 /-!
-# The local ring at a generalization is a localization of the local ring
+# The local ring at a generalization
 
-Let `X` be a scheme and let `y ⤳ x` be a specialization of points, so that `y` is a
-generalization of `x`. Then every open neighbourhood of `x` contains `y`, the local ring
-`𝒪_{X,y}` receives the canonical comparison map `TopCat.Presheaf.stalkSpecializes` out of
-`𝒪_{X,x}`, and the content of this file is that this map exhibits `𝒪_{X,y}` as the
-localization of `𝒪_{X,x}` at a prime ideal — namely at the contraction of the maximal ideal
-of `𝒪_{X,y}`.
-
-Mathlib has `TopCat.Presheaf.stalkSpecializes` only as a morphism, together with its
-compatibilities (`germ_stalkSpecializes`, `stalkSpecializes_comp`,
-`Scheme.Hom.stalkSpecializes_stalkMap`). Nothing identifies it as a localization map, so a
-consumer that needs to pass from a statement about `𝒪_{X,y}` to a statement about a prime of
-`𝒪_{X,x}` — the shape of the arguments about associated points and the relative assassin
-(Tags 02OJ, 05AT) — has no handle at all. That passage is what this file supplies.
+Let `y ⤳ x` be a specialization of points of a scheme `X`. Then `𝒪_{X,y}` is the localization of
+`𝒪_{X,x}` at a prime ideal, along Mathlib's `TopCat.Presheaf.stalkSpecializes`. The prime is the
+contraction of the maximal ideal of `𝒪_{X,y}`.
 
 ## Main results
 
-* `DCAG.StalkSpecialization.isPrime_map_of_le`: for primes `q ≤ p` of `R` and a
-  localization `S` of `R` at `p`, the ideal `q S` is prime. This is the side condition
-  needed to state the next result.
-* `DCAG.StalkSpecialization.isLocalization_atPrime_map_of_le`: the commutative-algebra
-  core. If `q ≤ p` are primes of `R`, `S` is a localization of `R` at `p` and `T` is a
-  localization of `R` at `q`, compatibly, then `T` is a localization of `S` at the prime
-  `q S`. This is the `AtPrime` form of `IsLocalization.isLocalization_of_submonoid_le`,
-  which gives only that `T` is the localization of `S` at the *image* of `q.primeCompl`.
-* `DCAG.StalkSpecialization.isLocalization_atPrime_of_eq`: `IsLocalization.AtPrime`
-  transported along an equality of primes, which `rw` cannot do because the two sides carry
-  different `Ideal.IsPrime` instance arguments.
-* `DCAG.StalkSpecialization.isLocalization_atPrime_stalk_of_specializes`: for `y ⤳ x` in
-  a scheme `X`, and any `Algebra (𝒪_{X,x}) (𝒪_{X,y})` whose structure map is
-  `stalkSpecializes`, the ring `𝒪_{X,y}` is the localization of `𝒪_{X,x}` at the prime
-  `(maximalIdeal 𝒪_{X,y}).under 𝒪_{X,x}`.
-* `DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes`: the same statement
-  at the canonical algebra structure `(stalkSpecializes h).hom.toAlgebra`, so that no
-  algebra instance has to be produced by the caller.
-
-## Implementation notes
-
-**The prime is named canonically, not through a chart.** The proof picks an affine open
-neighbourhood `U` of `x` — which also contains `y`, by `Specializes.mem_open` — and
-transports `IsAffineOpen.isLocalization_stalk` at the two points of `U`. The prime of
-`𝒪_{X,x}` that comes out of that argument is `q Γ(X,U)·𝒪_{X,x}`, which depends on `U`. It
-is converted to the chart-independent `(IsLocalRing.maximalIdeal 𝒪_{X,y}).under 𝒪_{X,x}` by
-`IsLocalization.AtPrime.under_maximalIdeal`, so the statements carry no chart and no
-existential.
-
-**Why `q S` is reached through `isLocalization_of_is_exists_mul_mem`.**
-`IsLocalization.isLocalization_of_submonoid_le` gives `T` as the localization of `S` at
-`Submonoid.map (algebraMap R S) q.primeCompl`, which is strictly smaller than
-`(q S).primeCompl`: an element of the latter is a fraction `a/s` with `s ∈ p.primeCompl`,
-not an element of `R`. Multiplying by `algebraMap R S s` lands it in the image, which is
-exactly the hypothesis of `IsLocalization.isLocalization_of_is_exists_mul_mem`.
-
-**The algebra structure is a hypothesis, not a global instance.** Registering
-`(stalkSpecializes h).hom.toAlgebra` as an instance would put an `Algebra` between the
-stalks at every pair of specializing points of every scheme, which typeclass search cannot
-be expected to survive. The general result therefore takes `[Algebra 𝒪_{X,x} 𝒪_{X,y}]`
-together with the equation pinning its structure map, which is also the shape a caller who
-already built the algebra from `IsLocalization.localizationAlgebraOfSubmonoidLe` can use
-without transporting anything. `isLocalization_atPrime_stalkSpecializes` instantiates it at
-the canonical choice.
+* `DCAG.StalkSpecialization.isLocalization_atPrime_map_of_le`: for primes `q ≤ p` of `R`, the ring
+  `R_q` is the localization of `R_p` at `q R_p`.
+* `DCAG.StalkSpecialization.isLocalization_atPrime_stalkSpecializes`: `𝒪_{X,y}` is a localization
+  of `𝒪_{X,x}`.
 
 ## References
 
@@ -93,7 +44,7 @@ variable {R : Type*} [CommRing R] {p q : Ideal R} [p.IsPrime] [hq : q.IsPrime]
 /-- The prime complement of a larger prime is disjoint from a smaller prime. -/
 private theorem disjoint_primeCompl_of_le {I J : Ideal R} [I.IsPrime] (hJI : J ≤ I) :
     Disjoint (I.primeCompl : Set R) J :=
-  Set.disjoint_left.mpr fun _ ha hJa => ha (hJI hJa)
+  Set.disjoint_left.mpr fun _ ha hJa ↦ ha (hJI hJa)
 
 /-- If `q ≤ p` are prime ideals of `R` and `S` is a localization of `R` at `p`, then the ideal
 generated by the image of `q` in `S` is prime. -/
@@ -102,13 +53,8 @@ theorem isPrime_map_of_le (hqp : q ≤ p) (S : Type*) [CommRing S] [Algebra R S]
   IsLocalization.isPrime_of_isPrime_disjoint p.primeCompl S q hq
     (disjoint_primeCompl_of_le hqp)
 
-/-- **The localization of a localization, in `AtPrime` form.** Let `q ≤ p` be prime ideals of
-`R`, let `S` be a localization of `R` at `p` and let `T` be a localization of `R` at `q`,
-compatibly. Then `T` is the localization of `S` at the prime ideal `q S`.
-
-`IsLocalization.isLocalization_of_submonoid_le` gives only that `T` is the localization of `S`
-at the image of `q.primeCompl`; the content here is that inverting that image already inverts
-all of `(q S).primeCompl`. -/
+/-- Let `q ≤ p` be prime ideals of `R`, let `S` be the localization of `R` at `p` and `T` the
+localization at `q`. Then `T` is the localization of `S` at the prime ideal `q S`. -/
 theorem isLocalization_atPrime_map_of_le (hqp : q ≤ p) (S T : Type*) [CommRing S] [CommRing T]
     [Algebra R S] [Algebra R T] [IsLocalization.AtPrime S p] [IsLocalization.AtPrime T q]
     [Algebra S T] [IsScalarTower R S T] [(Ideal.map (algebraMap R S) q).IsPrime] :
@@ -117,7 +63,7 @@ theorem isLocalization_atPrime_map_of_le (hqp : q ≤ p) (S T : Type*) [CommRing
     IsLocalization.under_map_of_isPrime_disjoint p.primeCompl S hq
       (disjoint_primeCompl_of_le hqp)
   have hnotmem : ∀ a : R, a ∉ q → algebraMap R S a ∉ Ideal.map (algebraMap R S) q :=
-    fun a ha hmem => ha (hunder ▸ Ideal.mem_comap.mpr hmem)
+    fun a ha hmem ↦ ha (hunder ▸ Ideal.mem_comap.mpr hmem)
   have hpq : p.primeCompl ≤ q.primeCompl :=
     Set.disjoint_left.mp (disjoint_primeCompl_of_le hqp)
   have : IsLocalization (Submonoid.map (algebraMap R S) q.primeCompl) T :=
@@ -137,20 +83,9 @@ theorem isLocalization_atPrime_map_of_le (hqp : q ≤ p) (S T : Type*) [CommRing
     exact (‹(Ideal.map (algebraMap R S) q).IsPrime›.mem_or_mem hmul).resolve_left
       (hnotmem s (hpq s.2))
 
-/-- `IsLocalization.AtPrime` transported along an equality of primes. The two sides carry
-different `Ideal.IsPrime` instance arguments, so `rw` cannot do this: its motive is not type
-correct. -/
-theorem isLocalization_atPrime_of_eq {S : Type*} [CommRing S] [Algebra R S] {I J : Ideal R}
-    [I.IsPrime] [J.IsPrime] (hIJ : I = J) (h : IsLocalization.AtPrime S I) :
-    IsLocalization.AtPrime S J := by
-  subst hIJ
-  exact h
-
-/-- **The local ring at a generalization is a localization.** Let `y ⤳ x` be a specialization
-of points of a scheme `X`, and let `𝒪_{X,y}` be an `𝒪_{X,x}`-algebra whose structure map is
-the canonical comparison `TopCat.Presheaf.stalkSpecializes`. Then `𝒪_{X,y}` is the
-localization of `𝒪_{X,x}` at the prime ideal obtained by contracting the maximal ideal of
-`𝒪_{X,y}`. -/
+/-- Let `y ⤳ x` be a specialization of points of `X`, and let `𝒪_{X,y}` be an `𝒪_{X,x}`-algebra by
+`TopCat.Presheaf.stalkSpecializes`. Then `𝒪_{X,y}` is the localization of `𝒪_{X,x}` at the
+contraction of its maximal ideal. -/
 theorem isLocalization_atPrime_stalk_of_specializes {X : Scheme.{u}} {x y : X} (h : y ⤳ x)
     [Algebra (X.presheaf.stalk x) (X.presheaf.stalk y)]
     (halg : algebraMap (X.presheaf.stalk x) (X.presheaf.stalk y) =
@@ -183,11 +118,11 @@ theorem isLocalization_atPrime_stalk_of_specializes {X : Scheme.{u}} {x y : X} (
   have : (Ideal.map (algebraMap Γ(X, U) S) qq).IsPrime := isPrime_map_of_le hqp _
   have hloc : IsLocalization.AtPrime T (Ideal.map (algebraMap Γ(X, U) S) qq) :=
     isLocalization_atPrime_map_of_le hqp S T
-  exact isLocalization_atPrime_of_eq
-    (IsLocalization.AtPrime.under_maximalIdeal T (Ideal.map (algebraMap Γ(X, U) S) qq)).symm hloc
+  convert hloc
+  exact IsLocalization.AtPrime.under_maximalIdeal T (Ideal.map (algebraMap Γ(X, U) S) qq)
 
-/-- **The local ring at a generalization is a localization**, at the canonical algebra
-structure induced by `TopCat.Presheaf.stalkSpecializes`. -/
+/-- For `y ⤳ x`, the local ring `𝒪_{X,y}` is the localization of `𝒪_{X,x}` at the contraction of its
+maximal ideal, for the algebra structure given by `TopCat.Presheaf.stalkSpecializes`. -/
 theorem isLocalization_atPrime_stalkSpecializes {X : Scheme.{u}} {x y : X} (h : y ⤳ x) :
     letI : Algebra (X.presheaf.stalk x) (X.presheaf.stalk y) :=
       (X.presheaf.stalkSpecializes h).hom.toAlgebra
@@ -198,5 +133,3 @@ theorem isLocalization_atPrime_stalkSpecializes {X : Scheme.{u}} {x y : X} (h : 
   isLocalization_atPrime_stalk_of_specializes h (RingHom.algebraMap_toAlgebra _)
 
 end DCAG.StalkSpecialization
-
-end

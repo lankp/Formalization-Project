@@ -2,431 +2,331 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/EssentialFiniteness/ColimitFinitePresentation/BaseChangeLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.ColimitFinitePresentation.LocalizationColimit
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.ColimitFinitePresentation.LocalRingColimit
+import Preliminaries.CommutativeAlgebra.FinitePresentation.ModuleDescent.SubringDescent
+import Mathlib.LinearAlgebra.TensorProduct.DirectLimit
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Descent of finite-presentation data: base change and Tag 00QV
+# Local algebras essentially of finite presentation as directed colimits
 
-Condition (4), that the base-change maps `S_i ⊗_{R_i} R_j → S_j` are localizations at a prime
-(`Descent.cond4_baseChange`), the bundled descent (`Descent.systemBundle`, `descent_core`,
-`descent_of_finitePresentation`), Stacks Tag 00QV (`main_theorem_00qv`), and the comparison of
-`EssFinitePresentation` with neighbouring finiteness notions. Split from
-`StacksFrontier.RingTheory.EssentialFiniteness.ColimitFinitePresentation`.
+## Main definitions
+
+* `IsLocalizationAtPrimeOfBaseChange`: for a directed system of ring maps `R_λ → S_λ` and `λ ≤ μ`,
+  the ring `S_μ` is a localization of `S_λ ⊗_{R_λ} R_μ` at a prime.
+
+## Main results
+
+* `IsLocalRing.exists_directedSystem_of_isLocalization`: a local homomorphism `R → S` of local
+  rings, essentially of finite presentation, is the colimit of a directed system of local
+  homomorphisms `R_λ → S_λ` of local rings, with `R_λ` essentially of finite type over `ℤ` and `S_λ`
+  over `R_λ`, such that `S_μ` is a localization of `S_λ ⊗_{R_λ} R_μ` at a prime.
+
+## References
+
+* [Stacks Project, Tag 00QV](https://stacks.math.columbia.edu/tag/00QV)
 -/
 
 @[expose] public section
-
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.show false
-set_option linter.style.multiGoal false
-set_option linter.style.cdot false
 
 open scoped TensorProduct
 
 universe u
 
-namespace Descent
+/-- For a directed system of ring maps `ψ i : R_i → S_i` and `i ≤ j`: the canonical map
+`S_i ⊗_{R_i} R_j → S_j` is a localization at a prime. -/
+def IsLocalizationAtPrimeOfBaseChange
+    {Λ : Type u} [Preorder Λ]
+    {Robj : Λ → Type u} {Sobj : Λ → Type u}
+    [∀ i, CommRing (Robj i)] [∀ i, CommRing (Sobj i)]
+    (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
+    (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
+    (ψ : ∀ i, Robj i →+* Sobj i)
+    (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i))
+    (i j : Λ) (hij : i ≤ j) : Prop :=
+  letI : Algebra (Robj i) (Sobj i) := (ψ i).toAlgebra
+  letI : Algebra (Robj i) (Robj j) := (fR i j hij).toAlgebra
+  letI : Algebra (Robj i) (Sobj j) := ((ψ j).comp (fR i j hij)).toAlgebra
+  letI : Algebra (Sobj i) (Sobj j) := (fS i j hij).toAlgebra
+  letI : Algebra (Robj j) (Sobj j) := (ψ j).toAlgebra
+  haveI : IsScalarTower (Robj i) (Sobj i) (Sobj j) :=
+    IsScalarTower.of_algebraMap_eq (fun x ↦ by
+      change ((ψ j).comp (fR i j hij)) x = (fS i j hij) ((ψ i) x)
+      rw [comm i j hij]; rfl)
+  haveI : IsScalarTower (Robj i) (Robj j) (Sobj j) :=
+    IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
+  let g1 : Sobj i →ₐ[Robj i] Sobj j := IsScalarTower.toAlgHom _ _ _
+  let g2 : Robj j →ₐ[Robj i] Sobj j := IsScalarTower.toAlgHom _ _ _
+  let can : (Sobj i) ⊗[Robj i] (Robj j) →ₐ[Robj i] Sobj j :=
+    Algebra.TensorProduct.productMap g1 g2
+  letI : Algebra ((Sobj i) ⊗[Robj i] (Robj j)) (Sobj j) := can.toRingHom.toAlgebra
+  ∃ (p : Ideal ((Sobj i) ⊗[Robj i] (Robj j))) (_ : p.IsPrime),
+    IsLocalization.AtPrime (Sobj j) p
 
-section
+/-- Let `P` be the colimit of a directed system of `K`-modules `G i`. An element of `G i ⊗ M` which
+is zero in `P ⊗ M` is zero at a later stage. -/
+theorem TensorProduct.exists_rTensor_eq_zero {K Λ : Type*} [CommRing K] [Preorder Λ] [Nonempty Λ]
+    [IsDirected Λ (· ≤ ·)] {G : Λ → Type*} [∀ i, AddCommGroup (G i)]
+    [∀ i, Module K (G i)] {P M : Type*} [AddCommGroup P] [Module K P] [AddCommGroup M] [Module K M]
+    (f : ∀ i j, i ≤ j → G i →ₗ[K] G j) [DirectedSystem G fun i j h ↦ f i j h] (g : ∀ i, G i →ₗ[K] P)
+    (hg : ∀ i j h x, g j (f i j h x) = g i x) (hsurj : ∀ x, ∃ i y, g i y = x)
+    (hinj : ∀ i, Function.Injective (g i)) {i : Λ} {x : G i ⊗[K] M} (hx : (g i).rTensor M x = 0) :
+    ∃ j h, (f i j h).rTensor M x = 0 := by
+  classical
+  let l := Module.DirectLimit.lift K Λ G f g hg
+  let e : Module.DirectLimit G f ≃ₗ[K] P :=
+    .ofBijective l ⟨Module.DirectLimit.lift_injective _ _ hinj, fun x ↦ by
+      obtain ⟨i, y, rfl⟩ := hsurj x
+      exact ⟨_, Module.DirectLimit.lift_of _ _ y⟩⟩
+  have hge : g i = e.toLinearMap ∘ₗ Module.DirectLimit.of K Λ G f i :=
+    LinearMap.ext fun y ↦ (Module.DirectLimit.lift_of (Hg := hg) g y).symm
+  rw [hge, LinearMap.rTensor_comp_apply] at hx
+  have hx' := (LinearEquiv.rTensor M e).map_eq_zero_iff.1 hx
+  apply Module.DirectLimit.of.zero_exact (f := fun i j h ↦ (f i j h).rTensor M)
+  rw [← TensorProduct.directLimitLeft_rTensor_of, hx', map_zero]
 
-variable {R S : Type u} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
-variable [Algebra R S] (φ : R →+* S)
-variable {T : Type u} [CommRing T] [Algebra R T] [Algebra T S] [IsScalarTower R T S]
-variable {Λ : Type u} [Preorder Λ] [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
-variable {Robj : Λ → Type u} [∀ i, CommRing (Robj i)] [∀ i, IsLocalRing (Robj i)]
-variable (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
-variable (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
-variable (lam0 : Λ) (hbot : ∀ i, lam0 ≤ i)
-variable (n m : ℕ) (frel : Fin m → MvPolynomial (Fin n) (Robj lam0))
+/-- Let `B → C → S` be ring homomorphisms and let `S` be a local ring which is a localization of `B`
+at a prime `q`. If every element of `C` times an element of `B ∖ q` comes from `B`, then `S` is a
+localization of `C` at a prime. -/
+theorem IsLocalization.AtPrime.exists_of_forall_exists_mul_eq {B C S : Type*} [CommRing B]
+    [CommRing C] [CommRing S] [Algebra B S] [Algebra C S] [IsLocalRing S] (θ : B →+* C)
+    (hθ : ∀ b, algebraMap C S (θ b) = algebraMap B S b) (q : Ideal B) [q.IsPrime]
+    [IsLocalization.AtPrime S q] (h : ∀ x, ∃ n ∉ q, ∃ b, θ n * x = θ b) :
+    ∃ (p : Ideal C) (_ : p.IsPrime), IsLocalization.AtPrime S p := by
+  have hn {n : B} (hn : n ∉ q) : θ n ∈ ((IsLocalRing.maximalIdeal S).comap
+      (algebraMap C S)).primeCompl :=
+    IsLocalRing.notMem_maximalIdeal.2 (hθ n ▸ IsLocalization.map_units S (⟨n, hn⟩ : q.primeCompl))
+  refine ⟨(IsLocalRing.maximalIdeal S).comap (algebraMap C S), inferInstance, ?_, fun z ↦ ?_,
+    fun {x y} hxy ↦ ?_⟩
+  · exact fun y ↦ IsLocalRing.notMem_maximalIdeal.1 y.2
+  · obtain ⟨⟨b, n⟩, hb⟩ := IsLocalization.surj q.primeCompl z
+    exact ⟨⟨θ b, θ n, hn n.2⟩, by simpa only [hθ] using hb⟩
+  · obtain ⟨n, hnq, b, hb⟩ := h (x - y)
+    have : algebraMap B S b = 0 := by rw [← hθ, ← hb, map_mul, map_sub, hxy, sub_self, mul_zero]
+    obtain ⟨c, hc⟩ := (IsLocalization.map_eq_zero_iff q.primeCompl S b).1 this
+    refine ⟨⟨θ c, hn c.2⟩ * ⟨θ n, hn hnq⟩, sub_eq_zero.1 ?_⟩
+    rw [← mul_sub, Submonoid.coe_mul, mul_assoc]
+    exact (congrArg (θ c * ·) hb).trans (by rw [← map_mul, hc, map_zero])
 
-variable (q : Ideal T) [hq : q.IsPrime]
-variable (πT : ∀ i, Tobj fR lam0 hbot n m frel i →+* T)
+/-- Let `A → A'` be a homomorphism of `K`-algebras and `B` an algebra over `A ⊗[K] P`. Then there is
+a map `A' ⊗[K] P → B ⊗[A] A'` that agrees on `A ⊗[K] P` with the structure map of `B`. -/
+private theorem exists_algHom_tensorProduct {K A A' P B : Type*} [CommRing K] [CommRing A]
+    [CommRing A'] [CommRing P] [CommRing B] [Algebra K A] [Algebra K A'] [Algebra K P]
+    [Algebra A A'] [IsScalarTower K A A'] [Algebra (A ⊗[K] P) B] [Algebra A B]
+    (hB : ∀ a, algebraMap A B a = algebraMap (A ⊗[K] P) B (a ⊗ₜ 1)) :
+    ∃ θ : A' ⊗[K] P →+* B ⊗[A] A',
+      (∀ a p, θ (a ⊗ₜ p) = algebraMap (A ⊗[K] P) B (1 ⊗ₜ p) ⊗ₜ a) ∧
+        ∀ z, θ (Algebra.TensorProduct.map (IsScalarTower.toAlgHom K A A') (.id K P) z) =
+          algebraMap (A ⊗[K] P) B z ⊗ₜ 1 := by
+  let _ : Algebra K B := ((algebraMap A B).comp (algebraMap K A)).toAlgebra
+  have : IsScalarTower K A B := .of_algebraMap_eq fun _ ↦ rfl
+  let ι : A' →ₐ[K] B ⊗[A] A' :=
+    (Algebra.TensorProduct.includeRight : A' →ₐ[A] B ⊗[A] A').restrictScalars K
+  let κ : A ⊗[K] P →ₐ[K] B ⊗[A] A' :=
+    { __ := Algebra.TensorProduct.includeLeftRingHom.comp (algebraMap (A ⊗[K] P) B)
+      commutes' k := congrArg (· ⊗ₜ 1) (hB (algebraMap K A k)).symm }
+  have hκ x : κ x = algebraMap _ B x ⊗ₜ 1 := rfl
+  let θ := Algebra.TensorProduct.productMap ι (κ.comp Algebra.TensorProduct.includeRight)
+  have hθ (a : A') (p : P) : θ (a ⊗ₜ p) = algebraMap (A ⊗[K] P) B (1 ⊗ₜ p) ⊗ₜ a := by
+    simp [θ, ι, hκ]
+  refine ⟨θ.toRingHom, hθ, fun z ↦ ?_⟩
+  induction z with
+  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, TensorProduct.add_tmul]
+  | tmul a p =>
+    have h : algebraMap _ B (a ⊗ₜ[K] p) = a • algebraMap (A ⊗[K] P) B (1 ⊗ₜ p) := by
+      rw [Algebra.smul_def, hB, ← map_mul, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+    rw [h, TensorProduct.smul_tmul, ← Algebra.algebraMap_eq_smul_one]
+    exact hθ _ p
 
--- this proof's elaboration needs more than the default heartbeat budget
-/-- Given the base-change isomorphism `T_i ⊗_{R_i} R_j ≅ T_j` as the hypothesis `hbc`, conclude
-condition (4): the canonical base-change map exhibits `S_j` as a localization of
-`S_i ⊗_{R_i} R_j` at a prime.
+/-- Let `A → A'` be a homomorphism of `K`-algebras, let `B` be a localization of `A ⊗[K] P`, and let
+`B'` be a localization of `A' ⊗[K] P` at a prime. Then `B'` is a localization of `B ⊗[A] A'` at a
+prime. -/
+theorem IsLocalization.AtPrime.exists_of_tensorProduct {K A A' P B B' : Type*} [CommRing K]
+    [CommRing A] [CommRing A'] [CommRing P] [CommRing B] [CommRing B'] [Algebra K A] [Algebra K A']
+    [Algebra K P] [Algebra A A'] [IsScalarTower K A A'] [Algebra (A ⊗[K] P) B]
+    (M : Submonoid (A ⊗[K] P)) [IsLocalization M B] [Algebra (A' ⊗[K] P) B']
+    (q : Ideal (A' ⊗[K] P)) [q.IsPrime] [IsLocalization.AtPrime B' q] [Algebra A B] [Algebra A' B']
+    [Algebra B B'] [Algebra (B ⊗[A] A') B']
+    (hB : ∀ a, algebraMap A B a = algebraMap (A ⊗[K] P) B (a ⊗ₜ 1))
+    (hB' : ∀ a, algebraMap A' B' a = algebraMap (A' ⊗[K] P) B' (a ⊗ₜ 1))
+    (hBB' : ∀ x, algebraMap B B' (algebraMap (A ⊗[K] P) B x) = algebraMap (A' ⊗[K] P) B'
+      (Algebra.TensorProduct.map (IsScalarTower.toAlgHom K A A') (.id K P) x))
+    (hC : ∀ x a, algebraMap (B ⊗[A] A') B' (x ⊗ₜ a) = algebraMap _ _ x * algebraMap _ _ a) :
+    ∃ (p : Ideal (B ⊗[A] A')) (_ : p.IsPrime), IsLocalization.AtPrime B' p := by
+  have : IsLocalRing B' := IsLocalization.AtPrime.isLocalRing B' q
+  let f := Algebra.TensorProduct.map (IsScalarTower.toAlgHom K A A') (.id K P)
+  obtain ⟨θ, hθt, hθ⟩ := exists_algHom_tensorProduct (A' := A') hB
+  refine exists_of_forall_exists_mul_eq θ (fun b ↦ ?_) q fun x ↦ ?_
+  · induction b with
+    | add x y hx hy => rw [map_add, map_add, hx, hy, map_add]
+    | tmul a p =>
+      have : a ⊗ₜ[K] p = f (1 ⊗ₜ p) * a ⊗ₜ 1 := by simp [f]
+      change algebraMap _ B' (θ (a ⊗ₜ p)) = _
+      rw [hθt, hC, hBB', hB', this, map_mul]
+  · induction x with
+    | add x y hx hy =>
+      obtain ⟨n, hn, b, hb⟩ := hx
+      obtain ⟨n', hn', b', hb'⟩ := hy
+      refine ⟨n * n', Ideal.IsPrime.mul_notMem inferInstance hn hn', n' * b + n * b', ?_⟩
+      simp only [map_add, map_mul, ← hb, ← hb']
+      ring
+    | tmul s a =>
+      obtain ⟨b, u, rfl⟩ := IsLocalization.exists_mk'_eq M s
+      refine ⟨f u, fun hu ↦ ?_, f b * a ⊗ₜ 1, ?_⟩
+      · have := (IsLocalization.map_units B u).map (algebraMap B B')
+        rw [hBB'] at this
+        exact (IsLocalization.AtPrime.isUnit_to_map_iff B' q _).1 this hu
+      · have : (algebraMap (A ⊗[K] P) B u ⊗ₜ 1 : B ⊗[A] A') * IsLocalization.mk' _ b u ⊗ₜ a =
+            algebraMap (A ⊗[K] P) B b ⊗ₜ 1 * θ (a ⊗ₜ 1) := by
+          simp [hθt, ← Algebra.TensorProduct.one_def,
+            mul_comm (algebraMap _ B _) (IsLocalization.mk' ..)]
+        rw [map_mul, hθ, hθ]
+        exact this
 
-This combines base change of the localization with the localization-of-localization identity; the
-compatibility `q_i = fT⁻¹ q_j` of `qcon_compat` gives `fT (q_i.primeCompl) ⊆ q_j.primeCompl`, and
-the witness prime is the contraction of `𝔪_{S_j}` along the base-change map. -/
-lemma cond4_fromBaseChange (hqS : IsLocalization q.primeCompl S)
-    (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
-    (hπcompat : ∀ i j (hij : i ≤ j), (πT j).comp (fT i j hij) = πT i)
-    (hfTR : ∀ i j (hij : i ≤ j),
-      (fT i j hij).comp (RtoT fR lam0 hbot n m frel i)
-        = (RtoT fR lam0 hbot n m frel j).comp (fR i j hij))
-    (hfT : ∀ i j (hij : i ≤ j),
-      fT i j hij = fTmap fR lam0 hbot n m frel hRdir i j hij)
-    (i j : Λ) (hij : i ≤ j)
-    (hbc : letI : Algebra (Robj i) (Robj j) := (fR i j hij).toAlgebra
-      letI : Algebra (Robj i) (Tobj fR lam0 hbot n m frel i) :=
-        (RtoT fR lam0 hbot n m frel i).toAlgebra
-      letI : Algebra (Robj i) (Tobj fR lam0 hbot n m frel j) :=
-        ((RtoT fR lam0 hbot n m frel j).comp (fR i j hij)).toAlgebra
-      ∃ e : Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j
-          ≃ₐ[Robj i] Tobj fR lam0 hbot n m frel j,
-        (∀ t : Tobj fR lam0 hbot n m frel i,
-          e (t ⊗ₜ[Robj i] (1 : Robj j)) = fT i j hij t) ∧
-        (∀ r : Robj j,
-          e ((1 : Tobj fR lam0 hbot n m frel i) ⊗ₜ[Robj i] r)
-            = RtoT fR lam0 hbot n m frel j r)) :
-    IsLocalizationAtPrimeOfBaseChange fR
-      (fun i j h => fSmap fR lam0 hbot n m frel q πT fT hπcompat i j h)
-      (fun i => psiS fR lam0 hbot n m frel q πT i)
-      (fun i j hij => psiS_comm fR lam0 hbot n m frel q πT fT hπcompat hfTR i j hij)
-      i j hij := by
-  obtain ⟨e, he, he2⟩ := hbc
-  unfold IsLocalizationAtPrimeOfBaseChange
-  intro g1 g2 can
-  -- Step (b1)-flavored compatibility, from `Localization.localRingHom_to_map`:
-  -- fSmap intertwines the canonical localization maps Tᵢ→Sᵢ, Tⱼ→Sⱼ with fT.
-  have hfS : ∀ x : Tobj fR lam0 hbot n m frel i,
-      fSmap fR lam0 hbot n m frel q πT fT hπcompat i j hij
-          (algebraMap (Tobj fR lam0 hbot n m frel i)
-            (Localization.AtPrime (qcon fR lam0 hbot n m frel q πT i)) x)
-        = algebraMap (Tobj fR lam0 hbot n m frel j)
-            (Localization.AtPrime (qcon fR lam0 hbot n m frel q πT j)) (fT i j hij x) := by
-    intro x
-    rw [fSmap]
-    exact Localization.localRingHom_to_map (qcon fR lam0 hbot n m frel q πT i)
-      (qcon fR lam0 hbot n m frel q πT j) (fT i j hij)
-      (qcon_compat fR lam0 hbot n m frel q πT fT hπcompat i j hij) x
-  -- Scalar tower Rᵢ → Tᵢ → Sᵢ (using the canonical localization Sᵢ = Loc(qcon i)).
-  let instRiRj : Algebra (Robj i) (Robj j) := (fR i j hij).toAlgebra
-  let instRiSi2 : Algebra (Robj i) (Sobj' fR lam0 hbot n m frel q πT i) :=
-    (psiS fR lam0 hbot n m frel q πT i).toAlgebra
-  let instRiTi : Algebra (Robj i) (Tobj fR lam0 hbot n m frel i) :=
-    (RtoT fR lam0 hbot n m frel i).toAlgebra
-  let instRiTj : Algebra (Robj i) (Tobj fR lam0 hbot n m frel j) :=
-    ((RtoT fR lam0 hbot n m frel j).comp (fR i j hij)).toAlgebra
-  let instRiSj : Algebra (Robj i) (Sobj' fR lam0 hbot n m frel q πT j) :=
-    ((psiS fR lam0 hbot n m frel q πT j).comp (fR i j hij)).toAlgebra
-  let instCan : Algebra (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j)
-      (Sobj' fR lam0 hbot n m frel q πT j) := can.toRingHom.toAlgebra
-  have instST_iSi : IsScalarTower (Robj i) (Tobj fR lam0 hbot n m frel i)
-      (Sobj' fR lam0 hbot n m frel q πT i) :=
-    IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  let Ψ : (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j) ⊗[Tobj fR lam0 hbot n m frel i]
-        (Sobj' fR lam0 hbot n m frel q πT i)
-      ≃ₐ[Tobj fR lam0 hbot n m frel i]
-        (Sobj' fR lam0 hbot n m frel q πT i) ⊗[Robj i] Robj j :=
-    (Algebra.TensorProduct.comm (Tobj fR lam0 hbot n m frel i)
-        (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-        (Sobj' fR lam0 hbot n m frel q πT i)).trans
-      (Algebra.TensorProduct.cancelBaseChange (Robj i) (Tobj fR lam0 hbot n m frel i)
-        (Tobj fR lam0 hbot n m frel i)
-        (Sobj' fR lam0 hbot n m frel q πT i) (Robj j))
-  -- loc1: Tᵢ⊗Rⱼ localized at the image of (qcon i).primeCompl.
-  have loc1 : IsLocalization
-      (Algebra.algebraMapSubmonoid (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-        (qcon fR lam0 hbot n m frel q πT i).primeCompl)
-      ((Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j) ⊗[Tobj fR lam0 hbot n m frel i]
-        (Sobj' fR lam0 hbot n m frel q πT i)) :=
-    IsLocalization.tensor (R := Tobj fR lam0 hbot n m frel i)
-      (S := Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-      (Sobj' fR lam0 hbot n m frel q πT i)
-      (qcon fR lam0 hbot n m frel q πT i).primeCompl
-  -- the algebra structure (Tᵢ⊗Rⱼ) → (Sᵢ⊗Rⱼ) transported across Ψ.
-  let instTiRjSiRj : Algebra (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-      (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j) :=
-    (Ψ.toRingEquiv.toRingHom.comp
-      (Algebra.TensorProduct.includeLeftRingHom
-        (R := Tobj fR lam0 hbot n m frel i)
-        (A := Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-        (B := Sobj' fR lam0 hbot n m frel q πT i))).toAlgebra
-  have loc2 : IsLocalization
-      (Algebra.algebraMapSubmonoid (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-        (qcon fR lam0 hbot n m frel q πT i).primeCompl)
-      (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j) :=
-    (IsLocalization.isLocalization_iff_of_ringEquiv _ Ψ.toRingEquiv).mp loc1
-  -- base transport across e to base Tⱼ.
-  let instTjSiRj : Algebra (Tobj fR lam0 hbot n m frel j)
-      (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j) :=
-    ((Ψ.toRingEquiv.toRingHom.comp
-      (Algebra.TensorProduct.includeLeftRingHom
-        (R := Tobj fR lam0 hbot n m frel i)
-        (A := Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-        (B := Sobj' fR lam0 hbot n m frel q πT i))).comp
-      e.symm.toRingHom).toAlgebra
-  have loc3 : IsLocalization
-      (Submonoid.map e.toRingEquiv.toMonoidHom
-        (Algebra.algebraMapSubmonoid (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-          (qcon fR lam0 hbot n m frel q πT i).primeCompl))
-      (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j) :=
-    IsLocalization.isLocalization_of_base_ringEquiv _ _ e.toRingEquiv
-  -- (b1) key ring-hom identity on generators of Tᵢ⊗Rⱼ.
-  have hg2 : ∀ r : Robj j,
-      algebraMap (Tobj fR lam0 hbot n m frel j)
-          (Localization.AtPrime (qcon fR lam0 hbot n m frel q πT j))
-          (RtoT fR lam0 hbot n m frel j r)
-        = g2 r := by
-    intro r
-    rfl
-  have key : ∀ x : Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j,
-      can (Ψ (Algebra.TensorProduct.includeLeftRingHom
-        (R := Tobj fR lam0 hbot n m frel i)
-        (A := Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-        (B := Sobj' fR lam0 hbot n m frel q πT i) x))
-        = algebraMap (Tobj fR lam0 hbot n m frel j)
-            (Localization.AtPrime (qcon fR lam0 hbot n m frel q πT j)) (e x) := by
-    intro x
+/-- Let `G i` be a directed system of `K`-algebras, and let `H i` be a localization of `G i ⊗ P` at
+a prime, compatibly in `i`. Then `H j` is a localization of `H i ⊗ G j` at a prime. -/
+theorem isLocalizationAtPrimeOfBaseChange_of_tensorProduct {K : Type*} [CommRing K] {Λ : Type u}
+    [Preorder Λ] {G H : Λ → Type u} [∀ i, CommRing (G i)] [∀ i, Algebra K (G i)]
+    [∀ i, CommRing (H i)] {P : Type*} [CommRing P] [Algebra K P] [∀ i, Algebra (G i ⊗[K] P) (H i)]
+    (q : ∀ i, Ideal (G i ⊗[K] P)) [∀ i, (q i).IsPrime] [∀ i, IsLocalization.AtPrime (H i) (q i)]
+    (f : ∀ i j, i ≤ j → G i →ₐ[K] G j) (F : ∀ i j, i ≤ j → H i →+* H j) (ψ : ∀ i, G i →+* H i)
+    (hψ : ∀ i a, ψ i a = algebraMap (G i ⊗[K] P) (H i) (a ⊗ₜ 1))
+    (hF : ∀ i j h x, F i j h (algebraMap (G i ⊗[K] P) (H i) x) =
+      algebraMap (G j ⊗[K] P) (H j) (Algebra.TensorProduct.map (f i j h) (.id K P) x))
+    (comm : ∀ i j h, (ψ j).comp (f i j h).toRingHom = (F i j h).comp (ψ i)) (i j : Λ) (h : i ≤ j) :
+    IsLocalizationAtPrimeOfBaseChange (fun i j h ↦ (f i j h).toRingHom) F ψ comm i j h := by
+  let _ := (ψ i).toAlgebra
+  let _ := (f i j h).toRingHom.toAlgebra
+  let _ := ((ψ j).comp (f i j h).toRingHom).toAlgebra
+  let _ := (F i j h).toAlgebra
+  let _ := (ψ j).toAlgebra
+  have : IsScalarTower (G i) (H i) (H j) :=
+    .of_algebraMap_eq fun x ↦ DFunLike.congr_fun (comm i j h) x
+  have : IsScalarTower (G i) (G j) (H j) := .of_algebraMap_eq fun _ ↦ rfl
+  let _ : Algebra (H i ⊗[G i] G j) (H j) := (Algebra.TensorProduct.productMap
+    (IsScalarTower.toAlgHom (G i) (H i) (H j)) (IsScalarTower.toAlgHom _ _ _)).toRingHom.toAlgebra
+  have : IsScalarTower K (G i) (G j) := .of_algebraMap_eq fun x ↦ ((f i j h).commutes x).symm
+  exact IsLocalization.AtPrime.exists_of_tensorProduct (K := K) (P := P) (q i).primeCompl (q j)
+    (hψ i) (hψ j) (hF i j h) fun _ _ ↦ rfl
+
+namespace IsLocalRing.LocalizationComap
+
+variable {K A A' P S : Type*} [CommRing K] [CommRing A] [CommRing A'] [CommRing P] [CommRing S]
+  [Algebra K A] [Algebra K A'] [Algebra K P] [Algebra K S] [IsLocalRing S]
+  {β : A ⊗[K] P →ₐ[K] S} {β' : A' ⊗[K] P →ₐ[K] S}
+
+/-- The map from `A` to the localization of `A ⊗ P`. -/
+noncomputable def includeLeft (β : A ⊗[K] P →ₐ[K] S) : A →ₐ[K] LocalizationComap β :=
+  (IsScalarTower.toAlgHom K (A ⊗[K] P) _).comp Algebra.TensorProduct.includeLeft
+
+/-- `toRing β` sends the image of `a ∈ A` to `β (a ⊗ 1)`. -/
+lemma toRing_includeLeft (β : A ⊗[K] P →ₐ[K] S) (a : A) :
+    toRing β (includeLeft β a) = β (a ⊗ₜ 1) :=
+  toRing_algebraMap ..
+
+/-- `map` is compatible with the maps from `A` and `A'`. -/
+lemma map_includeLeft (f : A →ₐ[K] A') (h : β'.comp (Algebra.TensorProduct.map f (.id K P)) = β)
+    (a : A) : map _ h (includeLeft β a) = includeLeft β' (f a) := by
+  simp [includeLeft]
+
+/-- If `P` is of finite type, the localization of `A ⊗ P` is essentially of finite type over `A`. -/
+lemma essFiniteType_includeLeft [Algebra.FiniteType K P] (β : A ⊗[K] P →ₐ[K] S) :
+    (includeLeft β).toRingHom.EssFiniteType := by
+  have : Algebra.EssFiniteType (A ⊗[K] P) (LocalizationComap β) :=
+    .of_isLocalization _ ((maximalIdeal S).comap β).primeCompl
+  exact RingHom.essFiniteType_algebraMap.2 (.comp A (A ⊗[K] P) (LocalizationComap β))
+
+/-- If `a ↦ β (a ⊗ 1)` factors as a local map `A → R` followed by a local map `R → S`, then the map
+from `A` to the localization is local. -/
+lemma isLocalHom_includeLeft {R : Type*} [CommRing R] [Algebra K R] [Algebra R S]
+    [IsLocalHom (algebraMap R S)] (g : A →ₐ[K] R) [IsLocalHom g.toRingHom]
+    (hg : ∀ a, β (a ⊗ₜ 1) = algebraMap R S (g a)) : IsLocalHom (includeLeft β).toRingHom := by
+  have h : (toRing β).toRingHom.comp (includeLeft β).toRingHom =
+      (algebraMap R S).comp g.toRingHom := RingHom.ext fun a ↦ (toRing_includeLeft β a).trans (hg a)
+  have : IsLocalHom ((toRing β).toRingHom.comp (includeLeft β).toRingHom) :=
+    h ▸ RingHom.isLocalHom_comp _ _
+  exact isLocalHom_of_comp _ (toRing β).toRingHom
+
+section Colimit
+
+variable {Λ : Type*} [Preorder Λ] {G : Λ → Type*} [∀ i, CommRing (G i)] [∀ i, Algebra K (G i)]
+  (f : ∀ i j, i ≤ j → G i →ₐ[K] G j)
+
+variable (P) in
+/-- The base change of a directed system of algebras is a directed system. -/
+lemma _root_.DirectedSystem.tensorProduct_map [DirectedSystem G fun i j h ↦ f i j h] :
+    DirectedSystem (fun i ↦ G i ⊗[K] P)
+      fun i j h ↦ Algebra.TensorProduct.map (f i j h) (.id K P) where
+  map_self i x := by
     induction x with
-    | add a b ha hb =>
-        conv_rhs => rw [map_add, map_add]
-        rw [map_add, map_add, map_add, ha, hb]
-        abel
-    | tmul t r =>
-        rw [Algebra.TensorProduct.includeLeftRingHom_apply]
-        show can (Ψ ((t ⊗ₜ[Robj i] r) ⊗ₜ[Tobj fR lam0 hbot n m frel i]
-          (1 : Sobj' fR lam0 hbot n m frel q πT i))) = _
-        rw [show Ψ ((t ⊗ₜ[Robj i] r) ⊗ₜ[Tobj fR lam0 hbot n m frel i]
-              (1 : Sobj' fR lam0 hbot n m frel q πT i))
-            = (algebraMap (Tobj fR lam0 hbot n m frel i)
-                (Sobj' fR lam0 hbot n m frel q πT i) t) ⊗ₜ[Robj i] r from by
-          simp only [Ψ, AlgEquiv.trans_apply, Algebra.TensorProduct.comm_tmul,
-            Algebra.TensorProduct.cancelBaseChange_tmul,
-            Algebra.smul_def, mul_one]]
-        show can ((algebraMap (Tobj fR lam0 hbot n m frel i)
-            (Sobj' fR lam0 hbot n m frel q πT i) t) ⊗ₜ[Robj i] r) = _
-        rw [Algebra.TensorProduct.productMap_apply_tmul]
-        -- e (t ⊗ₜ r) = e (t ⊗ₜ 1) * e (1 ⊗ₜ r)
-        have het : e (t ⊗ₜ[Robj i] r)
-            = e (t ⊗ₜ[Robj i] (1 : Robj j)) *
-              e ((1 : Tobj fR lam0 hbot n m frel i) ⊗ₜ[Robj i] r) := by
-          rw [← map_mul, Algebra.TensorProduct.tmul_mul_tmul, one_mul, mul_one]
-        rw [het, map_mul, he t, he2 r]
-        rw [← hfS t, ← hg2 r]
-        rfl
-  -- scalar tower Tⱼ → (Sᵢ⊗Rⱼ) → Sⱼ, from `key`.
-  have instST : IsScalarTower (Tobj fR lam0 hbot n m frel j)
-      (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j)
-      (Sobj' fR lam0 hbot n m frel q πT j) :=
-    IsScalarTower.of_algebraMap_eq (fun x => by
-      have := key (e.symm x)
-      rw [AlgEquiv.apply_symm_apply] at this
-      exact this.symm)
-  -- (b2) submonoid containment M₀ ≤ (qcon j).primeCompl.
-  have hMle : Submonoid.map e.toRingEquiv.toMonoidHom
-        (Algebra.algebraMapSubmonoid (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-          (qcon fR lam0 hbot n m frel q πT i).primeCompl)
-      ≤ (qcon fR lam0 hbot n m frel q πT j).primeCompl := by
-    rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨x, hx, rfl⟩ := hy
-    -- y = algebraMap Tᵢ (Tᵢ⊗Rⱼ) x = x ⊗ₜ 1, e (x⊗1) = fT x
-    have hxe : e.toRingEquiv (algebraMap (Tobj fR lam0 hbot n m frel i)
-        (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j) x)
-          = fT i j hij x := by
-      rw [Algebra.TensorProduct.algebraMap_apply]
-      show e ((algebraMap (Tobj fR lam0 hbot n m frel i) (Tobj fR lam0 hbot n m frel i) x)
-        ⊗ₜ[Robj i] (1 : Robj j)) = _
-      rw [Algebra.algebraMap_self_apply, he x]
-    show e.toRingEquiv (algebraMap (Tobj fR lam0 hbot n m frel i)
-        (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j) x)
-      ∈ (qcon fR lam0 hbot n m frel q πT j).primeCompl
-    rw [hxe]
-    -- x ∉ qcon i ⇒ fT x ∉ qcon j
-    exact fun hmem => hx (by rwa [qcon_compat fR lam0 hbot n m frel q πT fT hπcompat i j hij])
-  -- enlarge to (qcon j).primeCompl: Sⱼ is a localization of Sᵢ⊗Rⱼ.
-  have loc4 : IsLocalization
-      (Submonoid.map (algebraMap (Tobj fR lam0 hbot n m frel j)
-        (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j))
-        (qcon fR lam0 hbot n m frel q πT j).primeCompl)
-      (Sobj' fR lam0 hbot n m frel q πT j) :=
-    IsLocalization.isLocalization_of_submonoid_le
-      (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j)
-      (Sobj' fR lam0 hbot n m frel q πT j)
-      (Submonoid.map e.toRingEquiv.toMonoidHom
-        (Algebra.algebraMapSubmonoid (Tobj fR lam0 hbot n m frel i ⊗[Robj i] Robj j)
-          (qcon fR lam0 hbot n m frel q πT i).primeCompl))
-      (qcon fR lam0 hbot n m frel q πT j).primeCompl hMle
-  -- self-localization of the local ring Sⱼ at its maximal ideal.
-  have instSelf : IsLocalization
-      (IsLocalRing.maximalIdeal (Sobj' fR lam0 hbot n m frel q πT j)).primeCompl
-      (Sobj' fR lam0 hbot n m frel q πT j) :=
-    IsLocalization.of_le_isUnit fun x hx =>
-      (IsUnit.mem_submonoid_iff _).mpr (IsLocalRing.notMem_maximalIdeal.mp hx)
-  refine ⟨Ideal.comap can.toRingHom
-    (IsLocalRing.maximalIdeal (Sobj' fR lam0 hbot n m frel q πT j)),
-    Ideal.comap_isPrime _ _, ?_⟩
-  exact IsLocalization.isLocalization_isLocalization_atPrime_isLocalization
-    (Submonoid.map (algebraMap (Tobj fR lam0 hbot n m frel j)
-        (Sobj' fR lam0 hbot n m frel q πT i ⊗[Robj i] Robj j))
-        (qcon fR lam0 hbot n m frel q πT j).primeCompl)
-    (Sobj' fR lam0 hbot n m frel q πT j)
-    (IsLocalRing.maximalIdeal (Sobj' fR lam0 hbot n m frel q πT j))
+    | add x y hx hy => rw [map_add, hx, hy]
+    | tmul a p => simp [DirectedSystem.map_self (f := (f · · ·))]
+  map_map k j i hij hjk x := by
+    induction x with
+    | add x y hx hy => simp only [map_add, hx, hy]
+    | tmul a p => simp [DirectedSystem.map_map (f := (f · · ·))]
 
-/-- Condition (4): for `i ≤ j`, the canonical base-change map exhibits `S_j` as a localization of
-`S_i ⊗_{R_i} R_j` at a prime. It combines `baseChangeQuotient` (`T_i ⊗_{R_i} R_j ≅ T_j`) with
-base change of the localization and localization of a localization. -/
-lemma cond4_baseChange (hqS : IsLocalization q.primeCompl S)
-    (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
-    (hπcompat : ∀ i j (hij : i ≤ j), (πT j).comp (fT i j hij) = πT i)
-    (hfTR : ∀ i j (hij : i ≤ j),
-      (fT i j hij).comp (RtoT fR lam0 hbot n m frel i)
-        = (RtoT fR lam0 hbot n m frel j).comp (fR i j hij))
-    (hfT : ∀ i j (hij : i ≤ j),
-      fT i j hij = fTmap fR lam0 hbot n m frel hRdir i j hij)
-    (i j : Λ) (hij : i ≤ j) :
-    IsLocalizationAtPrimeOfBaseChange fR
-      (fun i j h => fSmap fR lam0 hbot n m frel q πT fT hπcompat i j h)
-      (fun i => psiS fR lam0 hbot n m frel q πT i)
-      (fun i j hij => psiS_comm fR lam0 hbot n m frel q πT fT hπcompat hfTR i j hij)
-      i j hij := by
-  let : Algebra (Robj i) (Robj j) := (fR i j hij).toAlgebra
-  let : Algebra (Robj i) (Tobj fR lam0 hbot n m frel i) :=
-    (RtoT fR lam0 hbot n m frel i).toAlgebra
-  let : Algebra (Robj i) (Tobj fR lam0 hbot n m frel j) :=
-    ((RtoT fR lam0 hbot n m frel j).comp (fR i j hij)).toAlgebra
-  obtain ⟨e, he, he2⟩ := baseChangeQuotient fR lam0 hbot n m frel hRdir i j hij rfl
-  exact cond4_fromBaseChange fR lam0 hbot n m frel q πT hqS hRdir fT hπcompat hfTR hfT i j hij
-    ⟨e, fun t => by rw [he t, hfT i j hij], he2⟩
+/-- Let `R` be the directed union of `K`-algebras `G i`, let `T ≃ R ⊗[K] P`, and let `S` be a local
+ring which is a localization of `T`. Then `S` is the colimit of the localizations of `G i ⊗ P`. -/
+theorem exists_ringEquiv_directLimit_tensorProduct [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
+    [DirectedSystem G fun i j h ↦ f i j h] {R T : Type*} [CommRing R] [Algebra K R] [CommRing T]
+    [Algebra T S] (M : Submonoid T) [IsLocalization M S] (g : ∀ i, G i →ₐ[K] R)
+    (hg : ∀ i j h x, g j (f i j h x) = g i x) (hsurj : ∀ x, ∃ i y, g i y = x)
+    (hinj : ∀ i, Function.Injective (g i)) (e : R ⊗[K] P ≃+* T) {β : ∀ i, G i ⊗[K] P →ₐ[K] S}
+    (hβe : ∀ i x, algebraMap T S (e (Algebra.TensorProduct.map (g i) (.id K P) x)) = β i x)
+    (hβ : ∀ i j h, (β j).comp (Algebra.TensorProduct.map (f i j h) (.id K P)) = β i) :
+    ∃ e : Ring.DirectLimit (fun i ↦ LocalizationComap (β i)) (fun i j h ↦ map _ (hβ i j h)) ≃+* S,
+      ∀ i x, e (Ring.DirectLimit.of _ _ i x) = toRing (β i) x := by
+  classical
+  have := DirectedSystem.tensorProduct_map P f
+  have hgf i j h (x : G i ⊗[K] P) : Algebra.TensorProduct.map (g j) (.id K P)
+      (Algebra.TensorProduct.map (f i j h) (.id K P) x) =
+        Algebra.TensorProduct.map (g i) (.id K P) x := by
+    induction x with
+    | add x y hx hy => simp only [map_add, hx, hy]
+    | tmul a p => simp [hg]
+  refine exists_ringEquiv_directLimit (fun i j h ↦ Algebra.TensorProduct.map (f i j h) (.id K P))
+    hβ M (fun i ↦ e.toRingHom.comp (Algebra.TensorProduct.map (g i) (.id K P)).toRingHom)
+    (fun i j h x ↦ congrArg e (hgf i j h x)) hβe (fun t ↦ ?_) fun i x hx ↦ ?_
+  · obtain ⟨z, rfl⟩ := e.surjective t
+    suffices ∃ i x, Algebra.TensorProduct.map (g i) (.id K P) x = z by
+      obtain ⟨i, x, rfl⟩ := this
+      exact ⟨i, x, rfl⟩
+    induction z with
+    | add x y hx hy =>
+      obtain ⟨i, x, rfl⟩ := hx
+      obtain ⟨j, y, rfl⟩ := hy
+      obtain ⟨k, hik, hjk⟩ := exists_ge_ge i j
+      exact ⟨k, Algebra.TensorProduct.map (f i k hik) (.id K P) x +
+        Algebra.TensorProduct.map (f j k hjk) (.id K P) y, by rw [map_add, hgf, hgf]⟩
+    | tmul a p =>
+      obtain ⟨i, y, rfl⟩ := hsurj a
+      exact ⟨i, y ⊗ₜ p, by simp⟩
+  · have : DirectedSystem G fun i j h ↦ (f i j h).toLinearMap :=
+      inferInstanceAs (DirectedSystem G fun i j h ↦ f i j h)
+    exact TensorProduct.exists_rTensor_eq_zero (fun i j h ↦ (f i j h).toLinearMap)
+      (fun i ↦ (g i).toLinearMap) hg hsurj hinj (e.map_eq_zero_iff.1 hx)
 
-/-- **The S-side over a pointed index, given the `T`-side colimit data.**
+end Colimit
 
-Taking as input the `T`-side directed system `Tobj i = R_i[x]/(images of frel)` together with its
-structural maps `πT i : T_i → T`, the directed-system data, the compatibility
-`πT j ∘ fT = πT i` and the colimit isomorphism `eT : colim T_i ≅ T` — all produced by
-`colimQuotient` — this constructs the S-side `q_i = πT i ⁻¹ q ⊂ T_i`, `S_i = (T_i)_{q_i}`, the
-local transition maps `fS` and the local maps `ψ`, and verifies conditions (1), (3) and (4).
+end IsLocalRing.LocalizationComap
 
-The pointed hypothesis `hbot : ∀ i, lam0 ≤ i` ensures that every index is `≥ lam0`, so that the
-relations descend canonically to every `T_i` and condition (4) is available for all `i ≤ j`. -/
-lemma descendSPointedBundle
-    (φ : R →+* S) (hφ : IsLocalHom φ) (hφalg : φ = algebraMap R S)
-    (hTfp : Algebra.FinitePresentation R T)
-    (Mmon : Submonoid T) (hM : IsLocalization Mmon S)
-    (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
-    (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (hRloc : ∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij))
-    (hRess : ∀ i, Algebra.EssFiniteType ℤ (Robj i))
-    (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
-    (heR : ∀ i, IsLocalHom ((eR.toRingHom).comp (Ring.DirectLimit.of Robj _ i)))
-    (lam0 : Λ) (hbot : ∀ i, lam0 ≤ i)
-    (q : Ideal T) (hq : q.IsPrime) (hqS : IsLocalization q.primeCompl S)
-    (n m : ℕ) (frel : Fin m → MvPolynomial (Fin n) (Robj lam0))
-    -- the `T`-side colimit data (from `colimQuotient`):
-    (fT : ∀ i j, i ≤ j → Tobj fR lam0 hbot n m frel i →+* Tobj fR lam0 hbot n m frel j)
-    (πT : ∀ i, Tobj fR lam0 hbot n m frel i →+* T)
-    (hTdir : DirectedSystem (Tobj fR lam0 hbot n m frel)
-      (fun i j h => (fT i j h : Tobj fR lam0 hbot n m frel i → Tobj fR lam0 hbot n m frel j)))
-    (hπcompat : ∀ i j (hij : i ≤ j), (πT j).comp (fT i j hij) = πT i)
-    -- `R`-compatibility of the `T`-side colimit data (also from `colimQuotient`):
-    (hfTR : ∀ i j (hij : i ≤ j),
-      (fT i j hij).comp (RtoT fR lam0 hbot n m frel i)
-        = (RtoT fR lam0 hbot n m frel j).comp (fR i j hij))
-    (hπR : ∀ i, (πT i).comp (RtoT fR lam0 hbot n m frel i)
-        = (algebraMap R T).comp (RtoR fR eR i))
-    (hfT : ∀ i j (hij : i ≤ j),
-      fT i j hij = fTmap fR lam0 hbot n m frel hRdir i j hij)
-    (eT : Ring.DirectLimit (Tobj fR lam0 hbot n m frel)
-        (fun i j h => (fT i j h : Tobj fR lam0 hbot n m frel i → Tobj fR lam0 hbot n m frel j))
-        ≃+* T)
-    (heT : ∀ i, eT.toRingHom.comp (Ring.DirectLimit.of _ _ i) = πT i) :
-    ∃ (Sobj : Λ → Type u)
-      (_ : ∀ i, CommRing (Sobj i)) (_ : ∀ i, IsLocalRing (Sobj i))
-      (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
-      (ψ : ∀ i, Robj i →+* Sobj i)
-      (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i)),
-      (DirectedSystem Sobj (fun i j h => (fS i j h : Sobj i → Sobj j))) ∧
-      (∀ i j (hij : i ≤ j), IsLocalHom (fS i j hij)) ∧
-      (∀ i, IsLocalHom (ψ i)) ∧
-      (∃ (eS : Ring.DirectLimit Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)) ≃+* S),
-         φ.comp eR.toRingHom = eS.toRingHom.comp (Ring.DirectLimit.map ψ comm)) ∧
-      (∀ i, (ψ i).EssFiniteType) ∧
-      (∀ i j (hij : i ≤ j),
-        IsLocalizationAtPrimeOfBaseChange fR fS ψ comm i j hij) := by
-  -- Assemble the S-side from the concrete defs `Sobj'`/`fSmap`/`psiS` and the sub-lemmas
-  -- (locality, `DirectedSystem`, `EssFiniteType`, `colimLocalization` for condition (1) and
-  -- `cond4_baseChange` for condition (4)).
-  have : q.IsPrime := hq
-  refine ⟨Sobj' fR lam0 hbot n m frel q πT,
-    fun i => Sobj'_commRing fR lam0 hbot n m frel q πT i,
-    fun i => Sobj'_isLocalRing fR lam0 hbot n m frel q πT i,
-    fun i j hij => fSmap fR lam0 hbot n m frel q πT fT hπcompat i j hij,
-    fun i => psiS fR lam0 hbot n m frel q πT i,
-    fun i j hij => psiS_comm fR lam0 hbot n m frel q πT fT hπcompat hfTR i j hij,
-    Sobj'_directedSystem fR lam0 hbot n m frel q πT fT hTdir hπcompat,
-    fun i j hij => fSmap_isLocalHom fR lam0 hbot n m frel q πT fT hπcompat i j hij,
-    fun i => psiS_isLocalHom φ fR eR lam0 hbot n m frel q πT hφ hφalg hqS heR hπR i,
-    ?_,
-    fun i => psiS_essFiniteType fR lam0 hbot n m frel q πT i,
-    fun i j hij =>
-      cond4_baseChange fR lam0 hbot n m frel q πT hqS hRdir fT hπcompat hfTR hfT i j hij⟩
-  exact colimLocalization φ fR eR lam0 hbot n m frel q πT hφ hφalg hqS fT hTdir hπcompat hfTR hπR
-    eT heT
+open IsLocalRing LocalizationComap in
+/-- Let `R → S` be a local homomorphism of local rings and `S` a localization of a finitely
+presented `R`-algebra. There is a directed system of local homomorphisms `R_λ → S_λ` of local rings
+such that:
 
-end
-
-/-- **S-side descent over a pointed index.**
-
-The index `Λ` carries a designated bottom element `lam0` (`hbot : ∀ i, lam0 ≤ i`) and the
-descended relation data at `lam0` is given: the prime `q`, the localization datum, and the
-relations `frel` over `Robj lam0` presenting `T`. Because `lam0 ≤ i` for every `i`, the
-construction `T_i = R_i[x]/(image of frel under fR lam0 i)` is canonical for every `i`, so
-condition (4), `IsLocalizationAtPrimeOfBaseChange`, holds for all `i ≤ j`. -/
-lemma descendSystemPointed
-    (R S : Type u) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
-    [Algebra R S] (φ : R →+* S) (hφ : IsLocalHom φ)
-    (T : Type u) [CommRing T] [Algebra R T] [Algebra T S] [IsScalarTower R T S]
-    (hTfp : Algebra.FinitePresentation R T)
-    (M : Submonoid T) (hM : IsLocalization M S)
-    (hφalg : φ = algebraMap R S)
-    -- the FIXED, concrete R-side from `exists_directed_colimit_essFiniteType_int R`:
-    (Λ : Type u) (instPre : Preorder Λ) (instNe : Nonempty Λ)
-    (instDir : @IsDirected Λ (· ≤ ·))
-    (Robj : Λ → Type u) (instRC : ∀ i, CommRing (Robj i)) (instRL : ∀ i, IsLocalRing (Robj i))
-    (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
-    (hRdir : DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j)))
-    (hRloc : ∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij))
-    (hRess : ∀ i, Algebra.EssFiniteType ℤ (Robj i))
-    (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
-    (heR : ∀ i, IsLocalHom ((eR.toRingHom).comp (Ring.DirectLimit.of Robj _ i)))
-    -- the designated bottom element of the (cofinal-tail) index:
-    (lam0 : Λ) (hbot : ∀ i, lam0 ≤ i)
-    -- the descended relation data at `lam0` (from `descendRelations`):
-    (q : Ideal T) (hq : q.IsPrime) (hqS : IsLocalization q.primeCompl S)
-    (n m : ℕ) (frel : Fin m → MvPolynomial (Fin n) (Robj lam0))
-    (hpres : Nonempty (T ≃ₐ[R] MvPolynomial (Fin n) R ⧸
-      Ideal.span (Set.range (fun j => MvPolynomial.map
-        ((eR.toRingHom).comp (Ring.DirectLimit.of Robj _ lam0)) (frel j))))) :
-    ∃ (Sobj : Λ → Type u)
-      (_ : ∀ i, CommRing (Sobj i)) (_ : ∀ i, IsLocalRing (Sobj i))
-      (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
-      (ψ : ∀ i, Robj i →+* Sobj i)
-      (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i)),
-      (DirectedSystem Sobj (fun i j h => (fS i j h : Sobj i → Sobj j))) ∧
-      (∀ i j (hij : i ≤ j), IsLocalHom (fS i j hij)) ∧
-      (∀ i, IsLocalHom (ψ i)) ∧
-      (∃ (eS : Ring.DirectLimit Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)) ≃+* S),
-         φ.comp eR.toRingHom = eS.toRingHom.comp (Ring.DirectLimit.map ψ comm)) ∧
-      (∀ i, (ψ i).EssFiniteType) ∧
-      (∀ i j (hij : i ≤ j),
-        IsLocalizationAtPrimeOfBaseChange fR fS ψ comm i j hij) := by
-  -- First `colimQuotient` (`colim_i T_i ≅ T`), then assemble the S-side via
-  -- `descendSPointedBundle`, which uses `colimLocalization` for condition (1) and
-  -- `baseChangeQuotient` for condition (4).
-  obtain ⟨fT, πT, hTdir, hπcompat, hfTR, hπR, hfT, eT, heT⟩ :=
-    Descent.colimQuotient fR eR lam0 hbot n m frel hRdir hTfp hpres
-  exact Descent.descendSPointedBundle φ hφ hφalg hTfp M hM fR hRdir hRloc hRess eR heR
-    lam0 hbot q hq hqS n m frel fT πT hTdir hπcompat hfTR hπR hfT eT heT
-
-/-- **The full descent construction, bundled.**
-
-The `R`-side comes from `exists_directed_colimit_essFiniteType_int R`; passing to the cofinal tail
-`{λ ≥ λ₀}` of the index makes it
-pointed, and the S-side together with all four conditions then comes from
-`descendSystemPointed`. -/
+1. its colimit is `R → S`;
+2. each `R_λ` is essentially of finite type over `ℤ`;
+3. each `S_λ` is essentially of finite type over `R_λ`;
+4. for `λ ≤ μ`, `S_μ` is a localization of `S_λ ⊗_{R_λ} R_μ` at a prime. -/
 @[sga "3 X 4.4" "Proof step b)"]
-theorem systemBundle
+theorem _root_.IsLocalRing.exists_directedSystem_of_isLocalization
     (R S : Type u) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] (φ : R →+* S) (hφ : IsLocalHom φ)
     (T : Type u) [CommRing T] [Algebra R T] [Algebra T S] [IsScalarTower R T S]
@@ -441,122 +341,51 @@ theorem systemBundle
       (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
       (ψ : ∀ i, Robj i →+* Sobj i)
       (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i)),
-      (DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j))) ∧
-      (DirectedSystem Sobj (fun i j h => (fS i j h : Sobj i → Sobj j))) ∧
+      (DirectedSystem Robj (fun i j h ↦ (fR i j h : Robj i → Robj j))) ∧
+      (DirectedSystem Sobj (fun i j h ↦ (fS i j h : Sobj i → Sobj j))) ∧
       (∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij)) ∧
       (∀ i j (hij : i ≤ j), IsLocalHom (fS i j hij)) ∧
       (∀ i, IsLocalHom (ψ i)) ∧
-      (∃ (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
-         (eS : Ring.DirectLimit Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)) ≃+* S),
+      (∃ (eR : Ring.DirectLimit Robj (fun i j h ↦ (fR i j h : Robj i → Robj j)) ≃+* R)
+         (eS : Ring.DirectLimit Sobj (fun i j h ↦ (fS i j h : Sobj i → Sobj j)) ≃+* S),
          φ.comp eR.toRingHom = eS.toRingHom.comp (Ring.DirectLimit.map ψ comm)) ∧
       (∀ i, Algebra.EssFiniteType ℤ (Robj i)) ∧
       (∀ i, (ψ i).EssFiniteType) ∧
       (∀ i j (hij : i ≤ j),
         IsLocalizationAtPrimeOfBaseChange fR fS ψ comm i j hij) := by
-  -- the concrete R-side colimit presentation of `R`.
-  obtain ⟨Λ₀, instPre, instNe, instDir, Robj, instRC, instRL, fR, hRdir, hRloc, hRess,
-      eR, heR⟩ := exists_directed_colimit_essFiniteType_int R
-  -- Register the R-side instances so the subtype index inherits them.
-  let : Preorder Λ₀ := instPre
-  let : Nonempty Λ₀ := instNe
-  let : IsDirected Λ₀ (· ≤ ·) := instDir
-  let : ∀ i, CommRing (Robj i) := instRC
-  let : ∀ i, IsLocalRing (Robj i) := instRL
-  -- descend the relations to a single stage `lam0`.
-  obtain ⟨q, hq, hqS, lam0, n, m, frel, hpres⟩ :=
-    descendRelations R S T hTfp M hM Λ₀ Robj fR eR
-  -- pass to the cofinal tail `{x // lam0 ≤ x}`, in which every index is `≥ lam0`.
-  let Lam := {x : Λ₀ // lam0 ≤ x}
-  let : Preorder Lam := inferInstance
-  have : Nonempty Lam := ⟨⟨lam0, le_refl _⟩⟩
-  have : IsDirected Lam (· ≤ ·) := ⟨fun a b =>
-    let ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
-    ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
-  -- restricted R-side family over the tail
-  let Robj' : Lam → Type u := fun i => Robj i.val
-  let : ∀ i, CommRing (Robj' i) := fun i => instRC i.val
-  let : ∀ i, IsLocalRing (Robj' i) := fun i => instRL i.val
-  let fR' : ∀ i j, i ≤ j → Robj' i →+* Robj' j := fun i j h => fR i.val j.val h
-  have hRdir' : DirectedSystem Robj' (fun i j h => (fR' i j h : Robj' i → Robj' j)) :=
-    ⟨fun i x => hRdir.map_self (i := i.val) x,
-      fun {k j i} hij hjk x => hRdir.map_map (k := k.val) (j := j.val) (i := i.val) hij hjk x⟩
-  have hRloc' : ∀ i j (hij : i ≤ j), IsLocalHom (fR' i j hij) :=
-    fun i j hij => hRloc i.val j.val hij
-  have hRess' : ∀ i, Algebra.EssFiniteType ℤ (Robj' i) := fun i => hRess i.val
-  -- the colimit over the tail is still `R`, with structural maps agreeing.
-  obtain ⟨eR', heR', hcompat⟩ :=
-    cofinalColimit R Λ₀ Robj fR hRdir eR heR lam0
-  -- The bottom element of the tail; note `Robj' bot = Robj lam0` definitionally.
-  let bot : Lam := ⟨lam0, le_refl _⟩
-  -- Transport the presentation from `eR/lam0` (given by `descendRelations`) to the tail's
-  -- `eR'/bot`, using the cofinality compatibility `hcompat bot` (the structural map of the tail
-  -- at `bot` equals the original structural map at `lam0`).
-  have hpres' : Nonempty (T ≃ₐ[R] MvPolynomial (Fin n) R ⧸
-      Ideal.span (Set.range (fun j => MvPolynomial.map
-        ((eR'.toRingHom).comp (Ring.DirectLimit.of Robj' _ bot)) (frel j)))) := by
-    rw [hcompat bot]
-    exact hpres
-  -- build the S-side over the pointed tail index, where `∀ i, lam0' ≤ i`.
-  obtain ⟨Sobj, instSC, instSL, fS, ψ, comm, hSdir, hSloc, hψloc, ⟨eS, hcomm⟩, hψess, hbc⟩ :=
-    descendSystemPointed R S φ hφ T hTfp M hM hφalg Lam inferInstance inferInstance inferInstance
-      Robj' (fun i => instRC i.val) (fun i => instRL i.val) fR' hRdir' hRloc' hRess' eR' heR'
-      bot (fun i => i.property) q hq hqS n m frel hpres'
-  exact ⟨Lam, inferInstance, inferInstance, inferInstance, Robj', Sobj,
-    (fun i => instRC i.val), instSC, (fun i => instRL i.val), instSL, fR', fS, ψ,
-    comm, hRdir', hSdir, hRloc', hSloc, hψloc, ⟨eR', eS, hcomm⟩, hRess', hψess, hbc⟩
-
-end Descent
-
-/-- **The descent, with the finite-presentation data spelled out.**
-
-The conclusion is that of `descent_of_finitePresentation`, but the finite-presentation and
-localization data for `S` as an `R`-algebra is given explicitly:
-
-- `T` is a finitely *presented* `R`-algebra, with `IsScalarTower R T S`;
-- a submonoid `M ≤ T` realizes `S` as the localization `T[M⁻¹]`;
-- `φ = algebraMap R S` is the structure map, and it is local.
-
-Proof outline. Write `R = colim_λ R_λ` using `exists_directed_colimit_essFiniteType_int R`. Refine
-the finite presentation of `T`
-to a polynomial presentation `R[x₁, …, xₙ]/(f₁, …, f_m)` and descend the finitely many
-coefficients of the `f_j` to a single stage `λ₀`; set `T_λ = R_λ[x]/(f_{j,λ})`, let `q_λ` be the
-contraction of the prime `q ⊂ T` along `T_λ → T → S`, and put `S_λ = (T_λ)_{q_λ}`. Over the tail
-`{λ ≥ λ₀}` this is a directed system, and `ψ_λ` and the transition maps are local because the
-contractions are compatible. Condition (1) is that the colimit commutes with taking a polynomial
-ring, a quotient and a localization; condition (3) is that `S_λ` is a localization of a
-finite-type `R_λ`-algebra; condition (4) follows from `T_λ ⊗_{R_λ} R_μ ≅ T_μ`, where base change
-commutes with a quotient of a polynomial ring by a finitely generated ideal, together with
-localization of a localization. -/
-@[sga "3 X 4.4" "Proof step b)"]
-theorem descent_core
-    (R S : Type u) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
-    [Algebra R S] (φ : R →+* S) (hφ : IsLocalHom φ)
-    (T : Type u) [CommRing T] [Algebra R T] [Algebra T S] [IsScalarTower R T S]
-    (hTfp : Algebra.FinitePresentation R T)
-    (M : Submonoid T) (hM : IsLocalization M S)
-    (hφalg : φ = algebraMap R S) :
-    ∃ (Λ : Type u) (_ : Preorder Λ) (_ : Nonempty Λ) (_ : IsDirected Λ (· ≤ ·))
-      (Robj : Λ → Type u) (Sobj : Λ → Type u)
-      (_ : ∀ i, CommRing (Robj i)) (_ : ∀ i, CommRing (Sobj i))
-      (_ : ∀ i, IsLocalRing (Robj i)) (_ : ∀ i, IsLocalRing (Sobj i))
-      (fR : ∀ i j, i ≤ j → Robj i →+* Robj j)
-      (fS : ∀ i j, i ≤ j → Sobj i →+* Sobj j)
-      (ψ : ∀ i, Robj i →+* Sobj i)
-      (comm : ∀ i j (hij : i ≤ j), (ψ j).comp (fR i j hij) = (fS i j hij).comp (ψ i)),
-      (DirectedSystem Robj (fun i j h => (fR i j h : Robj i → Robj j))) ∧
-      (DirectedSystem Sobj (fun i j h => (fS i j h : Sobj i → Sobj j))) ∧
-      (∀ i j (hij : i ≤ j), IsLocalHom (fR i j hij)) ∧
-      (∀ i j (hij : i ≤ j), IsLocalHom (fS i j hij)) ∧
-      (∀ i, IsLocalHom (ψ i)) ∧
-      (∃ (eR : Ring.DirectLimit Robj (fun i j h => (fR i j h : Robj i → Robj j)) ≃+* R)
-         (eS : Ring.DirectLimit Sobj (fun i j h => (fS i j h : Sobj i → Sobj j)) ≃+* S),
-         φ.comp eR.toRingHom = eS.toRingHom.comp (Ring.DirectLimit.map ψ comm)) ∧
-      (∀ i, Algebra.EssFiniteType ℤ (Robj i)) ∧
-      (∀ i, (ψ i).EssFiniteType) ∧
-      (∀ i j (hij : i ≤ j),
-        IsLocalizationAtPrimeOfBaseChange fR fS ψ comm i j hij) := by
-  -- The system together with all four conditions is `Descent.systemBundle`, which has the
-  -- same conclusion as `descent_core`.
-  exact Descent.systemBundle R S φ hφ T hTfp M hM hφalg
-
-end
+  classical
+  subst hφalg
+  obtain ⟨R₀, P, -, _, _, _, _, _, -, -, -, -, hR₀, _, -, _, -⟩ :=
+    Algebra.exists_subring_finiteType_int_isPushout_isBaseChange (R := R) (S := T) T
+  obtain ⟨Λ, _, _, _, G, _, _, _, f, g, hdir, hf, hg, hgf, hsurj, hinj, hess⟩ :=
+    exists_directedSystem_algebra R₀ R
+  let e := Algebra.IsPushout.equiv R₀ R P T
+  obtain ⟨eR, heR⟩ := Ring.DirectLimit.exists_ringEquiv_of_surjective
+    (fun i j h ↦ (f i j h).toRingHom) (fun i ↦ (g i).toRingHom) hgf hsurj
+    fun i x hx ↦ ⟨i, le_rfl, (congrArg _ (hinj i (hx.trans (map_zero (g i)).symm))).trans
+      (map_zero _)⟩
+  obtain ⟨β, hβe⟩ : ∃ β : ∀ s, G s ⊗[R₀] P →ₐ[R₀] S, ∀ s x,
+      algebraMap T S (e (Algebra.TensorProduct.map (g s) (.id R₀ P) x)) = β s x :=
+    ⟨fun s ↦ (IsScalarTower.toAlgHom R₀ T S).comp ((e.toAlgHom.restrictScalars R₀).comp
+      (Algebra.TensorProduct.map (g s) (.id R₀ P))), fun _ _ ↦ rfl⟩
+  have hβ (i j : Λ) (h : i ≤ j) :
+      (β j).comp (Algebra.TensorProduct.map (f i j h) (.id R₀ P)) = β i :=
+    Algebra.TensorProduct.ext' fun a p ↦ by simp [← hβe, hgf]
+  obtain ⟨eS, heS⟩ := exists_ringEquiv_directLimit_tensorProduct f M g hgf hsurj hinj e.toRingEquiv
+    hβe hβ
+  have hψ i a : β i (a ⊗ₜ 1) = algebraMap R S (g i a) := by
+    simp [← hβe, e, Algebra.IsPushout.equiv_tmul, ← IsScalarTower.algebraMap_apply]
+  have := DirectedSystem.tensorProduct_map P f
+  refine ⟨Λ, inferInstance, inferInstance, inferInstance, G, fun i ↦ LocalizationComap (β i),
+    inferInstance, inferInstance, inferInstance, inferInstance, fun i j h ↦ (f i j h).toRingHom,
+    fun i j h ↦ (map _ (hβ i j h)).toRingHom, fun i ↦ (includeLeft (β i)).toRingHom,
+    fun i j h ↦ RingHom.ext fun x ↦ (map_includeLeft _ (hβ i j h) x).symm, hdir,
+    directedSystem _ hβ, hf, fun _ _ _ ↦ isLocalHom_map _ _,
+    fun i ↦ isLocalHom_includeLeft (g i) (hψ i), ⟨eR, eS, ?_⟩, hess,
+    fun i ↦ essFiniteType_includeLeft _, ?_⟩
+  · exact Ring.DirectLimit.comp_eq_comp_map _ _ _ _ _ fun i x ↦
+      (congrArg _ (heR i x)).trans <| (hψ i x).symm.trans <|
+        (toRing_includeLeft _ x).symm.trans (heS i _).symm
+  · exact isLocalizationAtPrimeOfBaseChange_of_tensorProduct
+      (fun i ↦ (maximalIdeal S).comap (β i)) f _ _ (fun _ _ ↦ rfl)
+      (fun i j h x ↦ map_algebraMap _ (hβ i j h) x) _

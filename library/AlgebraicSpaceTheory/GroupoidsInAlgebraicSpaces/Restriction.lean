@@ -2,67 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/Quotient/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.PreEquivalenceRelation
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Restricting a pre-relation and the quotient sheaf of the restriction
+# Restricting a pre-relation, and the quotient sheaf of the restriction
 
-A pre-relation `j : R ⟶ U ×_Z U` restricts along a morphism `g : U' ⟶ U` over `Z`: the
-restriction is the pullback of `j` along the self-product of `g`, and its two maps to `U'` are
-the two projections of that pullback. Restriction preserves relations, pre-equivalence relations
-and equivalence relations.
-
-The second projection of the defining pullback is a morphism of pre-relations from the
-restriction to `j` over `g`, so it induces a map `U'/R' ⟶ U/R` of quotient sheaves. That map is
-always injective, and it is an isomorphism as soon as `g` is surjective as a map of fppf
-sheaves — in particular when `{g}` is an fppf covering.
+The restriction of a pre-relation `j : R ⟶ U ×_Z U` along `g : U' ⟶ U` is its base change along
+`U' ×_Z U' ⟶ U ×_Z U`.  Relations, pre-equivalence relations and equivalence relations restrict to
+such.  For a pre-equivalence relation the map `U'/R' ⟶ U/R` of quotient sheaves is injective, and an
+isomorphism if `g` is locally surjective for the fppf topology.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.PreRelation.restriction` and
-  `AlgebraicGeometry.Space.PreRelation.restrict`: **Stacks 043D**, the restriction of a
-  pre-relation along a morphism over `Z`.
-* `AlgebraicGeometry.Space.restrictQuotientSheafMap`: the induced map `U'/R' ⟶ U/R`.
+* `AlgebraicGeometry.Space.PreRelation.restriction`, `AlgebraicGeometry.Space.PreRelation.restrict`:
+  the restriction of a pre-relation.
+* `AlgebraicGeometry.Space.restrictQuotientSheafMap`: the map `U'/R' ⟶ U/R`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.PreRelation.isPreEquivalenceRelation_restrict` and
-  `AlgebraicGeometry.Space.PreRelation.isEquivalenceRelation_restrict`: **Stacks 043D**,
-  restriction preserves pre-equivalence relations and equivalence relations.
-* `AlgebraicGeometry.Space.restrictQuotientSheafMap_mono`: **Stacks 046P**, injectivity.
-* `AlgebraicGeometry.Space.restrictQuotientSheafMap_isIso`: **Stacks 046P**, bijectivity under
-  local surjectivity of `g`.
-
-## Implementation notes
-
-Everything is stated for pre-relations on arbitrary objects of `CategoryTheory.Over Z`, that is
-for arbitrary presheaves over `Z`, as in
-`library/AlgebraicSpaceTheory/GroupoidsInAlgebraicSpaces/Spaces/RelationsOverSpace.lean`; where the
-sheaf condition on `U`
-or on `U'` is needed it is an explicit hypothesis rather than extracted from an algebraic space,
-exactly as in `library/AlgebraicSpaceTheory/GroupoidsInAlgebraicSpaces/Sheaf.lean`. For an
-algebraic space `U` the hypothesis is `U.left.property.isSheaf`, and in the fppf-covering case it
-is supplied by the covering itself.
-
-Injectivity is proved on sections: two sections of the restricted quotient sheaf agree locally
-on a covering, because a section of `U` relating two sections of `U'` after a covering lifts to a
-section of the restricted relation, and the quotient sheaf is separated. Surjectivity is formal:
-the projection onto a quotient sheaf is an epimorphism of sheaves, and the comparison map is
-therefore an epimorphism as soon as `g` is one.
-
-A one-element fppf covering is turned into a local surjection by **Stacks 0469**, applied to the
-coproduct over a singleton index type, whose canonical map to `U` is `g` itself.
+  `AlgebraicGeometry.Space.PreRelation.isEquivalenceRelation_restrict`
+* `AlgebraicGeometry.Space.mono_restrictQuotientSheafMap`
+* `AlgebraicGeometry.Space.isIso_restrictQuotientSheafMap`
 
 ## References
 
-* [Stacks Project, Tag 043D](https://stacks.math.columbia.edu/tag/043D)
-* [Stacks Project, Tag 046P](https://stacks.math.columbia.edu/tag/046P)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 043D, 043E, 046P
 -/
 
 @[expose] public section
@@ -82,13 +52,12 @@ namespace PreRelation
 
 variable {R U U' : Over Z} (j : PreRelation R U)
 
-/-- The presheaf over `Z` underlying the restriction of a pre-relation along `g`: the pullback
-of `j` along the self-product of `g`. -/
+/-- The presheaf over `Z` of the restriction of a pre-relation `j` along `g`: the pullback of `j`
+along `g ×_Z g`. -/
 noncomputable abbrev restriction (g : U' ⟶ U) : Over Z :=
   pullback (prod.map g g) j
 
-/-- **Stacks 043D.** The restriction of a pre-relation along a morphism `g : U' ⟶ U` over `Z`,
-that is the first projection of the pullback defining `restriction`. -/
+/-- **Stacks 043D.** The restriction of a pre-relation along a morphism `g : U' ⟶ U` over `Z`. -/
 @[stacks 043D "the restricted pre-relation",
   stacks 043E "the restriction `R|_{U'}` of a pre-relation along `g : U' ⟶ U`"]
 noncomputable abbrev restrict (g : U' ⟶ U) : PreRelation (restriction j g) U' :=
@@ -96,66 +65,60 @@ noncomputable abbrev restrict (g : U' ⟶ U) : PreRelation (restriction j g) U' 
 
 add_to_stacks 043D "preservation of relations" CategoryTheory.Limits.pullback.fst_of_mono
 
-/-- The first projection of the restricted relation, composed with `g`, factors through `j`. -/
+/-- The target map of the restriction, followed by `g`. -/
 private theorem restrict_target_comp (g : U' ⟶ U) :
     (restrict j g).target ≫ g = pullback.snd (prod.map g g) j ≫ j.target := by
-  dsimp [restrict, PreRelation.target]
-  simp only [Category.assoc, ← pullback.condition_assoc]
-  simp
+  simp [← pullback.condition_assoc]
 
-/-- The second projection of the restricted relation, composed with `g`, factors through `j`. -/
+/-- The source map of the restriction, followed by `g`. -/
 private theorem restrict_source_comp (g : U' ⟶ U) :
     (restrict j g).source ≫ g = pullback.snd (prod.map g g) j ≫ j.source := by
-  dsimp [restrict, PreRelation.source]
-  simp only [Category.assoc, ← pullback.condition_assoc]
-  simp
+  simp [← pullback.condition_assoc]
+
+/-- Test points of `U'` are related by the restriction if and only if their images in `U` are
+related. -/
+theorem rel_restrict_iff (g : U' ⟶ U) {T : BigFppfOver site S hS} {b : yoneda.obj T ⟶ Z}
+    {x y : TestPoint T b U'} :
+    (restrict j g).Rel b x y ↔ j.Rel b (mapTestPoint g x) (mapTestPoint g y) := by
+  rw [rel_iff, rel_iff]
+  constructor
+  · rintro ⟨r, h₁, h₂⟩
+    refine ⟨r ≫ pullback.snd (prod.map g g) j, ?_, ?_⟩
+    · rw [Category.assoc, ← restrict_target_comp, ← Category.assoc, h₁]
+      exact Over.OverMorphism.ext rfl
+    · rw [Category.assoc, ← restrict_source_comp, ← Category.assoc, h₂]
+      exact Over.OverMorphism.ext rfl
+  · rintro ⟨r, h₁, h₂⟩
+    have h : prod.lift (Over.homMk x.1 x.2) (Over.homMk y.1 y.2) ≫ prod.map g g = r ≫ j := by
+      apply prod.hom_ext
+      · rw [Category.assoc r, h₁]
+        exact Over.OverMorphism.ext (by simp [mapTestPoint])
+      · rw [Category.assoc r, h₂]
+        exact Over.OverMorphism.ext (by simp [mapTestPoint])
+    exact ⟨pullback.lift _ r h, by simp, by simp⟩
+
+/-- Sections of `U'` are related by the restriction if their images in `U` are related. -/
+theorem sectionRel_restrict (g : U' ⟶ U) {T : BigFppfOver site S hS} {x y : U'.left.obj (op T)}
+    (h : j.SectionRel T (g.left.app (op T) x) (g.left.app (op T) y)) :
+    (restrict j g).SectionRel T x y := by
+  have hg (z : U'.left.obj (op T)) : yonedaEquiv.symm (g.left.app (op T) z) ≫ U.hom =
+      yonedaEquiv.symm z ≫ U'.hom := by
+    rw [← yonedaEquiv_symm_naturality_right, Category.assoc, Over.w]
+  have hb : yonedaEquiv.symm y ≫ U'.hom = yonedaEquiv.symm x ≫ U'.hom := by
+    rw [← hg, ← hg, j.base_eq_of_sectionRel h]
+  have h' : (restrict j g).Rel _ ⟨yonedaEquiv.symm y, hb⟩ ⟨yonedaEquiv.symm x, rfl⟩ :=
+    (rel_restrict_iff j g).2 (j.sectionRel_iff_rel.1
+      (by simpa [mapTestPoint, yonedaEquiv_comp] using h))
+  simpa using (restrict j g).sectionRel_iff_rel.2 h'
 
 /-- **Stacks 043D.** Restriction preserves pre-equivalence relations. -/
 @[stacks 043D "preservation of pre-equivalence relations"]
 theorem isPreEquivalenceRelation_restrict (g : U' ⟶ U) (hj : IsPreEquivalenceRelation j) :
-    IsPreEquivalenceRelation (restrict j g) := by
-  intro T b
-  have hg : g.left ≫ U.hom = U'.hom := Over.w g
-  let Tb : Over Z := Over.mk b
-  let pointHom : ∀ {V : Over Z}, TestPoint T b V → (Tb ⟶ V) := fun x ↦ Over.homMk x.1 x.2
-  have liftRel : ∀ {x y : TestPoint T b U'},
-      j.Rel b (mapTestPoint g x) (mapTestPoint g y) → (restrict j g).Rel b x y := by
-    rintro x y ⟨r, hr₁, hr₂⟩
-    have hcomm : prod.lift (pointHom x) (pointHom y) ≫ prod.map g g = pointHom r ≫ j :=
-      prod.hom_ext
-        (Over.OverMorphism.ext (by
-          simpa [pointHom, PreRelation.target, mapTestPoint, Category.assoc] using hr₁.symm))
-        (Over.OverMorphism.ext (by
-          simpa [pointHom, PreRelation.source, mapTestPoint, Category.assoc] using hr₂.symm))
-    let z : Tb ⟶ restriction j g :=
-      pullback.lift (prod.lift (pointHom x) (pointHom y)) (pointHom r) hcomm
-    refine ⟨⟨z.left, Over.w z⟩, ?_, ?_⟩
-    · have hz : z ≫ (restrict j g).target = pointHom x := by
-        dsimp only [restrict, PreRelation.target]
-        rw [← Category.assoc, pullback.lift_fst, prod.lift_fst]
-      simpa [pointHom] using congrArg (fun k : Tb ⟶ U' ↦ k.left) hz
-    · have hz : z ≫ (restrict j g).source = pointHom y := by
-        dsimp only [restrict, PreRelation.source]
-        rw [← Category.assoc, pullback.lift_fst, prod.lift_snd]
-      simpa [pointHom] using congrArg (fun k : Tb ⟶ U' ↦ k.left) hz
-  have forgetRel : ∀ {x y : TestPoint T b U'},
-      (restrict j g).Rel b x y → j.Rel b (mapTestPoint g x) (mapTestPoint g y) := by
-    rintro x y ⟨r, hr₁, hr₂⟩
-    let z : Tb ⟶ R := pointHom r ≫ pullback.snd (prod.map g g) j
-    refine ⟨⟨z.left, Over.w z⟩, ?_, ?_⟩
-    · have hr₁' : pointHom r ≫ (restrict j g).target = pointHom x :=
-        Over.OverMorphism.ext hr₁
-      have hz : z ≫ j.target = pointHom x ≫ g := by
-        rw [← hr₁', Category.assoc, Category.assoc, restrict_target_comp]
-      simpa [pointHom, mapTestPoint] using congrArg (fun k : Tb ⟶ U ↦ k.left) hz
-    · have hr₂' : pointHom r ≫ (restrict j g).source = pointHom y :=
-        Over.OverMorphism.ext hr₂
-      have hz : z ≫ j.source = pointHom y ≫ g := by
-        rw [← hr₂', Category.assoc, Category.assoc, restrict_source_comp]
-      simpa [pointHom, mapTestPoint] using congrArg (fun k : Tb ⟶ U ↦ k.left) hz
-  exact ⟨fun x ↦ liftRel ((hj T b).refl (mapTestPoint g x)),
-    fun {_ _} h ↦ liftRel ((hj T b).symm (forgetRel h)),
-    fun {_ _ _} hxy hyz ↦ liftRel ((hj T b).trans (forgetRel hxy) (forgetRel hyz))⟩
+    IsPreEquivalenceRelation (restrict j g) := fun T b ↦
+  ⟨fun _ ↦ (rel_restrict_iff j g).2 ((hj T b).refl _),
+    fun h ↦ (rel_restrict_iff j g).2 ((hj T b).symm ((rel_restrict_iff j g).1 h)),
+    fun h h' ↦ (rel_restrict_iff j g).2
+      ((hj T b).trans ((rel_restrict_iff j g).1 h) ((rel_restrict_iff j g).1 h'))⟩
 
 /-- **Stacks 043D.** Restriction preserves equivalence relations. -/
 @[stacks 043D "preservation of equivalence relations"]
@@ -163,7 +126,7 @@ instance isEquivalenceRelation_restrict (g : U' ⟶ U)
     [hj : IsEquivalenceRelation j.target j.source] :
     IsEquivalenceRelation (restrict j g).target (restrict j g).source := by
   rw [isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation] at hj ⊢
-  have _ : Mono j := hj.1
+  have : Mono j := hj.1
   exact ⟨inferInstance, isPreEquivalenceRelation_restrict j g hj.2⟩
 
 end PreRelation
@@ -172,210 +135,82 @@ end PreRelation
 
 variable {R U U' : Over Z}
 
-/-- A section of the restricted relation assembled from two sections of `U'` and a section of `R`
-relating their images in `U`. -/
-private theorem exists_restriction_section (j : PreRelation R U) (g : U' ⟶ U)
-    (T : BigFppfOver site S hS) (a b : U'.left.obj (op T)) (r : R.left.obj (op T))
-    (hs : g.left.app (op T) a = j.source.left.app (op T) r)
-    (ht : g.left.app (op T) b = j.target.left.app (op T) r) :
-    ∃ r' : (PreRelation.restriction j g).left.obj (op T),
-      (PreRelation.restrict j g).source.left.app (op T) r' = a ∧
-        (PreRelation.restrict j g).target.left.app (op T) r' = b := by
-  let rMap : yoneda.obj T ⟶ R.left := yonedaEquiv.symm r
-  let aMap : yoneda.obj T ⟶ U'.left := yonedaEquiv.symm a
-  let bMap : yoneda.obj T ⟶ U'.left := yonedaEquiv.symm b
-  have hsMap : aMap ≫ g.left = rMap ≫ j.source.left := by
-    apply yonedaEquiv.injective
-    simpa [aMap, rMap, yonedaEquiv] using hs
-  have htMap : bMap ≫ g.left = rMap ≫ j.target.left := by
-    apply yonedaEquiv.injective
-    simpa [bMap, rMap, yonedaEquiv] using ht
-  let W : Over Z := Over.mk (rMap ≫ R.hom)
-  let rOver : W ⟶ R := Over.homMk rMap (by simp [W])
-  have lift_to : ∀ (c : yoneda.obj T ⟶ U'.left) (e : R ⟶ U), c ≫ g.left = rMap ≫ e.left →
-      ∃ cOver : W ⟶ U', cOver.left = c ∧ cOver ≫ g = rOver ≫ e := by
-    intro c e h
-    refine ⟨Over.homMk c ?_, rfl, Over.OverMorphism.ext h⟩
-    change c ≫ U'.hom = rMap ≫ R.hom
-    rw [← Over.w g, ← Category.assoc, h, Category.assoc, Over.w e]
-  obtain ⟨aOver, haOver, hsOver⟩ := lift_to aMap j.source hsMap
-  obtain ⟨bOver, hbOver, htOver⟩ := lift_to bMap j.target htMap
-  have hpair : prod.lift bOver aOver ≫ prod.map g g = rOver ≫ j := by
-    apply prod.hom_ext
-    · simpa [PreRelation.target] using htOver
-    · simpa [PreRelation.source] using hsOver
-  let rOver' := pullback.lift (prod.lift bOver aOver) rOver hpair
-  have eval : ∀ (p : PreRelation.restriction j g ⟶ U') (cOver : W ⟶ U'),
-      rOver' ≫ p = cOver →
-        p.left.app (op T) (yonedaEquiv rOver'.left) = yonedaEquiv cOver.left := by
-    intro p cOver h
-    rw [← yonedaEquiv_comp]
-    exact congrArg yonedaEquiv (by simpa using congrArg (fun f : W ⟶ U' ↦ f.left) h)
-  refine ⟨yonedaEquiv rOver'.left, ?_, ?_⟩
-  · refine (eval (pullback.fst (prod.map g g) j ≫ prod.snd) aOver ?_).trans ?_
-    · rw [← Category.assoc, pullback.lift_fst, prod.lift_snd]
-    · simp [haOver, aMap]
-  · refine (eval (pullback.fst (prod.map g g) j ≫ prod.fst) bOver ?_).trans ?_
-    · rw [← Category.assoc, pullback.lift_fst, prod.lift_fst]
-    · simp [hbOver, bMap]
-
-variable [HasSheafify (BigFppfOver.topology site S hS) (Type u)]
-
-/-- The projection of `U` onto its quotient sheaf is surjective as a map of fppf sheaves: a map
-out of the quotient sheaf is determined by its restriction to `U`. -/
-private theorem isLocallySurjective_toQuotientSheaf
-    (hU : Presheaf.IsSheaf (BigFppfOver.topology site S hS) U.left) (j : PreRelation R U) :
-    Presheaf.IsLocallySurjective (BigFppfOver.topology site S hS) (toQuotientSheaf j) := by
-  let J := BigFppfOver.topology site S hS
-  let Uₛ : Sheaf J (Type u) := ⟨U.left, hU⟩
-  let p : Uₛ ⟶ quotientSheaf j := ⟨toQuotientSheaf j⟩
-  have hepi : Epi p := by
-    constructor
-    intro A f g h
-    have hfg : toQuotientSheaf j ≫ f.hom = toQuotientSheaf j ≫ g.hom := by
-      simpa [p] using congrArg (fun d : Uₛ ⟶ A ↦ d.hom) h
-    have hk : j.target.left ≫ (toQuotientSheaf j ≫ f.hom) =
-        j.source.left ≫ (toQuotientSheaf j ≫ f.hom) := by
-      simpa [Category.assoc] using
-        congrArg (fun q ↦ q ≫ f.hom) (target_toQuotientSheaf_eq_source j)
-    exact (quotientSheafDesc_unique j A _ hk f rfl).trans
-      (quotientSheafDesc_unique j A _ hk g hfg.symm).symm
-  exact (Sheaf.isLocallySurjective_iff_epi p).2 hepi
-
-/-- Every section of a quotient sheaf comes, on a covering of its test object, from a section
-of `U`. -/
-private theorem exists_local_toQuotientSheaf_preimage
-    (hU : Presheaf.IsSheaf (BigFppfOver.topology site S hS) U.left) (j : PreRelation R U)
-    (T : BigFppfOver site S hS) (x : (quotientSheaf j).obj.obj (op T)) :
-    ∃ 𝒰 : (BigFppfOver.topology site S hS).Cover T,
-      ∀ I : 𝒰.Arrow, ∃ a : U.left.obj (op I.Y),
-        (quotientSheaf j).obj.map I.f.op x = (toQuotientSheaf j).app (op I.Y) a := by
-  let J := BigFppfOver.topology site S hS
-  let _ : Presheaf.IsLocallySurjective J (toQuotientSheaf j) :=
-    isLocallySurjective_toQuotientSheaf hU j
-  exact ⟨⟨Presheaf.imageSieve (toQuotientSheaf j) x,
-      Presheaf.imageSieve_mem J (toQuotientSheaf j) x⟩,
-    fun I ↦ ⟨Presheaf.localPreimage (toQuotientSheaf j) x I.f I.hf,
-      (Presheaf.app_localPreimage (toQuotientSheaf j) x I.f I.hf).symm⟩⟩
-
-/-- The map from the quotient sheaf of a restricted pre-relation to the quotient sheaf of the
-original one, descended from the composite of `g` with the quotient projection. -/
+/-- The map from the quotient sheaf of the restriction of a pre-relation along `g` to that of the
+pre-relation, induced by `g`. -/
 noncomputable def restrictQuotientSheafMap (j : PreRelation R U) (g : U' ⟶ U) :
     quotientSheaf (PreRelation.restrict j g) ⟶ quotientSheaf j :=
   quotientSheafDesc (PreRelation.restrict j g) (quotientSheaf j)
     (g.left ≫ toQuotientSheaf j) (by
-      have ht : (PreRelation.restrict j g).target ≫ g =
-          pullback.snd (prod.map g g) j ≫ j.target := by
-        dsimp [PreRelation.restrict, PreRelation.target]
-        simp only [Category.assoc, ← pullback.condition_assoc]
-        simp
-      have hs : (PreRelation.restrict j g).source ≫ g =
-          pullback.snd (prod.map g g) j ≫ j.source := by
-        dsimp [PreRelation.restrict, PreRelation.source]
-        simp only [Category.assoc, ← pullback.condition_assoc]
-        simp
-      have ht' := congrArg (fun f : PreRelation.restriction j g ⟶ U ↦ f.left) ht
-      have hs' := congrArg (fun f : PreRelation.restriction j g ⟶ U ↦ f.left) hs
-      simp only [PreRelation.target, PreRelation.source, Over.comp_left, Category.assoc]
-        at ht' hs' ⊢
-      simp only [← Category.assoc] at ht' hs' ⊢
-      rw [ht', hs']
-      simpa only [PreRelation.target, PreRelation.source, Over.comp_left, Category.assoc]
-        using congrArg ((pullback.snd (prod.map g g) j).left ≫ ·)
-          (target_toQuotientSheaf_eq_source j))
+      have ht : (PreRelation.restrict j g).target.left ≫ g.left =
+          (pullback.snd (prod.map g g) j).left ≫ j.target.left :=
+        congrArg (·.left) (PreRelation.restrict_target_comp j g)
+      have hs : (PreRelation.restrict j g).source.left ≫ g.left =
+          (pullback.snd (prod.map g g) j).left ≫ j.source.left :=
+        congrArg (·.left) (PreRelation.restrict_source_comp j g)
+      rw [← Category.assoc, ← Category.assoc, ht, hs, Category.assoc, Category.assoc,
+        target_comp_toQuotientSheaf])
 
-/-- The comparison map of quotient sheaves restricts to `g` on `U'`. -/
+/-- The map of quotient sheaves restricts to `g` on `U'`. -/
 private theorem toQuotientSheaf_restrictQuotientSheafMap (j : PreRelation R U) (g : U' ⟶ U) :
     toQuotientSheaf (PreRelation.restrict j g) ≫ (restrictQuotientSheafMap j g).hom =
       g.left ≫ toQuotientSheaf j :=
   toQuotientSheaf_quotientSheafDesc _ _ _ _
 
-/-- **Stacks 046P.** Restricting a pre-equivalence relation gives an injective map of quotient
-sheaves. -/
-@[stacks 046P "injectivity"]
-theorem restrictQuotientSheafMap_mono (j : PreRelation R U) (g : U' ⟶ U)
-    (hj : IsPreEquivalenceRelation j)
-    (hU' : Presheaf.IsSheaf (BigFppfOver.topology site S hS) U'.left) :
-    Mono (restrictQuotientSheafMap j g) := by
-  let J := BigFppfOver.topology site S hS
-  let j' := PreRelation.restrict j g
-  let q := restrictQuotientSheafMap j g
-  have hj' : IsPreEquivalenceRelation j' :=
-    PreRelation.isPreEquivalenceRelation_restrict j g hj
-  have hfac := toQuotientSheaf_restrictQuotientSheafMap j g
-  have hmono : Mono q.hom := by
-    rw [NatTrans.mono_iff_mono_app]
-    intro T
-    rw [CategoryTheory.mono_iff_injective]
-    intro x y hxy
-    obtain ⟨𝒰, hxrep⟩ := exists_local_toQuotientSheaf_preimage hU' j' T.unop x
-    obtain ⟨𝒱, hyrep⟩ := exists_local_toQuotientSheaf_preimage hU' j' T.unop y
-    let 𝒲 : J.Cover T.unop := ⟨𝒰.1 ⊓ 𝒱.1, J.intersection_covering 𝒰.2 𝒱.2⟩
-    have hlocalArrows : ∀ I : 𝒲.Arrow,
-        (quotientSheaf j').obj.map I.f.op x = (quotientSheaf j').obj.map I.f.op y := by
-      intro I
-      obtain ⟨a, hxa⟩ := hxrep ⟨I.Y, I.f, I.hf.1⟩
-      obtain ⟨b, hyb⟩ := hyrep ⟨I.Y, I.f, I.hf.2⟩
-      have hfactor (c : U'.left.obj (op I.Y)) :
-          q.hom.app (op I.Y) ((toQuotientSheaf j').app (op I.Y) c) =
-            (toQuotientSheaf j).app (op I.Y) (g.left.app (op I.Y) c) := by
-        simpa only [NatTrans.comp_app, CategoryTheory.comp_apply] using
-          congrArg (fun f ↦ f.app (op I.Y) c) hfac
-      have hq : (toQuotientSheaf j).app (op I.Y) (g.left.app (op I.Y) a) =
-          (toQuotientSheaf j).app (op I.Y) (g.left.app (op I.Y) b) := by
-        rw [← hfactor a, ← hfactor b, ← hxa, ← hyb,
-          NatTrans.naturality_apply q.hom I.f.op x, NatTrans.naturality_apply q.hom I.f.op y]
-        exact congrArg ((quotientSheaf j).obj.map I.f.op) hxy
-      obtain ⟨E, hE, hrel⟩ := (toQuotientSheaf_eq_iff_locally_related j hj I.Y
-        (g.left.app (op I.Y) a) (g.left.app (op I.Y) b)).1 hq
-      have hrel' : ∀ i : E.I₀, ∃ r' : (PreRelation.restriction j g).left.obj (op (E.X i)),
-          (U'.left.map (E.f i).op a = j'.source.left.app (op (E.X i)) r') ∧
-            (U'.left.map (E.f i).op b = j'.target.left.app (op (E.X i)) r') := by
-        intro i
-        obtain ⟨r, hsrc, htgt⟩ := hrel i
-        have hsrc' : g.left.app (op (E.X i)) (U'.left.map (E.f i).op a) =
-            j.source.left.app (op (E.X i)) r := by
-          rwa [NatTrans.naturality_apply]
-        have htgt' : g.left.app (op (E.X i)) (U'.left.map (E.f i).op b) =
-            j.target.left.app (op (E.X i)) r := by
-          rwa [NatTrans.naturality_apply]
-        obtain ⟨r', hs, ht⟩ := exists_restriction_section j g (E.X i)
-          (U'.left.map (E.f i).op a) (U'.left.map (E.f i).op b) r hsrc' htgt'
-        exact ⟨r', hs.symm, ht.symm⟩
-      calc _ = (toQuotientSheaf j').app (op I.Y) a := hxa
-        _ = (toQuotientSheaf j').app (op I.Y) b :=
-            (toQuotientSheaf_eq_iff_locally_related j' hj' I.Y a b).2 ⟨E, hE, hrel'⟩
-        _ = _ := hyb.symm
-    exact (quotientSheaf j').property.isSeparated T.unop 𝒲.1 𝒲.2 x y
-      fun Y f hf ↦ hlocalArrows ⟨Y, f, hf⟩
-  exact Sheaf.Hom.mono_of_presheaf_mono J (Type u) q
+/-- Sections of `U'` with the same image in `U/R` have the same image in `U'/R'`. -/
+private theorem toQuotientSheaf_restrict_eq (j : PreRelation R U) (g : U' ⟶ U)
+    (hj : IsPreEquivalenceRelation j) (T : BigFppfOver site S hS) {a b : U'.left.obj (op T)}
+    (h : (toQuotientSheaf j).app (op T) (g.left.app (op T) a) =
+      (toQuotientSheaf j).app (op T) (g.left.app (op T) b)) :
+    (toQuotientSheaf (PreRelation.restrict j g)).app (op T) a =
+      (toQuotientSheaf (PreRelation.restrict j g)).app (op T) b := by
+  obtain ⟨E, hE, hrel⟩ := (toQuotientSheaf_app_eq_iff j hj T _ _).1 h
+  refine (toQuotientSheaf_app_eq_iff _
+    (PreRelation.isPreEquivalenceRelation_restrict j g hj) T a b).2 ⟨E, hE, fun i ↦ ?_⟩
+  obtain ⟨r, hs, ht⟩ := hrel i
+  obtain ⟨r', hs', ht'⟩ := PreRelation.sectionRel_restrict j g (x := U'.left.map (E.f i).op a)
+    (y := U'.left.map (E.f i).op b)
+    ⟨r, by rw [← hs, NatTrans.naturality_apply], by rw [← ht, NatTrans.naturality_apply]⟩
+  exact ⟨r', hs'.symm, ht'.symm⟩
 
-/-- **Stacks 046P.** If `g` is surjective as a map of fppf sheaves, then the induced map of
-quotient sheaves is an isomorphism. -/
+/-- **Stacks 046P.** The map from the quotient sheaf of the restriction of a pre-equivalence
+relation to that of the relation is injective. -/
+@[stacks 046P "injectivity"]
+theorem mono_restrictQuotientSheafMap (j : PreRelation R U) (g : U' ⟶ U)
+    (hj : IsPreEquivalenceRelation j) : Mono (restrictQuotientSheafMap j g) := by
+  let J := BigFppfOver.topology site S hS
+  let q := restrictQuotientSheafMap j g
+  have := isLocallySurjective_toQuotientSheaf (PreRelation.restrict j g)
+  suffices h : Mono q.hom from Sheaf.Hom.mono_of_presheaf_mono J (Type u) q
+  refine (NatTrans.mono_iff_mono_app _).2 fun T ↦ (CategoryTheory.mono_iff_injective _).2 ?_
+  intro x y hxy
+  refine (quotientSheaf _).property.isSeparated T.unop _ (J.intersection_covering
+    (Presheaf.imageSieve_mem J (toQuotientSheaf (PreRelation.restrict j g)) x)
+    (Presheaf.imageSieve_mem J (toQuotientSheaf (PreRelation.restrict j g)) y)) x y ?_
+  rintro Y f ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+  have hq (c : U'.left.obj (op Y)) : (toQuotientSheaf j).app (op Y) (g.left.app (op Y) c) =
+      q.hom.app (op Y) ((toQuotientSheaf (PreRelation.restrict j g)).app (op Y) c) :=
+    (congrArg (fun k ↦ k.app (op Y) c) (toQuotientSheaf_restrictQuotientSheafMap j g)).symm
+  refine ha.symm.trans ((toQuotientSheaf_restrict_eq j g hj Y ?_).trans hb)
+  rw [hq, hq, ha, hb]
+  exact (NatTrans.naturality_apply q.hom f.op x).trans
+    ((congrArg _ hxy).trans (NatTrans.naturality_apply q.hom f.op y).symm)
+
+/-- **Stacks 046P.** If `g` is locally surjective for the fppf topology, then the map from the
+quotient sheaf of the restriction of a pre-equivalence relation to that of the relation is an
+isomorphism. -/
 @[stacks 046P "isomorphism under surjectivity"]
-theorem restrictQuotientSheafMap_isIso (j : PreRelation R U) (g : U' ⟶ U)
+theorem isIso_restrictQuotientSheafMap (j : PreRelation R U) (g : U' ⟶ U)
     (hj : IsPreEquivalenceRelation j)
-    (hg : Presheaf.IsLocallySurjective (BigFppfOver.topology site S hS) g.left)
-    (hU : Presheaf.IsSheaf (BigFppfOver.topology site S hS) U.left)
-    (hU' : Presheaf.IsSheaf (BigFppfOver.topology site S hS) U'.left) :
+    (hg : Presheaf.IsLocallySurjective (BigFppfOver.topology site S hS) g.left) :
     IsIso (restrictQuotientSheafMap j g) := by
   let J := BigFppfOver.topology site S hS
-  let j' := PreRelation.restrict j g
-  let Uₛ : Sheaf J (Type u) := ⟨U.left, hU⟩
-  let U'ₛ : Sheaf J (Type u) := ⟨U'.left, hU'⟩
-  let p : Uₛ ⟶ quotientSheaf j := ⟨toQuotientSheaf j⟩
-  let p' : U'ₛ ⟶ quotientSheaf j' := ⟨toQuotientSheaf j'⟩
-  let gs : U'ₛ ⟶ Uₛ := ⟨g.left⟩
-  let q := restrictQuotientSheafMap j g
-  have _ : Epi p :=
-    (Sheaf.isLocallySurjective_iff_epi p).1 (isLocallySurjective_toQuotientSheaf hU j)
-  have _ : Epi gs := (Sheaf.isLocallySurjective_iff_epi gs).1 hg
-  have hfactor : p' ≫ q = gs ≫ p :=
-    Sheaf.hom_ext (toQuotientSheaf_restrictQuotientSheafMap j g)
-  have _ : Epi (p' ≫ q) := by rw [hfactor]; infer_instance
-  have _ : Epi q := epi_of_epi p' q
-  have _ : Mono q := restrictQuotientSheafMap_mono j g hj hU'
-  exact isIso_of_mono_of_epi q
+  have := isLocallySurjective_toQuotientSheaf j
+  have : Presheaf.IsLocallySurjective J (restrictQuotientSheafMap j g).hom :=
+    Presheaf.isLocallySurjective_of_isLocallySurjective_fac J
+      (toQuotientSheaf_restrictQuotientSheafMap j g)
+  have : Epi (restrictQuotientSheafMap j g) := (Sheaf.isLocallySurjective_iff_epi _).1 this
+  have := mono_restrictQuotientSheafMap j g hj
+  exact isIso_of_mono_of_epi _
 
 end AlgebraicGeometry.Space
 

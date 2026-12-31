@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/SubschemeFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,50 +13,18 @@ public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 /-!
 # Closed subschemes of finite presentation
 
-The closed subscheme of `X` cut out by quasi-coherent ideal sheaf data `I` is of finite
-presentation over `X` exactly when `I` is finitely generated on every affine open, i.e. when
-`I` is of finite type as a quasi-coherent sheaf of ideals. This identification turns a
-statement about finite-presentation closed subschemes into a statement about the lattice
-`AlgebraicGeometry.Scheme.IdealSheafData`, where `⊥` and `⊔` are available.
-
-Only `⊥` and `⊔` are needed downstream, so those two cases are recorded separately: the zero
-ideal sheaf gives a closed immersion of finite presentation (it is an isomorphism), and the
-sum of two finitely generated ideal sheaves is finitely generated because the sum of two
-finitely generated ideals is.
+A closed subscheme is of finite presentation over the ambient scheme if and only if its ideal sheaf
+is finitely generated on every affine open.
 
 ## Main results
 
-* `DCAG.Flatness.locallyOfFinitePresentation_iff_app`: an affine morphism is locally of
-  finite presentation iff its map on sections over every affine open of the target is a ring
-  map of finite presentation.
-* `DCAG.Flatness.locallyOfFinitePresentation_subschemeι_iff` and
-  `DCAG.Flatness.finitePresentation_subschemeι_iff`: the characterization of finite
-  presentation of `I.subschemeι` by finite generation of `I`.
-* `DCAG.Flatness.finitePresentation_subschemeι_bot` and
-  `DCAG.Flatness.finitePresentation_subschemeι_sup`: the two closure properties of the set
-  of ideal sheaves whose closed subscheme is of finite presentation.
-
-## Implementation notes
-
-`AlgebraicGeometry.LocallyOfFinitePresentation` is `affineLocally RingHom.FinitePresentation`,
-which quantifies over affine opens of the *source* as well as of the target. For an affine
-morphism those inner quantifiers collapse, and Mathlib's `affineAnd` machinery
-(`AlgebraicGeometry.targetAffineLocally_affineAnd_iff'` together with
-`AlgebraicGeometry.targetAffineLocally_affineAnd_iff_affineLocally`) performs exactly that
-collapse; `locallyOfFinitePresentation_iff_app` packages it.
-
-Over an affine open `U` the map on sections of `I.subschemeι` is surjective with kernel
-`I.ideal U` (`AlgebraicGeometry.Scheme.IdealSheafData.subschemeι_app_surjective` and
-`AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι_app`), so the ring-theoretic input is
-just that a surjection is of finite presentation iff its kernel is finitely generated.
-
-Quasi-compactness and quasi-separatedness of `I.subschemeι` hold unconditionally, so they
-contribute nothing to the characterization of `AlgebraicGeometry.FinitePresentation`.
-
-The finite-generation condition is spelled out ideal by ideal rather than as finite type of
-the quasi-coherent module `I`, and it is stated for `I.subschemeι` rather than for an
-arbitrary closed immersion, so these results are the affine-local half of Tag 01TV rather
-than that tag itself.
+* `DCAG.Flatness.locallyOfFinitePresentation_iff_app`: an affine morphism is locally of finite
+  presentation if and only if it is of finite presentation on sections over affine opens
+* `DCAG.Flatness.locallyOfFinitePresentation_subschemeι_iff`,
+  `DCAG.Flatness.finitePresentation_subschemeι_iff`: the characterization for closed subschemes
+* `DCAG.Flatness.finitePresentation_subschemeι_bot`,
+  `DCAG.Flatness.finitePresentation_subschemeι_sup`: the zero ideal sheaf and the sum of two ideal
+  sheaves
 
 ## References
 
@@ -71,15 +39,15 @@ universe u
 
 namespace DCAG.Flatness
 
-/-- A surjective ring map of finite presentation has finitely generated kernel. -/
+/-- The kernel of a surjective ring map of finite presentation is finitely generated. -/
 theorem fg_ker_of_finitePresentation {R S : Type u} [CommRing R] [CommRing S] {φ : R →+* S}
     (h : φ.FinitePresentation) (hs : Function.Surjective φ) : (RingHom.ker φ).FG := by
   algebraize [φ]
   have : Algebra.FinitePresentation R S := h
   exact Algebra.FinitePresentation.ker_fG_of_surjective (Algebra.ofId R S) hs
 
-/-- An affine morphism of schemes is locally of finite presentation exactly when the ring map
-it induces on sections over each affine open of the target is of finite presentation. -/
+/-- An affine morphism is locally of finite presentation if and only if it is of finite presentation
+on sections over every affine open of the target. -/
 theorem locallyOfFinitePresentation_iff_app {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffineHom f] :
     LocallyOfFinitePresentation f ↔
       ∀ U : Y.Opens, IsAffineOpen U → (f.app U).hom.FinitePresentation := by
@@ -96,8 +64,8 @@ theorem locallyOfFinitePresentation_iff_app {X Y : Scheme.{u}} (f : X ⟶ Y) [Is
       ← affineLocally_iff_affineOpens_le]
     exact (hand.mp (hand'.mpr ⟨inferInstance, h⟩)).2
 
-/-- The closed immersion cut out by quasi-coherent ideal sheaf data `I` is locally of finite
-presentation exactly when `I` is finitely generated over every affine open. -/
+/-- A closed subscheme is locally of finite presentation if and only if its ideal sheaf is finitely
+generated over every affine open. -/
 theorem locallyOfFinitePresentation_subschemeι_iff {X : Scheme.{u}} (I : X.IdealSheafData) :
     LocallyOfFinitePresentation I.subschemeι ↔ ∀ U : X.affineOpens, (I.ideal U).FG := by
   rw [locallyOfFinitePresentation_iff_app]
@@ -107,24 +75,21 @@ theorem locallyOfFinitePresentation_subschemeι_iff {X : Scheme.{u}} (I : X.Idea
   · exact RingHom.FinitePresentation.of_surjective _ (I.subschemeι_app_surjective ⟨U, hU⟩)
       (by simpa only [I.ker_subschemeι_app ⟨U, hU⟩] using h ⟨U, hU⟩)
 
-/-- The closed immersion cut out by quasi-coherent ideal sheaf data `I` is of finite
-presentation exactly when `I` is finitely generated over every affine open: a closed immersion
-is always quasi-compact and quasi-separated, so finite presentation asks nothing beyond local
-finite presentation. -/
+/-- A closed subscheme is of finite presentation if and only if its ideal sheaf is finitely
+generated over every affine open. -/
 theorem finitePresentation_subschemeι_iff {X : Scheme.{u}} (I : X.IdealSheafData) :
     FinitePresentation I.subschemeι ↔ ∀ U : X.affineOpens, (I.ideal U).FG := by
   rw [show FinitePresentation I.subschemeι ↔ LocallyOfFinitePresentation I.subschemeι from
     ⟨fun h ↦ h.1, fun h ↦ ⟨h, inferInstance, inferInstance⟩⟩,
     locallyOfFinitePresentation_subschemeι_iff]
 
-/-- The closed subscheme cut out by the zero ideal sheaf — all of `X` — is of finite
-presentation. -/
+/-- The closed subscheme defined by the zero ideal sheaf is of finite presentation. -/
 theorem finitePresentation_subschemeι_bot {X : Scheme.{u}} :
     FinitePresentation (⊥ : X.IdealSheafData).subschemeι :=
   (finitePresentation_subschemeι_iff _).mpr fun _ ↦ Submodule.fg_bot
 
-/-- The scheme-theoretic intersection of two finite-presentation closed subschemes, cut out by
-the sum of their ideal sheaves, is again of finite presentation. -/
+/-- If two closed subschemes are of finite presentation, then so is their intersection, defined by
+the sum of the ideal sheaves. -/
 theorem finitePresentation_subschemeι_sup {X : Scheme.{u}} {I J : X.IdealSheafData}
     (hI : FinitePresentation I.subschemeι) (hJ : FinitePresentation J.subschemeι) :
     FinitePresentation (I ⊔ J).subschemeι :=

@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Analysis.Normed.Ring.Lemmas
+public import Mathlib.Basic.Finite.Sum
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
 public import Preliminaries.DerivedCategories.LocallySmallRoof
 
 /-!

@@ -2,45 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SerreAffinenessCriterion/ClosedPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.QuasiAffine
 
 /-!
-# Closed points see every affine basic open
+# Affine basic opens around closed points
 
-The first half of the proof of Serre's criterion for affineness [Stacks, Tag 01XF] produces, for
-each *closed* point `x` of a quasi-compact scheme `X`, a global section `r : Γ(X, ⊤)` with
-`x ∈ X_r` and `X_r` affine; it then upgrades this to *every* point by the following topological
-argument. The union `W` of all affine basic opens of global sections is open, and contains every
-closed point; if `W` were not everything then `X \ W` would be a nonempty closed subset of a
-quasi-compact space, hence would contain a point closed in `X`, contradicting the previous
-sentence.
-
-This file isolates that upgrade. It is purely topological, uses no cohomology, and is the part of
-[Stacks, Tag 01XF] that does not depend on the vanishing hypothesis.
+Let `X` be a quasi-compact scheme such that every closed point lies in an affine `X_r` for a global
+function `r`.  Then every point does: a nonempty closed subset of `X` contains a closed point.
 
 ## Main results
 
-* `DCAG.SerreAffinenessCriterion.exists_isClosed_singleton_mem`: a nonempty closed subset of a
-  compact `T₀` space contains a point which is closed in the ambient space.
-* `DCAG.SerreAffinenessCriterion.exists_isAffineOpen_basicOpen_mem`: on a quasi-compact scheme,
-  if every closed point lies in an affine basic open of a global section then so does every point.
-
-## Implementation notes
-
-The closed point is extracted from Mathlib's
-`IsClosed.exists_minimal_nonempty_closed_subset`: a minimal nonempty closed subset `V` of a
-compact space equals `closure {y}` for each of its points `y`, so all of its points are
-inseparable, so `V` is a singleton by `T0Space`. Schemes are `T0Space` by the instance in
-`Mathlib/AlgebraicGeometry/Properties.lean`, and the ambient compactness needed by the Mathlib
-lemma is exactly `CompactSpace X`.
+* `DCAG.SerreAffinenessCriterion.exists_isClosed_singleton_mem`: closed points of closed subsets.
+* `DCAG.SerreAffinenessCriterion.exists_isAffineOpen_basicOpen_mem`: the statement on affine opens.
 
 ## References
 
-* [Stacks Project, Tag 01XF](https://stacks.math.columbia.edu/tag/01XF)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 005E, 01XF
 -/
 
 @[expose] public section
@@ -52,8 +33,8 @@ universe u
 
 namespace DCAG.SerreAffinenessCriterion
 
-/-- **A nonempty closed subset of a compact `T₀` space contains a closed point.** The point is
-closed in the ambient space, not merely in the subset. -/
+/-- A nonempty closed subset of a quasi-compact Kolmogorov space contains a point that is closed in
+the space. -/
 theorem exists_isClosed_singleton_mem {X : Type u} [TopologicalSpace X] [CompactSpace X]
     [T0Space X] {S : Set X} (hS : IsClosed S) (hne : S.Nonempty) :
     ∃ x ∈ S, IsClosed ({x} : Set X) := by
@@ -70,13 +51,12 @@ theorem exists_isClosed_singleton_mem {X : Type u} [TopologicalSpace X] [Compact
 
 variable (X : Scheme.{u})
 
-/-- The union of those basic opens of global sections of `X` which are affine. -/
+/-- The union of the affine opens `X_r`, for global functions `r`. -/
 def affineLocus : X.Opens :=
   ⨆ r : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)}, X.basicOpen r.1
 
 variable {X} in
-/-- A point lies in `DCAG.SerreAffinenessCriterion.affineLocus X` exactly when some affine basic
-open of a global section contains it. -/
+/-- A point is in the affine locus if and only if it lies in an affine `X_r`. -/
 theorem mem_affineLocus_iff {x : X} :
     x ∈ affineLocus X ↔
       ∃ r : Γ(X, ⊤), IsAffineOpen (X.basicOpen r) ∧ x ∈ X.basicOpen r := by
@@ -84,12 +64,8 @@ theorem mem_affineLocus_iff {x : X} :
   obtain ⟨r, hr⟩ := Opens.mem_iSup.mp hx
   exact ⟨r.1, r.2, hr⟩
 
-/-- **The closed points of a quasi-compact scheme detect the affine basic opens.** If every closed
-point of `X` lies in an affine basic open of a global section, then every point of `X` does.
-
-This is the topological half of Serre's criterion [Stacks, Tag 01XF]: the hypothesis is what that
-proof obtains from the vanishing of `H¹` on quasi-coherent ideal sheaves, and the conclusion is
-what feeds `AlgebraicGeometry.isAffine_of_isAffineOpen_basicOpen`. -/
+/-- If every closed point of a quasi-compact scheme lies in an affine `X_r`, then every point does.
+-/
 theorem exists_isAffineOpen_basicOpen_mem [CompactSpace X]
     (H : ∀ x : X, IsClosed ({x} : Set X) →
       ∃ r : Γ(X, ⊤), IsAffineOpen (X.basicOpen r) ∧ x ∈ X.basicOpen r) (x : X) :

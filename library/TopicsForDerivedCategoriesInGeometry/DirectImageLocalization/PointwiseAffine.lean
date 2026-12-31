@@ -54,8 +54,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -150,7 +148,8 @@ theorem exists_isLocalizationAway_isOpenImmersion (t : Γ((toScheme B S hS).obj 
         IsLocalization.Away t Γ((toScheme B S hS).obj U', ⊤)) ∧
       IsOpenImmersion B S hS (representedSpaceMap B S hS g).hom := by
   let V := ((toScheme B S hS).obj U).basicOpen t
-  exact ⟨opensObject B S hS U V, inferInstanceAs (IsAffine V.toScheme), opensObjectι B S hS U V,
+  exact ⟨openSiteObject B S hS U V, inferInstanceAs (IsAffine V.toScheme), openSiteObjectHom B S hS
+    U V,
     Γ_restrict_isLocalization ((toScheme B S hS).obj U) t,
     presheaf_yoneda_map_of_inverseImage B S hS inferInstance _
       (inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion V.ι))⟩
@@ -508,7 +507,7 @@ theorem exists_supportedKernel_fac_comp {W : AlgebraicSpaces B S hS} {i : W ⟶ 
     intro y hy
     rw [← hiT]
     refine ⟨G.property.2 hy, fun ⟨w, hw⟩ ↦ this hy ?_⟩
-    obtain ⟨z, hz, -⟩ := exists_point_of_isPullback_presheaf B S hS
+    obtain ⟨z, hz, -⟩ := exists_points_of_isPullback B S hS
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f i)) y w hw.symm
     exact ⟨z, hz⟩
   have hβ' : Φ.map (q.map β) = 0 := by

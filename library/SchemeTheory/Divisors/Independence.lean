@@ -2,132 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularIdealSheaf/Independence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import SchemeTheory.Divisors.Immersion
-public import SchemeTheory.Divisors.QuasiRegular
-public import Preliminaries.MoreOnAlgebra.FlatBaseChange
 public import Preliminaries.MoreOnAlgebra.Localization
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.RegularIdealSheaf.Algebra
+public import SchemeTheory.Divisors.Immersion
+import SchemeTheory.Divisors.Stalkwise
 
 /-!
-# Independence of the chosen open in Stacks tag 063J
+# Koszul-regular immersions and the choice of the open
 
-Stacks tag 063J calls an immersion `i : Z ⟶ X` *regular*, *Koszul-regular*, *`H₁`-regular* or
-*quasi-regular* when the defining ideal sheaf of `Z` inside *some* open `U ⊆ X` in which `i` is
-closed has the corresponding property of Stacks tag 063D, and asserts that the condition does not
-depend on the choice of `U`.  This file proves that independence clause for the three conditions
-of Stacks tag 063D that are local on the stalks — parts (2), (3) and (4), i.e. Koszul-regular,
-`H₁`-regular and quasi-regular.
-
-The chosen open enters a condition of Stacks tag 063D in exactly two ways: it is the space the
-ideal sheaf lives on, and it bounds the neighbourhoods on which a generating sequence may be
-produced.  The clause is therefore the conjunction of two statements, and both are proved here:
-
-* the condition on `J|_V` over `X|_V` is a condition on the ambient `X`, namely that every point
-  of `V` in the support of `O_X / J` has a generating sequence of the required kind on a
-  neighbourhood contained in `V` (`isKoszulRegularIdealSheaf_restrictSubmodule_iff` and its two
-  companions);
-* that ambient condition is unchanged when `V` is replaced by any open cutting out the same part
-  of the support (`isKoszulRegularIdealSheaf_restrictSubmodule_congr` and its two companions),
-  because a witness may always be shrunk into a smaller open.
-
-Two admissible opens for an immersion do cut out the same part of the support, since both contain
-the image of `Z` and the support of the quotient meets the canonical open `i.coborderRange` only
-in that image; so these statements are the independence clause.
+The defining ideal sheaf of an immersion is taken in an open in which the image is closed.
+Koszul-regularity is the same for each such open.
 
 ## Main definitions
 
-* `restrictSubmodule V J`: an ideal subsheaf of `O_X`, restricted to an open `V`, as an ideal
-  subsheaf of `O_{X|_V}`.
-* `imOpen V W`: an open of `X|_V`, read as an open of `X`.
+* `restrictSubmodule`: the restriction of an ideal sheaf to an open.
+* `imOpen`: an open of the restriction as an open of the space.
 
 ## Main results
 
-* `notMem_idealQuotientSupport_iff`: a point lies outside the support of `O_X / J` exactly when
-  `J` contains the unit section over some open neighbourhood of it.  This is the key lemma: it
-  turns the support — defined through the quotient sheaf, hence through a cokernel in
-  `SheafOfModules` — into a condition on the sections of `J`, which restriction to an open
-  manifestly preserves.
-* `mem_idealQuotientSupport_restrictSubmodule_iff`: the support of the quotient is local.
-* `isGeneratedByOn_restrictSubmodule_iff`, `isKoszulSequenceExactOn_restrict_iff`,
-  `forall_isQuasiRegularRel_germFamily_restrict_iff`: generation by sections, Koszul exactness
-  and the elementary relation condition are local.
-* `isKoszulRegularIdealSheaf_restrictSubmodule_iff`, `isH1RegularIdealSheaf_restrictSubmodule_iff`
-  and `isQuasiRegularIdealSheaf_restrictSubmodule_iff`: parts (2), (3) and (4) of Stacks tag 063D
-  for a restricted ideal subsheaf, read on the ambient space.
-* `isKoszulRegularIdealSheaf_restrictSubmodule_congr`,
-  `isH1RegularIdealSheaf_restrictSubmodule_congr` and
-  `isQuasiRegularIdealSheaf_restrictSubmodule_congr`: **the independence clause of Stacks tag
-  063J**, parts (2), (3) and (4), for an ideal subsheaf on a ringed space and two opens cutting
-  out the same part of the support.
-* `mem_iff_mem_of_mem_idealQuotientSupport_definingIdealOfHom`: two opens in which an immersion
-  is closed do cut out the same part of the support of the quotient by its defining ideal sheaf,
-  which is what feeds the three statements above in the geometric situation.
-* `restrictSubmodule_definingIdealOfHom`: the restriction to an open `V` of the defining ideal
-  sheaf of `i` on the ambient `X` *is* the defining ideal sheaf of a factor `j : Z ⟶ V` of `i`.
-* `isKoszulRegularImmersion_iff_of_open`, `isH1RegularImmersion_iff_of_open` and
-  `isQuasiRegularImmersion_iff_of_open`: **the independence clause in the spelling Stacks tag
-  063J uses**, parts (2), (3) and (4): an immersion satisfies the condition exactly when the
-  defining ideal sheaf of its closed factor through *any* admissible open does.
-* `restrictSubmodule_definingIdealOfHom_resLE`: the restriction to `V` of the defining ideal
-  sheaf of `i` is the defining ideal sheaf of `i.resLE V (i ⁻¹ᵁ V) le_rfl`.
-* `mem_coborderRange_resLE_iff` and `imOpen_coborderRange_resLE`: the canonical open of a
-  restricted immersion is `V ⊓ i.coborderRange`.
-* `isKoszulRegularImmersion_resLE`, `isH1RegularImmersion_resLE` and
-  `isQuasiRegularImmersion_resLE`: **parts (2), (3) and (4) of Stacks tag 063J are stable under
-  restricting the target to an open**, the clause the independence statement is used for
-  downstream.
-
-## Implementation notes
-
-The support of `O_X / J` is `AlgebraicGeometry.RingedSpace.ModuleSheaf.supp` of a cokernel in
-`SheafOfModules`, about which nothing was known in this development.  It is computed here from
-exactness of the stalk functor on sheaves of modules
-(`AlgebraicGeometry.SheafOfModules.shortExact_iff_stalkFunctor_map_shortExact`): the stalk of the
-quotient vanishes exactly when the stalk of `J` exhausts the stalk of `O_X`, and an ideal that
-contains the unit germ already contains the unit section on a smaller open.
-
-The conditions of Stacks tag 063D parts (2), (3) and (4) are conditions on the *germs* of a
-generating sequence, and the stalks of `X|_V` at points of `V` are the stalks of `X` only up to
-the canonical isomorphism `restrictStalkEquiv`.  Transporting the conditions along that
-isomorphism needs them to be invariant under a ring isomorphism.  For the elementary relation
-condition this is `isQuasiRegularRel_ringEquiv`; for Koszul homology it is proved here
-(`koszulHomology_isZero_ringEquiv_iff`) from flat base change for the Koszul complex, Stacks tag
-062H: a ring isomorphism is a flat ring map in both directions, and the Koszul complex with
-coefficients in the base ring is the Koszul complex.
-
-Part (1) of Stacks tag 063D, regularity, is stated as monicity of a multiplication morphism of
-sheaves on `X|_U` rather than germwise, so it is not covered by the germ transport used here and
-part (1) of the independence clause is not proved in this file.
-
-The intermediate statements of this file spell the ideal sheaf on an admissible open `U` as
-`restrictSubmodule U` of the defining ideal sheaf `definingIdealOfHom i` of `i` on the *ambient*
-`X`, because restriction is what the locality arguments see.  The two spellings agree, and
-`restrictSubmodule_definingIdealOfHom` proves it: identifying them means comparing
-`i.app (U.ι ''ᵁ W)` with `j.app W`, whose targets are the sections of `O_Z` over two equal but
-not syntactically identical opens of `Z` (`U.ι ⁻¹ᵁ (U.ι ''ᵁ W) = W` is
-`Scheme.Hom.preimage_image_eq`, not `rfl`), so the comparison transports along that equality of
-opens.  The same happens in `restrictSubmodule_definingIdealOfHom_resLE`, along
-`image_preimage_resLE`.  These two `eqToHom`s are confined to those two proof bodies: no
-`eqToHom` appears in the statement of any result of this file, tagged or not.  With them, the
-independence clause is available in the Stacks spelling, as `isKoszulRegularImmersion_iff_of_open`
-and its two companions.
-
-Restricting the *target* of an immersion to an open `V` replaces the canonical open
-`i.coborderRange` by `V ⊓ i.coborderRange`, and the ideal sheaf lives on a space
-`(X|_V)|_A` that is not the restriction of `X` to any open — it is only isomorphic to
-`X|_{imOpen V A}`.  The three conditions are transported across that isomorphism by reading
-both sides on the ambient `X`: each of the three master statements of the previous section turns
-the condition on a restriction into a condition on `X`, so applying it twice, once at each
-level, identifies the two.  Concretely, the conditions are germwise, and
-`isKoszulSequenceExactOn_restrict_iff`, `forall_isQuasiRegularRel_germFamily_restrict_iff` and
-`mem_idealQuotientSupport_restrictSubmodule_iff` move the germ conditions point by point, which
-is what makes the transport elementary; no comparison of sheaves across the isomorphism is ever
-formed.
+* `notMem_idealQuotientSupport_iff`: a point is not in the support of `𝒪_X / J` if and only if `J`
+  contains the unit section near it.
+* `mem_idealQuotientSupport_restrictSubmodule_iff`: the support is local.
+* `isKoszulRegularIdealSheaf_restrictSubmodule_iff`: Koszul-regularity of a restricted ideal sheaf
+  in terms of the whole space.
+* `isKoszulRegularIdealSheaf_restrictSubmodule_congr`: it is the same for two opens that contain
+  the same part of the support.
+* `isKoszulRegularImmersion_iff_of_open`: Koszul-regularity of an immersion, on each admissible
+  open.
+* `isKoszulRegularImmersion_resLE`: it restricts to opens of the target.
 
 ## References
 
@@ -168,64 +76,50 @@ private noncomputable abbrev subGerm (U : Opens Y) (hx : x ∈ U)
     AlgebraicGeometry.SheafOfModules.stalkObj O x (J.toSheafOfModules) :=
   (TopCat.Presheaf.germ (J.toSheafOfModules).val.presheaf U x hx).hom s
 
-/-- **The stalk of an ideal subsheaf exhausts the stalk of the structure sheaf exactly when the
-ideal contains the unit section near the point.** One direction shrinks the open on which a
-section with germ `1` agrees with `1`; the other multiplies the germ of the unit section, which
-lies in the image, by an arbitrary germ. -/
+/-- If the germ of the unit section is the image of a germ of the ideal, then the ideal contains the
+unit section near the point. -/
+private theorem exists_one_mem_of_stalkMap_ι_eq
+    (a : AlgebraicGeometry.SheafOfModules.stalkObj O x (J.toSheafOfModules))
+    (ha : (AlgebraicGeometry.SheafOfModules.stalkMap O x J.ι).hom a = unitGerm x ⊤ trivial 1) :
+    ∃ U : Opens Y, ∃ _ : x ∈ U, (1 : O.obj.obj (op U)) ∈ J.obj (op U) := by
+  obtain ⟨U, hxU, t, rfl⟩ := TopCat.Presheaf.exists_germ_eq (J.toSheafOfModules).val.presheaf a
+  have ha' : unitGerm x U hxU (J.ι.val.app (op U) t) = unitGerm x ⊤ trivial 1 :=
+    (AlgebraicGeometry.SheafOfModules.stalkMap_germ O x J.ι U hxU t).symm.trans ha
+  obtain ⟨W, hxW, iU, iTop, hW⟩ := TopCat.Presheaf.germ_eq
+    (SheafOfModules.unit O).val.presheaf x hxU (show x ∈ (⊤ : Opens Y) from trivial)
+    (J.ι.val.app (op U) t) (1 : O.obj.obj (op (⊤ : Opens Y))) ha'
+  have h2 : ((SheafOfModules.unit O).val.presheaf.map iU.op).hom (J.ι.val.app (op U) t)
+      ∈ J.obj (op W) := J.toSubmodule.map_mem iU.op t.2
+  exact ⟨W, hxW, (hW.trans (map_one (O.obj.map iTop.op).hom)) ▸ h2⟩
+
+/-- If the ideal contains the unit section over a neighbourhood of `x`, then every germ of the
+structure sheaf at `x` comes from the ideal. -/
+private theorem stalkMap_ι_surjective_of_one_mem {U : Opens Y} (hxU : x ∈ U)
+    (h1 : (1 : O.obj.obj (op U)) ∈ J.obj (op U)) :
+    Function.Surjective (AlgebraicGeometry.SheafOfModules.stalkMap O x J.ι).hom := by
+  intro b
+  obtain ⟨V, hxV, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq (SheafOfModules.unit O).val.presheaf b
+  have hxW : x ∈ V ⊓ U := ⟨hxV, hxU⟩
+  have h1W : (1 : O.obj.obj (op (V ⊓ U))) ∈ J.obj (op (V ⊓ U)) :=
+    (map_one (O.obj.map (homOfLE (inf_le_right : V ⊓ U ≤ U)).op).hom) ▸
+      J.toSubmodule.map_mem (homOfLE (inf_le_right : V ⊓ U ≤ U)).op h1
+  let r : O.obj.obj (op (V ⊓ U)) := (O.obj.map (homOfLE (inf_le_left : V ⊓ U ≤ V)).op).hom s
+  let g := (TopCat.Presheaf.germ (C := RingCat.{u}) O.obj (V ⊓ U) x hxW).hom r
+  refine ⟨g • subGerm J x (V ⊓ U) hxW ⟨(1 : O.obj.obj (op (V ⊓ U))), h1W⟩, ?_⟩
+  refine (map_smul _ _ _).trans ((congrArg (g • ·)
+    (AlgebraicGeometry.SheafOfModules.stalkMap_germ O x J.ι (V ⊓ U) hxW _)).trans ?_)
+  refine (AlgebraicGeometry.SheafOfModules.germ_hom_smul O x (SheafOfModules.unit O).val
+    (V ⊓ U) hxW r (1 : O.obj.obj (op (V ⊓ U)))).symm.trans ?_
+  exact (congrArg (unitGerm x (V ⊓ U) hxW) (mul_one r)).trans (TopCat.Presheaf.germ_res_apply
+    (SheafOfModules.unit O).val.presheaf (homOfLE (inf_le_left : V ⊓ U ≤ V)) x hxW s)
+
+/-- The stalk of an ideal subsheaf at `x` is the whole stalk of the structure sheaf if and only if
+the ideal contains the unit section over a neighbourhood of `x`. -/
 private theorem stalkMap_ι_surjective_iff :
     Function.Surjective (AlgebraicGeometry.SheafOfModules.stalkMap O x J.ι).hom ↔
-      ∃ U : Opens Y, ∃ _ : x ∈ U, (1 : O.obj.obj (op U)) ∈ J.obj (op U) := by
-  constructor
-  · intro hsurj
-    obtain ⟨a, ha⟩ := hsurj (unitGerm x ⊤ trivial 1)
-    obtain ⟨U, hxU, t, ht⟩ := TopCat.Presheaf.exists_germ_eq
-      (J.toSheafOfModules).val.presheaf a
-    subst ht
-    have ha' : unitGerm x U hxU (J.ι.val.app (op U) t) = unitGerm x ⊤ trivial 1 :=
-      (AlgebraicGeometry.SheafOfModules.stalkMap_germ O x J.ι U hxU t).symm.trans ha
-    obtain ⟨W, hxW, iU, iTop, hW⟩ := TopCat.Presheaf.germ_eq
-      (SheafOfModules.unit O).val.presheaf x hxU (show x ∈ (⊤ : Opens Y) from trivial)
-      (J.ι.val.app (op U) t) (1 : O.obj.obj (op (⊤ : Opens Y))) ha'
-    refine ⟨W, hxW, ?_⟩
-    have h2 : ((SheafOfModules.unit O).val.presheaf.map iU.op).hom (J.ι.val.app (op U) t)
-        ∈ J.obj (op W) := J.toSubmodule.map_mem iU.op t.2
-    have hone : ((SheafOfModules.unit O).val.presheaf.map iTop.op).hom
-        (1 : O.obj.obj (op (⊤ : Opens Y))) = (1 : O.obj.obj (op W)) :=
-      map_one (O.obj.map iTop.op).hom
-    exact (hW.trans hone) ▸ h2
-  · rintro ⟨U, hxU, h1⟩
-    intro b
-    obtain ⟨V, hxV, s, hs⟩ := TopCat.Presheaf.exists_germ_eq
-      (SheafOfModules.unit O).val.presheaf b
-    have hxW : x ∈ V ⊓ U := ⟨hxV, hxU⟩
-    have hle : V ⊓ U ≤ U := inf_le_right
-    have h1W : (1 : O.obj.obj (op (V ⊓ U))) ∈ J.obj (op (V ⊓ U)) := by
-      have h := J.toSubmodule.map_mem (homOfLE hle).op h1
-      have hmo : (ConcreteCategory.hom ((SheafOfModules.unit O).val.map (homOfLE hle).op))
-          (1 : O.obj.obj (op U)) = (1 : O.obj.obj (op (V ⊓ U))) :=
-        map_one (O.obj.map (homOfLE hle).op).hom
-      exact hmo ▸ h
-    set r' : O.obj.obj (op (V ⊓ U)) :=
-      (O.obj.map (homOfLE (inf_le_left (a := V) (b := U))).op).hom s with hr'
-    refine ⟨(TopCat.Presheaf.germ (C := RingCat.{u}) O.obj (V ⊓ U) x hxW).hom r' •
-      subGerm J x (V ⊓ U) hxW ⟨(1 : O.obj.obj (op (V ⊓ U))), h1W⟩, ?_⟩
-    calc (AlgebraicGeometry.SheafOfModules.stalkMap O x J.ι).hom
-          ((TopCat.Presheaf.germ (C := RingCat.{u}) O.obj (V ⊓ U) x hxW).hom r' •
-            subGerm J x (V ⊓ U) hxW ⟨(1 : O.obj.obj (op (V ⊓ U))), h1W⟩)
-        = (TopCat.Presheaf.germ (C := RingCat.{u}) O.obj (V ⊓ U) x hxW).hom r' •
-            (AlgebraicGeometry.SheafOfModules.stalkMap O x J.ι).hom
-              (subGerm J x (V ⊓ U) hxW ⟨(1 : O.obj.obj (op (V ⊓ U))), h1W⟩) := map_smul _ _ _
-      _ = (TopCat.Presheaf.germ (C := RingCat.{u}) O.obj (V ⊓ U) x hxW).hom r' •
-            unitGerm x (V ⊓ U) hxW (1 : O.obj.obj (op (V ⊓ U))) :=
-            congrArg _ (AlgebraicGeometry.SheafOfModules.stalkMap_germ O x J.ι (V ⊓ U) hxW _)
-      _ = unitGerm x (V ⊓ U) hxW (r' * (1 : O.obj.obj (op (V ⊓ U)))) :=
-            (AlgebraicGeometry.SheafOfModules.germ_hom_smul O x (SheafOfModules.unit O).val
-              (V ⊓ U) hxW r' (1 : O.obj.obj (op (V ⊓ U)))).symm
-      _ = unitGerm x (V ⊓ U) hxW r' := by rw [mul_one]
-      _ = unitGerm x V hxV s := TopCat.Presheaf.germ_res_apply
-            (SheafOfModules.unit O).val.presheaf
-            (homOfLE (inf_le_left (a := V) (b := U))) x hxW s
-      _ = b := hs
+      ∃ U : Opens Y, ∃ _ : x ∈ U, (1 : O.obj.obj (op U)) ∈ J.obj (op U) :=
+  ⟨fun h ↦ (h (unitGerm x ⊤ trivial 1)).elim (exists_one_mem_of_stalkMap_ι_eq J x),
+    fun ⟨_, hxU, h1⟩ ↦ stalkMap_ι_surjective_of_one_mem J x hxU h1⟩
 
 /-- The quotient of the structure sheaf by an ideal subsheaf has zero stalk at `x` exactly when
 the stalk of the ideal subsheaf is all of the stalk of the structure sheaf: the stalk functor on
@@ -248,7 +142,7 @@ private theorem stalk_cokernel_eq_zero_iff :
     simp
   have hex := (ShortComplex.moduleCat_exact_iff _).mp hse.exact
   have hepi := hse.epi_g
-  refine ⟨fun h b => hex b (h _), fun hsurj a => ?_⟩
+  refine ⟨fun h b ↦ hex b (h _), fun hsurj a ↦ ?_⟩
   obtain ⟨b, hb⟩ := (ModuleCat.epi_iff_surjective _).mp hepi a
   obtain ⟨c, hc⟩ := hsurj b
   rw [← hb, ← hc]
@@ -260,20 +154,15 @@ section SupportRingedSpace
 
 variable {X : RingedSpace.{u}} (J : (structureSheafModule X).Submodule) (x : X)
 
-/-- **The complement of the support of `O_X / J`, read off the sections of `J`.** A point is
-outside the support of the quotient exactly when `J` contains the unit section over some open
-neighbourhood of it, i.e. exactly when `J` agrees with `O_X` near the point.
-
-This is the locality statement that the four conditions of Stacks tag 063D rest on: the
-conditions quantify over the support of the quotient, and this identifies that support in terms
-of the sections of `J` alone, with no reference to the quotient sheaf. -/
+/-- A point is outside the support of `O_X / J` if and only if `J` contains the unit section over
+some open neighbourhood of it. -/
 theorem notMem_idealQuotientSupport_iff :
     x ∉ idealQuotientSupport X J ↔
       ∃ U : Opens X, ∃ _ : x ∈ U, (1 : X.presheaf.obj (op U)) ∈ J.obj (op U) :=
   ((Iff.intro
-      (fun (h : x ∉ idealQuotientSupport X J) a => by
+      (fun (h : x ∉ idealQuotientSupport X J) a ↦ by
         by_contra ha; exact h ⟨a, ha⟩)
-      (fun h (hx : x ∈ idealQuotientSupport X J) => hx.elim fun a ha => ha (h a))) :
+      (fun h (hx : x ∈ idealQuotientSupport X J) ↦ hx.elim fun a ha ↦ ha (h a))) :
     x ∉ idealQuotientSupport X J ↔
       ∀ a : (AlgebraicGeometry.SheafOfModules.stalkFunctor _ x).obj
         (cokernel (J : (structureSheafModule X).Submodule).ι), a = 0).trans
@@ -293,21 +182,19 @@ section KoszulRingEquiv
 
 open scoped TensorProduct
 
-/-- **Koszul homology in a fixed degree transports along a ring isomorphism.** A ring
-isomorphism is in particular a faithfully flat ring map, so this is flat base change for the
-Koszul complex (Stacks tag 062H) with coefficients in the base ring, followed by the right
-unitor on coefficients. -/
+/-- A ring isomorphism carries vanishing of the Koszul homology in a degree to that of the image
+sequence. -/
 private theorem koszulHomology_isZero_of_ringEquiv {R S : Type u} [CommRing R] [CommRing S]
     (e : R ≃+* S) {r : ℕ} (f : Fin r → R) (i : ℕ)
     (h : IsZero ((Koszul.seqComplex f).homology i)) :
-    IsZero ((Koszul.seqComplex (fun k => e (f k))).homology i) := by
+    IsZero ((Koszul.seqComplex (fun k ↦ e (f k))).homology i) := by
   let _ : Algebra R S := e.toRingHom.toAlgebra
-  have hsm : ∀ (c : R) (y : S), c • y = e c * y := fun c y => by
+  have hsm : ∀ (c : R) (y : S), c • y = e c * y := fun c y ↦ by
     rw [Algebra.smul_def, RingHom.algebraMap_toAlgebra]; rfl
   let eL : R ≃ₗ[R] S :=
     { toFun := e
       map_add' := e.map_add
-      map_smul' := fun c y => by
+      map_smul' := fun c y ↦ by
         simp only [RingHom.id_apply, hsm, smul_eq_mul]
         exact e.map_mul c y
       invFun := e.symm
@@ -318,30 +205,28 @@ private theorem koszulHomology_isZero_of_ringEquiv {R S : Type u} [CommRing R] [
     h.of_iso (Koszul.homologySelfIso f i)
   have h1 := KoszulC.homology_isZero_baseChange (S := S) f R i h0
   have h2 : IsZero ((Koszul.seqComplexTensor (R := S)
-      (fun k => algebraMap R S (f k)) S).homology i) :=
+      (fun k ↦ algebraMap R S (f k)) S).homology i) :=
     h1.of_iso ((HomologicalComplex.homologyFunctor _ _ i).mapIso
-      (Koszul.seqComplexTensorCongr (R := S) (fun k => algebraMap R S (f k))
+      (Koszul.seqComplexTensorCongr (R := S) (fun k ↦ algebraMap R S (f k))
         (Algebra.TensorProduct.rid R S S).toLinearEquiv).symm)
   have h3 : IsZero ((Koszul.seqComplex (R := S)
-      (fun k => algebraMap R S (f k))).homology i) :=
-    h2.of_iso (Koszul.homologySelfIso (R := S) (fun k => algebraMap R S (f k)) i).symm
-  have hae : (fun k => algebraMap R S (f k)) = fun k => e (f k) := by
-    funext k
-    rw [RingHom.algebraMap_toAlgebra]
-    rfl
+      (fun k ↦ algebraMap R S (f k))).homology i) :=
+    h2.of_iso (Koszul.homologySelfIso (R := S) (fun k ↦ algebraMap R S (f k)) i).symm
+  have hae : (fun k ↦ algebraMap R S (f k)) = fun k ↦ e (f k) := by
+    exact funext fun k ↦ congrFun (congrArg DFunLike.coe (RingHom.algebraMap_toAlgebra _)) (f k)
   exact hae ▸ h3
 
 /-- Koszul exactness of a sequence in a fixed degree is invariant under a ring isomorphism,
 stated for any sequence equal to the transported one. -/
 private theorem koszulHomology_isZero_ringEquiv_iff {R S : Type u} [CommRing R] [CommRing S]
-    (e : R ≃+* S) {r : ℕ} (f : Fin r → R) (g : Fin r → S) (hg : (fun k => e (f k)) = g)
+    (e : R ≃+* S) {r : ℕ} (f : Fin r → R) (g : Fin r → S) (hg : (fun k ↦ e (f k)) = g)
     (i : ℕ) :
     IsZero ((Koszul.seqComplex f).homology i) ↔
       IsZero ((Koszul.seqComplex g).homology i) := by
   subst hg
-  refine ⟨koszulHomology_isZero_of_ringEquiv e f i, fun h => ?_⟩
-  have h' := koszulHomology_isZero_of_ringEquiv e.symm (fun k => e (f k)) i h
-  have hff : (fun k => e.symm (e (f k))) = f := by funext k; exact e.symm_apply_apply (f k)
+  refine ⟨koszulHomology_isZero_of_ringEquiv e f i, fun h ↦ ?_⟩
+  have h' := koszulHomology_isZero_of_ringEquiv e.symm (fun k ↦ e (f k)) i h
+  have hff : (fun k ↦ e.symm (e (f k))) = f := by funext k; exact e.symm_apply_apply (f k)
   exact hff ▸ h'
 
 end KoszulRingEquiv
@@ -349,20 +234,6 @@ end KoszulRingEquiv
 /-! ### The ideal generated by a sequence, under a ring isomorphism -/
 
 section JidRingEquiv
-
-/-- Membership in the ideal generated by a finite sequence is invariant under a ring
-isomorphism. -/
-private theorem mem_Jid_ringEquiv_iff {R S : Type u} [CommRing R] [CommRing S] (e : R ≃+* S)
-    {r : ℕ} (g : Fin r → R) (a : R) :
-    a ∈ Jid g ↔ e a ∈ Jid (fun i => e (g i)) := by
-  have hJ : Jid (fun i => e (g i)) = Ideal.map (e : R →+* S) (Jid g) :=
-    Jid_map (e : R →+* S) g
-  rw [hJ]
-  refine ⟨fun h => Ideal.mem_map_of_mem _ h, fun h => ?_⟩
-  obtain ⟨b, hb, hba⟩ :=
-    (Ideal.mem_map_iff_of_surjective (e : R →+* S) e.surjective).mp h
-  have : b = a := e.injective hba
-  exact this ▸ hb
 
 end JidRingEquiv
 
@@ -381,7 +252,7 @@ def imOpen (W : Opens (X.restrict V.isOpenEmbedding)) : Opens X :=
 @[simp]
 theorem mem_imOpen {W : Opens (X.restrict V.isOpenEmbedding)}
     {z : X.restrict V.isOpenEmbedding} : z.1 ∈ imOpen V W ↔ z ∈ W := by
-  refine ⟨fun hz => ?_, fun hz => ⟨z, hz, rfl⟩⟩
+  refine ⟨fun hz ↦ ?_, fun hz ↦ ⟨z, hz, rfl⟩⟩
   obtain ⟨y, hy, hyz⟩ := hz
   exact (Subtype.ext hyz : y = z) ▸ hy
 
@@ -396,7 +267,7 @@ theorem imOpen_le_imOpen {W W' : Opens (X.restrict V.isOpenEmbedding)} (h : W �
 
 /-- `imOpen V` reflects inclusions of opens of `X|_V`. -/
 theorem le_of_imOpen_le_imOpen {W W' : Opens (X.restrict V.isOpenEmbedding)}
-    (h : imOpen V W ≤ imOpen V W') : W ≤ W' := fun _ hz =>
+    (h : imOpen V W ≤ imOpen V W') : W ≤ W' := fun _ hz ↦
   (mem_imOpen V).mp (h ((mem_imOpen V).mpr hz))
 
 /-- Every open of `X` contained in `V` is the image of an open of `X|_V`. -/
@@ -404,15 +275,15 @@ theorem exists_imOpen_eq (U : Opens X) (hU : U ≤ V) :
     ∃ W : Opens (X.restrict V.isOpenEmbedding), imOpen V W = U := by
   refine ⟨⟨Subtype.val ⁻¹' (U : Set X), U.isOpen.preimage continuous_subtype_val⟩, ?_⟩
   ext z
-  exact ⟨fun ⟨_, hy, hyz⟩ => hyz ▸ hy, fun hz => ⟨⟨z, hU hz⟩, hz, rfl⟩⟩
+  exact ⟨fun ⟨_, hy, hyz⟩ ↦ hyz ▸ hy, fun hz ↦ ⟨⟨z, hU hz⟩, hz, rfl⟩⟩
 
-/-- **An ideal subsheaf, restricted to an open.** Over an open of `X|_V` it has the sections of
-the original ideal subsheaf over the corresponding open of `X`. -/
+/-- Over an open of `X|_V` it has the sections of the original ideal subsheaf over the corresponding
+open of `X`. -/
 noncomputable def restrictSubmodule (J : (structureSheafModule X).Submodule) :
     (structureSheafModule (X.restrict V.isOpenEmbedding)).Submodule where
   toSubmodule :=
     { obj W := J.obj (op (imOpen V W.unop))
-      map {W W'} g := fun s hs => J.toSubmodule.map (V.isOpenEmbedding.functor.map g.unop).op hs }
+      map {W W'} g := fun s hs ↦ J.toSubmodule.map (V.isOpenEmbedding.functor.map g.unop).op hs }
   isSheaf := by
     intro W s hs
     refine J.isSheaf (X := op (imOpen V W.unop)) s ((Opens.mem_grothendieckTopology _).mpr ?_)
@@ -436,7 +307,7 @@ germs on `X`. -/
 theorem restrictStalkEquiv_germFamily {r : ℕ} (W : Opens (X.restrict V.isOpenEmbedding))
     (f : Fin r → (X.restrict V.isOpenEmbedding).presheaf.obj (op W))
     (z : X.restrict V.isOpenEmbedding) (hz : z ∈ W) :
-    (fun i => restrictStalkEquiv X V z.1 z.2
+    (fun i ↦ restrictStalkEquiv X V z.1 z.2
         (germFamily (X.restrict V.isOpenEmbedding) W f z hz i))
       = germFamily X (imOpen V W) f z.1 ⟨z, hz, rfl⟩ := by
   funext i
@@ -450,9 +321,8 @@ section Transport
 
 variable {X : RingedSpace.{u}} (V : Opens X)
 
-/-- **The support of the quotient is local.** A point of `V` lies in the support of the quotient
-by the restricted ideal subsheaf exactly when it lies in the support of the quotient by the
-original one. -/
+/-- A point of `V` lies in the support of the quotient by the restricted ideal subsheaf exactly when
+it lies in the support of the quotient by the original one. -/
 theorem mem_idealQuotientSupport_restrictSubmodule_iff
     (J : (structureSheafModule X).Submodule) (z : X.restrict V.isOpenEmbedding) :
     z ∈ idealQuotientSupport (X.restrict V.isOpenEmbedding) (restrictSubmodule V J) ↔
@@ -474,56 +344,42 @@ theorem mem_idealQuotientSupport_restrictSubmodule_iff
         (homOfLE (show imOpen V W ≤ U from hW ▸ inf_le_left)).op).hom
     exact hmo ▸ h
 
-/-- **Generation of an ideal subsheaf by sections is local.** A family of sections over an open
-of `X|_V` generates the restricted ideal subsheaf exactly when it generates the original one
-over the corresponding open of `X`. -/
+/-- Over an open of `X|_V`, the ideal sheaf generated by sections is the ideal sheaf that they
+generate over the corresponding open of `X`. -/
+private theorem generatedIdealOn_restrict_obj {r : ℕ} {W W' : Opens (X.restrict V.isOpenEmbedding)}
+    (hW' : W' ≤ W) (f : Fin r → (X.restrict V.isOpenEmbedding).presheaf.obj (op W)) :
+    (generatedIdealOn (X.restrict V.isOpenEmbedding) W f).obj (op W') =
+      (generatedIdealOn X (imOpen V W) f).obj (op (imOpen V W')) := by
+  refine Submodule.ext fun s ↦ (mem_generatedIdealOn_iff W f W' hW' s).trans
+    (Iff.trans ⟨?_, fun h z hz ↦ ?_⟩
+      (mem_generatedIdealOn_iff (imOpen V W) f (imOpen V W') (imOpen_le_imOpen V hW') s).symm)
+  · rintro h _ ⟨z, hz, rfl⟩
+    have h1 := (mem_Jid_ringEquiv (restrictStalkEquiv X V z.1 z.2)
+      (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz)) _).mp (h z hz)
+    rwa [restrictStalkEquiv_germFamily V W f z (hW' hz), restrictStalkEquiv_germ V W' z hz s] at h1
+  · have h1 := h z.1 ⟨z, hz, rfl⟩
+    rw [← restrictStalkEquiv_germFamily V W f z (hW' hz),
+      ← restrictStalkEquiv_germ V W' z hz s] at h1
+    exact (mem_Jid_ringEquiv (restrictStalkEquiv X V z.1 z.2)
+      (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz)) _).mpr h1
+
+/-- A family of sections over an open of `X|_V` generates the restricted ideal subsheaf exactly when
+it generates the original one over the corresponding open of `X`. -/
 theorem isGeneratedByOn_restrictSubmodule_iff (J : (structureSheafModule X).Submodule)
     {r : ℕ} (W : Opens (X.restrict V.isOpenEmbedding))
     (f : Fin r → (X.restrict V.isOpenEmbedding).presheaf.obj (op W)) :
     IsGeneratedByOn (X.restrict V.isOpenEmbedding) (restrictSubmodule V J) W f ↔
       IsGeneratedByOn X J (imOpen V W) f := by
-  have key : ∀ (W' : Opens (X.restrict V.isOpenEmbedding)) (hW' : W' ≤ W)
-      (s : (X.restrict V.isOpenEmbedding).presheaf.obj (op W')),
-      ((∀ (z : X.restrict V.isOpenEmbedding) (hz : z ∈ W'),
-          (X.restrict V.isOpenEmbedding).presheaf.germ W' z hz s ∈
-            Jid (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz))) ↔
-        ∀ (y : X) (hy : y ∈ imOpen V W'),
-          X.presheaf.germ (imOpen V W') y hy s ∈
-            Jid (germFamily X (imOpen V W) f y (imOpen_le_imOpen V hW' hy))) := by
-    intro W' hW' s
-    constructor
-    · intro h y hy
-      obtain ⟨z, hz, rfl⟩ := hy
-      have h1 := (mem_Jid_ringEquiv_iff (restrictStalkEquiv X V z.1 z.2)
-        (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz)) _).mp (h z hz)
-      rw [restrictStalkEquiv_germFamily V W f z (hW' hz),
-        restrictStalkEquiv_germ V W' z hz s] at h1
-      exact h1
-    · intro h z hz
-      have h1 := h z.1 ⟨z, hz, rfl⟩
-      rw [← restrictStalkEquiv_germFamily V W f z (hW' hz),
-        ← restrictStalkEquiv_germ V W' z hz s] at h1
-      exact (mem_Jid_ringEquiv_iff (restrictStalkEquiv X V z.1 z.2)
-        (germFamily (X.restrict V.isOpenEmbedding) W f z (hW' hz)) _).mpr h1
   constructor
   · intro h U hU
-    obtain ⟨W', hW'⟩ := exists_imOpen_eq V U (hU.trans (imOpen_le V))
-    subst hW'
+    obtain ⟨W', rfl⟩ := exists_imOpen_eq V U (hU.trans (imOpen_le V))
     have hle : W' ≤ W := le_of_imOpen_le_imOpen V hU
-    refine Submodule.ext fun s => ?_
-    exact (Iff.of_eq (congrArg (fun I => s ∈ I) (h W' hle))).trans
-      ((mem_generatedIdealOn_iff W f W' hle s).trans
-        ((key W' hle s).trans
-          (mem_generatedIdealOn_iff (imOpen V W) f (imOpen V W') hU s).symm))
+    exact (h W' hle).trans (generatedIdealOn_restrict_obj V hle f)
   · intro h W' hW'
-    refine Submodule.ext fun s => ?_
-    exact (Iff.of_eq (congrArg (fun I => s ∈ I)
-        (h (imOpen V W') (imOpen_le_imOpen V hW')))).trans
-      ((mem_generatedIdealOn_iff (imOpen V W) f (imOpen V W')
-          (imOpen_le_imOpen V hW') s).trans
-        ((key W' hW' s).symm.trans (mem_generatedIdealOn_iff W f W' hW' s).symm))
+    exact (h (imOpen V W') (imOpen_le_imOpen V hW')).trans
+      (generatedIdealOn_restrict_obj V hW' f).symm
 
-/-- **Koszul exactness of a sequence of sections is local.** -/
+/-- Koszul exactness of a sequence of sections is local. -/
 theorem isKoszulSequenceExactOn_restrict_iff {r : ℕ}
     (W : Opens (X.restrict V.isOpenEmbedding))
     (f : Fin r → (X.restrict V.isOpenEmbedding).presheaf.obj (op W)) (P : ℕ → Prop) :
@@ -557,7 +413,7 @@ variable {X : RingedSpace.{u}} {U : Opens X} {r : ℕ} {f : Fin r → X.presheaf
 /-- Koszul exactness of a sequence of sections is inherited by any smaller open. -/
 theorem IsKoszulSequenceExactOn.of_le {P : ℕ → Prop} (h : IsKoszulSequenceExactOn X U f P)
     (U' : Opens X) (hU' : U' ≤ U) :
-    IsKoszulSequenceExactOn X U' (fun i => X.presheaf.map (homOfLE hU').op (f i)) P := by
+    IsKoszulSequenceExactOn X U' (fun i ↦ X.presheaf.map (homOfLE hU').op (f i)) P := by
   intro y hy j hj
   exact koszulHomology_isZero_congr (germFamily_res U U' hU' f y hy).symm j
     (h y (hU' hy) j hj)
@@ -605,29 +461,28 @@ private theorem forall_exists_restrict_iff
     exact ⟨W, (mem_imOpen V).mp hyU, r, f, (hQ W r f).mpr hK,
       (isGeneratedByOn_restrictSubmodule_iff V J W f).mpr hG⟩
 
-/-- **Koszul-regularity of a restricted ideal subsheaf, read on the ambient space.** The
-condition of Stacks tag 063D part (2) for `J|_V` on `X|_V` says exactly that every point of `V`
-in the support of `O_X / J` has a Koszul-regular generating sequence for `J` on a neighbourhood
-*contained in `V`*. -/
+/-- The restriction of `J` to an open `V` is Koszul-regular if and only if every point of `V` in the
+support of `O_X / J` has a neighbourhood contained in `V` on which a Koszul-regular sequence
+generates `J`. -/
 theorem isKoszulRegularIdealSheaf_restrictSubmodule_iff :
     IsKoszulRegularIdealSheaf (X.restrict V.isOpenEmbedding) (restrictSubmodule V J) ↔
       ∀ y : X, y ∈ V → y ∈ idealQuotientSupport X J →
         ∃ (U : Opens X) (_ : y ∈ U) (_ : U ≤ V) (r : ℕ) (f : Fin r → X.presheaf.obj (op U)),
-          IsKoszulSequenceExactOn X U f (fun j => 0 < j) ∧ IsGeneratedByOn X J U f :=
-  forall_exists_restrict_iff V J _ _ fun W _ f => isKoszulSequenceExactOn_restrict_iff V W f _
+          IsKoszulSequenceExactOn X U f (fun j ↦ 0 < j) ∧ IsGeneratedByOn X J U f :=
+  forall_exists_restrict_iff V J _ _ fun W _ f ↦ isKoszulSequenceExactOn_restrict_iff V W f _
 
 /-- A witness condition `Q` that survives shrinking the open passes from `A` to any `B` that
 agrees with `A` on the support. -/
 private theorem hasWitnessIn_mono {A B : Opens X}
     {Q : ∀ (U : Opens X) (r : ℕ), (Fin r → X.presheaf.obj (op U)) → Prop}
     (hQ : ∀ {U : Opens X} {r : ℕ} {f : Fin r → X.presheaf.obj (op U)} (U' : Opens X)
-      (hU' : U' ≤ U), Q U r f → Q U' r (fun i => X.presheaf.map (homOfLE hU').op (f i)))
+      (hU' : U' ≤ U), Q U r f → Q U' r (fun i ↦ X.presheaf.map (homOfLE hU').op (f i)))
     (hAB : ∀ y : X, y ∈ idealQuotientSupport X J → y ∈ B → y ∈ A)
     (h : HasWitnessIn A J Q) : HasWitnessIn B J Q := by
   intro y hyB hySupp
   obtain ⟨U, hyU, _, r, f, hQf, hG⟩ := h y (hAB y hySupp hyB) hySupp
   exact ⟨U ⊓ B, ⟨hyU, hyB⟩, inf_le_right, r,
-    fun i => X.presheaf.map (homOfLE (inf_le_left (a := U) (b := B))).op (f i),
+    fun i ↦ X.presheaf.map (homOfLE (inf_le_left (a := U) (b := B))).op (f i),
     hQ _ inf_le_left hQf, isGeneratedByOn_of_le U f hG _ inf_le_left⟩
 
 end Master
@@ -662,19 +517,17 @@ private theorem hasWitnessIn_restrict_restrict_iff
     exact ⟨U', (mem_imOpen V).mp hyU, le_of_imOpen_le_imOpen V hUA, r, f, (hQ U' r f).mpr hK,
       (isGeneratedByOn_restrictSubmodule_iff V J U' f).mpr hG⟩
 
-/-- **Koszul-regularity of a twice-restricted ideal subsheaf, read on the ambient space.** The
-space `(X|_V)|_A` is not the restriction of `X` to any open — it is only *isomorphic* to
-`X|_{imOpen V A}` — but the condition of Stacks tag 063D part (2) on it is again a condition on
-the ambient `X`, and it is the same one. -/
+/-- The restriction of `J` to an open `V` and then to an open `A` of `V` is Koszul-regular if and
+only if the restriction of `J` to the image of `A` in `X` is. -/
 theorem isKoszulRegularIdealSheaf_restrictSubmodule_restrictSubmodule_iff :
     IsKoszulRegularIdealSheaf ((X.restrict V.isOpenEmbedding).restrict A.isOpenEmbedding)
         (restrictSubmodule A (restrictSubmodule V J)) ↔
       ∀ y : X, y ∈ imOpen V A → y ∈ idealQuotientSupport X J →
         ∃ (U : Opens X) (_ : y ∈ U) (_ : U ≤ imOpen V A) (r : ℕ)
           (f : Fin r → X.presheaf.obj (op U)),
-          IsKoszulSequenceExactOn X U f (fun j => 0 < j) ∧ IsGeneratedByOn X J U f :=
+          IsKoszulSequenceExactOn X U f (fun j ↦ 0 < j) ∧ IsGeneratedByOn X J U f :=
   (isKoszulRegularIdealSheaf_restrictSubmodule_iff A (restrictSubmodule V J)).trans
-    (hasWitnessIn_restrict_restrict_iff V A J _ _ fun U _ f =>
+    (hasWitnessIn_restrict_restrict_iff V A J _ _ fun U _ f ↦
       isKoszulSequenceExactOn_restrict_iff V U f _)
 
 end Nested
@@ -691,24 +544,19 @@ private theorem hasWitnessIn_congr_iff {V V' : Opens X}
     {Q : ∀ (U : Opens X) (r : ℕ), (Fin r → X.presheaf.obj (op U)) → Prop}
     (h : ∀ y : X, y ∈ idealQuotientSupport X J → (y ∈ V ↔ y ∈ V'))
     (hQ : ∀ {U : Opens X} {r : ℕ} {f : Fin r → X.presheaf.obj (op U)} (U' : Opens X)
-      (hU' : U' ≤ U), Q U r f → Q U' r (fun i => X.presheaf.map (homOfLE hU').op (f i))) :
+      (hU' : U' ≤ U), Q U r f → Q U' r (fun i ↦ X.presheaf.map (homOfLE hU').op (f i))) :
     HasWitnessIn V J Q ↔ HasWitnessIn V' J Q :=
-  ⟨hasWitnessIn_mono J hQ fun y hy => (h y hy).mpr,
-    hasWitnessIn_mono J hQ fun y hy => (h y hy).mp⟩
+  ⟨hasWitnessIn_mono J hQ fun y hy ↦ (h y hy).mpr,
+    hasWitnessIn_mono J hQ fun y hy ↦ (h y hy).mp⟩
 
-/-- **Stacks tag 063J, part (2): independence of the chosen open.** Two opens of `X` that cut
-out the same part of the support of `O_X / J` give the same Koszul-regularity condition on the
-restricted ideal subsheaf.
-
-This is what makes part (2) of Stacks tag 063J well posed: the condition of Stacks tag 063D is
-checked near the points of the support, and the chosen open only enters by bounding the
-neighbourhoods on which a generating sequence is produced. -/
+/-- Two opens of `X` that contain the same points of the support of `O_X / J` give the same
+Koszul-regularity condition on the restrictions of `J` ([Stacks, Tag 063J]). -/
 theorem isKoszulRegularIdealSheaf_restrictSubmodule_congr (V V' : Opens X)
     (h : ∀ y : X, y ∈ idealQuotientSupport X J → (y ∈ V ↔ y ∈ V')) :
     IsKoszulRegularIdealSheaf (X.restrict V.isOpenEmbedding) (restrictSubmodule V J) ↔
       IsKoszulRegularIdealSheaf (X.restrict V'.isOpenEmbedding) (restrictSubmodule V' J) :=
   (isKoszulRegularIdealSheaf_restrictSubmodule_iff V J).trans
-    ((hasWitnessIn_congr_iff J h fun U' hU' hK => hK.of_le U' hU').trans
+    ((hasWitnessIn_congr_iff J h fun U' hU' hK ↦ hK.of_le U' hU').trans
       (isKoszulRegularIdealSheaf_restrictSubmodule_iff V' J).symm)
 
 end Independence
@@ -719,16 +567,15 @@ section Immersion
 
 variable {Z X : Scheme.{u}}
 
-/-- **Away from the closure of the image, the defining ideal sheaf is the whole structure
-sheaf.** On an open missing the closure of the image the morphism has empty source, so every
-section of `O_X` dies in the pushforward; in particular the unit section does. -/
+/-- A point outside the closure of the image of a morphism is outside the support of the quotient by
+the defining ideal sheaf. -/
 theorem notMem_idealQuotientSupport_definingIdealOfHom_of_notMem_closure (i : Z ⟶ X) (y : X)
     (hy : y ∉ closure (Set.range i.base)) :
     y ∉ idealQuotientSupport X.toLocallyRingedSpace.toRingedSpace (definingIdealOfHom i) := by
   set W : X.Opens := ⟨(closure (Set.range i.base))ᶜ, isClosed_closure.isOpen_compl⟩ with hWdef
   have hpre : i ⁻¹ᵁ W = ⊥ := by
     ext z
-    refine ⟨fun hz => ?_, fun hz => hz.elim⟩
+    refine ⟨fun hz ↦ ?_, fun hz ↦ hz.elim⟩
     exact absurd (subset_closure (Set.mem_range_self z)) hz
   have hsub : Subsingleton Γ(Z, i ⁻¹ᵁ W) := by rw [hpre]; infer_instance
   refine notMem_idealQuotientSupport_of_one_mem (definingIdealOfHom i) y W hy ?_
@@ -743,13 +590,8 @@ theorem range_base_subset_of_comp_ι_eq (i : Z ⟶ X) (V : X.Opens) (j : Z ⟶ V
   rintro x ⟨z, rfl⟩
   exact (j.base z).2
 
-/-- **Two admissible opens for an immersion cut out the same part of the support.** If `i` is
-closed in both `V` and `V'`, then a point of the support of the quotient by the defining ideal
-sheaf of `i` on the ambient `X` lies in `V` exactly when it lies in `V'`: it lies in the closure
-of the image, hence — being in an open in which `i` is closed, so in `i.coborderRange` — in the
-image itself, which is contained in both.
-
-This is the hypothesis that the independence statements of this file consume. -/
+/-- If `i` factors as a closed immersion through each of the opens `V` and `V'`, then `V` and `V'`
+contain the same points of the support of the quotient by the defining ideal sheaf of `i`. -/
 theorem mem_iff_mem_of_mem_idealQuotientSupport_definingIdealOfHom (i : Z ⟶ X) [IsImmersion i]
     (V V' : X.Opens) (j : Z ⟶ V.toScheme) [IsClosedImmersion j] (hij : j ≫ V.ι = i)
     (j' : Z ⟶ V'.toScheme) [IsClosedImmersion j'] (hij' : j' ≫ V'.ι = i) (y : X)
@@ -766,29 +608,18 @@ theorem mem_iff_mem_of_mem_idealQuotientSupport_definingIdealOfHom (i : Z ⟶ X)
     have hAC : A ≤ i.coborderRange := le_coborderRange_of_isClosedImmersion i A a hA
     have hmem : y ∈ coborder (Set.range i.base) := hAC hyA
     exact (mem_coborder_iff_imp.mp hmem) hclos
-  exact ⟨fun hyV => range_base_subset_of_comp_ι_eq i V' j' hij' (key V j ‹_› hij hyV),
-    fun hyV' => range_base_subset_of_comp_ι_eq i V j hij (key V' j' ‹_› hij' hyV')⟩
+  exact ⟨fun hyV ↦ range_base_subset_of_comp_ι_eq i V' j' hij' (key V j ‹_› hij hyV),
+    fun hyV' ↦ range_base_subset_of_comp_ι_eq i V j hij (key V' j' ‹_› hij' hyV')⟩
 
 /-! ### The restricted ambient ideal sheaf is the defining ideal sheaf of the factor -/
 
-/-- **The restriction of the ambient defining ideal sheaf is the defining ideal sheaf of the
-factor.** If `i : Z ⟶ X` factors as `j : Z ⟶ V` through an open `V ⊆ X`, then the restriction to
-`V` of the defining ideal sheaf of `i` on the ambient `X` is the defining ideal sheaf of `j`.
-
-Both sides have, over an open `W` of `V`, the sections of `O_X` over `V.ι ''ᵁ W` killed by the
-map on sections induced by `i`, resp. by `j`.  Identifying the two compares `i.app (V.ι ''ᵁ W)`
-with `j.app W`, whose targets are the sections of `O_Z` over `i ⁻¹ᵁ (V.ι ''ᵁ W)` and over
-`j ⁻¹ᵁ W`; those are equal opens of `Z` but not syntactically identical, since
-`V.ι ⁻¹ᵁ (V.ι ''ᵁ W) = W` is `Scheme.Hom.preimage_image_eq` and not `rfl`.  The comparison
-therefore goes through a transport along that equality of opens, which is where one of the two
-`eqToHom`s of this file sits (the other is in `restrictSubmodule_definingIdealOfHom_resLE`, for
-the same reason).  Restriction along an equality of opens is an isomorphism, hence injective, so
-it does not change the kernel. -/
+/-- If `i : Z ⟶ X` factors as `j : Z ⟶ V` through an open `V ⊆ X`, then the restriction to `V` of
+the defining ideal sheaf of `i` is the defining ideal sheaf of `j`. -/
 theorem restrictSubmodule_definingIdealOfHom (i : Z ⟶ X) (V : X.Opens) (j : Z ⟶ V.toScheme)
     (hij : j ≫ V.ι = i) :
     restrictSubmodule V (definingIdealOfHom i) = definingIdealOfHom j := by
   subst hij
-  refine eq_definingIdealOfHom_of_mem_iff j _ fun W s => ?_
+  refine eq_definingIdealOfHom_of_mem_iff j _ fun W s ↦ ?_
   have e : V.ι ⁻¹ᵁ (V.ι ''ᵁ W) = W := V.ι.preimage_image_eq W
   have e2 : (j ≫ V.ι) ⁻¹ᵁ (V.ι ''ᵁ W) = j ⁻¹ᵁ W := by rw [Scheme.Hom.comp_preimage, e]
   have hAB : V.ι.app (V.ι ''ᵁ W) ≫ V.toScheme.presheaf.map (eqToHom e.symm).op = 𝟙 _ :=
@@ -811,9 +642,9 @@ theorem restrictSubmodule_coborderRange_definingIdealOfHom (i : Z ⟶ X) [IsImme
     restrictSubmodule i.coborderRange (definingIdealOfHom i) = definingIdealOfHom i.liftCoborder :=
   restrictSubmodule_definingIdealOfHom i i.coborderRange i.liftCoborder i.liftCoborder_ι
 
-/-- **Stacks tag 063J, part (2): independence of the chosen open.** An immersion is
-Koszul-regular exactly when the defining ideal sheaf of its closed factor through *any* open in
-which it is closed is a Koszul-regular ideal sheaf — not only the canonical one. -/
+/-- An immersion is Koszul-regular exactly when the defining ideal sheaf of its closed factor
+through *any* open in which it is closed is a Koszul-regular ideal sheaf — not only the canonical
+one. -/
 @[stacks 063J "part (2): independence of the chosen open"]
 theorem isKoszulRegularImmersion_iff_of_open (i : Z ⟶ X) [IsImmersion i]
     (V : X.Opens) (j : Z ⟶ V.toScheme) [IsClosedImmersion j] (hij : j ≫ V.ι = i) :
@@ -829,34 +660,26 @@ theorem isKoszulRegularImmersion_iff_of_open (i : Z ⟶ X) [IsImmersion i]
 
 /-! ### Restricting the target of an immersion to an open -/
 
-/-- The source open cut out on `i ⁻¹ᵁ V` by an open `W` of `V` is, read back inside `Z`, the
-preimage under `i` of `W` read inside `X`. This is what makes the restriction of `i` to `V`
-have the same sections-level kernel as `i` itself. -/
+/-- The preimage under `i.resLE V` of an open `W` of `V`, read in `Z`, is the preimage under `i` of
+`W` read in `X`. -/
 theorem image_preimage_resLE (i : Z ⟶ X) (V : X.Opens) (W : V.toScheme.Opens) :
     (i ⁻¹ᵁ V).ι ''ᵁ ((i.resLE V (i ⁻¹ᵁ V) le_rfl) ⁻¹ᵁ W) = i ⁻¹ᵁ (V.ι ''ᵁ W) := by
   rw [Scheme.Hom.resLE_preimage i le_rfl W,
     Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
   exact inf_eq_right.mpr ((Opens.map i.base).map (V.ι_image_le W).hom).le
 
-/-- **The restriction to `V` of the defining ideal sheaf of `i` is the defining ideal sheaf of
-the restriction of `i` to `V`.** Over an open `W` of `V` both sides are the sections of `O_X`
-over `V.ι ''ᵁ W` killed by `i`, resp. by `i.resLE V (i ⁻¹ᵁ V) le_rfl`; the two maps differ by
-restriction along `image_preimage_resLE`, an equality of opens of `Z`, hence by an isomorphism,
-which does not change the kernel.
-
-This is the companion of `restrictSubmodule_definingIdealOfHom`: that lemma restricts the
-*target* of a factorization with the source fixed, this one restricts source and target
-together. -/
+/-- The restriction to `V` of the defining ideal sheaf of `i` is the defining ideal sheaf of the
+restriction of `i` to `V`. -/
 theorem restrictSubmodule_definingIdealOfHom_resLE (i : Z ⟶ X) (V : X.Opens) :
     restrictSubmodule V (definingIdealOfHom i)
       = definingIdealOfHom (i.resLE V (i ⁻¹ᵁ V) le_rfl) := by
-  refine eq_definingIdealOfHom_of_mem_iff (i.resLE V (i ⁻¹ᵁ V) le_rfl) _ fun W s => ?_
+  refine eq_definingIdealOfHom_of_mem_iff (i.resLE V (i ⁻¹ᵁ V) le_rfl) _ fun W s ↦ ?_
   change ((i.app (V.ι ''ᵁ W)).hom s = 0) ↔
     (((i.resLE V (i ⁻¹ᵁ V) le_rfl).app W).hom s = 0)
   have happ : (i.resLE V (i ⁻¹ᵁ V) le_rfl).app W
       = i.app (V.ι ''ᵁ W) ≫ Z.presheaf.map (eqToHom (image_preimage_resLE i V W)).op := by
     rw [Scheme.Hom.app_eq_appLE, Scheme.Hom.resLE_appLE i le_rfl W _ le_rfl]
-    exact congrArg (fun g => i.app (V.ι ''ᵁ W) ≫ Z.presheaf.map (op g))
+    exact congrArg (fun g ↦ i.app (V.ι ''ᵁ W) ≫ Z.presheaf.map (op g))
       (Subsingleton.elim _ _)
   have hinj : Function.Injective (ConcreteCategory.hom
       (Z.presheaf.map (eqToHom (image_preimage_resLE i V W)).op)) :=
@@ -867,11 +690,8 @@ theorem restrictSubmodule_definingIdealOfHom_resLE (i : Z ⟶ X) (V : X.Opens) :
     rw [happ]; rfl
   exact ((iff_of_eq (congrArg (· = 0) val)).trans (map_eq_zero_iff _ hinj)).symm
 
-/-- **The canonical open of a restricted immersion is cut out by the canonical open of the
-original one.** A point of `V` lies in the canonical open of `i.resLE V (i ⁻¹ᵁ V) le_rfl`
-exactly when it lies in the canonical open of `i`: the image of the restriction is the part of
-the image lying in `V`, and `V` is open, so taking closures commutes with cutting down to
-`V`. -/
+/-- A point of `V` lies in the coborder range of the restriction of `i` to `V` if and only if it
+lies in that of `i`. -/
 theorem mem_coborderRange_resLE_iff (i : Z ⟶ X) [IsImmersion i] (V : X.Opens)
     (y : V.toScheme) :
     y ∈ (i.resLE V (i ⁻¹ᵁ V) le_rfl).coborderRange ↔ y.1 ∈ i.coborderRange := by
@@ -891,8 +711,8 @@ theorem mem_coborderRange_resLE_iff (i : Z ⟶ X) [IsImmersion i] (V : X.Opens)
       continuous_subtype_val _).symm
   change y ∈ coborder (Set.range (i.resLE V (i ⁻¹ᵁ V) le_rfl).base) ↔
     y.1 ∈ coborder (Set.range i.base)
-  rw [mem_coborder_iff_imp, mem_coborder_iff_imp, hclos, hr]
-  rfl
+  exact mem_coborder_iff_imp.trans
+    ((imp_congr (Set.ext_iff.mp hclos y) (Set.ext_iff.mp hr y)).trans mem_coborder_iff_imp.symm)
 
 /-- The canonical open of `i.resLE V (i ⁻¹ᵁ V) le_rfl`, read as an open of `X`, is
 `V ⊓ i.coborderRange`. -/
@@ -911,13 +731,12 @@ private theorem hasWitnessIn_coborderRange_resLE (i : Z ⟶ X) [IsImmersion i] (
     {Q : ∀ (U : X.Opens) (r : ℕ), (Fin r → X.presheaf.obj (op U)) → Prop}
     (h : HasWitnessIn i.coborderRange (definingIdealOfHom i) Q)
     (hQ : ∀ {U : X.Opens} {r : ℕ} {f : Fin r → X.presheaf.obj (op U)} (U' : X.Opens)
-      (hU' : U' ≤ U), Q U r f → Q U' r (fun k => X.presheaf.map (homOfLE hU').op (f k))) :
+      (hU' : U' ≤ U), Q U r f → Q U' r (fun k ↦ X.presheaf.map (homOfLE hU').op (f k))) :
     HasWitnessIn (imOpen V (i.resLE V (i ⁻¹ᵁ V) le_rfl).coborderRange) (definingIdealOfHom i) Q :=
-  hasWitnessIn_mono _ hQ (fun _ _ hy => (le_of_eq (imOpen_coborderRange_resLE i V) hy).2) h
+  hasWitnessIn_mono _ hQ (fun _ _ hy ↦ (le_of_eq (imOpen_coborderRange_resLE i V) hy).2) h
 
-/-- **Stacks tag 063J, part (2): Koszul-regularity survives restricting the target to an
-open.** If `i : Z ⟶ X` is a Koszul-regular immersion then so is its restriction
-`i.resLE V (i ⁻¹ᵁ V) le_rfl : i ⁻¹ᵁ V ⟶ V` to any open `V ⊆ X`. -/
+/-- If `i : Z ⟶ X` is a Koszul-regular immersion then so is its restriction `i.resLE V (i ⁻¹ᵁ V)
+le_rfl : i ⁻¹ᵁ V ⟶ V` to any open `V ⊆ X`. -/
 @[stacks 063J "part (2): stability under restricting the target to an open"]
 theorem isKoszulRegularImmersion_resLE (i : Z ⟶ X) [IsImmersion i]
     (h : IsKoszulRegularImmersion i) (V : X.Opens) :
@@ -931,7 +750,7 @@ theorem isKoszulRegularImmersion_resLE (i : Z ⟶ X) [IsImmersion i]
   rw [← restrictSubmodule_definingIdealOfHom_resLE i V]
   exact (isKoszulRegularIdealSheaf_restrictSubmodule_restrictSubmodule_iff V
     (i.resLE V (i ⁻¹ᵁ V) le_rfl).coborderRange (definingIdealOfHom i)).mpr
-    (hasWitnessIn_coborderRange_resLE i V hX fun U' hU' hK => hK.of_le U' hU')
+    (hasWitnessIn_coborderRange_resLE i V hX fun U' hU' hK ↦ hK.of_le U' hU')
 
 end Immersion
 

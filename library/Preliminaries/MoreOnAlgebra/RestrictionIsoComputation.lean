@@ -2,20 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/RestrictionIsoComputation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.MateReduction
+public import Preliminaries.MoreOnAlgebra.ComparisonSquare
 public import Preliminaries.MoreOnAlgebra.AlgebraActionReduction
-public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 
 /-!
-# The unwhiskered base change comparison, computed
+# The comparison of Stacks 0661, computed
 
-`Dualizing.restrictionBaseChangeIsoGeneral` is the comparison isomorphism of Stacks 0661 before it
-is whiskered by `RHom_R(A, -)`. Its inverse is the derived component of
-`RingTheory.TorIndependence.derivedBaseChangeComparison`, and the counit equations of that
-comparison hold for it.
+The inverse of the isomorphism of [stacks 0661] is computed at the class of a complex of `A`-modules
+by the counit of derived extension of scalars.
 
 ## Main results
 
@@ -27,12 +27,6 @@ comparison hold for it.
   wherever the counit of derived extension of scalars along `A → A ⊗_R R'` is invertible at `K`;
   this holds at every K-flat complex by
   `CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat`.
-
-## Implementation notes
-
-`Dualizing.restrictionBaseChangeIsoGeneral_inv_eq` holds by `rfl`: the isomorphism is
-`(CategoryTheory.asIso _).symm`, whose `inv` field is the morphism itself. The two
-`IsLeftDerivedFunctor` arguments are instance binders.
 
 ## References
 
@@ -176,5 +170,3 @@ theorem restrictionBaseChangeIsoGeneral_inv_app_q_obj
     baseChangeA comparisonA K
 
 end Dualizing
-
-end

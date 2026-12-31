@@ -7,8 +7,8 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentModules
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PullbackTensorFunctor
+public import Preliminaries.Categories.Monoidal.InvertibleObjectDual
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleDualEvaluation
-public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.FirstChernClassDual
 public import SchemeTheory.ChowHomologyAndChernClasses.SubbundleTopChern.RankOneInputs
 public import SchemeTheory.CohomologyOfSchemes.CurveDegreeDeterminant
 public import SchemeTheory.DeRhamCohomology.DeRham.ExteriorPowerPullback
@@ -54,9 +54,8 @@ theorem isInvertible_exteriorPower_two (M : X.Modules)
     SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
       (Scheme.Modules.exteriorPower M 2) :=
   have := (Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ _).mp h
-  (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    ((DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one X _).mpr
-      (Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower_self M 2))
+  (DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one X _).mpr
+    (Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower_self M 2)
 
 /-- An invertible module in degree zero, as a complex with quasi-coherent cohomology. -/
 def lineSingle (M : X.Modules)
@@ -89,8 +88,7 @@ theorem nonempty_lineSingle_tensor {M N T : X.Modules}
   have := isQuasicoherent_of_isInvertible N
   have := isQuasicoherent_of_isInvertible T
   exact nonempty_iso_tensor_quasiCoherentSingle M N T e
-    (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr h'))
+    (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _ h')
 
 /-- The derived pullback of an invertible module is its pullback. -/
 theorem nonempty_lineSingle_pullback (f : X ⟶ Y) {M : Y.Modules}
@@ -103,8 +101,7 @@ theorem nonempty_lineSingle_pullback (f : X ⟶ Y) {M : Y.Modules}
   have hf := isInvertible_pullback_obj f M h
   have := isQuasicoherent_of_isInvertible ((Scheme.Modules.pullback f).obj M)
   obtain ⟨a⟩ := nonempty_iso_pullback_quasiCoherentSingle f M
-    (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr h))
+    (DCAG.AlgebraicGeometry.DerivedVarieties.Orlov.isFlat_of_isInvertible _ h)
   exact ⟨a ≪≫ quasiCoherentSingleIso e⟩
 
 /-- The structure sheaf is invertible. -/
@@ -124,8 +121,7 @@ theorem nonempty_lineSingle_tensor_unit {M N : X.Modules}
 theorem nonempty_dual_tensor (M : X.Modules)
     (h : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M) :
     Nonempty (dualSheaf M ⊗ M ≅ 𝟙_ X.Modules) := by
-  have : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr h
+  have : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M := h
   have := DCAG.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 M
   exact ⟨@asIso _ _ _ _ _ this⟩
 

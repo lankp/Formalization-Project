@@ -5,9 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.DividedPowerAlgebra.Ring.Basic
+public import Preliminaries.ModulesOnSites.IdealSubsheaf
 public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
 public import Preliminaries.ModulesOnSites.Sheaf.StalkEpiMono
 public import Preliminaries.SheavesOfModules.AmplePowers.ModuleStalk
+public import SchemeTheory.CohomologyOfSchemes.CoherentSubquotients.Basic
 public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.GenericFreeNeighbourhood
 public import SchemeTheory.Divisors.Meromorphic.DenominatorRule
 public import SchemeTheory.Divisors.Meromorphic.TorsionFree
@@ -188,8 +199,8 @@ theorem exists_mono_mono_of_over_iso [IsIntegral X] [IsLocallyNoetherian X] {F E
     ∃ (G : X.Modules) (_ : G.IsCoherent) (i : G ⟶ F) (j : G ⟶ E), Mono i ∧ Mono j ∧
       Disjoint (SheafOfModules.supp (cokernel i)) U ∧
       Disjoint (SheafOfModules.supp (cokernel j)) U := by
-  have hFq : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
-  have hEq : E.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent E
+  have hFq : F.IsQuasicoherent := _root_.SheafOfModules.isQuasicoherent_of_isCoherent F
+  have hEq : E.IsQuasicoherent := _root_.SheafOfModules.isQuasicoherent_of_isCoherent E
   obtain ⟨a, ha, hab⟩ := exists_mono_meromorphicSections_of_over_iso hF e hU
   let b : E ⟶ meromorphicSections X E := toMeromorphicSectionSheafAsModule X E
   have hb : Mono b := mono_toMeromorphicSections hE
@@ -208,8 +219,7 @@ theorem exists_mono_mono_of_over_iso [IsIntegral X] [IsLocallyNoetherian X] {F E
     Set.disjoint_left.2 fun x hx hxU ↦ notMem_supp_cokernel_of_surjective_app _ hxU hs hx,
     Set.disjoint_left.2 fun x hx hxU ↦ notMem_supp_cokernel_of_surjective_app _ hxU
       (fun V hV y ↦ ?_) hx⟩
-  · exact DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_mono_of_isQuasicoherent
-      ‹F.IsCoherent› (pullback.fst a b)
+  · exact DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_mono (pullback.fst a b)
   · obtain ⟨d, hd⟩ := hs V hV (overSectionsHom e.symm hV y)
     refine ⟨d, SheafOfModules.app_injective_of_mono hb (op V) ?_⟩
     have hc := congrArg (fun k ↦ Scheme.Modules.Hom.app k V d)
@@ -281,9 +291,9 @@ theorem isTorsionFree_free [IsIntegral X] (r : ℕ) :
 locally Noetherian scheme `X` there are a dense open subset `U`, an integer `r` and a coherent
 module `G` with monomorphisms `G ⟶ F` and `G ⟶ 𝒪_X^r` whose cokernels have supports that do not
 meet `U`.
-Here `U` is an open set over which `F` is free of rank `r`, by AxiomMath's
-`exists_nonempty_over_iso_free_near_genericPoint` ([Stacks, Tag 0B8J]), and `G = F ∩ 𝒪_X^r` in
-`𝒦_X^r` (`exists_mono_mono_of_over_iso`). -/
+Here `U` is an open set over which `F` is free of rank `r`, by
+`exists_nonempty_over_iso_free_near_genericPoint_of_isFinitePresentation` ([Stacks, Tag 0B8J]), and
+`G = F ∩ 𝒪_X^r` in `𝒦_X^r` (`exists_mono_mono_of_over_iso`). -/
 theorem exists_mono_mono_free_of_isTorsionFree [IsIntegral X] [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (hF : IsTorsionFree F) :
     ∃ (r : ℕ) (G : X.Modules) (_ : G.IsCoherent) (i : G ⟶ F)
@@ -291,12 +301,15 @@ theorem exists_mono_mono_free_of_isTorsionFree [IsIntegral X] [IsLocallyNoetheri
       genericPoint X ∈ U ∧ Mono i ∧ Mono j ∧
       Disjoint (SheafOfModules.supp (cokernel i)) U ∧
       Disjoint (SheafOfModules.supp (cokernel j)) U := by
+  have : F.IsFinitePresentation := _root_.SheafOfModules.isFinitePresentation_of_isCoherent F
   obtain ⟨r, U, hU, ⟨e⟩⟩ :=
-    exists_nonempty_over_iso_free_near_genericPoint F (genericPoint X) (genericPoint_spec X)
+    exists_nonempty_over_iso_free_near_genericPoint_of_isFinitePresentation F (genericPoint X)
+      (genericPoint_spec X)
   let E : X.Modules := SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin r))
   have : E.IsCoherent := isCoherent_free_ulift r
   let e' : F.over U ≅ E.over U := e ≪≫
-    (overIsoOfRestrictIso U _ E (_root_.restrictFunctor_obj_free_iso U.ι _)).symm
+    (overIsoOfRestrictIso U _ E
+      (_root_.AlgebraicGeometry.Scheme.Modules.restrictFunctorObjFreeIso U.ι _)).symm
   obtain ⟨G, hG, i, j, hi, hj, h₁, h₂⟩ :=
     exists_mono_mono_of_over_iso hF (isTorsionFree_free r) e' hU
   exact ⟨r, G, hG, i, j, U, hU, hi, hj, h₁, h₂⟩

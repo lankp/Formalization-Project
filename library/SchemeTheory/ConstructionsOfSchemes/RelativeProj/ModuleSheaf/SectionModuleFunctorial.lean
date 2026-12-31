@@ -2,60 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/ModuleSheaf/SectionModuleFunctorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.ModuleSheaf.SectionModule
 
 /-!
-# Functoriality of the graded module of local sections
+# Functoriality of the graded module of sections
 
-A homomorphism of graded modules over the sheaf of graded algebras of a relative `Proj` situation
-is a morphism of sheaves of modules in each degree, compatible with the action. Over an open of
-the base it therefore induces a map of the graded modules of local sections of
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/ModuleSheaf/SectionModule.lean`,
-degreewise and hence
-degree-preserving, linear over the graded ring of sections of the algebra — *not* merely
-semilinear, because the ring of scalars does not move — and compatible with restriction to a
-smaller open.
-
-Everything is proved by the induction on the direct sum that
-`DCAG.RelativeProj.Situation.sectionModuleRestrict_smul` uses: a statement about the module of
-sections is reduced to the homogeneous summands, where the module structure is the homogeneous
-action of the sheaf-level datum and the map is the degree-`n` component of the homomorphism.
+A homomorphism `f : ℳ ⟶ 𝒩` of graded modules over the algebra `𝒜` of a
+`DCAG.RelativeProj.Situation` induces `𝒜(U)`-linear maps `ℳ(U) → 𝒩(U)` that preserve degrees and are
+compatible with restriction.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation.sectionModuleMapPiece`: the degree-`n` component on sections.
-* `DCAG.RelativeProj.Situation.sectionModuleMap`: **the induced map of the graded modules of
-  local sections**, as an additive map.
-* `DCAG.RelativeProj.Situation.sectionModuleMapₗ`: the same, linear over the graded ring of
-  sections of the algebra.
+* `DCAG.RelativeProj.Situation.sectionModuleMap`: this map, as an additive map.
+* `DCAG.RelativeProj.Situation.sectionModuleMapₗ`: the same, as a linear map.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.sectionModuleMap_mem_grading`: **the induced map preserves the
-  internal grading.**
-* `DCAG.RelativeProj.Situation.sectionModuleMap_smul`: **it is linear over the graded ring of
-  sections.**
-* `DCAG.RelativeProj.Situation.sectionModuleMap_restrict`: **it commutes with restriction to a
-  smaller open of the base.**
+* `DCAG.RelativeProj.Situation.sectionModuleMap_restrict`: it is compatible with restriction.
 * `DCAG.RelativeProj.Situation.sectionModuleMap_id` and
-  `DCAG.RelativeProj.Situation.sectionModuleMap_comp`: it is functorial.
-
-## Implementation notes
-
-The degree index of the algebra is a natural number and that of the module an integer, and the
-homogeneous action of the sheaf-level datum takes two integer degrees. The induction over the
-graded ring of sections therefore produces the degree `((i : ℕ) : ℤ) + j`, which is the degree at
-which `SheafOfModules.LeftGradedModule.Hom.map_smul` is stated; no cast lemma is needed, the two
-spellings being definitionally equal.
-
-`DCAG.RelativeProj.Situation.sectionModuleDecomposition` is a `def` rather than an instance, so
-the statements below are phrased with `sectionModuleGrading` and the plain module structure and do
-not need it; a consumer that wants the grading as a `DirectSum.Decomposition` installs it locally,
-as the construction of the glued sheaf does.
+  `DCAG.RelativeProj.Situation.sectionModuleMap_comp`: it is functorial in `ℳ`.
 
 ## References
 
@@ -77,43 +47,40 @@ section Sections
 
 variable (f : ℳ ⟶ 𝒩) (U : s.base.Opens)
 
-/-- The degree-`n` component on sections of a homomorphism of graded modules: the degree-`n`
-morphism of sheaves of modules, read on sections over an open of the base. -/
-public noncomputable def sectionModuleMapPiece (n : ℤ) :
+/-- The map induced by `f` on sections of the pieces of degree `n`. -/
+noncomputable def sectionModuleMapPiece (n : ℤ) :
     sectionModulePieces ℳ U n →+ sectionModulePieces 𝒩 U n where
   toFun x := (f.app n).val.app (op U) x
   map_zero' := map_zero _
   map_add' := map_add _
 
-/-- **The map of the graded modules of local sections induced by a homomorphism of graded
-modules**, as an additive map: the degree-`n` component on the degree-`n` summand. -/
-public noncomputable def sectionModuleMap : sectionModule ℳ U →+ sectionModule 𝒩 U :=
-  DirectSum.toAddMonoid fun n =>
+/-- The map `ℳ(U) → 𝒩(U)` induced by `f`, as an additive map. -/
+noncomputable def sectionModuleMap : sectionModule ℳ U →+ sectionModule 𝒩 U :=
+  DirectSum.toAddMonoid fun n ↦
     (DirectSum.of (sectionModulePieces 𝒩 U) n).comp (sectionModuleMapPiece f U n)
 
-/-- On the degree-`n` summand the induced map is the degree-`n` component on sections. -/
-public theorem sectionModuleMap_of {n : ℤ} (x : sectionModulePieces ℳ U n) :
+/-- On sections of degree `n`, the map `ℳ(U) → 𝒩(U)` is that of the pieces of degree `n`. -/
+theorem sectionModuleMap_of {n : ℤ} (x : sectionModulePieces ℳ U n) :
     sectionModuleMap f U (DirectSum.of (sectionModulePieces ℳ U) n x) =
       DirectSum.of (sectionModulePieces 𝒩 U) n (sectionModuleMapPiece f U n x) :=
   DirectSum.toAddMonoid_of _ n x
 
-/-- **The induced map preserves the internal grading**, being degreewise. -/
-public theorem sectionModuleMap_mem_grading {n : ℤ} {z : sectionModule ℳ U}
+/-- The map `ℳ(U) → 𝒩(U)` preserves degrees. -/
+theorem sectionModuleMap_mem_grading {n : ℤ} {z : sectionModule ℳ U}
     (hz : z ∈ sectionModuleGrading ℳ U n) :
     sectionModuleMap f U z ∈ sectionModuleGrading 𝒩 U n := by
   obtain ⟨x, rfl⟩ := hz
   exact ⟨_, (sectionModuleMap_of f U x).symm⟩
 
-/-- On the degree-`n` summand the induced map is the degree-`n` morphism read on sections. -/
+/-- On sections of degree `n`, the map `ℳ(U) → 𝒩(U)` is `f.app n`. -/
 private theorem sectionModuleMap_of_apply (f : ℳ ⟶ 𝒩) (U : s.base.Opens) {n : ℤ}
     (x : sectionModulePieces ℳ U n) :
     sectionModuleMap f U (DirectSum.of (sectionModulePieces ℳ U) n x) =
       DirectSum.of (sectionModulePieces 𝒩 U) n ((f.app n).val.app (op U) x) :=
   sectionModuleMap_of f U x
 
-/-- **The induced map is linear over the graded ring of sections of the algebra.** On the
-homogeneous summands this is the compatibility of the homomorphism with the homogeneous action. -/
-public theorem sectionModuleMap_smul (w : s.sectionRing U) (z : sectionModule ℳ U) :
+/-- The map `ℳ(U) → 𝒩(U)` is linear over `𝒜(U)`. -/
+theorem sectionModuleMap_smul (w : s.sectionRing U) (z : sectionModule ℳ U) :
     sectionModuleMap f U (w • z) = w • sectionModuleMap f U z := by
   induction w using DirectSum.induction_on with
   | zero => rw [zero_smul, map_zero, zero_smul]
@@ -126,30 +93,28 @@ public theorem sectionModuleMap_smul (w : s.sectionRing U) (z : sectionModule �
           ((congrArg (DirectSum.of (sectionModulePieces 𝒩 U) ((i : ℤ) + j))
             (f.map_smul (i : ℤ) j (op U) a x)).trans
             (sectionModule_of_smul_of 𝒩 U a ((f.app j).val.app (op U) x)).symm))).trans ?_
-      exact congrArg (fun y => DirectSum.of (s.sectionPieces U) i a • y)
+      exact congrArg (fun y ↦ DirectSum.of (s.sectionPieces U) i a • y)
         (sectionModuleMap_of f U x).symm
     | add z z' hz hz' => rw [smul_add, map_add, hz, hz', map_add, smul_add]
   | add w w' hw hw' => rw [add_smul, map_add, hw, hw', add_smul]
 
-/-- **The map of the graded modules of local sections induced by a homomorphism of graded
-modules**, as a linear map over the graded ring of sections of the algebra. -/
-public noncomputable def sectionModuleMapₗ :
+/-- The map `ℳ(U) → 𝒩(U)` induced by `f`, as an `𝒜(U)`-linear map. -/
+noncomputable def sectionModuleMapₗ :
     sectionModule ℳ U →ₗ[s.sectionRing U] sectionModule 𝒩 U where
   toFun := sectionModuleMap f U
   map_add' := map_add _
   map_smul' := sectionModuleMap_smul f U
 
-/-- The linear form of the induced map preserves the internal grading. -/
-public theorem sectionModuleMapₗ_mem_grading (n : ℤ) (z : sectionModule ℳ U)
+/-- The linear map `ℳ(U) → 𝒩(U)` preserves degrees. -/
+theorem sectionModuleMapₗ_mem_grading (n : ℤ) (z : sectionModule ℳ U)
     (hz : z ∈ sectionModuleGrading ℳ U n) :
     sectionModuleMapₗ f U z ∈ sectionModuleGrading 𝒩 U n :=
   sectionModuleMap_mem_grading f U hz
 
 end Sections
 
-/-- **The induced map commutes with restriction to a smaller open of the base.** On the
-homogeneous summands this is the naturality of the degree-`n` morphism of sheaves of modules. -/
-public theorem sectionModuleMap_restrict (f : ℳ ⟶ 𝒩) {U V : s.base.Opens} (h : U ≤ V)
+/-- The maps `ℳ(V) → 𝒩(V)` and `ℳ(U) → 𝒩(U)` are compatible with restriction. -/
+theorem sectionModuleMap_restrict (f : ℳ ⟶ 𝒩) {U V : s.base.Opens} (h : U ≤ V)
     (z : sectionModule ℳ V) :
     sectionModuleMap f U (sectionModuleRestrict ℳ h z) =
       sectionModuleRestrict 𝒩 h (sectionModuleMap f V z) := by
@@ -163,22 +128,18 @@ public theorem sectionModuleMap_restrict (f : ℳ ⟶ 𝒩) {U V : s.base.Opens}
     exact PresheafOfModules.naturality_apply (f.app n).val (homOfLE h).op x
   | add z z' hz hz' => rw [map_add, map_add, hz, hz', map_add, map_add]
 
-/-- The identity homomorphism induces the identity on the graded modules of local sections. -/
-public theorem sectionModuleMap_id (U : s.base.Opens) :
+/-- The identity of `ℳ` induces the identity of `ℳ(U)`. -/
+theorem sectionModuleMap_id (U : s.base.Opens) :
     sectionModuleMap (𝟙 ℳ) U = AddMonoidHom.id (sectionModule ℳ U) := by
-  refine DirectSum.addHom_ext fun n x => ?_
-  rw [sectionModuleMap_of_apply, AddMonoidHom.id_apply]
-  rfl
+  exact DirectSum.addHom_ext fun n x ↦ sectionModuleMap_of_apply ..
 
-/-- The induced maps compose. -/
-public theorem sectionModuleMap_comp (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (U : s.base.Opens) :
+/-- The map induced by a composite is the composite of the induced maps. -/
+theorem sectionModuleMap_comp (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (U : s.base.Opens) :
     sectionModuleMap (f ≫ g) U =
       (sectionModuleMap g U).comp (sectionModuleMap f U) := by
-  refine DirectSum.addHom_ext fun n x => ?_
+  refine DirectSum.addHom_ext fun n x ↦ ?_
   rw [sectionModuleMap_of_apply, AddMonoidHom.coe_comp, Function.comp_apply,
     sectionModuleMap_of_apply, sectionModuleMap_of_apply]
   rfl
 
 end DCAG.RelativeProj.Situation
-
-end

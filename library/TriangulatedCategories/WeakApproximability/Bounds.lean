@@ -105,7 +105,8 @@ lemma WeakApproximationData.hom_shift_eq_zero_of_le {n p : ℤ} (h : p + n ≤ -
     (f : W.G⟦n⟧ ⟶ Z) : f = 0 := by
   have hZ' : W.t.le (-W.A) (Z⟦-n⟧) :=
     W.t.le_monotone h _ (W.t.le_shift p (-n) (p + n) (by lia) Z hZ)
-  exact (homZeroLeft_shift_iff _ _ _).2 (W.hom_vanishing hZ') f
+  exact homZeroLeft_iff.mp
+    ((homZeroLeft_shift_iff _ _ _).2 (homZeroLeft_iff.mpr (W.hom_vanishing hZ'))) f
 
 /-- `Hom(G[n], Z) = 0` for `Z ∈ t^{≥q}` and `A - n < q`. -/
 lemma WeakApproximationData.hom_shift_eq_zero_of_ge {n q : ℤ} (h : W.A - n < q) {Z : C}
@@ -173,7 +174,7 @@ theorem le_of_forall_hom_shift_neg_eq_zero {Y : C} {N : ℤ}
     le_of_distTriang_of_eq_comp W.t hT (by lia) hA₀ hB hD p r hpr
   -- `B = 0`
   have hBz : IsZero B := by
-    apply W.G_isZeroDetecting
+    apply isZeroDetecting_iff.mp W.G_isZeroDetecting
     intro n g
     by_cases hn : W.A - K ≤ n
     · exact hom_shift_eq_zero_of_ge W (by lia) hB g
@@ -202,7 +203,7 @@ theorem ge_of_hom_vanishing {V : C} {c : ℤ}
       (fun k _ hk₂ g ↦ hV k (by lia) g) ι
     exact le_of_distTriang_of_eq_comp W.t hT (by lia) hX hB hD p r hpr
   have hXz : IsZero X := by
-    apply W.G_isZeroDetecting
+    apply isZeroDetecting_iff.mp W.G_isZeroDetecting
     intro n g
     have hj : (0 : ℤ) ≤ c + n + 1 + |c| + |n| := by
       have := le_abs_self c; have := neg_abs_le c; have := le_abs_self n; have := neg_abs_le n

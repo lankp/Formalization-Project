@@ -2,43 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExtensionByZeroSheafification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
 public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Extension by zero is the sheafification of the presheaf extension
+# Extension by zero of sheaves and of presheaves of modules
 
-Let `R` be a sheaf of rings on a site `(C, J)` and let `U` be an object of `C`. Extension by zero
-of *sheaves* of modules from the localized site `C/U` is the sheafification of the extension of
-*presheaves* of modules, i.e. the square
-
-```
-Mod(O_U)  --j_{U!}-->  Mod(O)
-   |                      |
- forget                sheafify
-   |                      |
-   v                      v
-PMod(O_U) --j_{U!}--> PMod(O)
-```
-
-commutes up to a canonical isomorphism, for the presheaf extension supplied by any
-`PresheafModuleAdjunctionsOver`.
+Let `U` be an object of a site `C`.
 
 ## Main definitions
 
-* `DCAG.Sites.OverModules.sheafExtensionPullbackIso`: extension by zero of sheaves of modules
-  from `C/U` as "forget to presheaves, extend as presheaves, sheafify", for Mathlib's extension of
-  presheaves of modules.
-* `DCAG.Sites.OverModules.presheafExtensionComparison`: the comparison between Mathlib's
-  presheaf-level extension and the extension functor supplied by a
-  `PresheafModuleAdjunctionsOver`.
-* `DCAG.Sites.OverModules.extensionSheafificationIso`: the canonical isomorphism between
-  extension by zero of sheaves of modules and the sheafification of the presheaf extension.
+* `DCAG.Sites.OverModules.extensionSheafificationIso`: extension by zero of sheaves of modules from
+  `C/U` is the sheafification of the extension of presheaves of modules.
 
 ## References
 
@@ -56,9 +36,8 @@ universe u
 variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
   (R : Sheaf J RingCat.{u}) (U : C)
 
-/-- Extension by zero of sheaves of modules from `C/U` is "forget to presheaves, extend as
-presheaves, sheafify", for Mathlib's extension of presheaves of modules: Mathlib's
-`SheafOfModules.pullbackIso` at the morphism of sheaves of rings `𝟙 (R.over U)`. -/
+/-- Extension by zero of sheaves of modules from `C/U` is the sheafification of Mathlib's extension
+of presheaves of modules. -/
 noncomputable def sheafExtensionPullbackIso :
     SheafOfModules.pullback.{u}
         (F := Over.forget U) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)) ≅
@@ -71,9 +50,8 @@ noncomputable def sheafExtensionPullbackIso :
 
 variable (A : PresheafModuleAdjunctionsOver.{u, u, u, u} R.obj U)
 
-/-- The comparison between Mathlib's extension of presheaves of modules from `C/U` and the functor
-`j_{U!}` supplied by `A`, given by the uniqueness of left adjoints to restriction along
-`Over.forget U`. -/
+/-- Mathlib's extension of presheaves of modules from `C/U` is isomorphic to the extension by zero
+of `A`, since both are left adjoint to restriction. -/
 noncomputable def presheafExtensionComparison :
     PresheafOfModules.pullback.{u} (F := Over.forget U) (R := R.obj) (S := (R.over U).obj)
         (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom ≅ A.extension :=

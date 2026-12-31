@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteLocallyFreeBiprod
+public import Preliminaries.DerivedCategories.HomotopyCategory.Triangulated
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Separated
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.MorphismProperties
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
@@ -77,9 +81,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Lemma 2.18 -/
@@ -131,11 +132,10 @@ theorem isZero_of_isZero_push_of_isQuasiAffineHom
     (hXqs : IsQuasiSeparatedSpace X) (E : D B S hS Y) (hE : Dqc Y E)
     (h : IsZero ((push f).obj E)) : IsZero E := by
   have hfqc : IsQuasiCompact B S hS f.hom :=
-    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
       hXqs hYqc f.hom
   have hfqs : IsQuasiSeparated B S hS f.hom :=
-    AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
-      B.contains_terminal Y.2 hYqs
+    AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
     f.hom
   -- the canonical factorization of Stacks 081X
   let P := directImageSpec B S hS f hfqc hfqs

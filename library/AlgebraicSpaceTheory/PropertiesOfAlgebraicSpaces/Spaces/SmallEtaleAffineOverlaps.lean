@@ -2,129 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleAffineOverlaps.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
-public import SchemeTheory.Descent.BigSiteColimits.AffineQuasiCompact
-public import SchemeTheory.Descent.BigSiteColimits.BaseChangeComparison
-public import SchemeTheory.Descent.BigFppfStructureSheaf
-public import Preliminaries.Stacks.FiberedCategory.Inertia
-public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
-public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
-public import Preliminaries.Categories.FiberedInGroupoidsEquiv
-public import Preliminaries.Tags.StacksAttribute
-
 public import SchemeTheory.Descent.BigSiteColimits.AffineFamilyDatum
-public import SchemeTheory.Descent.BigSiteColimits.AffineFamilyCechProjections
+public import SchemeTheory.Descent.BigSiteColimits.AffineEssentialSurjectivity
+public import SchemeTheory.Descent.BigSiteColimits.AffineLocalSpanning
+public import Mathlib.CategoryTheory.Sites.Precoverage.Generates
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import SchemeTheory.Descent.BigSiteColimits.AffineCokernelDescent
+public import SchemeTheory.Descent.BigSiteColimits.AffineCokernelSheafData
+public import SchemeTheory.Descent.BigSiteColimits.AffineFppfFaithfullyFlat
+public import SchemeTheory.Descent.BigSiteColimits.AffineSheafCondition
+public import SchemeTheory.Descent.BigSiteColimits.CechAmitsur
+public import SchemeTheory.Descent.BigSiteColimits.H1Vanishing
+public import SchemeTheory.Descent.BigSiteColimits.PresheafCokernel
+public import SchemeTheory.Descent.BigSiteColimits.SheafifiedCokernel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
 public import SchemeTheory.Descent.BigSiteColimits.AffineDescentDatum
+public import SchemeTheory.Descent.BigSiteColimits.AffineFamilyCechProjections
 public import SchemeTheory.Descent.BigSiteColimits.AffineTripleOverlap
 
-public import SchemeTheory.Descent.BigSiteColimits.AffineFppfFaithfullyFlat
-
 /-!
-# The affine overlaps of a covering family of étale charts, and the rings between them
-
-Descent along a covering family `{g i : Y i ⟶ T}` of a slice of the small étale site of an
-algebraic space consumes, besides the family itself, the double overlaps `Y i ×_T Y j` and the
-triple overlaps `Y i ×_T (Y j ×_T Y k)` with their projections, and then four layers of rings: the
-ring of global functions on the scheme underlying the object covered, the rings of the members,
-and the rings of the two kinds of overlap, together with the maps between them.
-
-This file produces all of that for the small étale site, and records the two facts about the rings
-which flat descent along the family needs: the ring of an overlap is the tensor product of the
-rings of the two factors, and the product of the rings of the members is faithfully flat over the
-ring of the base.
-
-The deep algebra is untouched: a fibre product square of affine schemes is a pushout square of
-their rings of global functions
-(`AlgebraicGeometry.algEquivTensorAppTopOfIsPullback`), and a finite jointly surjective family of
-flat morphisms of affine schemes gives a faithfully flat product of rings
-(`AlgebraicGeometry.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage`).  Both are stated
-for schemes and are used here unchanged; what the file supplies is the passage from a fibre
-product square of a slice of the small étale site to one of schemes, which is where the site
-enters.
+# Fibre products of affine charts and their rings
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SmallEtale.sectionRingEquivGamma`: the ring of sections of the
-  coefficient sheaf of rings of a slice of the small étale ringed site, identified with the
-  commutative ring of global functions on the underlying scheme.
-* `AlgebraicGeometry.Space.SmallEtale.sectionsEquivFinsuppOfIsAffine`,
-  `AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffine` and
-  `AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffineCoeffs`: **the sections of a coproduct of
-  copies of the structure sheaf over an object of a slice whose underlying scheme is affine are
-  the finitely supported families of sections of the structure sheaf**, read as an equivalence, as
-  a basis, and as a basis over a commutative ring identified with the ring of sections.
+* `AlgebraicGeometry.Space.SmallEtale.sectionRingEquivGamma`: the sections of the structure sheaf
+  over a chart are the regular functions.
+* `AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffine`: the canonical generators of a coproduct
+  of copies of the structure sheaf are a basis of its sections over an affine chart.
+* `AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffineCoeffs`: the basis `tautBasisOfIsAffine`
+  over a ring isomorphic to that of the sections.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.isPullback_toScheme_of_isPullback`: a fibre product square
-  of a slice of the small étale site is a fibre product square of the underlying schemes.
-* `AlgebraicGeometry.Space.SmallEtale.isAffine_of_isPullback`: **the fibre product of two objects
-  of a slice with affine underlying scheme over one with affine underlying scheme again has affine
-  underlying scheme.**
-* `AlgebraicGeometry.Space.SmallEtale.exists_affine_family_overlaps`: **a family of objects of a
-  slice with affine underlying scheme over one with affine underlying scheme has affine double and
-  triple overlaps**, with the five families of projections, the diagonals, the two fibre product
-  squares and the three commutations a family descent datum consumes.
-* `AlgebraicGeometry.Space.SmallEtale.appTopGamma_comp_apply`,
-  `AlgebraicGeometry.Space.SmallEtale.appTopGamma_id_apply` and
-  `AlgebraicGeometry.Space.SmallEtale.appTopGamma_comp_apply_of_eq`: **the global functions on the
-  schemes underlying the étale charts of `F` are a contravariant functor of the charts.**
-* `AlgebraicGeometry.Space.SmallEtale.exists_ringEquivTensorGamma_of_isPullback`: **the ring of
-  global functions on a fibre product of two affine objects of a slice over an affine object is
-  the tensor product of the rings of the two factors.**
-* `AlgebraicGeometry.Space.SmallEtale.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage`:
-  **the product of the rings of the members of a finite flat covering family of affine objects is
-  faithfully flat over the ring of the object covered.**
-
-## Implementation notes
-
-A fibre product square of `CategoryTheory.Over V` is carried to the underlying schemes by three
-functors which all preserve fibre products: the forgetful functor of the slice, the projection of
-an étale chart to the object of the big fppf site of `S` underlying it
-(`AlgebraicGeometry.Space.SmallEtale.instPreservesPullbacksToOver`) and the projection of the big
-fppf site to schemes.  No fibredness hypothesis appears, in contrast to
-`AlgebraicGeometry.FibredSite.isPullback_toScheme_of_isPullback`: for the small étale site the
-preservation is an instance of the site itself.
-
-The module structures over the rings of global functions are instance arguments together with
-hypotheses identifying their action with that of the ring of sections of the coefficient sheaf of
-rings, which are the same ring by
-`AlgebraicGeometry.Space.SmallEtale.ringSheaf_over_obj_obj`; for the structures a consumer
-naturally has — `inferInstanceAs` at an object and `Module.compHom` along an induced map at an
-object over it — the hypotheses are `fun _ _ => rfl`.  No instance is created, and no statement
-here presupposes which of the two structures the caller has chosen.  This is the convention of
-`AlgebraicGeometry.FibredSite.restrictₛₗ_smul_appTopGamma` and is what lets a consumer which
-already holds a scalar tower over the ring of sections at the object covered use these statements
-without rebuilding it.
-
-Two spellings of the objects of the small étale site occur, and the choice is forced in each case.
-The purely geometric statements, and the two about the rings of global functions, take a chart of
-`AlgebraicGeometry.Space.SmallEtale`, which is what makes the fibre products and the
-preservation instances of that site available; the statements mentioning the structure sheaf take
-an object of the underlying category of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which is
-the same type behind a structure projection and is what the sheaf is indexed by.  The two are
-definitionally equal, so a consumer holding the second applies a statement about the first; what
-does *not* work is rewriting with such a statement inside a goal phrased in the second spelling,
-since the rewrite is type-checked at a transparency which does not unfold the projection.  Hence
-`AlgebraicGeometry.Space.SmallEtale.appTopGamma_comp_apply_of_eq` is applied as a term and not by
-`rw` in the proof of `AlgebraicGeometry.Space.SmallEtale.isScalarTower_appTopGamma`.
-
-The three statements about the global functions are about morphisms of charts and not of a slice:
-a morphism of a slice is a morphism of charts, and `CategoryTheory.Over.comp_left` identifies a
-composite in a slice with the composite of the underlying morphisms, so a consumer working in a
-slice applies them to the underlying morphisms.
+* `AlgebraicGeometry.Space.SmallEtale.isPullback_toScheme_of_isPullback`: a cartesian square of
+  charts over `V` is a cartesian square of schemes.
+* `AlgebraicGeometry.Space.SmallEtale.isAffine_of_isPullback`: the fibre product of affine charts
+  over an affine chart is affine.
+* `AlgebraicGeometry.Space.SmallEtale.exists_affine_family_overlaps`: the double and triple fibre
+  products of a family of affine charts over an affine chart exist and are affine.
+* `AlgebraicGeometry.Space.SmallEtale.exists_ringEquivTensorGamma_of_isPullback`: the ring of a
+  fibre product of affine charts is the tensor product of their rings.
+* `AlgebraicGeometry.Space.SmallEtale.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage`: the
+  product of the rings of a finite flat covering of an affine chart by affine charts is faithfully
+  flat.
 
 ## References
 
 * [Stacks Project, Tag 023M](https://stacks.math.columbia.edu/tag/023M)
-* [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 0D05](https://stacks.math.columbia.edu/tag/0D05)
 -/
 
 @[expose] public section
@@ -140,12 +71,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 namespace SmallEtale
 
+/-- The scheme of a chart over `V`. -/
+local notation "Sch(" W ")" =>
+  Functor.obj (BigFppfOver.toScheme B S hS)
+    (Functor.obj (SmallEtale.toOver B S hS F) (Over.left W :))
+
 /-! ### Fibre products in a slice, and affineness of the overlaps -/
 
-/-- **A fibre product square of a slice of the small étale site is a fibre product square of the
-underlying schemes.**  The three functors involved — the forgetful functor of the slice, the
-projection of a chart to the underlying object of the big fppf site of `S` and the projection of
-that site to schemes — all preserve fibre products. -/
+/-- A cartesian square of charts over `V` is a cartesian square of schemes. -/
 theorem isPullback_toScheme_of_isPullback {V : SmallEtale B S hS F} {W Y Z Pb : Over V}
     {fst : Pb ⟶ Y} {snd : Pb ⟶ Z} {f : Y ⟶ W} {g : Z ⟶ W} (h : IsPullback fst snd f g) :
     IsPullback
@@ -155,60 +88,30 @@ theorem isPullback_toScheme_of_isPullback {V : SmallEtale B S hS F} {W Y Z Pb : 
       ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map g.left)) :=
   ((h.map (Over.forget V)).map (SmallEtale.toOver B S hS F)).map (BigFppfOver.toScheme B S hS)
 
-/-- **The fibre product of two objects of a slice of the small étale site whose underlying schemes
-are affine, over an object whose underlying scheme is affine, again has affine underlying
-scheme.**  The square of underlying schemes is a fibre product square, and a fibre product of
-affine schemes over an affine scheme is affine. -/
+/-- The fibre product of affine charts over an affine chart is affine. -/
 theorem isAffine_of_isPullback {V : SmallEtale B S hS F} {W Y Z Pb : Over V}
     {fst : Pb ⟶ Y} {snd : Pb ⟶ Z} {f : Y ⟶ W} {g : Z ⟶ W} (h : IsPullback fst snd f g)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj W.left)))
-    (hY : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Y.left)))
-    (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left))) :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Pb.left)) := by
+    (hW : IsAffine Sch(W))
+    (hY : IsAffine Sch(Y))
+    (hZ : IsAffine Sch(Z)) :
+    IsAffine Sch(Pb) := by
   have _ := hW
   have _ := hY
   have _ := hZ
   exact IsAffine.of_isIso (isPullback_toScheme_of_isPullback B S hS F h).isoPullback.hom
 
-/-- **A family of objects of a slice of the small étale site with affine underlying scheme over an
-object with affine underlying scheme has affine double and triple overlaps.**
-
-The double overlap `Pb i j` is a fibre product of `g i` and `g j`, with projections `pr₁ i j` and
-`pr₂ i j` and, on the diagonal, a section `δ i` of both projections of `Pb i i`.  The triple
-overlap `Pb₃ i j k` is a fibre product of `g i` with the composite `pr₁ j k ≫ g j`, with a
-projection `q i j k` onto `Y i` and a projection `t₂₃ i j k` onto `Pb j k`, and it carries two
-further projections `t₁₂ i j k` onto `Pb i j` and `t₁₃ i j k` onto `Pb i k` whose composites with
-the first projections are `q i j k` and whose composites with the second projections are the two
-legs of `t₂₃ i j k`.  Both overlaps have affine underlying scheme.
-
-The two projections onto the double overlaps and their four equations are
-`CategoryTheory.IsPullback.exists_familyCechProjections`, the diagonals are
-`CategoryTheory.IsPullback.exists_diagonal` at the self-overlaps, and the affineness is
-`AlgebraicGeometry.Space.SmallEtale.isAffine_of_isPullback`.  Neither finiteness of the index type
-nor any covering property of the family is used.
-
-This is the small étale counterpart of
-`AlgebraicGeometry.FibredSite.exists_affine_family_overlaps`; everything is returned in one
-existential rather than in several, as there, because the equations speak of the same morphisms
-the earlier components return. -/
+/-- The double and triple fibre products of a family of affine charts over an affine chart exist and
+are affine. -/
 theorem exists_affine_family_overlaps {V : SmallEtale B S hS F} {T : Over V}
     {ι : Type*} (Y : ι → Over V) (g : ∀ i, Y i ⟶ T)
-    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj T.left)))
-    (hY : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left))) :
+    (hT : IsAffine Sch(T))
+    (hY : ∀ i, IsAffine Sch(Y i)) :
     ∃ (Pb : ι → ι → Over V) (Pb₃ : ι → ι → ι → Over V)
       (pr₁ : ∀ i j, Pb i j ⟶ Y i) (pr₂ : ∀ i j, Pb i j ⟶ Y j) (δ : ∀ i, Y i ⟶ Pb i i)
       (q : ∀ i j k, Pb₃ i j k ⟶ Y i) (t₁₂ : ∀ i j k, Pb₃ i j k ⟶ Pb i j)
       (t₁₃ : ∀ i j k, Pb₃ i j k ⟶ Pb i k) (t₂₃ : ∀ i j k, Pb₃ i j k ⟶ Pb j k),
-      (∀ i j, IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Pb i j).left))) ∧
-      (∀ i j k, IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Pb₃ i j k).left))) ∧
+      (∀ i j, IsAffine Sch(Pb i j)) ∧
+      (∀ i j k, IsAffine Sch(Pb₃ i j k)) ∧
       (∀ i j, IsPullback (pr₁ i j) (pr₂ i j) (g i) (g j)) ∧
       (∀ i j k, IsPullback (q i j k) (t₂₃ i j k) (g i) (pr₁ j k ≫ g j)) ∧
       (∀ i, δ i ≫ pr₁ i i = 𝟙 (Y i)) ∧ (∀ i, δ i ≫ pr₂ i i = 𝟙 (Y i)) ∧
@@ -237,13 +140,7 @@ theorem exists_affine_family_overlaps {V : SmallEtale B S hS F} {T : Over V}
 
 /-! ### The global functions on the étale charts -/
 
-/-- **The global functions on the schemes underlying the étale charts of `F` are contravariantly
-functorial.**  The map induced by a composite is the composite of the two induced maps in the
-other order, because `AlgebraicGeometry.Scheme.Hom.appTop` is contravariant.
-
-Stated for morphisms of charts rather than for morphisms of a slice: a morphism of a slice is a
-morphism of charts and a composite in a slice has the composite as its underlying morphism, so a
-consumer working in a slice applies this to the underlying morphisms. -/
+/-- The inverse image of regular functions is compatible with composition. -/
 theorem appTopGamma_comp_apply {U W Z : SmallEtale B S hS F} (f : U ⟶ W) (h : W ⟶ Z)
     (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Z), ⊤)) :
     ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map f)).appTop.hom
@@ -251,10 +148,12 @@ theorem appTopGamma_comp_apply {U W Z : SmallEtale B S hS F} (f : U ⟶ W) (h : 
           ((SmallEtale.toOver B S hS F).map h)).appTop.hom b) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map (f ≫ h))).appTop.hom b := by
-  rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, Scheme.Hom.comp_appTop]
-  rfl
+  rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
+  exact (ConcreteCategory.congr_hom (Scheme.Hom.comp_appTop
+    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map f))
+    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map h))) b).symm
 
-/-- The map of global functions induced by an identity of charts is the identity. -/
+/-- The inverse image of regular functions along the identity is the identity. -/
 theorem appTopGamma_id_apply {U : SmallEtale B S hS F}
     (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj U), ⊤)) :
     ((BigFppfOver.toScheme B S hS).map
@@ -262,11 +161,7 @@ theorem appTopGamma_id_apply {U : SmallEtale B S hS F}
   rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
   simp
 
-/-- **A factorisation of a morphism of charts factors the induced map of global functions.**
-This is `AlgebraicGeometry.Space.SmallEtale.appTopGamma_comp_apply` with the composite named,
-which is the form the commutations between the projections of the overlaps of a covering family
-are stated in; with the composite an identity it says that the map induced by a section is a
-retraction of the map induced by the morphism it is a section of. -/
+/-- The statement of `appTopGamma_comp_apply` for a morphism equal to the composition. -/
 theorem appTopGamma_comp_apply_of_eq {U W Z : SmallEtale B S hS F} (f : U ⟶ W) (h : W ⟶ Z)
     (k : U ⟶ Z) (hk : f ≫ h = k)
     (b : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Z), ⊤)) :
@@ -281,118 +176,65 @@ theorem appTopGamma_comp_apply_of_eq {U W Z : SmallEtale B S hS F} (f : U ⟶ W)
 
 variable (hF : IsAlgebraicSpace B S hS F)
 
-/-- **The ring of sections of the coefficient sheaf of rings of a slice of the small étale ringed
-site at an object, identified with a commutative ring.**  By
-`AlgebraicGeometry.Space.SmallEtale.ringSheaf_over_obj_obj` the two are the same ring, so the
-identification is the identity; its point is that the right-hand side is the carrier of a
-`CommRingCat` and therefore carries a `CommRing` instance, which the ring of sections of a sheaf
-of `RingCat` does not.
-
-This is what a consumer asking for a basis over a commutative ring supplies to
-`AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffineCoeffs`. -/
+/-- The sections of the structure sheaf over a chart are the regular functions. -/
 noncomputable def sectionRingEquivGamma {V : (smallEtaleRingedSite B S hS F hF).C} (W : Over V) :
     ((((DCAG.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O)).over V).obj.obj (op W) :
         Type u) ≃+*
-      Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤) :=
+      Γ(Sch(W), ⊤) :=
   RingEquiv.refl _
 
 /-! ### The rings of the overlaps as tensor products -/
 
-/-- **The ring of global functions on a fibre product of two objects of a slice of the small étale
-site with affine underlying scheme over an object with affine underlying scheme is the tensor
-product of the rings of the two factors over the ring of the object they lie over**, by an
-isomorphism taking `b ⊗ₜ 1` to the image of `b` along the first projection and `1 ⊗ₜ c` to the
-image of `c` along the second.
-
-The isomorphism is `AlgebraicGeometry.algEquivTensorAppTopOfIsPullback` at the square of
-underlying schemes, and the two values are
-`AlgebraicGeometry.algEquivTensorAppTopOfIsPullback_tmul`.  It is returned as a ring isomorphism,
-and the second value is stated through the algebra structure along the second projection rather
-than through that projection itself, which is the shape a descent datum for a family of covering
-morphisms asks for: there the two factors may be the same member, so the two maps into the ring of
-the overlap cannot both be algebra structures.
-
-Taking the second factor to be a double overlap of the family rather than a member gives the same
-statement for the triple overlaps, since a triple overlap is a fibre product of a member with a
-double overlap. -/
+/-- The ring of a fibre product of affine charts is the tensor product of their rings. -/
 theorem exists_ringEquivTensorGamma_of_isPullback {V : SmallEtale B S hS F}
     {T Yi Yj Pb : Over V} {fst : Pb ⟶ Yi} {snd : Pb ⟶ Yj} {gi : Yi ⟶ T} {gj : Yj ⟶ T}
     (h : IsPullback fst snd gi gj)
-    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj T.left)))
-    (hYi : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Yi.left)))
-    (hYj : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Yj.left)))
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj T.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Yi.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj T.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj T.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    (hgi : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj T.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yi.left), ⊤) =
+    (hT : IsAffine Sch(T))
+    (hYi : IsAffine Sch(Yi))
+    (hYj : IsAffine Sch(Yj))
+    [Algebra Γ(Sch(T), ⊤)
+      Γ(Sch(Yi), ⊤)]
+    [Algebra Γ(Sch(T), ⊤)
+      Γ(Sch(Yj), ⊤)]
+    [Algebra Γ(Sch(T), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    [Algebra Γ(Sch(Yj), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    (hgi : algebraMap Γ(Sch(T), ⊤)
+        Γ(Sch(Yi), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map gi.left)).appTop.hom)
-    (hgj : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj T.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤) =
+    (hgj : algebraMap Γ(Sch(T), ⊤)
+        Γ(Sch(Yj), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map gj.left)).appTop.hom)
-    (hPb : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj T.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤) =
+    (hPb : algebraMap Γ(Sch(T), ⊤)
+        Γ(Sch(Pb), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map (fst ≫ gi).left)).appTop.hom)
-    (hsnd : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤) =
+    (hsnd : algebraMap Γ(Sch(Yj), ⊤)
+        Γ(Sch(Pb), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map snd.left)).appTop.hom) :
-    ∃ ψ : Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yi.left), ⊤)
-        ⊗[Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj T.left), ⊤)]
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤) ≃+*
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤),
-      (∀ b : Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yi.left), ⊤),
-        ψ (b ⊗ₜ[Γ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS F).obj T.left), ⊤)]
-            (1 : Γ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤))) =
+    ∃ ψ : Γ(Sch(Yi), ⊤)
+        ⊗[Γ(Sch(T), ⊤)]
+        Γ(Sch(Yj), ⊤) ≃+*
+        Γ(Sch(Pb), ⊤),
+      (∀ b : Γ(Sch(Yi), ⊤),
+        ψ (b ⊗ₜ[Γ(Sch(T), ⊤)]
+            (1 : Γ(Sch(Yj), ⊤))) =
           ((BigFppfOver.toScheme B S hS).map
             ((SmallEtale.toOver B S hS F).map fst.left)).appTop.hom b) ∧
-      (∀ c : Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤),
-        ψ ((1 : Γ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS F).obj Yi.left), ⊤))
-            ⊗ₜ[Γ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS F).obj T.left), ⊤)] c) =
-          algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS F).obj Yj.left), ⊤)
-            Γ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤) c) := by
+      (∀ c : Γ(Sch(Yj), ⊤),
+        ψ ((1 : Γ(Sch(Yi), ⊤))
+            ⊗ₜ[Γ(Sch(T), ⊤)] c) =
+          algebraMap Γ(Sch(Yj), ⊤)
+            Γ(Sch(Pb), ⊤) c) := by
   have _ := hT
   have _ := hYi
   have _ := hYj
-  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Pb.left)) :=
+  have _ : IsAffine Sch(Pb) :=
     isAffine_of_isPullback B S hS F h hT hYi hYj
   have hsq := isPullback_toScheme_of_isPullback B S hS F h
   refine (fun hu hv ↦ ⟨(algEquivTensorAppTopOfIsPullback hsq hgi hgj hu hv).toRingEquiv,
@@ -409,47 +251,27 @@ theorem exists_ringEquivTensorGamma_of_isPullback {V : SmallEtale B S hS F}
 
 /-! ### Faithful flatness of the product of the rings of a covering family -/
 
-/-- **The product of the rings of global functions on the members of a finite flat covering family
-of an object of a slice of the small étale site with affine underlying scheme, by objects with
-affine underlying scheme, is faithfully flat over the ring of global functions on the object
-covered.**
-
-This is the form of faithful flatness a covering *family* supplies, and it is what descent along
-the family needs: no member of the family is surjective by itself, so no single ring of global
-functions is faithfully flat over the base, and the separatedness argument runs through the
-product.  It is
-`AlgebraicGeometry.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage` with the affineness
-hypotheses read off the slice. -/
+/-- The product of the rings of a finite flat covering of an affine chart by affine charts is
+faithfully flat. -/
 theorem faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage {V : SmallEtale B S hS F}
     {W : Over V} {ι : Type*} [Finite ι] (Y : ι → Over V) (a : ∀ i, Y i ⟶ W)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj W.left)))
-    (hY : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left)))
+    (hW : IsAffine Sch(W))
+    (hY : ∀ i, IsAffine Sch(Y i))
     (hfppf : Presieve.ofArrows
-        (fun i ↦ (BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left))
+        (fun i ↦ Sch(Y i))
         (fun i ↦ (BigFppfOver.toScheme B S hS).map
           ((SmallEtale.toOver B S hS F).map (a i).left)) ∈
-      Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left)))
-    [∀ i, Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)]
-    (halg : ∀ i, algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤) =
+      Scheme.fppfPrecoverage Sch(W))
+    [∀ i, Algebra Γ(Sch(W), ⊤)
+      Γ(Sch(Y i), ⊤)]
+    (halg : ∀ i, algebraMap Γ(Sch(W), ⊤)
+        Γ(Sch(Y i), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map (a i).left)).appTop.hom) :
-    Module.FaithfullyFlat Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      (∀ i, Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)) :=
+    Module.FaithfullyFlat Γ(Sch(W), ⊤)
+      (∀ i, Γ(Sch(Y i), ⊤)) :=
   have _ := hW
-  have _ : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left)) := hY
+  have _ : ∀ i, IsAffine Sch(Y i) := hY
   _root_.AlgebraicGeometry.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage _ hfppf halg
 
 /-! ### The sections of a coproduct of structure sheaves over an affine object -/
@@ -462,22 +284,15 @@ variable {V : (smallEtaleRingedSite B S hS F hF).C}
   (ι : ∀ _ : I, SheafOfModules.uliftForPresentation.{u + 1, u, r, r, t}
     (SheafOfModules.unit R) ⟶ N)
   (hN : IsColimit (Cofan.mk N ι)) (W : Over V)
-  (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS F).obj W.left)))
+  (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left)))
 
-/-- **The tautological generators of a coproduct of copies of the universe lift of the structure
-sheaf form a basis of its sections over an object of a slice of the small étale site whose
-underlying scheme is affine.**  This is `SheafOfModules.tautBasis` with its finite subcovering
-hypothesis discharged by
-`AlgebraicGeometry.Space.SmallEtale.hasFiniteSubcovering_over`; it is the shape in which the
-comparison of the sections of a presented module with a base change consumes the
-decomposition. -/
+/-- The canonical generators of a coproduct of copies of the structure sheaf are a basis of its
+sections over an affine chart. -/
 noncomputable def tautBasisOfIsAffine :
     Module.Basis I (R.obj.obj (op W)) (N.val.obj (op W)) :=
   SheafOfModules.tautBasis ι hN (hasFiniteSubcovering_over B S hS F W hW)
 
-/-- `AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffine` is the family of tautological
-generators. -/
+/-- The elements of `tautBasisOfIsAffine` are the canonical generators. -/
 @[simp]
 lemma tautBasisOfIsAffine_apply (i : I) :
     tautBasisOfIsAffine B S hS F hF ι hN W hW i = SheafOfModules.tautGen ι i (op W) :=
@@ -487,24 +302,11 @@ variable {A : Type*} [Semiring A] [Module A (N.val.obj (op W))]
   (f : (R.obj.obj (op W) : Type r) ≃+* A)
   (hf : ∀ (c : R.obj.obj (op W)) (n : N.val.obj (op W)), f c • n = c • n)
 
-/-- **The tautological generators as a basis over a ring identified with the ring of sections.**
-`AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffine` is a basis over the ring of sections of
-the structure sheaf, which is an object of `RingCat` and so carries no commutativity; a consumer
-comparing the sections of a presented module with a base change needs a basis over a genuine
-commutative ring.  Transporting along a ring equivalence acting in the same way supplies it.
-
-The equivalence and the agreement of the two actions are hypotheses rather than being produced
-here, because the module structure over `A` is the consumer's: it arrives together with the scalar
-tower over the ring of sections at the object covered which the base change is taken along.  For
-the coefficient sheaf of rings of a slice of the small étale ringed site the equivalence is
-`AlgebraicGeometry.Space.SmallEtale.sectionRingEquivGamma`. -/
+/-- The basis `tautBasisOfIsAffine` over a ring isomorphic to that of the sections. -/
 noncomputable def tautBasisOfIsAffineCoeffs : Module.Basis I A (N.val.obj (op W)) :=
   (tautBasisOfIsAffine B S hS F hF ι hN W hW).mapCoeffs f hf
 
-/-- `AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffineCoeffs` is still the family of
-tautological generators: transporting the coefficients does not move the basis vectors.  This is
-the identification of the basis vectors which the base-change comparison asks for alongside the
-basis itself. -/
+/-- The elements of `tautBasisOfIsAffineCoeffs` are the canonical generators. -/
 @[simp]
 lemma tautBasisOfIsAffineCoeffs_apply (i : I) :
     tautBasisOfIsAffineCoeffs B S hS F hF ι hN W hW f hf i =

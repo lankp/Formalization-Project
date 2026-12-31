@@ -9,8 +9,10 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coho
 public import Preliminaries.CohomologyOfSheaves.ModuleComparison.CohomologyPresheafComparison
 public import Preliminaries.CohomologyOfSheaves.Vanishing.SpectralSpaces
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import Preliminaries.SitesAndSheaves.GlobalSections.CohomologyAtTheTerminalObject
+public import SchemeTheory.MoreOnGroupoidSchemes.SectionsOnIntersection
 
 /-!
 # Cohomology of modules above the Krull dimension

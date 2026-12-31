@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Depth/ShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -81,11 +82,10 @@ namespace DCAG.Depth.ShortExactInequalities
 
 /-! ### Comparisons in `ℕ∞` -/
 
-/-- To bound `min a b` by `c` in `ℕ∞` it suffices to bound each natural number below both `a` and
-`b` by `c`. -/
+/-- If every natural number `n ≤ min a b` satisfies `n ≤ c`, then `min a b ≤ c` in `ℕ∞`. -/
 private lemma min_le_of_forall_natCast_le {a b c : ℕ∞}
     (h : ∀ n : ℕ, (n : ℕ∞) ≤ a → (n : ℕ∞) ≤ b → (n : ℕ∞) ≤ c) : min a b ≤ c :=
-  ENat.forall_natCast_le_iff_le.mp fun n hn =>
+  ENat.forall_natCast_le_iff_le.mp fun n hn ↦
     h n (hn.trans (min_le_left _ _)) (hn.trans (min_le_right _ _))
 
 /-- If `i < n` and `n ≤ b` in `ℕ∞`, then `i < b`. -/
@@ -101,7 +101,7 @@ private lemma natCast_add_one_lt_of_lt_of_le_sub_one {b : ℕ∞} {n i : ℕ} (h
   · obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.mp hb
     rw [← Nat.cast_one, ← ENat.natCast_sub, Nat.cast_le] at h
     rw [Nat.cast_lt]
-    omega
+    lia
 
 /-- If `i + 1 < n` and `n ≤ b + 1` in `ℕ∞`, then `i < b`. -/
 private lemma natCast_lt_of_add_one_lt_of_le_add_one {b : ℕ∞} {n i : ℕ} (hi : i + 1 < n)
@@ -111,7 +111,7 @@ private lemma natCast_lt_of_add_one_lt_of_le_add_one {b : ℕ∞} {n i : ℕ} (h
   · obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.mp hb
     rw [← Nat.cast_add_one, Nat.cast_le] at h
     rw [Nat.cast_lt]
-    omega
+    lia
 
 /-! ### Regular sequences and `Module.depth` -/
 
@@ -125,16 +125,16 @@ private lemma natCast_le_depth_iff_exists_isRegular (hI : I • (⊤ : Submodule
   have hntr : Nontrivial M :=
     (Submodule.nontrivial_iff R).mp (nontrivial_of_lt _ _ (lt_top_iff_ne_top.mpr hI))
   rw [Module.depth, ite_eq_right_of_eq_false _ _ (eq_false hI)]
-  refine ⟨fun hn => ?_, fun ⟨rs, hlen, hmem, hreg⟩ => hlen ▸ le_biSup
-    (fun rs : List R => (rs.length : ℕ∞)) (show rs ∈ {rs : List R | _} from ⟨hmem, hreg⟩)⟩
+  refine ⟨fun hn ↦ ?_, fun ⟨rs, hlen, hmem, hreg⟩ ↦ hlen ▸ le_biSup
+    (fun rs : List R ↦ (rs.length : ℕ∞)) (show rs ∈ {rs : List R | _} from ⟨hmem, hreg⟩)⟩
   rcases Nat.eq_zero_or_pos n with rfl | hn0
   · exact ⟨[], rfl, by simp, .nil R M⟩
   obtain ⟨rs, hrs⟩ := lt_iSup_iff.mp
-    (lt_of_lt_of_le (show ((n - 1 : ℕ) : ℕ∞) < (n : ℕ∞) by rw [Nat.cast_lt]; omega) hn)
+    (lt_of_lt_of_le (show ((n - 1 : ℕ) : ℕ∞) < (n : ℕ∞) by rw [Nat.cast_lt]; lia) hn)
   obtain ⟨⟨hmem, hreg⟩, hlen⟩ := lt_iSup_iff.mp hrs
   rw [Nat.cast_lt] at hlen
-  exact ⟨rs.take n, List.length_take_of_le (by omega),
-    fun r hr => hmem r (List.mem_of_mem_take hr), isRegular_take rs hreg n⟩
+  exact ⟨rs.take n, List.length_take_of_le (by lia),
+    fun r hr ↦ hmem r (List.mem_of_mem_take hr), isRegular_take rs hreg n⟩
 
 /-! ### Rees' theorem for `Module.depth` -/
 
@@ -161,20 +161,20 @@ private lemma subsingleton_ext_of_smul_top_eq_top [Small.{v} R] (I : Ideal R) (M
   ext x
   simp
 
-/-- **Rees' theorem.** For a finite module `M` over a Noetherian ring `R` and an ideal `I ⊆ R`, one
-has `n ≤ depth_I(M)` if and only if `Ext^i_R(R/I, M) = 0` for every `i < n`. -/
+/-- For a finite module `M` over a Noetherian ring `R`, `n ≤ depth_I(M)` if and only if
+`Ext^i_R(R/I, M) = 0` for every `i < n`. -/
 private lemma natCast_le_depth_iff [IsNoetherianRing R] [Small.{v} R] (I : Ideal R) (M : Type v)
     [AddCommGroup M] [Module R M] [Module.Finite R M] (n : ℕ) :
     (n : ℕ∞) ≤ Module.depth R I M ↔
       ∀ i < n, Subsingleton (Ext (shrinkQuotient.{v} R I) (ModuleCat.of R M) i) := by
   by_cases htop : I • (⊤ : Submodule R M) = ⊤
   · simp only [Module.depth, ite_eq_left_of_eq_true _ _ (eq_true htop), le_top, true_iff]
-    exact fun i _ => subsingleton_ext_of_smul_top_eq_top I M htop i
+    exact fun i _ ↦ subsingleton_ext_of_smul_top_eq_top I M htop i
   · rw [natCast_le_depth_iff_exists_isRegular htop]
     exact (ModuleCat.exists_isRegular_tfae I n (ModuleCat.of R M)
       (lt_top_iff_ne_top.mpr htop)).out 4 2
 
-/-- Every `Ext^i_R(R/I, M)` with `i` below the `I`-depth of `M` vanishes. -/
+/-- If `i < depth_I(M)`, then `Ext^i_R(R/I, M) = 0`. -/
 private lemma subsingleton_ext_of_lt_depth [IsNoetherianRing R] [Small.{v} R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] {i : ℕ}
     (hi : (i : ℕ∞) < Module.depth R I M) :
@@ -196,7 +196,7 @@ private lemma subsingleton_X₂_of_exact {S : ShortComplex AddCommGrpCat} (hS : 
 private lemma subsingleton_ext_zero_of_mono {C : Type*} [Category C] [Abelian C] [HasExt C]
     (X : C) {A B : C} (f : A ⟶ B) [Mono f] (h : Subsingleton (Ext X B 0)) :
     Subsingleton (Ext X A 0) :=
-  ⟨fun _ _ => Ext.postcomp_mk₀_injective_of_mono X f (Subsingleton.elim _ _)⟩
+  ⟨fun _ _ ↦ Ext.postcomp_mk₀_injective_of_mono X f (Subsingleton.elim _ _)⟩
 
 /-- The three depth inequalities of a short exact sequence `0 → A → B → C → 0` of finite modules
 over a Noetherian ring, for `A`, `B`, `C` in one universe. -/
@@ -212,19 +212,19 @@ private lemma min_depth_le_depth_aux [IsNoetherianRing R] [Small.{v} R] (I : Ide
   have hS : (ModuleCat.shortComplexOfCompEqZero f g h.linearMap_comp_eq_zero).ShortExact :=
     ModuleCat.shortComplex_shortExact _ h hf hg
   have := hS.mono_f
-  refine ⟨min_le_of_forall_natCast_le fun n hA hC =>
-      (natCast_le_depth_iff I B n).mpr fun i hi =>
+  refine ⟨min_le_of_forall_natCast_le fun n hA hC ↦
+      (natCast_le_depth_iff I B n).mpr fun i hi ↦
         subsingleton_X₂_of_exact (Ext.covariant_sequence_exact₂' (shrinkQuotient.{v} R I) hS i)
           (subsingleton_ext_of_lt_depth I A (natCast_lt_of_lt_of_le hi hA))
           (subsingleton_ext_of_lt_depth I C (natCast_lt_of_lt_of_le hi hC)),
-    min_le_of_forall_natCast_le fun n hB hA =>
-      (natCast_le_depth_iff I C n).mpr fun i hi =>
+    min_le_of_forall_natCast_le fun n hB hA ↦
+      (natCast_le_depth_iff I C n).mpr fun i hi ↦
         subsingleton_X₂_of_exact
           (Ext.covariant_sequence_exact₃' (shrinkQuotient.{v} R I) hS i (i + 1) rfl)
           (subsingleton_ext_of_lt_depth I B (natCast_lt_of_lt_of_le hi hB))
           (subsingleton_ext_of_lt_depth I A (natCast_add_one_lt_of_lt_of_le_sub_one hi hA)),
-    min_le_of_forall_natCast_le fun n hB hC =>
-      (natCast_le_depth_iff I A n).mpr fun i hi => ?_⟩
+    min_le_of_forall_natCast_le fun n hB hC ↦
+      (natCast_le_depth_iff I A n).mpr fun i hi ↦ ?_⟩
   cases i with
   | zero =>
     exact subsingleton_ext_zero_of_mono _ (ModuleCat.ofHom f)
@@ -235,19 +235,18 @@ private lemma min_depth_le_depth_aux [IsNoetherianRing R] [Small.{v} R] (I : Ide
       (subsingleton_ext_of_lt_depth I C (natCast_lt_of_add_one_lt_of_le_add_one hi hC))
       (subsingleton_ext_of_lt_depth I B (natCast_lt_of_lt_of_le hi hB))
 
-/-- **Depth in a short exact sequence.** Let `R` be a Noetherian ring, `I ⊆ R` an ideal, and let
-`0 → N' → N → N'' → 0` be a short exact sequence of finite `R`-modules, given by `f : N' →ₗ[R] N`
-injective, `g : N →ₗ[R] N''` surjective and `Function.Exact f g`. Then
+/-- **Stacks 00LX.** Let `R` be a Noetherian ring, `I ⊆ R` an ideal, and let `0 → N' → N → N'' → 0`
+be a short exact sequence of finite `R`-modules. Then
 
 1. `min {depth_I(N'), depth_I(N'')} ≤ depth_I(N)`,
 2. `min {depth_I(N), depth_I(N') - 1} ≤ depth_I(N'')`,
 3. `min {depth_I(N), depth_I(N'') + 1} ≤ depth_I(N')`,
 
-the subtraction being the truncated one of `ℕ∞`. -/
+with truncated subtraction in `ℕ∞`. -/
 @[stacks 00LX,
   stacks 0BUV "middle depth bound, quotient depth bound and submodule depth bound: the three
 conjuncts of this inequality"]
-public theorem _root_.Module.min_depth_le_depth_of_exact {R : Type u} [CommRing R]
+theorem _root_.Module.min_depth_le_depth_of_exact {R : Type u} [CommRing R]
     [IsNoetherianRing R]
     (I : Ideal R) {N' : Type u₁} {N : Type u₂} {N'' : Type u₃} [AddCommGroup N'] [Module R N']
     [AddCommGroup N] [Module R N] [AddCommGroup N''] [Module R N''] [Module.Finite R N]
@@ -268,12 +267,8 @@ public theorem _root_.Module.min_depth_le_depth_of_exact {R : Type u} [CommRing 
     (f := eN.symm.toLinearMap ∘ₗ f ∘ₗ eN'.toLinearMap)
     (g := eN''.symm.toLinearMap ∘ₗ g ∘ₗ eN.toLinearMap)
     (Function.Exact.of_ladder_linearEquiv_of_exact (e₁ := eN'.symm) (e₂ := eN.symm)
-      (e₃ := eN''.symm) (LinearMap.ext fun x => by simp) (LinearMap.ext fun x => by simp) h)
+      (e₃ := eN''.symm) (LinearMap.ext fun x ↦ by simp) (LinearMap.ext fun x ↦ by simp) h)
     (eN.symm.injective.comp (hf.comp eN'.injective))
     (eN''.symm.surjective.comp (hg.comp eN.surjective))
 
 end DCAG.Depth.ShortExactInequalities
-
-namespace Module
-
-end Module

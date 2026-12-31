@@ -2,73 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleSiteBaseChangeHorizontal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeMate
-public import SchemeTheory.Descent.AssociatedModule.NatIsoSquare
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
-public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import Preliminaries.CohomologyOnSites.DerivedPullback.ExactnessOfPullback
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.AdditivityOfDirectAndInverseImage
-public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedTopoi
-public import Preliminaries.ModulesOnSites.Sites.RingedLocalization.FlatPullbackExact
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
-public import Mathlib.CategoryTheory.Adjunction.CompositionIso
-public import Mathlib.CategoryTheory.Adjunction.Mates
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeMate
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.BaseChangeMateHorizontalPasting
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.BaseChangeMatePasting
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackExistence
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.PastingOfMates
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
+public import Preliminaries.ModulesOnSites.Sites.OverMapComp
+public import Preliminaries.ModulesOnSites.Sites.RingedLocalization.FlatPullbackExact
+public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSiteOfPresentation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.Descent.AssociatedModule.BaseRingedSite
+public import SchemeTheory.Descent.AssociatedModule.EssentialImage
+public import SchemeTheory.Descent.AssociatedModule.FullOnFree
+public import SchemeTheory.Descent.AssociatedModule.FullyFaithful
+public import SchemeTheory.Descent.AssociatedModule.Functor
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.Descent.AssociatedModule.NatIsoSquare
+public import SchemeTheory.Descent.AssociatedModule.ObjectRestriction
+public import SchemeTheory.Descent.AssociatedModule.OpenRestriction
+public import SchemeTheory.Descent.AssociatedModule.PresheafPullback
+public import SchemeTheory.Descent.AssociatedModule.Quasicoherence
+public import SchemeTheory.Descent.AssociatedModule.UnitFree
+public import SchemeTheory.Descent.AssociatedModule.UnitQuasicoherent
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
+public import SchemeTheory.Descent.QuasiCoherent.TopologyComparison
+public import SchemeTheory.Descent.QuasiCoherent.Zariski
+public import SchemeTheory.Descent.QuasiCoherentSectionsModule
+public import SchemeTheory.Descent.SectionsPullbackComparison.GeneratingFamily
+public import SchemeTheory.Descent.Stacks.Quasicoherent.Descent.AssociatedModuleColimits
+public import SchemeTheory.EtaleCohomology.Topologies.Fpqc.FinerTopologies
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
+public import SchemeTheory.TopologiesOnSchemes.Fppf.SieveToFamily
+public import SchemeTheory.TopologiesOnSchemes.FpqcQuasicoherentSheaf
 
 /-!
-# Horizontal pasting of the degree-zero base change map of algebraic spaces
-
-Two commutative squares of algebraic spaces sharing a vertical edge paste to a commutative
-rectangle:
-
-```
-        g''        g'
-  X'' ———→ X' ———→ X
-   | f''     | f'    | f
-   v         v       v
-  Y'' ———→ Y' ———→ Y
-         h         g
-```
-
-The degree-zero base change map `AlgebraicGeometry.Space.siteBaseChangeMap` of the rectangle is
-the composite of the two base change maps of the squares, read through the comparisons of
-Stacks 03LU for the two composite horizontal inverse images.  This is Stacks 0E47 in degree zero
-on the small étale site.
+# The pasting law of square comparisons on objects
 
 ## Main results
 
-* `DCAG.CategoryTheory.squareComparison_app_of_eq`: the abstract pasting law of
-  `DCAG.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal`, restated so that
-  the three square comparisons enter as transformations identified with their three factors by
-  an equation of natural transformations.
-
-The five lemmas named `sitePasting_*` are the hypotheses of `squareComparison_horizontal`.
-
-## Implementation notes
-
-The base change map is the mate, across the two vertical adjunctions, of the comparison of the
-two composite inverse images
-(`AlgebraicGeometry.Space.conjugateEquiv_siteInverseImageSquareComparison`, Stacks 03D8 at a
-square), so the pasting law reduces to that for the comparisons, and that in turn to the
-associativity pentagon of Stacks 03LU used three times and the compatibility of the comparison
-with an equality of either of its morphisms.  Both reductions are
-`DCAG.Cohomology.BaseChange.mate_horizontal` and `squareComparison_horizontal`, stated with
-every functor a variable.
-
-At these functors the kernel does not decide
-`(x ≫ y ≫ z).app M ≡ x.app M ≫ y.app M ≫ z.app M`, while the same identification between natural
-transformations is one delta step; hence `DCAG.CategoryTheory.squareComparison_app_of_eq`, and
-the five hypotheses are stated in the idiom of `squareComparison_horizontal`, each in its own
-declaration.  The three comparisons whose source is a threefold composite are taken at
-`AlgebraicGeometry.Space.siteInverseImageComp'`, which carries the bracketing as a propositional
-equality of morphisms.
+* `DCAG.CategoryTheory.squareComparison_app_of_eq`: the pasting law
+  `DCAG.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal` for square comparisons
+  given as natural transformations that are equal to composites of three factors.
 
 ## References
 
@@ -87,10 +90,8 @@ open DCAG.Cohomology.DerivedBaseChangePasting (transportNatTrans
 
 namespace DCAG.CategoryTheory
 
-/-- The horizontal pasting of three square comparisons, with each square comparison an opaque
-transformation `α`, `α₂`, `α₀` identified with its three factors by an equation of natural
-transformations: `DCAG.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal`
-read at an object. -/
+/-- `DCAG.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal` at an object, for square
+comparisons given as natural transformations that are equal to composites of three factors. -/
 theorem squareComparison_app_of_eq
     {X X' X'' Y Y' Y'' : Type*} [Category* X] [Category* X'] [Category* X'']
     [Category* Y] [Category* Y'] [Category* Y'']
@@ -123,5 +124,3 @@ theorem squareComparison_app_of_eq
   simpa only [NatTrans.comp_app] using hsplit
 
 end DCAG.CategoryTheory
-
-end

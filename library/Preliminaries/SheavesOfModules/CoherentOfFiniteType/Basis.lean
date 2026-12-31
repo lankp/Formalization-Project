@@ -2,73 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentOfFiniteType/Basis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
-public import Preliminaries.SheavesOfModules.ProperMapping.CoherenceClosure
 
 /-!
-# Coherence can be checked on a basis of opens
-
-Coherence of a sheaf of modules `M` on a ringed space quantifies over *every* open `U` and every
-finite family of sections of `M` over `U`: it asks that the module of relations among them be of
-finite type. Every proof that a specific sheaf is coherent instead produces such a statement only
-over the members of some *basis* of the topology — over the affine opens of a scheme, say. This
-file bridges the two.
-
-The content is that the conclusion, being of finite type, is local on the base, so the
-quantification over all opens may be refined to a basis. Two lemmas carry it. The first is that
-being of finite type over an object of a site passes to objects below it, which is what makes the
-set of objects `Z` of the slice site at `U` with `(Ker φ)|_Z` of finite type a *sieve* — the
-remaining content is then that this sieve covers, which is exactly the basis hypothesis. The
-second transports a finite family of sections over `U`, restricted to such a `Z`, to a family of
-sections over the open `Z.left`, where the hypothesis applies; that is the slice-of-a-slice
-transport, and it goes through `DCAG.SheafOfModules.overOverEquivalence`.
+# Coherence on a basis of open sets
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isFiniteType_over_of_isFiniteType_over`: on any
-  site, being of finite type over an object passes to objects below it. Pinned Mathlib has
-  restriction to one object (`DCAG.SheafOfModules.isFiniteType_over_of_isFiniteType`) but not
-  this relative form.
-* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isFiniteType_kernel_over_of_kernel_free`: the
-  relation module of a finite family of sections over `U`, restricted to an object `Z` of the
-  slice site at `U`, is of finite type as soon as the relation modules of finite families of
-  sections over the open `Z.left` are.
-* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isFiniteType_kernel_free_of_basis` and
-  `isCoherent_of_basis`: **coherence can be checked on a basis of opens.**
-* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.freeIsoUnit`, `isFiniteType_unit` and
-  `isQuasicoherent_unit`: the structure sheaf is free on one generator, hence of finite type and
-  quasi-coherent, on an arbitrary ringed space.
-
-## Implementation notes
-
-The coherence predicate produced is `_root_.SheafOfModules.IsCoherent`, the one of
-Stacks Tag 01BW, which is the one the scheme-level statements of
-[Stacks, Tag 02O5] use. Coherence is declared twice on this branch as two distinct constants with
-the same two fields, and inside the `Stacks.` namespace both the unqualified name
-`SheafOfModules.IsCoherent` and the dot notation resolve to the *other* one,
-`DCAG.SheafOfModules.IsCoherent`; writing it unqualified here would silently state a different
-theorem. The bridge between the two is
-`DCAG.AlgebraicGeometry.ProperMapping.{stacksIsCoherent, isCoherent_of_stacks,
-isCoherent_iff}`.
-
-Everything is equi-universe, `X : Type u` with `RingCat.{u}`-valued structure sheaf and
-`SheafOfModules.{u}`, because both coherence predicates and the whole finite-type substrate are
-declared that way.
-
-The basis hypothesis is phrased as a predicate `P : Opens X → Prop` together with the
-neighbourhood-basis property, rather than as `TopologicalSpace.Opens.IsBasis`, so that the
-consumer may use any convenient family — for a scheme, `IsAffineOpen` — without first packaging
-it as a set of opens.
+* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isFiniteType_over_of_isFiniteType_over`: on a site, a
+  sheaf of modules of finite type over an object is of finite type over the objects below it.
+* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_basis`: on a ringed space, a sheaf of
+  modules of finite type is coherent if the relations of finitely many sections over the members of
+  a basis are of finite type.
+* `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isFiniteType_unit`,
+  `DCAG.AlgebraicGeometry.CoherentOfFiniteType.isQuasicoherent_unit`: the structure sheaf is of
+  finite type and quasi-coherent.
 
 ## References
 
 * [Stacks Project, Tag 01BV](https://stacks.math.columbia.edu/tag/01BV)
 * [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
 -/
+
 @[expose] public section
 
 open CategoryTheory Limits TopologicalSpace SheafOfModules
@@ -86,7 +45,8 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **Being of finite type over an object of the site passes to objects below it.** -/
+/-- A sheaf of modules of finite type over `U` is of finite type over every `V` with a morphism to
+`U`. -/
 theorem isFiniteType_over_of_isFiniteType_over {M : SheafOfModules.{u} R} {U V : C}
     (hU : (M.over U).IsFiniteType) (f : V ⟶ U) : (M.over V).IsFiniteType := by
   have := hU
@@ -106,9 +66,9 @@ section RingedSpace
 variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-/-- The relation module of finitely many sections of `M` over `U`, restricted to an object `Z`
-of the slice site at `U`, is of finite type as soon as the relation modules of finite families of
-sections over the open `Z.left` are. -/
+/-- Let `Z` be an object of the slice site over `U`.  If the kernels of the morphisms from finite
+free sheaves to `M` over `Z.left` are of finite type, then so is, over `Z`, the kernel of a morphism
+from a finite free sheaf to `M` over `U`. -/
 theorem isFiniteType_kernel_over_of_kernel_free {M : SheafOfModules.{u} R} (U : Opens X)
     {A : Type u} [Finite A] (φ : (free A : SheafOfModules.{u} (R.over U)) ⟶ M.over U)
     (Z : Over U)
@@ -141,10 +101,8 @@ theorem isFiniteType_kernel_over_of_kernel_free {M : SheafOfModules.{u} R} (U : 
   exact DCAG.SheafOfModules.isFiniteType_of_iso.{u}
     (DCAG.SheafOfModules.overKernelIso φ Z).symm
 
-/-- **Coherence can be checked on a basis of opens.** If `M` is of finite type and, for every
-member `V` of a family of opens that is a neighbourhood basis of every point, the relations among
-every finite family of sections of `M` over `V` are locally finitely generated, then `M` is
-coherent. -/
+/-- If the kernels of the morphisms from finite free sheaves to `M` over the members of a basis are
+of finite type, then so are those over every open set. -/
 theorem isFiniteType_kernel_free_of_basis {M : SheafOfModules.{u} R} (P : Opens X → Prop)
     (hbasis : ∀ (W : Opens X) (x : X), x ∈ W → ∃ V, P V ∧ x ∈ V ∧ V ≤ W)
     (hP : ∀ (V : Opens X), P V → ∀ (B : Type u) (_ : Finite B)
@@ -155,7 +113,7 @@ theorem isFiniteType_kernel_free_of_basis {M : SheafOfModules.{u} R} (P : Opens 
       (Subtype.val : { Z : Over U // ((kernel φ).over Z).IsFiniteType } → Over U) := by
     intro Y
     have hYU : Y.left ≤ U := leOfHom Y.hom
-    have hS : Sieve.ofObjects (fun v : { V : Opens X // P V ∧ V ≤ U } => v.1) Y.left ∈
+    have hS : Sieve.ofObjects (fun v : { V : Opens X // P V ∧ V ≤ U } ↦ v.1) Y.left ∈
         Opens.grothendieckTopology X Y.left := by
       intro x hx
       obtain ⟨V, hV, hxV, hVY⟩ := hbasis Y.left x hx
@@ -169,15 +127,13 @@ theorem isFiniteType_kernel_free_of_basis {M : SheafOfModules.{u} R} (P : Opens 
     refine (Sieve.mem_ofObjects_iff _ g).2 ⟨⟨Z, ?_⟩, ⟨𝟙 Z⟩⟩
     refine isFiniteType_over_of_isFiniteType_over
       (isFiniteType_kernel_over_of_kernel_free U φ (Over.mk (homOfLE i.2.2))
-        fun B hB ψ => hP i.1 i.2.1 B hB ψ) (Over.homMk h ?_)
+        fun B hB ψ ↦ hP i.1 i.2.1 B hB ψ) (Over.homMk h ?_)
     apply Subsingleton.elim
   exact DCAG.SheafOfModules.LocalKernel.isFiniteType_of_coversTop (kernel φ)
-    Subtype.val hcover fun i => i.2
+    Subtype.val hcover fun i ↦ i.2
 
-/-- **Coherence can be checked on a basis of opens.** If `M` is of finite type and, for every
-member `V` of a family of opens that is a neighbourhood basis of every point, the relations among
-every finite family of sections of `M` over `V` are locally finitely generated, then `M` is
-coherent. -/
+/-- A sheaf of modules `M` of finite type is coherent if the kernels of the morphisms from finite
+free sheaves to `M` over the members of a basis are of finite type. -/
 theorem isCoherent_of_basis (M : SheafOfModules.{u} R) [M.IsFiniteType] (P : Opens X → Prop)
     (hbasis : ∀ (W : Opens X) (x : X), x ∈ W → ∃ V, P V ∧ x ∈ V ∧ V ≤ W)
     (hP : ∀ (V : Opens X), P V → ∀ (B : Type u) (_ : Finite B)
@@ -190,20 +146,15 @@ theorem isCoherent_of_basis (M : SheafOfModules.{u} R) [M.IsFiniteType] (P : Ope
 
 /-! ### The structure sheaf is free on one generator -/
 
-/-- **The structure sheaf is the free module on a one-element index type.** This is
-`AlgebraicGeometry.structureSheafFreeIso`, which has the same body, over an arbitrary ringed
-space rather than over a scheme. -/
+/-- The free sheaf of modules on one generator is the structure sheaf. -/
 noncomputable abbrev freeIsoUnit : free (R := R) PUnit.{u + 1} ≅ unit.{u} R :=
-  coproductUniqueIso fun _ : PUnit.{u + 1} => unit.{u} R
+  coproductUniqueIso fun _ : PUnit.{u + 1} ↦ unit.{u} R
 
-/-- **The structure sheaf is of finite type**: it is generated by the section `1`. This is
-`AlgebraicGeometry.structureSheaf_isFiniteType` over an arbitrary ringed space. -/
+/-- The structure sheaf is of finite type. -/
 instance isFiniteType_unit : (unit.{u} R).IsFiniteType :=
   DCAG.SheafOfModules.isFiniteType_of_iso.{u} freeIsoUnit
 
-/-- **The structure sheaf is quasi-coherent.** This is
-`DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_unit` over an arbitrary ringed
-space. -/
+/-- The structure sheaf is quasi-coherent. -/
 theorem isQuasicoherent_unit : (unit.{u} R).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent R).prop_of_iso freeIsoUnit inferInstance
 

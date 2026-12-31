@@ -2,37 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TensorComplex/Monoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.RightMappingCone
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.LeftMappingCone
+public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
+public import Mathlib.Algebra.Homology.Localization
 public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.Algebra.Homology.BifunctorFlip
 public import Mathlib.Algebra.Homology.BifunctorHomotopy
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.HomotopyCategory
-public import Mathlib.Algebra.Homology.Localization
-public import Mathlib.Algebra.Homology.Monoidal
-public import Mathlib.CategoryTheory.Localization.Monoidal.Braided
-public import Mathlib.CategoryTheory.Monoidal.Limits.Preserves
 public import Preliminaries.MoreOnAlgebra.HomComplex.KoszulBraiding
-public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.Descent
-public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.LeftMappingCone
-public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.RightMappingCone
-public import Preliminaries.CohomologyOfSheaves.TensorComplex.ExactFunctor.IsTriangulated
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.IsTriangulated
 public import Preliminaries.Tags.StacksAttribute
-
-@[expose] public section
 
 /-!
 # The total tensor product of cochain complexes
 
 Let `R` be a commutative ring. The category of cochain complexes of `R`-modules carries a
 tensor product: the total complex of the degreewise tensor-product double complex, with the
-Koszul sign convention in the differential. This file records the monoidal structure that
-tensor product carries, and how much of it survives passage to the homotopy category.
+Koszul sign convention in the differential. It is a symmetric
+monoidal structure.
 
 ## Main results
 
@@ -44,21 +36,6 @@ tensor product carries, and how much of it survives passage to the homotopy cate
 * `TotalTensorComplex.tleft_isTriangulated` and `TotalTensorComplex.tright_isTriangulated`:
   tensoring on either side and totalizing is an exact functor of triangulated categories.
 
-## Implementation notes
-
-The total tensor product is Mathlib's monoidal product on
-`CochainComplex (ModuleCat R) ℤ`, built from `Functor.map₂CochainComplex` applied to
-`curriedTensor`; the Koszul signs are the ones baked into that construction. The descent to
-the homotopy category is obtained by localizing at the homotopy equivalences, which form a
-monoidal morphism property.
-
-The triangulatedness results are stated for an arbitrary preadditive monoidal category with
-additive tensor product, the generality in which they are proved in
-`StacksFrontier.Homology.TensorComplex.ExactFunctor`. Module categories in any universe satisfy
-those hypotheses, so these apply to `ModuleCat.{max u v} R` and not only to `ModuleCat.{u} R`.
-The symmetric monoidal statements, by contrast, are genuinely about `ModuleCat.{u} R`: they
-name the tensor unit, which for a larger module universe is a lift of `R` rather than `R`.
-
 ## References
 
 * [The Stacks Project, Tag 0FNI](https://stacks.math.columbia.edu/tag/0FNI)
@@ -67,6 +44,8 @@ name the tensor unit, which for a larger module universe is a lift of `R` rather
 * [The Stacks Project, Tag 064J](https://stacks.math.columbia.edu/tag/064J)
 -/
 
+@[expose] public section
+
 open CategoryTheory Limits MonoidalCategory
 open CategoryTheory.Localization
 
@@ -74,51 +53,12 @@ universe u
 
 namespace TotalTensorComplex
 
-section Braiding
-
-variable {R : Type u} [CommRing R]
-
-private lemma complexBraiding_symm (K L : CochainComplex (ModuleCat R) ℤ) :
-    (CochainComplex.Koszul.complexBraiding K L).symm =
-      CochainComplex.Koszul.complexBraiding L K := by
-  simpa using congrArg Iso.symm (CochainComplex.Koszul.complexBraiding_swap K L)
-
--- the `simpa` rewriting of composite isomorphisms in `hr` below is heavy
-private lemma complexBraiding_hexagon_reverse
-    (K L M : CochainComplex (ModuleCat R) ℤ) :
-    (α_ K L M).inv ≫ (CochainComplex.Koszul.complexBraiding (K ⊗ L) M).hom ≫ (α_ M K L).inv =
-      K ◁ (CochainComplex.Koszul.complexBraiding L M).hom ≫ (α_ K M L).inv ≫
-        (CochainComplex.Koszul.complexBraiding K M).hom ▷ L := by
-  have hf :
-      (α_ M K L) ≪≫ CochainComplex.Koszul.complexBraiding M (K ⊗ L) ≪≫ (α_ K L M) =
-        whiskerRightIso (CochainComplex.Koszul.complexBraiding M K) L ≪≫ (α_ K M L) ≪≫
-          whiskerLeftIso K (CochainComplex.Koszul.complexBraiding M L) :=
-    Iso.ext (CochainComplex.Koszul.complexBraiding_hexagon_forward M K L)
-  have hr :
-      (α_ K L M).symm ≪≫ CochainComplex.Koszul.complexBraiding (K ⊗ L) M ≪≫ (α_ M K L).symm =
-        whiskerLeftIso K (CochainComplex.Koszul.complexBraiding L M) ≪≫ (α_ K M L).symm ≪≫
-          whiskerRightIso (CochainComplex.Koszul.complexBraiding K M) L := by
-    simpa only [Iso.trans_assoc, Iso.trans_symm, complexBraiding_symm, whiskerLeftIso_symm,
-      whiskerRightIso_symm] using congrArg Iso.symm hf
-  exact (congrArg Iso.hom hr :)
-
-@[instance_reducible]
-private noncomputable def symmetric :
-    SymmetricCategory (CochainComplex (ModuleCat R) ℤ) where
-  braiding := CochainComplex.Koszul.complexBraiding
-  braiding_naturality_left := CochainComplex.Koszul.complexBraiding_naturality_left
-  braiding_naturality_right := CochainComplex.Koszul.complexBraiding_naturality_right
-  hexagon_forward := CochainComplex.Koszul.complexBraiding_hexagon_forward
-  hexagon_reverse := complexBraiding_hexagon_reverse
-  symmetry := CochainComplex.Koszul.complexBraiding_symmetry
-end Braiding
-
 /-- The category of cochain complexes of modules over a commutative ring, with tensor product
 given by the total complex of the degreewise tensor product, is symmetric monoidal. On the
 summand of bidegree `(p, q)`, its braiding is the ordinary symmetry of tensor products multiplied
 by the Koszul sign `(-1)^(p*q)`. -/
 @[stacks 0FNI, stacks 0GWR]
-public theorem cochainComplex_symmetricMonoidalCategory (R : Type u) [CommRing R] :
+theorem cochainComplex_symmetricMonoidalCategory (R : Type u) [CommRing R] :
     ∃ s : SymmetricCategory (CochainComplex (ModuleCat R) ℤ),
       ∀ (K L : CochainComplex (ModuleCat R) ℤ) (p q n : ℤ) (h : p + q = n),
         HomologicalComplex.ιTensorObj K L p q n h ≫
@@ -126,12 +66,13 @@ public theorem cochainComplex_symmetricMonoidalCategory (R : Type u) [CommRing R
           ((p * q).negOnePow : ℤˣ) •
             ((β_ (K.X p) (L.X q)).hom ≫
               HomologicalComplex.ιTensorObj L K q p n (by simpa [add_comm] using h)) :=
-  ⟨symmetric, CochainComplex.Koszul.complexBraiding_ι⟩
+  ⟨CochainComplex.Koszul.koszulSymmetric R,
+    CochainComplex.Koszul.koszulSymmetric_braiding_ιTensorObj R⟩
 
 /-- The total tensor product of two homotopy equivalences of complexes is a homotopy
 equivalence.  Both homotopies are the ones `HomologicalComplex.mapBifunctorMapHomotopy`
 produces for the total complex, composed in the two variables. -/
-public noncomputable def tensorHomotopyEquiv
+noncomputable def tensorHomotopyEquiv
     {R : Type u} [CommRing R]
     {K₁ K₂ L₁ L₂ : CochainComplex (ModuleCat.{u} R) ℤ}
     (e₁ : HomotopyEquiv K₁ L₁) (e₂ : HomotopyEquiv K₂ L₂) :
@@ -167,7 +108,7 @@ omit [HasZeroObject C] [HasBinaryBiproducts C] in
 /-- The total tensor product of a complex concentrated in degrees `≤ a` with one concentrated
 in degrees `≤ b` is concentrated in degrees `≤ a + b`: the summand of bidegree `(p, q)` with
 `p + q > a + b` has one of its two factors zero. -/
-public lemma tensor_isStrictlyLE (P Q : CochainComplex C ℤ) (a b : ℤ)
+lemma tensor_isStrictlyLE (P Q : CochainComplex C ℤ) (a b : ℤ)
     [P.IsStrictlyLE a] [Q.IsStrictlyLE b] :
     CochainComplex.IsStrictlyLE (HomologicalComplex.tensorObj P Q) (a + b) := by
   rw [CochainComplex.isStrictlyLE_iff]
@@ -179,35 +120,27 @@ public lemma tensor_isStrictlyLE (P Q : CochainComplex C ℤ) (a b : ℤ)
     by_cases hp : a < p
     · exact (tensorRight (Q.X q)).map_isZero (P.isZero_of_isStrictlyLE a p hp)
     · exact (tensorLeft (P.X p)).map_isZero
-        (Q.isZero_of_isStrictlyLE b q (by dsimp at hpq; omega))
+        (Q.isZero_of_isStrictlyLE b q (by dsimp at hpq; lia))
   exact hz.eq_of_src _ _
 
 /-! ### Exactness -/
 
 /-- Tensoring on the left with a fixed complex and totalizing is an exact functor of
-triangulated categories on the homotopy category.
-
-Stated for an arbitrary preadditive monoidal category whose tensor product is additive in each
-variable, which is the generality the statement holds in. Module categories are the case of
-interest, at any module universe: the instances above hold for `ModuleCat.{max u v} R` as well
-as for `ModuleCat.{u} R`. -/
+triangulated categories on the homotopy category. -/
 @[stacks 064J]
-public theorem tleft_isTriangulated (G : CochainComplex C ℤ) :
-    ∃ e : (Tleft G).CommShift ℤ,
-      @Functor.IsTriangulated _ _ _ _ _ _ (Tleft G) e _ _ _ _ _ _ _ _ :=
-  main_left G
+theorem tleft_isTriangulated (G : CochainComplex C ℤ) :
+    ∃ e : (CochainComplex.tleft G).CommShift ℤ,
+      @Functor.IsTriangulated _ _ _ _ _ _ (CochainComplex.tleft G) e _ _ _ _ _ _ _ _ :=
+  CochainComplex.exists_isTriangulated_tleft G
 
 /-- Tensoring on the right with a fixed complex and totalizing is an exact functor of
-triangulated categories on the homotopy category. This is genuinely distinct from
-`tleft_isTriangulated`: the two differ by the Koszul sign in the commutativity constraint. -/
+triangulated categories on the homotopy category. -/
 @[stacks 064J]
-public theorem tright_isTriangulated (G : CochainComplex C ℤ) :
-    ∃ e : (Tright G).CommShift ℤ,
-      @Functor.IsTriangulated _ _ _ _ _ _ (Tright G) e _ _ _ _ _ _ _ _ :=
-  main_right G
+theorem tright_isTriangulated (G : CochainComplex C ℤ) :
+    ∃ e : (CochainComplex.tright G).CommShift ℤ,
+      @Functor.IsTriangulated _ _ _ _ _ _ (CochainComplex.tright G) e _ _ _ _ _ _ _ _ :=
+  CochainComplex.exists_isTriangulated_tright G
 
 end Triangulated
 
 end TotalTensorComplex
-
-end

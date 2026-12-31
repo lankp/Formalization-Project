@@ -2,55 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Functors/Module/ExactSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Presheaf.RestrictScalarsCoextension
-public import Preliminaries.SheavesOnSpaces.Functors.Module.ExactSupportSections
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.SheavesOfModules.Sheaves.Functors.Module.HomSheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.CategoryTheory.Sites.Spaces
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.Functors.Module.ExactSupportSections
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Sheaf Hom with exact support along a closed quotient of ringed spaces
+# Sheaf Hom with exact support
 
-Let `i : Z ⟶ X` be a closed quotient morphism of ringed spaces, with kernel ideal
-`ℐ = ker(𝒪_X ⟶ i_* 𝒪_Z)`.  The functor taking an `𝒪_X`-module `F` to the `𝒪_Z`-module whose
-sections over `V ⊆ Z` are the sections of `F` over an open `U ⊆ X` with `U ∩ Z = V` which are
-annihilated by `ℐ` is right adjoint to pushforward.
+Let `i : Z ⟶ X` be a closed embedding of ringed spaces with `𝒪_X ⟶ i_* 𝒪_Z` surjective.
 
 ## Main definitions
 
-* `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.sheafHomExactSupport` is the
-  sheaf Hom functor with exact support.
+In the namespace `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`:
 
-## Main results
-
-* `ClosedQuotientMorphismOfRingedSpaces.modulePushforwardSheafHomExactSupportAdjunction` gives
-  the adjunction with pushforward.
-
-## Implementation notes
-
-The functor is the internal Hom `SheafHom_{𝒪_X}(i_* 𝒪_Z, -)`, which is a module over
-`i_* 𝒪_Z`, followed by the descent equivalence of
-`ClosedQuotientMorphismOfRingedSpaces.moduleDescend`.  The adjunction is then the composite of
-`RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction` — the adjunction of Tag 0A6F, which
-lives in `Preliminaries.SheavesOfModules.Sheaves.Functors.Module.HomSheaf` — with
-`ClosedQuotientMorphismOfRingedSpaces.moduleDescendAdjunction`, using that pushforward of
-modules along `i` is pushforward over `i_* 𝒪_Z` followed by restriction of scalars.
-
-Annihilation by the kernel ideal is sheaf-local: it is required after restriction to every
-smaller open, not merely for the global sections of the ideal on `U`.
-
-`sectionsLocallyAnnihilatedByKernelIdeal` is reserved for the section-level description of
-`sheafHomExactSupport` — that its sections over `V` are the sections of `F` over `i_! V` killed
-by `ℐ` — and has **no consumer yet**: the declarations identifying the two are not available, so
-nothing here ties `sheafHomExactSupport` to the exact-support condition.  A consequence is that
-`ClosedQuotientMorphismOfRingedSpaces.isLocallySurjective`, one of the two defining fields of a
-closed quotient morphism, is used by nothing in the library; the adjunction below needs only
-the closed-embedding field.
+* `sheafHomExactSupport`: the functor from modules on `X` to modules on `Z` given by
+  `SheafHom(i_* 𝒪_Z, -)`.
+* `modulePushforwardSheafHomExactSupportAdjunction`: it is right adjoint to `i_*`.
 
 ## References
 
@@ -69,17 +71,13 @@ namespace ClosedQuotientMorphismOfRingedSpaces
 
 variable (S : ClosedQuotientMorphismOfRingedSpaces.{u})
 
-/-- **Stacks Project, Tag 0A75 (the functor).** The sheaf Hom from `𝒪_Z` with exact support,
-regarded as a functor from `𝒪_X`-modules to `𝒪_Z`-modules.  It is the internal Hom
-`SheafHom_{𝒪_X}(i_* 𝒪_Z, -)`, which is annihilated by the kernel ideal and therefore descends
-to `Z`. -/
+/-- The functor `F ↦ SheafHom(i_* 𝒪_Z, F)` from modules on `X` to modules on `Z`. -/
 @[stacks 0A75 "the functor"]
 noncomputable def sheafHomExactSupport :
     SheafOfModules.{u} (structureSheafRing S.X) ⥤ SheafOfModules.{u} (structureSheafRing S.Z) :=
   homSheaf (structureSheafHom S.i) ⋙ S.moduleDescend
 
-/-- **Stacks Project, Tag 0A75 (adjunction).** Pushforward from a closed quotient ringed
-subspace is left adjoint to sheaf Hom with exact support. -/
+/-- The functor `i_*` is left adjoint to `F ↦ SheafHom(i_* 𝒪_Z, F)`. -/
 @[stacks 0A75 "the adjunction"]
 noncomputable def modulePushforwardSheafHomExactSupportAdjunction :
     modulePushforward S.i ⊣ S.sheafHomExactSupport :=

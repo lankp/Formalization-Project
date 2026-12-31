@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Categories.Monoidal.InternalHomOfDualizable
+public import Preliminaries.Categories.Adjunction.CounitHomExt
+public import Preliminaries.Categories.Monoidal.InternalHomEvaluationBijection
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorComparison
 
 /-!
@@ -14,7 +15,7 @@ public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Tensor
 The part of [GL26, Proposition 5.16] (`prop:ballard_quasi_perfect_involution`) that holds in every
 symmetric monoidal category.  An internal Hom from `K` to `L` is an object `I` with an evaluation
 `e : I ⊗ K ⟶ L` such that `g ↦ g ▷ K ≫ e` is bijective (the hypothesis shape of AxiomMath's
-`Preliminaries.Categories.Monoidal.InternalHomOfDualizable`).  For internal Homs `(I₁, e₁)`
+`Preliminaries.Categories.Monoidal.InternalHomEvaluationBijection`).  For internal Homs `(I₁, e₁)`
 from `E` to `L` and `(I₂, e₂)` from `I₁` to `L`, the biduality morphism is the morphism `ν : E ⟶ I₂`
 with `ν ▷ I₁ ≫ e₂ = β ≫ e₁`: the adjunct of the evaluation of `I₁` after the symmetry.
 
@@ -150,6 +151,11 @@ projection map followed by `G` of the counit tensored with `K`. -/
 def pushPairing (I K : D) : G.obj I ⊗ G.obj K ⟶ G.obj (I ⊗ K) :=
   MonoidalProjectionFormula.projectionFormulaMap adj K (G.obj I) ≫ G.map (adj.counit.app I ▷ K)
 
+/-- `pushPairing` is the projection map followed by the counit. -/
+theorem pushPairing_eq (I K : D) : pushPairing adj I K =
+    MonoidalProjectionFormula.projectionFormulaMap adj K (G.obj I) ≫
+      G.map (adj.counit.app I ▷ K) := rfl
+
 /-- Let `g : Z ⟶ G I` be a morphism with adjoint `F Z ⟶ I`. The pairing `G I ⊗ G K ⟶ G (I ⊗ K)`,
 composed with `g` in the first factor, is the projection map `Z ⊗ G K ⟶ G (F Z ⊗ K)` followed by `G`
 of the adjoint of `g` tensored with `K`. -/
@@ -167,19 +173,14 @@ composed with `x` in the second factor, is the projection map `G I ⊗ L ⟶ G (
 theorem whiskerLeft_pushPairing (I : D) {L : C} {K : D} (x : L ⟶ G.obj K) :
     G.obj I ◁ x ≫ pushPairing adj I K =
       projectionMapRight adj I L ≫ G.map (I ◁ (F.map x ≫ adj.counit.app K)) := by
-  apply MonoidalProjectionFormula.ext_of_counit adj
+  apply DCAG.Adjunction.hom_ext_of_map_comp_counit adj
   simp only [pushPairing, Functor.map_comp, Category.assoc]
   rw [MonoidalProjectionFormula.counit_naturality' adj,
     MonoidalProjectionFormula.map_projectionFormulaMap_comp_counit_assoc]
   have hn : F.map (G.map (I ◁ (F.map x ≫ adj.counit.app K))) ≫ adj.counit.app (I ⊗ K) =
       adj.counit.app (I ⊗ F.obj L) ≫ I ◁ (F.map x ≫ adj.counit.app K) :=
     adj.counit.naturality (I ◁ (F.map x ≫ adj.counit.app K))
-  have hp : F.map (projectionMapRight adj I L) ≫ adj.counit.app (I ⊗ F.obj L) =
-      δ F (G.obj I) L ≫ adj.counit.app I ▷ F.obj L := by
-    have h := (adj.homEquiv (G.obj I ⊗ L) (I ⊗ F.obj L)).symm_apply_apply
-      (δ F (G.obj I) L ≫ adj.counit.app I ▷ F.obj L)
-    rwa [Adjunction.homEquiv_counit] at h
-  rw [hn, reassoc_of% hp, ← δ_natural_right_assoc]
+  rw [hn, map_projectionMapRight_comp_counit_assoc, ← δ_natural_right_assoc]
   congr 1
   rw [← MonoidalCategory.whiskerLeft_comp_assoc]
   exact whisker_exchange (adj.counit.app I) _

@@ -2,13 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/PicardZeroAbelianVariety.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.JacobianOfPicardZero
-public import SchemeTheory.AlgebraicCurves.GenusCurve.BaseChange
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.AlgebraicCurves.GenusCurve.SmoothBaseChange
+public import SchemeTheory.GroupoidSchemes.AbelianVariety
+public import SchemeTheory.MorphismsOfSchemes.Smooth.GeometricallyIrreducible
+public import SchemeTheory.PicardSchemesOfCurves.CurveChowZeroDivisor
+public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.JacobianParametrization
+public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
 
 /-!
 # `Pic⁰` of a curve over an arbitrary field is an abelian variety
@@ -28,15 +33,7 @@ particular this covers the separably closed fields of [Stacks, Tag 0BA0].
   `K` onto whose closed points a connected proper scheme maps is an abelian variety.
 * `DCAG.RigidifiedPicard.exists_comp_abelPowerHom_eq_of_isAlgClosed`: every `K̄`-point of `A`
   comes from a `K̄`-point of `X^n` under the Abel morphism, for `n` at least the genus of `X_{K̄}`.
-* `DCAG.RigidifiedPicard.isAbelianVariety_of_iso_functorZero_field`: **the conclusion**.
-
-## Implementation notes
-
-The argument of `DCAG.RigidifiedPicard.isAbelianVariety_of_iso_functorZero` over an
-algebraically closed field runs through rational points of `A`; here it runs through `K̄`-points,
-so neither a descent nor a base change of `A` is needed. The representation of `Pic⁰` gives the
-class of a `K̄`-point of `A` directly on `X_{K̄}`, where Riemann-Roch and the decomposition of
-divisors into points apply, and closed points of `A` are images of `K̄`-points.
+* `DCAG.RigidifiedPicard.isAbelianVariety_of_iso_functorZero_field`: the conclusion.
 
 ## References
 
@@ -53,11 +50,60 @@ universe u
 
 namespace DCAG.Hilbert
 
-/-- **A Hilbert family over an algebraically closed field point is a sum of points.** Let `X`
-be a separated scheme smooth of relative dimension one over a base `S`, and let `T` be an
-`S`-scheme whose underlying scheme is the spectrum of an algebraically closed field `Ω`. Every
-degree-`d` Hilbert family of `X` over `T` is the sum `[x₁] + ⋯ + [x_d]` of `d` points
-`T ⟶ X`. -/
+/-- A Hilbert family of positive degree over a nonempty scheme is nonempty. -/
+private theorem HilbertFamily.nonempty_subscheme {S : Scheme.{u}} {X T : Over S} {d : ℕ}
+    (Z : HilbertFamily X T (d + 1)) [Nonempty T.left] : Nonempty Z.ideal.subscheme := by
+  have h1 := Z.isFiniteLocallyFreeOfRank
+  obtain ⟨-, hflat, -⟩ :=
+    (DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation
+      (Z.ideal.subschemeι ≫ ((Over.pullback T.hom).obj X).hom)).mp
+      (DCAG.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ (d + 1))
+  by_contra hcon
+  have := not_nonempty_iff.mp hcon
+  have h0 := DCAG.Morphisms.isFiniteLocallyFreeOfRank_zero_of_isEmpty_source
+    (Z.ideal.subschemeι ≫ ((Over.pullback T.hom).obj X).hom)
+  obtain ⟨s⟩ := ‹Nonempty T.left›
+  have e0 := (DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ 0).mp h0 s
+  have e1 := (DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ _).mp h1 s
+  lia
+
+/-- Over an algebraically closed field `Ω`, a nonempty closed subscheme of `X_Ω` contains the graph
+of a point of `X`, for `X` locally of finite type over the base. -/
+private theorem exists_le_pointIdeal {S : Scheme.{u}} (X : Over S)
+    [LocallyOfFiniteType X.hom] {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (g : Spec (.of Ω) ⟶ S)
+    (I : ((Over.pullback (Over.mk g).hom).obj X).left.IdealSheafData) [Nonempty I.subscheme] :
+    ∃ x : Over.mk g ⟶ X, I ≤ pointIdeal X (Over.mk g) x := by
+  set q : ((Over.pullback (Over.mk g).hom).obj X).left ⟶ Spec (.of Ω) := pullback.snd X.hom g
+  have : LocallyOfFiniteType q := inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom g))
+  have := LocallyOfFiniteType.jacobsonSpace (I.subschemeι ≫ q)
+  obtain ⟨w, -, hw⟩ := nonempty_inter_closedPoints (Z := (Set.univ : Set I.subscheme))
+    Set.univ_nonempty isClosed_univ.isLocallyClosed
+  have hz : IsClosed {I.subschemeι w} := by
+    simpa [Set.image_singleton] using I.subschemeι.isClosedEmbedding.isClosedMap _ hw
+  set w' := pointOfClosedPoint q (I.subschemeι w) hz
+  have hw' : w' ≫ q = 𝟙 _ := pointOfClosedPoint_comp _ _ _
+  let x : Over.mk g ⟶ X := Over.homMk (w' ≫ pullback.fst X.hom g) (by
+    change (w' ≫ pullback.fst X.hom g) ≫ X.hom = g
+    rw [Category.assoc, pullback.condition]
+    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ g) hw').trans (Category.id_comp g)))
+  have hx : pointGraph X (Over.mk g) x = w' := by
+    refine pullback.hom_ext (pullback.lift_fst _ _ _) ?_
+    rw [pointGraph, pullback.lift_snd]
+    exact hw'.symm
+  have : IsReduced (Over.mk g).left := inferInstanceAs (IsReduced (Spec (.of Ω)))
+  obtain ⟨g', hg'⟩ := (Scheme.IdealSheafData.exists_lift_subschemeι_iff_range_subset_support
+    I (pointGraph X (Over.mk g) x)).2 (by
+      rintro _ ⟨t, rfl⟩
+      rw [hx, pointOfClosedPoint_apply, ← Scheme.IdealSheafData.range_subschemeι]
+      exact ⟨w, rfl⟩)
+  refine ⟨x, ?_⟩
+  rw [pointIdeal, ← hg']
+  exact I.ker_subschemeι.symm.le.trans (Scheme.Hom.le_ker_comp _ _)
+
+/-- Let `X` be a separated scheme, smooth of relative dimension one over a base `S`, and let `T` be
+an `S`-scheme whose underlying scheme is the spectrum of an algebraically closed field. Every
+Hilbert family of degree `d` of `X` over `T` is the sum `[x₁] + ⋯ + [x_d]` of `d` points `T ⟶ X`
+over `S`. -/
 theorem exists_familyOfPoints_eq_of_isAlgClosed {S : Scheme.{u}} (X : Over S)
     [SmoothOfRelativeDimension 1 X.hom] [IsSeparated X.hom] {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
     (g : Spec (.of Ω) ⟶ S) :
@@ -73,53 +119,9 @@ theorem exists_familyOfPoints_eq_of_isAlgClosed {S : Scheme.{u}} (X : Over S)
     exact HilbertFamily.ideal_eq_top _
   | succ d ih =>
     intro Z
-    set B := ((Over.pullback (Over.mk g).hom).obj X).left
-    set q : B ⟶ Spec (.of Ω) := pullback.snd X.hom g
-    have hq : LocallyOfFiniteType q := inferInstanceAs (LocallyOfFiniteType (pullback.snd X.hom g))
-    have h1 := Z.isFiniteLocallyFreeOfRank
-    obtain ⟨hfin, hflat, -⟩ :=
-      (DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation
-        (Z.ideal.subschemeι ≫ ((Over.pullback (Over.mk g).hom).obj X).hom)).mp
-        (DCAG.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ (d + 1))
-    have hne : Nonempty Z.ideal.subscheme := by
-      by_contra hcon
-      have : IsEmpty Z.ideal.subscheme := not_nonempty_iff.mp hcon
-      have h0 := DCAG.Morphisms.isFiniteLocallyFreeOfRank_zero_of_isEmpty_source
-        (Z.ideal.subschemeι ≫ ((Over.pullback (Over.mk g).hom).obj X).hom)
-      have : Flat (Z.ideal.subschemeι ≫ ((Over.pullback (Over.mk g).hom).obj X).hom) := hflat
-      obtain ⟨s⟩ := (inferInstance : Nonempty (Spec (.of Ω)))
-      have e0 := (DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ 0).mp h0 s
-      have e1 := (DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ _).mp h1 s
-      omega
-    have : JacobsonSpace (Over.mk g).left := inferInstanceAs (JacobsonSpace (Spec (.of Ω)))
-    have := LocallyOfFiniteType.jacobsonSpace
-      (Z.ideal.subschemeι ≫ ((Over.pullback (Over.mk g).hom).obj X).hom)
-    obtain ⟨w, -, hw⟩ := nonempty_inter_closedPoints (Z := (Set.univ : Set Z.ideal.subscheme))
-      Set.univ_nonempty isClosed_univ.isLocallyClosed
-    set z := Z.ideal.subschemeι w
-    have hz : IsClosed {z} := by
-      simpa [Set.image_singleton] using Z.ideal.subschemeι.isClosedEmbedding.isClosedMap _ hw
-    set w' := pointOfClosedPoint q z hz
-    have hw'q : w' ≫ q = 𝟙 _ := pointOfClosedPoint_comp _ _ _
-    let x₀ : Over.mk g ⟶ X := Over.homMk (w' ≫ pullback.fst X.hom g) (by
-      change (w' ≫ pullback.fst X.hom g) ≫ X.hom = g
-      rw [Category.assoc, pullback.condition, ← Category.assoc]
-      change (w' ≫ q) ≫ g = g
-      rw [hw'q, Category.id_comp])
-    have hgraph_eq : pointGraph X (Over.mk g) x₀ = w' := by
-      refine pullback.hom_ext (pullback.lift_fst _ _ _) ?_
-      rw [pointGraph, pullback.lift_snd]
-      exact hw'q.symm
-    have hgraph : Set.range (pointGraph X (Over.mk g) x₀) ⊆ (Z.ideal.support : Set B) := by
-      rintro _ ⟨t, rfl⟩
-      rw [hgraph_eq, pointOfClosedPoint_apply, ← Scheme.IdealSheafData.range_subschemeι]
-      exact ⟨w, rfl⟩
-    have : IsReduced (Over.mk g).left := inferInstanceAs (IsReduced (Spec (.of Ω)))
-    obtain ⟨g', hg'⟩ := (Scheme.IdealSheafData.exists_lift_subschemeι_iff_range_subset_support
-      Z.ideal (pointGraph X (Over.mk g) x₀)).2 hgraph
-    have hle : Z.ideal ≤ pointIdeal X (Over.mk g) x₀ := by
-      rw [pointIdeal, ← hg']
-      exact Z.ideal.ker_subschemeι.symm.le.trans (Scheme.Hom.le_ker_comp _ _)
+    have : Nonempty (Over.mk g).left := inferInstanceAs (Nonempty (Spec (.of Ω)))
+    have := Z.nonempty_subscheme
+    obtain ⟨x₀, hle⟩ := exists_le_pointIdeal X g Z.ideal
     obtain ⟨D', hD'⟩ := exists_familyAddPoint_eq Z x₀ hle
     obtain ⟨x', hx'⟩ := ih D'
     refine ⟨Fin.cons x₀ x', HilbertFamily.ext ?_⟩
@@ -131,10 +133,9 @@ end DCAG.Hilbert
 
 namespace AlgebraicGeometry
 
-/-- **A closed point of a scheme locally of finite type over a field is the image of a geometric
-point over the algebraic closure.** If `q : Y ⟶ Spec K` is locally of finite type and `y` is a
-closed point of `Y`, there is a morphism `b : Spec K̄ ⟶ Y` over `Spec K` whose image is `y`:
-the residue field `κ(y)` is finite over `K`, so it embeds into `K̄` over `K`. -/
+/-- Let `Y` be a scheme locally of finite type over a field `K`, and let `y` be a closed point of
+`Y`. There is a morphism `Spec K̄ ⟶ Y` over `Spec K` whose image is `y`, where `K̄` is the algebraic
+closure of `K`. -/
 theorem exists_algebraicClosure_point_of_isClosed {K : Type u} [Field K] {Y : Scheme.{u}}
     (q : Y ⟶ Spec (.of K)) [LocallyOfFiniteType q] (y : Y) (hy : IsClosed {y}) :
     ∃ b : Spec (.of (AlgebraicClosure K)) ⟶ Y,
@@ -160,9 +161,9 @@ theorem exists_algebraicClosure_point_of_isClosed {K : Type u} [Field K] {Y : Sc
   · obtain ⟨p⟩ := (inferInstance : Nonempty (Spec (.of (AlgebraicClosure K))))
     exact ⟨p, by rw [Scheme.Hom.comp_apply, Scheme.fromSpecResidueField_apply]⟩
 
-/-- **A morphism from a universally closed scheme whose image contains every closed point is
-surjective**, when the target is separated and locally of finite type over a field: the image is
-closed and the target is a Jacobson space. -/
+/-- Let `Y` be universally closed over a field `K`, and let `A` be separated and locally of finite
+type over `K`. A morphism `Y ⟶ A` over `K` whose image contains every closed point of `A` is
+surjective. -/
 theorem surjective_of_closedPoints_subset_range {K : Type u} [Field K] {Y A : Scheme.{u}}
     (p : Y ⟶ Spec (.of K)) (q : A ⟶ Spec (.of K)) [UniversallyClosed p] [IsSeparated q]
     [LocallyOfFiniteType q] (α : Y ⟶ A) (hα : α ≫ q = p)
@@ -171,14 +172,15 @@ theorem surjective_of_closedPoints_subset_range {K : Type u} [Field K] {Y A : Sc
   have : UniversallyClosed α := UniversallyClosed.of_comp_of_isSeparated α q
   have := LocallyOfFiniteType.jacobsonSpace q
   have hclosed : IsClosed (Set.range α) := α.isClosedMap.isClosed_range
-  refine ⟨fun x => ?_⟩
+  refine ⟨fun x ↦ ?_⟩
   by_contra hx
   obtain ⟨z, hz, hzc⟩ := nonempty_inter_closedPoints (Z := (Set.range α)ᶜ) ⟨x, hx⟩
     hclosed.isOpen_compl.isLocallyClosed
   exact hz (h z hzc)
 
-/-- **A smooth group scheme over a field covered on closed points by a connected proper scheme
-is an abelian variety.** -/
+/-- Let `A` be a smooth group scheme over a field `K`, and let `Y` be a connected scheme, proper
+over `K`. If a morphism `Y ⟶ A` over `K` has every closed point of `A` in its image, then `A` is an
+abelian variety. -/
 theorem isAbelianVariety_of_closedPoints_subset_range {K : Type u} [Field K]
     (A : Grp (Over (Spec (.of K)))) [Smooth A.X.hom] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of K))
     [IsProper p] [ConnectedSpace Y] (α : Y ⟶ A.X.left) (hα : α ≫ A.X.hom = p)
@@ -219,12 +221,10 @@ variable {K : Type u} [Field K] {X : Scheme.{u}} (f : X ⟶ Spec (.of K))
   (σ : Spec (.of K) ⟶ X) (hσ : σ ≫ f = 𝟙 _)
   {A : Grp (Over (Spec (.of K)))} (e : CategoryTheory.yonedaGrp.obj A ≅ functorZero f hdim σ hσ)
 
-/-- **The Abel morphism hits every point over an algebraically closed field.** Let `Ω` be an
-algebraically closed field with a morphism `g : Spec Ω ⟶ Spec K`, and let `n` be at least the
-genus of `X_Ω`. Every `Ω`-point of `A` over `K` is the image under the Abel morphism `X^n ⟶ A` of
-an `Ω`-point of `X^n`: it classifies a class `c` of degree zero on `X_Ω`, Riemann-Roch writes
-`c + n[σ]` as the class of an effective divisor of degree `n`, and that divisor is a sum of `n`
-points over `Ω` because `Ω` is algebraically closed. -/
+/-- Let `Ω` be an algebraically closed field with a morphism `Spec Ω ⟶ Spec K` such that `X_Ω` is
+integral, of dimension at most one, with `Γ(X_Ω, 𝒪) = Ω`, and let `n` be at least the genus of
+`X_Ω`. Every `Ω`-point of `A` over `K` is the image of an `Ω`-point of `X^n` under the Abel morphism
+`X^n ⟶ A`. -/
 theorem exists_comp_abelPowerHom_eq_of_isAlgClosed {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
     (g : Spec (.of Ω) ⟶ Spec (.of K)) [IsIntegral (bc f (Over.mk g))]
     [IsIso ((Scheme.ΓSpecIso (.of Ω)).inv ≫ (bcProj f (Over.mk g)).appTop)]
@@ -243,31 +243,28 @@ theorem exists_comp_abelPowerHom_eq_of_isAlgClosed {Ω : Type u} [Field Ω] [IsA
     rwa [degree_apply, hxc,
       relativeInvertibleDegreeHomAt_eq_invertibleCurveDegreeHom π₀ hdim' hdim₀] at h
   set E : DCAG.Picard.ofScheme (bc f (Over.mk g)) :=
-    DCAG.Hilbert.abelClass (DCAG.Hilbert.familyOfPoints (Over.mk f) (Over.mk g)
-      fun _ : Fin n => sectionPoint f σ hσ (Over.mk g))
+    DCAG.Hilbert.HilbertFamily.picardClass (DCAG.Hilbert.familyOfPoints (Over.mk f) (Over.mk g)
+      fun _ : Fin n ↦ sectionPoint f σ hσ (Over.mk g))
   have hE : invertibleCurveDegreeHom Ω π₀ hdim₀ E = n := by
     rw [← relativeInvertibleDegreeHomAt_eq_invertibleCurveDegreeHom π₀ hdim' hdim₀ t]
     exact relativeInvertibleDegreeHomAt_abelClass_familyOfPoints f hdim (Over.mk g) _ t
-  have hdeg : (genus π₀ : ℤ) ≤ invertibleCurveDegreeHom Ω π₀ hdim₀ (c + E) := by
-    rw [map_add, hc, hE, zero_add]
-    exact_mod_cast hn
-  obtain ⟨D, hD, d, hrank, hd, hclass⟩ :=
-    exists_isEffectiveCartierDivisor_picardClass_eq Ω π₀ hdim₀ (c + E) hdeg
-  have hdn : d = n := by
-    rw [map_add, hc, hE, zero_add] at hd
-    exact_mod_cast hd
+  have hcE : invertibleCurveDegreeHom Ω π₀ hdim₀ (c + E) = n := by rw [map_add, hc, hE, zero_add]
+  obtain ⟨D, hD, d, hrank, hd, hclass⟩ := exists_isEffectiveCartierDivisor_picardClass_eq Ω π₀
+    hdim₀ (c + E) (by rw [hcE]; exact_mod_cast hn)
+  have hdn : d = n := by exact_mod_cast hd.trans hcE
   let Z : DCAG.Hilbert.HilbertFamily (Over.mk f) (Over.mk g) n := ⟨D, hdn ▸ hrank⟩
   obtain ⟨x, hx⟩ := DCAG.Hilbert.exists_familyOfPoints_eq_of_isAlgClosed (Over.mk f) g n Z
   refine ⟨Pi.lift x, (representedClass_injective f hdim σ hσ e (Over.mk g)) ?_⟩
   rw [representedClass_comp, abelPowerHom, representedClass_classifyingHom,
     AddEquiv.apply_symm_apply, schemePullbackClass_bcMap_abelPowerClass f σ hσ n]
   simp only [Pi.lift_comp_π]
-  rw [hx, show DCAG.Hilbert.abelClass Z = c + E from hclass]
+  rw [hx, show DCAG.Hilbert.HilbertFamily.picardClass Z = c + E from hclass]
   exact add_sub_cancel_right c E
 
 omit [IsProper f] [SmoothOfRelativeDimension 1 f] in
-/-- The base change of a smooth geometrically irreducible curve to a field is integral. -/
-theorem isIntegral_bc_spec [Smooth f] [GeometricallyIrreducible f] {Ω : Type u} [Field Ω]
+/-- The base change of a smooth and geometrically irreducible scheme over a field to an extension
+field is integral. -/
+theorem isIntegral_baseChange_field [Smooth f] [GeometricallyIrreducible f] {Ω : Type u} [Field Ω]
     (g : Spec (.of Ω) ⟶ Spec (.of K)) : IsIntegral (bc f (Over.mk g)) := by
   have := geometricallyIntegral_bcProj f g
   have : Subsingleton (Over.mk g).left := inferInstanceAs (Subsingleton (Spec (.of Ω)))
@@ -275,35 +272,25 @@ theorem isIntegral_bc_spec [Smooth f] [GeometricallyIrreducible f] {Ω : Type u}
   exact GeometricallyIntegral.isIntegral_of_subsingleton (bcProj f (Over.mk g))
 
 omit [SmoothOfRelativeDimension 1 f] in
-/-- The global functions on the base change of a proper smooth geometrically irreducible curve
-to a field are the constants (Tag 0BUG). -/
-theorem isIso_globalSections_bc_spec [Smooth f] [GeometricallyIrreducible f] {Ω : Type u}
+/-- Let `X` be a proper, smooth and geometrically irreducible scheme over a field `K`. The global
+functions on the base change of `X` to a field `Ω` over `K` are `Ω` ([Stacks, Tag 0BUG]). -/
+theorem isIso_globalSections_baseChange_field [Smooth f] [GeometricallyIrreducible f] {Ω : Type u}
     [Field Ω] (g : Spec (.of Ω) ⟶ Spec (.of K)) :
     IsIso ((Scheme.ΓSpecIso (.of Ω)).inv ≫ (bcProj f (Over.mk g)).appTop) := by
   have := geometricallyIntegral_bcProj f g
   exact isIso_globalSections_of_geometricallyIntegral Ω _
 
 include e in
-/-- **`Pic⁰` of a smooth proper curve over a field is an abelian variety.** Let `X` be a proper
-smooth geometrically irreducible curve over a field `K` with a rational point `σ`, and let `A` be
-a group scheme over `K`, smooth over `K`, representing the degree-zero rigidified Picard functor
-`Pic⁰_{X/K,σ}`. Then `A` is an abelian variety.
-
-With `n` the genus of `X_{K̄}`, the Abel morphism `X^n ⟶ A` is proper because `X^n` is proper and
-`A` separated, and its image contains every closed point of `A`: such a point is the image of a
-`K̄`-point of `A` (`AlgebraicGeometry.exists_algebraicClosure_point_of_isClosed`), and every
-`K̄`-point of `A` comes from a `K̄`-point of `X^n` by Riemann-Roch on `X_{K̄}`
-(`exists_comp_abelPowerHom_eq_of_isAlgClosed`). So `A` is the image of the connected proper
-scheme `X^n`, hence proper and connected, and it is geometrically reduced because it is
-smooth. -/
-@[sga "6 XII 1.2" "special case", sga "7 IX 12.1.11" "partial"]
+/-- Let `X` be a proper, smooth and geometrically irreducible curve over a field `K` with a rational
+point `σ`, and let `A` be a smooth group scheme over `K` representing the degree-zero rigidified
+Picard functor `Pic⁰_{X/K,σ}`. Then `A` is an abelian variety. -/
 theorem isAbelianVariety_of_iso_functorZero_field [Smooth f] [GeometricallyIrreducible f]
     (hdimX : topologicalKrullDim X ≤ 1) [Smooth A.X.hom] :
     AlgebraicGeometry.IsAbelianVariety K A.X := by
   set g : Spec (.of (AlgebraicClosure K)) ⟶ Spec (.of K) :=
     Spec.map (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K)))
-  have := isIntegral_bc_spec f g
-  have := isIso_globalSections_bc_spec f g
+  have := isIntegral_baseChange_field f g
+  have := isIso_globalSections_baseChange_field f g
   have hdim₀ : topologicalKrullDim (bc f (Over.mk g)) ≤ 1 :=
     (topologicalKrullDim_baseChange K (AlgebraicClosure K) (pullback.fst f g) (pullback.snd f g) f
       (IsPullback.of_hasPullback f g)).trans_le hdimX
@@ -314,13 +301,13 @@ theorem isAbelianVariety_of_iso_functorZero_field [Smooth f] [GeometricallyIrred
   have : GeometricallyIrreducible (Over.mk f).hom := inferInstanceAs (GeometricallyIrreducible f)
   have : IsIntegral (fibrePower f n).left := DCAG.Scheme.isIntegral_fibrePower (Over.mk f) n
   refine isAbelianVariety_of_closedPoints_subset_range A (fibrePower f n).hom
-    (abelPowerHom f hdim σ hσ e n).left (Over.w _) fun a ha => ?_
+    (abelPowerHom f hdim σ hσ e n).left (Over.w _) fun a ha ↦ ?_
   obtain ⟨b, hb, p, rfl⟩ := exists_algebraicClosure_point_of_isClosed A.X.hom a ha
   obtain ⟨y, hy⟩ := exists_comp_abelPowerHom_eq_of_isAlgClosed f hdim σ hσ e g hdim₀ n le_rfl
     (Over.homMk b hb)
   refine ⟨y.left p, ?_⟩
   simpa only [Over.comp_left, Scheme.Hom.comp_apply, Over.homMk_left] using
-    congrArg (fun m => m.left p) hy
+    congrArg (fun m ↦ m.left p) hy
 
 end Field
 

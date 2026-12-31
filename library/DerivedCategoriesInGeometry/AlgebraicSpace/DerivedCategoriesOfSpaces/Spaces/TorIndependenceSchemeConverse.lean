@@ -2,16 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TorIndependenceSchemeConverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricEvaluationRepresentable
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.TorIndependenceChartModels
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PrimeResidueFieldSite
-public import Preliminaries.MoreOnAlgebra.Tor.IndependenceEvaluation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceDescent
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 
 /-!
 # Tor independence of algebraic spaces gives Tor independence of a diagram of schemes
@@ -23,73 +26,21 @@ U ⟶ W ⟵ V
 X ⟶ B ⟵ Y
 ```
 with `U`, `V`, `W` schemes, étale vertical arrows, `W ⟶ B` surjective and `U`, `V` étale and
-surjective over the fibre products, in which `U` and `V` are Tor independent over `W` *in the
-sense of Stacks 08IA*, that is on their ordinary local rings.  That condition implies condition
-(1) — Tor independence of `X` and `Y` over `B` on étale local rings — by
-`AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`.  This file proves the
-converse: condition (1) implies condition (4).
+surjective over the fibre products, in which `U` and `V` are Tor independent over `W` *in the sense
+of Stacks 08IA*, that is on their ordinary local rings. That condition implies condition (1) — Tor
+independence of `X` and `Y` over `B` on étale local rings — by
+`AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`. Conversely, condition (1)
+implies condition (4).
 
 The diagram is the atlas tower: a scheme chart `W ⟶ B` of the base, then scheme charts of the
-two fibre products `X ×_B W` and `Y ×_B W`.  Over such a diagram condition (2) of Stacks 08IQ
-gives Tor independence of the three *étale* local rings, and the work is to deduce Tor
-independence of the ordinary local rings.  By Stacks 0FXV that is a question about the rings of
-sections over a triple of affine opens, and by Stacks 08HX about the localizations of
-`Tor_i^{Γ(W, W')}(Γ(U, U'), Γ(V, V'))` at every prime `𝔰` of `Γ(U, U') ⊗_{Γ(W, W')} Γ(V, V')`.
-The prime `𝔰` produces an algebraically closed field `Ω` — an algebraic closure of its residue
-field, in the site by Stacks 000R — and a pair of geometric points of `U` and `V` over `Ω` with
-the same image in `W`, namely the morphisms of schemes `Spec Ω ⟶ U`, `Spec Ω ⟶ V` that the two
-evaluations `Γ(U, U') → Ω` and `Γ(V, V') → Ω` define.  Tor independence of the étale local rings
-at that pair, descended to the `Type u` models of
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.TorIndependenceChartModels`, is then fed to
-Stacks 08HW
-through `RingTheory.TorIndependence.subsingleton_localizedModule_torObj_of_eval`: the three
-models are flat lifts of the three rings of sections, and `𝔰` is the contraction of the kernel of
-the evaluation of the models in `Ω`.
+two fibre products `X ×_B W` and `Y ×_B W`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.torIndependent_scheme_of_torIndependent_yoneda`: Tor independence of
-  two representable algebraic spaces over a third, Stacks 08IP, gives Tor independence of the
-  three schemes in the sense of Stacks 08IA.  This is the converse of
+* `AlgebraicGeometry.Space.torIndependent_scheme_of_torIndependent_yoneda`: Tor independence of two
+  representable algebraic spaces over a third, Stacks 08IP, gives Tor independence of the three
+  schemes in the sense of Stacks 08IA. This is the converse of
   `AlgebraicGeometry.Space.torIndependent_yoneda_of_torIndependent_scheme`.
-
-## Implementation notes
-
-The three evaluations `Γ(U, U') → Ω`, `Γ(V, V') → Ω`, `Γ(W, W') → Ω` are the composites of the
-evaluation `ε` of the tensor product with the two inclusions and with the structure map; the
-three morphisms of schemes they define agree over `W` because the two composites
-`Γ(W, W') → Γ(U, U') → Ω` and `Γ(W, W') → Γ(V, V') → Ω` are both `ε ∘ algebraMap`, which is
-`AlgebraicGeometry.IsAffineOpen.SpecMap_appLE_fromSpec` away from the agreement of the two
-morphisms.  Both geometric points are taken over the *same* structure morphism to the base, so
-their images in `W` are literally the geometric point of the common composite and no transport
-along an equality of structure morphisms appears; see
-`AlgebraicGeometry.Space.geometricPointOfSpecHom`.
-
-The asymmetry that remains is that the two models of the étale local ring of the base — one at
-the image of the first point, one at the image of the second — are two different rings, equal
-only propositionally.  The whole comparison is run over the first of them, and the flatness of
-the second factor is transported along
-`AlgebraicGeometry.Space.yonedaChartSHCongrEquiv` by
-`RingHom.Flat.tensorProduct_lift_congr_base`.  Transporting the *type* instead is not available:
-the two are equal by `congrArg` of an equality of geometric points, and such an equality of
-types cannot be substituted.
-
-The proof is split into three steps so that no single declaration carries the whole instance
-burden: `subsingleton_localizedModule_torObj_of_evalHoms` takes the three morphisms of schemes
-and the two evaluation identities as hypotheses and does the algebra,
-`subsingleton_localizedModule_torObj_of_evalRingHom` builds those morphisms from the evaluation,
-and `AlgebraicGeometry.Space.torIndependent_scheme_of_torIndependent_yoneda` builds the field
-and the evaluation from the prime.
-
-## References
-
-* [Stacks Project, Tag 08IQ](https://stacks.math.columbia.edu/tag/08IQ)
-* [Stacks Project, Tag 08IA](https://stacks.math.columbia.edu/tag/08IA)
-* [Stacks Project, Tag 08IP](https://stacks.math.columbia.edu/tag/08IP)
-* [Stacks Project, Tag 08HW](https://stacks.math.columbia.edu/tag/08HW)
-* [Stacks Project, Tag 08HX](https://stacks.math.columbia.edu/tag/08HX)
-* [Stacks Project, Tag 0FXV](https://stacks.math.columbia.edu/tag/0FXV)
-* [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 -/
 
 @[expose] public noncomputable section
@@ -115,15 +66,281 @@ private theorem geometricEval_etaleLocalRingMap_yoneda {U₀ W₀ : BigFppfOver 
     (etaleLocalRingMap_isEtaleLocalRingMap (isAlgebraicSpace_yoneda B S hS U₀)
       (yoneda.map uw) ubar)) y
 
-/-- **The vanishing of Stacks 08HX at a prime realized by a pair of geometric points.**  Given
-morphisms of schemes `σU : Spec Ω ⟶ U`, `σV : Spec Ω ⟶ V` over a common structure morphism to
-the base whose composites into `W` agree, landing in the three affine opens and restricting
-sections to the two halves of an evaluation `ε` of the tensor product, the localization of
-`Tor_i^{Γ(W, W')}(Γ(U, U'), Γ(V, V'))` at the kernel of `ε` vanishes.
+section Sections
 
-The two morphisms are the two geometric points at which Tor independence of the étale local
-rings is read; the three `Type u` models of those rings are flat lifts of the three rings of
-sections by Stacks 08HV, and Stacks 08HW descends the vanishing. -/
+variable {U₀ V₀ W₀ : BigFppfOver B S hS}
+
+/-- The map from the sections over an open neighborhood of a geometric point of a representable
+space to the model of the étale local ring there. -/
+private def sectionsToChartSH (x : GeometricPoint B S hS (yoneda.obj U₀))
+    {U' : (siteScheme B S hS U₀).Opens}
+    (hx : chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ x) ∈ U') :
+    ↥Γ(siteScheme B S hS U₀, U') →+* yonedaChartSH B S hS U₀ x :=
+  (algebraMap ↥(yonedaChartLocalRing B S hS U₀ x) (yonedaChartSH B S hS U₀ x)).comp
+    ((siteScheme B S hS U₀).presheaf.germ U' _ hx).hom
+
+/-- The map of the models of the étale local rings along a morphism is local. -/
+private theorem isLocalHom_algebraMap_yonedaChartSH (g : U₀ ⟶ W₀)
+    (x : GeometricPoint B S hS (yoneda.obj U₀)) :
+    letI := yonedaChartSHAlgebra B S hS g x
+    IsLocalHom (algebraMap (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map g) x))
+      (yonedaChartSH B S hS U₀ x)) := by
+  let := yonedaChartSHAlgebra B S hS g x
+  have := isLocalRing_etaleLocalRing B S hS _ (isAlgebraicSpace_yoneda B S hS U₀) x
+  have := isLocalRing_etaleLocalRing B S hS _ (isAlgebraicSpace_yoneda B S hS W₀)
+    (geometricPointMap (yoneda.map g) x)
+  have : IsLocalHom
+      (yonedaChartSHEquiv B S hS W₀ (geometricPointMap (yoneda.map g) x)).toRingHom :=
+    isLocalHom_toRingHom (yonedaChartSHEquiv B S hS W₀ (geometricPointMap (yoneda.map g) x))
+  have : IsLocalHom (yonedaChartSHEquiv B S hS U₀ x).symm.toRingHom := 
+    isLocalHom_toRingHom (yonedaChartSHEquiv B S hS U₀ x).symm
+  have := isLocalHom_etaleLocalRingMap B S hS (isAlgebraicSpace_yoneda B S hS U₀)
+    (isAlgebraicSpace_yoneda B S hS W₀) (yoneda.map g) x
+  exact RingHom.isLocalHom_comp _ _
+
+/-- The map from sections to the model of the étale local ring is flat. -/
+private theorem flat_sectionsToChartSH (x : GeometricPoint B S hS (yoneda.obj U₀))
+    {U' : (siteScheme B S hS U₀).Opens} (hU' : IsAffineOpen U')
+    (hx : chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ x) ∈ U') :
+    (sectionsToChartSH B S hS x hx).Flat :=
+  letI := (sectionsToChartSH B S hS x hx).toAlgebra
+  flat_algebraMap_yonedaChartSH B S hS U₀ x hU' hx fun _ ↦ rfl
+
+variable (g : U₀ ⟶ W₀) (x : GeometricPoint B S hS (yoneda.obj U₀))
+  {U' : (siteScheme B S hS U₀).Opens} {W' : (siteScheme B S hS W₀).Opens}
+  (hUW : U' ≤ (BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ W')
+  (hx : chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ x) ∈ U')
+  [Algebra ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')]
+  (halg : ∀ r, algebraMap ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U') r =
+    (((BigFppfOver.toScheme B S hS).map g).appLE W' U' hUW).hom r)
+
+include halg in
+/-- The maps from sections to the models of the étale local rings commute with those along `g`. -/
+private theorem algebraMap_sectionsToChartSH (r : ↥Γ(siteScheme B S hS W₀, W')) :
+    letI := yonedaChartSHAlgebra B S hS g x
+    sectionsToChartSH B S hS x hx (algebraMap ↥Γ(siteScheme B S hS W₀, W')
+        ↥Γ(siteScheme B S hS U₀, U') r) =
+      algebraMap (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map g) x))
+        (yonedaChartSH B S hS U₀ x) (sectionsToChartSH B S hS (geometricPointMap (yoneda.map g) x)
+          (hUW hx) r) :=
+  Eq.trans
+    (congrArg (algebraMap ↥(yonedaChartLocalRing B S hS U₀ x) (yonedaChartSH B S hS U₀ x))
+      ((congrArg ((siteScheme B S hS U₀).presheaf.germ U' _ hx).hom (halg r)).trans
+        (germ_stalkMap_appLE_apply ((BigFppfOver.toScheme B S hS).map g) hUW hx r).symm))
+    (algebraMap_yonedaChartSH_comp B S hS g x _).symm
+
+include halg in
+/-- **Flatness at a geometric point.** For `Γ(W, W') ⟶ Γ(U, U')`, the map from the tensor product of
+`Γ(U, U')` with the model of the étale local ring of `W` to that of `U` is flat. -/
+private theorem flat_lift_sectionsToChartSH (hU' : IsAffineOpen U') (hW' : IsAffineOpen W') :
+    letI := yonedaChartSHAlgebra B S hS g x
+    letI := (sectionsToChartSH B S hS (geometricPointMap (yoneda.map g) x) (hUW hx)).toAlgebra
+    letI := (sectionsToChartSH B S hS x hx).toAlgebra
+    letI := ((sectionsToChartSH B S hS x hx).comp (algebraMap ↥Γ(siteScheme B S hS W₀, W')
+      ↥Γ(siteScheme B S hS U₀, U'))).toAlgebra
+    haveI : IsScalarTower ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')
+      (yonedaChartSH B S hS U₀ x) := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+    haveI : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
+        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map g) x))
+        (yonedaChartSH B S hS U₀ x) :=
+      IsScalarTower.of_algebraMap_eq (algebraMap_sectionsToChartSH B S hS g x hUW hx halg)
+    RingHom.Flat (Algebra.TensorProduct.lift
+      (IsScalarTower.toAlgHom ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')
+        (yonedaChartSH B S hS U₀ x))
+      (IsScalarTower.toAlgHom ↥Γ(siteScheme B S hS W₀, W')
+        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map g) x))
+        (yonedaChartSH B S hS U₀ x)) fun _ _ ↦ Commute.all _ _).toRingHom := by
+  have := isLocalHom_algebraMap_yonedaChartSH B S hS g x
+  let := yonedaChartSHAlgebra B S hS g x
+  let := (sectionsToChartSH B S hS (geometricPointMap (yoneda.map g) x) (hUW hx)).toAlgebra
+  let := (sectionsToChartSH B S hS x hx).toAlgebra
+  let := ((sectionsToChartSH B S hS x hx).comp (algebraMap ↥Γ(siteScheme B S hS W₀, W')
+    ↥Γ(siteScheme B S hS U₀, U'))).toAlgebra
+  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')
+    (yonedaChartSH B S hS U₀ x) := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
+      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map g) x))
+      (yonedaChartSH B S hS U₀ x) :=
+    IsScalarTower.of_algebraMap_eq (algebraMap_sectionsToChartSH B S hS g x hUW hx halg)
+  exact flat_tensorProduct_lift_yonedaChart B S hS g x hU' hW' hUW hx halg (fun _ ↦ rfl)
+    (fun _ ↦ rfl)
+
+end Sections
+
+section Points
+
+variable {U₀ V₀ W₀ : BigFppfOver B S hS} (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
+  {ubar : GeometricPoint B S hS (yoneda.obj U₀)} {vbar : GeometricPoint B S hS (yoneda.obj V₀)}
+  (hpt : geometricPointMap (yoneda.map uw) ubar = geometricPointMap (yoneda.map vw) vbar)
+  {U' : (siteScheme B S hS U₀).Opens} {V' : (siteScheme B S hS V₀).Opens}
+  {W' : (siteScheme B S hS W₀).Opens}
+  (hUW : U' ≤ (BigFppfOver.toScheme B S hS).map uw ⁻¹ᵁ W')
+  (hVW : V' ≤ (BigFppfOver.toScheme B S hS).map vw ⁻¹ᵁ W')
+  (hu : chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ ubar) ∈ U')
+  (hv : chartPoint B S hS (yoneda.obj V₀) (yonedaIdentityNeighborhood V₀ vbar) ∈ V')
+  [Algebra ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')]
+  (halgV : ∀ r, algebraMap ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V') r =
+    (((BigFppfOver.toScheme B S hS).map vw).appLE W' V' hVW).hom r)
+
+omit [Algebra ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')] in
+/-- The maps from sections to the two models of the étale local ring at one point agree. -/
+private theorem yonedaChartSHCongrEquiv_sectionsToChartSH (r : ↥Γ(siteScheme B S hS W₀, W')) :
+    yonedaChartSHCongrEquiv B S hS uw vw hpt
+        (sectionsToChartSH B S hS (geometricPointMap (yoneda.map uw) ubar) (hUW hu) r) =
+      sectionsToChartSH B S hS (geometricPointMap (yoneda.map vw) vbar) (hVW hv) r := by
+  have h₁ : yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map uw) ubar) =
+      yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map vw) vbar) :=
+    congrArg (fun z : GeometricPoint B S hS (yoneda.obj W₀) ↦
+      (show CommRingCat.{u} from yonedaChartLocalRing B S hS W₀ z)) hpt
+  have h₂ : ((BigFppfOver.toScheme B S hS).map uw).base
+        (chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ ubar)) =
+      ((BigFppfOver.toScheme B S hS).map vw).base
+        (chartPoint B S hS (yoneda.obj V₀) (yonedaIdentityNeighborhood V₀ vbar)) :=
+    congrArg (fun z : GeometricPoint B S hS (yoneda.obj W₀) ↦
+      (show ↥(siteScheme B S hS W₀) from
+        chartPoint B S hS (yoneda.obj W₀) (yonedaIdentityNeighborhood W₀ z))) hpt
+  exact (yonedaChartSHCongrEquiv_algebraMap B S hS uw vw hpt h₁
+    (((siteScheme B S hS W₀).presheaf.germ W' _ (hUW hu)).hom r)).trans
+      (congrArg (algebraMap
+        ↥(yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
+        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar)))
+        (eqToHom_stalk_germ h₂ (hUW hu) (hVW hv) r))
+
+include halgV in
+/-- `algebraMap_sectionsToChartSH` for `vw`, with the étale local ring of `W` taken at the image of
+the geometric point of `U`. -/
+private theorem algebraMap_sectionsToChartSH_congr (r : ↥Γ(siteScheme B S hS W₀, W')) :
+    letI := yonedaChartSHAlgebraCongr B S hS uw vw hpt
+    sectionsToChartSH B S hS vbar hv (algebraMap ↥Γ(siteScheme B S hS W₀, W')
+        ↥Γ(siteScheme B S hS V₀, V') r) =
+      algebraMap (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
+        (yonedaChartSH B S hS V₀ vbar)
+        (sectionsToChartSH B S hS (geometricPointMap (yoneda.map uw) ubar) (hUW hu) r) :=
+  (algebraMap_sectionsToChartSH B S hS vw vbar hVW hv halgV r).trans
+    ((congrArg (_ : _ →+* _) (yonedaChartSHCongrEquiv_sectionsToChartSH B S hS uw vw hpt hUW hVW hu
+      hv r).symm).trans (algebraMap_yonedaChartSHCongrEquiv B S hS uw vw hpt _))
+
+include halgV in
+/-- `flat_lift_sectionsToChartSH` for `vw`, with the étale local ring of `W` taken at the image of
+the geometric point of `U`. -/
+private theorem flat_lift_sectionsToChartSH_congr (hV' : IsAffineOpen V') (hW' : IsAffineOpen W') :
+    letI := yonedaChartSHAlgebraCongr B S hS uw vw hpt
+    letI := (sectionsToChartSH B S hS (geometricPointMap (yoneda.map uw) ubar) (hUW hu)).toAlgebra
+    letI := (sectionsToChartSH B S hS vbar hv).toAlgebra
+    letI := ((sectionsToChartSH B S hS vbar hv).comp (algebraMap ↥Γ(siteScheme B S hS W₀, W')
+      ↥Γ(siteScheme B S hS V₀, V'))).toAlgebra
+    haveI : IsScalarTower ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')
+      (yonedaChartSH B S hS V₀ vbar) := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+    haveI : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
+        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
+        (yonedaChartSH B S hS V₀ vbar) := IsScalarTower.of_algebraMap_eq
+      (algebraMap_sectionsToChartSH_congr B S hS uw vw hpt hUW hVW hu hv halgV)
+    RingHom.Flat (Algebra.TensorProduct.lift
+      (IsScalarTower.toAlgHom ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')
+        (yonedaChartSH B S hS V₀ vbar))
+      (IsScalarTower.toAlgHom ↥Γ(siteScheme B S hS W₀, W')
+        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
+        (yonedaChartSH B S hS V₀ vbar)) fun _ _ ↦ Commute.all _ _).toRingHom := by
+  let := yonedaChartSHAlgebra B S hS vw vbar
+  let := (sectionsToChartSH B S hS (geometricPointMap (yoneda.map vw) vbar) (hVW hv)).toAlgebra
+  let := (sectionsToChartSH B S hS vbar hv).toAlgebra
+  let := ((sectionsToChartSH B S hS vbar hv).comp (algebraMap ↥Γ(siteScheme B S hS W₀, W')
+    ↥Γ(siteScheme B S hS V₀, V'))).toAlgebra
+  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
+      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
+      (yonedaChartSH B S hS V₀ vbar) :=
+    IsScalarTower.of_algebraMap_eq (algebraMap_sectionsToChartSH B S hS vw vbar hVW hv halgV)
+  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')
+    (yonedaChartSH B S hS V₀ vbar) := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  let := yonedaChartSHAlgebraCongr B S hS uw vw hpt
+  let := (sectionsToChartSH B S hS (geometricPointMap (yoneda.map uw) ubar) (hUW hu)).toAlgebra
+  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
+      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
+      (yonedaChartSH B S hS V₀ vbar) := IsScalarTower.of_algebraMap_eq
+    (algebraMap_sectionsToChartSH_congr B S hS uw vw hpt hUW hVW hu hv halgV)
+  exact RingHom.Flat.tensorProduct_lift_congr_base (yonedaChartSHCongrEquiv B S hS uw vw hpt)
+    (yonedaChartSHCongrEquiv_sectionsToChartSH B S hS uw vw hpt hUW hVW hu hv)
+    (algebraMap_yonedaChartSHCongrEquiv B S hS uw vw hpt)
+    (flat_lift_sectionsToChartSH B S hS vw vbar hVW hv halgV hV' hW')
+
+end Points
+
+/-- `RingTheory.TorIndependence.subsingleton_localizedModule_torObj_of_eval` for ring maps
+`ρ : R ⟶ R'`, `α : A ⟶ A'` and `γ : C ⟶ C'` and two evaluations which agree on `R'`. -/
+private theorem subsingleton_localizedModule_torObj_of_ringHom {R A C R' A' C' Ω : Type u}
+    [CommRing R] [CommRing A] [CommRing C] [CommRing R'] [CommRing A'] [CommRing C'] [Field Ω]
+    [Algebra R A] [Algebra R C] [Algebra R' A'] [Algebra R' C'] (ρ : R →+* R') (α : A →+* A')
+    (γ : C →+* C') (hα : ∀ r, α (algebraMap R A r) = algebraMap R' A' (ρ r))
+    (hγ : ∀ r, γ (algebraMap R C r) = algebraMap R' C' (ρ r)) (hρ : ρ.Flat)
+    (hA : letI := ρ.toAlgebra; letI := α.toAlgebra; letI := (α.comp (algebraMap R A)).toAlgebra
+      haveI : IsScalarTower R A A' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+      haveI : IsScalarTower R R' A' := IsScalarTower.of_algebraMap_eq hα
+      RingHom.Flat (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R A A')
+        (IsScalarTower.toAlgHom R R' A') fun _ _ ↦ Commute.all _ _).toRingHom)
+    (hC : letI := ρ.toAlgebra; letI := γ.toAlgebra; letI := (γ.comp (algebraMap R C)).toAlgebra
+      haveI : IsScalarTower R C C' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+      haveI : IsScalarTower R R' C' := IsScalarTower.of_algebraMap_eq hγ
+      RingHom.Flat (Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R C C')
+        (IsScalarTower.toAlgHom R R' C') fun _ _ ↦ Commute.all _ _).toRingHom)
+    (hTor : RingTheory.TorIndependence.TorIndependent R' A' C') (ε : A ⊗[R] C →+* Ω)
+    [(RingHom.ker ε).IsPrime] (eA : A' →+* Ω) (eC : C' →+* Ω)
+    (he : ∀ r, eC (algebraMap R' C' r) = eA (algebraMap R' A' r))
+    (heA : ∀ a, eA (α a) = ε (a ⊗ₜ[R] (1 : C))) (heC : ∀ c, eC (γ c) = ε ((1 : A) ⊗ₜ[R] c))
+    (i : ℕ) (hi : 0 < i) :
+    letI := TorChangeOfRings.moduleStructure R A C i
+    Subsingleton (LocalizedModule (RingHom.ker ε).primeCompl
+      (TorChangeOfRings.torObj R i A C)) := by
+  let := ρ.toAlgebra
+  let := α.toAlgebra
+  let := γ.toAlgebra
+  let := (α.comp (algebraMap R A)).toAlgebra
+  let := (γ.comp (algebraMap R C)).toAlgebra
+  have : IsScalarTower R A A' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower R C C' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower R R' A' := IsScalarTower.of_algebraMap_eq hα
+  have : IsScalarTower R R' C' := IsScalarTower.of_algebraMap_eq hγ
+  let := (eA.comp (algebraMap R' A')).toAlgebra
+  exact RingTheory.TorIndependence.subsingleton_localizedModule_torObj_of_eval R A C R' A' C' hρ hA
+    hC hTor ε { eA with commutes' := fun _ ↦ rfl } { eC with commutes' := he } heA heC i hi
+
+section Evaluation
+
+variable {U₀ V₀ W₀ : BigFppfOver B S hS} (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
+  {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (hΩ : B.Contains (Spec (.of Ω))) (tb : Spec (.of Ω) ⟶ S)
+  {σU : Spec (.of Ω) ⟶ siteScheme B S hS U₀} {σV : Spec (.of Ω) ⟶ siteScheme B S hS V₀}
+  (hσU : σU ≫ B.inclusion.map U₀.hom = tb) (hσV : σV ≫ B.inclusion.map V₀.hom = tb)
+  (hpt : geometricPointMap (yoneda.map uw) (geometricPointOfSpecHom B S hS U₀ hΩ tb σU hσU) =
+    geometricPointMap (yoneda.map vw) (geometricPointOfSpecHom B S hS V₀ hΩ tb σV hσV))
+
+/-- The geometric evaluations at geometric points of `U` and `V` with one image in `W` agree on the
+model of the étale local ring of `W`. -/
+private theorem geometricEval_algebraMap_yonedaChartSH_congr (r : yonedaChartSH B S hS W₀
+      (geometricPointMap (yoneda.map uw) (geometricPointOfSpecHom B S hS U₀ hΩ tb σU hσU))) :
+    let ubar := geometricPointOfSpecHom B S hS U₀ hΩ tb σU hσU
+    let vbar := geometricPointOfSpecHom B S hS V₀ hΩ tb σV hσV
+    letI := yonedaChartSHAlgebra B S hS uw ubar
+    letI := yonedaChartSHAlgebraCongr B S hS uw vw hpt
+    (geometricEval B S hS (yoneda.obj V₀) vbar (yonedaChartSHEquiv B S hS V₀ vbar
+        (algebraMap _ (yonedaChartSH B S hS V₀ vbar) r)) : Ω) =
+      geometricEval B S hS (yoneda.obj U₀) ubar (yonedaChartSHEquiv B S hS U₀ ubar
+        (algebraMap _ (yonedaChartSH B S hS U₀ ubar) r)) := by
+  intro ubar vbar
+  refine Eq.trans (congrArg (geometricEval B S hS (yoneda.obj V₀) vbar)
+    ((yonedaChartSHEquiv B S hS V₀ vbar).apply_symm_apply _)) ?_
+  refine Eq.trans (geometricEval_etaleLocalRingMap_yoneda B S hS vw vbar _) ?_
+  refine Eq.trans (geometricEval_eqToHom_cast B S hS hpt
+    (yonedaChartSHEquiv B S hS W₀ (geometricPointMap (yoneda.map uw) ubar) r) Ω rfl rfl) ?_
+  exact ((congrArg (geometricEval B S hS (yoneda.obj U₀) ubar)
+    ((yonedaChartSHEquiv B S hS U₀ ubar).apply_symm_apply _)).trans
+      (geometricEval_etaleLocalRingMap_yoneda B S hS uw ubar _)).symm
+
+end Evaluation
+
+/-- **The vanishing of Stacks 08HX at a prime realized by a pair of geometric points.** Given
+morphisms of schemes `σU : Spec Ω ⟶ U`, `σV : Spec Ω ⟶ V` over a common structure morphism to the
+base whose composites into `W` agree, landing in the three affine opens and restricting sections to
+the two halves of an evaluation `ε` of the tensor product, the localization of
+`Tor_i^{Γ(W, W')}(Γ(U, U'), Γ(V, V'))` at the kernel of `ε` vanishes. -/
 private theorem subsingleton_localizedModule_torObj_of_evalHoms
     {U₀ V₀ W₀ : BigFppfOver B S hS} (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
     (h : TorIndependent (isAlgebraicSpace_yoneda B S hS U₀) (isAlgebraicSpace_yoneda B S hS V₀)
@@ -164,234 +381,42 @@ private theorem subsingleton_localizedModule_torObj_of_evalHoms
     (i : ℕ) (hi : 0 < i)
     (sp : Ideal (↥Γ(siteScheme B S hS U₀, U') ⊗[↥Γ(siteScheme B S hS W₀, W')]
       ↥Γ(siteScheme B S hS V₀, V'))) [sp.IsPrime] (hsp : sp = RingHom.ker ε) :
-    letI := TorChangeOfRings.moduleStructure TorChangeOfRings.canonicalSystem_nonempty
+    letI := TorChangeOfRings.moduleStructure
       ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')
       ↥Γ(siteScheme B S hS V₀, V') i
     Subsingleton (LocalizedModule sp.primeCompl
       (TorChangeOfRings.torObj ↥Γ(siteScheme B S hS W₀, W') i
         ↥Γ(siteScheme B S hS U₀, U') ↥Γ(siteScheme B S hS V₀, V'))) := by
   subst hsp
-  -- the two geometric points and their common image
-  set ubar := geometricPointOfSpecHom B S hS U₀ hΩ tb σU hσU with hubardef
-  set vbar := geometricPointOfSpecHom B S hS V₀ hΩ tb σV hσV with hvbardef
-  have hpt : geometricPointMap (yoneda.map uw) ubar =
-      geometricPointMap (yoneda.map vw) vbar :=
-    (geometricPointMap_geometricPointOfSpecHom_of_eq B S hS uw hΩ tb σU hσU σW hUeq hσW).trans
-      (geometricPointMap_geometricPointOfSpecHom_of_eq B S hS vw hΩ tb σV hσV σW
-        hVeq hσW).symm
+  have hpt := (geometricPointMap_geometricPointOfSpecHom_of_eq B S hS uw hΩ tb σU hσU σW hUeq
+    hσW).trans (geometricPointMap_geometricPointOfSpecHom_of_eq B S hS vw hΩ tb σV hσV σW hVeq
+      hσW).symm
+  let ubar := geometricPointOfSpecHom B S hS U₀ hΩ tb σU hσU
+  let vbar := geometricPointOfSpecHom B S hS V₀ hΩ tb σV hσV
   have hu : chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ ubar) ∈ U' :=
     hleU trivial
   have hv : chartPoint B S hS (yoneda.obj V₀) (yonedaIdentityNeighborhood V₀ vbar) ∈ V' :=
     hleV trivial
-  -- the two evaluations are the geometric evaluations at the two points
-  have hevalU : ∀ a : ↥Γ(siteScheme B S hS U₀, U'),
-      geometricEval B S hS (yoneda.obj U₀) ubar
-        (chartLocalRingToEtaleLocalRing B S hS (yoneda.obj U₀)
-          (isAlgebraicSpace_yoneda B S hS U₀) (yonedaIdentityNeighborhood U₀ ubar)
-          (((siteScheme B S hS U₀).presheaf.germ U' _ hu).hom a)) =
-      ε (a ⊗ₜ[↥Γ(siteScheme B S hS W₀, W')] (1 : ↥Γ(siteScheme B S hS V₀, V'))) := fun a =>
-    (geometricEval_chartLocalRingToEtaleLocalRing_germ B S hS
-      (isAlgebraicSpace_yoneda B S hS U₀) (yonedaIdentityNeighborhood U₀ ubar) U' hu
-      hleU a).trans (hevU a)
-  have hevalV : ∀ c : ↥Γ(siteScheme B S hS V₀, V'),
-      geometricEval B S hS (yoneda.obj V₀) vbar
-        (chartLocalRingToEtaleLocalRing B S hS (yoneda.obj V₀)
-          (isAlgebraicSpace_yoneda B S hS V₀) (yonedaIdentityNeighborhood V₀ vbar)
-          (((siteScheme B S hS V₀).presheaf.germ V' _ hv).hom c)) =
-      ε ((1 : ↥Γ(siteScheme B S hS U₀, U')) ⊗ₜ[↥Γ(siteScheme B S hS W₀, W')] c) := fun c =>
-    (geometricEval_chartLocalRingToEtaleLocalRing_germ B S hS
-      (isAlgebraicSpace_yoneda B S hS V₀) (yonedaIdentityNeighborhood V₀ vbar) V' hv
-      hleV c).trans (hevV c)
-  -- the transports along the equality of the two images in the base
-  have h₁ : yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map uw) ubar) =
-      yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map vw) vbar) :=
-    congrArg (fun z : GeometricPoint B S hS (yoneda.obj W₀) =>
-      (show CommRingCat.{u} from yonedaChartLocalRing B S hS W₀ z)) hpt
-  have h₂ : etaleLocalRing B S hS (yoneda.obj W₀) (geometricPointMap (yoneda.map uw) ubar) =
-      etaleLocalRing B S hS (yoneda.obj W₀) (geometricPointMap (yoneda.map vw) vbar) :=
-    congrArg (etaleLocalRing B S hS (yoneda.obj W₀)) hpt
-  have hw₁₂ : ((BigFppfOver.toScheme B S hS).map uw).base
-        (chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ ubar)) =
-      ((BigFppfOver.toScheme B S hS).map vw).base
-        (chartPoint B S hS (yoneda.obj V₀) (yonedaIdentityNeighborhood V₀ vbar)) :=
-    congrArg (fun z : GeometricPoint B S hS (yoneda.obj W₀) =>
-      (show ↥(siteScheme B S hS W₀) from
-        chartPoint B S hS (yoneda.obj W₀) (yonedaIdentityNeighborhood W₀ z))) hpt
-  -- the local-ring structures on the four étale local rings
-  have : IsLocalRing ↥(etaleLocalRing B S hS (yoneda.obj U₀) ubar) :=
-    isLocalRing_etaleLocalRing B S hS _ (isAlgebraicSpace_yoneda B S hS U₀) ubar
-  have : IsLocalRing ↥(etaleLocalRing B S hS (yoneda.obj V₀) vbar) :=
-    isLocalRing_etaleLocalRing B S hS _ (isAlgebraicSpace_yoneda B S hS V₀) vbar
-  have : IsLocalRing ↥(etaleLocalRing B S hS (yoneda.obj W₀)
-      (geometricPointMap (yoneda.map uw) ubar)) :=
-    isLocalRing_etaleLocalRing B S hS _ (isAlgebraicSpace_yoneda B S hS W₀) _
-  have : IsLocalRing ↥(etaleLocalRing B S hS (yoneda.obj W₀)
-      (geometricPointMap (yoneda.map vw) vbar)) :=
-    isLocalRing_etaleLocalRing B S hS _ (isAlgebraicSpace_yoneda B S hS W₀) _
-  -- the structure maps of the `Type u` models
   let := yonedaChartSHAlgebra B S hS uw ubar
-  let := yonedaChartSHAlgebra B S hS vw vbar
   let := yonedaChartSHAlgebraCongr B S hS uw vw hpt
-  have hlocW₁ : IsLocalHom
-      (yonedaChartSHEquiv B S hS W₀ (geometricPointMap (yoneda.map uw) ubar)).toRingHom :=
-    isLocalHom_ringEquiv _
-  have hlocW₂ : IsLocalHom
-      (yonedaChartSHEquiv B S hS W₀ (geometricPointMap (yoneda.map vw) vbar)).toRingHom :=
-    isLocalHom_ringEquiv _
-  have hlocA : IsLocalHom (yonedaChartSHEquiv B S hS U₀ ubar).symm.toRingHom :=
-    isLocalHom_ringEquiv _
-  have hlocC : IsLocalHom (yonedaChartSHEquiv B S hS V₀ vbar).symm.toRingHom :=
-    isLocalHom_ringEquiv _
-  have hlocφ := isLocalHom_etaleLocalRingMap B S hS (isAlgebraicSpace_yoneda B S hS U₀)
-    (isAlgebraicSpace_yoneda B S hS W₀) (yoneda.map uw) ubar
-  have hlocψ := isLocalHom_etaleLocalRingMap B S hS (isAlgebraicSpace_yoneda B S hS V₀)
-    (isAlgebraicSpace_yoneda B S hS W₀) (yoneda.map vw) vbar
-  have hlocEq : IsLocalHom ((eqToHom h₂).hom) :=
-    isLocalHom_ringEquiv ((eqToIso h₂).commRingCatIsoToRingEquiv)
-  have : IsLocalHom (algebraMap
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-      (yonedaChartSH B S hS U₀ ubar)) := RingHom.isLocalHom_comp _ _
-  have : IsLocalHom (algebraMap
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
-      (yonedaChartSH B S hS V₀ vbar)) := RingHom.isLocalHom_comp _ _
-  have : IsLocalHom (algebraMap
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-      (yonedaChartSH B S hS V₀ vbar)) := RingHom.isLocalHom_comp _ _
-  -- the algebra structures over the rings of sections, source side
-  let : Algebra ↥Γ(siteScheme B S hS W₀, W')
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar)) :=
-    ((algebraMap ↥(yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))).comp
-      ((siteScheme B S hS W₀).presheaf.germ W'
-        (((BigFppfOver.toScheme B S hS).map uw).base
-          (chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ ubar)))
-        (hUW hu)).hom).toAlgebra
-  let : Algebra ↥Γ(siteScheme B S hS U₀, U') (yonedaChartSH B S hS U₀ ubar) :=
-    ((algebraMap ↥(yonedaChartLocalRing B S hS U₀ ubar)
-        (yonedaChartSH B S hS U₀ ubar)).comp
-      ((siteScheme B S hS U₀).presheaf.germ U'
-        (chartPoint B S hS (yoneda.obj U₀) (yonedaIdentityNeighborhood U₀ ubar))
-        hu).hom).toAlgebra
-  let : Algebra ↥Γ(siteScheme B S hS W₀, W') (yonedaChartSH B S hS U₀ ubar) :=
-    ((algebraMap ↥Γ(siteScheme B S hS U₀, U') (yonedaChartSH B S hS U₀ ubar)).comp
-      (algebraMap ↥Γ(siteScheme B S hS W₀, W')
-        ↥Γ(siteScheme B S hS U₀, U'))).toAlgebra
-  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')
-      (yonedaChartSH B S hS U₀ ubar) := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-      (yonedaChartSH B S hS U₀ ubar) :=
-    IsScalarTower.of_algebraMap_eq fun r =>
-      Eq.trans
-        (congrArg (algebraMap ↥(yonedaChartLocalRing B S hS U₀ ubar)
-            (yonedaChartSH B S hS U₀ ubar))
-          ((congrArg ((siteScheme B S hS U₀).presheaf.germ U' _ hu).hom (halgU r)).trans
-            (germ_stalkMap_appLE_apply ((BigFppfOver.toScheme B S hS).map uw) hUW hu r).symm))
-        (algebraMap_yonedaChartSH_comp B S hS uw ubar _).symm
-  have hA := flat_tensorProduct_lift_yonedaChart B S hS uw ubar hU' hW' hUW hu halgU
-    (fun _ => rfl) (fun _ => rfl)
-  -- the algebra structures over the rings of sections, second side
-  let : Algebra ↥Γ(siteScheme B S hS W₀, W')
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar)) :=
-    ((algebraMap ↥(yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
-        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))).comp
-      ((siteScheme B S hS W₀).presheaf.germ W'
-        (((BigFppfOver.toScheme B S hS).map vw).base
-          (chartPoint B S hS (yoneda.obj V₀) (yonedaIdentityNeighborhood V₀ vbar)))
-        (hVW hv)).hom).toAlgebra
-  let : Algebra ↥Γ(siteScheme B S hS V₀, V') (yonedaChartSH B S hS V₀ vbar) :=
-    ((algebraMap ↥(yonedaChartLocalRing B S hS V₀ vbar)
-        (yonedaChartSH B S hS V₀ vbar)).comp
-      ((siteScheme B S hS V₀).presheaf.germ V'
-        (chartPoint B S hS (yoneda.obj V₀) (yonedaIdentityNeighborhood V₀ vbar))
-        hv).hom).toAlgebra
-  let : Algebra ↥Γ(siteScheme B S hS W₀, W') (yonedaChartSH B S hS V₀ vbar) :=
-    ((algebraMap ↥Γ(siteScheme B S hS V₀, V') (yonedaChartSH B S hS V₀ vbar)).comp
-      (algebraMap ↥Γ(siteScheme B S hS W₀, W')
-        ↥Γ(siteScheme B S hS V₀, V'))).toAlgebra
-  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')
-      (yonedaChartSH B S hS V₀ vbar) := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
-      (yonedaChartSH B S hS V₀ vbar) :=
-    IsScalarTower.of_algebraMap_eq fun r =>
-      Eq.trans
-        (congrArg (algebraMap ↥(yonedaChartLocalRing B S hS V₀ vbar)
-            (yonedaChartSH B S hS V₀ vbar))
-          ((congrArg ((siteScheme B S hS V₀).presheaf.germ V' _ hv).hom (halgV r)).trans
-            (germ_stalkMap_appLE_apply ((BigFppfOver.toScheme B S hS).map vw) hVW hv r).symm))
-        (algebraMap_yonedaChartSH_comp B S hS vw vbar _).symm
-  have hC₂ := flat_tensorProduct_lift_yonedaChart B S hS vw vbar hV' hW' hVW hv halgV
-    (fun _ => rfl) (fun _ => rfl)
-  have he₁₂ : ∀ r : ↥Γ(siteScheme B S hS W₀, W'),
-      yonedaChartSHCongrEquiv B S hS uw vw hpt
-          (algebraMap ↥Γ(siteScheme B S hS W₀, W')
-            (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar)) r) =
-        algebraMap ↥Γ(siteScheme B S hS W₀, W')
-          (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar)) r := fun r =>
-    (yonedaChartSHCongrEquiv_algebraMap B S hS uw vw hpt h₁
-      (((siteScheme B S hS W₀).presheaf.germ W' _ (hUW hu)).hom r)).trans
-      (congrArg (algebraMap
-        ↥(yonedaChartLocalRing B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
-        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar)))
-        (eqToHom_stalk_germ hw₁₂ (hUW hu) (hVW hv) r))
-  have he₁₂' := algebraMap_yonedaChartSHCongrEquiv B S hS uw vw hpt
-  have : IsScalarTower ↥Γ(siteScheme B S hS W₀, W')
-      (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-      (yonedaChartSH B S hS V₀ vbar) :=
-    IsScalarTower.of_algebraMap_eq fun r =>
-      (IsScalarTower.algebraMap_apply ↥Γ(siteScheme B S hS W₀, W')
-          (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map vw) vbar))
-          (yonedaChartSH B S hS V₀ vbar) r).trans
-        ((congrArg (algebraMap (yonedaChartSH B S hS W₀
-            (geometricPointMap (yoneda.map vw) vbar))
-            (yonedaChartSH B S hS V₀ vbar)) (he₁₂ r)).symm.trans
-          (he₁₂' (algebraMap ↥Γ(siteScheme B S hS W₀, W')
-            (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar)) r)))
-  have hC : RingHom.Flat (Algebra.TensorProduct.lift
-      (IsScalarTower.toAlgHom ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS V₀, V')
-        (yonedaChartSH B S hS V₀ vbar))
-      (IsScalarTower.toAlgHom ↥Γ(siteScheme B S hS W₀, W')
-        (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-        (yonedaChartSH B S hS V₀ vbar)) fun _ _ => Commute.all _ _).toRingHom :=
-    RingHom.Flat.tensorProduct_lift_congr_base
-      (yonedaChartSHCongrEquiv B S hS uw vw hpt) he₁₂ he₁₂' hC₂
-  -- flatness of the base change on the base
-  have hR' := flat_algebraMap_yonedaChartSH B S hS W₀
-    (geometricPointMap (yoneda.map uw) ubar) hW' (hUW hu) (fun _ => rfl)
-  -- the descent of Tor independence to the `Type u` models
-  have hTorSmall := torIndependent_yonedaChartSH B S hS uw vw h ubar vbar hpt
-  -- the geometric evaluations of the two models in the field of the geometric points
-  let : Algebra (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar)) Ω :=
-    (((geometricEval B S hS (yoneda.obj U₀) ubar).comp
-      (yonedaChartSHEquiv B S hS U₀ ubar).toRingHom).comp
-      (algebraMap (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-        (yonedaChartSH B S hS U₀ ubar))).toAlgebra
-  have hevU := geometricEval_etaleLocalRingMap_yoneda B S hS uw ubar
-  have hevV := geometricEval_etaleLocalRingMap_yoneda B S hS vw vbar
-  have hcompat : ∀ r, geometricEval B S hS (yoneda.obj V₀) vbar
-        ((yonedaChartSHEquiv B S hS V₀ vbar)
-          (algebraMap (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-            (yonedaChartSH B S hS V₀ vbar) r)) =
-      algebraMap (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar)) Ω r := by
-    intro r
-    refine Eq.trans (congrArg (geometricEval B S hS (yoneda.obj V₀) vbar)
-      ((yonedaChartSHEquiv B S hS V₀ vbar).apply_symm_apply _)) ?_
-    refine Eq.trans (hevV _) ?_
-    refine Eq.trans (geometricEval_eqToHom_cast B S hS hpt
-      (yonedaChartSHEquiv B S hS W₀ (geometricPointMap (yoneda.map uw) ubar) r) Ω rfl rfl) ?_
-    exact ((congrArg (geometricEval B S hS (yoneda.obj U₀) ubar)
-      ((yonedaChartSHEquiv B S hS U₀ ubar).apply_symm_apply _)).trans (hevU _)).symm
-  exact RingTheory.TorIndependence.subsingleton_localizedModule_torObj_of_eval
-    ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U') ↥Γ(siteScheme B S hS V₀, V')
-    (yonedaChartSH B S hS W₀ (geometricPointMap (yoneda.map uw) ubar))
-    (yonedaChartSH B S hS U₀ ubar) (yonedaChartSH B S hS V₀ vbar)
-    hR' hA hC hTorSmall ε
-    { ((geometricEval B S hS (yoneda.obj U₀) ubar).comp
-        (yonedaChartSHEquiv B S hS U₀ ubar).toRingHom) with commutes' := fun _ => rfl }
-    { ((geometricEval B S hS (yoneda.obj V₀) vbar).comp
-        (yonedaChartSHEquiv B S hS V₀ vbar).toRingHom) with commutes' := hcompat }
-    hevalU hevalV i hi
+  exact subsingleton_localizedModule_torObj_of_ringHom
+    (sectionsToChartSH B S hS (geometricPointMap (yoneda.map uw) ubar) (hUW hu))
+    (sectionsToChartSH B S hS ubar hu) (sectionsToChartSH B S hS vbar hv)
+    (algebraMap_sectionsToChartSH B S hS uw ubar hUW hu halgU)
+    (algebraMap_sectionsToChartSH_congr B S hS uw vw hpt hUW hVW hu hv halgV)
+    (flat_sectionsToChartSH B S hS (geometricPointMap (yoneda.map uw) ubar) hW' (hUW hu))
+    (flat_lift_sectionsToChartSH B S hS uw ubar hUW hu halgU hU' hW')
+    (flat_lift_sectionsToChartSH_congr B S hS uw vw hpt hUW hVW hu hv halgV hV' hW')
+    (torIndependent_yonedaChartSH B S hS uw vw h ubar vbar hpt) ε
+    ((geometricEval B S hS (yoneda.obj U₀) ubar).comp (yonedaChartSHEquiv B S hS U₀ ubar).toRingHom)
+    ((geometricEval B S hS (yoneda.obj V₀) vbar).comp (yonedaChartSHEquiv B S hS V₀ vbar).toRingHom)
+    (geometricEval_algebraMap_yonedaChartSH_congr B S hS uw vw hΩ tb hσU hσV hpt)
+    (fun a ↦ (geometricEval_chartLocalRingToEtaleLocalRing_germ B S hS
+      (isAlgebraicSpace_yoneda B S hS U₀) (yonedaIdentityNeighborhood U₀ ubar) U' hu hleU a).trans
+        (hevU a))
+    (fun c ↦ (geometricEval_chartLocalRingToEtaleLocalRing_germ B S hS
+      (isAlgebraicSpace_yoneda B S hS V₀) (yonedaIdentityNeighborhood V₀ vbar) V' hv hleV c).trans
+        (hevV c)) i hi
 
 /-- The evaluation of the sections over an affine open of `X` along a morphism out of a spectrum
 composes with `f` to the evaluation of the sections over an affine open of `Y`. -/
@@ -414,12 +439,8 @@ private theorem comp_inclusion_map_eq_of_comp_eq {U₀ W₀ : BigFppfOver B S hS
     exact congrArg B.inclusion.map (Over.w uw)
   rw [← hUeq, Category.assoc, this]
 
-/-- **The vanishing of Stacks 08HX at a prime presented as the kernel of an evaluation.**  The
-same statement with the three morphisms of schemes constructed from the evaluation: each of the
-three rings of sections evaluates in `Ω`, and
-`AlgebraicGeometry.IsAffineOpen.fromSpec` turns each evaluation into a morphism out of
-`Spec Ω`.  The two composites into `W` agree because both are the evaluation of the structure
-map of the tensor product. -/
+/-- **The vanishing of Stacks 08HX at a prime presented as the kernel of an evaluation.** The same
+statement with the three morphisms of schemes constructed from the evaluation. -/
 private theorem subsingleton_localizedModule_torObj_of_evalRingHom
     {U₀ V₀ W₀ : BigFppfOver B S hS} (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
     (h : TorIndependent (isAlgebraicSpace_yoneda B S hS U₀) (isAlgebraicSpace_yoneda B S hS V₀)
@@ -443,68 +464,57 @@ private theorem subsingleton_localizedModule_torObj_of_evalRingHom
     (i : ℕ) (hi : 0 < i)
     (sp : Ideal (↥Γ(siteScheme B S hS U₀, U') ⊗[↥Γ(siteScheme B S hS W₀, W')]
       ↥Γ(siteScheme B S hS V₀, V'))) [sp.IsPrime] (hsp : sp = RingHom.ker ε) :
-    letI := TorChangeOfRings.moduleStructure TorChangeOfRings.canonicalSystem_nonempty
+    letI := TorChangeOfRings.moduleStructure
       ↥Γ(siteScheme B S hS W₀, W') ↥Γ(siteScheme B S hS U₀, U')
       ↥Γ(siteScheme B S hS V₀, V') i
     Subsingleton (LocalizedModule sp.primeCompl
       (TorChangeOfRings.torObj ↥Γ(siteScheme B S hS W₀, W') i
         ↥Γ(siteScheme B S hS U₀, U') ↥Γ(siteScheme B S hS V₀, V'))) := by
-  -- the evaluations of the three rings of sections
-  set εA : ↥Γ(siteScheme B S hS U₀, U') →+* Ω :=
-    ε.comp Algebra.TensorProduct.includeLeftRingHom with hεAdef
-  set εC : ↥Γ(siteScheme B S hS V₀, V') →+* Ω :=
+  let εA : ↥Γ(siteScheme B S hS U₀, U') →+* Ω :=
+    ε.comp Algebra.TensorProduct.includeLeftRingHom
+  let εC : ↥Γ(siteScheme B S hS V₀, V') →+* Ω :=
     ε.comp (Algebra.TensorProduct.includeRight :
-      ↥Γ(siteScheme B S hS V₀, V') →ₐ[↥Γ(siteScheme B S hS W₀, W')] _).toRingHom with hεCdef
-  set εR : ↥Γ(siteScheme B S hS W₀, W') →+* Ω :=
+      ↥Γ(siteScheme B S hS V₀, V') →ₐ[↥Γ(siteScheme B S hS W₀, W')] _).toRingHom
+  let εR : ↥Γ(siteScheme B S hS W₀, W') →+* Ω :=
     ε.comp (algebraMap ↥Γ(siteScheme B S hS W₀, W')
       (↥Γ(siteScheme B S hS U₀, U') ⊗[↥Γ(siteScheme B S hS W₀, W')]
-        ↥Γ(siteScheme B S hS V₀, V'))) with hεRdef
-  -- the three morphisms of schemes they define
-  set σU : Spec (.of (Ω)) ⟶ siteScheme B S hS U₀ :=
-    Spec.map (CommRingCat.ofHom εA) ≫ hU'.fromSpec with hσUdef
-  set σV : Spec (.of (Ω)) ⟶ siteScheme B S hS V₀ :=
-    Spec.map (CommRingCat.ofHom εC) ≫ hV'.fromSpec with hσVdef
-  set σW : Spec (.of (Ω)) ⟶ siteScheme B S hS W₀ :=
-    Spec.map (CommRingCat.ofHom εR) ≫ hW'.fromSpec with hσWdef
-  have hUeq : σU ≫ (BigFppfOver.toScheme B S hS).map uw = σW := by
-    refine spec_comp_fromSpec_comp_map _ hU' hW' hUW _ _ ?_
-    refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
-    change εA ((((BigFppfOver.toScheme B S hS).map uw).appLE W' U' hUW).hom r) = εR r
-    rw [← halgU]
-    exact congrArg ε (Algebra.TensorProduct.algebraMap_apply r).symm
-  have hVeq : σV ≫ (BigFppfOver.toScheme B S hS).map vw = σW := by
-    refine spec_comp_fromSpec_comp_map _ hV' hW' hVW _ _ ?_
-    refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
-    change εC ((((BigFppfOver.toScheme B S hS).map vw).appLE W' V' hVW).hom r) = εR r
-    rw [← halgV]
-    refine congrArg ε ?_
-    change (1 : ↥Γ(siteScheme B S hS U₀, U')) ⊗ₜ[↥Γ(siteScheme B S hS W₀, W')]
-        (algebraMap ↥Γ(siteScheme B S hS W₀, W')
-          ↥Γ(siteScheme B S hS V₀, V') r) =
-      algebraMap ↥Γ(siteScheme B S hS W₀, W') _ r
-    rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_eq_smul_one,
-      Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
+        ↥Γ(siteScheme B S hS V₀, V')))
+  let σU := Spec.map (CommRingCat.ofHom εA) ≫ hU'.fromSpec
+  let σV := Spec.map (CommRingCat.ofHom εC) ≫ hV'.fromSpec
+  let σW := Spec.map (CommRingCat.ofHom εR) ≫ hW'.fromSpec
+  have hUeq : σU ≫ (BigFppfOver.toScheme B S hS).map uw = σW :=
+    spec_comp_fromSpec_comp_map _ hU' hW' hUW _ _ (CommRingCat.hom_ext (RingHom.ext fun r ↦
+      (congrArg εA (halgU r).symm).trans
+        (congrArg ε (Algebra.TensorProduct.algebraMap_apply r).symm)))
+  have hVeq : σV ≫ (BigFppfOver.toScheme B S hS).map vw = σW :=
+    spec_comp_fromSpec_comp_map _ hV' hW' hVW _ _ (CommRingCat.hom_ext (RingHom.ext fun r ↦
+      (congrArg εC (halgV r).symm).trans (congrArg ε ((Algebra.TensorProduct.includeRight :
+        ↥Γ(siteScheme B S hS V₀, V') →ₐ[↥Γ(siteScheme B S hS W₀, W')] _).commutes r))))
   exact subsingleton_localizedModule_torObj_of_evalHoms B S hS uw vw h hU' hV' hW' hUW hVW
     halgU halgV hΩ ε (σW ≫ B.inclusion.map W₀.hom) σU σV σW
     (comp_inclusion_map_eq_of_comp_eq B S hS uw hUeq)
     (comp_inclusion_map_eq_of_comp_eq B S hS vw hVeq) rfl
-    hUeq hVeq (by rw [hσUdef]; exact le_preimage_of_comp_fromSpec hU' _)
-    (by rw [hσVdef]; exact le_preimage_of_comp_fromSpec hV' _)
-    (fun a => ΓSpecIso_hom_appLE_fromSpec hU' (CommRingCat.ofHom εA) a)
-    (fun c => ΓSpecIso_hom_appLE_fromSpec hV' (CommRingCat.ofHom εC) c) i hi
+    hUeq hVeq (le_preimage_of_comp_fromSpec hU' _)
+    (le_preimage_of_comp_fromSpec hV' _)
+    (fun a ↦ ΓSpecIso_hom_appLE_fromSpec hU' (CommRingCat.ofHom εA) a)
+    (fun c ↦ ΓSpecIso_hom_appLE_fromSpec hV' (CommRingCat.ofHom εC) c) i hi
     sp hsp
+
+/-- The kernel of the map from a ring to an algebraic closure of the residue field of a prime `p` is
+`p`. -/
+private theorem ker_algebraMap_algebraicClosure_residueField {R : Type*} [CommRing R] (p : Ideal R)
+    [p.IsPrime] : RingHom.ker ((algebraMap p.ResidueField (AlgebraicClosure p.ResidueField)).comp
+      (algebraMap R p.ResidueField)) = p := by
+  ext x
+  rw [RingHom.mem_ker, RingHom.comp_apply, map_eq_zero_iff _
+    (algebraMap p.ResidueField (AlgebraicClosure p.ResidueField)).injective,
+    Ideal.algebraMap_residueField_eq_zero]
 
 /-- **Tor independence of representable algebraic spaces gives Tor independence of the
 schemes.**  Let `U ⟶ W ⟵ V` be morphisms of the big fppf site of `S`.  If the algebraic spaces
 they represent are Tor independent over the one `W` represents in the sense of Stacks 08IP, that
 is on their étale local rings, then the schemes underlying `U` and `V` are Tor independent over
 the scheme underlying `W` in the sense of Stacks 08IA, that is on their ordinary local rings.
-
-By Stacks 0FXV this is a statement about the rings of sections over a triple of affine opens,
-and by Stacks 08HX about the localization of the Tor modules at every prime of
-`Γ(U, U') ⊗_{Γ(W, W')} Γ(V, V')`.  Such a prime gives an algebraically closed field — an
-algebraic closure of its residue field, contained in the site by Stacks 000R — and the
-evaluation whose kernel it is.
 
 This is the converse of
 `AlgebraicGeometry.Space.torIndependent_yoneda_of_torIndependent_scheme`. -/
@@ -534,19 +544,10 @@ theorem torIndependent_scheme_of_torIndependent_yoneda
     (BigFppfSite.contains_spec_of_mk_lt_cutoff B
       (((siteScheme B S hS V₀).mk_sections_le_size ⟨V', hV'⟩).trans_lt V₀.left.property))
     sp.asIdeal
-  set ε : ↥Γ(siteScheme B S hS U₀, U') ⊗[↥Γ(siteScheme B S hS W₀, W')]
-      ↥Γ(siteScheme B S hS V₀, V') →+* AlgebraicClosure sp.asIdeal.ResidueField :=
-    (algebraMap sp.asIdeal.ResidueField
-      (AlgebraicClosure sp.asIdeal.ResidueField)).comp
-      (algebraMap _ sp.asIdeal.ResidueField) with hεdef
-  have hker : sp.asIdeal = RingHom.ker ε := by
-    refine (Ideal.ext fun x => ?_).symm
-    have h1 : ε x = 0 ↔ algebraMap _ sp.asIdeal.ResidueField x = 0 :=
-      map_eq_zero_iff _ (algebraMap sp.asIdeal.ResidueField
-        (AlgebraicClosure sp.asIdeal.ResidueField)).injective
-    rw [RingHom.mem_ker, h1, Ideal.algebraMap_residueField_eq_zero]
   exact subsingleton_localizedModule_torObj_of_evalRingHom B S hS uw vw h hU' hV' hW' hUW hVW
-    (fun _ => rfl) (fun _ => rfl) hΩ ε i hi sp.asIdeal hker
+    (fun _ ↦ rfl) (fun _ ↦ rfl) hΩ ((algebraMap sp.asIdeal.ResidueField
+      (AlgebraicClosure sp.asIdeal.ResidueField)).comp (algebraMap _ sp.asIdeal.ResidueField))
+    i hi sp.asIdeal (ker_algebraMap_algebraicClosure_residueField _).symm
 
 end AlgebraicGeometry.Space
 

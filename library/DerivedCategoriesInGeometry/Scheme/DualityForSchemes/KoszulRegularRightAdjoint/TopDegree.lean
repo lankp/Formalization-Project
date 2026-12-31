@@ -6,31 +6,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDescentQuotientIso
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackInternalHom
-public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExteriorAlgebraContinuous
-public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison
-public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
-public import SchemeTheory.Divisors.NormalSheaf
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionRightAdjointSheafHom
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularNormalExteriorPushforward
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularRightAdjoint.Vanishing
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Sweep.SheafExtDerivedComparison
-public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.CategoryTheory.Sites.LeftExact
-public import Mathlib.CategoryTheory.Yoneda
-public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
-public import Preliminaries.ModulesOnSites.Differentials
-public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
-public import Preliminaries.ModulesOnSites.QuotientRingSheafRecognition
 public import Preliminaries.SheavesOfModules.ClosedImmersion.Sheafification
 
 /-!
@@ -113,7 +91,7 @@ def restrictScalarsSelfExtTopIso {r : ℕ}
           (ComplexShape.up ℤ)).obj
           (RingedSite.structureSheafComplex (DCAG.SheafOfModules.ringedSite Z.sheaf)))
         (unitResolution (X := X))).obj.homology r :=
-  SheafOfModules.GradedAlgebra.restrictScalars_descend_piece_iso _ _ _ _ ≪≫
+  SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso _ _ _ _ ≪≫
     (homologyTopIso (idealOf i) (pushforwardStructureSheafComplexIso i) (unitResolution (X := X))
       (DCAG.Injectives.kInjectiveResolutionFunctor_obj_isKInjective
         (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) _)
@@ -266,12 +244,13 @@ theorem isExteriorAlgebra_selfExtPushforward {M : _root_.SheafOfModules.{u}
         (pushforwardRing i))}
     (ι : M ⟶ (selfExtPushforward i hr).piece 1) [hι : IsIso ι] :
     IsExteriorAlgebra (selfExtPushforward i hr) ι :=
-  have hd := @isIso_descendRingIsoHom_app _ _ _ _ _ _ (quotientRingHom (idealOf i)) _
-    (comorphismRing i) (isLocallySurjective_comorphismRing i) (quotientRingIsoRing i)
+  have hd := @SheafOfModules.GradedAlgebra.isIso_descendRingIsoHom_app _ _ _ _ _ _
+    (quotientRingHom (idealOf i)) _ (comorphismRing i)
+    (isLocallySurjective_comorphismRing i) (quotientRingIsoRing i)
     (quotientRingHom_comp_quotientRingIsoRing i) (selfExtModel i)
     (smul_selfExtModel_eq_zero i hr) (smul_selfExtModel_eq_zero' i hr) 1
-  @isExteriorAlgebra_descend_of_ringIso _ _ _ _ _ _ (quotientRingHom (idealOf i)) _
-    (comorphismRing i) (isLocallySurjective_comorphismRing i)
+  @SheafOfModules.GradedAlgebra.isExteriorAlgebra_descend_of_ringIso _ _ _ _ _ _
+    (quotientRingHom (idealOf i)) _ (comorphismRing i) (isLocallySurjective_comorphismRing i)
     (quotientRingIsoRing i) (quotientRingHom_comp_quotientRingIsoRing i) (selfExtModel i)
     (smul_selfExtModel_eq_zero i hr) (smul_selfExtModel_eq_zero' i hr)
     (Presheaf.isLocallySurjective_of_iso _ (quotientRingIsoRing i).hom) M ι
@@ -304,8 +283,8 @@ def pushforwardExteriorPowerIso
   let e1' : (_root_.SheafOfModules.restrictScalars.{u} (comorphismRing i)).obj M ≅
       (_root_.SheafOfModules.restrictScalars.{u} (comorphismRing i)).obj
         ((selfExtPushforward i hr).piece 1) :=
-    e1 ≪≫ (restrictScalars_descend_piece_iso (comorphismRing i) (selfExtModel i)
-      (smul_selfExtModel_eq_zero' i hr) 1).symm
+    e1 ≪≫ (SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso (comorphismRing i)
+      (selfExtModel i) (smul_selfExtModel_eq_zero' i hr) 1).symm
   let ι := ((DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective.{u}
     (comorphismRing i)).preimageIso e1').hom
   haveI (n : ℕ) : IsIso (DCAG.SheafOfModules.PushforwardSheafification.pushforwardSheafifyHom
@@ -321,8 +300,8 @@ def pushforwardExteriorPowerIso
         (Scheme.Modules.exteriorGenerator N) (Scheme.Modules.isExteriorAlgebra_exteriorAlgebra N)
         (selfExtPushforward i hr) ι
         (isExteriorAlgebra_selfExtPushforward i hr ι) n) ≪≫
-    restrictScalars_descend_piece_iso (comorphismRing i) (selfExtModel i)
-      (smul_selfExtModel_eq_zero' i hr) n
+    restrictScalarsDescendPieceIso (comorphismRing i)
+      (selfExtModel i) (smul_selfExtModel_eq_zero' i hr) n
 
 end Exterior
 
@@ -402,7 +381,7 @@ def pushforwardExteriorPowerIsoTop [CompactSpace X] [QuasiSeparatedSpace X]
             (DerivedPushforward.derivedStructureSheaf X)).obj) :=
   pushforwardExteriorPowerIso i hr (DCAG.Divisors.normalSheaf i)
       (pushforwardNormalSheafIsoSelfExtOne i) r ≪≫
-    (_root_.SheafOfModules.GradedAlgebra.restrictScalars_descend_piece_iso
+    (_root_.SheafOfModules.GradedAlgebra.restrictScalarsDescendPieceIso
       (quotientRingHom (idealOf i)) (selfExtModel i) (smul_selfExtModel_eq_zero i hr) r).symm ≪≫
     restrictScalarsSelfExtTopIsoPushforward i hpc hr
 

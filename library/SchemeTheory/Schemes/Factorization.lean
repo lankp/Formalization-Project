@@ -2,40 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersion/Factorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.ClosedImmersion.Defs
-public import SchemeTheory.Schemes.Mono
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.Mono
 
 /-!
-# Factorizations through a closed immersion are unique
+# Closed immersions are monomorphisms
 
-A morphism of locally ringed spaces admits at most one factorization through a closed
-immersion.
+A morphism of locally ringed spaces factors through a closed immersion in at most one way.
 
 ## Main results
 
-* `isLocallySurjective_c`: the structure-sheaf component `i.c` of a closed immersion `i` of
-  ringed spaces is a locally surjective map of presheaves of commutative rings.
-* `mono_of_isClosedImmersion`: a closed immersion of locally ringed spaces is a monomorphism.
-* `subsingleton_factorizations`: a morphism of locally ringed spaces factors through a closed
-  immersion in at most one way.
-
-## Implementation notes
-
-The definition of a closed immersion states surjectivity of the structure-sheaf map as an
-`Epi` in the category of sheaves of modules, which implies local surjectivity of the underlying
-morphism of presheaves of abelian groups. Local surjectivity of the
-`CommRingCat`-valued component `i.c` follows by a change of target category: the underlying
-function of `(unitToPushforwardObjUnit (structureSheafHom i)).val.app V` is that of
-`i.c.app V`, so the two image sieves agree.
-
-## References
-
-* [Stacks Project, Tag 01HP](https://stacks.math.columbia.edu/tag/01HP)
+* `DCAG.ClosedImmersion.isLocallySurjective_c`: the map of structure sheaves of a closed immersion
+  is locally surjective, as a map of presheaves of rings.
+* `DCAG.ClosedImmersion.mono_of_isClosedImmersion`
+* `DCAG.ClosedImmersion.subsingleton_factorizations`
 -/
 
 @[expose] public section
@@ -71,5 +57,3 @@ theorem subsingleton_factorizations {X Y Z : LocallyRingedSpace.{u}} (i : Z ⟶ 
   subsingleton_factorization i f
 
 end DCAG.ClosedImmersion
-
-end

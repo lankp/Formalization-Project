@@ -147,6 +147,7 @@ lemma bimoduleTensorUnit_comp_map_diagonalOperator {n : ℤ}
   have g₁ : uS.hom ≫ uS.inv = 𝟙 _ := uS.hom_inv_id
   have g₂ : D.map uR.hom ≫ D.map uR.inv = 𝟙 _ :=
     (D.map_comp _ _).symm.trans ((congrArg D.map uR.hom_inv_id).trans (D.map_id _))
+  rw [diagonalOperator_eq_unitShiftedHomAction x, Functor.unitShiftedHomAction_eq]
   exact (congrArg (fun w ↦ bimoduleTensorUnit k R hM ≫ w ≫ _) f₁).trans
     (bimoduleTensorUnit_diagram _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ g₁ g₂
       ((D.commShiftIso n).hom.naturality uR.hom) (a.naturality y) f₄ f₅
@@ -302,6 +303,7 @@ theorem map_diagonalExtOperator_conormalExtClass (M : DerivedCategory (ModuleCat
           (algebraMap S R)).mapDerivedCategory.commShiftIso (2 : ℤ)).hom.app M =
       diagonalExtOperator (conormalExtClass P ν')
         ((ModuleCat.restrictScalars.{u, u, u} (algebraMap S R)).mapDerivedCategory.obj M) := by
+  rw [diagonalExtOperator_eq, diagonalExtOperator_eq]
   refine map_diagonalOperator_comp_commShiftIso _ _ ?_ M
   let H := (tensorRestrict k S R).mapDerivedCategory
   let T := shiftFunctor (DerivedCategory (ModuleCat.{u} (S ⊗[k] S))) (2 : ℤ)

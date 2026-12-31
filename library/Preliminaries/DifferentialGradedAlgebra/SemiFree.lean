@@ -5,53 +5,35 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DifferentialGradedAlgebra.Module.LeftOrthogonalClosedBasis
+public import Preliminaries.DifferentialGradedAlgebra.Module.LeftOrthogonalAcyclic
 
 /-!
 # Semi-free differential graded modules
 
-Let `B` be a differential graded algebra over a commutative ring `R` and let `M` be a right
-differential graded `B`-module, in AxiomMath's encoding (`DifferentialGradedModule`, Stacks 09JI).
-Following [Avr98, §1.3], `M` is *semi-free* when it is bounded above and its underlying graded
-`B`-module has a basis of homogeneous elements.  The gradings of AxiomMath are cohomological: the
-homological degree `m` of [Avr98] is the degree `-m` here, so that the condition "bounded below" of
-[Avr98] reads "bounded above".
-
-This file defines semi-free modules and develops the coordinates of a homogeneous basis
-`e : Λ → M` with degrees `deg : Λ → ℤ`: the coordinate isomorphism with `Λ →₀ B`, its behaviour on
-homogeneous elements, and the `B`-linear map out of `M` with prescribed values on the basis,
-together with the formula for its commutator with the differentials.
+Let `B` be a differential graded algebra and `M` a right differential graded `B`-module. Following
+[Avr98, §1.3], `M` is *semi-free* if it is bounded above and its underlying graded `B`-module has a
+basis of homogeneous elements. The gradings are cohomological: homological degree `m` is degree
+`-m`, so "bounded below" in [Avr98] is "bounded above" here. The file also has the coordinates in a
+homogeneous basis and the `B`-linear maps with given values on it.
 
 ## Main definitions
 
-* `DifferentialGradedModule.IsSemiFree`: the module is bounded above and has a homogeneous basis
-  over the underlying graded algebra.
-* `DifferentialGradedModule.basisSum`: the `B`-linear map `(Λ →₀ B) → M`, `c ↦ ∑ e l · c l`,
-  attached to a family `e` of elements of `M`.
-* `DifferentialGradedModule.basisRepr`: the coordinates `M ≃ (Λ →₀ B)` in a basis.
-* `DifferentialGradedModule.basisLift`: the `B`-linear map `M → N` taking prescribed values on a
-  basis of `M`.
+* `DifferentialGradedModule.IsSemiFree`: semi-free modules
+* `DifferentialGradedModule.basisSum`: the map `(Λ →₀ B) → M`, `c ↦ ∑ e l · c l`, for a family `e`
+  in `M`
+* `DifferentialGradedModule.basisRepr`: the coordinates `M ≃ (Λ →₀ B)` in a basis
+* `DifferentialGradedModule.basisLift`: the `B`-linear map with given values on a basis
 
 ## Main results
 
-* `DifferentialGradedModule.basisRepr_decompose`: the coordinates of the component of degree `n`
-  of `x` are the components of degree `n - deg l` of the coordinates of `x`.
-* `DifferentialGradedModule.basisRepr_mem_grading`: the `l`-th coordinate of an element
-  homogeneous of degree `n` is homogeneous of degree `n - deg l`.
-* `DifferentialGradedModule.basisLift_mem_grading`: a map prescribed by a family `g` with `g l`
-  of degree `deg l + k` raises degrees by `k`.
-* `DifferentialGradedModule.d_basisLift`: for such a map `T`, the commutator
-  `d ∘ T - (-1)^k T ∘ d` is the `B`-linear map prescribed by its values on the basis.
+* `DifferentialGradedModule.basisRepr_mem_grading`: the `l`-th coordinate of an element of degree
+  `n` has degree `n - deg l`
+* `DifferentialGradedModule.d_basisLift`: the commutator of such a map with the differentials
 
 ## Implementation notes
 
-A right `B`-module is a module over `B.Aᵐᵒᵖ`, the action of `a` being `MulOpposite.op a • ·`, as
-everywhere in AxiomMath's differential graded interface.  The map `basisSum` is the form on
-finitely supported functions of AxiomMath's `DifferentialGradedModule.basisMap`, which is defined
-on `⨁ _ : Λ, B.A` and needs decidable equality of the index type.
-
-A basis is passed as the two conditions of `IsSemiFree.exists_basis`: the homogeneity
-`∀ l, e l ∈ M.grading (deg l)` and the bijectivity of `basisSum M e`.
+A right `B`-module is a module over `B.Aᵐᵒᵖ`. A basis is given by the two conditions of
+`IsSemiFree.exists_basis`: `∀ l, e l ∈ M.grading (deg l)` and the bijectivity of `basisSum M e`.
 
 ## References
 
@@ -72,15 +54,12 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {B : DifferentialGradedAlgebra.{u, v} R}
 
-/-- **Semi-free differential graded modules** [Avr98, §1.3]: the module `M` is bounded above
-(its components of large degree vanish) and its underlying graded right `B`-module has a basis
-`e : Λ → M` of homogeneous elements, `e l` of degree `deg l`: every element of `M` is uniquely a
-finite sum `∑ e l · c l` with `c l ∈ B`.
+/-- A differential graded module is semi-free if it is bounded above and its underlying graded right
+`B`-module has a basis of homogeneous elements [Avr98, §1.3].
 
 Source statement: "A bounded below DG module $F$ over $A$ is semi-free if its underlying
-$A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$."  The
-homological degree `m` of the source is the degree `-m` of the cohomological grading used here,
-so "bounded below" is "bounded above". -/
+$A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$." Homological
+degree `m` there is degree `-m` here. -/
 class IsSemiFree (M : DifferentialGradedModule.{u, v, w} B) : Prop where
   /-- The components of large degree vanish. -/
   exists_forall_grading_eq_bot : ∃ N : ℤ, ∀ k : ℤ, N < k → M.grading k = ⊥
@@ -95,7 +74,7 @@ variable {Λ : Type w'} (M : DifferentialGradedModule.{u, v, w} B) (e : Λ → M
 /-- The right `B`-linear map `(Λ →₀ B) → M`, `c ↦ ∑ e l · c l`, attached to a family `e` of
 elements of a right differential graded `B`-module `M`. -/
 noncomputable def basisSum : (Λ →₀ B.A) →ₗ[MulOpposite B.A] M.M :=
-  Finsupp.lsum ℕ fun l ↦ rightMulMap (e l)
+  Finsupp.lsum ℕ fun l ↦ toSpanSingleton (e l)
 
 /-- The map `basisSum M e` sends `c` to `∑ e l · c l`. -/
 theorem basisSum_apply (c : Λ →₀ B.A) :
@@ -108,7 +87,7 @@ theorem basisSum_single (l : Λ) (a : B.A) :
     basisSum M e (Finsupp.single l a) = MulOpposite.op a • e l :=
   Finsupp.lsum_single ℕ _ l a
 
-/-- A module is semi-free exactly when it is bounded above and `basisSum M e` is bijective for
+/-- A module is semi-free if and only if it is bounded above and `basisSum M e` is bijective for
 some family `e` of homogeneous elements. -/
 theorem isSemiFree_iff {M : DifferentialGradedModule.{u, v, w} B} :
     M.IsSemiFree ↔ (∃ N : ℤ, ∀ k : ℤ, N < k → M.grading k = ⊥) ∧
@@ -288,7 +267,7 @@ theorem basisLift_self (x : M.M) : basisLift hb e x = x :=
 the `l`-th coordinate of `x` is nonzero. -/
 theorem basisLift_congr {g g' : Λ → N.M} {x : M.M}
     (h : ∀ l, basisRepr hb x l ≠ 0 → g l = g' l) : basisLift hb g x = basisLift hb g' x :=
-  Finsupp.sum_congr fun l hl ↦ congrArg (rightMulMap · _) (h l (Finsupp.mem_support_iff.mp hl))
+  Finsupp.sum_congr fun l hl ↦ congrArg (toSpanSingleton · _) (h l (Finsupp.mem_support_iff.mp hl))
 
 /-- The map prescribed on a basis by the zero family is zero. -/
 @[simp]
@@ -323,9 +302,8 @@ theorem basisLift_mem_grading {deg : Λ → ℤ} (he : ∀ l, e l ∈ M.grading 
     basisLift hb g x ∈ N.grading (n + k) :=
   basisSum_mem_grading hg fun l ↦ basisRepr_mem_grading hb he hx l
 
-/-- **The commutator with the differentials of a map prescribed on a basis.**  Let `T` be the
-`B`-linear map taking the values `g l`, of degrees `deg l + k`, on a basis of homogeneous elements
-`e l` of degrees `deg l`.  Then `d ∘ T - (-1)^k T ∘ d` is the `B`-linear map taking the values
+/-- Let `T` be the `B`-linear map with the values `g l`, of degrees `deg l + k`, on a basis of
+elements `e l` of degrees `deg l`. Then `d ∘ T - (-1)^k T ∘ d` is the `B`-linear map with the values
 `d (g l) - (-1)^k T (d (e l))` on the basis. -/
 theorem d_basisLift {deg : Λ → ℤ} (he : ∀ l, e l ∈ M.grading (deg l)) {g : Λ → N.M} {k : ℤ}
     (hg : ∀ l, g l ∈ N.grading (deg l + k)) (x : M.M) :

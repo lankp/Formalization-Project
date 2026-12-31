@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/UnboundedComplexes/LeftDerivedFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.Algebra.Category.Grp.AB
 import Preliminaries.MoreOnAlgebra.HomologyColimit
 public import Mathlib.Algebra.Homology.CochainComplexOpposite
@@ -57,19 +59,30 @@ public import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedCategories
 public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.CanonicalTruncation
+import Preliminaries.DerivedCategories.QuasiIsoOfAcyclicKernel
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.PCellularComplexes
 public import Preliminaries.DerivedCategories.Computing
 
 /-!
-# The left derived functor of a right exact functor on the unbounded derived category
+# Left derived functors on the unbounded derived category
 
-`F` sends quasi-isomorphisms between `P`-cellular complexes to quasi-isomorphisms, hence the
-`P`-cellular complexes derive `F`, which gives **Stacks 0794**: `LF` is defined on all of `D(A)`
-in the sense of Tags 05S9 and 05SV, i.e. at every object the pro-object `(s : K' ⟶ K) ↦ F(K')`
-is essentially constant (`isLeftDerivable_of_acyclic_mapHomologicalComplex`, through
-Stacks 06XN(2)). The file also records that the pointwise left derived functor exists in
-Mathlib's sense, and that it is absolute.
+Let `F : A ⥤ B` be a right exact functor of abelian categories, and let `P` be a class of objects of
+`A` such that every object of `A` is a quotient of an object of `P` and `F` preserves the acyclicity
+of bounded above complexes with terms in `P`. If `F` commutes with sequential colimits and these are
+exact, then `F` has a left derived functor on the unbounded derived category, computed by
+`P`-cellular complexes.
+
+## Main results
+
+* `DCAG.UnboundedLeftDerivedFunctor.derives_cellularLocalizerMorphism`: `F` preserves
+  quasi-isomorphisms of `P`-cellular complexes.
+* `CategoryTheory.Functor.hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex`: the left
+  derived functor exists.
+
+## References
+
+* [Stacks Project, Tag 0794](https://stacks.math.columbia.edu/tag/0794)
 -/
 
 @[expose] public section
@@ -78,7 +91,7 @@ open CategoryTheory Limits
 
 namespace DCAG.UnboundedLeftDerivedFunctor
 
-open CategoryTheory Limits Functor LocalizerMorphism
+open Functor LocalizerMorphism
 open CategoryTheory.LeftDerivedByResolutions
 
 universe v₁ v₂ v₃ u₁ u₂ u₃
@@ -87,285 +100,405 @@ section Concrete
 
 variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B] [Abelian A] [Abelian B]
 
-/-- The cocone on `ofSequence g` with point `S` and legs `σ n`, for compatible legs. -/
-private def sequenceCocone {C : Type*} [Category C] {Q : ℕ → C} {g : ∀ n, Q n ⟶ Q (n + 1)}
-    {S : C} (σ : ∀ n, Q n ⟶ S) (hσ : ∀ n, g n ≫ σ (n + 1) = σ n) :
-    Cocone (Functor.ofSequence g) where
-  pt := S
-  ι := NatTrans.ofSequence σ (fun n => by
-    rw [Functor.ofSequence_map_homOfLE_succ]
-    exact (hσ n).trans (Category.comp_id _).symm)
+/-! ### Bounded above complexes -/
 
-/-- Transporting a colimit cocone of an `ℕ`-sequence along an isomorphism of its point gives
-compatible legs `σ n` forming a colimit cocone. -/
-private theorem exists_sequenceCocone {C : Type*} [Category C] {Q : ℕ → C}
-    {g : ∀ n, Q n ⟶ Q (n + 1)} {S : C} (c : Cocone (Functor.ofSequence g)) (hc : IsColimit c)
-    (e : c.pt ≅ S) :
-    ∃ (σ : ∀ n, Q n ⟶ S) (hσ : ∀ n, g n ≫ σ (n + 1) = σ n),
-      (∀ n, σ n = c.ι.app n ≫ e.hom) ∧ Nonempty (IsColimit (sequenceCocone σ hσ)) := by
-  refine ⟨fun n => c.ι.app n ≫ e.hom, fun n => ?_, fun _ => rfl,
-    ⟨IsColimit.ofIsoColimit hc (Cocone.ext e fun _ => rfl)⟩⟩
-  rw [← Functor.ofSequence_map_homOfLE_succ g n]
-  exact (c.extend e.hom).w _
+section BoundedAbove
 
-/-- **The second paragraph of the source's proof.** `F` sends a quasi-isomorphism between
-`P`-cellular complexes to a quasi-isomorphism.
+variable (F : A ⥤ B) [F.Additive]
 
-Fix `i : ℤ` and write `Φ = H^i (F (·))` (`homF`). Given cellular presentations `S = colim Q n`,
-`T = colim R n` with structural maps `σ n : Q n ⟶ S`, `ρ n : R n ⟶ T`, and a quasi-isomorphism
-`α : S ⟶ T`, the stages are compared as follows.
+/-- The functor `K ↦ Hⁱ(F(K))` on complexes. -/
+private noncomputable abbrev homologyComp (i : ℤ) : CochainComplex A ℤ ⥤ B :=
+  F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+    HomologicalComplex.homologyFunctor B (ComplexShape.up ℤ) i
 
-* `exists_common_resolution` produces, for each `n`, a strictly `≤ n` complex `V n` with terms
-  satisfying `P` together with quasi-isomorphisms `a n : V n ⟶ Q n` and `b n : V n ⟶ R n` such
-  that `a n ≫ σ n ≫ α` and `b n ≫ ρ n` agree in `D (A)`. Since `Φ` inverts quasi-isomorphisms
-  between such complexes (`isIso_homF_map`), this transports `Φ (b n)` along the isomorphism
-  `Φ (a n)` to a comparison isomorphism `w n : Φ (Q n) ≅ Φ (R n)`.
-* `exists_refinement` produces, for each `n`, a further resolution `u n : U n ⟶ V n` and a
-  morphism `k n : U n ⟶ V (n + 1)` lying over `a n ≫ g n` in `D (A)`; combining the two
-  compatibilities and the injectivity of `∘ Q ρ (n + 1)` on morphisms out of a `≤ n` object
-  (`eq_of_comp_Q_map`) shows `k n` lies over `b n ≫ g' n` as well. Because `Φ` descends to
-  `D (A)` on bounded above complexes with terms satisfying `P` (`homF_map_eq_of_Q_map_eq`),
-  `comm_of_comm` then makes `w` a natural transformation of the two `ℕ`-diagrams, and likewise
-  compatible with the two cocones.
-* `Φ` preserves colimits of shape `ℕ` — `F` does, colimits of complexes are computed degreewise,
-  and `H^i` does by `DCAG.HomologyColimit.preservesColimitsOfShape_homologyFunctor` — so
-  `Φ (α)` is the morphism of
-  colimit points induced by the natural isomorphism `w`, hence an isomorphism.
+/-- Homotopic morphisms have the same image under `K ↦ Hⁱ(F(K))`. -/
+private lemma homologyComp_map_eq_of_quotient_map_eq (i : ℤ) {X Y : CochainComplex A ℤ}
+    {u v : X ⟶ Y} (h : (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map u =
+      (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map v) :
+    (homologyComp F i).map u = (homologyComp F i).map v :=
+  (F.mapHomotopy (HomotopyCategory.homotopyOfEq _ _ h)).homologyMap_eq i
 
-This is where `[HasDerivedCategory A]` is used, and the only place `Stacks 05T7`
-(`CochainComplex.exists_quasiIso_prop`) enters. -/
-public lemma quasiIso_mapHomologicalComplex_of_isPCellular (F : A ⥤ B) [F.Additive]
-    [PreservesFiniteColimits F] (P : ObjectProperty A) [P.ContainsZero]
-    (hsum : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
-    (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (p : Y ⟶ X), Epi p)
-    (hFP : ∀ (a : ℤ) (L : CochainComplex A ℤ), L.IsStrictlyLE a → (∀ n, P (L.X n)) →
-      L.Acyclic → ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L).Acyclic)
-    [HasDerivedCategory A]
-    [HasColimitsOfShape ℕ A] [HasColimitsOfShape ℕ B]
-    [HasExactColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ B]
-    [PreservesColimitsOfShape ℕ F]
-    {S T : CochainComplex A ℤ} (hS : IsPCellular P S) (hT : IsPCellular P T)
-    (α : S ⟶ T) (hα : QuasiIso α) :
+variable {F} {P : ObjectProperty A} (hsum : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
+  (hFP : ∀ (a : ℤ) (L : CochainComplex A ℤ), L.IsStrictlyLE a → (∀ n, P (L.X n)) →
+    L.Acyclic → ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L).Acyclic)
+
+include hsum hFP
+
+/-- `F` preserves quasi-isomorphisms of bounded above complexes with terms in `P`. -/
+private lemma quasiIso_map_of_isStrictlyLE (a : ℤ) {X Y : CochainComplex A ℤ} [X.IsStrictlyLE a]
+    [Y.IsStrictlyLE a] (hX : ∀ i, P (X.X i)) (hY : ∀ i, P (Y.X i)) (φ : X ⟶ Y) [hφ : QuasiIso φ] :
+    QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map φ) := by
+  have hle : (CochainComplex.mappingCone φ).IsStrictlyLE a := by
+    rw [CochainComplex.isStrictlyLE_iff]
+    intro i hi
+    rw [CochainComplex.mappingCone.isZero_X_iff]
+    exact ⟨X.isZero_of_isStrictlyLE a (i + 1) (by lia), Y.isZero_of_isStrictlyLE a i hi⟩
+  have hP (i : ℤ) : P ((CochainComplex.mappingCone φ).X i) := by
+    have h : (CochainComplex.mappingCone φ).X i =
+        (X.X ((ComplexShape.up ℤ).next i) ⊞ Y.X i) := dite_eq_left (by simp)
+    exact h ▸ hsum _ _ (hX _) (hY i)
+  have h := hFP a _ hle hP ((CochainComplex.quasiIso_iff_acyclic_mappingCone φ).1 hφ)
+  refine (CochainComplex.quasiIso_iff_acyclic_mappingCone _).2 fun i ↦ ?_
+  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  exact (h i).isZero_homology.of_iso
+    ((HomologicalComplex.homologyFunctor B (ComplexShape.up ℤ) i).mapIso
+      (CochainComplex.mappingCone.mapHomologicalComplexIso φ F)).symm
+
+private lemma isIso_homologyComp_map (i a : ℤ) {X Y : CochainComplex A ℤ} [X.IsStrictlyLE a]
+    [Y.IsStrictlyLE a] (hX : ∀ j, P (X.X j)) (hY : ∀ j, P (Y.X j)) (φ : X ⟶ Y) [QuasiIso φ] :
+    IsIso ((homologyComp F i).map φ) :=
+  (quasiIsoAt_iff_isIso_homologyMap _ _).1
+    ((quasiIso_iff _).1 (quasiIso_map_of_isStrictlyLE hsum hFP a hX hY φ) i)
+
+omit hsum hFP [Abelian B] [F.Additive] in
+/-- Morphisms of complexes that agree in the derived category are homotopic after a
+quasi-isomorphism. -/
+private lemma exists_quasiIso_quotient_map_eq [HasDerivedCategory A] {X Y : CochainComplex A ℤ}
+    {u v : X ⟶ Y} (h : DerivedCategory.Q.map u = DerivedCategory.Q.map v) :
+    ∃ (Z : CochainComplex A ℤ) (s : Z ⟶ X), QuasiIso s ∧
+      (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map (s ≫ u) =
+        (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map (s ≫ v) := by
+  let q := HomotopyCategory.quotient A (ComplexShape.up ℤ)
+  let e := DerivedCategory.quotientCompQhIso A
+  have h' : DerivedCategory.Qh.map (q.map u) = DerivedCategory.Qh.map (q.map v) :=
+    (cancel_mono (e.hom.app Y)).1 ((e.hom.naturality u).trans
+      (congr(_ ≫ $h).trans (e.hom.naturality v).symm))
+  obtain ⟨Z, s, hs, hfac⟩ := (MorphismProperty.map_eq_iff_precomp DerivedCategory.Qh
+    (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) _ _).1 h'
+  obtain ⟨Z, rfl⟩ := HomotopyCategory.quotient_obj_surjective Z
+  obtain ⟨s, rfl⟩ := q.map_surjective s
+  exact ⟨Z, s, (HomotopyCategory.quotient_map_mem_quasiIso_iff s).1 hs,
+    (q.map_comp _ _).trans (hfac.trans (q.map_comp _ _).symm)⟩
+
+variable [P.ContainsZero] (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (p : Y ⟶ X), Epi p)
+
+include hP
+
+/-- Morphisms out of a bounded above complex with terms in `P` that agree in the derived category
+have the same image under `K ↦ Hⁱ(F(K))`. -/
+private lemma homologyComp_map_eq_of_Q_map_eq [HasDerivedCategory A] (i a : ℤ)
+    {X Y : CochainComplex A ℤ} [X.IsStrictlyLE a] (hX : ∀ j, P (X.X j)) {u v : X ⟶ Y}
+    (h : DerivedCategory.Q.map u = DerivedCategory.Q.map v) :
+    (homologyComp F i).map u = (homologyComp F i).map v := by
+  obtain ⟨Z, s, hs, hsuv⟩ := exists_quasiIso_quotient_map_eq h
+  have hZ : Z.IsLE a := (HomologicalComplex.isSupported_iff_of_quasiIso s _).2 inferInstance
+  obtain ⟨Z', r, hr, hZ', hle⟩ := (CochainComplex.exists_quasiIso_prop P hP a).2 Z
+  have : QuasiIso r := hr
+  have := isIso_homologyComp_map hsum hFP i a hZ' hX (r ≫ s)
+  rw [← cancel_epi ((homologyComp F i).map (r ≫ s)), ← (homologyComp F i).map_comp,
+    ← (homologyComp F i).map_comp]
+  refine homologyComp_map_eq_of_quotient_map_eq F i ?_
+  rw [Category.assoc, Category.assoc, Functor.map_comp, hsuv, ← Functor.map_comp]
+
+end BoundedAbove
+
+/-! ### Comparison of cellular presentations -/
+
+section Comparison
+
+variable [HasDerivedCategory A]
+
+private lemma comp_eq_comp_of_comp_eq {D : Type*} [Category* D] {U V V' X X' Y Y' : D}
+    {a : V ⟶ X} {b : V ⟶ Y} {a' : V' ⟶ X'} {b' : V' ⟶ Y'} {g : X ⟶ X'} {g' : Y ⟶ Y'}
+    {w : X ⟶ Y} {w' : X' ⟶ Y'} {u : U ⟶ V} {k : U ⟶ V'} [IsIso a] [IsIso u]
+    (hw : a ≫ w = b) (hw' : a' ≫ w' = b') (h : k ≫ a' = u ≫ a ≫ g) (h' : k ≫ b' = u ≫ b ≫ g') :
+    g ≫ w' = w ≫ g' := by
+  rw [← cancel_epi a, ← cancel_epi u, reassoc_of% hw, ← h', ← hw', reassoc_of% h]
+
+/-- Morphisms in the derived category from an object in degrees `≤ n` to `τ_{≤ m} T` with `n ≤ m`
+are determined by their composition with `τ_{≤ m} T ⟶ T`. -/
+private lemma eq_of_comp_Q_map_ιTruncLE
+    {X : DerivedCategory A} {n m : ℤ} (hnm : n ≤ m) (hX : X.IsLE n)
+    (T : CochainComplex A ℤ) {h₁ h₂ : X ⟶ DerivedCategory.Q.obj (T.truncLE m)}
+    (h : h₁ ≫ DerivedCategory.Q.map (T.ιTruncLE m) =
+      h₂ ≫ DerivedCategory.Q.map (T.ιTruncLE m)) :
+    h₁ = h₂ := by
+  have := hX
+  have : X.IsLE m := DerivedCategory.TStructure.t.isLE_of_le X n m hnm
+  suffices hz : h₁ - h₂ = 0 by rwa [sub_eq_zero] at hz
+  have hSE := T.shortComplexTruncLE_shortExact m
+  have hd : (h₁ - h₂) ≫ DerivedCategory.Q.map (T.ιTruncLE m) = 0 := by
+    rw [Preadditive.sub_comp, h, sub_self]
+  obtain ⟨w, hw⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _
+    (Pretriangulated.inv_rot_of_distTriang _ (DerivedCategory.triangleOfSES_distinguished hSE))
+    (h₁ - h₂) hd
+  have hGE : DerivedCategory.TStructure.t.IsGE
+      (DerivedCategory.Q.obj ((T.shortComplexTruncLE m).X₃)) (m + 1) :=
+    DerivedCategory.TStructure.t.isGE_of_iso
+      (asIso (DerivedCategory.Q.map
+        (T.shortComplexTruncLEX₃ToTruncGE m (m + 1) (by lia)))).symm (m + 1)
+  have hGE' : DerivedCategory.TStructure.t.IsGE (Pretriangulated.Triangle.invRotate
+      (DerivedCategory.triangleOfSES hSE)).obj₁ (m + 2) :=
+    DerivedCategory.TStructure.t.isGE_shift
+      (DerivedCategory.Q.obj ((T.shortComplexTruncLE m).X₃)) (m + 1) (-1) (m + 2) (by lia)
+  rw [hw, DerivedCategory.TStructure.t.zero w m (m + 2) (by lia)]
+  exact zero_comp
+
+/-- A morphism `ρ : R ⟶ T` that is an isomorphism on cohomology in degrees `≤ m`, with `R` zero in
+degrees `> m`, is the composition of an isomorphism `R ≅ τ_{≤ m} T` in the derived category with
+`τ_{≤ m} T ⟶ T`. -/
+private lemma exists_isIso_comp_Q_map_ιTruncLE {m : ℤ}
+    {R T : CochainComplex A ℤ} (hR : R.IsStrictlyLE m) (ρ : R ⟶ T)
+    (hρ : ∀ i : ℤ, i ≤ m → QuasiIsoAt ρ i) :
+    ∃ σ : DerivedCategory.Q.obj R ⟶ DerivedCategory.Q.obj (T.truncLE m),
+      IsIso σ ∧ σ ≫ DerivedCategory.Q.map (T.ιTruncLE m) = DerivedCategory.Q.map ρ := by
+  have hq : QuasiIso (CochainComplex.truncLEMap ρ m) := by
+    rw [CochainComplex.quasiIso_truncLEMap_iff]
+    exact hρ
+  have : IsIso (DerivedCategory.Q.map (R.ιTruncLE m)) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
+  have : IsIso (DerivedCategory.Q.map (CochainComplex.truncLEMap ρ m)) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hq
+  refine ⟨inv (DerivedCategory.Q.map (R.ιTruncLE m)) ≫
+    DerivedCategory.Q.map (CochainComplex.truncLEMap ρ m), inferInstance, ?_⟩
+  rw [Category.assoc, ← DerivedCategory.Q.map_comp,
+    CochainComplex.ιTruncLE_naturality, DerivedCategory.Q.map_comp, IsIso.inv_hom_id_assoc]
+
+/-- Morphisms in the derived category from an object in degrees `≤ n` to `R` are determined by their
+composition with `ρ : R ⟶ T` if `R` is zero in degrees `> m` and `ρ` is an isomorphism on cohomology
+in degrees `≤ m`, where `n ≤ m`. -/
+private lemma eq_of_comp_Q_map
+    {X : DerivedCategory A} {n m : ℤ} (hnm : n ≤ m) (hX : X.IsLE n)
+    {R T : CochainComplex A ℤ} (hR : R.IsStrictlyLE m) (ρ : R ⟶ T)
+    (hρ : ∀ i : ℤ, i ≤ m → QuasiIsoAt ρ i)
+    {h₁ h₂ : X ⟶ DerivedCategory.Q.obj R}
+    (h : h₁ ≫ DerivedCategory.Q.map ρ = h₂ ≫ DerivedCategory.Q.map ρ) :
+    h₁ = h₂ := by
+  obtain ⟨σ, hσiso, hσι⟩ := exists_isIso_comp_Q_map_ιTruncLE hR ρ hρ
+  have := hσiso
+  refine (cancel_mono σ).1 (eq_of_comp_Q_map_ιTruncLE hnm hX T ?_)
+  rw [Category.assoc, Category.assoc, hσι]
+  exact h
+
+/-- A morphism `X ⟶ Y` in the derived category, with `X` zero in degrees `> m`, is represented by a
+morphism of complexes out of a resolution of `X` with terms in `P`. -/
+private lemma exists_quasiIso_comp_eq_Q_map
+    (P : ObjectProperty A) [P.ContainsZero]
+    (hP : ∀ Z : A, ∃ (W : A) (_ : P W) (p : W ⟶ Z), Epi p) (m : ℤ)
+    {X Y : CochainComplex A ℤ} (hX : X.IsStrictlyLE m)
+    (φ : DerivedCategory.Q.obj X ⟶ DerivedCategory.Q.obj Y) :
+    ∃ (V : CochainComplex A ℤ) (_ : V.IsStrictlyLE m) (_ : ∀ j, P (V.X j))
+      (a : V ⟶ X) (_ : QuasiIso a) (b : V ⟶ Y),
+      DerivedCategory.Q.map a ≫ φ = DerivedCategory.Q.map b := by
+  obtain ⟨X', hX'LE, s, hs, g, hfac⟩ := DerivedCategory.right_fac_of_isStrictlyLE φ m
+  obtain ⟨V, r, -, hr, hVP, hVLE⟩ := (CochainComplex.exists_quasiIso_prop P hP m).1 X'
+  have : QuasiIso s := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).1 hs
+  refine ⟨V, hVLE, hVP, r ≫ s, inferInstance, r ≫ g, ?_⟩
+  rw [hfac]
+  simp
+
+/-- A common resolution of `X` and `Y` over `α : S ⟶ T`: a complex with terms in `P` and zero in
+degrees `> m`, with quasi-isomorphisms to `X` and `Y` that commute with `α` in the derived
+category. -/
+private structure CommonResolution (P : ObjectProperty A) {S T X Y : CochainComplex A ℤ}
+    (α : S ⟶ T) (σ : X ⟶ S) (ρ : Y ⟶ T) (m : ℤ) where
+  /-- The resolution. -/
+  V : CochainComplex A ℤ
+  isStrictlyLE : V.IsStrictlyLE m
+  prop (j : ℤ) : P (V.X j)
+  /-- The morphism to `X`. -/
+  a : V ⟶ X
+  quasiIso_a : QuasiIso a
+  /-- The morphism to `Y`. -/
+  b : V ⟶ Y
+  quasiIso_b : QuasiIso b
+  comm : DerivedCategory.Q.map (a ≫ σ ≫ α) = DerivedCategory.Q.map (b ≫ ρ)
+
+variable {P : ObjectProperty A} [P.ContainsZero]
+  (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (p : Y ⟶ X), Epi p)
+  {S T X X' Y Y' : CochainComplex A ℤ} {α : S ⟶ T} {g : X ⟶ X'} {g' : Y ⟶ Y'}
+  {σ : X ⟶ S} {σ' : X' ⟶ S} {ρ : Y ⟶ T} {ρ' : Y' ⟶ T}
+
+include hP in
+private lemma nonempty_commonResolution (α : S ⟶ T) [hα : QuasiIso α] (m : ℤ) [X.IsStrictlyLE m]
+    [Y.IsStrictlyLE m] (hσ : ∀ j ≤ m, QuasiIsoAt σ j) (hρ : ∀ j ≤ m, QuasiIsoAt ρ j) :
+    Nonempty (CommonResolution P α σ ρ m) := by
+  obtain ⟨σ₁, _, h₁⟩ := exists_isIso_comp_Q_map_ιTruncLE ‹_› (σ ≫ α) fun j hj ↦
+    have := hσ j hj
+    have := hα.quasiIsoAt j
+    inferInstance
+  obtain ⟨σ₂, _, h₂⟩ := exists_isIso_comp_Q_map_ιTruncLE ‹_› ρ hρ
+  obtain ⟨V, hV, hVP, a, ha, b, hab⟩ :=
+    exists_quasiIso_comp_eq_Q_map P hP m (X := X) ‹_› (σ₁ ≫ inv σ₂)
+  have : IsIso (DerivedCategory.Q.map b) := by
+    rw [← hab]
+    infer_instance
+  refine ⟨⟨V, hV, hVP, a, ha, b, (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).1 this, ?_⟩⟩
+  rw [DerivedCategory.Q.map_comp a, ← h₁, DerivedCategory.Q.map_comp b, ← h₂, ← hab]
+  simp
+
+omit [P.ContainsZero] in
+/-- A morphism between common resolutions that is compatible with `g` is compatible with `g'`. -/
+private lemma Q_map_comp_b_eq {n m : ℤ} (hnm : n ≤ m) [Y'.IsStrictlyLE m]
+    (hσ : g ≫ σ' = σ) (hρ : g' ≫ ρ' = ρ) (hρ' : ∀ j ≤ m, QuasiIsoAt ρ' j)
+    (c : CommonResolution P α σ ρ n) (c' : CommonResolution P α σ' ρ' m)
+    {U : CochainComplex A ℤ} [U.IsStrictlyLE n] {u : U ⟶ c.V} {k : U ⟶ c'.V}
+    (hk : DerivedCategory.Q.map (k ≫ c'.a) = DerivedCategory.Q.map (u ≫ c.a ≫ g)) :
+    DerivedCategory.Q.map (k ≫ c'.b) = DerivedCategory.Q.map (u ≫ c.b ≫ g') := by
+  have h := c.comm
+  have h' := c'.comm
+  subst hσ hρ
+  refine eq_of_comp_Q_map (X := DerivedCategory.Q.obj U) hnm inferInstance ‹_› ρ' hρ' ?_
+  simp only [Functor.map_comp, Category.assoc] at h h' hk ⊢
+  rw [← h', reassoc_of% hk, h]
+
+variable {F : A ⥤ B} [F.Additive] (hsum : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
+  (hFP : ∀ (a : ℤ) (L : CochainComplex A ℤ), L.IsStrictlyLE a → (∀ n, P (L.X n)) →
+    L.Acyclic → ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L).Acyclic)
+
+include hP hsum hFP
+
+/-- A common resolution of `X` and `Y` gives an isomorphism `Hⁱ(F(X)) ≅ Hⁱ(F(Y))` over `α`. -/
+private lemma CommonResolution.exists_isIso {m : ℤ} [X.IsStrictlyLE m] [Y.IsStrictlyLE m]
+    (hX : ∀ j, P (X.X j)) (hY : ∀ j, P (Y.X j)) (c : CommonResolution P α σ ρ m) (i : ℤ) :
+    ∃ w : (homologyComp F i).obj X ⟶ (homologyComp F i).obj Y, IsIso w ∧
+      (homologyComp F i).map c.a ≫ w = (homologyComp F i).map c.b ∧
+      (homologyComp F i).map σ ≫ (homologyComp F i).map α = w ≫ (homologyComp F i).map ρ := by
+  have := c.isStrictlyLE
+  have := c.quasiIso_a
+  have := c.quasiIso_b
+  have := isIso_homologyComp_map hsum hFP i m c.prop hX c.a
+  have := isIso_homologyComp_map hsum hFP i m c.prop hY c.b
+  refine ⟨inv ((homologyComp F i).map c.a) ≫ (homologyComp F i).map c.b, inferInstance,
+    IsIso.hom_inv_id_assoc _ _, ?_⟩
+  rw [Category.assoc, IsIso.eq_inv_comp, ← Functor.map_comp, ← Functor.map_comp,
+    ← Functor.map_comp]
+  exact homologyComp_map_eq_of_Q_map_eq hsum hFP hP i m c.prop c.comm
+
+/-- The isomorphisms of common resolutions of consecutive stages are compatible. -/
+private lemma CommonResolution.map_comp_eq {n m : ℤ} (hnm : n ≤ m) [X.IsStrictlyLE n]
+    [Y'.IsStrictlyLE m] (hX : ∀ j, P (X.X j)) (hσ : g ≫ σ' = σ) (hρ : g' ≫ ρ' = ρ)
+    (hρ' : ∀ j ≤ m, QuasiIsoAt ρ' j) (c : CommonResolution P α σ ρ n)
+    (c' : CommonResolution P α σ' ρ' m) {i : ℤ}
+    {w : (homologyComp F i).obj X ⟶ (homologyComp F i).obj Y}
+    {w' : (homologyComp F i).obj X' ⟶ (homologyComp F i).obj Y'}
+    (hw : (homologyComp F i).map c.a ≫ w = (homologyComp F i).map c.b)
+    (hw' : (homologyComp F i).map c'.a ≫ w' = (homologyComp F i).map c'.b) :
+    (homologyComp F i).map g ≫ w' = w ≫ (homologyComp F i).map g' := by
+  have := c.isStrictlyLE
+  have := c.quasiIso_a
+  have : IsIso (DerivedCategory.Q.map c'.a) :=
+    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 c'.quasiIso_a
+  obtain ⟨U, _, hU, u, _, k, hk⟩ := exists_quasiIso_comp_eq_Q_map P hP n (X := c.V) ‹_›
+    (DerivedCategory.Q.map (c.a ≫ g) ≫ inv (DerivedCategory.Q.map c'.a))
+  have hk : DerivedCategory.Q.map (k ≫ c'.a) = DerivedCategory.Q.map (u ≫ c.a ≫ g) := by
+    rw [DerivedCategory.Q.map_comp, ← hk]
+    simp
+  have h₁ := homologyComp_map_eq_of_Q_map_eq hsum hFP hP i n hU hk
+  have h₂ := homologyComp_map_eq_of_Q_map_eq hsum hFP hP i n hU
+    (Q_map_comp_b_eq hnm hσ hρ hρ' c c' hk)
+  have := isIso_homologyComp_map hsum hFP i n hU c.prop u
+  have := isIso_homologyComp_map hsum hFP i n c.prop hX c.a
+  rw [Functor.map_comp, Functor.map_comp, Functor.map_comp] at h₁ h₂
+  exact comp_eq_comp_of_comp_eq hw hw' h₁ h₂
+
+end Comparison
+
+/-! ### The left derived functor -/
+
+/-- A morphism of colimits of sequences induced by isomorphisms is an isomorphism. -/
+private lemma isIso_of_isColimit_of_nat {C : Type*} [Category* C] {X Y : ℕ ⥤ C} {c : Cocone X}
+    {c' : Cocone Y} (hc : IsColimit c) (hc' : IsColimit c') (w : ∀ n, X.obj n ⟶ Y.obj n)
+    (hw' : ∀ n, IsIso (w n)) (hw : ∀ n, X.map (homOfLE (Nat.le_add_right n 1)) ≫ w (n + 1) =
+      w n ≫ Y.map (homOfLE (Nat.le_add_right n 1)))
+    (f : c.pt ⟶ c'.pt) (hf : ∀ n, c.ι.app n ≫ f = w n ≫ c'.ι.app n) : IsIso f := by
+  let φ : X ⟶ Y := NatTrans.ofSequence w hw
+  have (n : ℕ) : IsIso (φ.app n) := hw' n
+  have := NatIso.isIso_of_isIso_app φ
+  have : f = (IsColimit.coconePointsIsoOfNatIso hc hc' (asIso φ)).hom :=
+    hc.hom_ext fun n ↦ (hf n).trans
+      (IsColimit.comp_coconePointsIsoOfNatIso_hom hc hc' (asIso φ) n).symm
+  rw [this]
+  infer_instance
+
+section CellularComplexes
+
+variable (F : A ⥤ B) [F.Additive] (P : ObjectProperty A)
+  [P.ContainsZero] (hsum : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
+  (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (p : Y ⟶ X), Epi p)
+  (hFP : ∀ (a : ℤ) (L : CochainComplex A ℤ), L.IsStrictlyLE a → (∀ n, P (L.X n)) →
+    L.Acyclic → ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L).Acyclic)
+  [HasDerivedCategory A] [HasColimitsOfShape ℕ A] [HasColimitsOfShape ℕ B]
+  [HasExactColimitsOfShape ℕ B] [PreservesColimitsOfShape ℕ F]
+
+include hsum hP hFP
+
+/-- `F` preserves quasi-isomorphisms of `P`-cellular complexes. -/
+private lemma quasiIso_mapHomologicalComplex_of_isPCellular {S T : CochainComplex A ℤ}
+    (hS : IsPCellular P S) (hT : IsPCellular P T) (α : S ⟶ T) [QuasiIso α] :
     QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map α) := by
-  obtain ⟨Qc, g, c, hc, e, hle, hQP, hstage⟩ := hS
-  obtain ⟨Rc, g', c', hc', e', hle', hRP, hstage'⟩ := hT
+  obtain ⟨Q, g, c, hc, e, hQ, hQP, hσ⟩ := hS
+  obtain ⟨R, g', c', hc', e', hR, hRP, hρ⟩ := hT
+  let d := c.extend e.hom
+  let d' := c'.extend e'.hom
+  have hd : IsColimit d := hc.ofIsoColimit (Cocone.ext e fun _ ↦ rfl)
+  have hd' : IsColimit d' := hc'.ofIsoColimit (Cocone.ext e' fun _ ↦ rfl)
+  let σ (n : ℕ) : Q n ⟶ S := d.ι.app n
+  let ρ (n : ℕ) : R n ⟶ T := d'.ι.app n
+  have hg (n : ℕ) : g n ≫ σ (n + 1) = σ n :=
+    congr($(Functor.ofSequence_map_homOfLE_succ g n) ≫ d.ι.app (n + 1)).symm.trans (d.w _)
+  have hg' (n : ℕ) : g' n ≫ ρ (n + 1) = ρ n :=
+    congr($(Functor.ofSequence_map_homOfLE_succ g' n) ≫ d'.ι.app (n + 1)).symm.trans (d'.w _)
   rw [quasiIso_iff]
   intro i
   rw [quasiIsoAt_iff_isIso_homologyMap]
-  -- the structural maps of the two presentations, and the colimit cocones they form
-  obtain ⟨σ, hσw, hσdef, ⟨hcS⟩⟩ := exists_sequenceCocone c hc e
-  obtain ⟨ρ, hρw, hρdef, ⟨hcT⟩⟩ := exists_sequenceCocone c' hc' e'
-  have hσq : ∀ (n : ℕ) (j : ℤ), j ≤ (n : ℤ) → QuasiIsoAt (σ n) j := by
-    intro n j hj; rw [hσdef]; exact hstage n j hj
-  have hρq : ∀ (n : ℕ) (j : ℤ), j ≤ (n : ℤ) → QuasiIsoAt (ρ n) j := by
-    intro n j hj; rw [hρdef]; exact hstage' n j hj
-  -- one common resolution of the two presentations at each stage
-  have hstages : ∀ n : ℕ, ∃ (V : CochainComplex A ℤ) (_ : V.IsStrictlyLE (n : ℤ))
-      (_ : ∀ j, P (V.X j)) (a : V ⟶ Qc n) (_ : QuasiIso a) (b : V ⟶ Rc n) (_ : QuasiIso b),
-      DerivedCategory.Q.map (a ≫ σ n ≫ α) = DerivedCategory.Q.map (b ≫ ρ n) := fun n =>
-    exists_common_resolution P hP α hα (n : ℤ) (hle n) (hle' n) (σ n) (hσq n) (ρ n) (hρq n)
-  choose V hVLE hVP av hav bv hbv hstageComp using hstages
-  -- and a refinement comparing consecutive stages
-  have hrefines : ∀ n : ℕ, ∃ (U : CochainComplex A ℤ) (_ : U.IsStrictlyLE (n : ℤ))
-      (_ : ∀ j, P (U.X j)) (u : U ⟶ V n) (_ : QuasiIso u) (k : U ⟶ V (n + 1)),
-      DerivedCategory.Q.map (k ≫ av (n + 1)) =
-        DerivedCategory.Q.map (u ≫ av n ≫ g n) := fun n =>
-    exists_refinement P hP (n : ℤ) (hVLE n) (av n ≫ g n) (av (n + 1)) (hav (n + 1))
-  choose U hULE hUP u hu k hk using hrefines
-  -- the three families of isomorphisms `H^i (F (·))` produces
-  have hisoav : ∀ n : ℕ, IsIso ((homF F i).map (av n)) := fun n =>
-    isIso_homF_map F P hsum hFP i (n : ℤ) (hVLE n) (hle n) (hVP n) (hQP n) (av n) (hav n)
-  have hisobv : ∀ n : ℕ, IsIso ((homF F i).map (bv n)) := fun n =>
-    isIso_homF_map F P hsum hFP i (n : ℤ) (hVLE n) (hle' n) (hVP n) (hRP n) (bv n) (hbv n)
-  have hisou : ∀ n : ℕ, IsIso ((homF F i).map (u n)) := fun n =>
-    isIso_homF_map F P hsum hFP i (n : ℤ) (hULE n) (hVLE n) (hUP n) (hVP n) (u n) (hu n)
-  -- the refinement is also compatible with the second presentation: both sides agree after
-  -- composing with `ρ (n + 1)`, which is injective on morphisms out of `U n`
-  have hkb : ∀ n : ℕ, DerivedCategory.Q.map (k n ≫ bv (n + 1)) =
-      DerivedCategory.Q.map (u n ≫ bv n ≫ g' n) := by
-    intro n
-    have hUle : CochainComplex.IsLE (U n) ((n : ℕ) : ℤ) := by
-      have := hULE n; infer_instance
-    have hXle : (DerivedCategory.Q.obj (U n)).IsLE ((n : ℕ) : ℤ) := by
-      have := hUle; infer_instance
-    refine eq_of_comp_Q_map (X := DerivedCategory.Q.obj (U n)) (n := ((n : ℕ) : ℤ))
-      (m := (((n + 1 : ℕ)) : ℤ)) (by push_cast; lia) hXle (hle' (n + 1)) (ρ (n + 1))
-      (hρq (n + 1)) ?_
-    rw [← DerivedCategory.Q.map_comp, ← DerivedCategory.Q.map_comp]
-    calc DerivedCategory.Q.map ((k n ≫ bv (n + 1)) ≫ ρ (n + 1))
-        = DerivedCategory.Q.map (k n) ≫ DerivedCategory.Q.map (bv (n + 1) ≫ ρ (n + 1)) := by
-          rw [← DerivedCategory.Q.map_comp, Category.assoc]
-      _ = DerivedCategory.Q.map (k n) ≫
-            DerivedCategory.Q.map (av (n + 1) ≫ σ (n + 1) ≫ α) := by
-          rw [hstageComp (n + 1)]
-      _ = DerivedCategory.Q.map (k n ≫ av (n + 1)) ≫ DerivedCategory.Q.map (σ (n + 1) ≫ α) := by
-          rw [← DerivedCategory.Q.map_comp, ← DerivedCategory.Q.map_comp]
-          congr 1
-          exact (Category.assoc _ _ _).symm
-      _ = DerivedCategory.Q.map (u n ≫ av n ≫ g n) ≫
-            DerivedCategory.Q.map (σ (n + 1) ≫ α) := by rw [hk n]
-      _ = DerivedCategory.Q.map (u n) ≫ DerivedCategory.Q.map (av n ≫ σ n ≫ α) := by
-          rw [← DerivedCategory.Q.map_comp, ← DerivedCategory.Q.map_comp]
-          congr 1
-          simp only [Category.assoc]
-          rw [reassoc_of% (hσw n)]
-      _ = DerivedCategory.Q.map (u n) ≫ DerivedCategory.Q.map (bv n ≫ ρ n) := by
-          rw [hstageComp n]
-      _ = DerivedCategory.Q.map ((u n ≫ bv n ≫ g' n) ≫ ρ (n + 1)) := by
-          rw [← DerivedCategory.Q.map_comp]
-          congr 1
-          simp only [Category.assoc]
-          rw [hρw n]
-  -- the stagewise comparison isomorphisms `H^i (F (Q n)) ≅ H^i (F (R n))`
-  have hex : ∀ n : ℕ, ∃ wn : (homF F i).obj (Qc n) ⟶ (homF F i).obj (Rc n),
-      (homF F i).map (av n) ≫ wn = (homF F i).map (bv n) ∧ IsIso wn := by
-    intro n
-    have hia : IsIso ((homF F i).map (av n)) := hisoav n
-    have hib : IsIso ((homF F i).map (bv n)) := hisobv n
-    exact ⟨CategoryTheory.inv ((homF F i).map (av n)) ≫ (homF F i).map (bv n),
-      IsIso.hom_inv_id_assoc _ _, inferInstance⟩
-  choose wc hwc hwciso using hex
-  -- the comparison commutes with the transition maps of the two systems
-  have hnatclean : ∀ n : ℕ,
-      (homF F i).map (g n) ≫ wc (n + 1) = wc n ≫ (homF F i).map (g' n) := by
-    intro n
-    have h₁ : (homF F i).map (k n) ≫ (homF F i).map (av (n + 1))
-        = (homF F i).map (u n) ≫ (homF F i).map (av n) ≫ (homF F i).map (g n) := by
-      rw [← (homF F i).map_comp, ← (homF F i).map_comp, ← (homF F i).map_comp]
-      exact homF_map_eq_of_Q_map_eq F P hsum hP hFP i (n : ℤ) (hULE n) (hUP n) (hk n)
-    have h₂ : (homF F i).map (k n) ≫ (homF F i).map (bv (n + 1))
-        = (homF F i).map (u n) ≫ (homF F i).map (bv n) ≫ (homF F i).map (g' n) := by
-      rw [← (homF F i).map_comp, ← (homF F i).map_comp, ← (homF F i).map_comp]
-      exact homF_map_eq_of_Q_map_eq F P hsum hP hFP i (n : ℤ) (hULE n) (hUP n) (hkb n)
-    have hia : IsIso ((homF F i).map (av n)) := hisoav n
-    have hiu : IsIso ((homF F i).map (u n)) := hisou n
-    exact comm_of_comm (hwc n) (hwc (n + 1)) h₁ h₂
-  -- hence a natural transformation of the two `ℕ`-diagrams, which is an isomorphism
-  have hnat : ∀ n : ℕ,
-      (Functor.ofSequence g ⋙ homF F i).map (homOfLE (Nat.le_add_right n 1)) ≫ wc (n + 1)
-        = wc n ≫ (Functor.ofSequence g' ⋙ homF F i).map (homOfLE (Nat.le_add_right n 1)) := by
-    intro n
-    have hga : (Functor.ofSequence g ⋙ homF F i).map (homOfLE (Nat.le_add_right n 1))
-        = (homF F i).map (g n) :=
-      congrArg (homF F i).map (Functor.ofSequence_map_homOfLE_succ g n)
-    have hgb : (Functor.ofSequence g' ⋙ homF F i).map (homOfLE (Nat.le_add_right n 1))
-        = (homF F i).map (g' n) :=
-      congrArg (homF F i).map (Functor.ofSequence_map_homOfLE_succ g' n)
-    rw [hga, hgb]
-    exact hnatclean n
-  have hwiso : IsIso (NatTrans.ofSequence
-      (F := Functor.ofSequence g ⋙ homF F i) (G := Functor.ofSequence g' ⋙ homF F i) wc hnat) := by
-    have happ : ∀ n : ℕ, IsIso ((NatTrans.ofSequence
-        (F := Functor.ofSequence g ⋙ homF F i) (G := Functor.ofSequence g' ⋙ homF F i)
-        wc hnat).app n) := fun n => hwciso n
-    exact NatIso.isIso_of_isIso_app _
-  -- the comparison is compatible with the two cocones
-  have hlegclean : ∀ n : ℕ, (homF F i).map (σ n) ≫ (homF F i).map α
-      = wc n ≫ (homF F i).map (ρ n) := by
-    intro n
-    have hia : IsIso ((homF F i).map (av n)) := hisoav n
-    refine (cancel_epi ((homF F i).map (av n))).1 ?_
-    calc (homF F i).map (av n) ≫ (homF F i).map (σ n) ≫ (homF F i).map α
-        = (homF F i).map (av n ≫ σ n ≫ α) := by
-          rw [(homF F i).map_comp, (homF F i).map_comp]
-      _ = (homF F i).map (bv n ≫ ρ n) :=
-        homF_map_eq_of_Q_map_eq F P hsum hP hFP i (n : ℤ) (hVLE n) (hVP n) (hstageComp n)
-      _ = (homF F i).map (bv n) ≫ (homF F i).map (ρ n) := (homF F i).map_comp _ _
-      _ = ((homF F i).map (av n) ≫ wc n) ≫ (homF F i).map (ρ n) := by rw [hwc n]
-      _ = (homF F i).map (av n) ≫ wc n ≫ (homF F i).map (ρ n) := Category.assoc _ _ _
-  -- `H^i (F (·))` preserves the two colimits, so `H^i (F α)` is a colimit of isomorphisms
+  have r (n : ℕ) : CommonResolution P α (σ n) (ρ n) n :=
+    (nonempty_commonResolution hP (σ := σ n) (ρ := ρ n) α n (hσ n) (hρ n)).some
+  choose w hw hwr hwα using fun n ↦ (r n).exists_isIso hP hsum hFP (hQP n) (hRP n) i
   have := DCAG.HomologyColimit.preservesColimitsOfShape_homologyFunctor
     (A := B) (J := ℕ) (ComplexShape.up ℤ) i
-  have hSc := isColimitOfPreserves (homF F i) hcS
-  have hTc := isColimitOfPreserves (homF F i) hcT
-  have hfin : IsIso ((homF F i).map α) := by
-    rw [show (homF F i).map α = (IsColimit.coconePointsIsoOfNatIso hSc hTc
-        (asIso (NatTrans.ofSequence
-          (F := Functor.ofSequence g ⋙ homF F i) (G := Functor.ofSequence g' ⋙ homF F i)
-          wc hnat))).hom from
-      hSc.hom_ext (fun n => by
-        erw [IsColimit.comp_coconePointsIsoOfNatIso_hom]
-        exact hlegclean n)]
-    exact Iso.isIso_hom _
-  exact hfin
+  refine isIso_of_isColimit_of_nat (isColimitOfPreserves (homologyComp F i) hd)
+    (isColimitOfPreserves (homologyComp F i) hd') w hw (fun n ↦ ?_)
+    ((homologyComp F i).map α) hwα
+  have h := (r n).map_comp_eq hP hsum hFP (m := (n + 1 : ℕ)) (by lia) (hQP n) (hg n) (hg' n)
+    (hρ (n + 1)) (r (n + 1)) (hwr n) (hwr (n + 1))
+  exact congr((homologyComp F i).map $(Functor.ofSequence_map_homOfLE_succ g n) ≫ w (n + 1)).trans
+    (h.trans congr(w n ≫ (homologyComp F i).map
+      $((Functor.ofSequence_map_homOfLE_succ g' n).symm)))
 
-/-- `F` sends a quasi-isomorphism between `P`-cellular complexes to a quasi-isomorphism.
+variable [HasDerivedCategory B]
 
-This is the mathematical content of Stacks 0794. For bounded above complexes with terms
-satisfying `P` it is the hypothesis `hFP` applied to the mapping cone of the quasi-isomorphism;
-in general, a quasi-isomorphism `α : colim Q n ⟶ colim R n` between `P`-cellular complexes is
-compared, for each `n`, with a common bounded above `P`-resolution of `Q n` and `R n` obtained
-from the right calculus of fractions, which produces compatible isomorphisms
-`H^i (F (Q n)) ≅ H^i (F (R n))`; exactness of `ℕ`-colimits in `B` and the fact that `F` commutes
-with them identify `H^i (F (colim Q n))` with `colim H^i (F (Q n))`, whence `H^i (F α)` is an
-isomorphism. -/
-public lemma derives_cellularLocalizerMorphism (F : A ⥤ B) [F.Additive]
-    [PreservesFiniteColimits F] (P : ObjectProperty A) [P.ContainsZero]
-    (hsum : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
-    (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (p : Y ⟶ X), Epi p)
-    (hFP : ∀ (a : ℤ) (L : CochainComplex A ℤ), L.IsStrictlyLE a → (∀ n, P (L.X n)) →
-      L.Acyclic → ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L).Acyclic)
-    [HasDerivedCategory A] [HasDerivedCategory B]
-    [HasColimitsOfShape ℕ A] [HasColimitsOfShape ℕ B]
-    [HasExactColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ B]
-    [PreservesColimitsOfShape ℕ F] :
+/-- The functor to the derived category of `B` that `F` induces inverts the quasi-isomorphisms of
+`P`-cellular objects. -/
+public lemma derives_cellularLocalizerMorphism :
     (cellularLocalizerMorphism P).Derives
       (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) := by
   intro X Y f hf
   obtain ⟨S, hS, ⟨eS⟩⟩ := X.property
   obtain ⟨T, hT, ⟨eT⟩⟩ := Y.property
-  -- the morphism of `K(A)` underlying `f`, transported to a morphism between the two
-  -- `P`-cellular complexes, and lifted to a morphism of complexes
-  obtain ⟨α, hαeq⟩ := (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map_surjective
+  obtain ⟨α, hα⟩ := (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map_surjective
     (eS.inv ≫ (cellular P).ι.map f ≫ eT.hom)
-  have hquot : HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
-      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map α) := by
-    rw [hαeq]
-    exact (MorphismProperty.arrow_mk_iso_iff _ (Arrow.isoMk eS eT (by
-      change eS.hom ≫ eS.inv ≫ (cellular P).ι.map f ≫ eT.hom
-        = (cellular P).ι.map f ≫ eT.hom
-      simp))).1 hf
-  have hqα : QuasiIso α := (HomotopyCategory.quotient_map_mem_quasiIso_iff α).1 hquot
-  have hqFα : QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map α) :=
-    quasiIso_mapHomologicalComplex_of_isPCellular F P hsum hP hFP hS hT α hqα
-  -- so `F` of the transported morphism is a quasi-isomorphism, hence so is `F(f)`
-  have hFquot : HomotopyCategory.quasiIso B (ComplexShape.up ℤ)
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ)).map
-        (eS.inv ≫ (cellular P).ι.map f ≫ eT.hom)) := by
-    rw [← hαeq, Functor.mapHomotopyCategory_map]
-    exact (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hqFα
-  have hFf : HomotopyCategory.quasiIso B (ComplexShape.up ℤ)
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ)).map ((cellular P).ι.map f)) := by
-    refine (MorphismProperty.arrow_mk_iso_iff _ (Arrow.isoMk
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ)).mapIso eS)
-      ((F.mapHomotopyCategory (ComplexShape.up ℤ)).mapIso eT) ?_)).2 hFquot
-    change (F.mapHomotopyCategory (ComplexShape.up ℤ)).map eS.hom ≫
-        (F.mapHomotopyCategory (ComplexShape.up ℤ)).map
-          (eS.inv ≫ (cellular P).ι.map f ≫ eT.hom)
-      = (F.mapHomotopyCategory (ComplexShape.up ℤ)).map ((cellular P).ι.map f) ≫
-        (F.mapHomotopyCategory (ComplexShape.up ℤ)).map eT.hom
-    rw [← Functor.map_comp, ← Functor.map_comp]
-    congr 1
-    simp
-  exact (DerivedCategory.isIso_Qh_map_iff _).2 hFf
+  let e : Arrow.mk ((cellular P).ι.map f) ≅
+      Arrow.mk ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map α) :=
+    Arrow.isoMk eS eT ((eS.eq_inv_comp).1 hα)
+  have : QuasiIso α := (HomotopyCategory.quotient_map_mem_quasiIso_iff α).1
+    ((MorphismProperty.arrow_mk_iso_iff _ e).1 hf)
+  refine (DerivedCategory.isIso_Qh_map_iff _).2 ((MorphismProperty.arrow_mk_iso_iff
+    (HomotopyCategory.quasiIso B (ComplexShape.up ℤ))
+    ((F.mapHomotopyCategory (ComplexShape.up ℤ)).mapArrow.mapIso e)).2 ?_)
+  exact (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2
+    (quasiIso_mapHomologicalComplex_of_isPCellular F P hsum hP hFP hS hT α)
 
-variable [HasDerivedCategory A] [HasDerivedCategory B]
+end CellularComplexes
 
-/-- Under the hypotheses of Stacks 0794, the functor `K(𝒜) ⥤ D(ℬ)`, `K ↦ F(K)`, has a
-pointwise left derived functor along the localization `Qh : K(𝒜) ⥤ D(𝒜)` at
-quasi-isomorphisms, in Mathlib's sense (`Functor.HasPointwiseLeftDerivedFunctor`: a pointwise
-right Kan extension exists at every object).
+end Concrete
 
-This is Mathlib's form of the conclusion; the Stacks conclusion, that `LF` is defined on all of
-`D(𝒜)` in the sense of Tags 05S9/05SV (essential constancy of the pro-object at every object),
-is `isLeftDerivable_of_acyclic_mapHomologicalComplex`. The hypotheses are those of Stacks 0794:
-`F` is right exact, `P` contains a zero object, is closed under finite direct sums, and every
-object of `𝒜` is a quotient of an object satisfying `P`; `F` turns every bounded above acyclic
-complex with all terms satisfying `P` into an acyclic complex; `𝒜` and `ℬ` have exact colimits
-of systems indexed by `ℕ`, and `F` commutes with them. -/
-public theorem
-    _root_.CategoryTheory.Functor.hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex
-    (F : A ⥤ B) [F.Additive] [PreservesFiniteColimits F]
+end DCAG.UnboundedLeftDerivedFunctor
+
+namespace CategoryTheory.Functor
+
+open DCAG.UnboundedLeftDerivedFunctor LocalizerMorphism CategoryTheory.LeftDerivedByResolutions
+
+variable {A : Type*} [Category A] {B : Type*} [Category B] [Abelian A] [Abelian B]
+  [HasDerivedCategory A] [HasDerivedCategory B]
+
+/-- Let `F : A ⥤ B` be an additive functor of abelian categories with exact sequential colimits,
+which `F` preserves. Let `P` be a class of objects of `A` that contains a zero object, is closed
+under binary direct sums, and has every object of `A` as a quotient of one of its members. If `F`
+preserves the acyclicity of bounded above complexes with terms in `P`, then the left derived functor
+of `F` is defined on the whole derived category. -/
+public theorem hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex
+    (F : A ⥤ B) [F.Additive]
     (P : ObjectProperty A) [P.ContainsZero]
     (hsum : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
     (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (p : Y ⟶ X), Epi p)
@@ -382,43 +515,24 @@ public theorem
   exact hasPointwiseLeftDerivedFunctor_of_derives _ _
     (derives_cellularLocalizerMorphism F P hsum hP hFP)
 
-end Concrete
-
-end DCAG.UnboundedLeftDerivedFunctor
-
-namespace CategoryTheory.Functor
-
-variable {A : Type*} [Category A] {B : Type*} [Category B] [Abelian A] [Abelian B]
-  [HasDerivedCategory A] [HasDerivedCategory B]
-
 end CategoryTheory.Functor
-
-@[expose] public section
-
-open CategoryTheory CategoryTheory.Limits
 
 universe v u w
 
 namespace CochainComplex
 
-/-- The canonical map from an upper truncation of a cochain complex of an abelian category is a
-monomorphism. Mathlib proves this for `HomologicalComplex.ιTruncLE` at an arbitrary embedding of
-complex shapes; `CochainComplex.ιTruncLE` is a definition wrapping that at `embeddingUpIntLE`, so
-the instance does not fire through it and is restated here. -/
+/-- The morphism `τ_{≤ n} K ⟶ K` is a monomorphism. -/
 instance mono_ιTruncLE {A : Type u} [Category.{v} A] [Abelian A]
-    (K : CochainComplex A ℤ) (n : ℤ) : Mono (K.ιTruncLE n) := by
-  unfold CochainComplex.ιTruncLE
-  infer_instance
+    (K : CochainComplex A ℤ) (n : ℤ) : Mono (K.ιTruncLE n) :=
+  inferInstanceAs (Mono (HomologicalComplex.ιTruncLE K (ComplexShape.embeddingUpIntLE n)))
 
-/-- **A quasi-isomorphism of cochain complexes becomes an isomorphism in the derived category.**
-The localization functor `DerivedCategory.Q` inverts exactly the quasi-isomorphisms, by
-`DerivedCategory.isIso_Q_map_iff_quasiIso`; this packages the invertibility it provides as the
-isomorphism itself. -/
+/-- The isomorphism in the derived category that a quasi-isomorphism of complexes induces. -/
 noncomputable def derivedIsoOfQuasiIso {A : Type u} [Category.{v} A] [Abelian A]
     [HasDerivedCategory.{w} A]
     {S T : CochainComplex A ℤ} (φ : S ⟶ T) (hφ : QuasiIso φ) :
     DerivedCategory.Q.obj S ≅ DerivedCategory.Q.obj T :=
-  @asIso _ _ _ _ _ ((DerivedCategory.isIso_Q_map_iff_quasiIso A φ).mpr hφ)
+  haveI := (DerivedCategory.isIso_Q_map_iff_quasiIso A φ).mpr hφ
+  asIso (DerivedCategory.Q.map φ)
 
 end CochainComplex
 

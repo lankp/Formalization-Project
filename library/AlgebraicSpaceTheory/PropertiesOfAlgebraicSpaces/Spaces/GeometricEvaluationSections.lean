@@ -2,48 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricEvaluationSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidRestriction.Restrict
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartLocalRingGermsOnOpens
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricEvaluation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPointOfSpecHom
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdentityNeighborhood
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackInvertible.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
+public import SchemeTheory.Descent.QuasiCoherent.Zariski
+public import SchemeTheory.Descent.QuasiCoherent.ZariskiGluing
 public import SchemeTheory.Divisors.InvertiblePullbackFlat.FiberChart
+public import SchemeTheory.Divisors.InvertiblePullbackFlat.Stalks
+public import SchemeTheory.LimitsOfSchemes.Descending.ConstructibleImage
+public import SchemeTheory.LimitsOfSchemes.MorphismDescentGlue
+public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
 public import SchemeTheory.LimitsOfSchemes.ResidueFieldSpreading
+public import SchemeTheory.LimitsOfSchemes.RestrictPullbackCoherence
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Constructible
 
 /-!
-# Evaluating a germ at a geometric point given by a homomorphism of sections
-
-A geometric point of the algebraic space represented by an object `U` of the big fppf site is a
-morphism of schemes `σ : Spec Ω ⟶ U` (Stacks 0486), and such a morphism landing in an affine
-open `U' ⊆ U` is the same thing as a ring homomorphism `ε : Γ(U, U') → Ω`, through
-`AlgebraicGeometry.IsAffineOpen.fromSpec`. The *geometric evaluation* at that point,
-`AlgebraicGeometry.Space.geometricEval`, the homomorphism from the étale local ring to `Ω`,
-takes the germ of a regular function on `U'` to its value under `ε`.
+# The value of a germ at a geometric point given by a ring map
 
 ## Main results
 
-* `AlgebraicGeometry.ΓSpecIso_hom_appLE_fromSpec`: the value on `Γ(X, U)` of the morphism
-  `Spec Ω ⟶ X` attached to `ε : Γ(X, U) → Ω` is `ε` itself.
-* `AlgebraicGeometry.germ_stalkMap_appLE_apply`: the square of a morphism of schemes relating the
-  germ at a point of the source, the germ at its image, the restriction map between two affine
-  opens and the stalk map.
-* `AlgebraicGeometry.Space.geometricPointMap_geometricPointOfSpecHom_of_eq`: the image in a
-  second object of the site of a geometric point built from a morphism of schemes, with the
-  composite morphism given by an equation rather than as a composite.
-* `AlgebraicGeometry.Space.geometricEval_chartLocalRingToEtaleLocalRing_germ`: the geometric
-  evaluation of the image under the canonical map of Stacks 05VP of the germ of a regular
-  function on a Zariski open of the chart.
+* `AlgebraicGeometry.ΓSpecIso_hom_appLE_fromSpec`: the morphism $\operatorname{Spec}\Omega \to X$ of
+  a ring map $\varepsilon \colon \Gamma(X, U) \to \Omega$, for $U$ affine, induces $\varepsilon$ on
+  sections over $U$.
+* `AlgebraicGeometry.Space.geometricEval_chartLocalRingToEtaleLocalRing_germ`: the value at a
+  geometric point of the germ of a function on an open of an étale neighbourhood.
 
 ## References
 
 * [Stacks Project, Tag 0486](https://stacks.math.columbia.edu/tag/0486)
 * [Stacks Project, Tag 04HX](https://stacks.math.columbia.edu/tag/04HX)
-* [Stacks Project, Tag 05VP](https://stacks.math.columbia.edu/tag/05VP)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory CategoryTheory.Limits IsLocalRing Opposite
 
@@ -51,28 +54,23 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- `Scheme.Hom.appLE` at the top open of the target and the top open of the source is the
-action of `AlgebraicGeometry.Scheme.Γ`. -/
+/-- The map induced by a morphism of schemes on global sections, as the map of sections over the
+whole schemes. -/
 theorem appLE_top_top {Z Z' : Scheme.{u}} (f : Z ⟶ Z') (e : (⊤ : Z.Opens) ≤ f ⁻¹ᵁ ⊤) :
     f.appLE ⊤ ⊤ e = Scheme.Γ.map f.op := by
   simp only [Scheme.Hom.appLE, Scheme.Γ_map_op, Scheme.Hom.appTop]
   exact (congrArg (f.app ⊤ ≫ ·) (Z.presheaf.map_id (op (f ⁻¹ᵁ (⊤ : Z'.Opens))))).trans
     (Category.comp_id _)
 
-/-- The restriction maps of two equal morphisms of schemes between the same pair of opens
-agree. -/
-alias appLE_of_eq := Scheme.Hom.appLE_eq_of_eq
-
-/-- A morphism of schemes factoring through `AlgebraicGeometry.IsAffineOpen.fromSpec` of an
-affine open lands in that open. -/
+/-- A morphism to a scheme which factors through an affine open $U$ has image in $U$. -/
 theorem le_preimage_of_comp_fromSpec {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     {Z : Scheme.{u}} (g : Z ⟶ Spec Γ(X, U)) :
     (⊤ : Z.Opens) ≤ (g ≫ hU.fromSpec) ⁻¹ᵁ U :=
   fun z _ ↦ hU.range_fromSpec.le ⟨g.base z, rfl⟩
 
-/-- For an affine open `U` of a scheme `X` and a ring homomorphism `ε : Γ(X, U) ⟶ Ω`, the
-morphism of schemes `Spec Ω ⟶ X` attached to `ε` restricts sections over `U` to global sections
-of `Spec Ω` by `ε` itself, read through `AlgebraicGeometry.Scheme.ΓSpecIso`. -/
+/-- Let $U$ be an affine open of a scheme $X$. The morphism $\operatorname{Spec}\Omega \to X$ of a
+ring map $\varepsilon \colon \Gamma(X, U) \to \Omega$ induces $\varepsilon$ on the sections over
+$U$. -/
 theorem ΓSpecIso_hom_appLE_fromSpec {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     {Ω : CommRingCat.{u}} (ε : Γ(X, U) ⟶ Ω) (a : Γ(X, U)) :
     (Scheme.ΓSpecIso Ω).hom.hom
@@ -98,19 +96,19 @@ theorem ΓSpecIso_hom_appLE_fromSpec {X : Scheme.{u}} {U : X.Opens} (hU : IsAffi
       Iso.inv_hom_id_assoc]
   exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom key) a
 
-/-- For `U' ⊆ f ⁻¹ᵁ W'` and a point `u ∈ U'`, the stalk map of `f` at `u` carries the germ at
-`f u` of a section over `W'` to the germ at `u` of its restriction to `U'`. -/
+/-- The stalk map of $f$ at $u$ sends the germ of a section at $f(u)$ to the germ at $u$ of its
+pullback. -/
 theorem germ_stalkMap_appLE_apply {X Y : Scheme.{u}} (f : X ⟶ Y) {W' : Y.Opens} {U' : X.Opens}
     (hUW : U' ≤ f ⁻¹ᵁ W') {u : X} (hu : u ∈ U') (r : Γ(Y, W')) :
     (f.stalkMap u).hom ((Y.presheaf.germ W' (f.base u) (hUW hu)).hom r) =
       (X.presheaf.germ U' u hu).hom ((f.appLE W' U' hUW).hom r) :=
   CategoryTheory.congr_fun (germ_stalkMap_appLE f W' U' hUW u hu) r
 
-/-- The transport of a stalk along an equality of points carries the germ of a section over an
-open containing both to the germ of the same section. -/
+/-- For equal points $x = y$, the identification of the stalks sends the germ of a section at $x$ to
+its germ at $y$. -/
 theorem eqToHom_stalk_germ {X : Scheme.{u}} {x y : X} (hxy : x = y) {U : X.Opens}
     (hx : x ∈ U) (hy : y ∈ U) (a : Γ(X, U)) :
-    (eqToHom (congrArg (fun z => X.presheaf.stalk z) hxy)).hom
+    (eqToHom (congrArg (fun z ↦ X.presheaf.stalk z) hxy)).hom
         (X.presheaf.germ U x hx a) = X.presheaf.germ U y hy a := by
   subst hxy; simp
 
@@ -118,9 +116,8 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- If the composite of `σ : Spec Ω ⟶ U` with `g : U ⟶ W` is a given morphism `σW`, then the
-image under `yoneda.map g` of the geometric point of `σ` is the geometric point of `σW`, over the
-same structure morphism to the base. -/
+/-- The image under $g \colon U \to W$ of the geometric point of $\sigma \colon
+\operatorname{Spec}\Omega \to U$ is that of $g \circ \sigma$. -/
 theorem geometricPointMap_geometricPointOfSpecHom_of_eq {U W : BigFppfOver B S hS} (g : U ⟶ W)
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (hΩ : B.Contains (Spec (.of Ω)))
     (tb : Spec (.of Ω) ⟶ S)
@@ -133,9 +130,21 @@ theorem geometricPointMap_geometricPointOfSpecHom_of_eq {U W : BigFppfOver B S h
       geometricPointOfSpecHom B S hS W hΩ tb σW h := by
   subst hσW; rfl
 
-/-- The geometric evaluation is compatible with an equality of geometric points: two equal
-geometric points of a presheaf have equal étale local rings and equal fields, and the
-evaluations agree under the transport. -/
+/-- Let $g \colon Z \to W$ be a morphism to an open $W$ of a scheme $X$, with composite
+$h \colon Z \to X$.  The pullbacks along $g$ and along $h$ of a function on $W$ agree. -/
+private theorem Γ_map_topIso_inv_apply {Z X : Scheme.{u}} (W : X.Opens) (g : Z ⟶ W.toScheme)
+    (h : Z ⟶ X) (hg : g ≫ W.ι = h) (hle : (⊤ : Z.Opens) ≤ h ⁻¹ᵁ W) (a : Γ(X, W)) :
+    (Scheme.Γ.map g.op).hom (W.topIso.inv.hom a) = (h.appLE W ⊤ hle).hom a := by
+  subst hg
+  have hW : W.ι.appLE W ⊤ W.ι_preimage_self.ge = W.topIso.inv :=
+    (Scheme.Opens.ι_appLE _ _ _ _).trans (congrArg X.presheaf.map (Subsingleton.elim _ _))
+  have hc := Scheme.Hom.appLE_comp_appLE g W.ι W ⊤ ⊤ W.ι_preimage_self.ge (by simp)
+  rw [← hc, hW]
+  exact (CommRingCat.comp_apply _ _ a).symm.trans
+    (congrArg (fun φ ↦ (W.topIso.inv ≫ φ).hom a) (appLE_top_top g _).symm)
+
+/-- For equal geometric points, the values of a germ agree under the identifications of the local
+rings and of the fields. -/
 theorem geometricEval_eqToHom_cast {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {z₁ z₂ : GeometricPoint B S hS F} (h : z₁ = z₂)
     (t : ↥(etaleLocalRing B S hS F z₁)) (Ω : Type u)
@@ -145,11 +154,9 @@ theorem geometricEval_eqToHom_cast {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       cast c₁ (geometricEval B S hS F z₁ t) := by
   subst h; simp
 
-/-- Let `x̄` be a geometric point of an algebraic space `X`, let `V` be a small étale
-neighbourhood of `x̄` and let `W` be a Zariski open of its chart containing the point `u` under
-`x̄`. Then evaluating at `x̄` the image under the canonical map `𝒪_{U, u} → 𝒪_{X, x̄}` of
-Stacks 05VP of the germ at `u` of a regular function on `W` is restricting that function along
-the chosen lift of `x̄`. -/
+/-- Let $V$ be an étale neighbourhood of a geometric point $\bar x$ and $W$ an open of $V$ which
+contains the image of $\bar x$. The value at $\bar x$ of the germ of a function $a$ on $W$ is the
+pullback of $a$ to $\bar x$. -/
 theorem geometricEval_chartLocalRingToEtaleLocalRing_germ
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     {x : GeometricPoint B S hS X} (V : SmallEtaleNeighborhood x)
@@ -172,31 +179,8 @@ theorem geometricEval_chartLocalRingToEtaleLocalRing_germ
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (chartOpenNeighborhood B S hS V W hw).point).op).hom (W.topIso.inv a)) = _
   refine congrArg (Scheme.ΓSpecIso (CommRingCat.of x.val.carrier)).hom.hom ?_
-  have hτ : (BigFppfOver.toScheme B S hS).map
-        (chartOpenNeighborhood B S hS V W hw).point ≫ W.ι =
-      (BigFppfOver.toScheme B S hS).map V.point :=
-    chartOpenLift_comp B S hS V W hw
-  have hiota : (W.topIso.inv : Γ(chartScheme V.chart, W) ⟶ Γ(W.toScheme, ⊤)) =
-      W.ι.appLE W ⊤ W.ι_preimage_self.ge := by
-    simp only [Scheme.Opens.ι_appLE]
-    rfl
-  have hetop : (⊤ : ((BigFppfOver.toScheme B S hS).obj x.val.siteObject).Opens) =
-      (BigFppfOver.toScheme B S hS).map
-        (chartOpenNeighborhood B S hS V W hw).point ⁻¹ᵁ ⊤ := by
-    simp
-  have hcomp := Scheme.Hom.appLE_comp_appLE
-    ((BigFppfOver.toScheme B S hS).map (chartOpenNeighborhood B S hS V W hw).point) W.ι
-    W ⊤ ⊤ W.ι_preimage_self.ge hetop.le
-  have hcomp' := hcomp.trans (appLE_of_eq hτ _ hle)
-  have hval := congrArg (fun k : Γ(chartScheme V.chart, W) ⟶ _ => k.hom a) hcomp'
-  simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply] at hval
-  rw [appLE_top_top] at hval
-  exact Eq.trans (congrArg (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (chartOpenNeighborhood B S hS V W hw).point).op).hom
-    (congrArg (fun k : Γ(chartScheme V.chart, W) ⟶ Γ(W.toScheme, ⊤) => k.hom a) hiota)) hval
+  exact Γ_map_topIso_inv_apply W _ _ (chartOpenLift_comp B S hS V W hw) hle a
 
 end Space
 
 end AlgebraicGeometry
-
-end

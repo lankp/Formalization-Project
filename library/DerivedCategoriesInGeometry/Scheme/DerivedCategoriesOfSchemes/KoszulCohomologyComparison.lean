@@ -2,35 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulCohomologyComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulDerivedSystem
-public import Mathlib.Algebra.Category.Grp.Colimits
-public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedRestrictionToOpens
 public import Preliminaries.CohomologyOnSites.InternalHom.FromTheStructureSheaf
 public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The Koszul comparison map to cohomology over a union of basic opens
 
-Let `A` be a commutative ring, let `f = (f₁, …, f_r)` be a finite sequence of elements of `A`,
-let `X = Spec A` and let `U = D(f₁) ∪ ⋯ ∪ D(f_r) ⊆ X`.  Let `e ↦ Iₑ` be the inverse system in
-`D(𝒪_X)` obtained by sheafifying the truncated Koszul complexes on the powers of `f`, together
-with its compatible system of maps `Iₑ → 𝒪_X`.  Those maps become isomorphisms after restriction
-to `U`, so a map `α : Iₑ → E` in `D(𝒪_X)` restricts to a map `𝒪_U → E|_U`, namely the inverse of
-`Iₑ|_U ≅ 𝒪_U` followed by `α|_U`.  These maps are compatible with the transition maps of the
-Koszul system, so they descend to a homomorphism out of the colimit, and composing with the
-identification `Hom_{D(𝒪_U)}(𝒪_U, E|_U) = H⁰(U, E)` of Stacks 08DK gives the comparison map
+Let `A` be a commutative ring, `f = (f₁, …, f_r)` a finite sequence in `A`, `X = Spec A` and
+`U = D(f₁) ∪ ⋯ ∪ D(f_r)`. Let `e ↦ Iₑ` be the derived Koszul system in `D(𝒪_X)` with its maps
+`Iₑ ⟶ 𝒪_X`, which are isomorphisms over `U`. A morphism `α : Iₑ ⟶ E` therefore restricts to a
+morphism `𝒪_U ⟶ E|_U`, which is an element of `H⁰(U, E)`. This defines the comparison map
 
 `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)`
 
-of Stacks 08DC into the degree-zero hypercohomology of `E` over `U`.
+of [Stacks, Tag 08DC].
 
 ## Main definitions
 
@@ -53,63 +49,16 @@ of Stacks 08DC into the degree-zero hypercohomology of `E` over `U`.
 * `Koszul.DerivedSystem.restrictionIsoOfUnion_hom_comp_map`: the isomorphisms `𝒪_U ≅ Iₑ|_U`
   are compatible with the transition maps of the Koszul system.
 
-## Implementation notes
-
-The identification `Hom_{D(𝒪_U)}(𝒪_U, E|_U) = H⁰(U, E)` of Stacks 08DK is stated for the
-derived internal Hom and for the restriction of `𝒪_X`-modules to the opens contained in `U`.
-It is specialised to `𝒪_X` in the first variable, where the derived internal Hom is the
-identity, and transported to the open-subspace model of `𝒪_U`-modules along the equivalence
-between the two models; the transport is possible on morphism groups because the equivalence
-induces a fully faithful functor on derived categories.
-
-Following the indexing of the Koszul system, the index `e : ℕ` stands for the exponent `e + 1`,
-so stage `e` is attached to `I^•(f₁^{e+1}, …, f_r^{e+1})`; this is a cofinal reindexing and does
-not change the colimit.
-
-Several steps are isolated as lemmas about an arbitrary functor between arbitrary categories.
-The restriction functor is a derived functor whose source and target are categories of sheaves
-of modules on a space and on an open subspace, and the two spellings of the relevant sheaf of
-rings agree only up to unfolding; stating the steps for an abstract functor keeps the rewrites
-type-correct without relaxing the transparency used for unification.
-
-## Invertibility of this map is Tag 08DD, and it is proved
-
-What is built here is the map of [Stacks, Tag 08DC]; that it is an **isomorphism** for every `E`
-of `D_QCoh(𝒪_X)` is [Stacks, Tag 08DD], and that is
-`Koszul.DerivedSystem.bijective_cohomologyComparison` in
-`Scheme/DerivedCategoriesOfSchemes/KoszulCohomologyBijective.lean`, for an object with
-quasi-coherent cohomology sheaves. It carries no `@[stacks 08DD]` attribute because that
-registration is owned elsewhere. The statement matters beyond its own tag: it is the input that
-produces the `E₁ = E ⊗^𝐋 I` clause of [Stacks, Tag 08EH], hence the support clause of
-[Stacks, Tag 08EK], hence [Stacks, Tag 09IM] and [Stacks, Tag 09IN]. Both halves of the source's
-proof of it are formalized here in the trees:
-
-* `Koszul.koszulHomColimitIsoAlternatingCechTotal` in
-  `Scheme/DerivedCategoriesOfSchemes/Homology/Koszul/AlternatingCechTotal.lean` is [Stacks, Tag
-  08D1]:
-  `colimₑ Hom^•(I^•(f^{e+1}), M^•) ≅ Tot(Č_alt^•(𝒰, M~))`, natural in `M`.
-* `Koszul.CechSituation.alternatingCechTotalNatIsoDerivedSections` in
-  `StacksFrontier/Algebra/Homology/Koszul/AlternatingCechComputesCohomology.lean` is
-  [Stacks, Tag 08D2]: `Tot(Č_alt^•(𝒰, F^•)) ≅ RΓ(U, F^•)` in `D(A)`.
-
-Composing the two gives the source's quasi-isomorphism
-`colimₑ Hom^•(I^•(f^{e+1}), M^•) ≅ RΓ(U, F^•)`; the passage to `H⁰` on both sides
-([Stacks, Tag 0A66] and equation [Stacks, Tag 0A64]), the reduction of `E` to a complex of
-quasi-coherent sheaves along [Stacks, Tag 06Z0], and the identification of the resulting map
-with `Koszul.DerivedSystem.cohomologyComparison` below — for which
-`Koszul.DerivedSystem.cohomologyComparison_colimit_ι` is the characterization — are what
-`KoszulCohomologyBijective.lean` and its five companion modules carry out.
-
 ## References
 
-* [Stacks Project, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
-* [Stacks Project, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
-* [Stacks Project, Tag 08D1](https://stacks.math.columbia.edu/tag/08D1)
-* [Stacks Project, Tag 08D2](https://stacks.math.columbia.edu/tag/08D2)
-* [Stacks Project, Tag 08CZ](https://stacks.math.columbia.edu/tag/08CZ)
-* [Stacks Project, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
-* [Stacks Project, Tag 08DK](https://stacks.math.columbia.edu/tag/08DK)
-* [Stacks Project, Tag 08DL](https://stacks.math.columbia.edu/tag/08DL)
+* [Stacks, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
+* [Stacks, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
+* [Stacks, Tag 08D1](https://stacks.math.columbia.edu/tag/08D1)
+* [Stacks, Tag 08D2](https://stacks.math.columbia.edu/tag/08D2)
+* [Stacks, Tag 08CZ](https://stacks.math.columbia.edu/tag/08CZ)
+* [Stacks, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
+* [Stacks, Tag 08DK](https://stacks.math.columbia.edu/tag/08DK)
+* [Stacks, Tag 08DL](https://stacks.math.columbia.edu/tag/08DL)
 -/
 
 @[expose] public noncomputable section
@@ -153,8 +102,7 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X) (U : Opens X)
 attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
 
-/-- The total complexes of the tensor double complexes of complexes of `O_X`-modules exist,
-named for the same reason. -/
+/-- The total complexes of the tensor double complexes of complexes of `O_X`-modules exist. -/
 local instance hasMapBifunctorSheafTensor :
     ∀ K₁ K₂ : HomologicalComplex
         (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} Rc))
@@ -187,12 +135,9 @@ public instance sliceToSubspace_isEquivalence :
   inferInstanceAs
     ((U.sheafOfModulesEquivOver (structureSheaf Rc)).functor.mapDerivedCategory.IsEquivalence)
 
-/-- **Degree-zero hypercohomology over an open is morphisms out of the structure sheaf.** For
+/-- Degree-zero hypercohomology over an open is morphisms out of the structure sheaf. For
 an object `E` of `D(O_X)` and an open `U ⊆ X`, the group of morphisms `O_U ⟶ E|_U` in the
-derived category of `O_U`-modules is `H⁰(U, E)`.
-
-This is Stacks 08DK for `RSheafHom(O_X, E) = E`, read in the open-subspace model of
-`O_U`-modules. -/
+derived category of `O_U`-modules is `H⁰(U, E)`. -/
 public def sectionsEquiv (E : DerivedCategory (StructureSheafModules Rc)) :
     ((derivedRestriction (structureSheaf Rc) U).obj
           (RingedSite.derivedStructureSheaf (ringedSite Rc)) ⟶
@@ -272,7 +217,7 @@ public abbrev sectionsOnUnionHom (f : Fin r → A) : derivedCat A ⥤ AddCommGrp
 public abbrev sectionsOnUnion (f : Fin r → A) : derivedCat A ⥤ AddCommGrpCat.{u} :=
   sectionsDegreeZero (Spec A).sheaf (unionOfBasicOpens f)
 
-/-- **Degree-zero hypercohomology over `U` is morphisms out of the structure sheaf.** For an
+/-- Degree-zero hypercohomology over `U` is morphisms out of the structure sheaf. For an
 object `E` of `D(𝒪_X)` the group of morphisms `𝒪_U ⟶ E|_U` in the derived category of
 `𝒪_U`-modules is `H⁰(U, E)`, for `U = D(f₁) ∪ ⋯ ∪ D(f_r)`. -/
 public def sectionsEquivOfUnion (f : Fin r → A) (E : derivedCat A) :
@@ -328,19 +273,12 @@ public lemma cohomologyComparisonHom_colimit_ι (f : Fin r → A) (E : derivedCa
       (restrictionIsoOfUnion f e).hom ≫ (restrictionToUnion f).map α :=
   ConcreteCategory.congr_hom (colimit.ι_desc (restrictionCocone f E) e) α
 
-/-- **The comparison map of Stacks 08DC.** For every object `E` of `D(𝒪_X)` the maps
-`Iₑ → 𝒪_X`, which become isomorphisms after restriction to `U = D(f₁) ∪ ⋯ ∪ D(f_r)`, induce a
-canonical homomorphism
-
-`colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)`,
-
-sending the class of `α : Iₑ → E` to the restriction of `α` to `U` precomposed with the inverse
-of the restriction of `Iₑ → 𝒪_X`, read as a degree-zero hypercohomology class over `U`. -/
+/-- For an object `E` of `D(𝒪_X)` the comparison map `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)` of
+[Stacks, Tag 08DC]. It maps the class of `α : Iₑ → E` to the restriction of `α` to `U`, composed
+with the inverse of the isomorphism `Iₑ|_U ≅ 𝒪_U`. -/
 @[stacks 08DC]
 public def cohomologyComparison (f : Fin r → A) (E : derivedCat A) :
     ↥(colimit (homGroupSystem f E)) →+ ↥((sectionsOnUnion f).obj E) :=
   (sectionsEquivOfUnion f E).toAddMonoidHom.comp (cohomologyComparisonHom f E)
 
 end Koszul.DerivedSystem
-
-end

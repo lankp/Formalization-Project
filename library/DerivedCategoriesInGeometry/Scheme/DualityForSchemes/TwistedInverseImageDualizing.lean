@@ -76,7 +76,7 @@ theorem plusCoh_structureSheafQc (Y : Scheme.{u}) [AlgebraicGeometry.IsNoetheria
     plusCoh Y Y.structureSheafQc.obj :=
   ⟨DerivedCategoryB.isBoundedBelow_singleFunctor_zero_obj _,
     TorFormula.isCoherent_homology_singleFunctor_obj Y _
-      DCAG.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit⟩
+      (DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent _)⟩
 
 namespace Hom
 

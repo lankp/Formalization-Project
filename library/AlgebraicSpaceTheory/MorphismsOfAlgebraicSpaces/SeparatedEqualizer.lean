@@ -2,61 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/SeparatedEqualizer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImage
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Equality of morphisms into a separated algebraic space (Stacks 084N)
+# Equality of morphisms to a separated algebraic space
 
-Let `T` be an algebraic space over a scheme `S` contained in a big fppf site, let `X` and `Y` be
-algebraic spaces over `T` with structure morphisms `p : X ⟶ T` and `q : Y ⟶ T`, and let
-`f, g : X ⟶ Y` be morphisms over `T`. The locus in `X` where `f` and `g` agree is the inverse
-image along `(f, g) : X ⟶ Y ×_T Y` of the relative diagonal of `q`, and it is a subfunctor of `X`
-whether or not anything is separated: that is `AlgebraicGeometry.Space.eqSubfunctor`. It is
-characterised by the property that a subfunctor of `X` is contained in it exactly when `f` and `g`
-agree after restriction to that subfunctor, which determines it uniquely among subfunctors of `X`.
-
-When `q` is separated its relative diagonal is a closed immersion, so the agreement locus is a
-closed subspace of `X`. Hence if an open subspace `U ⊆ X` on which `f` and `g` agree has
-scheme-theoretic closure all of `X` — that is, if the scheme-theoretic image of `U ⟶ X` of
-Stacks 082X is `⊤` — then minimality of that scheme-theoretic image forces the agreement locus to
-be all of `X`, and `f = g`. This is Stacks 084N; neither openness nor algebraicity of `U` enters
-the argument.
-
-The scheme-theoretic closure of an open subspace `U ⊆ X` is by definition the scheme-theoretic
-image of its inclusion, so the hypothesis of Stacks 084N is spelled here as
-`AlgebraicGeometry.Space.schemeTheoreticImageSubfunctor B S hS U.ι = ⊤`. It is *not* the weaker
-condition that `U` be topologically dense in `X`, nor the Stacks notion of `U` being
-scheme-theoretically dense in `X`, which asks for full scheme-theoretic closure after every étale
-pullback and is neither implied by nor implies this hypothesis in general.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.eqSubfunctor`: the subfunctor of the source on which two morphisms
-  over a common base agree, as the inverse image of the relative diagonal of the base morphism.
-
-## Main results
-
-* `AlgebraicGeometry.Space.le_eqSubfunctor_iff` and
-  `AlgebraicGeometry.Space.eqSubfunctor_eq_top_iff` characterise the agreement locus: a
-  subfunctor is contained in it exactly when the two morphisms agree on that subfunctor, and it
-  is everything exactly when the two morphisms are equal.
-* `AlgebraicGeometry.Space.isClosedSubspace_eqSubfunctor`: the agreement locus of two morphisms
-  into an algebraic space separated over the base is a closed subspace of the source.
-* `AlgebraicGeometry.Space.eq_of_eq_on_of_schemeTheoreticImageSubfunctor_eq_top` is
-  **Stacks 084N**: two morphisms over `T` into an algebraic space separated over `T` which agree
-  on an open subspace whose scheme-theoretic closure is the whole source are equal.
-
-## Implementation notes
-
-The agreement locus is built from `CategoryTheory.Subfunctor.preimage` and the range of the
-relative diagonal rather than as the subfunctor `{x | f.app i x = g.app i x}`, so that its
-closedness is the already available Stacks 083Q,
-`AlgebraicGeometry.Space.isClosedSubspace_preimage`, applied to the range of a closed immersion,
-and no pullback square has to be exhibited by hand.
+Two morphisms `f, g : X ⟶ Y` over `T` agree on a largest subfunctor of `X`, the inverse image of the
+relative diagonal of `Y`. If `Y` is separated over `T`, it is a closed subspace. Therefore `f = g`
+if they agree on a subspace whose scheme-theoretic closure is `X`. A dense open subspace need not
+have this property.
 
 ## References
 
@@ -79,27 +41,25 @@ section Equalizer
 
 variable {T X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The relative diagonal of a morphism is a monomorphism, split by either projection of the
-fibre product. -/
+/-- The relative diagonal of a morphism is a monomorphism. -/
 private theorem mono_diagonal (q : Y ⟶ T) : Mono (pullback.diagonal q) :=
   have : IsSplitMono (pullback.diagonal q) :=
     IsSplitMono.mk' ⟨pullback.fst q q, pullback.diagonal_fst q⟩
   inferInstance
 
-/-- The subfunctor of `X` on which two morphisms `f, g : X ⟶ Y` over `q : Y ⟶ T` agree: the
-inverse image of the relative diagonal of `q` along `(f, g) : X ⟶ Y ×_T Y`. -/
+/-- The largest subfunctor of `X` on which two morphisms `f, g : X ⟶ Y` over `T` agree. It is the
+inverse image of the relative diagonal of `Y` under `(f, g) : X ⟶ Y ×_T Y`. -/
 def eqSubfunctor (q : Y ⟶ T) (f g : X ⟶ Y) (hfg : f ≫ q = g ≫ q) : Subfunctor X :=
   (Subfunctor.range (pullback.diagonal q)).preimage (pullback.lift f g hfg)
 
-/-- Two morphisms `a, b : Z ⟶ Y` over `q : Y ⟶ T` are equal exactly when the morphism
-`(a, b) : Z ⟶ Y ×_T Y` factors through the relative diagonal of `q`, that is, exactly when its
-range is contained in the range of that diagonal. -/
+/-- Two morphisms `a, b : Z ⟶ Y` over `T` are equal if and only if `(a, b) : Z ⟶ Y ×_T Y` factors
+through the relative diagonal. -/
 private theorem range_lift_le_range_diagonal_iff {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (q : Y ⟶ T) (a b : Z ⟶ Y) (hab : a ≫ q = b ≫ q) :
     Subfunctor.range (pullback.lift a b hab) ≤ Subfunctor.range (pullback.diagonal q) ↔
       a = b := by
   have := mono_diagonal B S hS q
-  refine ⟨fun h => ?_, ?_⟩
+  refine ⟨fun h ↦ ?_, ?_⟩
   · obtain ⟨r, hr⟩ : ∃ r : Z ⟶ Y, r ≫ pullback.diagonal q = pullback.lift a b hab :=
       ⟨Subfunctor.lift (pullback.lift a b hab) h ≫
         (asIso (Subfunctor.toRange (pullback.diagonal q))).inv, by
@@ -115,9 +75,8 @@ private theorem range_lift_le_range_diagonal_iff {Z : (BigFppfOver B S hS)ᵒᵖ
     rw [hlift]
     exact Subfunctor.range_comp_le a (pullback.diagonal q)
 
-/-- A subfunctor of the source is contained in the agreement locus of two morphisms exactly when
-the two morphisms agree after restriction to it. Taking all subfunctors, this characterises the
-agreement locus. -/
+/-- A subfunctor of `X` is contained in the agreement locus of `f` and `g` if and only if `f` and
+`g` agree on it. -/
 theorem le_eqSubfunctor_iff (q : Y ⟶ T) (f g : X ⟶ Y) (hfg : f ≫ q = g ≫ q)
     (U : Subfunctor X) : U ≤ eqSubfunctor B S hS q f g hfg ↔ U.ι ≫ f = U.ι ≫ g := by
   have himage : U.image (pullback.lift f g hfg) =
@@ -131,16 +90,13 @@ theorem le_eqSubfunctor_iff (q : Y ⟶ T) (f g : X ⟶ Y) (hfg : f ≫ q = g ≫
   rw [eqSubfunctor, ← Subfunctor.image_le_iff, himage, hcomp,
     range_lift_le_range_diagonal_iff]
 
-/-- Two morphisms over a common base agree everywhere exactly when their agreement locus is the
-whole source. -/
+/-- Two morphisms are equal if and only if their agreement locus is `X`. -/
 theorem eqSubfunctor_eq_top_iff (q : Y ⟶ T) (f g : X ⟶ Y) (hfg : f ≫ q = g ≫ q) :
     eqSubfunctor B S hS q f g hfg = ⊤ ↔ f = g := by
   rw [eqSubfunctor, Subfunctor.preimage_eq_top_iff, range_lift_le_range_diagonal_iff]
 
-/-- The agreement locus of two morphisms of algebraic spaces over `S` into an algebraic space
-which is separated over the base is a closed subspace of the source: the relative diagonal of a
-separated morphism is a closed immersion, hence its range is a closed subspace of the fibre
-product, and the agreement locus is the inverse image of that closed subspace by Stacks 083Q. -/
+/-- The agreement locus of two morphisms `X ⟶ Y` over `T` is a closed subspace of `X` if `Y` is
+separated over `T`. -/
 theorem isClosedSubspace_eqSubfunctor (hT : IsAlgebraicSpace B S hS T)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (q : Y ⟶ T) (f g : X ⟶ Y)
     (hfg : f ≫ q = g ≫ q) (hq : IsSeparated B S hS q) :
@@ -154,20 +110,14 @@ theorem isClosedSubspace_eqSubfunctor (hT : IsAlgebraicSpace B S hS T)
       (asIso (Subfunctor.toRange (pullback.diagonal q))).inv (pullback.diagonal q) hq
     rwa [inv_toRange_comp] at h
 
-/-- **Stacks 084N.** Let `X` and `Y` be algebraic spaces over an algebraic space `T` with
-structure morphisms `p : X ⟶ T` and `q : Y ⟶ T`, and let `f, g : X ⟶ Y` be morphisms over `T`.
-Let `U ⊆ X` be an open subspace with `f` and `g` agreeing on `U`. If the scheme-theoretic closure
-of `U` in `X`, that is the scheme-theoretic image of `U ⟶ X`, is all of `X` and `q` is separated,
-then `f = g`.
-
-The agreement locus of `f` and `g` is a closed subspace of `X` containing `U`, so minimality of
-the scheme-theoretic image of `U ⟶ X` puts that image inside the agreement locus, which is
-therefore all of `X`. Openness of `U`, and indeed algebraicity of `U`, are not used. -/
+/-- Let `X` and `Y` be algebraic spaces over `T`, with `Y` separated over `T`. Let `U` be an open
+subspace of `X` whose scheme-theoretic closure is `X`. Two morphisms `X ⟶ Y` over `T` that agree on
+`U` are equal. -/
 @[stacks 084N]
 theorem eq_of_eq_on_of_schemeTheoreticImageSubfunctor_eq_top (hT : IsAlgebraicSpace B S hS T)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (p : X ⟶ T) (q : Y ⟶ T)
     (f g : X ⟶ Y) (hf : f ≫ q = p) (hg : g ≫ q = p) (U : Subfunctor X)
-    (_hU : IsOpenSubspace B S hS U) (hfg : U.ι ≫ f = U.ι ≫ g)
+    (hfg : U.ι ≫ f = U.ι ≫ g)
     (hclosure : schemeTheoreticImageSubfunctor B S hS U.ι = ⊤) (hq : IsSeparated B S hS q) :
     f = g := by
   have hfgT : f ≫ q = g ≫ q := hf.trans hg.symm

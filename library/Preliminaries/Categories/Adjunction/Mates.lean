@@ -24,9 +24,9 @@ concrete adjunctions takes every category structure from the types of the adjunc
 ## Main results
 
 * `CategoryTheory.Adjunction.mateUnitCounitSquares`: they hold.
-* `CategoryTheory.Adjunction.MateUnitCounitSquares.prop_map_unit_app_iff`,
-  `…prop_map_counit_app_iff`: if the mates are invertible, the two units, respectively the two
-  counits, have the same properties.
+* `CategoryTheory.Adjunction.prop_map_unit_app_iff_of_mates`,
+  `…prop_map_counit_app_iff_of_mates`: if the mates are invertible, the two units,
+  respectively the two counits, have the same properties.
 * `CategoryTheory.Adjunction.map_unit_comp_hom_app_of_conjugateEquiv`: for composable adjunctions
   with `L₁ ⋙ L₂ ≅ 𝟭` and the conjugate isomorphism `R₂ ⋙ R₁ ≅ 𝟭`, the two maps `R₁ M ⟶ N` given by a
   morphism `L₂ M ⟶ N` agree.
@@ -63,29 +63,25 @@ theorem mateUnitCounitSquares (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) 
     MateUnitCounitSquares adj₁ adj₂ α :=
   ⟨fun c ↦ unit_mateEquiv_symm adj₁ adj₂ α c, fun d ↦ mateEquiv_counit_symm adj₁ adj₂ α d⟩
 
-namespace MateUnitCounitSquares
-
-variable {adj₁ : L₁ ⊣ R₁} {adj₂ : L₂ ⊣ R₂} {α : TwoSquare R₁ H G R₂}
-
 /-- If `α` and its left mate `λ` are invertible at the objects of the unit square, then `G(η₁)` and
 `η₂` have the same properties, for every property of morphisms invariant under isomorphisms. -/
-theorem prop_map_unit_app_iff (h : MateUnitCounitSquares adj₁ adj₂ α) (W : MorphismProperty E)
-    [W.RespectsIso] (c : C) (hα : IsIso (α.app (L₁.obj c)))
+theorem prop_map_unit_app_iff_of_mates (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
+    (α : TwoSquare R₁ H G R₂) (W : MorphismProperty E) [W.RespectsIso] (c : C)
+    (hα : IsIso (α.app (L₁.obj c)))
     (hl : IsIso (((mateEquiv adj₁ adj₂).symm α).app c)) :
     W (G.map (adj₁.unit.app c)) ↔ W (adj₂.unit.app (G.obj c)) := by
-  rw [← W.cancel_right_of_respectsIso _ (α.app (L₁.obj c)), h.unit_comp,
-    W.cancel_right_of_respectsIso]
+  rw [← W.cancel_right_of_respectsIso _ (α.app (L₁.obj c)),
+    (mateUnitCounitSquares adj₁ adj₂ α).unit_comp, W.cancel_right_of_respectsIso]
 
 /-- If `α` and its left mate `λ` are invertible at the objects of the counit square, then `H(ε₁)`
 and `ε₂` have the same properties, for every property of morphisms invariant under isomorphisms. -/
-theorem prop_map_counit_app_iff (h : MateUnitCounitSquares adj₁ adj₂ α) (W : MorphismProperty F)
-    [W.RespectsIso] (d : D) (hα : IsIso (α.app d))
+theorem prop_map_counit_app_iff_of_mates (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
+    (α : TwoSquare R₁ H G R₂) (W : MorphismProperty F) [W.RespectsIso] (d : D)
+    (hα : IsIso (α.app d))
     (hl : IsIso (((mateEquiv adj₁ adj₂).symm α).app (R₁.obj d))) :
     W (H.map (adj₁.counit.app d)) ↔ W (adj₂.counit.app (H.obj d)) := by
   rw [← W.cancel_left_of_respectsIso (((mateEquiv adj₁ adj₂).symm α).app (R₁.obj d)),
-    ← h.counit_comp, W.cancel_left_of_respectsIso]
-
-end MateUnitCounitSquares
+    ← (mateUnitCounitSquares adj₁ adj₂ α).counit_comp, W.cancel_left_of_respectsIso]
 
 /-- Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂`, and let `c : L₁ ⋙ L₂ ≅ 𝟭` be conjugate to `s : R₂ ⋙ R₁ ≅ 𝟭`.  For
 `φ : L₂ M ⟶ N`, the image under `R₁` of the morphism `M ⟶ R₂ N` adjoint to `φ`, followed by `s`, is

@@ -2,46 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/StalkSemilinearComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
 public import Preliminaries.ModulesOnSites.Sheaf.FlatStalk
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Semilinear comparison of the fibre of a presheaf of modules with a module stalk
-
-Let `(C, J)` be a site, `Φ` a point of it, `O` a sheaf of commutative rings on `C` and `M` a
-sheaf of `O`-modules. Let `R` be a commutative ring identified with the stalk `O_Φ` by a ring
-isomorphism `e`, let `P` be a presheaf of `R`-modules, and let `τ : P ⟶ M` be a morphism of
-presheaves of abelian groups which is semilinear over a family of ring maps `R → O(U)` whose
-germs are `e`, and which the fibre functor at `Φ` inverts. This file identifies the fibre of `P`
-at `Φ` with the stalk of `M` at `Φ`, as `R`-modules after restriction of scalars along `e`.
-
-The identification is pinned down by its effect on germs: a section of `P` over a neighbourhood
-of `Φ` goes to the germ of its image under `τ`. That formula is what makes the identification
-natural in the triple `(P, M, τ)`, and naturality is what upgrades it from a comparison of
-objects to a comparison of functors at use sites.
-
-## Main results
-
-* `DCAG.moduleStalkGerm_naturality` : the germ maps into a module stalk are natural in the
-  sheaf of modules.
-
-## Implementation notes
-
-The fibre of `P` is taken in `ModuleCat R` by Mathlib's `presheafFiber`, not by
-`DCAG.presheafModuleFiber`: the ring `R` is constant, so no module structure over a filtered
-colimit of rings is involved on that side. On the other side the module stalk is
-`DCAG.moduleStalk`, whose underlying abelian group is the fibre of the underlying presheaf of
-abelian groups on the nose, by `DCAG.presheafModuleFiberCompForget₂`. The only comparison that
-has to be constructed is therefore the one expressing that the forgetful functor
-`ModuleCat R ⥤ AddCommGrpCat` commutes with the colimit defining the fibre.
+# Zero morphisms, stalks and sheafification
 
 ## References
 
 * [Stacks Project, Tag 04EQ](https://stacks.math.columbia.edu/tag/04EQ)
-* [Stacks Project, Tag 05VB](https://stacks.math.columbia.edu/tag/05VB)
 -/
 
 @[expose] public noncomputable section
@@ -57,14 +42,11 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{z} C]
   [J.HasSheafCompose (forget₂ CommRingCat.{z} RingCat.{z})]
   (Φ : J.Point.{z}) (O : Sheaf J CommRingCat.{z})
 
-/-! ### The fibre and sheafification functors preserve zero morphisms -/
-
 section ZeroMorphisms
 
 universe uA vA
 
-/-- The fibre functor at a point of a site preserves zero morphisms: each leg of the colimit
-cocone defining the fibre composes to zero with the induced map. -/
+/-- The stalk at a point of a site preserves zero morphisms. -/
 instance presheafFiber_preservesZeroMorphisms (Φ : J.Point.{z}) {A : Type uA} [Category.{vA} A]
     [HasZeroMorphisms A] [HasColimitsOfSize.{z, z} A] :
     (Φ.presheafFiber (A := A)).PreservesZeroMorphisms where
@@ -78,17 +60,14 @@ variable {R₀ : Cᵒᵖ ⥤ RingCat.{z}} {R : Sheaf J RingCat.{z}} (α : R₀ �
   [Presheaf.IsLocallyInjective J α] [Presheaf.IsLocallySurjective J α]
   [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}]
 
-/-- Sheafification of presheaves of modules along `α`, followed by passage to the underlying
-presheaf of abelian groups, preserves zero morphisms. -/
+/-- The abelian presheaf of the sheafification of a presheaf of modules preserves zero morphisms. -/
 instance sheafificationCompForgetCompToPresheaf_preservesZeroMorphisms :
     (PresheafOfModules.sheafification.{z} α ⋙ SheafOfModules.forget R ⋙
       PresheafOfModules.toPresheaf R.obj).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_iso
     (PresheafOfModules.sheafificationCompForgetCompToPresheaf α).symm
 
-/-- Sheafification of presheaves of modules along a locally bijective morphism of presheaves of
-rings preserves zero morphisms: it does so on underlying presheaves of abelian groups, where it
-is sheafification of presheaves. -/
+/-- Sheafification of presheaves of modules preserves zero morphisms. -/
 instance sheafification_preservesZeroMorphisms :
     (PresheafOfModules.sheafification.{z} α).PreservesZeroMorphisms where
   map_zero M N :=
@@ -99,9 +78,7 @@ instance sheafification_preservesZeroMorphisms :
 
 end ZeroMorphisms
 
-/-! ### Naturality of the germ maps -/
-
-/-- The germ maps into the stalk of a sheaf of modules are natural in the sheaf of modules. -/
+/-- The germ of a section of a sheaf of modules is natural in the sheaf. -/
 lemma moduleStalkGerm_naturality
     {M M' : SheafOfModules.{z} (commRingSheafToRingSheaf O)} (g : M ⟶ M')
     (U : C) (x : Φ.fiber.obj U) (m : M.val.obj (op U)) :
@@ -110,5 +87,3 @@ lemma moduleStalkGerm_naturality
   toPresheafModuleFiber_naturality Φ g.val U x m
 
 end DCAG
-
-end

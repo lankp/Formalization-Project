@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerRestrictOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafOverSlice
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
@@ -13,24 +16,7 @@ public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Tensor powers commute with restriction to an open of a ringed space
-
-Let `X` be a ringed space, `U ⊆ X` open, and `L` a sheaf of `𝒪_X`-modules invertible on `X` and
-on `U`. Then
-
-`(L^{⊗ n})|_U ≅ (L|_U)^{⊗ n}` for every `n : ℤ`,
-
-where restriction is `DCAG.Cohomology.HigherDirectImage.moduleRestriction` and the tensor power
-is `DCAG.SheafOfModules.TensorPower.tensorPower`, the image of the structure sheaf under the
-`n`th power of the autoequivalence `- ⊗ L`.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorPower.ringedSpaceIsSheaf`: the structure sheaf of a ringed space,
-  as a presheaf of rings, is a sheaf.
-* `DCAG.SheafOfModules.TensorPower.openImageFunctor_isCocontinuous`: the open-image functor
-  `Opens U ⥤ Opens X` is cocontinuous.
-* `DCAG.SheafOfModules.TensorPower.restrictTensorSheafIso`: `(M ⊗ L)|_U ≅ M|_U ⊗ L|_U`.
+# Tensor products of modules commute with restriction to an open
 
 ## References
 
@@ -47,14 +33,13 @@ universe u
 
 namespace DCAG.SheafOfModules.TensorPower
 
-/-- The structure presheaf of a ringed space, as a presheaf of not-necessarily-commutative rings,
-is a sheaf. -/
+/-- The presheaf of rings of a ringed space is a sheaf. -/
 theorem ringedSpaceIsSheaf (X : RingedSpace.{u, u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology (X : TopCat))
       (ringPresheaf X.presheaf) :=
   (_root_.structureSheaf X.sheaf).property
 
-/-- The open-image functor `Opens U ⥤ Opens X` of an open subset is continuous. -/
+/-- The functor from the opens of `U` to those of `X` is continuous. -/
 @[sga "4 III 1.9.2"]
 instance openImageFunctor_isContinuous {Z : TopCat.{u}} (U : Opens Z) :
     (U.isOpenEmbedding.functor).IsContinuous
@@ -62,7 +47,7 @@ instance openImageFunctor_isContinuous {Z : TopCat.{u}} (U : Opens Z) :
       (Opens.grothendieckTopology Z) :=
   U.isOpenEmbedding.functor_isContinuous
 
-/-- The open-image functor `Opens U ⥤ Opens X` of an open subset is cocontinuous. -/
+/-- The functor from the opens of `U` to those of `X` is cocontinuous. -/
 instance openImageFunctor_isCocontinuous {Z : TopCat.{u}} (U : Opens Z) :
     (U.isOpenEmbedding.functor).IsCocontinuous
       (Opens.grothendieckTopology ((Opens.toTopCat Z).obj U))
@@ -72,7 +57,7 @@ instance openImageFunctor_isCocontinuous {Z : TopCat.{u}} (U : Opens Z) :
 
 variable (X : RingedSpace.{u, u}) (U : Opens X.carrier)
 
-/-- The isomorphism `(M ⊗ L)|_U ≅ M|_U ⊗ L|_U` of sheaves of modules on a ringed space. -/
+/-- The isomorphism `(M ⊗ L)|_U ≅ M|_U ⊗ L|_U`. -/
 noncomputable def restrictTensorSheafIso
     (M L : _root_.SheafOfModules.{u} (structureSheafRing X)) :
     (moduleRestriction X U).obj (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}

@@ -2,62 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/PullbackEssentiallySmallUnivLE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.EssentiallySmall
 public import Preliminaries.ModulesOnSites.Presheaf.PullbackUnivLE
 
 /-!
-# Pushforward of presheaves of modules over an essentially small site, at independent universes
+# Pushforward of presheaves of modules is a right adjoint, for an essentially small site
 
-Let `F : C ⥤ D` be a functor, let `R` and `S` be presheaves of rings on `D` and on `C` and let
-`φ : S ⟶ F.op ⋙ R` be a morphism of presheaves of rings. The typeclass
-`(PresheafOfModules.pushforward φ).IsRightAdjoint`, which is what makes
-`PresheafOfModules.pullback φ` a left adjoint, is discharged in
-`library/Preliminaries/ModulesOnSites/Presheaf/PullbackUnivLE.lean` for a source site that is
-`v`-**small**, `v` the module universe, and in
-`library/Preliminaries/ModulesOnSites/Sheaf/PullbackEssentiallySmall.lean` for a source site
-that is only `v`-**essentially** small, but there with the ring universe tied to `v`.
-
-This file discharges it for an essentially small source site with the ring universe independent
-of the module universe. The canonical presentation of a presheaf of modules by free presheaves
-of modules on representables is indexed, not by all objects of the site, but by the objects of a
-family meeting every isomorphism class; such a family is `v`-small for an essentially small site
-even though the type of objects need not be.
+Let `F : C ⥤ D` be a functor and `φ : S ⟶ F.op ⋙ R` a morphism of presheaves of rings. Every
+presheaf of modules on `C` is a cokernel of a morphism between coproducts of free presheaves of
+modules on representable presheaves. A family of objects suffices that meets every isomorphism
+class.
 
 ## Main definitions
 
-* `PresheafOfModules.fromFreePresentation`: the canonical morphism onto a presheaf of modules
-  from the coproduct of the free presheaves of modules on the representables at the objects of a
-  family, indexed by the sections over those objects.
-* `PresheafOfModules.freePresentationCokernelCofork`: the cofork presenting a presheaf of modules
-  as a cokernel of a morphism between two such coproducts.
+* `PresheafOfModules.isColimitFreePresentationCokernelCofork`: this presentation.
 
 ## Main results
 
-* `PresheafOfModules.hom_ext_sections_of_family`: two morphisms of presheaves of modules agree as
-  soon as they agree on the sections over the objects of a family meeting every isomorphism
-  class.
-* `PresheafOfModules.isColimitFreePresentationCokernelCofork`: that cofork is a colimit.
-* `PresheafOfModules.pullbackObjIsDefined_eq_top_of_family`: the partial left adjoint of
-  `pushforward φ` is defined on every object once such a `v`-small family exists.
-
-## Implementation notes
-
-The index type of the presentation is `Σ i, M.obj (op (ι i))` for `ι : I → C` with `I : Type v`,
-so it lies in `Type v` on the nose and the coproduct it indexes exists in
-`PresheafOfModules.{v} R`. The hypothesis on `ι` is that every object of the site is isomorphic
-to some `ι i`; sections transport along such an isomorphism, which is why the restricted index
-set still presents every presheaf of modules.
-
-Everything else is the argument of
-`library/Preliminaries/ModulesOnSites/Presheaf/PullbackUnivLE.lean`, whose ingredients
-`PresheafOfModules.freeObjShrink`, `PresheafOfModules.fromFreeYonedaShrink` and
-`PresheafOfModules.freeYonedaShrinkEquiv` already have the ring and module universes
-independent, and whose `PresheafOfModules.pullbackObjIsDefined_freeObjShrink_yoneda` asks only
-local smallness of the two sites.
+* `PresheafOfModules.pullbackObjIsDefined_eq_top_of_family`: the partial left adjoint of the
+  pushforward along `φ` is defined on every presheaf of modules if there is such a family in the
+  universe of the modules.
 
 ## References
 
@@ -79,9 +47,7 @@ variable {C : Type u} [Category.{w} C] (R : Cᵒᵖ ⥤ RingCat.{r})
   [∀ X, Small.{v} (R.obj X)] [LocallySmall.{v} C]
 
 omit [∀ X, Small.{v} (R.obj X)] [LocallySmall.{v} C] in
-/-- Restricting a section along an isomorphism of the site and back along its inverse recovers
-it. Stated through `PresheafOfModules.restrictₛₗ`, whose target type is the module of sections
-itself rather than a restriction of scalars of it. -/
+/-- The restriction maps along an isomorphism and its inverse are inverse to each other. -/
 lemma restrictₛₗ_inv_op_restrictₛₗ_hom_op {M : PresheafOfModules.{v} R} {U X : C} (e : U ≅ X)
     (x : M.obj (op X)) :
     M.restrictₛₗ e.inv.op (M.restrictₛₗ e.hom.op x) = x := by
@@ -89,15 +55,12 @@ lemma restrictₛₗ_inv_op_restrictₛₗ_hom_op {M : PresheafOfModules.{v} R} 
     rw [← op_comp, e.inv_hom_id, op_id]
   have h₁ : M.map (e.hom.op ≫ e.inv.op) x = M.map e.inv.op (M.map e.hom.op x) :=
     M.map_comp_apply _ _ x
-  have h₂ : M.map (𝟙 (op X)) x = x := by rw [M.map_id]; rfl
+  have h₂ : M.map (𝟙 (op X)) x = x := ConcreteCategory.congr_hom (M.map_id _) x
   exact h₁.symm.trans ((M.congr_map_apply h x).trans h₂)
 
 variable {I : Type v} (ι : I → C)
 
-/-- The index type of the presentation of a presheaf of modules attached to a family `ι` of
-objects of the site: the pairs `(i, x)` with `x` a section over `ι i`. It lies in `Type v`
-because `I` does, which is what makes the coproduct it indexes exist in
-`PresheafOfModules.{v} R` without the site itself being `v`-small. -/
+/-- The pairs `(i, x)` of an index `i` and a section `x` of `M` over `ι i`. -/
 abbrev freePresentationIndex (M : PresheafOfModules.{v} R) : Type v :=
   Σ i : I, (M.obj (op (ι i)) : Type v)
 
@@ -108,15 +71,13 @@ abbrev freePresentationDiagram (M : PresheafOfModules.{v} R) :
     freePresentationIndex R ι M → PresheafOfModules.{v} R := fun j ↦
   (freeObjShrink R (yoneda.obj (ι j.1)) : PresheafOfModules.{v} R)
 
-/-- The canonical morphism onto `M` from the coproduct of the free presheaves of modules on the
-representables at the objects of `ι`, indexed by the sections of `M` over them: on the summand
-indexed by `(i, x)` it is the morphism naming `x`. -/
+/-- The canonical morphism from the coproduct of the free presheaves of modules of the pairs `(i,
+x)` to `M`. -/
 def fromFreePresentation (M : PresheafOfModules.{v} R) :
     ∐ freePresentationDiagram R ι M ⟶ M :=
   Sigma.desc fun j ↦ fromFreeYonedaShrink R j.2
 
-/-- On the summand indexed by `(i, x)`, `fromFreePresentation R ι M` is the morphism naming the
-section `x`. -/
+/-- On the summand of `(i, x)`, `fromFreePresentation R ι M` is the morphism of the section `x`. -/
 @[reassoc]
 lemma ι_fromFreePresentation (M : PresheafOfModules.{v} R) (i : I) (x : M.obj (op (ι i))) :
     Sigma.ι (freePresentationDiagram R ι M) (⟨i, x⟩ : freePresentationIndex R ι M) ≫
@@ -125,10 +86,8 @@ lemma ι_fromFreePresentation (M : PresheafOfModules.{v} R) (i : I) (x : M.obj (
   Sigma.ι_comp_desc _ _
 
 omit [∀ X, Small.{v} (R.obj X)] [LocallySmall.{v} C] in
-/-- Two morphisms of presheaves of modules out of `M` agree as soon as they agree on the
-sections of `M` over the objects of a family meeting every isomorphism class of the site: an
-arbitrary section is the restriction, along such an isomorphism, of a section over a member of
-the family. -/
+/-- Two morphisms of presheaves of modules are equal if they agree on the sections over a family of
+objects that meets every isomorphism class. -/
 theorem hom_ext_sections_of_family (hι : ∀ X : C, ∃ i, Nonempty (ι i ≅ X))
     {M N : PresheafOfModules.{v} R} {u u' : M ⟶ N}
     (h : ∀ (i : I) (x : M.obj (op (ι i))), u.app (op (ι i)) x = u'.app (op (ι i)) x) :
@@ -143,9 +102,8 @@ theorem hom_ext_sections_of_family (hι : ∀ X : C, ∃ i, Nonempty (ι i ≅ X
     ((congrArg (fun z ↦ N.restrictₛₗ e.inv.op z) (h i (M.restrictₛₗ e.hom.op x))).trans
       (key u').symm)
 
-/-- **Every presheaf of modules is a quotient of a coproduct of free presheaves of modules on
-representables**, the representables being taken at the objects of a `v`-small family meeting
-every isomorphism class of the site: the summand indexed by a section hits that section. -/
+/-- Every presheaf of modules is a quotient of a coproduct of free presheaves of modules on the
+presheaves represented by the `ι i`, if the `ι i` meet every isomorphism class. -/
 theorem epi_fromFreePresentation (hι : ∀ X : C, ∃ i, Nonempty (ι i ≅ X))
     (M : PresheafOfModules.{v} R) :
     Epi (fromFreePresentation R ι M) where
@@ -154,9 +112,7 @@ theorem epi_fromFreePresentation (hι : ∀ X : C, ∃ i, Nonempty (ι i ≅ X))
       app_eq_of_fromFreeYonedaShrink_comp_eq R x (by
         rw [← ι_fromFreePresentation R ι M i x, Category.assoc, Category.assoc, h])
 
-/-- The morphism between coproducts of free presheaves of modules on representables whose
-cokernel is `M`: present the kernel of `fromFreePresentation R ι M` in the same way, and compose
-with its inclusion. -/
+/-- The morphism between coproducts of free presheaves of modules with cokernel `M`. -/
 def toFreePresentation (M : PresheafOfModules.{v} R) :
     ∐ freePresentationDiagram R ι (kernel (fromFreePresentation R ι M)) ⟶
       ∐ freePresentationDiagram R ι M :=
@@ -175,10 +131,8 @@ abbrev freePresentationCokernelCofork (M : PresheafOfModules.{v} R) :
     CokernelCofork (toFreePresentation R ι M) :=
   CokernelCofork.ofπ _ (toFreePresentation_fromFreePresentation R ι M)
 
-/-- **Every presheaf of modules is a cokernel of a morphism between coproducts of free presheaves
-of modules on representables**, the representables being taken at the objects of a `v`-small
-family meeting every isomorphism class of the site, and the universes of the site, of its
-morphisms, of the rings and of the module sections independent. -/
+/-- Every presheaf of modules is a cokernel of a morphism between coproducts of free presheaves of
+modules on the presheaves represented by the `ι i`, if the `ι i` meet every isomorphism class. -/
 def isColimitFreePresentationCokernelCofork (hι : ∀ X : C, ∃ i, Nonempty (ι i ≅ X))
     (M : PresheafOfModules.{v} R) :
     IsColimit (freePresentationCokernelCofork R ι M) := by
@@ -203,12 +157,8 @@ variable {C : Type u} [Category.{w} C] {D : Type u'} [Category.{w'} D] {F : C �
   [∀ X, Small.{v} (R.obj X)] [∀ X, Small.{v} (S.obj X)]
   [LocallySmall.{v} C] [LocallySmall.{v} D]
 
-/-- **The partial left adjoint of the pushforward of presheaves of modules is defined
-everywhere** as soon as the source site has a `v`-small family of objects meeting every
-isomorphism class, with the universes of the two sites, of their morphisms, of the presheaves of
-rings and of the module sections independent. This is
-`PresheafOfModules.pullbackObjIsDefined_eq_top_of_univLE` with `Small.{v} C` weakened to
-essential smallness in the form in which it is used. -/
+/-- The partial left adjoint of the pushforward along `φ` is defined on every presheaf of modules,
+if a family of objects in the universe of the modules meets every isomorphism class. -/
 theorem pullbackObjIsDefined_eq_top_of_family {I : Type v} (ι : I → C)
     (hι : ∀ X : C, ∃ i, Nonempty (ι i ≅ X)) :
     pullbackObjIsDefined.{v} φ = ⊤ := by

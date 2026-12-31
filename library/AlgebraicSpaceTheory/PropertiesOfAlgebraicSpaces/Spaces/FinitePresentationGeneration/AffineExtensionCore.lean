@@ -2,39 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationGeneration/AffineExtensionCore.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.AffineExtensionSheaf
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartSurjectivityFromDescent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentImpliesCartesian
-public import SchemeTheory.TopologiesOnSchemes.FinitePresentationQuasicoherentOnSite
-public import SchemeTheory.PropertiesOfSchemes.FiniteColimits.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.AffineExtensionAlgebra
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.AffineExtensionSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
+public import Preliminaries.Categories.FilteredCardIndex.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteColimits.Basic
+public import SchemeTheory.TopologiesOnSchemes.FinitePresentationOnSite
 
 /-!
-# A module of finite presentation through a quasi-coherent module on an affine space
+# Modules of finite presentation over a quasi-coherent module on an affine space
 
-Let `X` be an algebraic space with a terminal affine étale chart `T₀` (for instance an affine
-algebraic space), `Q` a quasi-coherent `𝒪_X`-module, `W₁` an affine chart over which the sections
-of `Q` are finitely presented, and `q` a global section of `Q`.  Then there are an `𝒪_X`-module
-`H` of finite presentation, a morphism `ψ : H ⟶ Q` hitting `q`, which is bijective on the sections
-over every affine chart mapping to `W₁`
-(`AlgebraicGeometry.Space.AffineExtension.exists_isFinitePresentation_bijective_of_isTerminal`).
+Let `X` be an algebraic space with a terminal affine étale chart `T₀`, `Q` a quasi-coherent
+`𝒪_X`-module, and `W₁` an affine chart over which the sections of `Q` are finitely presented. Every
+global section of `Q` is the image of a section of an `𝒪_X`-module `H` of finite presentation under
+a morphism `H ⟶ Q` that is bijective over the affine charts over `W₁`.
 
-## The construction
+The sections of `Q` over `W₁` are the base change of those over `T₀` (Stacks 03DX), so finitely many
+elements and relations over `T₀` present them.  They define `H` as the cokernel of a morphism of
+finite free modules.
 
-Put `A = 𝒪(T₀)` and `M = Q(T₀)`.  The sections of `Q` over `W₁` are the base change of `M`
-(Descent 03DX(2)), and `𝒪(W₁)` is flat over `A`, so by
-`AlgebraicGeometry.Space.AffineExtension.exists_finset_generators_relations` there are finitely
-many elements `x_i ∈ M`, containing the value of `q`, and finitely many relations `k_j` among
-them over `A`, whose restrictions present `Q(W₁)`.  The `x_i` define `free X ⟶ Q`, the `k_j`
-define `free R ⟶ free X`, and `H` is the cokernel (Stacks 0H98).  Over an affine chart `W`
-mapping to `W₁` the restrictions of the `x_i` still generate `Q(W)` and those of the `k_j` still
-generate the relations among them (again 03DX(2)), while the sections of `H` over `W` are the
-cokernel of the sections of the two free modules, which gives bijectivity.
+## Main results
+
+* `AlgebraicGeometry.Space.AffineExtension.exists_isFinitePresentation_bijective_of_isTerminal`
 -/
 
 @[expose] public noncomputable section
@@ -45,124 +42,117 @@ universe u
 
 namespace AlgebraicGeometry.Space.AffineExtension
 
+open DCAG.Sites (freeSectionsMap freeSectionsMap_single)
+open DCAG.SheafOfModules.FiniteTypeKernel (sectionsEquivOfTerminal)
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
 
-/-- Two global sections agreeing at a terminal chart are equal. -/
-theorem sections_eq_of_isTerminal {T₀ : SmallEtale B S hS X} (hT₀ : IsTerminal T₀)
-    (M : Modules.{u, u} B S hS X hX) {s t : M.val.sections}
-    (h : s.val (op T₀) = t.val (op T₀)) : s = t := by
-  rw [← sectionsOfTerminal_eval hT₀ M.val s, ← sectionsOfTerminal_eval hT₀ M.val t]
-  exact congrArg _ h
+/-- The structure sheaf of the small étale site of `X`. -/
+local notation "𝓞" =>
+  DCAG.SheafOfModules.Tensor.ringSheaf (RingedSite.O (smallEtaleRingedSite B S hS X hX))
 
-/-- The map from the cokernel of a presentation `ρ` of free modules to `Q` is bijective on the
-sections over an affine chart `W` on which the generators span and the relations generate. -/
+/-- Let `ρ : 𝒪^(Rs) ⟶ 𝒪^(Xs)` and `φS : 𝒪^(Xs) ⟶ Q` with `ρ ≫ φS = 0`, given over an affine chart
+`W` by relations `v` and elements `z` of `Q(W)`. If `z` generates `Q(W)` and `v` generates the
+relations among `z`, then the morphism from the cokernel of `ρ` to `Q` is bijective over `W`. -/
 theorem bijective_app_cokernel_desc {Xs Rs : Type u} {Q : Modules.{u, u} B S hS X hX}
-    (ρ : SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Rs ⟶
-      SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Xs)
-    (φS : SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Xs ⟶ Q)
-    (hcond : ρ ≫ φS = 0)
-    (hF₀qc : (SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-          Xs).IsQuasicoherentOnSite)
+    (ρ : SheafOfModules.free (R := 𝓞) Rs ⟶ SheafOfModules.free (R := 𝓞) Xs)
+    (φS : SheafOfModules.free (R := 𝓞) Xs ⟶ Q) (hcond : ρ ≫ φS = 0)
+    (hF₀qc : (SheafOfModules.free (R := 𝓞) Xs).IsQuasicoherentOnSite)
     (hHqc : (cokernel ρ).IsQuasicoherentOnSite) {W : SmallEtale B S hS X}
     (hW : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj W))
     (z : Xs → Q.val.obj (op W)) (v : Rs → (Xs →₀ chartRing B S hS X hX W))
     (hφS : ∀ c : Xs →₀ chartRing B S hS X hX W,
-      φS.val.app (op W) (DCAG.Sites.freeSectionsMap
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-          Xs (op W) c) = Finsupp.linearCombination (chartRing B S hS X hX W) z c)
+      φS.val.app (op W) (freeSectionsMap (R := 𝓞) Xs (op W) c) =
+        Finsupp.linearCombination (chartRing B S hS X hX W) z c)
     (hρ : ∀ k : Rs,
-      ρ.val.app (op W) (DCAG.Sites.freeSectionsMap
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-          Rs (op W) (Finsupp.single k 1)) =
-        DCAG.Sites.freeSectionsMap
-          (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-            Xs (op W) (v k))
+      ρ.val.app (op W) (freeSectionsMap (R := 𝓞) Rs (op W) (Finsupp.single k 1)) =
+        freeSectionsMap (R := 𝓞) Xs (op W) (v k))
     (hspan : Submodule.span (chartRing B S hS X hX W) (Set.range z) = ⊤)
     (hrel : ∀ c : Xs →₀ chartRing B S hS X hX W,
       Finsupp.linearCombination (chartRing B S hS X hX W) z c = 0 →
         c ∈ Submodule.span (chartRing B S hS X hX W) (Set.range v)) :
     Function.Bijective ((cokernel.desc ρ φS hcond).val.app (op W)) := by
-  have hπψ : cokernel.π ρ ≫ cokernel.desc ρ φS hcond = φS := cokernel.π_desc _ _ _
+  let Ψ := ((cokernel.π ρ).val.app (op W)).hom ∘ₗ (freeSectionsMap (R := 𝓞) Xs (op W)).hom
+  have hΨ (c : Xs →₀ chartRing B S hS X hX W) :
+      (cokernel.desc ρ φS hcond).val.app (op W) (Ψ c) =
+        Finsupp.linearCombination (chartRing B S hS X hX W) z c :=
+    (congrArg (fun f : SheafOfModules.free (R := 𝓞) Xs ⟶ Q ↦
+      f.val.app (op W) (freeSectionsMap (R := 𝓞) Xs (op W) c)) (cokernel.π_desc _ _ _)).trans
+        (hφS c)
+  have hv (k : Rs) : Ψ (v k) = 0 :=
+    (congrArg (fun m ↦ (cokernel.π ρ).val.app (op W) m) (hρ k)).symm.trans
+      (congrArg (fun f : SheafOfModules.free (R := 𝓞) Rs ⟶ cokernel ρ ↦
+        f.val.app (op W) (freeSectionsMap (R := 𝓞) Rs (op W) (Finsupp.single k 1)))
+          (cokernel.condition ρ))
   constructor
   · rw [injective_iff_map_eq_zero]
     intro t ht
     obtain ⟨s, rfl⟩ := surjective_val_app_of_epi_of_isQuasicoherentOnSite (cokernel.π ρ)
       inferInstance hF₀qc hHqc W hW t
-    obtain ⟨c₀, rfl⟩ := (bijective_freeSectionsMap_of_isAffine B S hS X hX Xs W hW).2 s
-    have hc₀ : Finsupp.linearCombination (chartRing B S hS X hX W) z c₀ = 0 := by
-      rw [← hφS, ← hπψ]
-      exact ht
-    let Ψ := ((cokernel.π ρ).val.app (op W)).hom ∘ₗ (DCAG.Sites.freeSectionsMap
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-        Xs (op W)).hom
-    have hle : Submodule.span (chartRing B S hS X hX W) (Set.range v) ≤ LinearMap.ker Ψ := by
-      rw [Submodule.span_le]
-      rintro _ ⟨k, rfl⟩
-      change (cokernel.π ρ).val.app (op W) (DCAG.Sites.freeSectionsMap
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-          Xs (op W) _) = 0
-      rw [← hρ]
-      change ((ρ ≫ cokernel.π ρ).val.app (op W)) _ = 0
-      rw [cokernel.condition]
-      rfl
-    exact hle (hrel c₀ hc₀)
+    obtain ⟨c, rfl⟩ := (bijective_freeSectionsMap_of_isAffine B S hS X hX Xs W hW).2 s
+    exact (Submodule.span_le (p := LinearMap.ker Ψ)).2 (Set.range_subset_iff.2 hv)
+      (hrel c ((hΨ c).symm.trans ht))
   · intro y
-    obtain ⟨c₀, rfl⟩ :
+    obtain ⟨c, rfl⟩ :
         y ∈ LinearMap.range (Finsupp.linearCombination (chartRing B S hS X hX W) z) := by
       rw [Finsupp.range_linearCombination, hspan]
       exact Submodule.mem_top
-    refine ⟨(cokernel.π ρ).val.app (op W) (DCAG.Sites.freeSectionsMap
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-        Xs (op W) c₀), ?_⟩
-    rw [← hφS]
-    change ((cokernel.π ρ ≫ cokernel.desc ρ φS hcond).val.app (op W)) _ = _
-    rw [hπψ]
+    exact ⟨Ψ c, hΨ c⟩
 
-/-- A presentation `ρ` of free modules is killed by `φS` once the relations it encodes vanish at a
-terminal chart. -/
+/-- Let `ρ : 𝒪^(Rs) ⟶ 𝒪^(Xs)` and `φS : 𝒪^(Xs) ⟶ Q` be given over a terminal chart by relations `v`
+and elements `z` of `Q`. If `v` consists of relations among `z`, then `ρ ≫ φS = 0`. -/
 theorem comp_eq_zero_of_isTerminal {Xs Rs : Type u} {Q : Modules.{u, u} B S hS X hX}
     {T₀ : SmallEtale B S hS X} (hT₀ : IsTerminal T₀)
-    (ρ : SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Rs ⟶
-      SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Xs)
-    (φS : SheafOfModules.free
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Xs ⟶ Q)
+    (ρ : SheafOfModules.free (R := 𝓞) Rs ⟶ SheafOfModules.free (R := 𝓞) Xs)
+    (φS : SheafOfModules.free (R := 𝓞) Xs ⟶ Q)
     (z : Xs → Q.val.obj (op T₀)) (v : Rs → (Xs →₀ chartRing B S hS X hX T₀))
     (hφS : ∀ c : Xs →₀ chartRing B S hS X hX T₀,
-      φS.val.app (op T₀) (DCAG.Sites.freeSectionsMap
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-          Xs (op T₀) c) = Finsupp.linearCombination (chartRing B S hS X hX T₀) z c)
+      φS.val.app (op T₀) (freeSectionsMap (R := 𝓞) Xs (op T₀) c) =
+        Finsupp.linearCombination (chartRing B S hS X hX T₀) z c)
     (hρ : ∀ k : Rs,
-      ρ.val.app (op T₀) (DCAG.Sites.freeSectionsMap
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-          Rs (op T₀) (Finsupp.single k 1)) =
-        DCAG.Sites.freeSectionsMap
-          (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-            Xs (op T₀) (v k))
+      ρ.val.app (op T₀) (freeSectionsMap (R := 𝓞) Rs (op T₀) (Finsupp.single k 1)) =
+        freeSectionsMap (R := 𝓞) Xs (op T₀) (v k))
     (hv : ∀ k : Rs, Finsupp.linearCombination (chartRing B S hS X hX T₀) z (v k) = 0) :
     ρ ≫ φS = 0 := by
-  refine Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan
-    (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O) Rs) _ _
-    fun k => ?_
+  refine Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan (R := 𝓞) Rs) _ _ fun k ↦ ?_
   refine Eq.trans ?_ comp_zero.symm
   apply Q.unitHomEquiv.injective
-  apply sections_eq_of_isTerminal B S hS hX hT₀ Q
-  refine (congrArg (fun z => φS.val.app (op T₀) (ρ.val.app (op T₀) z))
-    (DCAG.Sites.freeSectionsMap_single
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)
-        Rs (op T₀) k 1).symm).trans ?_
-  refine (congrArg (φS.val.app (op T₀)) (hρ k)).trans ((hφS _).trans ?_)
-  rw [hv k]
-  rfl
+  apply (sectionsEquivOfTerminal Q hT₀).injective
+  exact (congrArg (fun z ↦ φS.val.app (op T₀) (ρ.val.app (op T₀) z))
+    (freeSectionsMap_single (R := 𝓞) Rs (op T₀) k 1).symm).trans
+      ((congrArg (φS.val.app (op T₀)) (hρ k)).trans ((hφS _).trans (hv k)))
 
-/-- Finitely many sections of `Q` over a terminal affine chart, containing `x`, and finitely many
-relations among them, whose restrictions present `Q` over every affine chart mapping to `W₁`. -/
+/-- Generators `y` of the sections of a quasi-coherent module `Q` over an affine chart `V`, and
+generators `k` of the relations among them, restrict to generators and relations over every affine
+chart over `V`. -/
+private theorem span_and_relations_of_hom (Q : Modules.{u, u} B S hS X hX)
+    (hQ : Q.IsQuasicoherentOnSite) {V W : SmallEtale B S hS X} (f : W ⟶ V)
+    (hV : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (hW : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj W))
+    {ι κ : Type*} (y : ι → Q.val.obj (op V)) (k : κ → (ι →₀ chartRing B S hS X hX V))
+    (hspan : Submodule.span (chartRing B S hS X hX V) (Set.range y) = ⊤)
+    (hrel : ∀ c : ι →₀ chartRing B S hS X hX V,
+      Finsupp.linearCombination (chartRing B S hS X hX V) y c = 0 →
+        c ∈ Submodule.span (chartRing B S hS X hX V) (Set.range k)) :
+    Submodule.span (chartRing B S hS X hX W)
+        (Set.range (α := Q.val.obj (op W)) fun i ↦ Q.val.map f.op (y i)) = ⊤ ∧
+      ∀ c : ι →₀ chartRing B S hS X hX W,
+        Finsupp.linearCombination (chartRing B S hS X hX W) (M := Q.val.obj (op W))
+            (fun i ↦ Q.val.map f.op (y i)) c = 0 →
+          c ∈ Submodule.span (chartRing B S hS X hX W) (Set.range fun j ↦
+            Finsupp.mapRange (chartRestrict (hF := hX) f) (map_zero _) (k j)) := by
+  let := chartAlgebra (hF := hX) f
+  let := chartSectionsModule Q f
+  have := chartSections_isScalarTower Q f
+  have hb := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX Q hQ V W hV hW f
+  exact ⟨span_range_comp_eq_top (chartRestrictLinear Q f) hb.2 y hspan,
+    mem_span_of_linearCombination_eq_zero (chartRestrictLinear Q f) hb.1 y hspan k hrel⟩
+
+/-- Let `T₀` be a terminal affine chart and `Q` a quasi-coherent module whose sections over the
+affine chart `W₁` are finitely presented. Every section `x` of `Q` over `T₀` lies in a finite set of
+sections with finitely many relations over `T₀` that present `Q` over every affine chart over
+`W₁`. -/
 theorem exists_finset_generators_relations_of_isTerminal
     {T₀ : SmallEtale B S hS X} (hT₀ : IsTerminal T₀)
     (hT₀a : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj T₀))
@@ -173,21 +163,19 @@ theorem exists_finset_generators_relations_of_isTerminal
     (x : Q.val.obj (op T₀)) :
     ∃ Xs : Finset (Q.val.obj (op T₀)), x ∈ Xs ∧ ∃ Rs : Finset (Xs →₀ chartRing B S hS X hX T₀),
       (∀ k ∈ Rs, Finsupp.linearCombination (chartRing B S hS X hX T₀)
-        (fun i : Xs => (i : Q.val.obj (op T₀))) k = 0) ∧
+        (fun i : Xs ↦ (i : Q.val.obj (op T₀))) k = 0) ∧
       ∀ W : SmallEtale B S hS X,
         IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj W) →
           Nonempty (W ⟶ W₁) →
             Submodule.span (chartRing B S hS X hX W)
                 (Set.range (α := Q.val.obj (op W))
-                  fun i : Xs => Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀))) = ⊤ ∧
+                  fun i : Xs ↦ Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀))) = ⊤ ∧
               ∀ c : Xs →₀ chartRing B S hS X hX W,
                 Finsupp.linearCombination (chartRing B S hS X hX W) (M := Q.val.obj (op W))
-                    (fun i : Xs => Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀))) c = 0 →
-                  c ∈ Submodule.span (chartRing B S hS X hX W) (Set.range fun k : Rs =>
+                    (fun i : Xs ↦ Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀))) c = 0 →
+                  c ∈ Submodule.span (chartRing B S hS X hX W) (Set.range fun k : Rs ↦
                     Finsupp.mapRange (chartRestrict (hF := hX) (hT₀.from W)) (map_zero _)
                       (k : Xs →₀ chartRing B S hS X hX T₀)) := by
-  classical
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX Q hQ
   let f₁ : W₁ ⟶ T₀ := hT₀.from W₁
   obtain ⟨Xs, hx, Rs, hR, hspan, hrel⟩ := by
     let := chartAlgebra (hF := hX) f₁
@@ -195,48 +183,60 @@ theorem exists_finset_generators_relations_of_isTerminal
     have := chartSections_isScalarTower Q f₁
     have := moduleFlat_chartRing_of_isAffine (hF := hX) f₁ hT₀a hW₁
     exact exists_finset_generators_relations (chartRestrictLinear Q f₁)
-      (hcart T₀ W₁ hT₀a hW₁ f₁) x
-  refine ⟨Xs, hx, Rs, hR, fun W hW hf => ?_⟩
-  obtain ⟨f⟩ := hf
-  have hfrom : hT₀.from W = f ≫ f₁ := hT₀.hom_ext _ _
-  let := chartAlgebra (hF := hX) f₁
-  let := chartSectionsModule Q f₁
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX Q hQ T₀ W₁ hT₀a hW₁ f₁) x
+  refine ⟨Xs, hx, Rs, hR, fun W hW ⟨f⟩ ↦ ?_⟩
+  have hfrom : f ≫ f₁ = hT₀.from W := hT₀.hom_ext _ _
+  have hmap (i : Xs) : Q.val.map f.op (Q.val.map f₁.op (i : Q.val.obj (op T₀))) =
+      Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀)) :=
+    (PresheafOfModules.map_comp_apply Q.val f₁.op f.op _).symm.trans
+      (PresheafOfModules.congr_map_apply Q.val (congrArg Quiver.Hom.op hfrom) _)
+  have hrestrict (k : Rs) : Finsupp.mapRange (chartRestrict (hF := hX) f) (map_zero _)
+      (Finsupp.mapRange (chartRestrict (hF := hX) f₁) (map_zero _)
+        (k : Xs →₀ chartRing B S hS X hX T₀)) =
+      Finsupp.mapRange (chartRestrict (hF := hX) (hT₀.from W)) (map_zero _)
+        (k : Xs →₀ chartRing B S hS X hX T₀) := by
+    ext i
+    simp only [Finsupp.mapRange_apply, ← hfrom, chartRestrict_comp, RingHom.comp_apply]
+  simpa only [hmap, hrestrict] using span_and_relations_of_hom B S hS hX Q hQ f hW₁ hW
+    (fun i : Xs ↦ Q.val.map f₁.op (i : Q.val.obj (op T₀)))
+    (fun k : Rs ↦ Finsupp.mapRange (chartRestrict (hF := hX) f₁) (map_zero _)
+      (k : Xs →₀ chartRing B S hS X hX T₀)) hspan
+    fun c hc ↦ (Set.image_eq_range _ _) ▸ hrel c hc
+
+/-- The morphism from a free module to `Q` given by sections `x i` of `Q` over a terminal chart. -/
+private def freeHomOfTerminal {T₀ : SmallEtale B S hS X} (hT₀ : IsTerminal T₀)
+    (Q : Modules.{u, u} B S hS X hX) {ι : Type u} (x : ι → Q.val.obj (op T₀)) :
+    SheafOfModules.free (R := 𝓞) ι ⟶ Q :=
+  Q.freeHomEquiv.symm fun i ↦ (sectionsEquivOfTerminal Q hT₀).symm (x i)
+
+/-- The morphism given by sections `x i` over a terminal chart sends a finitely supported family `c`
+over a chart `W` to the linear combination of the restrictions of the `x i` to `W`. -/
+private theorem freeHomOfTerminal_app {T₀ : SmallEtale B S hS X} (hT₀ : IsTerminal T₀)
+    (Q : Modules.{u, u} B S hS X hX) {ι : Type u} (x : ι → Q.val.obj (op T₀))
+    (W : SmallEtale B S hS X) (c : ι →₀ chartRing B S hS X hX W) :
+    (freeHomOfTerminal B S hS hX hT₀ Q x).val.app (op W) (freeSectionsMap (R := 𝓞) ι (op W) c) =
+      Finsupp.linearCombination (chartRing B S hS X hX W) (M := Q.val.obj (op W))
+        (fun i ↦ Q.val.map (hT₀.from W).op (x i)) c :=
+  freeHomEquiv_symm_app_freeSectionsMap Q _ (op W) c
+
+/-- A relation among sections of `Q` over a chart restricts to a relation among the restrictions. -/
+private theorem linearCombination_map_eq_zero (Q : Modules.{u, u} B S hS X hX)
+    {V W : SmallEtale B S hS X} (f : W ⟶ V) {ι : Type*} (x : ι → Q.val.obj (op V))
+    (c : ι →₀ chartRing B S hS X hX V)
+    (hc : Finsupp.linearCombination (chartRing B S hS X hX V) x c = 0) :
+    Finsupp.linearCombination (chartRing B S hS X hX W) (M := Q.val.obj (op W))
+      (fun i ↦ Q.val.map f.op (x i))
+        (Finsupp.mapRange (chartRestrict (hF := hX) f) (map_zero _) c) = 0 := by
   let := chartAlgebra (hF := hX) f
   let := chartSectionsModule Q f
   have := chartSections_isScalarTower Q f
-  have hb := hcart W₁ W hW₁ hW f
-  have hfun : (chartRestrictLinear Q f ∘ fun i : Xs =>
-      chartRestrictLinear Q f₁ (i : Q.val.obj (op T₀))) =
-        ((fun i : Xs => Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀)) :
-              Xs → Q.val.obj (op W))) := by
-    funext i
-    change Q.val.map f.op (Q.val.map f₁.op _) = Q.val.map (hT₀.from W).op _
-    rw [hfrom, op_comp]
-    exact (PresheafOfModules.map_comp_apply Q.val f₁.op f.op _).symm
-  have hv : (fun k : Rs => finsuppAlgebraMap (chartRing B S hS X hX W₁)
-      (chartRing B S hS X hX W) Xs (finsuppAlgebraMap (chartRing B S hS X hX T₀)
-        (chartRing B S hS X hX W₁) Xs (k : Xs →₀ chartRing B S hS X hX T₀))) =
-      fun k : Rs => Finsupp.mapRange (chartRestrict (hF := hX) (hT₀.from W)) (map_zero _)
-        (k : Xs →₀ chartRing B S hS X hX T₀) := by
-    funext k
-    ext i
-    simp only [finsuppAlgebraMap, Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply,
-      Algebra.linearMap_apply]
-    rw [hfrom, chartRestrict_comp]
-    rfl
-  have h1 := span_range_comp_eq_top (chartRestrictLinear Q f) hb.2 _ hspan
-  have h2 := mem_span_of_linearCombination_eq_zero (chartRestrictLinear Q f) hb.1 _ hspan
-    (fun k : Rs => finsuppAlgebraMap (chartRing B S hS X hX T₀) (chartRing B S hS X hX W₁) Xs
-      (k : Xs →₀ chartRing B S hS X hX T₀))
-    fun c hc => by
-      have h := hrel c hc
-      rwa [Set.image_eq_range] at h
-  rw [hfun] at h1
-  rw [hfun, hv] at h2
-  exact ⟨h1, h2⟩
+  exact (map_linearCombination (chartRestrictLinear Q f) x c).symm.trans
+    ((congrArg (chartRestrictLinear Q f) hc).trans (map_zero _))
 
-/-- **A module of finite presentation through a quasi-coherent module, bijective over the
-affine charts over a given affine chart.** -/
+/-- Let `T₀` be a terminal affine chart and `Q` a quasi-coherent module whose sections over the
+affine chart `W₁` are finitely presented. Every global section `q` of `Q` is the image of a section
+of a module `H` of finite presentation under a morphism `H ⟶ Q` that is bijective on the sections
+over every affine chart over `W₁`. -/
 theorem exists_isFinitePresentation_bijective_of_isTerminal
     {T₀ : SmallEtale B S hS X} (hT₀ : IsTerminal T₀)
     (hT₀a : IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj T₀))
@@ -250,54 +250,35 @@ theorem exists_isFinitePresentation_bijective_of_isTerminal
         ∀ W : SmallEtale B S hS X,
           IsAffine ((SmallEtale.toOver B S hS X ⋙ BigFppfOver.toScheme B S hS).obj W) →
             Nonempty (W ⟶ W₁) → Function.Bijective (ψ.val.app (op W)) := by
-  classical
-  let Rg := DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O
   obtain ⟨Xs, hqX, Rs, hR, hpres⟩ := exists_finset_generators_relations_of_isTerminal
     B S hS hX hT₀ hT₀a Q hQ hW₁ hfp (q.val (op T₀))
-  let sec : Q.val.obj (op T₀) → Q.val.sections := sectionsOfTerminal hT₀ Q.val
-  let φS : SheafOfModules.free (R := Rg) Xs ⟶ Q :=
-    Q.freeHomEquiv.symm fun i => sec (i : Q.val.obj (op T₀))
-  let F₀ := SheafOfModules.free (R := Rg) Xs
-  let ρ : SheafOfModules.free (R := Rg) Rs ⟶ F₀ :=
-    F₀.freeHomEquiv.symm fun k => sectionsOfTerminal hT₀ F₀.val
-      (DCAG.Sites.freeSectionsMap (R := Rg) Xs (op T₀) (k : Xs →₀ chartRing B S hS X hX T₀))
-  have hφS : ∀ (W : SmallEtale B S hS X) (c : Xs →₀ chartRing B S hS X hX W),
-      φS.val.app (op W) (DCAG.Sites.freeSectionsMap (R := Rg) Xs (op W) c) =
-        Finsupp.linearCombination (chartRing B S hS X hX W) (M := Q.val.obj (op W))
-          (fun i : Xs => Q.val.map (hT₀.from W).op (i : Q.val.obj (op T₀))) c := fun W c =>
-    freeHomEquiv_symm_app_freeSectionsMap Q _ (op W) c
-  have hρ : ∀ (W : SmallEtale B S hS X) (k : Rs),
-      ρ.val.app (op W) (DCAG.Sites.freeSectionsMap (R := Rg) Rs (op W) (Finsupp.single k 1)) =
-        DCAG.Sites.freeSectionsMap (R := Rg) Xs (op W)
+  let F₀ := SheafOfModules.free (R := 𝓞) Xs
+  let φS : F₀ ⟶ Q := freeHomOfTerminal B S hS hX hT₀ Q fun i : Xs ↦ (i : Q.val.obj (op T₀))
+  let ρ : SheafOfModules.free (R := 𝓞) Rs ⟶ F₀ := freeHomOfTerminal B S hS hX hT₀ F₀ fun k : Rs ↦
+    freeSectionsMap (R := 𝓞) Xs (op T₀) (k : Xs →₀ chartRing B S hS X hX T₀)
+  have hρ (W : SmallEtale B S hS X) (k : Rs) :
+      ρ.val.app (op W) (freeSectionsMap (R := 𝓞) Rs (op W) (Finsupp.single k 1)) =
+        freeSectionsMap (R := 𝓞) Xs (op W)
           (Finsupp.mapRange (chartRestrict (hF := hX) (hT₀.from W)) (map_zero _)
-            (k : Xs →₀ chartRing B S hS X hX T₀)) := fun W k => by
-    refine (freeHomEquiv_symm_app_freeSectionsMap F₀ _ (op W) _).trans ?_
-    rw [Finsupp.linearCombination_single, one_smul]
-    exact map_freeSectionsMap (R := Rg) (hT₀.from W).op _
-  have hcond : ρ ≫ φS = 0 := by
-    refine comp_eq_zero_of_isTerminal B S hS hX hT₀ ρ φS _ _ (hφS T₀) (hρ T₀) fun k => ?_
-    have h00 : hT₀.from T₀ = 𝟙 T₀ := hT₀.hom_ext _ _
-    have hmr : Finsupp.mapRange (chartRestrict (hF := hX) (hT₀.from T₀)) (map_zero _)
-        (k : Xs →₀ chartRing B S hS X hX T₀) = k := by
-      ext i
-      rw [Finsupp.mapRange_apply, h00, chartRestrict_id]
-      rfl
-    have hres0 : ∀ y : Q.val.obj (op T₀), Q.val.map (hT₀.from T₀).op y = y := fun y => by
-      rw [h00]
-      exact PresheafOfModules.map_id_apply Q.val (op T₀) y
-    rw [hmr, funext fun i : Xs => hres0 (i : Q.val.obj (op T₀))]
-    exact hR k k.2
+            (k : Xs →₀ chartRing B S hS X hX T₀)) := by
+    refine (freeHomOfTerminal_app B S hS hX hT₀ F₀ _ W _).trans ?_
+    refine ((Finsupp.linearCombination_single _ _ _).trans (one_smul _ _)).trans ?_
+    exact map_freeSectionsMap (R := 𝓞) (hT₀.from W).op _
+  have hcond : ρ ≫ φS = 0 := comp_eq_zero_of_isTerminal B S hS hX hT₀ ρ φS _ _
+    (freeHomOfTerminal_app B S hS hX hT₀ Q _ T₀) (hρ T₀) fun k ↦
+      linearCombination_map_eq_zero B S hS hX Q (hT₀.from T₀) _ _ (hR k k.2)
   refine ⟨cokernel ρ, DCAG.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel
       (smallEtaleRingedSite B S hS X hX) ρ, cokernel.desc ρ φS hcond,
     SheafOfModules.sectionsMap (cokernel.π ρ)
-      (SheafOfModules.freeSection (⟨q.val (op T₀), hqX⟩ : Xs)), ?_, fun W hW h => ?_⟩
+      (SheafOfModules.freeSection (⟨q.val (op T₀), hqX⟩ : Xs)), ?_, fun W hW h ↦ ?_⟩
   · change SheafOfModules.sectionsMap (cokernel.π ρ ≫ cokernel.desc ρ φS hcond) _ = q
-    rw [cokernel.π_desc, SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection]
-    exact sectionsOfTerminal_eval hT₀ Q.val q
+    rw [cokernel.π_desc]
+    exact (SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection _ _).trans
+      ((sectionsEquivOfTerminal Q hT₀).symm_apply_apply q)
   · exact bijective_app_cokernel_desc B S hS hX ρ φS hcond
       (DCAG.SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentation F₀)
       (DCAG.SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentation (cokernel ρ)) hW _ _
-      (hφS W) (hρ W) (hpres W hW h).1 (hpres W hW h).2
+      (freeHomOfTerminal_app B S hS hX hT₀ Q _ W) (hρ W) (hpres W hW h).1 (hpres W hW h).2
 
 end AlgebraicGeometry.Space.AffineExtension
 

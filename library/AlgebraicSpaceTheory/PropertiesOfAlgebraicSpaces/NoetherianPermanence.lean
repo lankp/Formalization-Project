@@ -6,11 +6,12 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import Mathlib.LinearAlgebra.Matrix.Rank
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Chow.GenericFibreResidueFieldSquare
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurfaceTransfer.DominatingNormalizationReduction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NoetherianOfProper
 
 /-!
 # Noetherian algebraic spaces under proper morphisms
@@ -54,11 +55,11 @@ variable (B S hS)
 
 /-- For an affine, locally Noetherian base scheme `S`, the base `S` is a **Noetherian algebraic
 space** (Stacks 03EA); it is quasi-separated by AxiomMath's
-`isAbsolutelyQuasiSeparated_of_isAffineSpace` (Stacks 03BS (3)). -/
+`IsAffineSpace.isAbsolutelyQuasiSeparated` (Stacks 03BS (3)). -/
 theorem isNoetherianSpace_baseSpace [IsAffine S]
     [IsLocallyNoetherian S] : IsNoetherianSpace (baseSpace B S hS) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (inferInstanceAs (IsAffine S)),
-    isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
+    IsAffineSpace.isAbsolutelyQuasiSeparated B S hS
       ⟨_, inferInstanceAs (IsAffine S), ⟨Iso.refl _⟩⟩,
     hasEtaleLocalProperty_of_representable B S hS _
       (fun X : Scheme.{u} ↦ IsLocallyNoetherian X) _ (Iso.refl _)
@@ -85,7 +86,7 @@ theorem isProperHom_snd (hf₁ : IsProperHom f₁) : IsProperHom (pullback.snd f
 theorem isNoetherianSpace_of_isProperHom
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace X) (hf : IsProperHom f) : IsNoetherianSpace Y :=
-  AlgebraicGeometry.Space.isNoetherian_of_isProper B.contains_terminal Y.2 X.2 hX f.hom hf
+  AlgebraicGeometry.Space.isNoetherian_of_isProper Y.2 X.2 hX f.hom hf
 
 /-- A proper morphism of algebraic spaces is closed on points (it is universally closed;
 AxiomMath's `isClosedMap_pointsMap_of_pullback_fst_id`). -/
@@ -109,8 +110,7 @@ theorem isNoetherianSpace_space
     IsNoetherianSpace x.space :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _
       (isAffine_toScheme_obj_siteObject B S hS x),
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
-      B.contains_terminal _
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) _
       (isAffine_toScheme_obj_siteObject B S hS x),
     hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) _ (Iso.refl _)

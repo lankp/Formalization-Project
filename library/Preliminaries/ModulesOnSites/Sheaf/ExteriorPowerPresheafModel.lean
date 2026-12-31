@@ -2,35 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExteriorPowerPresheafModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerPresheafModel
 
 /-!
-# The exterior power of a sheaf of modules, from any presheaf model
-
-Let `O` be a sheaf of commutative rings on a site `(C, J)`, let `F` be a sheaf of `O`-modules
-and let `A` be a bundle of tensor, exterior and symmetric algebras on `F`
-(`SheafOfModules.TensorExteriorSymmetricAlgebras`). If `P` is any presheaf of `O`-modules whose
-sheafification is isomorphic to `F`, then the degree-`n` exterior power
-`⋀ⁿ F = A.exterior.piece n` is the sheafification of `U ↦ ⋀ⁿ_{O(U)}(P(U))`.
-
-## Main results
-
-* `SheafOfModules.isExteriorAlgebra_sheafifyModulePresheaf`: the sheafified sectionwise exterior
-  algebra of `P` is an exterior algebra *of `F`*, along the given isomorphism.
-* `SheafOfModules.presheafModelExteriorPowerIso`: the comparison
-  `sheafify(U ↦ ⋀ⁿ_{O(U)}(P(U))) ≅ ⋀ⁿ F`, together with `presheafModelExteriorPowerIso_one`,
-  `_mul` and `_generator`: it carries the unit to the unit, is multiplicative on homogeneous local
-  sections, and matches the degree-one generators.
+# Exterior powers of the sheafification of a presheaf of modules
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -52,8 +36,8 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 variable {F : SheafOfModules.{w} (toRingCat J Osharp)}
   (A : TensorExteriorSymmetricAlgebras J F) (e : F ≅ sheafifyModulePresheaf J P)
 
-/-- The sheafified sectionwise exterior algebra of a presheaf model of `F` is an exterior algebra
-of `F`. -/
+/-- If `F` is the sheafification of `P`, then the sheafified exterior algebra of `P` is that of `F`.
+-/
 theorem isExteriorAlgebra_sheafifyModulePresheaf :
     GradedAlgebra.IsExteriorAlgebra
       ((exteriorAlgebraGradedAlgebra P).sheafify (𝟙 (toRingCat J Osharp).obj))
@@ -62,8 +46,8 @@ theorem isExteriorAlgebra_sheafifyModulePresheaf :
   GradedAlgebra.isExteriorAlgebra_ofIso e
     (isExteriorAlgebra_sheafify_exteriorAlgebra (𝟙 (toRingCat J Osharp).obj) P)
 
-/-- The exterior power of a sheaf of modules is the sheafification of the sectionwise exterior
-power of any presheaf model of it. -/
+/-- If `F` is the sheafification of `P`, then the exterior powers of `F` are the sheafifications of
+those of `P`. -/
 noncomputable def presheafModelExteriorPowerIso (n : ℤ) :
     (PresheafOfModules.sheafification (𝟙 (toRingCat J Osharp).obj)).obj
         (exteriorAlgebraPiece n P) ≅ A.exterior.piece n :=
@@ -72,5 +56,3 @@ noncomputable def presheafModelExteriorPowerIso (n : ℤ) :
     A.exterior_isExteriorAlgebra.isUniversal n
 
 end SheafOfModules
-
-end

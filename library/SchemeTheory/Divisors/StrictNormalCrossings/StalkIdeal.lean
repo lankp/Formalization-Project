@@ -8,9 +8,29 @@ module
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+import Mathlib.Data.ENat.BigOperators
+import Mathlib.NumberTheory.RamificationInertia.Inertia
+import Mathlib.Tactic
+import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
+import SchemeTheory.Divisors.AssociatedPoints.PullbackStalk
+import SchemeTheory.Divisors.DivisorPicardClass
+import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
 import SchemeTheory.Divisors.EffectiveCartierStalk.VanishingIdealStalk
 import SchemeTheory.Divisors.ReducedSubschemeStalkInf
-import SchemeTheory.Divisors.WeilDivisorClass.FirstChernClassSurjective
+import SchemeTheory.Divisors.ReesAlgebra.AffineCharts
+import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
+import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
+import SchemeTheory.MoreOnMorphisms.Basic
+import SchemeTheory.MorphismsOfSchemes.FibreDimension.RelativeDimension
+import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+import SchemeTheory.Varieties.ComponentMultiplicity.Basic
+import SchemeTheory.Varieties.Curve.NonpositiveDegreeSection
+import SchemeTheory.Varieties.Defs.Dimension.Components
 
 /-!
 # The ideals of integral closed subschemes in a local ring
@@ -132,7 +152,7 @@ theorem stalk_vanishingIdeal_eq_iInf [IsLocallyNoetherian Y] {T : Set Y} (hT : T
   · rw [e.symm_apply_apply]
   · by_cases hj : (e.symm j).1 ⤳ y
     · exact iInf_le_of_le ⟨e.symm j, hj⟩ le_rfl
-    · refine le_top.trans (IdealSheafData.stalk_eq_top_of_notMem_support _ fun hy ↦ hj ?_).ge
+    · refine le_top.trans ((DCAG.Divisors.stalk_eq_top_iff_notMem_support _ _).2 fun hy ↦ hj ?_).ge
       rw [← SetLike.mem_coe, Scheme.IdealSheafData.coe_support_vanishingIdeal] at hy
       exact specializes_iff_mem_closure.2 hy
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/BimoduleTotalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,50 +12,27 @@ public import Preliminaries.DifferentialGradedAlgebra.Endomorphism.Bimodule
 public import Preliminaries.DifferentialGradedAlgebra.TensorProduct
 
 /-!
-# Totalizing cochains to endomorphisms of a differential graded module
+# Cochains as endomorphisms of a differential graded module
 
-Let `C` be a differential graded algebra over a commutative ring `R` and `M` a right differential
-graded `C`-module. A degree-`n` cochain of the complex underlying `M` is a family of maps
-`M^p → M^{p+n}`; assembling them along the direct-sum decomposition of `M` gives an `R`-linear
-endomorphism of the whole of `M`. This file performs that assembly and records how it interacts
-with the operations on cochains, so that a left differential graded action of a second algebra `A`
-on the complex underlying `M` can be turned into an algebra homomorphism `A ⟶ End_R(M)`.
-
-It also records the three general constructions needed to combine such a left action with the
-right `C`-action into an action of a graded tensor product: the right action as an algebra
-homomorphism into the opposite endomorphism algebra, the transport of such a homomorphism along a
-linear equivalence, and the module structure a homomorphism into the opposite endomorphism algebra
-defines.
+Let `M` be a right differential graded `C`-module. A cochain of degree `n` of the underlying
+complex, that is, a family of maps `M^p → M^{p+n}`, gives an `R`-linear endomorphism of `M`. So a
+left action of `A` on the complex gives a homomorphism of algebras `A → End_R(M)`. With the right
+action of `C` it gives an action of a graded tensor product.
 
 ## Main definitions
 
-* `DifferentialGradedModule.totalizeCochain`: the endomorphism of `M` assembled from a cochain.
-* `DifferentialGraded.leftActionTotal`: the algebra-like map `A → End_R(M)` assembled from a left
-  differential graded action, and `DifferentialGraded.leftActionAlgHom`, its packaging as an
-  algebra homomorphism.
-* `DifferentialGradedModule.rightActionAlgHom`: the right action of `C` on `M`, as an algebra
-  homomorphism into the opposite of `End_R(M)`.
-* `DifferentialGraded.moduleOfAlgHom`: the right module structure defined by an algebra
-  homomorphism into the opposite of `End_R(X)`.
-* `DifferentialGraded.liftTensorActionAlgHom`: two such homomorphisms that commute up to the
-  Koszul sign extend to the graded tensor product.
+* `DifferentialGradedModule.totalizeCochain`: the endomorphism of `M` given by a cochain
+* `DifferentialGraded.leftActionTotal`: the map `A → End_R(M)` given by a left action
+* `DifferentialGraded.leftActionAlgHom`: the same as a homomorphism of algebras
+* `DifferentialGradedModule.rightActionAlgHom`: the right action as a homomorphism to the opposite
+  of `End_R(M)`
+* `DifferentialGraded.liftTensorActionAlgHom`: the homomorphism from a graded tensor product given
+  by two homomorphisms that commute up to the sign
 
 ## Main results
 
-* `DifferentialGradedModule.totalizeCochain_apply`: the assembled map is the cochain component on
-  each homogeneous piece.
-* `DifferentialGradedModule.totalizeCochain_add`, `_smul`, `_comp`, `_id` and `_delta_apply`: the
-  assembly is additive, `R`-linear, anti-multiplicative for composition of cochains, unital, and
-  turns the cochain differential into the graded commutator with `M.d`.
-* `DifferentialGraded.leftActionTotal_leibniz`, `_commutes`, `_mul`, `_one`: the resulting map
-  satisfies the Leibniz rule, commutes with the right action when the action is right `C`-linear,
-  and is multiplicative and unital, so that it is an algebra homomorphism.
-
-## Implementation notes
-
-The assembly is `DirectSum.toModule` applied to the cochain components, precomposed with the
-decomposition of `M`; `totalizeCochain_apply` describes it on homogeneous elements, and the later
-proofs go through that lemma after `DirectSum.Decomposition.inductionOn`.
+* `DifferentialGradedModule.totalizeCochain_apply`: the endomorphism on homogeneous elements
+* `DifferentialGraded.leftActionTotal_leibniz`: the Leibniz rule for the left action
 
 ## References
 
@@ -69,15 +47,6 @@ open scoped TensorProduct
 universe u
 
 variable {R : Type u} [CommRing R]
-
-namespace DifferentialGradedAlgebra
-
-/-- The differential of a differential graded algebra kills the unit. -/
-theorem d_one (C : DifferentialGradedAlgebra R) : C.d 1 = 0 := by
-  have h1 : (1 : C.A) ∈ C.grading 0 := SetLike.one_mem_graded C.grading
-  simpa using C.leibniz 0 0 (1 : C.A) 1 h1 h1
-
-end DifferentialGradedAlgebra
 
 namespace DifferentialGraded
 
@@ -97,7 +66,7 @@ complex. -/
 noncomputable def totalizeCochain (C : DifferentialGradedAlgebra R)
     (M : DifferentialGradedModule C) (n : ℤ)
     (f : Cochain M.toCochainComplex M.toCochainComplex n) : M.M →ₗ[R] M.M := by
-  let pieces : ∀ p : ℤ, M.grading p →ₗ[R] M.M := fun p =>
+  let pieces : ∀ p : ℤ, M.grading p →ₗ[R] M.M := fun p ↦
     (M.grading (p + n)).subtype.comp (f.v p (p + n) rfl).hom
   exact (DirectSum.toModule R ℤ M.M pieces).comp
     (DirectSum.decomposeLinearEquiv M.grading).toLinearMap
@@ -134,22 +103,22 @@ theorem totalizeCochain_delta_apply (C : DifferentialGradedAlgebra R)
   | @homogeneous p x =>
     let x' : M.grading p := x
     have hx := totalizeCochain_apply C M n p f x'
-    have hδ := δ_v (n := n) (m := n + 1) (by omega) f p (p + n + 1) (by omega) (p + n) (p + 1)
-      (by omega) rfl
+    have hδ := δ_v (n := n) (m := n + 1) (by lia) f p (p + n + 1) (by lia) (p + n) (p + 1)
+      (by lia) rfl
     have hdx : M.d (x : M.M) = (M.gradedDifferential p x' : M.M) := rfl
     have hδeval := congrArg
-      (fun (g : M.toCochainComplex.X p ⟶ M.toCochainComplex.X (p + n + 1)) =>
+      (fun (g : M.toCochainComplex.X p ⟶ M.toCochainComplex.X (p + n + 1)) ↦
         (M.grading (p + n + 1)).subtype (g x')) hδ
     calc
       _ = (M.grading (p + n + 1)).subtype
-          (((δ n (n + 1) f).v p (p + n + 1) (by omega)).hom x') :=
-        totalizeCochain_apply_of_eq C M (n + 1) p (p + n + 1) (by omega) (δ n (n + 1) f) x'
+          (((δ n (n + 1) f).v p (p + n + 1) (by lia)).hom x') :=
+        totalizeCochain_apply_of_eq C M (n + 1) p (p + n + 1) (by lia) (δ n (n + 1) f) x'
       _ = (M.grading (p + n + 1)).subtype
           (((f.v p (p + n) rfl ≫ M.toCochainComplex.d (p + n) (p + n + 1)) +
             (n + 1).negOnePow •
-              (M.toCochainComplex.d p (p + 1) ≫ f.v (p + 1) (p + n + 1) (by omega))) x') := hδeval
+              (M.toCochainComplex.d p (p + 1) ≫ f.v (p + 1) (p + n + 1) (by lia))) x') := hδeval
       _ = _ := by
-        rw [hx, hdx, totalizeCochain_apply_of_eq C M n (p + 1) (p + n + 1) (by omega) f
+        rw [hx, hdx, totalizeCochain_apply_of_eq C M n (p + 1) (p + n + 1) (by lia) f
           (M.gradedDifferential p x')]
         simp only [DifferentialGradedModule.toCochainComplex_d,
           DifferentialGradedModule.toCochainComplex_X]
@@ -177,14 +146,14 @@ theorem totalizeCochain_rightLinear (C : DifferentialGradedAlgebra R)
 private theorem totalizeCochain_ext (C : DifferentialGradedAlgebra R)
     (M : DifferentialGradedModule C) (f g : M.M →ₗ[R] M.M)
     (h : ∀ (p : ℤ) (x : M.grading p), f x = g x) : f = g :=
-  DirectSum.decompose_lhom_ext M.grading fun p => LinearMap.ext fun x => h p x
+  DirectSum.decompose_lhom_ext M.grading fun p ↦ LinearMap.ext fun x ↦ h p x
 
 /-- The assembly is additive in the cochain. -/
 theorem totalizeCochain_add (C : DifferentialGradedAlgebra R)
     (M : DifferentialGradedModule C) (n : ℤ)
     (f g : Cochain M.toCochainComplex M.toCochainComplex n) :
     totalizeCochain C M n (f + g) = totalizeCochain C M n f + totalizeCochain C M n g := by
-  refine totalizeCochain_ext C M _ _ fun p x => ?_
+  refine totalizeCochain_ext C M _ _ fun p x ↦ ?_
   simp only [totalizeCochain_apply]
   rw [Cochain.add_v]
   simp only [ModuleCat.hom_add, LinearMap.add_apply]
@@ -198,7 +167,7 @@ theorem totalizeCochain_smul (C : DifferentialGradedAlgebra R)
     (M : DifferentialGradedModule C) (n : ℤ) (r : R)
     (f : Cochain M.toCochainComplex M.toCochainComplex n) :
     totalizeCochain C M n (r • f) = r • totalizeCochain C M n f := by
-  refine totalizeCochain_ext C M _ _ fun p x => ?_
+  refine totalizeCochain_ext C M _ _ fun p x ↦ ?_
   simp only [totalizeCochain_apply]
   rw [Cochain.smul_v]
   simp only [ModuleCat.hom_smul, LinearMap.smul_apply]
@@ -215,23 +184,23 @@ theorem totalizeCochain_comp (C : DifferentialGradedAlgebra R)
     totalizeCochain C M q (f.comp g hnm) =
       totalizeCochain C M m g ∘ₗ totalizeCochain C M n f := by
   cases hnm
-  refine totalizeCochain_ext C M _ _ fun p x => ?_
+  refine totalizeCochain_ext C M _ _ fun p x ↦ ?_
   let x' : M.toCochainComplex.X p := x
   let y : M.grading (p + n) := (f.v p (p + n) rfl).hom x'
   have hf := totalizeCochain_apply C M n p f x
-  have hc := Cochain.comp_v f g (rfl : n + m = n + m) p (p + n) (p + n + m) rfl (by omega)
-  have hc'' : ((f.comp g rfl).v p (p + n + m) (by omega)).hom x' =
-      (g.v (p + n) (p + n + m) (by omega)).hom ((f.v p (p + n) rfl).hom x') :=
-    congrArg (fun h => h x') hc
+  have hc := Cochain.comp_v f g (rfl : n + m = n + m) p (p + n) (p + n + m) rfl (by lia)
+  have hc'' : ((f.comp g rfl).v p (p + n + m) (by lia)).hom x' =
+      (g.v (p + n) (p + n + m) (by lia)).hom ((f.v p (p + n) rfl).hom x') :=
+    congrArg (fun h ↦ h x') hc
   calc
     _ = (M.grading (p + n + m)).subtype
-        (((f.comp g rfl).v p (p + n + m) (by omega)).hom x') :=
-      totalizeCochain_apply_of_eq C M (n + m) p (p + n + m) (by omega) (f.comp g rfl) x
+        (((f.comp g rfl).v p (p + n + m) (by lia)).hom x') :=
+      totalizeCochain_apply_of_eq C M (n + m) p (p + n + m) (by lia) (f.comp g rfl) x
     _ = (M.grading (p + n + m)).subtype
-        ((g.v (p + n) (p + n + m) (by omega)).hom ((f.v p (p + n) rfl).hom x')) :=
+        ((g.v (p + n) (p + n + m) (by lia)).hom ((f.v p (p + n) rfl).hom x')) :=
       congrArg (M.grading (p + n + m)).subtype hc''
     _ = totalizeCochain C M m g y :=
-      (totalizeCochain_apply_of_eq C M m (p + n) (p + n + m) (by omega) g y).symm
+      (totalizeCochain_apply_of_eq C M m (p + n) (p + n + m) (by lia) g y).symm
     _ = totalizeCochain C M m g (totalizeCochain C M n f x) :=
       congrArg (totalizeCochain C M m g) hf.symm
     _ = _ := rfl
@@ -240,12 +209,12 @@ theorem totalizeCochain_comp (C : DifferentialGradedAlgebra R)
 theorem totalizeCochain_id (C : DifferentialGradedAlgebra R)
     (M : DifferentialGradedModule C) :
     totalizeCochain C M 0 (Cochain.ofHom (𝟙 M.toCochainComplex)) = LinearMap.id := by
-  refine totalizeCochain_ext C M _ _ fun p x => ?_
+  refine totalizeCochain_ext C M _ _ fun p x ↦ ?_
   calc
     totalizeCochain C M 0 (Cochain.ofHom (𝟙 M.toCochainComplex)) x =
         (M.grading p).subtype
-          (((Cochain.ofHom (𝟙 M.toCochainComplex)).v p p (by omega)).hom x) :=
-      totalizeCochain_apply_of_eq C M 0 p p (by omega)
+          (((Cochain.ofHom (𝟙 M.toCochainComplex)).v p p (by lia)).hom x) :=
+      totalizeCochain_apply_of_eq C M 0 p p (by lia)
         (Cochain.ofHom (𝟙 M.toCochainComplex)) x
     _ = (x : M.M) := by
       simp [Cochain.ofHom_v, HomologicalComplex.id_f,
@@ -265,11 +234,11 @@ endomorphism algebra of `M`. -/
 noncomputable def rightActionAlgHom (C : DifferentialGradedAlgebra R)
     (M : DifferentialGradedModule C) : C.A →ₐ[R] MulOpposite (Module.End R M.M) where
   toFun a := MulOpposite.op
-    { toFun := fun x => MulOpposite.op a • x
+    { toFun := fun x ↦ MulOpposite.op a • x
       map_add' := smul_add _
       map_smul' r x := (smul_comm r (MulOpposite.op a) x).symm }
-  map_zero' := MulOpposite.unop_injective <| LinearMap.ext fun _ => zero_smul _ _
-  map_add' _ _ := MulOpposite.unop_injective <| LinearMap.ext fun _ => add_smul _ _ _
+  map_zero' := MulOpposite.unop_injective <| LinearMap.ext fun _ ↦ zero_smul _ _
+  map_add' _ _ := MulOpposite.unop_injective <| LinearMap.ext fun _ ↦ add_smul _ _ _
   map_one' := by
     apply MulOpposite.unop_injective
     ext x
@@ -307,7 +276,7 @@ open DifferentialGradedModule
 underlying a right differential graded `B`-module `M`. -/
 noncomputable def leftActionTotal (M : DifferentialGradedModule B)
     (L : A.LeftAction M.toCochainComplex) : A.A →ₗ[R] M.M →ₗ[R] M.M := by
-  let pieces : ∀ n : ℤ, A.grading n →ₗ[R] (M.M →ₗ[R] M.M) := fun n =>
+  let pieces : ∀ n : ℤ, A.grading n →ₗ[R] (M.M →ₗ[R] M.M) := fun n ↦
     (totalizeCochainLinear B M n).comp (L.action n)
   exact (DirectSum.toModule R ℤ (M.M →ₗ[R] M.M) pieces).comp
     (DirectSum.decomposeLinearEquiv A.grading).toLinearMap
@@ -319,12 +288,20 @@ theorem leftActionTotal_apply (M : DifferentialGradedModule B)
   simp [leftActionTotal, totalizeCochainLinear, DirectSum.toModule_lof,
     DirectSum.decomposeLinearEquiv_apply_coe]
 
+/-- On homogeneous elements `leftActionTotal` is the left action. -/
+theorem leftActionTotal_apply_coe (M : DifferentialGradedModule B)
+    (L : A.LeftAction M.toCochainComplex) {n q : ℤ} (a : A.grading n) (y : M.grading q) :
+    leftActionTotal A B M L (a : A.A) (y : M.M) =
+      ((show M.grading (q + n) from (L.action n a).v q (q + n) (by lia) y) : M.M) := by
+  rw [leftActionTotal_apply A B M L n a]
+  exact totalizeCochain_apply_of_eq B M n q (q + n) rfl (L.action n a) y
+
 /-- A homogeneous element of degree `n` sends `M^p` into `M^{p+n}`. -/
 theorem leftActionTotal_apply_mem (M : DifferentialGradedModule B)
     (L : A.LeftAction M.toCochainComplex) {n p : ℤ} (a : A.grading n) (x : M.grading p) :
     leftActionTotal A B M L (a : A.A) x ∈ M.grading (p + n) := by
   rw [leftActionTotal_apply A B M L n a, totalizeCochain_apply B M n p (L.action n a) x]
-  exact ((L.action n a).v p (p + n) (by omega) x).property
+  exact ((L.action n a).v p (p + n) (by lia) x).property
 
 /-- The graded Leibniz rule for `leftActionTotal`: for `a` of degree `n`,
 `d (a x) = (d a) x + (-1)^n a (d x)`. -/
@@ -335,7 +312,7 @@ theorem leftActionTotal_leibniz (M : DifferentialGradedModule B)
         (n.negOnePow : ℤ) • leftActionTotal A B M L (a : A.A) (M.d x) := by
   let da : A.grading (n + 1) := ⟨A.d a, A.d_mem n a a.property⟩
   have hmap := congrArg (totalizeCochain B M (n + 1)) (L.map_d n a)
-  have hmapx := congrArg (fun f : M.M →ₗ[R] M.M => f x) hmap
+  have hmapx := congrArg (fun f : M.M →ₗ[R] M.M ↦ f x) hmap
   have hδx := totalizeCochain_delta_apply B M n (L.action n a) x
   rw [hδx] at hmapx
   have hsZ : ((n + 1).negOnePow : ℤ) = -(n.negOnePow : ℤ) := by
@@ -364,7 +341,7 @@ theorem leftActionTotal_mul (M : DifferentialGradedModule B)
     leftActionTotal A B M L ((a : A.A) * (b : A.A)) =
       totalizeCochain B M n (L.action n a) * totalizeCochain B M m (L.action m b) := by
   rw [Module.End.mul_eq_comp,
-    ← totalizeCochain_comp B M m n (n + m) (by omega) (L.action m b) (L.action n a), ← L.map_mul]
+    ← totalizeCochain_comp B M m n (n + m) (by lia) (L.action m b) (L.action n a), ← L.map_mul]
   exact leftActionTotal_apply A B M L (n + m) ⟨_, SetLike.mul_mem_graded a.property b.property⟩
 
 /-- `leftActionTotal` sends the unit to the identity. -/
@@ -471,7 +448,6 @@ theorem liftedTensorAction_smul_tmul {C D : DifferentialGradedAlgebra R} (X : Ty
       MulOpposite.unop (g b) (MulOpposite.unop (f a) x) := by
   change MulOpposite.unop ((liftTensorActionAlgHom X f g h)
     (GradedTensorProduct.tmul (R := R) (𝒜 := C.grading) (ℬ := D.grading) a b)) x = _
-  rw [liftTensorActionAlgHom, GradedTensorProduct.lift_tmul, MulOpposite.unop_mul]
   rfl
 
 end DifferentialGraded

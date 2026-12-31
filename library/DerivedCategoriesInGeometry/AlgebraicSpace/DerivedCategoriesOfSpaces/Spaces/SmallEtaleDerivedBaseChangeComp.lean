@@ -2,16 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentReduction
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardReduction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRepresentability
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangePasting
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedEtaleBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedIsoLocal
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 
 /-!
 # The base change map attached to a map out of a derived pullback
@@ -21,10 +22,10 @@ For a commutative square `g' ≫ f = f' ≫ g` of algebraic spaces, `K ∈ D(�
 
 `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'`
 
-of the base change map of Stacks 07A7 with `Rf'_*φ` is the map whose invertibility Stacks 0DKH
-asserts. Its invertibility is étale local on `Y'`: along an étale `h : Y'' ⟶ Y'` with base change
-`X'' ⟶ X'`, the pullback of the composite is, up to the étale base change isomorphism, the
-composite for the outer rectangle with `φ` restricted to `X''`.
+of the base change map of Stacks 07A7 with `Rf'_*φ` is the map of Stacks 0DKH. Its invertibility is
+étale local on `Y'`: along an étale `h : Y'' ⟶ Y'` with base change `X'' ⟶ X'`, the pullback of the
+composite is, up to the étale base change isomorphism, the composite for the outer rectangle with
+`φ` restricted to `X''`.
 
 ## Main definitions
 
@@ -46,7 +47,7 @@ universe u
 
 namespace DCAG.CategoryTheory.BaseChangeComp
 
-/-- Bookkeeping for the horizontal pasting of base change maps followed by a map: if
+/-- The horizontal pasting of base change maps followed by a map, for arbitrary functors: if
 `i ≫ L(bc) ≫ bc'_M ≫ R(c) = r` and `bc'` is natural along `φ`, then
 `i ≫ L(bc ≫ R'(φ)) ≫ bc'_{K'} = r ≫ R(c⁻¹ ≫ G(φ))`. -/
 theorem comp_horizontal {C₁ C₂ C₃ C₄ : Type*} [Category* C₁] [Category* C₂] [Category* C₃]
@@ -69,9 +70,9 @@ theorem isIso_map_of_isIso_comp {C₁ C₂ : Type*} [Category* C₁] [Category* 
   have : IsIso (L.map m ≫ j) := IsIso.of_isIso_comp_left i _
   exact IsIso.of_isIso_comp_right _ j
 
-/-- Bookkeeping for pasting along a first square with invertible base change map: if
-`i ≫ L(bc) ≫ bc' ≫ R(c) = r` with `i` and `bc` invertible, then `r ≫ R(ψ)` is invertible as soon
-as `bc' ≫ R(c ≫ ψ)` is. -/
+/-- Pasting along a first square with invertible base change map, for arbitrary functors: if
+`i ≫ L(bc) ≫ bc' ≫ R(c) = r` with `i` and `bc` invertible, then `r ≫ R(ψ)` is invertible as soon as
+`bc' ≫ R(c ≫ ψ)` is. -/
 theorem isIso_comp_of_isIso_horizontal {C₁ C₂ C₃ C₄ : Type*} [Category* C₁] [Category* C₂]
     [Category* C₃] [Category* C₄] (L : C₁ ⥤ C₂) (R' : C₃ ⥤ C₁) (R : C₄ ⥤ C₂) (G : C₃ ⥤ C₄)
     {A : C₂} {P : C₁} {M : C₃} {Q Q' : C₄} (i : A ⟶ L.obj P) (bc : P ⟶ R'.obj M)

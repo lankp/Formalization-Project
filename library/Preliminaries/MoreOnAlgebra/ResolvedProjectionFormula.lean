@@ -2,15 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ResolvedProjectionFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Dualizing.UpperShriek.ProjectionFormulaComponent
 public import Preliminaries.MoreOnAlgebra.BridgeA.Basic
+public import Preliminaries.MoreOnAlgebra.Dualizing.BaseChangeComparison
+public import Preliminaries.MoreOnAlgebra.Dualizing.UpperShriek.ProjectionFormulaComponent
 public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
-public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalarEquivalence
+public import Preliminaries.MoreOnAlgebra.Tor.InDegree
 
 /-!
 # The projection formula for a ring map, resolved
@@ -105,7 +108,7 @@ def extendRestrictFlipIso :
       (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R).flip.obj (algebraModule.{v} f)
           := by
   letI := f.toAlgebra
-  exact NatIso.ofComponents (fun M =>
+  exact NatIso.ofComponents (fun M ↦
     ((TensorProduct.comm R A M).trans (TensorProduct.congr (LinearEquiv.refl R M)
       (ULift.moduleEquiv : ULift.{max v uR uA} A ≃ₗ[R] A).symm)).toModuleIso) (by
         intros
@@ -141,9 +144,9 @@ theorem extendRestrictComplexIso_hom_naturality
   have h2 := singleRightIsoMapBifunctor_hom_naturality.{max v uR uA} g (algebraModule.{v} f)
   dsimp only [extendRestrictComplexIso, Iso.trans_hom]
   rw [← Category.assoc]
-  refine (congrArg (fun x => x ≫ _) h1).trans ?_
+  refine (congrArg (fun x ↦ x ≫ _) h1).trans ?_
   rw [Category.assoc, Category.assoc]
-  exact congrArg (fun x => _ ≫ x) h2
+  exact congrArg (fun x ↦ _ ≫ x) h2
 
 section Clean
 
@@ -196,7 +199,7 @@ def resolvedProjectionComponent (K : CochainComplex (ModuleCat.{max v uR uA} R) 
         (ComplexShape.up ℤ)).obj K) ≪≫
     DerivedCategory.Q.mapIso (extendRestrictComplexIso.{v} f K) ≪≫
     (kFlatTensorResolutionIso.{v} f P p K hK).symm ≪≫
-    (derivedTensor_comparison.{uR, max v uR uA} R K P hP).symm ≪≫
+    (derivedTensorComparison.{uR, max v uR uA} R K P hP).symm ≪≫
     (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.mapIso
       (Iso.prod (Iso.refl (DerivedCategory.Q.obj K)) (algebraResolutionIso.{v} f P p).symm)
 
@@ -212,7 +215,7 @@ theorem resolvedProjectionComponent_hom (K : CochainComplex (ModuleCat.{max v uR
             (ComplexShape.up ℤ)).obj K) ≫
         DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K).hom ≫
         (kFlatTensorResolutionIso.{v} f P p K hK).inv ≫
-        (derivedTensor_comparison.{uR, max v uR uA} R K P hP).inv ≫
+        (derivedTensorComparison.{uR, max v uR uA} R K P hP).inv ≫
         (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
           ((𝟙 (DerivedCategory.Q.obj K), (algebraResolutionIso.{v} f P p).inv) :
             (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
@@ -240,7 +243,7 @@ theorem resolvedProjectionComponent_inv (K : CochainComplex (ModuleCat.{max v uR
           ((𝟙 (DerivedCategory.Q.obj K), (algebraResolutionIso.{v} f P p).hom) :
             (DerivedCategory.Q.obj K, derivedAlgebraSingle.{uR, uA, v} f) ⟶
               (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P)) ≫
-        (derivedTensor_comparison.{uR, max v uR uA} R K P hP).hom ≫
+        (derivedTensorComparison.{uR, max v uR uA} R K P hP).hom ≫
         (kFlatTensorResolutionIso.{v} f P p K hK).hom ≫
         DerivedCategory.Q.map (extendRestrictComplexIso.{v} f K).inv ≫
         (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategoryFactors.inv.app
@@ -292,7 +295,7 @@ theorem mapBifunctorMap_interchange {S : Type uR} [CommRing S]
             (CochainComplex.Tor.moduleTensorBifunctor.{uR, v} S)
           (ComplexShape.up ℤ) := by
   ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext (fun i j hij => ?_)
+  refine HomologicalComplex.mapBifunctor.hom_ext (fun i j hij ↦ ?_)
   simp only [HomologicalComplex.comp_f, HomologicalComplex.ι_mapBifunctorMap_assoc,
     HomologicalComplex.ι_mapBifunctorMap,
     HomologicalComplex.id_f, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
@@ -333,8 +336,8 @@ theorem resolvedProjectionComponent_naturality
       ← DerivedCategory.Q.map_comp, mapBifunctorMap_interchange.{max v uR uA} g p]
   have h5' : DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap g (𝟙 P)
         (CochainComplex.Tor.moduleTensorBifunctor.{uR, max v uR uA} R) (ComplexShape.up ℤ)) ≫
-      (derivedTensor_comparison.{uR, max v uR uA} R K' P hP).inv =
-      (derivedTensor_comparison.{uR, max v uR uA} R K P hP).inv ≫
+      (derivedTensorComparison.{uR, max v uR uA} R K' P hP).inv =
+      (derivedTensorComparison.{uR, max v uR uA} R K P hP).inv ≫
         (derivedHomAdjunctionOverRing.{uR, max v uR uA, max v uR uA + 1} R).tensor.map
           ((DerivedCategory.Q.map g, DerivedCategory.Q.map (𝟙 P)) :
             (DerivedCategory.Q.obj K, DerivedCategory.Q.obj P) ⟶
@@ -390,22 +393,22 @@ theorem resolvedProjectionComponent_naturality
   rw [resolvedProjectionComponent_hom, resolvedProjectionComponent_hom]
   exact comp_ladder_six _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s1 h2 s3 h4' h5' s6
 
-/-- **The projection formula, resolved.**  The isomorphism `F ⋙ U ≅ (- ⊗ᴸ_R A)` whose component at
+/-- The projection formula, resolved.  The isomorphism `F ⋙ U ≅ (- ⊗ᴸ_R A)` whose component at
 the class of a K-flat complex is `Dualizing.resolvedProjectionComponent`. -/
 def resolvedProjectionFormula :
     F ⋙ (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory ≅
       derivedExtendRestrictScalarsTensorFunctor.{uR, uA, v} f :=
-  ModuleSystemRlimTensor.natIsoOfResolutions (fun K => CochainComplex.KFlat.{uR, max v uR uA} K)
-    (fun K => by
+  ModuleSystemRlimTensor.natIsoOfResolutions (fun K ↦ CochainComplex.KFlat.{uR, max v uR uA} K)
+    (fun K ↦ by
       obtain ⟨L, s, hL, -, hs, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{uR, max v uA} K
       exact ⟨L, s, hL, hs⟩)
     (F ⋙ (ModuleCat.restrictScalars.{max v uR uA} f).mapDerivedCategory)
     (derivedExtendRestrictScalarsTensorFunctor.{uR, uA, v} f)
-    (fun K hK => resolvedProjectionComponent.{v} f F comparison P hP p K hK)
-    (fun K K' hK hK' g =>
+    (fun K hK ↦ resolvedProjectionComponent.{v} f F comparison P hP p K hK)
+    (fun K K' hK hK' g ↦
       resolvedProjectionComponent_naturality.{v} f F comparison P hP p K K' hK hK' g)
 
-/-- **The component of the resolved projection formula at a K-flat complex.** -/
+/-- The component of the resolved projection formula at a K-flat complex. -/
 theorem resolvedProjectionFormula_hom_app (K : CochainComplex (ModuleCat.{max v uR uA} R) ℤ)
     (hK : CochainComplex.KFlat.{uR, max v uR uA} K) :
     (resolvedProjectionFormula.{v} f F comparison P hP p).hom.app (DerivedCategory.Q.obj K) =

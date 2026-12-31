@@ -2,62 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackContinuousUnivLE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
-public import Mathlib.CategoryTheory.Sites.Over
+public import Mathlib.CategoryTheory.Comma.LocallySmall
 public import Preliminaries.ModulesOnSites.Presheaf.PullbackUnivLE
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pushforward of sheaves of modules has a left adjoint, at independent universes
+# The pushforward of sheaves of modules has a left adjoint
 
-Let `F : C ⥤ D` be a continuous functor of sites, let `R` and `S` be sheaves of rings on
-`(D, K)` and on `(C, J)`, and let `φ : S ⟶ (F.sheafPushforwardContinuous RingCat J K).obj R`
-be a morphism of sheaves of rings. Mathlib's `SheafOfModules.pullback φ` and
-`SheafOfModules.pullbackPushforwardAdjunction φ` are the left adjoint of
-`SheafOfModules.pushforward φ` and the adjunction, available under the typeclass
-`(SheafOfModules.pushforward φ).IsRightAdjoint`, and Mathlib discharges that typeclass from
-the presheaf-level `(PresheafOfModules.pushforward φ.hom).IsRightAdjoint` together with the
-two sheafification hypotheses on the target site.
-
-This file discharges both typeclasses with the universes of the two sites, of their
-morphisms, of the sheaves of rings and of the module sections **mutually independent**, using
-`PresheafOfModules.isRightAdjoint_pushforward_of_univLE`. It is the independent-universe form
-of `DCAG.Sheaves.ModuleAdjunction.presheafPushforward_isRightAdjoint` and
-`.pushforward_isRightAdjoint`, which are stated for two `SmallCategory` sites whose objects,
-morphisms, rings and module sections all lie in one universe.
+The universes of the sites, of the rings and of the modules are independent.
 
 ## Main results
 
-* `SheafOfModules.presheafPushforward_isRightAdjoint_of_univLE`: the presheaf-level instance,
-  at the shape the sheaf-level instance resolves against.
-* `SheafOfModules.pushforward_isRightAdjoint_of_univLE`: pushforward of sheaves of modules has
-  a left adjoint.
-
-## Implementation notes
-
-The presheaf-level instance is restated here rather than being left to instance search, and
-this is not redundant: the goal `(PresheafOfModules.pushforward φ.hom).IsRightAdjoint` arising
-from Mathlib's sheaf-level instance does not unify with the conclusion of
-`PresheafOfModules.isRightAdjoint_pushforward_of_univLE`, whose implicit functor and
-presheaves of rings would have to be read off the type of `φ.hom` — and
-`((F.sheafPushforwardContinuous RingCat J K).obj R).val` is not syntactically `F.op ⋙ R.val`.
-Supplying the instance with its type ascribed pins those implicit arguments, after which the
-body elaborates. `DCAG.Sheaves.ModuleAdjunction` performs exactly the same step for small
-sites, for the same reason. The module universe of the presheaf-level result must be pinned by
-a `.{v}` application and not left to unification: its smallness hypotheses are elaborated
-first, and `Small.small_max` then assigns the module universe `max r ?u` with `?u`
-unconstrained, after which the result type no longer unifies.
-
-The smallness hypotheses are stated as `UnivLE`, not as the `Small` and `LocallySmall`
-statements that `PresheafOfModules.isRightAdjoint_pushforward_of_univLE` takes. That is also
-forced rather than stylistic: the presheaf of rings that instance search reads off `φ.hom` is
-`(sheafToPresheaf K RingCat).obj R`, not `R.val`, so a hypothesis written at `R.val` is not
-the one the goal asks for, whereas `UnivLE.{r, v}` supplies `Small.{v}` for every type in the
-ring universe however it is spelled.
+* `SheafOfModules.pushforward_isRightAdjoint_of_univLE`: the pushforward along a continuous functor
+  of sites has a left adjoint.
+* `DCAG.Sites.ExtensionByZero.sheafRestrictionIsRightAdjoint_of_univLE`: the restriction to a slice
+  has a left adjoint.
 
 ## References
 
@@ -80,19 +44,15 @@ variable {C : Type u} [Category.{w} C] {D : Type u'} [Category.{w'} D]
   (φ : S ⟶ (F.sheafPushforwardContinuous RingCat.{r} J K).obj R)
   [UnivLE.{r, v}] [UnivLE.{w, v}] [UnivLE.{w', v}] [UnivLE.{u, v}]
 
-/-- **Pushforward of presheaves of modules along a continuous functor of sites has a left
-adjoint**, at the shape Mathlib's sheaf-level instance resolves against, and with the
-universes of the two sites, of their morphisms, of the sheaves of rings and of the module
-sections independent. -/
+/-- The pushforward of presheaves of modules along a continuous functor of sites has a left adjoint.
+-/
 instance presheafPushforward_isRightAdjoint_of_univLE :
     (PresheafOfModules.pushforward.{v} φ.hom).IsRightAdjoint :=
   PresheafOfModules.isRightAdjoint_pushforward_of_univLE.{v} φ.hom
 
 variable [HasWeakSheafify K AddCommGrpCat.{v}] [K.WEqualsLocallyBijective AddCommGrpCat.{v}]
 
-/-- **Pushforward of sheaves of modules along a continuous functor of sites and a morphism of
-sheaves of rings always has a left adjoint**, with the universes of the two sites, of their
-morphisms, of the sheaves of rings and of the module sections independent. -/
+/-- The pushforward of sheaves of modules along a continuous functor of sites has a left adjoint. -/
 instance pushforward_isRightAdjoint_of_univLE :
     (SheafOfModules.pushforward.{v} φ).IsRightAdjoint :=
   inferInstance
@@ -101,20 +61,11 @@ end SheafOfModules
 
 namespace CategoryTheory
 
-/-- A slice category is `v`-small as soon as its base is `v`-small and locally `v`-small: an
-object of `C/U` is an object of `C` together with a morphism to `U`. The objects of `C/U` lie
-in `max u w` for a site `C : Type u` with `Category.{w} C`, so this does not follow from
-`Small.{v} C` alone, and it is what makes the coproducts indexing extension by zero exist. -/
+/-- A slice of a small and locally small category is small. -/
 instance small_over {C : Type u} [Category.{w} C] (U : C) [Small.{v} C] [LocallySmall.{v} C] :
     Small.{v} (Over U) :=
   small_of_surjective (f := fun p : Σ X : C, (X ⟶ U) ↦ Over.mk p.2)
     (fun A ↦ ⟨⟨A.left, A.hom⟩, rfl⟩)
-
-/-- A slice category is locally `v`-small as soon as its base is: a morphism of `C/U` is a
-morphism of `C` together with a commutation property. -/
-instance locallySmall_over {C : Type u} [Category.{w} C] (U : C) [LocallySmall.{v} C] :
-    LocallySmall.{v} (Over U) :=
-  ⟨fun _ _ ↦ small_of_injective (f := fun f ↦ f.left) (fun _ _ h ↦ Over.OverMorphism.ext h)⟩
 
 end CategoryTheory
 
@@ -125,12 +76,7 @@ open CategoryTheory.Limits
 variable {C : Type u} [Category.{w} C] (J : GrothendieckTopology C) (R : Sheaf J RingCat.{r})
   (U : C) [UnivLE.{r, v}] [UnivLE.{w, v}] [UnivLE.{u, v}]
 
-/-- **Restriction of presheaves of modules along `Over.forget U` has a left adjoint**, with
-the universes of the site, of its morphisms, of the sheaves of rings and of the module
-sections independent. Stated with the morphism of presheaves of rings spelled as the identity
-of `R.over U`, which is the form the extension-by-zero declarations and Stacks 07AC ask for;
-`DCAG.Sites.ExtensionByZero.presheafRestrictionIsRightAdjoint` is the same statement for a
-site that is small in the universe of the module sections. -/
+/-- The restriction of presheaves of modules to a slice has a left adjoint. -/
 instance presheafRestrictionIsRightAdjoint_of_univLE :
     (PresheafOfModules.pushforward.{v} (F := Over.forget U) (R := R.obj)
       (S := (R.over U).obj)
@@ -141,12 +87,7 @@ instance presheafRestrictionIsRightAdjoint_of_univLE :
 
 variable [HasWeakSheafify J AddCommGrpCat.{v}] [J.WEqualsLocallyBijective AddCommGrpCat.{v}]
 
-/-- **Restriction of sheaves of modules along `Over.forget U` has a left adjoint**, namely
-extension by zero, with the universes of the site, of its morphisms, of the sheaves of rings
-and of the module sections independent. This is the instance hypothesis that Stacks 07AC's
-existence theorem
-`DCAG.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedLowerShriek_of_acyclic` carries
-for the slices of its source site. -/
+/-- The restriction of sheaves of modules to a slice has a left adjoint, extension by zero. -/
 instance sheafRestrictionIsRightAdjoint_of_univLE :
     (SheafOfModules.pushforward.{v} (F := Over.forget U)
       (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))).IsRightAdjoint :=

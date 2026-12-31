@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/DifferentialGraded/Representable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,37 +10,23 @@ public import Preliminaries.Categories.DifferentialGraded.EndomorphismAlgebra
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The representable differential graded modules of an object
+# The differential graded modules `Hom(x, y)`
 
-Let `A` be a differential graded category over a commutative ring `R` and let `x` be an object of
-`A`. For every object `y`, the graded `R`-module `⨁ n, A.Hom x y n` is a right differential graded
-module over the endomorphism differential graded algebra `DGCategory.endAlgebra A x`: the action
-of a homogeneous endomorphism of `x` is precomposition with it, and the differential is the
-differential of the Hom modules of `A`. Associativity of composition is the module axiom, and the
-Leibniz rule of `A` is the Leibniz rule of the module.
-
-These are the values of the representable functor `Hom(x, -)` of Tag 09LE.
+Let `A` be a differential graded category over a commutative ring `R` and let `x` and `y` be objects
+of `A`. The graded module `⨁ₙ Homⁿ(x, y)` is a right differential graded module over the
+endomorphism algebra of `x`, on which an endomorphism acts by composition.
 
 ## Main definitions
 
-* `DGCategory.representableModule`: the differential graded `endAlgebra A x`-module `Hom(x, y)`.
-* `DGCategory.Hom`, `DGCategory.repTotal`: its homogeneous pieces and their direct sum.
-* `DGCategory.repActionLinear`: the action of `endTotal A x` on `repTotal A x y`.
-* `DGCategory.repDifferential`: the differential of `representableModule`.
+* `DGCategory.representableModule`: the differential graded module `Hom(x, y)`
+* `DGCategory.repTotal`: its underlying module
+* `DGCategory.repActionLinear`: the action of the endomorphisms of `x`
+* `DGCategory.repDifferential`: the differential
 
 ## Main results
 
-* `DGCategory.repActionLinear_of`: the action of a homogeneous endomorphism on a homogeneous
-  morphism is their composite.
-* `DGCategory.repDifferential_of`: the differential is `A.d` on each summand.
-
-## Implementation notes
-
-The right action is produced as a linear map `endTotal A x →ₗ[R] End (repTotal A x y)` and then
-turned into a `Module (MulOpposite (endTotal A x))` structure, whose axioms are checked on the
-generators of the two direct sums by `DirectSum.induction_on`. Everywhere that composition has to
-be re-indexed, `DGCategory.comp_cast` and `DGCategory.comp_heq` from
-`Preliminaries.Categories.DifferentialGraded.EndomorphismAlgebra` do the transport.
+* `DGCategory.repActionLinear_of`: the action on homogeneous elements is the composition
+* `DGCategory.repDifferential_of`: the differential on homogeneous elements
 
 ## References
 
@@ -82,14 +68,14 @@ def repRightMul {y : A.Obj} (i n : ℤ) (a : A.Hom x x i) :
 /-- The action of a fixed homogeneous endomorphism of `x` on all of `Hom(x, y)`. -/
 def repActionComponent {y : A.Obj} (i : ℤ) (a : A.Hom x x i) :
     repTotal A x y →ₗ[R] repTotal A x y :=
-  DirectSum.toModule R ℤ (repTotal A x y) fun n =>
+  DirectSum.toModule R ℤ (repTotal A x y) fun n ↦
     (DirectSum.lof R ℤ (Hom A x y) (n + i)).comp (repRightMul A x (y := y) i n a)
 
 /-- The right action of the endomorphisms of `x` on `Hom(x, y)`, as an `R`-linear map into the
 endomorphisms of the direct sum. -/
 noncomputable def repActionLinear (y : A.Obj) :
     endTotal A x →ₗ[R] (repTotal A x y →ₗ[R] repTotal A x y) :=
-  DirectSum.toModule R ℤ _ fun i =>
+  DirectSum.toModule R ℤ _ fun i ↦
     { toFun := repActionComponent A x (y := y) i
       map_add' := by
         intro a b
@@ -125,90 +111,49 @@ theorem repActionLinear_of {y : A.Obj} (i n : ℤ) (a : A.Hom x x i) (b : A.Hom 
   rw [← DirectSum.lof_eq_of R ℤ (endFamily A x) i a,
     ← DirectSum.lof_eq_of R ℤ (Hom A x y) n b]
   simp only [repActionLinear, DirectSum.toModule_lof]
-  change DirectSum.toModule R ℤ (repTotal A x y) (fun j =>
+  change DirectSum.toModule R ℤ (repTotal A x y) (fun j ↦
       (DirectSum.lof R ℤ (Hom A x y) (j + i)).comp (repRightMul A x (y := y) i j a))
       (DirectSum.lof R ℤ (Hom A x y) n b) = _
   rw [DirectSum.toModule_lof]
   exact DirectSum.lof_eq_of R ℤ (Hom A x y) (n + i) (A.comp rfl b a)
 
+/-- The identity of `x` acts as the identity. -/
+private theorem repActionLinear_one (y : A.Obj) :
+    repActionLinear A x y (1 : endTotal A x) = LinearMap.id := by
+  refine DirectSum.linearMap_ext _ fun n ↦ LinearMap.ext fun b ↦ ?_
+  rw [LinearMap.comp_apply, DirectSum.lof_eq_of, endTotal_one_eq, repActionLinear_of]
+  exact DirectSum.of_eq_of_heq (add_zero n)
+    ((comp_heq (h' := add_zero n) (add_zero n) b (A.id x)).trans (heq_of_eq (A.comp_id b)))
+
+/-- A product acts as the composite of the actions, in the reverse order. -/
+private theorem repActionLinear_mul (y : A.Obj) (a b : endTotal A x) :
+    repActionLinear A x y (b * a) = repActionLinear A x y a ∘ₗ repActionLinear A x y b := by
+  induction a using DirectSum.induction_on with
+  | zero => simp
+  | add a₁ a₂ h₁ h₂ => rw [mul_add, map_add, map_add, h₁, h₂, LinearMap.add_comp]
+  | of i f =>
+    induction b using DirectSum.induction_on with
+    | zero => simp
+    | add b₁ b₂ h₁ h₂ => rw [add_mul, map_add, map_add, h₁, h₂, LinearMap.comp_add]
+    | of j g =>
+      refine DirectSum.linearMap_ext _ fun n ↦ LinearMap.ext fun h ↦ ?_
+      have e : n + (j + i) = n + j + i := (add_assoc n j i).symm
+      rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, DirectSum.lof_eq_of,
+        endTotal_of_mul_of, repActionLinear_of, repActionLinear_of, repActionLinear_of]
+      exact DirectSum.of_eq_of_heq e
+        ((comp_heq (h' := e) e h _).trans (heq_of_eq (A.assoc rfl e rfl rfl h g f)))
+
 /-- `Hom(x, y)` is a right module over the endomorphism algebra of `x`, by precomposition. -/
 @[instance_reducible]
 noncomputable def repModule (y : A.Obj) :
-    Module (MulOpposite (endTotal A x)) (repTotal A x y) := by
-  classical
-  letI : DirectSum.GRing (endFamily A x) := endGRing A x
-  letI : DirectSum.GSemiring (endFamily A x) := (endGRing A x).toGSemiring
-  letI : Ring (endTotal A x) := endTotalRing A x
-  letI : Module R (endTotal A x) := endTotalModule A x
-  letI : DirectSum.GAlgebra R (endFamily A x) := endGAlgebra A x
-  letI : Algebra R (endTotal A x) := endTotalAlgebra A x
-  refine {
-    smul := fun a z => repActionLinear A x y (MulOpposite.unop a) z
-    one_smul := ?one
-    mul_smul := ?mul
-    smul_zero := fun a => map_zero (repActionLinear A x y (MulOpposite.unop a))
-    smul_add := fun a z₁ z₂ => map_add (repActionLinear A x y (MulOpposite.unop a)) z₁ z₂
-    zero_smul := ?zero
-    add_smul := ?add }
-  case one =>
-    intro z
-    induction z using DirectSum.induction_on with
-    | zero =>
-      change repActionLinear A x y (1 : endTotal A x) 0 = 0
-      exact map_zero _
-    | add z₁ z₂ h₁ h₂ =>
-      change repActionLinear A x y (1 : endTotal A x) (z₁ + z₂) = _
-      rw [map_add]
-      change repActionLinear A x y (1 : endTotal A x) z₁ = z₁ at h₁
-      change repActionLinear A x y (1 : endTotal A x) z₂ = z₂ at h₂
-      rw [h₁, h₂]
-    | of n b =>
-      change repActionLinear A x y (1 : endTotal A x)
-        (DirectSum.of (Hom A x y) n b) = _
-      rw [DirectSum.one_def, show (GradedMonoid.GOne.one : endFamily A x 0) = A.id x by
-        with_unfolding_all rfl]
-      rw [repActionLinear_of A x (y := y) 0 n (A.id x) b]
-      have hdeg : n + (0 : ℤ) = n := by omega
-      have hcomp : A.comp rfl b (A.id x) ≍ A.comp hdeg b (A.id x) :=
-        (eqRec_heq hdeg (A.comp rfl b (A.id x))).symm.trans
-          (heq_of_eq (comp_cast hdeg b (A.id x)))
-      exact DirectSum.of_eq_of_heq hdeg (hcomp.trans (heq_of_eq (A.comp_id b)))
-  case mul =>
-    rintro ⟨a⟩ ⟨b⟩ z
-    change repActionLinear A x y (b * a) z =
-      repActionLinear A x y a (repActionLinear A x y b z)
-    induction a using DirectSum.induction_on with
-    | zero => simp
-    | add a₁ a₂ h₁ h₂ => simp [h₁, h₂, map_add, mul_add]
-    | of i f =>
-      induction b using DirectSum.induction_on with
-      | zero => simp
-      | add b₁ b₂ h₁ h₂ => simp [h₁, h₂, map_add, add_mul]
-      | of j g =>
-        induction z using DirectSum.induction_on with
-        | zero => simp
-        | add z₁ z₂ h₁ h₂ => simp [h₁, h₂, map_add]
-        | of n h =>
-          rw [DirectSum.of_mul_of]
-          rw [show (GradedMonoid.GMul.mul g f : endFamily A x (j + i)) = A.comp rfl g f by
-            with_unfolding_all rfl]
-          rw [repActionLinear_of, repActionLinear_of, repActionLinear_of]
-          have hdeg : n + (j + i) = (n + j) + i := by omega
-          have hcast : A.comp rfl h (A.comp rfl g f) ≍ A.comp hdeg h (A.comp rfl g f) :=
-            (eqRec_heq hdeg (A.comp rfl h (A.comp rfl g f))).symm.trans
-              (heq_of_eq (comp_cast hdeg h (A.comp rfl g f)))
-          exact DirectSum.of_eq_of_heq hdeg
-            (hcast.trans (heq_of_eq (A.assoc rfl hdeg rfl rfl h g f)))
-  case zero =>
-    intro z
-    change (repActionLinear A x y (0 : endTotal A x)) z = 0
-    rw [show repActionLinear A x y (0 : endTotal A x) = 0 from map_zero _]
-    rfl
-  case add =>
-    rintro ⟨a⟩ ⟨b⟩ z
-    change repActionLinear A x y (a + b) z =
-      repActionLinear A x y a z + repActionLinear A x y b z
-    simp only [map_add, LinearMap.add_apply]
+    Module (MulOpposite (endTotal A x)) (repTotal A x y) where
+  smul a z := repActionLinear A x y a.unop z
+  one_smul z := by exact LinearMap.congr_fun (repActionLinear_one A x y) z
+  mul_smul a b z := by exact LinearMap.congr_fun (repActionLinear_mul A x y a.unop b.unop) z
+  smul_zero a := map_zero (repActionLinear A x y a.unop)
+  smul_add a z₁ z₂ := map_add (repActionLinear A x y a.unop) z₁ z₂
+  zero_smul z := LinearMap.congr_fun (map_zero (repActionLinear A x y)) z
+  add_smul a b z := LinearMap.congr_fun (map_add (repActionLinear A x y) a.unop b.unop) z
 
 /-! ### The differential -/
 
@@ -220,7 +165,7 @@ def repDifferentialComponent (y : A.Obj) (n : ℤ) : A.Hom x y n →ₗ[R] A.Hom
 
 /-- The differential of the representable differential graded module `Hom(x, y)`. -/
 def repDifferential (y : A.Obj) : repTotal A x y →ₗ[R] repTotal A x y :=
-  DirectSum.toModule R ℤ (repTotal A x y) fun n =>
+  DirectSum.toModule R ℤ (repTotal A x y) fun n ↦
     (DirectSum.lof R ℤ (Hom A x y) (n + 1)).comp (repDifferentialComponent A x y n)
 
 /-- The differential of `Hom(x, y)` sends a homogeneous morphism `f` of degree `n` to `A.d f`,
@@ -230,7 +175,7 @@ theorem repDifferential_of (y : A.Obj) (n : ℤ) (f : A.Hom x y n) :
     repDifferential A x y (DirectSum.of (Hom A x y) n f) =
       DirectSum.of (Hom A x y) (n + 1) (A.d f) := by
   change DirectSum.toModule R ℤ (repTotal A x y)
-      (fun i => (DirectSum.lof R ℤ (Hom A x y) (i + 1)).comp
+      (fun i ↦ (DirectSum.lof R ℤ (Hom A x y) (i + 1)).comp
         (repDifferentialComponent A x y i))
       (DirectSum.lof R ℤ (Hom A x y) n f) = _
   rw [DirectSum.toModule_lof]
@@ -238,88 +183,57 @@ theorem repDifferential_of (y : A.Obj) (n : ℤ) (f : A.Hom x y n) :
 
 /-! ### The representable differential graded module -/
 
-/-- The representable right differential graded module `Hom(x, y)` over the endomorphism
-differential graded algebra of `x`: the direct sum `⨁ n, A.Hom x y n`, with the right action of
-`End(x)` by precomposition and the differential of `A` as differential. -/
-@[implicit_reducible, ega "IV 2.5.6" "more general"]
-noncomputable def representableModule (y : A.Obj) :
-    DifferentialGradedModule (endAlgebra A x) := by
-  classical
-  letI : DirectSum.GRing (endFamily A x) := endGRing A x
-  letI : DirectSum.GSemiring (endFamily A x) := (endGRing A x).toGSemiring
-  letI : Ring (endTotal A x) := endTotalRing A x
-  letI : Module R (endTotal A x) := endTotalModule A x
-  letI : DirectSum.GAlgebra R (endFamily A x) := endGAlgebra A x
-  letI : Algebra R (endTotal A x) := endTotalAlgebra A x
-  letI : Module (MulOpposite (endTotal A x)) (repTotal A x y) := repModule A x y
-  letI : Module (MulOpposite ((endAlgebra A x).A)) (repTotal A x y) := repModule A x y
-  letI : IsScalarTower R (MulOpposite ((endAlgebra A x).A)) (repTotal A x y) :=
-    IsScalarTower.of_algebraMap_smul fun r z => by
-      change repActionLinear A x y (algebraMap R (endTotal A x) r) z = r • z
-      rw [Algebra.algebraMap_eq_smul_one, map_smul]
-      change r • (repActionLinear A x y (1 : endTotal A x) z) = r • z
-      congr 1
-      change (1 : MulOpposite (endTotal A x)) • z = z
-      exact one_smul _ _
-  refine {
-    M := repTotal A x y
-    grading := DirectSum.rangeGrading R (Hom A x y)
-    decomposition := DirectSum.rangeGradingDecomposition R (Hom A x y)
-    smul_mem := ?_
-    d := repDifferential A x y
-    d_comp_d := ?_
-    d_mem := ?_
-    leibniz := ?_ }
-  · intro n m b a hb ha
-    obtain ⟨b, rfl⟩ := hb
-    obtain ⟨a, rfl⟩ := ha
-    change repActionLinear A x y (DirectSum.of (endFamily A x) m a)
-      (DirectSum.of (Hom A x y) n b) ∈ _
-    rw [repActionLinear_of]
-    exact ⟨A.comp rfl b a,
-      DirectSum.lof_eq_of R ℤ (Hom A x y) (n + m) (A.comp rfl b a)⟩
-  · change repDifferential A x y ∘ₗ repDifferential A x y = 0
-    apply LinearMap.ext
-    intro z
-    induction z using DirectSum.induction_on with
-    | zero => simp
-    | add z₁ z₂ hz₁ hz₂ =>
-      simp only [LinearMap.comp_apply, LinearMap.map_add] at hz₁ hz₂ ⊢
-      rw [hz₁, hz₂]
-    | of n f => simp [LinearMap.comp_apply, A.d_d]
-  · intro n b hb
-    obtain ⟨f, rfl⟩ := hb
-    change repDifferential A x y (DirectSum.of (Hom A x y) n f) ∈ _
-    rw [repDifferential_of]
-    exact ⟨A.d f, (DirectSum.lof_eq_of R ℤ (Hom A x y) (n + 1) (A.d f)).symm⟩
-  · intro n m b a hb ha
-    obtain ⟨b, rfl⟩ := hb
-    obtain ⟨a, rfl⟩ := ha
-    rw [DirectSum.lof_eq_of R ℤ (Hom A x y) n b,
-      DirectSum.lof_eq_of R ℤ (endFamily A x) m a]
-    change repDifferential A x y
-        (repActionLinear A x y (DirectSum.of (endFamily A x) m a)
-          (DirectSum.of (Hom A x y) n b)) =
+private theorem repDifferential_comp_self (y : A.Obj) :
+    repDifferential A x y ∘ₗ repDifferential A x y = 0 := by
+  refine DirectSum.linearMap_ext _ fun n ↦ LinearMap.ext fun f ↦ ?_
+  simp [DirectSum.lof_eq_of, A.d_d]
+
+/-- The Leibniz rule for a homogeneous morphism out of `x` and a homogeneous endomorphism of
+`x`. -/
+private theorem repDifferential_repActionLinear_of {y : A.Obj} {n m : ℤ} (b : A.Hom x y n)
+    (a : A.Hom x x m) :
+    repDifferential A x y (repActionLinear A x y (DirectSum.of (endFamily A x) m a)
+        (DirectSum.of (Hom A x y) n b)) =
       repActionLinear A x y (DirectSum.of (endFamily A x) m a)
           (repDifferential A x y (DirectSum.of (Hom A x y) n b)) +
         (n.negOnePow : ℤ) • repActionLinear A x y
           (endDifferential A x (DirectSum.of (endFamily A x) m a))
-          (DirectSum.of (Hom A x y) n b)
-    simp only [repDifferential_of, repActionLinear_of, endDifferential_of]
-    have h₁ : (n + 1) + m = (n + m) + 1 := by omega
-    have h₂ : n + (m + 1) = (n + m) + 1 := by omega
-    rw [repOf_comp_degree A x rfl h₁ h₁ (A.d b) a,
-      repOf_comp_degree A x rfl h₂ h₂ b (A.d a)]
-    rw [← map_zsmul, ← map_add]
-    refine congrArg (DirectSum.of (Hom A x y) ((n + m) + 1)) ?_
-    calc
-      A.d (A.comp rfl b a) =
-          A.comp h₁ (A.d b) a + (-1 : R) ^ n.natAbs • A.comp h₂ b (A.d a) :=
-        A.leibniz rfl b a
-      _ = A.comp h₁ (A.d b) a + (n.negOnePow : ℤ) • A.comp h₂ b (A.d a) := by
-        congr 1
-        rw [(Int.coe_negOnePow R n).symm]
-        exact Int.cast_smul_eq_zsmul R n.negOnePow _
+          (DirectSum.of (Hom A x y) n b) := by
+  have h₁ : (n + 1) + m = (n + m) + 1 := by lia
+  have h₂ : n + (m + 1) = (n + m) + 1 := by lia
+  have hd := A.leibniz rfl b a
+  rw [← Int.coe_negOnePow R n, Int.cast_smul_eq_zsmul] at hd
+  simp only [repDifferential_of, repActionLinear_of, endDifferential_of]
+  rw [repOf_comp_degree A x rfl h₁ h₁ (A.d b) a, repOf_comp_degree A x rfl h₂ h₂ b (A.d a),
+    ← map_zsmul, ← map_add]
+  exact congrArg _ hd
+
+/-- The right differential graded module `⨁ₙ Homⁿ(x, y)` over the endomorphism algebra of `x`. -/
+@[implicit_reducible, ega "IV 2.5.6" "more general"]
+noncomputable def representableModule (y : A.Obj) :
+    DifferentialGradedModule (endAlgebra A x) :=
+  letI : Module (MulOpposite ((endAlgebra A x).A)) (repTotal A x y) := repModule A x y
+  letI : IsScalarTower R (MulOpposite ((endAlgebra A x).A)) (repTotal A x y) :=
+    IsScalarTower.of_algebraMap_smul fun r z ↦ by
+      change repActionLinear A x y (algebraMap R (endTotal A x) r) z = r • z
+      rw [Algebra.algebraMap_eq_smul_one, map_smul, repActionLinear_one]
+      exact LinearMap.smul_apply r LinearMap.id z
+  { M := repTotal A x y
+    grading := DirectSum.rangeGrading R (Hom A x y)
+    decomposition := DirectSum.rangeGradingDecomposition R (Hom A x y)
+    smul_mem n m b a hb ha := by
+      obtain ⟨b, rfl⟩ := hb
+      obtain ⟨a, rfl⟩ := ha
+      exact ⟨A.comp rfl b a, (repActionLinear_of A x m n a b).symm⟩
+    d := repDifferential A x y
+    d_comp_d := by exact repDifferential_comp_self A x y
+    d_mem n b hb := by
+      obtain ⟨f, rfl⟩ := hb
+      exact ⟨A.d f, (repDifferential_of A x y n f).symm⟩
+    leibniz n m b a hb ha := by
+      obtain ⟨b, rfl⟩ := hb
+      obtain ⟨a, rfl⟩ := ha
+      exact repDifferential_repActionLinear_of A x b a }
 
 /-- The underlying module of `representableModule` is the direct sum of the homogeneous morphism
 modules. -/

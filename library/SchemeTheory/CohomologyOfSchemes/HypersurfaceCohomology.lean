@@ -2,111 +2,59 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/HypersurfaceCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.MonoidAlgebra.Grading
 public import Preliminaries.CohomologyOfSheaves.Homology.StrictlyPerfectRestriction
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
 public import Preliminaries.DerivedCategories.RightDerivedDelta
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCanonical
+public import Preliminaries.ModulesOnSites.Tensor
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackAlgebraIso
+public import Preliminaries.SheavesOfModules.ProjTwistFunctor.Basic
+public import Preliminaries.SheavesOfModules.SectionOfTop
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCohomology.OverField
 public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
 public import SchemeTheory.CohomologyOfSchemes.ProjSaturation.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjTwistQuotient.Basic
+public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.ZeroTwist
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistDegreeOneCover.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Basic
 public import SchemeTheory.Divisors.ProjChartKernel.Basic
-public import SchemeTheory.Divisors.ProjIdealSheaf.Basic
 public import SchemeTheory.Divisors.RegularSectionIntegral
 public import SchemeTheory.Divisors.ZeroSchemeExactSequenceTwist
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Local
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
 public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
-public import SchemeTheory.Varieties.EulerCharIso.SchemeIso
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
 # The cohomology of a hypersurface in projective space
 
-Let `k` be a field, let `F` be a nonzero homogeneous polynomial of degree `d` in `n + 1`
-variables and let `Z ⊆ 𝐏ⁿ_k` be the closed subscheme it cuts out, that is, the closed subscheme
-whose ideal sheaf is the zero scheme of the section of `𝒪(d)` attached to `F`. Tensoring the
-sequence of [Stacks, Tag 0C6K] for that section with `𝒪(-d)` gives the short exact sequence
-
-`0 ⟶ 𝒪(-d) ⟶ 𝒪 ⟶ i_* 𝒪_Z ⟶ 0`
-
-on `𝐏ⁿ_k`, and the long exact sequence of [Stacks, Tag 0111] attached to it makes the connecting
-morphism `H^q(𝐏ⁿ_k, i_* 𝒪_Z) ⟶ H^{q+1}(𝐏ⁿ_k, 𝒪(-d))` an isomorphism whenever `H^q(𝐏ⁿ_k, 𝒪)` and
-`H^{q+1}(𝐏ⁿ_k, 𝒪)` both vanish. Composed with the comparison of [Stacks, Tag 089W] along the
-closed immersion this reads
-
-`H^q(Z, 𝒪_Z) ≅ H^{q+1}(𝐏ⁿ_k, 𝒪(-d))`,
-
-an isomorphism of `k`-vector spaces. At `n = 2`, `q = 1` it is the boundary isomorphism from
-which the genus of a plane curve is computed.
+Let `Z ⊆ ℙⁿ_k` be the hypersurface of a nonzero homogeneous polynomial of degree `d` over a field
+`k`.  The exact sequence `0 ⟶ 𝒪(-d) ⟶ 𝒪 ⟶ i_* 𝒪_Z ⟶ 0` gives `H^q(Z, 𝒪_Z) ≅ H^{q+1}(ℙⁿ_k, 𝒪(-d))` if
+`H^q(ℙⁿ_k, 𝒪)` and `H^{q+1}(ℙⁿ_k, 𝒪)` are zero, and `H^q(Z, 𝒪_Z) ≅ H^q(ℙⁿ_k, 𝒪)` if
+`H^q(ℙⁿ_k, 𝒪(-d))` and `H^{q+1}(ℙⁿ_k, 𝒪(-d))` are zero.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_shortExact_zeroScheme_unit_of_isRegularSection`: **the zero-scheme
-  sequence of a regular section, trivialized** — for invertible `L`, `M` on a scheme `X`, a
-  regular section `s` of `L` and a trivialization of `M ⊗ L`, the sequence
-  `0 ⟶ M ⟶ 𝒪_X ⟶ i_* 𝒪_{Z(s)} ⟶ 0` is short exact.
-* `AlgebraicGeometry.pullbackObjUnitIsoUnit` and `AlgebraicGeometry.zeroScheme_zero`: the
-  inverse image of a structure sheaf is a structure sheaf, and the zero scheme of the zero
-  section has zero ideal sheaf.
-* `AlgebraicGeometry.structureSheafCohomologyIsoCohomologyOverFieldSubscheme`: the cohomology of
-  a closed subscheme over the base field, read at the closed subscheme attached to its ideal
-  sheaf.
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj.twistNegTensorIsoUnit`: `𝒪(-d) ⊗ 𝒪(d) ≅ 𝒪` on
-  `Proj 𝒮` for `𝒮` generated in degree one.
-* `DCAG.ProjectiveSpace.Cohomology.degreeSection_ne_zero`: the section of `𝒪(d)` attached to a
-  nonzero homogeneous polynomial is nonzero.
-* `DCAG.ProjectiveSpace.Cohomology.nonempty_iso_rightDerived_pushforward_unit_zeroScheme`: the
-  boundary isomorphism `H^q(𝐏ⁿ_k, i_* 𝒪_Z) ≅ H^{q+1}(𝐏ⁿ_k, 𝒪(-d))` over the global functions.
-* `DCAG.ProjectiveSpace.Cohomology.nonempty_structureSheafCohomologyIsoTwistCohomology`:
-  **`H^q(Z, 𝒪_Z) ≅ H^{q+1}(𝐏ⁿ_k, 𝒪(-d))` as `k`-vector spaces**, and
-  `finrank_structureSheafCohomology_eq_finrank_twistCohomology_neg`, the equality of dimensions.
-* `DCAG.ProjectiveSpace.Cohomology.nonempty_iso_rightDerived_unit_pushforward_unit_zeroScheme`
-  and `DCAG.ProjectiveSpace.Cohomology.nonempty_structureSheafCohomologyIsoTwistCohomologyZero`:
-  the same long exact sequence read one step earlier — **`H^q(Z, 𝒪_Z) ≅ H^q(𝐏ⁿ_k, 𝒪)`** in the
-  degrees where `𝒪(-d)` has no cohomology. At `n = 2`, `q = 0` and `d > 0` this computes the
-  global functions of a plane curve.
-
-## Implementation notes
-
-**The shape of the sequence.** `AlgebraicGeometry.shortExact_zeroScheme_twist_of_isRegularSection`
-produces `0 ⟶ M ⟶ M ⊗ L ⟶ i_* i^*(M ⊗ L) ⟶ 0`. The middle term is rewritten by the given
-trivialization of `M ⊗ L` and the last term by the inverse image of a structure sheaf being a
-structure sheaf, both on the sequence itself, by
-`CategoryTheory.ShortComplex.shortExact_of_iso`. Only the three objects are used downstream, so
-the two maps of the resulting sequence are not named. Keeping that step at an arbitrary scheme,
-rather than at `Proj 𝒮` with `L = 𝒪(d)` and `M = 𝒪(-d)`, is what keeps its elaboration
-affordable: the unification of `AlgebraicGeometry.zeroScheme`'s invertibility argument at a
-twisting sheaf is expensive, and here it happens once, in the instantiation.
-
-**Why the statements are existential.** The connecting morphism of the long exact sequence
-depends on a chosen resolution of the sequence, so
-`DCAG.Cohomology.RightDerivedDelta.nonempty_iso_rightDerived` returns `Nonempty` of an
-isomorphism rather than an isomorphism; the statements here are in the same form, and the
-dimension of the cohomology — which is all the genus needs — follows from it.
-
-**Where `F ≠ 0` enters.** Only through the regularity of the section: on an integral scheme a
-nonzero global section of an invertible module is a nonzerodivisor
-(`AlgebraicGeometry.isRegularSection_of_eval_top_ne_zero`), and `𝐏ⁿ_k` is integral. Without it
-the first map of the sequence is not a monomorphism and there is no sequence; for `F = 0` the
-zero scheme is all of `𝐏ⁿ_k` and the conclusion is false.
-
-**Identifying the subscheme.** The sequence is about the zero scheme of the section, which is the
-closed subscheme attached to an ideal sheaf; a given closed immersion `i` with that ideal sheaf
-factors through it by an isomorphism `AlgebraicGeometry.IsClosedImmersion.lift`, and
-`DCAG.Morphisms.pushforwardStructureSheafIsoUnit` carries the structure sheaf across that
-isomorphism.
+* `exists_shortExact_zeroScheme_unit_of_isRegularSection`: the exact sequence of a regular section.
+* `nonempty_structureSheafCohomologyIsoTwistCohomology`: the first isomorphism.
+* `nonempty_structureSheafCohomologyIsoTwistCohomologyZero`: the second isomorphism.
+* `finrank_structureSheafCohomology_eq_finrank_twistCohomology_neg`: the dimensions in the first
+  case.
 
 ## References
 
-* [Stacks Project, Tag 0C6K](https://stacks.math.columbia.edu/tag/0C6K)
-* [Stacks Project, Tag 01MT](https://stacks.math.columbia.edu/tag/01MT)
-* [Stacks Project, Tag 0111](https://stacks.math.columbia.edu/tag/0111)
-* [Stacks Project, Tag 089W](https://stacks.math.columbia.edu/tag/089W)
-* [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01CD, 01MT, 01WY, 02OQ, 0C6K
 -/
 
 @[expose] public noncomputable section
@@ -121,47 +69,39 @@ universe u w
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The tensor product sheaf of [Stacks, Tag 01CA] as a monoidal structure on the `𝒪_X`-modules
-of a scheme, as in `SchemeTheory.Divisors.ZeroSchemeExactSequenceTwist`. The
-name differs from the one used there because `local` governs the attribute, not the name. -/
+/-- The tensor product of modules on a scheme as a monoidal structure. -/
 local instance DCAG.ProjectiveSpace.Cohomology.hypersurfaceModulesMonoidal
     (X : AlgebraicGeometry.Scheme.{u}) : MonoidalCategory X.Modules :=
   DCAG.SheafOfModules.sheafTensorMonoidal X.sheaf.obj X.ringCatSheaf.property
 
 namespace AlgebraicGeometry
 
-/-- **The inverse image of the structure sheaf is the structure sheaf**, at the scheme-level
-spelling of the category of modules. This is `DCAG.PullbackAlgebra.pullbackUnitIso`, the
-structure-sheaf clause of [Stacks, Tag 01CD]. -/
+/-- The inverse image of the structure sheaf is the structure sheaf. -/
 def pullbackObjUnitIsoUnit {Z X : Scheme.{u}} (i : Z ⟶ X) :
     (Scheme.Modules.pullback i).obj (SheafOfModules.unit X.ringCatSheaf) ≅
       SheafOfModules.unit Z.ringCatSheaf :=
   DCAG.PullbackAlgebra.pullbackUnitIso i.toLRSHom.toShHom
 
-/-- **The zero scheme of the zero section is the whole scheme**: its ideal sheaf is zero. On an
-affine open the defining ideal of [Stacks, Tag 02OQ] is generated by the values of the section
-under the local linear functionals, and those all vanish. -/
+/-- The zero scheme of the zero section is the whole scheme. -/
 theorem zeroScheme_zero (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
     zeroScheme X L (0 : Γ(L, ⊤)) = ⊥ := by
-  refine le_antisymm (Scheme.IdealSheafData.le_def.2 fun U => ?_) bot_le
+  refine le_antisymm (Scheme.IdealSheafData.le_def.2 fun U ↦ ?_) bot_le
   refine le_trans (Scheme.IdealSheafData.ideal_ofIdeals_le _ U) ?_
   rw [Ideal.span_le]
   rintro a ⟨φ, rfl⟩
   simp
 
-/-- Rewriting the middle and last terms of a complex with vanishing composite leaves the
-composite vanishing. -/
+/-- A composite that is zero stays zero after an isomorphism of the middle term. -/
 private theorem comp_eq_zero_of_isoMiddle {C : Type*} [Category C] [Limits.HasZeroMorphisms C]
     {A B B' D D' : C} (f : A ⟶ B) (g : B ⟶ D) (w : f ≫ g = 0) (α : B ≅ B') (γ : D ⟶ D') :
     (f ≫ α.hom) ≫ α.inv ≫ g ≫ γ = 0 := by
   rw [Category.assoc, Iso.hom_inv_id_assoc, ← Category.assoc, w, zero_comp]
 
-/-- **The last term of the trivialized zero-scheme sequence**: the inverse image of `M ⊗ L` on
-the zero scheme of a section of `L` is the structure sheaf of that zero scheme, once `M ⊗ L` is
-trivialized on the ambient scheme. -/
+/-- If `M ⊗ L` is trivial, then its inverse image on the zero scheme of a section of `L` is the
+structure sheaf. -/
 def zeroSchemePullbackIsoUnit (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
     (M : X.Modules) (α : (M ⊗ L : X.Modules) ≅ SheafOfModules.unit X.ringCatSheaf) :
     (Scheme.Modules.pullback (zeroScheme X L (s.eval (op ⊤))).subschemeι).obj
         (M ⊗ L : X.Modules) ≅
@@ -170,18 +110,12 @@ def zeroSchemePullbackIsoUnit (X : Scheme.{u}) (L : X.Modules)
   (Scheme.Modules.pullback (zeroScheme X L (s.eval (op ⊤))).subschemeι).mapIso α ≪≫
     pullbackObjUnitIsoUnit (zeroScheme X L (s.eval (op ⊤))).subschemeι
 
-/-- **The zero-scheme sequence of a regular section of an invertible module, trivialized.** Let
-`L` and `M` be invertible modules on a scheme `X`, let `s` be a regular global section of `L`
-([Stacks, Tag 01WY]) with zero scheme `Z(s)` and inclusion `i`, and let `α` trivialize `M ⊗ L`.
-Then
-
-`0 ⟶ M ⟶ 𝒪_X ⟶ i_* 𝒪_{Z(s)} ⟶ 0`
-
-is short exact. -/
+/-- Let `s` be a regular section of an invertible module `L` with zero scheme `i : Z ⟶ X`, and `M`
+an invertible module with `M ⊗ L ≅ 𝒪_X`.  There is an exact sequence `0 ⟶ M ⟶ 𝒪_X ⟶ i_* 𝒪_Z ⟶ 0`. -/
 theorem exists_shortExact_zeroScheme_unit_of_isRegularSection (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
     (hs : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
     (α : (M ⊗ L : X.Modules) ≅ SheafOfModules.unit X.ringCatSheaf) :
     ∃ (f : M ⟶ SheafOfModules.unit X.ringCatSheaf)
         (g : SheafOfModules.unit X.ringCatSheaf ⟶
@@ -202,11 +136,9 @@ theorem exists_shortExact_zeroScheme_unit_of_isRegularSection (X : Scheme.{u}) (
       (zeroSchemePullbackIsoUnit X L s M α)) (Category.id_comp _)
     (Iso.hom_inv_id_assoc α _)
 
-/-- **The cohomology of a closed subscheme over the base field, read at the canonical closed
-subscheme attached to its ideal sheaf.** A closed immersion `i : Z ⟶ X` with `i.ker = J`
-factors through `J.subschemeι` by an isomorphism of schemes
-(`AlgebraicGeometry.IsClosedImmersion.lift`), along which the structure sheaf and the cohomology
-over the base both travel. -/
+/-- The cohomology of the structure sheaf of a closed subscheme `i : Z ⟶ X` over a field is the
+cohomology on `X` of the direct image of the structure sheaf of the closed subscheme of the ideal of
+`i`. -/
 def structureSheafCohomologyIsoCohomologyOverFieldSubscheme (k : Type u) [Field k]
     {X Z : Scheme.{u}} (p : X ⟶ Spec (CommRingCat.of k)) (i : Z ⟶ X) [IsClosedImmersion i]
     (J : X.IdealSheafData) (hJ : i.ker = J) (q : ℕ) :
@@ -220,9 +152,9 @@ def structureSheafCohomologyIsoCohomologyOverFieldSubscheme (k : Type u) [Field 
     IsClosedImmersion.isIso_of_ker_eq i J.subschemeι _ hφ hjker.symm
   let e : Z ≅ J.subscheme := asIso (IsClosedImmersion.lift J.subschemeι i (le_of_eq hjker))
   have hcomp : i ≫ p = e.hom ≫ (J.subschemeι ≫ p) :=
-    (congrArg (fun m => m ≫ p) hφ.symm).trans (Category.assoc _ _ _)
+    (congrArg (fun m ↦ m ≫ p) hφ.symm).trans (Category.assoc _ _ _)
   structureSheafCohomologyIsoCohomologyOverField k (i ≫ p) q ≪≫
-    eqToIso (congrArg (fun m => cohomologyOverField k m (SheafOfModules.unit Z.ringCatSheaf) q)
+    eqToIso (congrArg (fun m ↦ cohomologyOverField k m (SheafOfModules.unit Z.ringCatSheaf) q)
       hcomp) ≪≫
     cohomologyOverFieldPushforwardIso k e.hom (J.subschemeι ≫ p)
       (SheafOfModules.unit Z.ringCatSheaf) q ≪≫
@@ -244,9 +176,8 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-- **`𝒪(-d) ⊗ 𝒪(d) ≅ 𝒪` on `Proj 𝒮`**, for `𝒮` generated in degree one: Equation 01MO of
-[Stacks, Tag 01MT] identifies the tensor product with `𝒪(-d + d) = 𝒪(0)`, which is the structure
-sheaf. -/
+/-- The isomorphism `𝒪(-d) ⊗ 𝒪(d) ≅ 𝒪` on `Proj S`, for a graded ring `S` generated in degree one.
+-/
 def twistNegTensorIsoUnit (hgen : Algebra.adjoin (𝒮 0) ((𝒮 1 : Set S)) = ⊤) (d : ℤ) :
     (twistingSheafModule 𝒮 (-d) ⊗ twistingSheafModule 𝒮 d :
         (AlgebraicGeometry.Proj 𝒮).Modules) ≅
@@ -264,12 +195,10 @@ namespace DCAG.ProjectiveSpace.Cohomology
 
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-/-! ### A nonzero homogeneous polynomial has a nonzero twisted section -/
+/-! ### The section of a homogeneous polynomial -/
 
-/-- **The section of `𝒪(d)` on `𝐏ⁿ_R` attached to a nonzero homogeneous polynomial is
-nonzero**, for `R` a domain. If the section vanished, a power of a variable would annihilate the
-polynomial, by
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.exists_pow_mul_eq_zero_of_degreeSection_eq_zero`. -/
+/-- Over a domain the section of `𝒪(d)` on `ℙⁿ` given by a nonzero homogeneous polynomial is
+nonzero. -/
 theorem degreeSection_ne_zero (R : Type u) [CommRing R] [IsDomain R] (n d : ℕ)
     (F : polyGrading R n d) (hF : (F : MvPolynomial (Fin (n + 1)) R) ≠ 0) :
     degreeSection (polyGrading R n) d F ≠ 0 := by
@@ -280,9 +209,9 @@ theorem degreeSection_ne_zero (R : Type u) [CommRing R] [IsDomain R] (n d : ℕ)
   · exact pow_ne_zero m (MvPolynomial.X_ne_zero (R := R) (0 : Fin (n + 1))) hx
   · exact hF hx
 
-/-! ### The vanishing of the cohomology of the structure sheaf, over the global functions -/
+/-! ### Vanishing over the global functions -/
 
-/-- Restriction of scalars reflects the zero module: the two modules have the same carrier. -/
+/-- A module is zero if it is zero after restriction of scalars. -/
 private theorem isZero_of_isZero_restrictScalars {R' S' : Type u} [Ring R'] [Ring S']
     (f : R' →+* S') (A : ModuleCat.{u} S')
     (h : IsZero ((ModuleCat.restrictScalars f).obj A)) : IsZero A :=
@@ -291,9 +220,8 @@ private theorem isZero_of_isZero_restrictScalars {R' S' : Type u} [Ring R'] [Rin
   have : Subsingleton A := hs
   ModuleCat.isZero_of_subsingleton A
 
-/-- **`H^q(𝐏ⁿ_k, 𝒪(d)) = 0` as a module over the global functions**, whenever it vanishes as a
-`k`-module: restriction of scalars along
-`DCAG.ProjectiveSpace.Cohomology.coeffScalar` does not change the carrier. -/
+/-- If `H^q(ℙⁿ_k, 𝒪(d))` is zero as a vector space, then it is zero as a module over the global
+functions. -/
 theorem isZero_rightDerived_sections_twistingSheaf (k : Type u) [Field k] (n q : ℕ) (d : ℤ)
     (h : IsZero (twistCohomology k n d q)) :
     IsZero (((DCAG.Cohomology.sectionsFunctor
@@ -301,9 +229,8 @@ theorem isZero_rightDerived_sections_twistingSheaf (k : Type u) [Field k] (n q :
       (twistingSheafModule (polyGrading k n) d)) :=
   isZero_of_isZero_restrictScalars (coeffScalar k n) _ h
 
-/-- **`H^q(𝐏ⁿ_k, 𝒪) = 0` as a module over the global functions**, whenever it vanishes as a
-`k`-module. The structure sheaf is the zeroth twist, and restriction of scalars along
-`DCAG.ProjectiveSpace.Cohomology.coeffScalar` does not change the carrier. -/
+/-- If `H^q(ℙⁿ_k, 𝒪)` is zero as a vector space, then it is zero as a module over the global
+functions. -/
 theorem isZero_rightDerived_sections_unit (k : Type u) [Field k] (n q : ℕ)
     (h : IsZero (twistCohomology k n 0 q)) :
     IsZero (((DCAG.Cohomology.sectionsFunctor
@@ -315,18 +242,14 @@ theorem isZero_rightDerived_sections_unit (k : Type u) [Field k] (n q : ℕ)
         (DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit
           (polyGrading k n)).symm)
 
-/-! ### The boundary isomorphism -/
+/-! ### The two isomorphisms -/
 
 section Boundary
 
 variable (k : Type u) [Field k] (n : ℕ)
 
-/-- **The boundary isomorphism of a hypersurface in `𝐏ⁿ_k`, over the global functions.** For a
-global section `s` of `𝒪(d)` whose value on the whole space is nonzero, with zero scheme `Z(s)`
-and inclusion `i`, the long exact sequence of the twisted zero-scheme sequence has
-`H^q(𝐏ⁿ_k, i_* 𝒪_{Z(s)})` isomorphic to `H^{q+1}(𝐏ⁿ_k, 𝒪(-d))` as soon as the two neighbouring
-terms `H^q(𝐏ⁿ_k, 𝒪)` and `H^{q+1}(𝐏ⁿ_k, 𝒪)` vanish. -/
-@[sga "7 XXII 6.2" "(6.2.5), partial"]
+/-- For the zero scheme `i : Z ⟶ ℙⁿ_k` of a nonzero section of `𝒪(d)` one has
+`H^q(ℙⁿ_k, i_* 𝒪_Z) ≅ H^{q+1}(ℙⁿ_k, 𝒪(-d))` if `H^q(ℙⁿ_k, 𝒪)` and `H^{q+1}(ℙⁿ_k, 𝒪)` are zero. -/
 theorem nonempty_iso_rightDerived_pushforward_unit_zeroScheme (q : ℕ) (d : ℤ)
     (s : (twistingSheafModule (polyGrading k n) d).sections)
     (hs : s.eval (op ⊤) ≠ 0) (h₁ : IsZero (twistCohomology k n 0 q))
@@ -356,11 +279,8 @@ theorem nonempty_iso_rightDerived_pushforward_unit_zeroScheme (q : ℕ) (d : ℤ
     (isZero_rightDerived_sections_unit k n q h₁)
     (isZero_rightDerived_sections_unit k n (q + 1) h₂)
 
-/-- **The restriction isomorphism of a hypersurface in `𝐏ⁿ_k`, over the global functions.** For a
-global section `s` of `𝒪(d)` whose value on the whole space is nonzero, with zero scheme `Z(s)`
-and inclusion `i`, the restriction map `H^q(𝐏ⁿ_k, 𝒪) ⟶ H^q(𝐏ⁿ_k, i_* 𝒪_{Z(s)})` of the twisted
-zero-scheme sequence is an isomorphism as soon as the two terms `H^q(𝐏ⁿ_k, 𝒪(-d))` and
-`H^{q+1}(𝐏ⁿ_k, 𝒪(-d))` at the sub-object vanish. -/
+/-- For the zero scheme `i : Z ⟶ ℙⁿ_k` of a nonzero section of `𝒪(d)` one has
+`H^q(ℙⁿ_k, 𝒪) ≅ H^q(ℙⁿ_k, i_* 𝒪_Z)` if `H^q(ℙⁿ_k, 𝒪(-d))` and `H^{q+1}(ℙⁿ_k, 𝒪(-d))` are zero. -/
 theorem nonempty_iso_rightDerived_unit_pushforward_unit_zeroScheme (q : ℕ) (d : ℤ)
     (s : (twistingSheafModule (polyGrading k n) d).sections)
     (hs : s.eval (op ⊤) ≠ 0) (h₁ : IsZero (twistCohomology k n (-d) q))
@@ -392,8 +312,8 @@ theorem nonempty_iso_rightDerived_unit_pushforward_unit_zeroScheme (q : ℕ) (d 
   exact ⟨asIso (((DCAG.Cohomology.sectionsFunctor
     (AlgebraicGeometry.Proj (polyGrading k n)) ⊤).rightDerived q).map g)⟩
 
-/-- A nonzero homogeneous polynomial gives a section of `𝒪(d)` with nonzero value on the whole
-space, whose zero scheme is the ideal sheaf of the polynomial's section. -/
+/-- A nonzero homogeneous polynomial of degree `d` defines a nonzero section of `𝒪(d)` with the same
+zero scheme. -/
 private theorem exists_section_eval_ne_zero_ideal_eq (d : ℕ) (F : polyGrading k n d)
     (hF : (F : MvPolynomial (Fin (n + 1)) k) ≠ 0)
     (J : (AlgebraicGeometry.Proj (polyGrading k n)).IdealSheafData)
@@ -407,14 +327,8 @@ private theorem exists_section_eval_ne_zero_ideal_eq (d : ℕ) (F : polyGrading 
     (twistingSheafModule (polyGrading k n) (d : ℤ)).val (degreeSection (polyGrading k n) d F)
   ⟨_, ht ▸ degreeSection_ne_zero k n d F hF, hker.trans (congrArg _ ht).symm⟩
 
-/-- **The cohomology of a hypersurface in `𝐏ⁿ_k` is a twisted cohomology of `𝐏ⁿ_k`.** Let `F` be
-a nonzero homogeneous polynomial of degree `d` and let `i : Z ⟶ 𝐏ⁿ_k` be a closed immersion whose
-ideal sheaf is the zero scheme of the section of `𝒪(d)` attached to `F`. Then
-
-`H^q(Z, 𝒪_Z) ≅ H^{q+1}(𝐏ⁿ_k, 𝒪(-d))`
-
-as `k`-vector spaces, provided `H^q(𝐏ⁿ_k, 𝒪)` and `H^{q+1}(𝐏ⁿ_k, 𝒪)` vanish. -/
-@[sga "7 XXII 6.2" "(6.2.5), partial"]
+/-- Let `Z ⊆ ℙⁿ_k` be the hypersurface of a nonzero homogeneous polynomial of degree `d`.  Then
+`H^q(Z, 𝒪_Z) ≅ H^{q+1}(ℙⁿ_k, 𝒪(-d))` if `H^q(ℙⁿ_k, 𝒪)` and `H^{q+1}(ℙⁿ_k, 𝒪)` are zero. -/
 theorem nonempty_structureSheafCohomologyIsoTwistCohomology (q d : ℕ)
     {Z : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [AlgebraicGeometry.IsClosedImmersion i]
@@ -432,16 +346,8 @@ theorem nonempty_structureSheafCohomologyIsoTwistCohomology (q d : ℕ)
     cohomologyOverFieldIsoRestrictScalarsCoeffScalar k n _ q ≪≫
     (ModuleCat.restrictScalars.{u} (coeffScalar k n)).mapIso δ⟩
 
-/-- **The cohomology of a hypersurface in `𝐏ⁿ_k` is the untwisted cohomology of `𝐏ⁿ_k`**, in the
-degrees where the twist `𝒪(-d)` has none. Let `F` be a nonzero homogeneous polynomial of degree
-`d` and let `i : Z ⟶ 𝐏ⁿ_k` be a closed immersion whose ideal sheaf is the zero scheme of the
-section of `𝒪(d)` attached to `F`. Then
-
-`H^q(Z, 𝒪_Z) ≅ H^q(𝐏ⁿ_k, 𝒪)`
-
-as `k`-vector spaces, provided `H^q(𝐏ⁿ_k, 𝒪(-d))` and `H^{q+1}(𝐏ⁿ_k, 𝒪(-d))` vanish. At `n = 2`,
-`q = 0` and `d > 0` this is the computation of the global functions of a plane curve. -/
-@[sga "7 XXII 6.2" "partial"]
+/-- Let `Z ⊆ ℙⁿ_k` be the hypersurface of a nonzero homogeneous polynomial of degree `d`.  Then
+`H^q(Z, 𝒪_Z) ≅ H^q(ℙⁿ_k, 𝒪)` if `H^q(ℙⁿ_k, 𝒪(-d))` and `H^{q+1}(ℙⁿ_k, 𝒪(-d))` are zero. -/
 theorem nonempty_structureSheafCohomologyIsoTwistCohomologyZero (q d : ℕ)
     {Z : AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ AlgebraicGeometry.Proj (polyGrading k n)) [AlgebraicGeometry.IsClosedImmersion i]
@@ -466,8 +372,9 @@ theorem nonempty_structureSheafCohomologyIsoTwistCohomologyZero (q d : ℕ)
         (DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit
           (polyGrading k n)).symm)⟩
 
-/-- **The dimension over `k` of `H^q(Z, 𝒪_Z)` for a hypersurface `Z ⊆ 𝐏ⁿ_k` of degree `d`** is
-that of `H^{q+1}(𝐏ⁿ_k, 𝒪(-d))`. -/
+/-- For the hypersurface `Z ⊆ ℙⁿ_k` of a nonzero homogeneous polynomial of degree `d` the dimensions
+of `H^q(Z, 𝒪_Z)` and `H^{q+1}(ℙⁿ_k, 𝒪(-d))` are equal if `H^q(ℙⁿ_k, 𝒪)` and `H^{q+1}(ℙⁿ_k, 𝒪)` are
+zero. -/
 theorem finrank_structureSheafCohomology_eq_finrank_twistCohomology_neg (q d : ℕ)
     {Z : AlgebraicGeometry.Scheme.{u}} (i : Z ⟶ AlgebraicGeometry.Proj (polyGrading k n))
     [AlgebraicGeometry.IsClosedImmersion i]
@@ -484,5 +391,3 @@ theorem finrank_structureSheafCohomology_eq_finrank_twistCohomology_neg (q d : �
 end Boundary
 
 end DCAG.ProjectiveSpace.Cohomology
-
-end

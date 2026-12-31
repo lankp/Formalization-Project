@@ -2,45 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/ExtAlgebraFromKInjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.ExtFromStrictlyPerfectResolution
 public import Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyProduct
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 
 /-!
-# The self-Ext algebra of an object of `D(O_X)`, from a K-injective representative
+# The Ext algebra of an object of `D(O_X)`
 
-Let `(X, O_X)` be a ringed space, let `I` be a K-injective complex of `O_X`-modules and let `A`
-be an object of `D(O_X)` presented by an isomorphism `Q(I) ≅ A`. A K-injective target computes
-the derived internal Hom, so
-
-`RSheafHom(A, A) ≅ RSheafHom(Q I, Q I) ≅ Q(SheafHom^•(I, I))`,
-
-and on `n`-th cohomology sheaves this reads the Ext sheaf `Ext^n_{O_X}(A, A)` as the `n`-th
-cohomology sheaf of the internal Hom complex `SheafHom^•(I, I)`. The latter carries the
-composition product of `DCAG.SheafOfModules.homologyGradedAlgebra`, a sheaf of graded
-`O_X`-algebras, so the Ext sheaves of `A` do too.
-
-Every object of `D(O_X)` has a K-injective representative, so every object of `D(O_X)` has a
-self-Ext algebra, with no finiteness or boundedness hypothesis.
+Let a K-injective complex `I` represent an object `A` of the derived category of a ringed space
+`(X, O_X)`. The Ext sheaves `Ext^n(A, A)` are the cohomology sheaves of the internal Hom complex
+`SheafHom^•(I, I)`, which form a sheaf of graded algebras by composition.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedSheafExtIsoEndComplexHomology`: the Ext sheaf
-  `Ext^n_{O_X}(A, A)` is the `n`-th cohomology sheaf of `SheafHom^•(I, I)`.
-* `DCAG.SheafOfModules.kInjectiveModel`, `DCAG.SheafOfModules.kInjectiveModelIso`: a chosen
-  K-injective presentation of an arbitrary object of `D(O_X)`.
-
-## Main results
-
-* `DCAG.SheafOfModules.exists_kInjective_presentation`: every object of `D(O_X)` has a
-  K-injective presentation.
+* `DCAG.SheafOfModules.derivedSheafExtIsoEndComplexHomology`: the isomorphism of the Ext sheaves
+  with the cohomology sheaves.
 
 ## References
 
@@ -76,14 +58,8 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
 variable (I : CochainComplex (StructureSheafModules Rc) ℤ) [I.IsKInjective]
 
-/-- **The self-Ext sheaves of an object presented by a K-injective complex are the cohomology
-sheaves of its endomorphism Hom complex.** For `I` K-injective and `ε : Q(I) ≅ A`, the Ext sheaf
-`Ext^n_{O_X}(A, A)` is the `n`-th cohomology sheaf of `SheafHom^•(I, I)`.
-
-It is the composite of three isomorphisms: transport along `ε` in both variables, the comparison
-identifying `RSheafHom(Q I, Q I)` with the class of `SheafHom^•(I, I)` on a K-injective target,
-and the factorisation of the cohomology functor on the derived category through the cohomology
-functor on complexes. -/
+/-- Let the K-injective complex `I` represent `A`. Then `Ext^n(A, A)` is the cohomology sheaf of
+degree `n` of `SheafHom^•(I, I)`. -/
 def derivedSheafExtIsoEndComplexHomology (A : DerivedCategory (StructureSheafModules Rc))
     (ε : DerivedCategory.Q.obj I ≅ A) (n : ℤ) :
     derivedSheafExt Rc A A n ≅ (endComplex Rc I).homology n :=
@@ -99,11 +75,11 @@ local instance isGrothendieckAbelian' :
     IsGrothendieckAbelian.{u} (StructureSheafModules Rc) :=
   _root_.SheafOfModules.isGrothendieckAbelianU.{u, u, u} (structureSheaf Rc)
 
-/-- **Every object of `D(O_X)` is presented by a K-injective complex.** -/
+/-- Every object of `D(O_X)` is represented by a K-injective complex. -/
 theorem exists_kInjective_presentation (A : DerivedCategory (StructureSheafModules Rc)) :
     ∃ I : CochainComplex (StructureSheafModules Rc) ℤ,
       I.IsKInjective ∧ Nonempty (DerivedCategory.Q.obj I ≅ A) := by
-  obtain ⟨I, q, hI, hq⟩ := DCAG.Injectives.exists_kInjective_resolution_of_grothendieck
+  obtain ⟨I, q, hI, hq⟩ := DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _
     (DerivedCategory.Q.objPreimage A)
   have : IsIso (DerivedCategory.Q.map q) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq

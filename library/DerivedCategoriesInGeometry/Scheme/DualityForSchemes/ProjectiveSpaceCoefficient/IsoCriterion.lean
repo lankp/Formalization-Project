@@ -2,18 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/IsoCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 public import Mathlib.CategoryTheory.Shift.Adjunction
+public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 
 /-!
-# Formal lemmas for the comparison map of duality on `ℙⁿ_R`
-
-Three purely categorical facts used to prove that the comparison map
-`(𝒪(-n-1) ⊗ p^*M~)[n] ⟶ p^×(M~)` is an isomorphism.
+# Bijectivity of adjoint functors and of composition on the maps out of an object
 
 ## Main results
 
@@ -41,23 +39,23 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 /-- Precomposition with an isomorphism `e : X ⟶ Y` is a bijection `(Y ⟶ W) → (X ⟶ W)`. -/
 theorem bijective_comp_left_of_isIso {X Y W : C} (e : X ⟶ Y) [IsIso e] :
-    Function.Bijective (fun ψ : Y ⟶ W => e ≫ ψ) :=
+    Function.Bijective (fun ψ : Y ⟶ W ↦ e ≫ ψ) :=
   Function.bijective_iff_has_inverse.2
-    ⟨fun ψ => inv e ≫ ψ, fun _ => by simp, fun _ => by simp⟩
+    ⟨fun ψ ↦ inv e ≫ ψ, fun _ ↦ by simp, fun _ ↦ by simp⟩
 
 /-- Postcomposition with an isomorphism `e : X ⟶ Y` is a bijection `(W ⟶ X) → (W ⟶ Y)`. -/
 theorem bijective_comp_right_of_isIso {X Y W : C} (e : X ⟶ Y) [IsIso e] :
-    Function.Bijective (fun ψ : W ⟶ X => ψ ≫ e) :=
+    Function.Bijective (fun ψ : W ⟶ X ↦ ψ ≫ e) :=
   Function.bijective_iff_has_inverse.2
-    ⟨fun ψ => ψ ≫ inv e, fun _ => by simp, fun _ => by simp⟩
+    ⟨fun ψ ↦ ψ ≫ inv e, fun _ ↦ by simp, fun _ ↦ by simp⟩
 
 /-- If the unit of `F ⊣ U` is an isomorphism at `Z`, then `U` is bijective on the maps out of
 `F Z`. -/
 theorem bijective_map_of_isIso_unit {F : C ⥤ D} {U : D ⥤ C} (adj : F ⊣ U) (Z : C)
     [IsIso (adj.unit.app Z)] (G : D) :
-    Function.Bijective (fun φ : F.obj Z ⟶ G => U.map φ) := by
-  have h : (fun φ : F.obj Z ⟶ G => U.map φ) =
-      (fun ψ => inv (adj.unit.app Z) ≫ ψ) ∘ adj.homEquiv Z G := by
+    Function.Bijective (fun φ : F.obj Z ⟶ G ↦ U.map φ) := by
+  have h : (fun φ : F.obj Z ⟶ G ↦ U.map φ) =
+      (fun ψ ↦ inv (adj.unit.app Z) ≫ ψ) ∘ adj.homEquiv Z G := by
     funext φ
     simp [Adjunction.homEquiv_unit]
   rw [h]
@@ -68,24 +66,24 @@ from a map out of `X` is bijective. -/
 private theorem bijective_of_iso_comp {X X' G : D} {β γ : Type*} (e : X' ≅ X) {f : (X ⟶ G) → β}
     {f' : (X' ⟶ G) → γ} {k : β → γ} (hk : Function.Bijective k)
     (hf' : ∀ φ, f' φ = k (f (e.inv ≫ φ))) (h : Function.Bijective f) : Function.Bijective f' := by
-  rw [show f' = k ∘ f ∘ (fun φ => e.inv ≫ φ) from funext hf']
+  rw [show f' = k ∘ f ∘ (fun φ ↦ e.inv ≫ φ) from funext hf']
   exact hk.comp (h.comp (bijective_comp_left_of_isIso _))
 
 /-- Bijectivity of `U` on the maps out of `X` only depends on `X` up to isomorphism. -/
 theorem bijective_map_of_iso (U : D ⥤ C) {X X' : D} (e : X' ≅ X) (G : D)
-    (h : Function.Bijective (fun φ : X ⟶ G => U.map φ)) :
-    Function.Bijective (fun φ : X' ⟶ G => U.map φ) :=
-  bijective_of_iso_comp e (bijective_comp_left_of_isIso (U.map e.hom)) (fun φ => by simp) h
+    (h : Function.Bijective (fun φ : X ⟶ G ↦ U.map φ)) :
+    Function.Bijective (fun φ : X' ⟶ G ↦ U.map φ) :=
+  bijective_of_iso_comp e (bijective_comp_left_of_isIso (U.map e.hom)) (fun φ ↦ by simp) h
 
-/-- **The comparison map through an adjunction.** For `U ⊣ A`, an isomorphism `t : U G ⟶ N` and an
+/-- The comparison map through an adjunction. For `U ⊣ A`, an isomorphism `t : U G ⟶ N` and an
 object `X` such that `U` is bijective on the maps `X ⟶ G`, composition with the adjoint
 `G ⟶ A N` of `t` is bijective on the maps `X ⟶ G`. -/
 theorem bijective_comp_homEquiv {U : D ⥤ C} {A : C ⥤ D} (adj : U ⊣ A) {X G : D} {N : C}
-    (t : U.obj G ⟶ N) [IsIso t] (hff : Function.Bijective (fun φ : X ⟶ G => U.map φ)) :
-    Function.Bijective (fun φ : X ⟶ G => φ ≫ adj.homEquiv _ _ t) := by
-  have h : (fun φ : X ⟶ G => φ ≫ adj.homEquiv _ _ t) =
-      (adj.homEquiv X N) ∘ (fun ψ : U.obj X ⟶ U.obj G => ψ ≫ t) ∘
-        (fun φ : X ⟶ G => U.map φ) := by
+    (t : U.obj G ⟶ N) [IsIso t] (hff : Function.Bijective (fun φ : X ⟶ G ↦ U.map φ)) :
+    Function.Bijective (fun φ : X ⟶ G ↦ φ ≫ adj.homEquiv _ _ t) := by
+  have h : (fun φ : X ⟶ G ↦ φ ≫ adj.homEquiv _ _ t) =
+      (adj.homEquiv X N) ∘ (fun ψ : U.obj X ⟶ U.obj G ↦ ψ ≫ t) ∘
+        (fun φ : X ⟶ G ↦ U.map φ) := by
     funext φ
     exact (adj.homEquiv_naturality_left φ t).symm
   rw [h]
@@ -119,12 +117,12 @@ section Triangle
 variable {C : Type u₁} [Category.{v₁} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- **Detecting the cone by maps.** Let `T` be a distinguished triangle and `W ≅ W'⟦1⟧`. If
+/-- Detecting the cone by maps. Let `T` be a distinguished triangle and `W ≅ W'⟦1⟧`. If
 composition with `T.mor₁` is surjective on the maps out of `W` and injective on the maps out of
 `W'`, every map from `W` into `T.obj₃` is zero. -/
 theorem eq_zero_of_bijective_comp (T : Triangle C) (hT : T ∈ distTriang C) {W W' : C}
-    (e : W ≅ W'⟦(1 : ℤ)⟧) (h₁ : Function.Surjective (fun φ : W ⟶ T.obj₁ => φ ≫ T.mor₁))
-    (h₂ : Function.Injective (fun φ : W' ⟶ T.obj₁ => φ ≫ T.mor₁)) (f : W ⟶ T.obj₃) :
+    (e : W ≅ W'⟦(1 : ℤ)⟧) (h₁ : Function.Surjective (fun φ : W ⟶ T.obj₁ ↦ φ ≫ T.mor₁))
+    (h₂ : Function.Injective (fun φ : W' ⟶ T.obj₁ ↦ φ ≫ T.mor₁)) (f : W ⟶ T.obj₃) :
     f = 0 := by
   let g' : W' ⟶ T.obj₁ := (shiftFunctor C (1 : ℤ)).preimage (e.inv ≫ f ≫ T.mor₃)
   have hg'₁ : (g' ≫ T.mor₁)⟦(1 : ℤ)⟧' = 0 := by

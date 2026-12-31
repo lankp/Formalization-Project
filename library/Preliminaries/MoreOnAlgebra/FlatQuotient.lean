@@ -2,34 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Koszul/FlatQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.H1BaseChange
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Defs.Defs
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.RegularIsQuasiRegular
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.QuotientByPrefix
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.SpreadToStandardOpen
-public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
-public import Preliminaries.CommutativeAlgebra.Flat.RegularSequenceOverBase
-public import Preliminaries.CommutativeAlgebra.Sequence.Regular.Basic
-public import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
-public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.Localization.LocalizationLocalization
-public import Mathlib.RingTheory.Localization.Submodule
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.Smooth.Fiber
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionNonNoetherian
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Mathlib.LinearAlgebra.TensorProduct.Prod
 public import Mathlib.RingTheory.Smooth.Flat
-public import Mathlib.RingTheory.TensorProduct.Quotient
-public import Preliminaries.CommutativeAlgebra.TensorProduct.IsBaseChangeSpan
-
-@[expose] public section
+public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterionEssFPBase
+public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
+public import Preliminaries.MoreOnAlgebra.H1BaseChange
 
 /-!
 # Koszul homology under base change when the quotient is flat
@@ -38,40 +24,11 @@ Let `A → B` and `A → A'` be ring maps, let `f₁, …, fᵣ` be elements of 
 `B / (f₁, …, fᵣ)` is flat over `A`. Then both quasi-regularity and H₁-regularity of the sequence
 are preserved by its image in `B ⊗[A] A'`.
 
-Two lifting statements along a locally nilpotent ideal follow. Let `R → S` be flat of finite
-presentation, let `I ⊆ R` be locally nilpotent, and let `f₁, …, fᵣ` be elements of `S` whose
-images in `S / IS` are quasi-regular. If `(S / IS) / (f₁, …, fᵣ)` is flat (resp. smooth) over
-`R / I`, then `S / (f₁, …, fᵣ)` is flat (resp. smooth) over `R`.
-
 ## Main results
 
 * `Koszul.quasiRegular_and_h1Regular_baseChange_of_quotient_flat`: quasi-regular and
   H₁-regular sequences remain so after arbitrary base change when their quotient is flat over
   the base.
-
-## Implementation notes
-
-The sequence is represented by `f : Fin r → B`. Quasi-regularity uses the corresponding list
-`List.ofFn f`, while H₁-regularity uses `f` directly. Its image in the tensor-product algebra is
-the canonical sequence `KoszulH1.fp f`, and its generated ideal is
-`Ideal.span (Set.range f)`.
-
-The quasi-regular half is proved by exhibiting the whole comparison square
-`Source → Target` for `f` and for `KoszulH1.fp f` as a base change along `A → A'`: flatness of
-`B / (f₁, …, fᵣ)` propagates to flatness of every graded piece `Tcomp B f n` and hence of
-`B ⧸ JpowM B f n`, which is what makes the submodule and quotient comparison maps base changes.
-Bijectivity then transfers along the square. The H₁-regular half instead reduces to
-`KoszulH1.cmp_surjective` (Tag 063Q): surjectivity of the canonical map on first Koszul homology
-carries vanishing across the base change.
-
-The two lifting statements are local on `Spec S`: after localizing at a maximal ideal of `S` one
-reduces, via the local flatness criterion of Tag 0470, to regularity of the sequence on the
-closed fibre, where Tag 09CC turns the quasi-regularity supplied by Tag 0CEP into regularity.
-The smooth statement then feeds the flat one into the fibrewise criterion for smoothness.
-
-The finite sequence is represented by `f : Fin r → S`. The extended ideal `IS` is
-`I.map (algebraMap R S)`, and both quotients use their canonical algebra structures. Local
-nilpotence of `I` is expressed by the inclusion `I ≤ nilradical R`.
 
 ## References
 
@@ -79,6 +36,8 @@ nilpotence of `I` is expressed by the inclusion `I ≤ nilradical R`.
 * [The Stacks Project, Tag 0CEQ](https://stacks.math.columbia.edu/tag/0CEQ)
 * [The Stacks Project, Tag 0CER](https://stacks.math.columbia.edu/tag/0CER)
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 
@@ -125,7 +84,7 @@ private lemma flat_quotient_of_flat_subquotient
     (hquot : Module.Flat A (B ⧸ P)) :
     Module.Flat A (B ⧸ Q) := by
   let I : (P ⧸ Submodule.comap P.subtype Q) →ₗ[B] B ⧸ Q :=
-    Submodule.mapQ _ _ P.subtype fun _ hx => hx
+    Submodule.mapQ _ _ P.subtype fun _ hx ↦ hx
   let G : (B ⧸ Q) →ₗ[B] B ⧸ P := Submodule.factor hQP
   have hI : Function.Injective I := by
     rw [← LinearMap.ker_eq_bot]
@@ -163,6 +122,7 @@ variable {A' : Type*} [CommRing A'] [Algebra A A']
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
+/-- The symmetry of the tensor product `A' ⊗[A] B`, linear over `A'`. -/
 private noncomputable def tensorComm : A' ⊗[A] B ≃ₗ[A'] B ⊗[A] A' :=
   (Algebra.TensorProduct.commRight A A' B).toLinearEquiv
 
@@ -179,7 +139,7 @@ private theorem map_equiv_baseChange
     Submodule.map (hbc.equiv : A' ⊗[A] M →ₗ[A'] N) (P.baseChange A') =
       Submodule.span A' (bc '' P) := by
   rw [Submodule.baseChange_eq_span, Submodule.map_span, Submodule.map_coe, ← Set.image_comp]
-  refine congrArg _ (Set.image_congr' fun x => ?_)
+  refine congrArg _ (Set.image_congr' fun x ↦ ?_)
   simp
 
 private theorem isBaseChange_of_submodule_of_flat_quotient
@@ -252,12 +212,12 @@ private theorem isBaseChange_of_quotient_of_module
         Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, hP']
       exact Submodule.subset_span ⟨x, hx, rfl⟩)
   have hbc0 : IsBaseChange A' g0 :=
-    isBaseChange_of_quotient hbc (P.restrictScalars A) (P'.restrictScalars A') hP' g0 fun x =>
+    isBaseChange_of_quotient hbc (P.restrictScalars A) (P'.restrictScalars A') hP' g0 fun x ↦
       Submodule.liftQ_apply _ _ x
   let e := Submodule.Quotient.restrictScalarsEquiv A P
   let e' := Submodule.Quotient.restrictScalarsEquiv A' P'
   apply (IsBaseChange.iff_of_equiv_comm e e' ?_).mp hbc0
-  refine LinearMap.ext fun x => ?_
+  refine LinearMap.ext fun x ↦ ?_
   induction x using Submodule.Quotient.induction_on with
   | H y => exact (hg y).trans rfl
 
@@ -350,6 +310,8 @@ private theorem span_image_JpowM (f : Fin r → B) (n : ℕ) :
     | add a b _ _ ha hb => exact Submodule.add_mem _ ha hb
     | smul c a _ ha => exact mul_mem_span_image_JpowM f n c a ha
 
+/-- The map from the power `J ^ n` to the power of the extended ideal in `B ⊗[A] A'`, linear over
+`B`. -/
 private noncomputable def JpowMRestrictB (f : Fin r → B) (n : ℕ) :
     JpowM B f n →ₗ[B]
       JpowM (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n where
@@ -358,6 +320,8 @@ private noncomputable def JpowMRestrictB (f : Fin r → B) (n : ℕ) :
   map_add' x y := Subtype.ext (by simp [KoszulH1.inclLeft, TensorProduct.add_tmul])
   map_smul' b x := Subtype.ext (by simp [Algebra.smul_def, KoszulH1.inclLeft, map_mul])
 
+/-- The map from the power `J ^ n` to the power of the extended ideal in `B ⊗[A] A'`, linear over
+`A`. -/
 private noncomputable def JpowMRestrict (f : Fin r → B) (n : ℕ) :
     JpowM B f n →ₗ[A]
       JpowM (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n :=
@@ -376,7 +340,7 @@ private theorem isBaseChange_JpowMRestrict (f : Fin r → B)
     exact Module.Flat.of_linearEquiv (Submodule.Quotient.restrictScalarsEquiv A _)
   exact isBaseChange_of_submodule_of_flat_quotient hbc P P'
     (span_image_JpowM (A := A) (A' := A') f n).symm hflatP
-    (JpowMRestrict (A := A) (A' := A') f n) (fun _ => rfl)
+    (JpowMRestrict (A := A) (A' := A') f n) (fun _ ↦ rfl)
 
 private theorem span_image_Tsub (f : Fin r → B) (n : ℕ) :
     (Tsub (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n).restrictScalars A' =
@@ -406,6 +370,7 @@ private theorem span_image_Tsub (f : Fin r → B) (n : ℕ) :
     refine ⟨R ⟨z, JpowM_succ_le f n hz⟩, ?_, rfl⟩
     exact ⟨⟨z, JpowM_succ_le f n hz⟩, hz, rfl⟩
 
+/-- The map induced on `J ^ n / J ^ (n + 1)` by the base change `A → A'`. -/
 private noncomputable def tgtMapComp (f : Fin r → B) (n : ℕ) :
     Tcomp B f n →ₗ[A] Tcomp (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n :=
   let Q' := Tsub (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n
@@ -428,7 +393,7 @@ private theorem isBaseChange_tgtMapComp (f : Fin r → B)
     IsBaseChange A' (tgtMapComp (A := A) (A' := A') f n) :=
   isBaseChange_of_quotient_of_module
     (isBaseChange_JpowMRestrict (A := A) (A' := A') f hflat hf n) _ _
-    (span_image_Tsub (A := A) (A' := A') f n) _ fun _ => rfl
+    (span_image_Tsub (A := A) (A' := A') f n) _ fun _ ↦ rfl
 
 /-! ### The degree-one quotient `qrMbar` under base change -/
 
@@ -448,6 +413,7 @@ private theorem span_image_Jid_smul_top (f : Fin r → B) :
   simpa only [JpowM_one] using
     (span_image_JpowM (A := A) (A' := A') f 1).symm
 
+/-- The map induced on `B / J` by the base change `A → A'`. -/
 private noncomputable def barMap (f : Fin r → B) :
     qrMbar B f →ₗ[A]
       qrMbar (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) :=
@@ -469,10 +435,11 @@ private theorem barMap_mk (f : Fin r → B) (b : B) :
 private theorem isBaseChange_barMap (f : Fin r → B) :
     IsBaseChange A' (barMap (A := A) (A' := A') f) :=
   isBaseChange_of_quotient_of_module (bc_isBaseChange (A := A) (B := B) (A' := A')) _ _
-    (span_image_Jid_smul_top (A := A) (A' := A') f) _ fun _ => rfl
+    (span_image_Jid_smul_top (A := A) (A' := A') f) _ fun _ ↦ rfl
 
 /-! ### The comparison square for the quasi-regularity map -/
 
+/-- The map induced on the source of the quasi-regular canonical map by the base change `A → A'`. -/
 private noncomputable def srcMap (f : Fin r → B) :
     Source B f →ₗ[A] Source (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) :=
   (((srcFinsuppEquiv (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f)).restrictScalars
@@ -498,20 +465,21 @@ private theorem isBaseChange_srcMap (f : Fin r → B) :
             (KoszulH1.fp (A := A) (A' := A') f)).restrictScalars A').symm
           ?_).1
       (IsBaseChange.finsuppPow _ (isBaseChange_barMap (A := A) (A' := A') f))
-  refine LinearMap.ext fun y => ?_
+  refine LinearMap.ext fun y ↦ ?_
   simp only [srcMap, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
     LinearEquiv.restrictScalars_symm_apply, LinearEquiv.restrictScalars_apply,
     LinearEquiv.apply_symm_apply]
 
+/-- The map induced on the target of the quasi-regular canonical map by the base change `A → A'`. -/
 private noncomputable def tgtMap (f : Fin r → B) :
     Target B f →ₗ[A] Target (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) :=
-  DirectSum.lmap fun n => tgtMapComp (A := A) (A' := A') f n
+  DirectSum.lmap fun n ↦ tgtMapComp (A := A) (A' := A') f n
 
 private theorem isBaseChange_tgtMap (f : Fin r → B)
     (hflat : Module.Flat A (B ⧸ Ideal.span (Set.range f)))
     (hf : Function.Bijective (quasiRegularCanonicalMap (M := B) f)) :
     IsBaseChange A' (tgtMap (A := A) (A' := A') f) :=
-  IsBaseChange.directSum fun n => isBaseChange_tgtMapComp (A := A) (A' := A') f hflat hf n
+  IsBaseChange.directSum fun n ↦ isBaseChange_tgtMapComp (A := A) (A' := A') f hflat hf n
 
 private theorem tgtMap_imgTargetLin (f : Fin r → B) (e : Fin r →₀ ℕ) (b : B) :
     tgtMap (A := A) (A' := A') f (imgTargetLin f e b) =
@@ -519,11 +487,11 @@ private theorem tgtMap_imgTargetLin (f : Fin r → B) (e : Fin r →₀ ℕ) (b 
         (KoszulH1.inclLeft (A := A) (A' := A') b) := by
   simp only [imgTargetLin, imgClassLin, LinearMap.coe_comp, Function.comp_apply,
     Submodule.mkQ_apply, tgtMap]
-  change (DirectSum.lmap (fun n => tgtMapComp (A := A) (A' := A') f n))
-      ((DirectSum.lof A ℕ (fun n => Tcomp B f n) (qrMdeg e))
+  change (DirectSum.lmap (fun n ↦ tgtMapComp (A := A) (A' := A') f n))
+      ((DirectSum.lof A ℕ (fun n ↦ Tcomp B f n) (qrMdeg e))
         (Submodule.Quotient.mk ((fpowSmulRestrict f e) b))) =
     (DirectSum.lof A ℕ
-      (fun n => Tcomp (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n)
+      (fun n ↦ Tcomp (B ⊗[A] A') (KoszulH1.fp (A := A) (A' := A') f) n)
       (qrMdeg e))
       (Submodule.Quotient.mk ((fpowSmulRestrict
         (KoszulH1.fp (A := A) (A' := A') f) e)
@@ -588,9 +556,9 @@ private theorem quasiRegular_baseChange_of_quotient_flat
       (List.ofFn (KoszulH1.fp (A := A) (A' := A') f)) := by
   have hφ : Function.Bijective (quasiRegularCanonicalMap (M := B) f) := by
     change Function.Bijective (quasiRegularCanonicalMap (M := B)
-      (fun i : Fin (List.ofFn f).length => (List.ofFn f)[i])) at hf
+      (fun i : Fin (List.ofFn f).length ↦ (List.ofFn f)[i])) at hf
     exact (bijective_quasiRegularCanonicalMap_congr (by simp) f _
-      (fun i => by simpa using List.get_ofFn f i)).mp hf
+      (fun i ↦ by simpa using List.get_ofFn f i)).mp hf
   have hφ' : Function.Bijective
       (quasiRegularCanonicalMap (M := B ⊗[A] A')
         (KoszulH1.fp (A := A) (A' := A') f)) :=
@@ -607,11 +575,11 @@ private theorem quasiRegular_baseChange_of_quotient_flat
         (KoszulH1.fp (A := A) (A' := A') f)).restrictScalars A')
       (quasiRegularCanonicalMap_srcMap (A := A) (A' := A') f)
   change Function.Bijective (quasiRegularCanonicalMap (M := B ⊗[A] A')
-    (fun i : Fin (List.ofFn (KoszulH1.fp (A := A) (A' := A') f)).length =>
+    (fun i : Fin (List.ofFn (KoszulH1.fp (A := A) (A' := A') f)).length ↦
       (List.ofFn (KoszulH1.fp (A := A) (A' := A') f))[i]))
   exact (bijective_quasiRegularCanonicalMap_congr
     (by simp) (KoszulH1.fp (A := A) (A' := A') f) _
-    (fun i => by simpa using
+    (fun i ↦ by simpa using
       List.get_ofFn (KoszulH1.fp (A := A) (A' := A') f) i)).mpr hφ'
 
 private theorem h1Regular_baseChange_of_quotient_flat
@@ -625,23 +593,23 @@ private theorem h1Regular_baseChange_of_quotient_flat
     ((Koszul.seqComplex (KoszulH1.fp (A := A) (A' := A') f)).homology 1)
   rw [ModuleCat.isZero_iff_subsingleton] at hf ⊢
   have : Subsingleton (KoszulH1.H1 f) :=
-    ⟨fun _ _ => (Koszul.h1ConcreteIso f).injective (hf.elim _ _)⟩
+    ⟨fun _ _ ↦ (Koszul.h1ConcreteIso f).injective (hf.elim _ _)⟩
   have htarget : Subsingleton (KoszulH1.H1 (KoszulH1.fp (A := A) (A' := A') f)) :=
     (KoszulH1.cmp_surjective f hflat).subsingleton
   let e := Koszul.h1ConcreteIso (KoszulH1.fp (A := A) (A' := A') f)
-  refine ⟨fun x y => ?_⟩
+  refine ⟨fun x y ↦ ?_⟩
   obtain ⟨x', rfl⟩ := e.surjective x
   obtain ⟨y', rfl⟩ := e.surjective y
   exact congrArg e (htarget.elim x' y')
 
 /-! ### Tag 0CEP -/
 
-/-- **Stacks Project, Tag 0CEP.** Suppose that `B / (f₁, …, fᵣ)` is flat over `A`. If `f` is
+/-- Stacks Project, Tag 0CEP. Suppose that `B / (f₁, …, fᵣ)` is flat over `A`. If `f` is
 quasi-regular, then its image in `B ⊗[A] A'` is quasi-regular; if `f` is H₁-regular, then its
 image is H₁-regular. -/
 @[stacks 0CEP,
   stacks 0FUD "quasi-regularity and constant length after base change"]
-public theorem quasiRegular_and_h1Regular_baseChange_of_quotient_flat
+theorem quasiRegular_and_h1Regular_baseChange_of_quotient_flat
     {A B A' : Type*} [CommRing A] [CommRing B] [Algebra A B]
     [CommRing A'] [Algebra A A'] {r : ℕ} (f : Fin r → B)
     (hflat : Module.Flat A (B ⧸ Ideal.span (Set.range f))) :
@@ -661,7 +629,7 @@ universe u v
 
 /-- Quasi-regularity of a sequence is inherited by the image of the sequence under a flat ring
 map. -/
-public lemma isQuasiRegular_map_of_flat
+lemma isQuasiRegular_map_of_flat
     {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (hφ : φ.Flat)
     {l : List R} (hl : IsQuasiRegular R l) : IsQuasiRegular S (l.map φ) := by
   let := φ.toAlgebra
@@ -670,7 +638,7 @@ public lemma isQuasiRegular_map_of_flat
 
 /-- The fibre of an `R`-algebra `T` over an ideal `m` of a localization `P` of `R` is the base
 change of `P ⧸ m` along `R → T`. -/
-public noncomputable def localizationFiberEquiv
+noncomputable def localizationFiberEquiv
     {R P T : Type*} [CommRing R] [CommRing P] [CommRing T]
     [Algebra R P] [Algebra R T] [Algebra P T] [IsScalarTower R P T]
     (U : Submonoid R) [IsLocalization U P] (m : Ideal P) :
@@ -679,7 +647,7 @@ public noncomputable def localizationFiberEquiv
     (IsLocalization.algebraTensorEquiv U P (P ⧸ m) T).toRingEquiv
 
 /-- The inverse of `localizationFiberEquiv` sends `1 ⊗ t` to the class of `t`. -/
-public lemma localizationFiberEquiv_symm_tmul_one
+lemma localizationFiberEquiv_symm_tmul_one
     {R P T : Type*} [CommRing R] [CommRing P] [CommRing T]
     [Algebra R P] [Algebra R T] [Algebra P T] [IsScalarTower R P T]
     (U : Submonoid R) [IsLocalization U P] (m : Ideal P) (t : T) :
@@ -688,7 +656,7 @@ public lemma localizationFiberEquiv_symm_tmul_one
 
 /-- A localization of a localization of an algebra of finite presentation is essentially of
 finite presentation over the corresponding localization of the base. -/
-public lemma essentiallyOfFinitePresentation_localization
+lemma essentiallyOfFinitePresentation_localization
     {R P : Type u} {S T : Type v} [CommRing R] [CommRing P] [CommRing S] [CommRing T]
     [Algebra R S] [Algebra R P] [Algebra R T] [Algebra P T] [Algebra S T]
     [IsScalarTower R S T] [IsScalarTower R P T] [Algebra.FinitePresentation R S]

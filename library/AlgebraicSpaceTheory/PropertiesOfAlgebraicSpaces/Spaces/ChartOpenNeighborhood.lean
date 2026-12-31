@@ -2,38 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartOpenNeighborhood.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import SchemeTheory.Varieties.Geometrically.Reduced
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
+public import SchemeTheory.Schemes.Perfect.BaseChangeStalk
+public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
+public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TensorProduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
 
 /-!
-# Zariski opens of a pointed étale chart as small étale neighbourhoods
-
-Let `X` be an algebraic space over a scheme `S`, let `x̄` be a geometric point of `X` and let
-`V` be a small étale neighbourhood of `x̄` whose chart is a scheme `U`.  A Zariski open `W` of
-`U` is again an étale chart of `X` (`AlgebraicGeometry.Space.chartOpens`), and if `W` contains
-the point of `U` under the chosen lift of `x̄` then that lift factors through `W`, so `W` is
-again a small étale neighbourhood of `x̄`, refining `V`.
-
-This is the cofinal system of neighbourhoods on which the Zariski stalk of the restriction of a
-module to the chart and the stalk at the geometric point are compared in Stacks 05VP.
+# Opens of the chart of an étale neighbourhood
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartOpenNeighborhood` is a Zariski open of the chart of a small
-  étale neighbourhood, containing the point under the chosen lift, read as a small étale
-  neighbourhood of the same geometric point.
-* `AlgebraicGeometry.Space.chartOpenNeighborhoodHom` is the morphism of small étale
-  neighbourhoods from such an open to the chart it is an open of.
+* `AlgebraicGeometry.Space.chartOpenLift`: the lift of a geometric point to an open of the chart
+  that contains its image.
+* `AlgebraicGeometry.Space.chartOpenPoint`: the lift of the geometric point to an open of the chart,
+  as a morphism over the base.
+* `AlgebraicGeometry.Space.chartOpenNeighborhood`: an open of the chart that contains the point, as
+  an étale neighbourhood.
+* `AlgebraicGeometry.Space.chartOpenNeighborhoodHom`: the inclusion of an open of the chart, as a
+  morphism of étale neighbourhoods.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartOpenNeighborhood_point_comp`: the chosen lift of the geometric
-  point into the open composes with the inclusion of the open to the chosen lift into the
-  chart.
+* `AlgebraicGeometry.Space.chartOpenLift_comp`: the lift to an open of the chart is compatible with
+  the inclusion.
 -/
 
 @[expose] public section
@@ -47,8 +55,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {x : GeometricPoint B S hS X}
 
-/-- The lift of a geometric point into a Zariski open of the chart of a small étale
-neighbourhood containing the point under the chosen lift. -/
+/-- The lift of a geometric point to an open of the chart that contains its image. -/
 noncomputable def chartOpenLift (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     (chartGeometricPoint V).source ⟶ W.toScheme :=
@@ -58,15 +65,13 @@ noncomputable def chartOpenLift (V : SmallEtaleNeighborhood x)
     subst z
     exact ⟨⟨_, hw⟩, rfl⟩)
 
-/-- The lift into a Zariski open of the chart composes with the inclusion of the open to the
-geometric point of the chart. -/
+/-- The lift to an open of the chart is compatible with the inclusion. -/
 theorem chartOpenLift_comp (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     chartOpenLift B S hS V W hw ≫ W.ι = (chartGeometricPoint V).hom :=
   IsOpenImmersion.lift_fac _ _ _
 
-/-- The chosen lift of the geometric point into a Zariski open of the chart, as a morphism over
-the base into `AlgebraicGeometry.Space.chartOpenOver`. -/
+/-- The lift of the geometric point to an open of the chart, as a morphism over the base. -/
 noncomputable def chartOpenPoint (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     x.val.siteObject ⟶ chartOpenOver B S hS V.chart W :=
@@ -74,10 +79,9 @@ noncomputable def chartOpenPoint (V : SmallEtaleNeighborhood x)
     apply ObjectProperty.hom_ext
     change chartOpenLift B S hS V W hw ≫ W.ι ≫ _ = _
     rw [← Category.assoc, chartOpenLift_comp]
-    exact congrArg (fun a => a.hom) V.point.w)
+    exact congrArg (fun a ↦ a.hom) V.point.w)
 
-/-- The chosen lift into a Zariski open of the chart composes with the inclusion of the open to
-the chosen lift into the chart. -/
+/-- The morphism `chartOpenPoint` is compatible with the inclusion. -/
 theorem chartOpenPoint_comp_ι (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     chartOpenPoint B S hS V W hw ≫ chartOpenOverι B S hS V.chart W = V.point := by
@@ -85,9 +89,7 @@ theorem chartOpenPoint_comp_ι (V : SmallEtaleNeighborhood x)
   apply ObjectProperty.hom_ext
   exact chartOpenLift_comp B S hS V W hw
 
-/-- **A Zariski open of the chart of a small étale neighbourhood is a small étale
-neighbourhood.**  A Zariski open of the chart containing the point under the chosen lift of the
-geometric point, read as a small étale neighbourhood of the same geometric point. -/
+/-- An open of the chart that contains the point, as an étale neighbourhood. -/
 noncomputable def chartOpenNeighborhood (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     SmallEtaleNeighborhood x where
@@ -99,16 +101,14 @@ noncomputable def chartOpenNeighborhood (V : SmallEtaleNeighborhood x)
     rw [chartOpenPoint_comp_ι]
     exact V.point_comp
 
-/-- The chosen lift of the geometric point into a Zariski open of the chart composes with the
-inclusion of the open to the chosen lift into the chart. -/
+/-- The point of `chartOpenNeighborhood` is compatible with the inclusion. -/
 theorem chartOpenNeighborhood_point_comp (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     (chartOpenNeighborhood B S hS V W hw).point ≫ chartOpenOverι B S hS V.chart W =
       V.point :=
   chartOpenPoint_comp_ι B S hS V W hw
 
-/-- The inclusion of a Zariski open of the chart of a small étale neighbourhood, as a morphism
-of small étale neighbourhoods of the geometric point. -/
+/-- The inclusion of an open of the chart, as a morphism of étale neighbourhoods. -/
 noncomputable def chartOpenNeighborhoodHom (V : SmallEtaleNeighborhood x)
     (W : (chartScheme V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     chartOpenNeighborhood B S hS V W hw ⟶ V where

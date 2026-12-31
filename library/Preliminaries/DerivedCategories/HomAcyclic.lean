@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleMorphismHomology
 
 /-!
 # Morphisms into a bounded object with acyclic cohomology
@@ -126,38 +127,16 @@ theorem bijective_comp_mor₂ {A : DerivedCategory C} (h₁ : ∀ f : A ⟶ T.ob
     obtain ⟨f, hf⟩ := Triangle.coyoneda_exact₃ _ hT g (h₁' _)
     exact ⟨f, hf.symm⟩
 
-/-- In a distinguished triangle, the first map is an isomorphism on `Hⁿ` if the third object has no
-cohomology in the degrees `n - 1` and `n`.  AxiomMath has this as `isIso_homologyMap_mor₁_of_isZero`
-(`Preliminaries.DerivedCategories.DerivedCategory.AdjunctionUnitTruncations`), which the modules on
-Mathlib alone cannot import. -/
-theorem isIso_homologyMap_mor₁ (n : ℤ) (h : IsZero ((homologyFunctor C (n - 1)).obj T.obj₃))
-    (h' : IsZero ((homologyFunctor C n).obj T.obj₃)) : IsIso ((homologyFunctor C n).map T.mor₁) :=
-  have := (HomologySequence.epi_homologyMap_mor₁_iff _ hT n).2 (h'.eq_of_tgt _ _)
-  have := (HomologySequence.mono_homologyMap_mor₁_iff _ hT (n - 1) n).2 (h.eq_of_src _ _)
-  isIso_of_mono_of_epi _
-
-/-- In a distinguished triangle, the second map is an isomorphism on `Hⁿ` if the first object has no
-cohomology in the degrees `n` and `n + 1`.  AxiomMath has this as `isIso_homologyMap_mor₂_of_isZero`
-(`Preliminaries.DerivedCategories.DerivedCategory.AdjunctionUnitTruncations`), which the modules on
-Mathlib alone cannot import. -/
-theorem isIso_homologyMap_mor₂ (n : ℤ) (h : IsZero ((homologyFunctor C n).obj T.obj₁))
-    (h' : IsZero ((homologyFunctor C (n + 1)).obj T.obj₁)) :
-    IsIso ((homologyFunctor C n).map T.mor₂) :=
-  have := (HomologySequence.mono_homologyMap_mor₂_iff _ hT n).2 (h.eq_of_src _ _)
-  have := (HomologySequence.epi_homologyMap_mor₂_iff _ hT n (n + 1)).2 (h'.eq_of_tgt _ _)
-  isIso_of_mono_of_epi _
-
 /-! Let `X ⟶ E ⟶ Y ⟶ X[1]` be a distinguished triangle with `X` in `D^{≤ b-1}` and `Y` in `D^{≥ b}`.
 -/
 
 private theorem isIso_homologyMap_mor₁_of_lt {b : ℤ} (h₃ : T.obj₃.IsGE b) {i : ℤ} (hi : i < b) :
     IsIso ((homologyFunctor C i).map T.mor₁) :=
-  isIso_homologyMap_mor₁ hT i (T.obj₃.isZero_of_isGE b _ (by lia)) (T.obj₃.isZero_of_isGE b _ hi)
+  isIso_homologyMap_mor₁_of_isGE₃ T hT i b h₃ hi
 
 private theorem isIso_homologyMap_mor₂_of_le {b : ℤ} (h₁ : T.obj₁.IsLE (b - 1)) {i : ℤ}
     (hi : b ≤ i) : IsIso ((homologyFunctor C i).map T.mor₂) :=
-  isIso_homologyMap_mor₂ hT i (T.obj₁.isZero_of_isLE (b - 1) _ (by lia))
-    (T.obj₁.isZero_of_isLE (b - 1) _ (by lia))
+  isIso_homologyMap_mor₂_of_isLE₁ T hT i (b - 1) h₁ (by lia)
 
 private theorem isGE_obj₁ {a b : ℤ} (h₁ : T.obj₁.IsLE (b - 1)) (h₃ : T.obj₃.IsGE b)
     (h₂ : T.obj₂.IsGE a) : T.obj₁.IsGE a :=

@@ -2,104 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/CoherentKernelOnSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to what the
+library needs; names of modules. It was changed by Pat Lank in 2026.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 
 /-!
 # Kernels of coherent sheaves of modules on a site
 
-Let `R` be a sheaf of rings on an arbitrary site and let `N` be a sheaf of `R`-modules which is
-coherent in the sense of Stacks 03DL(8), that is, `SheafOfModules.IsCoherentOnSite N`.  The
-kernel of any morphism into `N` from a sheaf of modules of finite type is again of finite type,
-and the kernel of a morphism of coherent sheaves of modules is coherent.  These are parts (2)
-and (3) of Stacks 01BY, proved here for the site-level coherence predicate rather than for the
-ringed-space predicate `DCAG.SheafOfModules.IsCoherent` of Stacks 01BV.
-
 ## Main results
 
-* `DCAG.SheafOfModules.isFiniteType_kerObj_of_isCoherentOnSite` and
-  `DCAG.SheafOfModules.isFiniteType_kernel_of_isCoherentOnSite`: **Stacks 01BY (2) on a
-  site.**  The kernel of a morphism from a sheaf of modules of finite type to a coherent sheaf
-  of modules is of finite type, in the sectionwise sense `PresheafOfModules.IsFiniteType` which
-  is the finite-type clause of `SheafOfModules.IsCoherentOnSite`.
-* `DCAG.SheafOfModules.isCoherentOnSite_of_injective`: **Stacks 01BY (1) on a site.**  A
-  sheaf of modules of finite type which is a subobject of a coherent sheaf of modules is
-  coherent.
-* `DCAG.SheafOfModules.isCoherentOnSite_kerObj` and
-  `DCAG.SheafOfModules.isCoherentOnSite_kernel`: **Stacks 01BY (3), kernels, on a site.**
-* `DCAG.SheafOfModules.isCoherentOnSite_of_iso`: coherence on a site is invariant under
-  isomorphism.
-* `DCAG.SheafOfModules.generates_kerSectionOfRelation` is the local step on which part (2)
-  rests: over an object of the site carrying a finite generating family `s` of the source, the
-  relations among the images of `s` give, after a further covering, a finite generating family
-  of the kernel.
-* `DCAG.SheafOfModules.presheaf_isFiniteType_of_coversTop` and
-  `DCAG.SheafOfModules.presheaf_isFiniteType_of_iso`: the sectionwise finite-type condition
-  may be tested on a covering family indexed in any universe, and transports along an
-  isomorphism of presheaves of modules.
-
-## Implementation notes
-
-**Why this is not a corollary of the ringed-space theory.**  The closure properties of Stacks
-01BY that the library already has
-(`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/CoherentWeakSerre.lean`) are about
-`DCAG.SheafOfModules.IsCoherent`, whose kernel clause asks that the kernel of every morphism
-`free I ⟶ M|_U` out of a finite free sheaf of modules be of finite type in Mathlib's sense.  The
-predicate the algebraic-spaces side uses, `SheafOfModules.IsCoherentOnSite`, asks instead that
-the *sectionwise* sheaf of relations `PresheafOfModules.relations` among every finite family of
-sections be of finite type in the *sectionwise* sense `PresheafOfModules.IsFiniteType`.  No
-comparison between the two shapes exists in the library, so neither clause can be obtained from
-the other, and the ringed-space development is in addition equi-universe (`C : Type u` with
-`Category.{u} C` and `RingCat.{u}`) while the small étale site of an algebraic space has its
-objects in `Type (u + 1)` and its morphisms in `Type u`.  Everything here is therefore proved
-directly in the sectionwise language, at four independent universes: the objects of the site,
-its morphisms, the coefficient ring and the module sections.
-
-**No sheafification hypotheses are needed anywhere.**  The sectionwise conditions are
-statements about restriction maps and linear combinations, not about free sheaves of modules,
-and the kernel used is the sectionwise one, `SheafOfModules.kerObj`, which exists over any site
-by `SheafOfModules.kerIsLimit`.  The honest categorical kernel is identified with it by
-`DCAG.SheafOfModules.kernelIsoKerObj`, using only that the category of sheaves of modules has
-finite limits.
-
-**The shape of the proof of part (2).**  Let `φ : M ⟶ N` with `M` of finite type and `N`
-coherent.  Over an object `A` carrying a finite family `s` of generators of `M`, the images
-`φ(s)` are a finite family of sections of `N`, so the relations among them form a presheaf of
-modules on the slice site at `A` which is of finite type by coherence of `N`.  A relation
-`ρ` over an object `Z` of that slice site is a tuple of coefficients killing `φ(s)`, so the
-corresponding combination `∑ ρᵢ · sᵢ` is a section of the kernel over `Z.left`
-(`kerSectionOfRelation`); and those sections generate the kernel, because a section of the
-kernel is locally a combination of the `s`, its coefficient tuple is then a relation, and that
-relation is in turn locally a combination of the chosen generating relations.  That is two
-successive coverings, which `generates_of_bind` composes into one by `Sieve.bind`.  The objects
-`Z.left`, as `A` and `Z` range over the two covering families, cover the final object by
-`CategoryTheory.GrothendieckTopology.CoversTop.over`; their index type lives in `Type (max u v)`
-rather than in `Type u`, which is why `presheaf_isFiniteType_of_coversTop` shrinks it.
-
-**Part (1) is cheap in this language.**  The relations among a finite family of sections of a
-subobject are *equal*, as a submodule of a finite product of copies of the ring, to the
-relations among their images, because the inclusion is injective on sections; so
-`relationsIsoOfInjective` is an isomorphism whose components are `LinearEquiv.ofEq`.
-
-**What is not proved here.**  Parts (3) for cokernels and (4) for extensions need the
-sectionwise form of Stacks 01B7 — that the middle term of a short exact sequence with outer
-terms of finite type is of finite type — which in turn needs sections of the quotient to lift
-locally, that is, a characterization of epimorphisms of sheaves of modules.  That is where the
-sheafification hypotheses enter, and none of it is done here.
-
-**Namespace.**  The declarations live in `DCAG.SheafOfModules`, next to the ringed-space
-theory, rather than in `SheafOfModules`, so that this file can be co-imported with the rest of
-the library.  The sectionwise kernel is Mathlib's `SheafOfModules.Submodule` machinery as
-packaged by
-`library/Preliminaries/DifferentialGradedSheaves/Category/ModuleCat/Sheaf/GradedModuleAbelian.lean`;
-nothing of
-it is redefined.
+* `DCAG.SheafOfModules.isCoherentOnSite_of_injective`: a subsheaf of finite type of a coherent sheaf
+  of modules is coherent.
+* `DCAG.SheafOfModules.isFiniteType_kerObj_of_isCoherentOnSite`: the kernel of a morphism from a
+  sheaf of modules of finite type to a coherent one is of finite type.
+* `DCAG.SheafOfModules.isCoherentOnSite_kernel`: the kernel of a morphism of coherent sheaves of
+  modules is coherent.
 
 ## References
 
@@ -143,9 +65,17 @@ lemma relations_map_apply_val {P : PresheafOfModules.{m} R} {U : C} {n : ℕ}
     (y : (relations P s).obj (op V)) (i : Fin n) :
     ((relations P s).map h.op y).val i = R.map h.left.op (y.val i) := rfl
 
+/-- The restriction of a linear combination of restrictions of sections. -/
+lemma map_sum_smul_map (P : PresheafOfModules.{m} R) {U V W : C} (k : W ⟶ V) {g : V ⟶ U} {h : W ⟶ U}
+    (hh : k ≫ g = h) {n : ℕ} (a : Fin n → R.obj (op V)) (z : Fin n → P.obj (op U)) :
+    P.map k.op (∑ i, a i • P.map g.op (z i)) = ∑ i, R.map k.op (a i) • P.map h.op (z i) :=
+  (map_sum_smul k.op a _).trans (Finset.sum_congr rfl fun i _ ↦ congrArg (R.map k.op (a i) • ·)
+    ((map_comp_apply P g.op k.op (z i)).symm.trans
+      (P.congr_map_apply (by rw [← op_comp, hh]) (z i))))
+
 /-- A morphism of presheaves of modules maps a linear combination of restrictions to the linear
 combination of the restrictions of the images. -/
-private theorem hom_app_sum_smul_map {P Q : PresheafOfModules.{m} R} (φ : P ⟶ Q) {X Y : Cᵒᵖ}
+lemma hom_app_sum_smul_map {P Q : PresheafOfModules.{m} R} (φ : P ⟶ Q) {X Y : Cᵒᵖ}
     (h : X ⟶ Y) {n : ℕ} (a : Fin n → R.obj Y) (z : Fin n → P.obj X) :
     Hom.app φ Y (∑ i, a i • P.map h (z i)) = ∑ i, a i • Q.map h (Hom.app φ X (z i)) := by
   refine (map_sum (ConcreteCategory.hom (Hom.app φ Y)) (fun i => a i • P.map h (z i))
@@ -202,9 +132,26 @@ theorem generates_of_iso {P Q : PresheafOfModules.{m} R} (e : P ≅ Q) {U : C} {
   exact congrArg (fun z => Q.map g.op z)
     (congrArg (fun z : Q ⟶ Q => Hom.app z (op V) t) e.inv_hom_id)
 
-/-- Generation by finitely many sections may be checked after passing to a further covering: if
-every section is, locally, locally a linear combination of the given family, then the family
-generates.  The two coverings are composed by `CategoryTheory.Sieve.bind`. -/
+/-- A section is locally a combination of a finite family if its restrictions along a covering are.
+-/
+theorem exists_cover_comb_of_bind
+    {M : PresheafOfModules.{m} R} {U V : C} {n : ℕ}
+    (s : Fin n → M.obj (op U)) (f : V ⟶ U) (t : M.obj (op V))
+    {S₀ : Sieve V} (hS₀ : S₀ ∈ J V)
+    (h : ∀ (W : C) (g : W ⟶ V), S₀ g → ∃ T : Sieve W, T ∈ J W ∧
+      ∀ (Z : C) (k : Z ⟶ W), T k → ∃ a : Fin n → R.obj (op Z),
+        ∑ i, a i • M.restrictₛₗ ((k ≫ g) ≫ f).op (s i) = M.restrictₛₗ (k ≫ g).op t) :
+    ∃ T : Sieve V, T ∈ J V ∧ ∀ (W : C) (g : W ⟶ V), T g → ∃ a : Fin n → R.obj (op W),
+      ∑ i, a i • M.restrictₛₗ (g ≫ f).op (s i) = M.restrictₛₗ g.op t := by
+  classical
+  choose T hT hTgen using h
+  refine ⟨Sieve.bind S₀.arrows (fun Y g hg => T Y g hg),
+    J.bind_covering hS₀ (fun _ _ hg => hT _ _ hg), ?_⟩
+  rintro W g ⟨Y, g₁, g₂, hg₂, hg₁, rfl⟩
+  exact hTgen Y g₂ hg₂ W g₁ hg₁
+
+/-- A finite family of sections generates if every section is locally a combination of sections that
+are locally combinations of the family. -/
 theorem generates_of_bind {P : PresheafOfModules.{m} R} {Y : C} {n : ℕ}
     (x : Fin n → P.obj (op Y))
     (h : ∀ (V : C) (f : V ⟶ Y) (t : P.obj (op V)), ∃ S : Sieve V, S ∈ J V ∧
@@ -214,23 +161,20 @@ theorem generates_of_bind {P : PresheafOfModules.{m} R} {Y : C} {n : ℕ}
     Generates J P x := by
   intro V f t
   obtain ⟨S, hS, hST⟩ := h V f t
-  choose T hT hTa using hST
-  refine ⟨_, J.bind_covering hS (fun W g hg => hT W g hg), ?_⟩
-  rintro Z k ⟨W, k', g, hg, hk', rfl⟩
-  exact hTa W g hg Z k' hk'
+  exact exists_cover_comb_of_bind x f t hS hST
 
-/-- The sectionwise finite-type condition may be tested on any family covering the final object,
-indexed in any universe: the index type is shrunk to the subtype of those objects of the site
-which carry finitely many generating sections. -/
-theorem presheaf_isFiniteType_of_coversTop {P : PresheafOfModules.{m} R} {ι : Type*}
-    (U : ι → C) (hU : J.CoversTop U)
-    (h : ∀ i, ∃ (n : ℕ) (x : Fin n → P.obj (op (U i))), Generates J P x) :
-    PresheafOfModules.IsFiniteType J P := by
-  refine ⟨{ Y : C // ∃ (n : ℕ) (x : Fin n → P.obj (op Y)), Generates J P x },
-    Subtype.val, fun Y => ?_, fun Y => Y.2⟩
-  refine J.superset_covering (fun Z f hf => ?_) (hU Y)
-  obtain ⟨i, ⟨hi⟩⟩ := (Sieve.mem_ofObjects_iff _ f).1 hf
-  exact (Sieve.mem_ofObjects_iff _ f).2 ⟨⟨U i, h i⟩, ⟨hi⟩⟩
+/-- A presheaf of modules is of finite type if it is generated by finitely many sections over each
+member of a family of objects that covers the site. -/
+theorem isFiniteType_presheaf_of_coversTop {M : PresheafOfModules.{m} R}
+    {I : Type*} (U : I → C) (hU : J.CoversTop U)
+    (hgen : ∀ i, ∃ (n : ℕ) (s : Fin n → M.obj (op (U i))), PresheafOfModules.Generates J M s) :
+    PresheafOfModules.IsFiniteType J M := by
+  refine ⟨⟨Set.range U, fun t => t.1, fun Z ↦ J.superset_covering (fun Y f hf ↦ ?_) (hU Z), ?_⟩⟩
+  · rw [Sieve.mem_ofObjects_iff] at hf ⊢
+    obtain ⟨i, ⟨g⟩⟩ := hf
+    exact ⟨⟨U i, ⟨i, rfl⟩⟩, ⟨g⟩⟩
+  · rintro ⟨x, i, rfl⟩
+    exact hgen i
 
 /-- The sectionwise finite-type condition transports along an isomorphism of presheaves of
 modules. -/
@@ -261,9 +205,8 @@ variable {M N : SheafOfModules.{m} R} (φ : M ⟶ N) {A : C} {n : ℕ}
 noncomputable abbrev imageSections : Fin n → N.val.obj (op A) :=
   fun i => Hom.app φ.val (op A) (s i)
 
-/-- A relation among the images of `s` over an object `Z` of the slice site at `A` gives a
-section of the kernel of `φ` over `Z.left`: the corresponding linear combination of the
-restrictions of `s`, which `φ` kills precisely because the coefficients are a relation. -/
+/-- The section of the kernel of `φ` over `Z.left` of a relation between the images of the sections
+`s` over `Z`. -/
 noncomputable def kerSectionOfRelation (Z : Over A)
     (ρ : (relations N.val (imageSections φ s)).obj (op Z)) :
     (_root_.SheafOfModules.kerObj φ).val.obj (op Z.left) :=
@@ -280,15 +223,42 @@ noncomputable def kerSectionOfRelation (Z : Over A)
     rw [LinearMap.mem_ker, Fintype.linearCombination_apply] at hp
     exact hp⟩
 
-/-- **The local step of Stacks 01BY (2) on a site.**  If `s` is a finite family of sections
-generating `M` over `A`, and `r` is a finite family of relations among the images of `s`
-generating the relations over an object `Z` of the slice site at `A`, then the associated
-combinations `kerSectionOfRelation φ s Z (r j)` generate the kernel of `φ` over `Z.left`.
+omit φ in
+/-- The coefficients of a linear combination of restrictions of relations. -/
+theorem sum_mul_map_relations {P : PresheafOfModules.{m} R.obj} {n p : ℕ} (s : Fin n → P.obj (op A))
+    {V W : Over A} (θ : W ⟶ V) (r : Fin p → (relations P s).obj (op V))
+    (c : Fin p → R.obj.obj (op W.left)) {x : (relations P s).obj (op W)}
+    (h : ∑ j, c j • (relations P s).restrictₛₗ θ.op (r j) = x) (i : Fin n) :
+    ∑ j, c j * R.obj.map θ.left.op ((r j).val i) = x.val i :=
+  (coe_sum_smul_apply c (fun j ↦ (relations P s).restrictₛₗ θ.op (r j)) i).symm.trans
+    (congrFun (congrArg Subtype.val h) i)
 
-A section `τ` of the kernel over an object `V` above `Z.left` is, on a covering of `V`, a
-combination `∑ aᵢ · sᵢ`; applying `φ` shows that the coefficient tuple `a` is a relation among
-the images of `s`, so on a further covering it is a combination `∑ cⱼ · rⱼ`, and then
-`∑ cⱼ · kerSectionOfRelation φ s Z (r j)` restricts to `τ`. -/
+/-- The restriction of the section of the kernel of `φ` of a relation. -/
+private theorem coe_restrict_kerSectionOfRelation {Z : Over A}
+    (ρ : (relations N.val (imageSections φ s)).obj (op Z)) {Y : C} (h : Y ⟶ Z.left) {h' : Y ⟶ A}
+    (hh : h ≫ Z.hom = h') :
+    Subtype.val ((_root_.SheafOfModules.kerObj φ).val.restrictₛₗ h.op
+        (kerSectionOfRelation φ s Z ρ)) =
+      ∑ i, R.obj.map h.op (ρ.val i) • M.val.map h'.op (s i) :=
+  map_sum_smul_map M.val h hh (fun i ↦ ρ.val i) s
+
+/-- If a linear combination of restrictions of the sections `s` lies in the kernel of `φ`, then its
+coefficients are a relation between the images of the sections. -/
+private theorem mem_ker_of_sum_smul_eq {V W : C}
+    (τ : (_root_.SheafOfModules.kerObj φ).val.obj (op V))
+    (g : W ⟶ V) (h : W ⟶ A) (a : Fin n → R.obj.obj (op W))
+    (ha : ∑ i, a i • M.val.map h.op (s i) = M.val.map g.op τ.val) :
+    a ∈ LinearMap.ker (Fintype.linearCombination (R.obj.obj (op W))
+      (fun i ↦ N.val.restrictₛₗ h.op (imageSections φ s i))) := by
+  have hτ : Hom.app φ.val (op V) τ.val = 0 := τ.2
+  rw [LinearMap.mem_ker, Fintype.linearCombination_apply]
+  refine (hom_app_sum_smul_map φ.val h.op a s).symm.trans
+    ((congrArg (Hom.app φ.val (op W)) ha).trans ((naturality_apply φ.val g.op τ.val).trans ?_))
+  rw [hτ]
+  exact map_zero _
+
+/-- If the sections `s` generate `M` over `A` and the relations `r j` generate the relations between
+their images over `Z`, then the sections of the `r j` generate the kernel of `φ` over `Z.left`. -/
 theorem generates_kerSectionOfRelation (hs : Generates J M.val s)
     {Z : Over A} {p : ℕ}
     (r : Fin p → (relations N.val (imageSections φ s)).obj (op Z))
@@ -299,89 +269,27 @@ theorem generates_kerSectionOfRelation (hs : Generates J M.val s)
   obtain ⟨S, hS, hA⟩ := hs V (f ≫ Z.hom) τ.val
   refine ⟨S, hS, fun W g hg => ?_⟩
   obtain ⟨a, ha⟩ := hA W g hg
-  have hrel : a ∈ LinearMap.ker (Fintype.linearCombination (R.obj.obj (op W))
-      (fun i => N.val.restrictₛₗ (g ≫ f ≫ Z.hom).op (imageSections φ s i))) := by
-    rw [LinearMap.mem_ker, Fintype.linearCombination_apply]
-    have hL : Hom.app φ.val (op W) (∑ i, a i • M.val.map (g ≫ f ≫ Z.hom).op (s i))
-        = ∑ i, a i • N.val.map (g ≫ f ≫ Z.hom).op (imageSections φ s i) :=
-      hom_app_sum_smul_map φ.val (g ≫ f ≫ Z.hom).op a s
-    have hR : Hom.app φ.val (op W) (M.val.map g.op τ.val) = 0 :=
-      (naturality_apply φ.val g.op τ.val).trans
-        (by rw [show Hom.app φ.val (op V) τ.val = 0 from τ.2]; exact map_zero _)
-    exact hL.symm.trans ((congrArg (fun z => Hom.app φ.val (op W) z) ha).trans hR)
   let W' : Over A := Over.mk (g ≫ f ≫ Z.hom)
-  let ρ : (relations N.val (imageSections φ s)).obj (op W') := ⟨a, hrel⟩
+  let ρ : (relations N.val (imageSections φ s)).obj (op W') :=
+    ⟨a, mem_ker_of_sum_smul_eq φ s τ g _ a ha⟩
   let θ : W' ⟶ Z := Over.homMk (g ≫ f) (Category.assoc g f Z.hom)
   obtain ⟨S₂, hS₂, hB⟩ := hr W' θ ρ
   refine ⟨Sieve.overEquiv W' S₂, (J.mem_over_iff S₂).1 hS₂, fun Z' k hk => ?_⟩
   let κ : Over.mk (k ≫ W'.hom) ⟶ W' := Over.homMk k rfl
   obtain ⟨c, hc⟩ := hB (Over.mk (k ≫ W'.hom)) κ ((Sieve.overEquiv_iff S₂ k).1 hk)
-  refine ⟨c, ?_⟩
-  let c' : Fin p → R.obj.obj (op Z') := fun j => c j
-  have key : ∀ i, (∑ j, c' j * R.obj.map (k ≫ g ≫ f).op ((r j).val i))
-      = R.obj.map k.op (a i) := fun i =>
-    (Finset.sum_congr rfl (fun j (_ : j ∈ Finset.univ) =>
-      congrArg (fun z => c' j * z)
-        (relations_map_apply_val (imageSections φ s) (κ ≫ θ) (r j) i).symm)).trans
-      ((coe_sum_smul_apply c' _ i).symm.trans ((congrFun (Subtype.ext_iff.1 hc) i).trans
-        (relations_map_apply_val (imageSections φ s) κ ρ i)))
-  have key' : ∀ i, (∑ j, c' j * R.obj.map ((k ≫ g) ≫ f).op ((r j).val i))
-      = R.obj.map k.op (a i) := by
-    intro i
+  let c' : Fin p → R.obj.obj (op Z') := c
+  have key (i : Fin n) : ∑ j, c' j * R.obj.map ((k ≫ g) ≫ f).op ((r j).val i) =
+      R.obj.map k.op (a i) := by
     rw [Category.assoc]
-    exact key i
-  have e1 : ∀ (Y : C) (h : Y ⟶ Z.left) (h' : Y ⟶ A) (_ : h ≫ Z.hom = h')
-      (ρ' : (relations N.val (imageSections φ s)).obj (op Z)),
-      Subtype.val ((_root_.SheafOfModules.kerObj φ).val.restrictₛₗ h.op
-          (kerSectionOfRelation φ s Z ρ'))
-        = ∑ i, R.obj.map h.op (ρ'.val i) • M.val.map h'.op (s i) := by
-    intro Y h h' hh ρ'
-    subst hh
-    change M.val.map h.op (∑ i, ρ'.val i • M.val.map Z.hom.op (s i)) = _
-    refine (map_sum_smul h.op (fun i => ρ'.val i)
-      (fun i => M.val.map Z.hom.op (s i))).trans ?_
-    exact Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) =>
-      congrArg (fun z => R.obj.map h.op (ρ'.val i) • z)
-        ((map_comp_apply M.val Z.hom.op h.op (s i)).symm.trans
-          (M.val.congr_map_apply (by simp only [← op_comp]) (s i))))
-  refine Subtype.ext ?_
-  have st1 : Subtype.val (∑ j, c j • (_root_.SheafOfModules.kerObj φ).val.restrictₛₗ
-          ((k ≫ g) ≫ f).op (kerSectionOfRelation φ s Z (r j)))
-      = ∑ j, c' j • Subtype.val ((_root_.SheafOfModules.kerObj φ).val.restrictₛₗ
-          ((k ≫ g) ≫ f).op (kerSectionOfRelation φ s Z (r j))) :=
-    coe_sum_smul c' (fun j => (_root_.SheafOfModules.kerObj φ).val.restrictₛₗ ((k ≫ g) ≫ f).op
-      (kerSectionOfRelation φ s Z (r j)))
-  have st2 : ∑ j, c' j • Subtype.val ((_root_.SheafOfModules.kerObj φ).val.restrictₛₗ
-          ((k ≫ g) ≫ f).op (kerSectionOfRelation φ s Z (r j)))
-      = ∑ j, c' j • (∑ i, R.obj.map ((k ≫ g) ≫ f).op ((r j).val i) •
-          M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i)) :=
-    Finset.sum_congr rfl (fun j (_ : j ∈ Finset.univ) =>
-      congrArg (fun z => c' j • z) (e1 Z' ((k ≫ g) ≫ f) (k ≫ g ≫ f ≫ Z.hom)
-        (by simp only [Category.assoc]) (r j)))
-  have st3 : ∑ j, c' j • (∑ i, R.obj.map ((k ≫ g) ≫ f).op ((r j).val i) •
-          M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i))
-      = ∑ i, (∑ j, c' j * R.obj.map ((k ≫ g) ≫ f).op ((r j).val i)) •
-          M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i) :=
-    sum_smul_sum_smul_of_fin c' (fun j i => R.obj.map ((k ≫ g) ≫ f).op ((r j).val i))
-      (fun i => M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i))
-  have st4 : ∑ i, (∑ j, c' j * R.obj.map ((k ≫ g) ≫ f).op ((r j).val i)) •
-          M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i)
-      = ∑ i, R.obj.map k.op (a i) • M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i) :=
-    Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) =>
-      congrArg (fun z => z • M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i)) (key' i))
-  have st5 : M.val.map k.op (∑ i, a i • M.val.map (g ≫ f ≫ Z.hom).op (s i))
-      = ∑ i, R.obj.map k.op (a i) • M.val.map (k ≫ g ≫ f ≫ Z.hom).op (s i) :=
-    (map_sum_smul k.op a (fun i => M.val.map (g ≫ f ≫ Z.hom).op (s i))).trans
-      (Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) =>
-        congrArg (fun z => R.obj.map k.op (a i) • z)
-          ((map_comp_apply M.val (g ≫ f ≫ Z.hom).op k.op (s i)).symm.trans
-            (M.val.congr_map_apply (by simp only [← op_comp]) (s i)))))
-  have st6 : M.val.map k.op (∑ i, a i • M.val.map (g ≫ f ≫ Z.hom).op (s i))
-      = Subtype.val ((_root_.SheafOfModules.kerObj φ).val.restrictₛₗ (k ≫ g).op τ) :=
-    (congrArg (fun z => M.val.map k.op z) ha).trans
-      ((map_comp_apply M.val g.op k.op τ.val).symm.trans
-        (M.val.congr_map_apply (by simp only [← op_comp]) τ.val))
-  exact st1.trans (st2.trans (st3.trans (st4.trans (st5.symm.trans st6))))
+    exact sum_mul_map_relations (imageSections φ s) (κ ≫ θ) r c hc i
+  refine ⟨c', Subtype.ext ?_⟩
+  refine ((coe_sum_smul c' _).trans (Finset.sum_congr rfl fun j _ ↦ congrArg (c' j • ·)
+    (coe_restrict_kerSectionOfRelation φ s (r j) ((k ≫ g) ≫ f) (h' := k ≫ g ≫ f ≫ Z.hom)
+      (by simp only [Category.assoc])))).trans ?_
+  refine ((sum_smul_sum_smul_of_fin c' _ _).trans
+    (Finset.sum_congr rfl fun i _ ↦ congrArg (· • _) (key i))).trans ?_
+  exact (map_sum_smul_map M.val k rfl a s).symm.trans ((congrArg (M.val.map k.op) ha).trans
+    (map_comp_apply M.val g.op k.op τ.val).symm)
 
 end Kernel
 
@@ -391,14 +299,7 @@ section Subobject
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- A monomorphism of sheaves of modules is injective on sections. -/
-lemma injective_val_of_mono {K M : SheafOfModules.{m} R} (ι : K ⟶ M) [Mono ι] (X : Cᵒᵖ) :
-    Function.Injective (Hom.app ι.val X) :=
-  PresheafOfModules.injective_of_mono ((_root_.SheafOfModules.forget R).map ι) X
-
-/-- The relations among a finite family of sections of a subobject are the relations among their
-images: the two are the same submodule of a finite product of copies of the ring, because the
-inclusion is injective on sections. -/
+/-- The relations between sections of a subsheaf are the relations between their images. -/
 noncomputable def relationsIsoOfInjective {K M : SheafOfModules.{m} R} (ι : K ⟶ M)
     (hι : ∀ X, Function.Injective (Hom.app ι.val X))
     {U : C} {n : ℕ} (x : Fin n → K.val.obj (op U)) :
@@ -422,9 +323,7 @@ noncomputable def relationsIsoOfInjective {K M : SheafOfModules.{m} R} (ι : K �
     ext c
     exact Subtype.ext rfl
 
-/-- **Stacks 01BY (1) on a site.**  A sheaf of modules of finite type which is a subobject of a
-coherent sheaf of modules is coherent: the relations among a finite family of its sections are
-the relations among their images, which are of finite type by coherence of the ambient sheaf. -/
+/-- A subsheaf of finite type of a coherent sheaf of modules is coherent. -/
 theorem isCoherentOnSite_of_injective {K M : SheafOfModules.{m} R} (ι : K ⟶ M)
     (hι : ∀ X, Function.Injective (Hom.app ι.val X))
     (hK : PresheafOfModules.IsFiniteType J K.val) (hM : IsCoherentOnSite M) :
@@ -433,23 +332,28 @@ theorem isCoherentOnSite_of_injective {K M : SheafOfModules.{m} R} (ι : K ⟶ M
     presheaf_isFiniteType_of_iso (relationsIsoOfInjective ι hι x).symm
       (hM.kernel_isFiniteType U n (fun i => Hom.app ι.val (op U) (x i)))
 
+/-- A subsheaf of finite type of a coherent sheaf of modules on a site is coherent. -/
+theorem isCoherentOnSite_of_mono {M N : SheafOfModules.{m} R} (ι : M ⟶ N) [Mono ι]
+    (hN : IsCoherentOnSite N) (hM : PresheafOfModules.IsFiniteType J M.val) :
+    IsCoherentOnSite M :=
+  isCoherentOnSite_of_injective ι (DCAG.SheafOfModules.injective_app_of_mono ι) hM hN
+
 /-- Coherence on a site is invariant under isomorphism. -/
 theorem isCoherentOnSite_of_iso {M N : SheafOfModules.{m} R} (e : M ≅ N)
     (hM : IsCoherentOnSite M) : IsCoherentOnSite N :=
-  isCoherentOnSite_of_injective e.inv (injective_val_of_mono e.inv)
+  isCoherentOnSite_of_injective e.inv (DCAG.SheafOfModules.injective_app_of_mono e.inv)
     (presheaf_isFiniteType_of_iso ((_root_.SheafOfModules.forget R).mapIso e) hM.isFiniteType) hM
 
 end Subobject
 
-/-! ### Stacks 01BY, parts (2) and (3) for kernels, on a site -/
+/-! ### Kernels -/
 
 section Main
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- **Stacks 01BY (2) on a site.**  The kernel of a morphism from a sheaf of modules of finite
-type to a coherent sheaf of modules is of finite type.  Both conditions are the sectionwise ones
-used by `SheafOfModules.IsCoherentOnSite`, and the kernel is the sectionwise kernel. -/
+/-- The kernel of a morphism from a sheaf of modules of finite type to a coherent sheaf of modules
+is of finite type. -/
 theorem isFiniteType_kerObj_of_isCoherentOnSite {M N : SheafOfModules.{m} R}
     (hM : PresheafOfModules.IsFiniteType J M.val) (hN : IsCoherentOnSite N) (φ : M ⟶ N) :
     PresheafOfModules.IsFiniteType J (_root_.SheafOfModules.kerObj φ).val := by
@@ -458,24 +362,21 @@ theorem isFiniteType_kerObj_of_isCoherentOnSite {M N : SheafOfModules.{m} R}
   choose I' Zc hZc hgen' using fun i =>
     (hN.kernel_isFiniteType (A i) (n i) (imageSections φ (s i))).exists_generators
   choose q r hr using hgen'
-  exact presheaf_isFiniteType_of_coversTop
-    (ι := (i : I) × I' i) (fun ij => (Zc ij.1 ij.2).left) (hA.over hZc) (fun ij =>
+  exact isFiniteType_presheaf_of_coversTop
+    (I := (i : I) × I' i) (fun ij => (Zc ij.1 ij.2).left) (hA.over hZc) (fun ij =>
       ⟨q ij.1 ij.2, _, generates_kerSectionOfRelation φ (s ij.1) (hs ij.1)
         (r ij.1 ij.2) (hr ij.1 ij.2)⟩)
 
-/-- **Stacks 01BY (3), kernels, on a site.**  The sectionwise kernel of a morphism of coherent
-sheaves of modules is coherent: it is of finite type by part (2) and it is a subobject of the
-coherent source, so part (1) applies. -/
+/-- The kernel of a morphism of coherent sheaves of modules, formed on sections, is coherent. -/
 @[ega "0 5.3.4" "more general"]
 theorem isCoherentOnSite_kerObj {M N : SheafOfModules.{m} R} (hM : IsCoherentOnSite M)
     (hN : IsCoherentOnSite N) (φ : M ⟶ N) :
     IsCoherentOnSite (_root_.SheafOfModules.kerObj φ) :=
   isCoherentOnSite_of_injective (_root_.SheafOfModules.kerIota φ)
-    (injective_val_of_mono (_root_.SheafOfModules.kerIota φ))
+    (DCAG.SheafOfModules.injective_app_of_mono (_root_.SheafOfModules.kerIota φ))
     (isFiniteType_kerObj_of_isCoherentOnSite hM.isFiniteType hN φ) hM
 
-/-- **Stacks 01BY (3), kernels, on a site**, for the kernel formed in the category of sheaves of
-modules. -/
+/-- The kernel of a morphism of coherent sheaves of modules is coherent. -/
 theorem isCoherentOnSite_kernel {M N : SheafOfModules.{m} R} (hM : IsCoherentOnSite M)
     (hN : IsCoherentOnSite N) (φ : M ⟶ N) : IsCoherentOnSite (kernel φ) :=
   isCoherentOnSite_of_iso (kernelIsoKerObj φ).symm (isCoherentOnSite_kerObj hM hN φ)

@@ -2,85 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjTwistTensorPowDegreeOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCoherence
+public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.AffineSectionBasis
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenSections
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistTensorPow
 public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.ZeroTwist
-public import SchemeTheory.PropertiesOfSchemes.AmpleProjOpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
 
 /-!
 # The tensor powers of `𝒪_{U_d}(d)` are the divisible twists
 
-Let `S = ⨁_{k ≥ 0} 𝒮 k` be a graded ring, `X = Proj 𝒮`, and let `U_d = ⋃_{f ∈ 𝒮 d} D₊(f)` be the
-degree `d` open of Stacks Tag 01N5. On `U_d` every twist `𝒪(dn)` is invertible and every
-multiplication map `𝒪(dn) ⊗ 𝒪(dm) ⟶ 𝒪(d(n + m))` restricts to an isomorphism — both clauses of
-`DCAG.AlgebraicGeometry.ProjDegreeOpenSections.isGoodOpen_degreeOpen`, with no
-quasi-compactness hypothesis. This file assembles those canonical multiplication isomorphisms
-into the family
+Let `S = ⨁_{k ≥ 0} 𝒮 k` be a graded ring, `X = Proj 𝒮`, and let `U_d = ⋃_{f ∈ 𝒮 d} D₊(f)`. The
+multiplication maps `𝒪(dn) ⊗ 𝒪(dm) ⟶ 𝒪(d(n + m))` restrict to isomorphisms on `U_d`, and give by
+induction on `n` the isomorphisms
 
-`𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(dn)`,
-
-by induction on `n`, and records that the induction step **is** the multiplication isomorphism:
-the comparison in degree `n + 1` is the comparison in degree `n` tensored with the identity,
-followed by the canonical multiplication. Nothing is chosen.
+`𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(dn)`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twist` — the twist `𝒪(c)` of `Proj 𝒮`
-  restricted to `U_d`, at the spelling
-  `DCAG.AlgebraicGeometry.CommonDegreeTwist.restrictedTwist`.
-* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twistMulIso` — **the canonical
-  multiplication isomorphism** `𝒪_{U_d}(dn) ⊗ 𝒪_{U_d}(dm) ≅ 𝒪_{U_d}(d(n + m))`, for arbitrary
-  integers `n` and `m`.
-* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twistZeroIsoUnit` — `𝒪_{U_d}(0) ≅ 𝒪`.
-* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta` — **the family
-  `𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(dn)`**, and
-  `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.thetaNat`, the same with the twist
-  degree spelled `(n * d : ℕ)` as the `d`-th Veronese section ring spells it.
+* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twist`: The twist `𝒪(c)` of `Proj 𝒮`,
+  restricted to the degree `d` open `U_d`.
+* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twistMulIso`: The multiplication isomorphism
+  `𝒪_{U_d}(dn) ⊗ 𝒪_{U_d}(dm) ≅ 𝒪_{U_d}(d(n + m))`, for all integers `n` and `m`.
+* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twistZeroIsoUnit`: The canonical isomorphism
+  `𝒪_{U_d}(0) ≅ 𝒪_{U_d}`.
+* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta`: The isomorphisms `𝒪_{U_d}(d)^{⊗ n} ≅
+  𝒪_{U_d}(dn)`, by induction on `n`: the one in degree `n + 1` is the one in degree `n` tensored
+  with `𝒪_{U_d}(d)`, followed by the multiplication.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.isInvertibleModule_twist` and
   `isIso_twistMul` — the two clauses of goodness of `U_d`, read at the spellings the tensor-power
-  calculus and Stacks Tag 01CD are stated in.
-* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta_succ` — **the recursion, as an
-  equation of morphisms.** The comparison in degree `n + 1` factors through the comparison in
-  degree `n` and the canonical multiplication isomorphism at `(dn, d)`, the splitting of the
-  tensor power being `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.thetaStep`.
-* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta_mul_one` — **multiplicativity of
-  the family in the last variable**: the square relating the addition law of the tensor powers at
-  `(n, 1)` to the canonical multiplication at `(dn, d)` commutes.
-
-## Implementation notes
-
-The family is a `def` assembled from the canonical multiplication isomorphisms, so the recursion
-is the equation `theta_succ`, which holds by `rfl`, and `theta_mul_one` follows from it by
-cancelling one isomorphism against its inverse. Compatibility with the multiplication in the
-bidegree `(n, 1)` is therefore how the comparison is built, not something it has to be checked
-against; a degreewise choice of isomorphisms would have no such property.
-
-`twistZeroIsoUnit` is the pullback of
-`DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit` — the canonical
-`𝒪(0) ≅ 𝒪` on `Proj 𝒮`, which is `HomogeneousLocalization.val` at every point by
-`twistingSheafZeroIsoUnit_inv_apply` — followed by the structure-sheaf comparison
-`DCAG.PullbackTensorCoherence.pullbackUnitComparison` of Stacks Tag 01CD, whose formula is
-`pullbackUnitComparison_pullbackUnit`. So the unit laws of the twist multiplication, which are
-stated for that very `𝒪(0) ≅ 𝒪`, apply to `theta 𝒮 d 0`.
-
-The degree of the twist is spelled `(d : ℤ) * n` with an integer `n`, because that is the
-spelling both clauses of goodness are stated in. `thetaNat` converts to the natural-number
-spelling `(n * d : ℕ)` of the Veronese section ring by a single `eqToIso`.
-
-The two sheaf tensor products on `Proj 𝒮` — the source of
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap` is
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf` while
-`DCAG.RelativeVeryAmple.pullbackTensorModulesIso` is stated over
-`DCAG.SheafOfModules.TensorSheafification.tensorSheaf` — are the same object, and the
-isomorphisms are composed across them directly.
+  calculus and Stacks Tag 01CD are stated in.: the twists `𝒪(dn)` are invertible on `U_d`, and their
+  multiplication maps are isomorphisms.
+* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta_succ`: The isomorphism in degree `n +
+  1` is the one in degree `n` tensored with `twistOneIso`, preceded by the inverse of the addition
+  law of the tensor powers and followed by the multiplication.
+* `DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.theta_mul_one`: The addition law of the
+  tensor powers at `(n, 1)`, followed by the isomorphism in degree `n + 1`, is the tensor product of
+  those in degrees `n` and `1` followed by the multiplication at `(dn, d)`.
 
 ## References
 
@@ -115,8 +85,7 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 abbrev twist (c : ℤ) : (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme.Modules :=
   restrictedTwist 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d) c
 
-/-- **The invertibility clause of goodness of `U_d`**, at the spelling the tensor-power calculus
-uses: every `d`-divisible twist restricts to an invertible module on `U_d`. -/
+/-- Every twist `𝒪(dn)` is invertible on `U_d`. -/
 theorem isInvertibleModule_twist (n : ℤ) :
     IsInvertibleModule (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme
       (twist 𝒮 d ((d : ℤ) * n)) :=
@@ -141,9 +110,7 @@ instance isInvertibleModule_twist_zero :
   have h := isInvertibleModule_twist 𝒮 d 0
   rwa [mul_zero] at h
 
-/-- **The multiplication clause of goodness of `U_d`**, at the spelling Stacks Tag 01CD is stated
-in: the canonical multiplication map between two `d`-divisible twists becomes an isomorphism
-after restriction to `U_d`. -/
+/-- The multiplication map of two twists `𝒪(dn)` and `𝒪(dm)` is an isomorphism on `U_d`. -/
 theorem isIso_twistMul (n m : ℤ) :
     IsIso ((modulePullback (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).ι.toLRSHom.toShHom).map
       (twistMultiplicationMap 𝒮 ((d : ℤ) * n) ((d : ℤ) * m))) :=
@@ -152,10 +119,8 @@ theorem isIso_twistMul (n m : ℤ) :
     (twistMultiplicationMap 𝒮 ((d : ℤ) * n) ((d : ℤ) * m))).mp
     ((ProjDegreeOpenSections.isGoodOpen_degreeOpen 𝒮 d).2 n m)
 
-/-- **The canonical multiplication isomorphism on `U_d`**,
-`𝒪_{U_d}(dn) ⊗ 𝒪_{U_d}(dm) ≅ 𝒪_{U_d}(d(n + m))`, in every pair of integer degrees: Stacks Tag
-01CD commutes the restriction past the tensor product, and the canonical multiplication map of
-Stacks Tag 01MO is an isomorphism on `U_d`. -/
+/-- The multiplication isomorphism `𝒪_{U_d}(dn) ⊗ 𝒪_{U_d}(dm) ≅ 𝒪_{U_d}(d(n + m))`, for all integers
+`n` and `m`. -/
 def twistMulIso (n m : ℤ) :
     tensorModules (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme (twist 𝒮 d ((d : ℤ) * n))
         (twist 𝒮 d ((d : ℤ) * m)) ≅
@@ -166,15 +131,7 @@ def twistMulIso (n m : ℤ) :
     eqToIso (congrArg (restrictedTwist 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d))
       (show (d : ℤ) * n + (d : ℤ) * m = (d : ℤ) * (n + m) from by ring))
 
-/-- **`𝒪_{U_d}(0) ≅ 𝒪_{U_d}`.** The zeroth twist of `Proj 𝒮` is the structure sheaf of `Proj 𝒮`,
-by `DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit`, and the pullback of the
-structure sheaf along the open immersion is the structure sheaf of `U_d`, by the comparison
-`DCAG.PullbackTensorCoherence.pullbackUnitComparison` of Stacks Tag 01CD.
-
-Both factors have a formula on local sections — the first is `HomogeneousLocalization.val` at
-every point, the second is the structure morphism of the open immersion — so this identification,
-unlike one obtained from the inverse object of the Picard group, can be composed with the unit
-laws of the twist multiplication. -/
+/-- The canonical isomorphism `𝒪_{U_d}(0) ≅ 𝒪_{U_d}`. -/
 def twistZeroIsoUnit :
     twist 𝒮 d 0 ≅ unitModule (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme :=
   (modulePullback (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).ι.toLRSHom.toShHom).mapIso
@@ -193,8 +150,8 @@ def twistOneIso :
     eqToIso (congrArg (restrictedTwist 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d))
       (show (d : ℤ) = (d : ℤ) * 1 from by ring))
 
-/-- The addition law of the tensor powers at `(n, 1)`, with the exponent of the target spelled
-as the natural number `n + 1`: `𝒪_{U_d}(d)^{⊗ n} ⊗ 𝒪_{U_d}(d)^{⊗ 1} ≅ 𝒪_{U_d}(d)^{⊗ (n+1)}`. -/
+/-- The isomorphism `𝒪_{U_d}(d)^{⊗ n} ⊗ 𝒪_{U_d}(d)^{⊗ 1} ≅ 𝒪_{U_d}(d)^{⊗ (n+1)}`, with the natural
+number `n + 1` as exponent. -/
 def thetaStep (n : ℕ) :
     tensorModules (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme
         (tensorPowModule (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme
@@ -208,12 +165,8 @@ def thetaStep (n : ℕ) :
     tensorPowModuleCongr (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme (twist 𝒮 d (d : ℤ))
       (show (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ) from by push_cast; ring)
 
-/-- **The coherent family `𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(dn)`**, by induction on `n`. The step
-splits `𝒪_{U_d}(d)^{⊗ (n+1)}` as `𝒪_{U_d}(d)^{⊗ n} ⊗ 𝒪_{U_d}(d)` by the addition law of Stacks
-Tag 01CU, rewrites the two factors by the comparison in degree `n` and by `twistOneIso`, and
-closes with the canonical multiplication isomorphism of
-`DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen.twistMulIso` at `(dn, d)`. Every step is
-canonical: nothing is chosen in any degree. -/
+/-- The isomorphisms `𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(dn)`, by induction on `n`: the one in degree `n +
+1` is the one in degree `n` tensored with `𝒪_{U_d}(d)`, followed by the multiplication. -/
 def theta : (n : ℕ) →
     tensorPowModule (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme (twist 𝒮 d (d : ℤ))
         (n : ℤ) ≅
@@ -234,10 +187,8 @@ def theta : (n : ℕ) →
         eqToIso (congrArg (restrictedTwist 𝒮 (AlgebraicGeometry.Proj.degreeOpen 𝒮 d))
           (show (d : ℤ) * ((n : ℤ) + 1) = (d : ℤ) * ((n + 1 : ℕ) : ℤ) from by push_cast; ring))
 
-/-- **The recursion defining the family, as an equation of isomorphisms.** In degree `n + 1` the
-comparison is the comparison in degree `n` tensored with `twistOneIso`, preceded by the inverse
-of the addition law of the tensor powers and followed by the canonical multiplication
-isomorphism. -/
+/-- The isomorphism in degree `n + 1` is the one in degree `n` tensored with `twistOneIso`, preceded
+by the inverse of the addition law of the tensor powers and followed by the multiplication. -/
 theorem theta_succ (n : ℕ) :
     theta 𝒮 d (n + 1) =
       (thetaStep 𝒮 d n).symm ≪≫
@@ -249,10 +200,9 @@ theorem theta_succ (n : ℕ) :
             by push_cast; ring)) :=
   rfl
 
-/-- **Multiplicativity of the family in the last variable.** The addition law of the tensor
-powers at `(n, 1)`, followed by the comparison in degree `n + 1`, is the comparison in degrees
-`n` and `1` on the two factors followed by the canonical multiplication isomorphism at
-`(dn, d)`: the recursion read as a commuting square. -/
+/-- The addition law of the tensor powers at `(n, 1)`, followed by the isomorphism in degree `n +
+1`, is the tensor product of those in degrees `n` and `1` followed by the multiplication at `(dn,
+d)`. -/
 theorem theta_mul_one (n : ℕ) :
     (thetaStep 𝒮 d n).hom ≫ (theta 𝒮 d (n + 1)).hom =
       (tensorModulesMapIso (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme
@@ -264,8 +214,7 @@ theorem theta_mul_one (n : ℕ) :
   rw [theta_succ]
   simp only [Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc, eqToIso.hom]
 
-/-- **The coherent family, with the twist degree spelled as the `d`-th Veronese section ring
-spells it**: `𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(nd)` with `nd` a natural number. -/
+/-- The isomorphisms `𝒪_{U_d}(d)^{⊗ n} ≅ 𝒪_{U_d}(nd)`, with `nd` a natural number. -/
 def thetaNat (n : ℕ) :
     tensorPowModule (AlgebraicGeometry.Proj.degreeOpen 𝒮 d).toScheme (twist 𝒮 d (d : ℤ))
         (n : ℤ) ≅
@@ -275,5 +224,3 @@ def thetaNat (n : ℕ) :
       (show (d : ℤ) * (n : ℤ) = ((n * d : ℕ) : ℤ) from by push_cast; ring))
 
 end DCAG.AlgebraicGeometry.ProjTwistTensorPowDegreeOpen
-
-end

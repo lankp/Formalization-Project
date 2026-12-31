@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/RelativeGluingOverBasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,68 +12,28 @@ public import Mathlib.AlgebraicGeometry.RelativeGluing
 /-!
 # Relative gluing of schemes over a basis of the topology of the base
 
-Let `S` be a scheme and `B` a basis for its topology. Suppose given, for every `U ∈ B`, a scheme
-`X U` over `U`, and for every inclusion `V ⊆ U` of members of `B` a morphism `ρ : X V ⟶ X U`
-over `S` which identifies `X V` with the part of `X U` lying over `V`, these morphisms being
-compatible with composition of inclusions. Then the `X U` glue: there is a scheme `X` over `S`,
-unique up to unique isomorphism over `S`, whose part over each `U ∈ B` is `X U` compatibly with
-the `ρ`.
-
-This is Stacks 01LH.
+Let `S` be a scheme and `B` a basis of its topology. Given a scheme `X U` over `U` for every `U ∈
+B`, and for `V ⊆ U` in `B` a morphism `X V ⟶ X U` which identifies `X V` with the part of `X U` over
+`V`, compatibly with composition of inclusions, there is a scheme over `S`, unique up to unique
+isomorphism, whose part over each `U ∈ B` is `X U`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.basisCover`: the open cover of `S` by the members of a basis of its
-  topology, directed by inclusion.
-* `AlgebraicGeometry.Scheme.BasisGluingData`: the gluing datum of Stacks 01LH — the family
-  `X U ⟶ U` together with the restriction morphisms and their two properties.
-* `AlgebraicGeometry.Scheme.BasisGluingData.Gluing`: a solution of the gluing problem posed by
-  such a datum: a scheme over `S` together with charts identifying its part over each `U ∈ B`
-  with `X U`.
+* `basisCover`: the open cover of `S` by the members of a basis `B` of its topology, indexed by `B`
+  itself.
+* `BasisGluingData`: a gluing datum over a basis `B` of the topology of `S` [Stacks, Tag 01LH]: a
+  scheme `obj U` over each `U ∈ B`, and for `V ⊆ U` in `B` a morphism `obj V ⟶ obj U` which
+  identifies `obj V` with the part of `obj U` over `V`, subject to the cocycle condition for `W ⊆ V
+  ⊆ U`.
+* `Gluing`: a solution of the gluing problem posed by `D`: a scheme over `S` with, for each `U ∈ B`,
+  a chart identifying `D.obj U` with the part lying over `U`, compatibly with the restriction
+  morphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.BasisGluingData.exists_isPullback_res_comp`: **Stacks 01LH,
-  existence.** The glued scheme exists.
-
-## Implementation notes
-
-The construction is not redone here: it is Mathlib's
-`AlgebraicGeometry.Scheme.Cover.RelativeGluingData`, which glues a family of schemes indexed by
-a *locally directed* open cover of `S` — a cover whose index type is a category, with transition
-maps along the morphisms, such that the pairwise fibre products of the cover are covered by its
-own members. What this file supplies is the translation between that presentation and the
-presentation of the source, together with the uniqueness clause, which Mathlib does not state.
-
-* The index category. A basis `B` of the topology of `S`, ordered by inclusion, is an open cover
-  of `S`: this is `AlgebraicGeometry.Scheme.basisCover`. The basis that Stacks 02W3 feeds to this
-  lemma is the affine opens, `AlgebraicGeometry.Scheme.isBasis_affineOpens`. It is locally
-  directed by
-  `AlgebraicGeometry.Scheme.Cover.LocallyDirected.ofIsBasisOpensRange`, whose hypothesis — that
-  the images of the members of the cover form a basis — holds by construction. The transition
-  map along `V ≤ U` is `AlgebraicGeometry.Scheme.homOfLE`.
-* The datum. Mathlib asks for a functor `B ⥤ Scheme` together with an *equifibered* natural
-  transformation to the cover, i.e. one all of whose naturality squares are Cartesian. The
-  functor is the family `X` with the restriction morphisms as its action on morphisms, so
-  functoriality is exactly the cocycle condition of the source together with `ρ^U_U = 𝟙`; and
-  the squares being Cartesian is exactly the condition that `ρ^U_V` identify `X V` with the part
-  of `X U` over `V`. The identity `ρ^U_U = 𝟙` is *not* assumed: the source does not assume it,
-  and it follows, since the Cartesian square for `U ≤ U` makes `ρ^U_U` a split epimorphism while
-  the cocycle condition makes it idempotent
-  (`AlgebraicGeometry.Scheme.BasisGluingData.res_self`).
-* The conclusion. Mathlib's `isPullback_natTrans_ι_toBase` says that `X U`, with its structure
-  morphism to `U` and its chart into the glued scheme, is the fibre product `X ×_S U`, which is
-  the assertion that the chart identifies `X U` with the part of the glued scheme over `U`; and
-  the compatibility of the charts with the restriction morphisms is naturality of the colimit
-  inclusions.
-* Uniqueness. The charts of a solution are open immersions, being base changes of the inclusions
-  of the members of `B`, and they cover the solution because `B` covers `S`; so they form an
-  open cover of it. That cover is again locally directed, this time *not* because its images
-  form a basis — the preimages of the members of `B` need not be a basis of the topology of the
-  glued scheme — but directly: two charts meet over the part lying above `U ⊓ V`, which is
-  covered by the members of `B` inside `U ⊓ V`. Morphisms out of a locally directed open cover
-  glue, so a solution receives a unique morphism to any other solution compatible with the
-  charts, and the two morphisms between two solutions are mutually inverse.
+* `exists_isPullback_res_comp`: a gluing datum over a basis of the topology of `S` has a solution: a
+  scheme `X` over `S` with charts identifying `D.obj U` with the part of `X` over `U`, compatibly
+  with the restriction morphisms.
 
 ## References
 
@@ -123,18 +84,17 @@ instance (B : Set S.Opens) (hB : Opens.IsBasis B) : (basisCover B hB).LocallyDir
     convert! hB
     simp [basisCover]
 
-/-- The transition morphism of `basisCover B hB` along `U ≤ V` is the inclusion
-`S.homOfLE h : U ⟶ V`. -/
+/-- The transition morphism of `basisCover B hB` along `U ≤ V` is the inclusion `S.homOfLE h : U ⟶
+V`. -/
 @[simp]
 lemma basisCover_trans (B : Set S.Opens) (hB : Opens.IsBasis B) {U V : B} (h : U ≤ V) :
     (basisCover B hB).trans (homOfLE h) = S.homOfLE h := rfl
 
 /-! ### The gluing datum -/
 
-/-- A gluing datum over a basis `B` of the topology of `S`, as in Stacks 01LH: a scheme `obj U`
-over each `U ∈ B`, and for each inclusion `V ⊆ U` of members of `B` a morphism
-`res : obj V ⟶ obj U` which identifies `obj V` with the part of `obj U` over `V`, subject to the
-cocycle condition for a chain `W ⊆ V ⊆ U`. -/
+/-- A gluing datum over a basis `B` of the topology of `S` [Stacks, Tag 01LH]: a scheme `obj U` over
+each `U ∈ B`, and for `V ⊆ U` in `B` a morphism `obj V ⟶ obj U` which identifies `obj V` with the
+part of `obj U` over `V`, subject to the cocycle condition for `W ⊆ V ⊆ U`. -/
 structure BasisGluingData (S : Scheme.{u}) (B : Set S.Opens) where
   /-- The scheme living over the member `U` of the basis. -/
   obj : B → Scheme.{u}
@@ -155,10 +115,7 @@ namespace BasisGluingData
 variable {B : Set S.Opens} (D : BasisGluingData S B)
 
 /-- The restriction morphism along the inclusion of a member of the basis into itself is the
-identity.
-
-This is not part of the datum: the Cartesian square for `U ⊆ U` makes `res` a split epimorphism
-and the cocycle condition makes it idempotent, which forces it to be the identity. -/
+identity. -/
 lemma res_self (U : B) (h : U.1 ≤ U.1) : D.res h = 𝟙 _ := by
   have hpb : IsPullback (D.res h) (D.proj U) (D.proj U) (𝟙 (U.1 : Scheme.{u})) :=
     S.homOfLE_rfl U.1 ▸ D.isPullback_res h
@@ -212,9 +169,8 @@ lemma res_comp_chart (hB : Opens.IsBasis B) {V U : B} (h : V.1 ≤ U.1) :
 
 /-! ### Solutions of the gluing problem -/
 
-/-- A solution of the gluing problem posed by a gluing datum `D` over a basis `B` of the topology
-of `S`: a scheme over `S` together with, for each `U ∈ B`, a chart identifying `D.obj U` with the
-part of it lying over `U`, compatibly with the restriction morphisms of `D`. -/
+/-- A solution of the gluing problem posed by `D`: a scheme over `S` with, for each `U ∈ B`, a chart
+identifying `D.obj U` with the part lying over `U`, compatibly with the restriction morphisms. -/
 structure Gluing where
   /-- The underlying scheme. -/
   base : Scheme.{u}
@@ -260,9 +216,8 @@ def cover (hB : Opens.IsBasis B) : G.base.OpenCover where
 /-- The index type of the cover of a solution by its charts is ordered by inclusion of opens. -/
 instance (hB : Opens.IsBasis B) : Preorder (G.cover hB).I₀ := inferInstanceAs <| Preorder B
 
-/-- Two charts of a solution meet over the part of the base lying in the intersection of the two
-corresponding members of the basis, which is covered by the members of the basis contained in
-that intersection. -/
+/-- A point of the intersection of two charts comes from the chart of a member of the basis
+contained in both. -/
 lemma exists_lift_res_eq (hB : Opens.IsBasis B) (i j : B)
     (x : (pullback (G.chart i) (G.chart j)).carrier) :
     ∃ (W : B) (h₁ : W.1 ≤ i.1) (h₂ : W.1 ≤ j.1) (y : D.obj W),
@@ -302,14 +257,14 @@ lemma hom_ext (hB : Opens.IsBasis B) {T : Scheme.{u}} {a b : G.base ⟶ T}
     (h : ∀ U : B, G.chart U ≫ a = G.chart U ≫ b) : a = b :=
   (G.cover hB).hom_ext a b h
 
-/-- The comparison morphism from one solution of a gluing problem to another, obtained by gluing
-the charts of the target along the cover of the source by its charts. -/
+/-- The comparison morphism from one solution of a gluing problem to another, obtained by gluing the
+charts of the target along the cover of the source by its charts. -/
 def desc (hB : Opens.IsBasis B) (G' : D.Gluing) : G.base ⟶ G'.base :=
   (G.cover hB).glueMorphismsOfLocallyDirected G'.chart
     fun {_ _} hij ↦ G'.res_comp_chart (leOfHom hij)
 
-/-- The comparison morphism `G.desc hB G'` carries each chart of `G` to the corresponding chart
-of `G'`. -/
+/-- The comparison morphism `G.desc hB G'` carries each chart of `G` to the corresponding chart of
+`G'`. -/
 @[reassoc (attr := simp)]
 lemma chart_comp_desc (hB : Opens.IsBasis B) (G' : D.Gluing) (U : B) :
     G.chart U ≫ G.desc hB G' = G'.chart U :=
@@ -332,8 +287,8 @@ def isoOfGluing (hB : Opens.IsBasis B) (G' : D.Gluing) : G.base ≅ G'.base wher
   inv_hom_id := G'.hom_ext hB fun U ↦ by
     rw [← Category.assoc, chart_comp_desc, chart_comp_desc, Category.comp_id]
 
-/-- Between two solutions of the same gluing problem there is exactly one isomorphism compatible
-with the charts, and it is an isomorphism over the base. -/
+/-- Between two solutions of a gluing problem there is exactly one isomorphism over the base
+compatible with the charts. -/
 theorem existsUnique_isoOfGluing (hB : Opens.IsBasis B) (G' : D.Gluing) :
     ∃! e : G.base ≅ G'.base,
       (∀ U : B, G.chart U ≫ e.hom = G'.chart U) ∧ e.hom ≫ G'.toBase = G.toBase :=
@@ -344,13 +299,10 @@ end Gluing
 
 /-! ### Existence and uniqueness of the glued scheme -/
 
-/-- Let `S` be a scheme and `B` a basis for its topology. Given a scheme `D.obj U` over `U` for
-every `U ∈ B`, together with morphisms `D.res : D.obj V ⟶ D.obj U` for `V ⊆ U` in `B`
-identifying `D.obj V` with the part of `D.obj U` over `V` and satisfying the cocycle condition,
-there is a morphism of schemes `f : X ⟶ S` and charts `i U : D.obj U ⟶ X` identifying `D.obj U`
-with the part of `X` over `U`, compatibly with the restriction morphisms. -/
-@[stacks 01LH "existence of the glued scheme, with the charts identifying each piece with the
-part of it lying over the corresponding member of the basis"]
+/-- [Stacks, Tag 01LH] A gluing datum over a basis of the topology of `S` has a solution: a scheme
+`X` over `S` with charts identifying `D.obj U` with the part of `X` over `U`, compatibly with the
+restriction morphisms. -/
+@[stacks 01LH "existence"]
 theorem exists_isPullback_res_comp (hB : Opens.IsBasis B) (D : BasisGluingData S B) :
     ∃ (X : Scheme.{u}) (f : X ⟶ S) (i : ∀ U : B, D.obj U ⟶ X),
       (∀ U : B, IsPullback (D.proj U) (i U) U.1.ι f) ∧

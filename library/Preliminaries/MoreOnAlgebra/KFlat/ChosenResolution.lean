@@ -2,29 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/ChosenResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.Tags.StacksAttribute
-
-@[expose] public noncomputable section
 
 /-!
 # A chosen K-flat resolution
 
-Every cochain complex of `R`-modules receives a quasi-isomorphism from a K-flat complex. That
-statement is an existence statement, so a construction which has to tensor with a K-flat
-replacement of a given complex, and then compare two such constructions, needs the replacement
-and its comparison map as *data* rather than as an existential hypothesis.
-
-This file packages a replacement together with its map and the two properties that make it a
-resolution, and fixes one such package for every complex.
-
-The module universe is independent of the ring universe, K-flatness being
-`CochainComplex.KFlat`.
+Every cochain complex of modules over a commutative ring has a quasi-isomorphism from a K-flat
+complex; one is chosen for each complex.
 
 ## Main definitions
 
@@ -32,18 +21,13 @@ The module universe is independent of the ring universe, K-flatness being
   complex.
 * `CochainComplex.KFlat.chosenResolution`: a choice of such a resolution for every complex.
 
-## Implementation notes
-
-The choice is made by `Exists.choose` applied to `CochainComplex.KFlat.exists_kFlat_resolution`,
-so nothing about it is canonical; what matters is that the complex, the map, the K-flatness and
-the quasi-isomorphism come from one and the same package, so that a construction and its
-comparison refer to the same replacement.
-
 ## References
 
 * [The Stacks Project, Tag 06Y4](https://stacks.math.columbia.edu/tag/06Y4)
 * [The Stacks Project, Tag 08YU](https://stacks.math.columbia.edu/tag/08YU)
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory
 
@@ -54,7 +38,7 @@ namespace CochainComplex.KFlat
 variable {R : Type u} [CommRing R]
 
 /-- A K-flat resolution of `N`: a K-flat complex together with a quasi-isomorphism onto `N`. -/
-public structure Resolution (N : CochainComplex (ModuleCat.{max u v} R) ℤ) where
+structure Resolution (N : CochainComplex (ModuleCat.{max u v} R) ℤ) where
   /-- The resolving complex. -/
   complex : CochainComplex (ModuleCat.{max u v} R) ℤ
   /-- The resolving map. -/
@@ -66,7 +50,7 @@ public structure Resolution (N : CochainComplex (ModuleCat.{max u v} R) ℤ) whe
 
 /-- A choice of K-flat resolution of `N`, taken from the existence theorem so that the complex,
 the map and the two properties all come from one package. -/
-public def chosenResolution (N : CochainComplex (ModuleCat.{max u v} R) ℤ) :
+def chosenResolution (N : CochainComplex (ModuleCat.{max u v} R) ℤ) :
     Resolution.{u, v} N :=
   let h := CochainComplex.KFlat.exists_kFlat_resolution.{u, v} N
   { complex := h.choose
@@ -75,5 +59,3 @@ public def chosenResolution (N : CochainComplex (ModuleCat.{max u v} R) ℤ) :
     quasiIso := h.choose_spec.choose_spec.2.2.1 }
 
 end CochainComplex.KFlat
-
-end

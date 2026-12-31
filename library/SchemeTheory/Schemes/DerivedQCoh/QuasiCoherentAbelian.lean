@@ -2,62 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/QuasiCoherentAbelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Abelian.Subcategory
-public import SchemeTheory.Schemes.Modules.TildeExactness
-public import SchemeTheory.Schemes.QcohLimits.ClosedUnderKernels
-public import SchemeTheory.Schemes.QuasiCoherent.Affine
-public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.Modules.TildeExactness
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
+public import SchemeTheory.Schemes.QcohLimits.ClosedUnderCokernels
+public import SchemeTheory.Schemes.QcohLimits.ClosedUnderKernels
+public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 
 /-!
 # The quasi-coherent modules on `Spec R` form an abelian category
 
-The quasi-coherent `𝒪_{Spec R}`-modules are closed under kernels
-(`DCAG.AffineTilde.isQuasicoherent_kernel`) and cokernels
-(`AlgebraicGeometry.Scheme.Modules.isQuasicoherent_cokernel`); this file adds the two remaining
-closure properties — the zero object and finite products — and so obtains the `Abelian` instance
-on the full subcategory `QCoh(𝒪_{Spec R})` through Mathlib's
-`CategoryTheory.ObjectProperty.instAbelianFullSubcategory`.
-
-Both new closure properties come from the tilde functor. The zero object is `0^~`, and a finite
-product of quasi-coherent modules is `(M ⨯ N)^~` for the corresponding product of modules,
-because `AlgebraicGeometry.tilde.functor` preserves finite limits
-(`AlgebraicGeometry.tilde.preservesFiniteLimits`). Only the binary case and the zero
-object are needed, since `CategoryTheory.ObjectProperty.IsClosedUnderFiniteProducts.mk'` reduces
-all finite products to those.
-
-The point of the abelian structure is that it makes `D(QCoh(𝒪_{Spec R}))` — the left-hand vertex
-of the diagram of Stacks 06Z0 — exist as a derived category, and that the inclusion
-`CategoryTheory.ObjectProperty.ι` into all `𝒪_{Spec R}`-modules is then exact, by Mathlib's
-`CategoryTheory.ObjectProperty.preservesKernels_ι` and
-`CategoryTheory.ObjectProperty.preservesCokernels_ι`.
-
 ## Main results
 
-* `DCAG.DerivedQCoh.isQuasicoherent_prod`: a binary product of quasi-coherent modules on
-  `Spec R` is quasi-coherent.
-* the instances `CategoryTheory.ObjectProperty.ContainsZero`,
-  `CategoryTheory.ObjectProperty.IsClosedUnderCokernels` and
-  `CategoryTheory.ObjectProperty.IsClosedUnderFiniteProducts` for
-  `AlgebraicGeometry.SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf`, from which
-  `Abelian` of the full subcategory follows.
-
-## Implementation notes
-
-The closure properties are stated for the object property on
-`AlgebraicGeometry.SheafOfModules.{u} (Spec R).ringCatSheaf` rather than for the `Scheme.Modules`
-spelling, because that is the type of `AlgebraicGeometry.SheafOfModules.isQuasicoherent` and
-hence the one Mathlib's full-subcategory machinery sees. The library's kernel and cokernel results
-are stated for `AlgebraicGeometry.Scheme.Modules` but apply directly at this type.
+* `DCAG.DerivedQCoh.isQuasicoherent_prod`: the product of two quasi-coherent modules on `Spec R` is
+  quasi-coherent.
+* `DCAG.DerivedQCoh.abelianQuasiCoherent`: the quasi-coherent modules on `Spec R` form an abelian
+  category.
 
 ## References
 
-* [The Stacks Project, Lemma 29.24.1 (01IC)](https://stacks.math.columbia.edu/tag/01IC)
-* [The Stacks Project, Lemma 36.3.5 (06Z0)](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks Project, Tag 01IC](https://stacks.math.columbia.edu/tag/01IC)
+* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
 @[expose] public noncomputable section
@@ -71,9 +42,7 @@ namespace DCAG.DerivedQCoh
 
 variable (R : CommRingCat.{u})
 
-/-- A binary product of quasi-coherent `𝒪_{Spec R}`-modules is quasi-coherent: both factors are
-in the essential image of the tilde functor, which preserves finite limits, so the product is the
-tilde of the product of the corresponding modules. -/
+/-- The product of two quasi-coherent `𝒪_{Spec R}`-modules is quasi-coherent. -/
 theorem isQuasicoherent_prod {M N : SheafOfModules.{u} (Spec R).ringCatSheaf}
     (hM : M.IsQuasicoherent) (hN : N.IsQuasicoherent) : (M ⨯ N).IsQuasicoherent := by
   obtain ⟨a, ⟨eM⟩⟩ : (tilde.functor R).essImage M := by rw [essImage_tilde]; exact hM
@@ -83,24 +52,10 @@ theorem isQuasicoherent_prod {M N : SheafOfModules.{u} (Spec R).ringCatSheaf}
   exact (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
     (PreservesLimitPair.iso (tilde.functor R) a b ≪≫ prod.mapIso eM eN) inferInstance
 
-/-- `0^~` is a zero object which is quasi-coherent, so the quasi-coherent modules contain a zero
-object. -/
+/-- The zero module is quasi-coherent. -/
 instance containsZero_isQuasicoherent :
     (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).ContainsZero :=
   ⟨(tilde.functor R).obj 0, (tilde.functor R).map_isZero (isZero_zero _), inferInstance⟩
-
-/-- The quasi-coherent `𝒪_{Spec R}`-modules are closed under cokernels, in the form Mathlib's
-full-subcategory machinery consumes. The mathematical content is
-`AlgebraicGeometry.Scheme.Modules.isQuasicoherent_cokernel`. -/
-instance isClosedUnderCokernels_isQuasicoherent :
-    (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).IsClosedUnderCokernels where
-  cokernels_le := by
-    rintro _ ⟨f, k, hk, hf⟩
-    have hX := hf.1
-    have hY := hf.2
-    exact (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
-      (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel f) hk)
-      (Scheme.Modules.isQuasicoherent_cokernel (X := Spec R) f)
 
 /-- The quasi-coherent `𝒪_{Spec R}`-modules are closed under binary products. -/
 instance isClosedUnderBinaryProducts_isQuasicoherent :
@@ -120,14 +75,10 @@ instance isClosedUnderFiniteProducts_isQuasicoherent :
     (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).IsClosedUnderFiniteProducts :=
   IsClosedUnderFiniteProducts.mk'
 
-/-- **Stacks Project, Tag 01IC (abelian category).** The quasi-coherent modules on `Spec R` form
-an abelian category, kernels, cokernels and finite products being computed as in all
-`𝒪_{Spec R}`-modules. -/
+/-- The quasi-coherent modules on `Spec R` form an abelian category. -/
 @[stacks 01IC "abelian category"]
 instance abelianQuasiCoherent :
     Abelian (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory :=
   inferInstance
 
 end DCAG.DerivedQCoh
-
-end

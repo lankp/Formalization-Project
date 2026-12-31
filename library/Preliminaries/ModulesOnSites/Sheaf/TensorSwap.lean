@@ -8,6 +8,7 @@ modules.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPresentations
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 
 /-!
 # The braiding of a tensor product of sheaves of modules

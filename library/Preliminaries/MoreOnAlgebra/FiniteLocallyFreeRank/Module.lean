@@ -2,48 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/Module.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.PrimaryComponent
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Preliminaries.MoreOnAlgebra.Fitting.Rank
 
 /-!
-# Base change of a finite locally free module of a given rank
-
-A finite locally free module of rank `d` stays finite locally free of rank `d` after any base
-change, and the property only depends on the module up to a linear equivalence.
+# Base change of finite locally free modules of a given rank
 
 ## Main results
 
 * `Module.IsFiniteLocallyFreeOfRank.of_linearEquiv`: being finite locally free of rank `d` is
-  invariant under a linear equivalence.
-* `Module.IsFiniteLocallyFreeOfRank.baseChange`: being finite locally free of rank `d` is
-  preserved by base change along an arbitrary algebra.
-
-## Implementation notes
-
-Base change is read off the Fitting-ideal characterisation of Tag 07ZD,
-`finiteLocallyFreeOfRank_fittingIdeal_tfae`: a finite module is finite locally free of rank `d`
-exactly when its `(d-1)`st Fitting ideal vanishes and its `d`th Fitting ideal is the unit ideal.
-Fitting ideals commute with base change, and the extension of an ideal maps the zero ideal to the
-zero ideal and the unit ideal to the unit ideal, so both conditions transport. No cover has to be
-carried across, which is what makes this route short.
+  invariant under linear equivalences.
+* `Module.IsFiniteLocallyFreeOfRank.baseChange`: it is preserved by base change.  By Stacks 07ZD it
+  is a condition on Fitting ideals, which commute with base change.
 
 ## References
 
-* [Stacks Project, Tag 00NW](https://stacks.math.columbia.edu/tag/00NW)
 * [Stacks Project, Tag 07ZD](https://stacks.math.columbia.edu/tag/07ZD)
 -/
 
-@[expose] public section
+public section
 
 open TensorProduct
 
 universe u v w
 
-/-- Being finite locally free of rank `d` only depends on the module up to a linear equivalence:
-the trivialising cover is kept and the bases are transported along the localised equivalence. -/
+/-- Being finite locally free of rank `d` is invariant under linear equivalences. -/
 theorem Module.IsFiniteLocallyFreeOfRank.of_linearEquiv {R : Type u} [CommRing R]
     {M : Type v} {N : Type w} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (e : M ≃ₗ[R] N) {d : ℕ} (h : Module.IsFiniteLocallyFreeOfRank R M d) :
@@ -57,25 +46,22 @@ theorem Module.IsFiniteLocallyFreeOfRank.of_linearEquiv {R : Type u} [CommRing R
         LocalizedModule.map_surjective S e.toLinearMap e.surjective⟩
   exact ⟨(hbasis i).some.map eLoc⟩
 
-/-- Being finite locally free of rank `d` is preserved by an arbitrary base change: if `M` is a
-finite locally free `R`-module of rank `d` then `S ⊗[R] M` is a finite locally free `S`-module of
-rank `d`, for every `R`-algebra `S`. -/
+/-- Being finite locally free of rank `d` is preserved by base change. -/
 theorem Module.IsFiniteLocallyFreeOfRank.baseChange {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] [Module.Finite R M]
     (S : Type w) [CommRing S] [Algebra R S] {d : ℕ}
     (h : Module.IsFiniteLocallyFreeOfRank R M d) :
     Module.IsFiniteLocallyFreeOfRank S (TensorProduct R S M) d := by
-  have hbc (k : ℕ) : fittingIdeal (R := S) (M := TensorProduct R S M) (k : ℤ) =
-      Ideal.map (algebraMap R S) (fittingIdeal (R := R) (M := M) (k : ℤ)) :=
-    (fittingIdeal_basic_properties.{u, v, v, w} (R := R) (M := M)).2.2.1 S k
-  obtain ⟨hprev, htop⟩ := (finiteLocallyFreeOfRank_fittingIdeal_tfae
+  have hbc (k : ℕ) : Module.fittingIdeal (R := S) (M := TensorProduct R S M) (k : ℤ) =
+      Ideal.map (algebraMap R S) (Module.fittingIdeal (R := R) (M := M) (k : ℤ)) :=
+    (Module.fittingIdeal_basic_properties.{u, v, v, w} (R := R) (M := M)).2.2.1 S k
+  obtain ⟨hprev, htop⟩ := (Module.finiteLocallyFreeOfRank_fittingIdeal_tfae
     (R := R) (M := M) d).out 1 2 |>.mp h
-  refine ((finiteLocallyFreeOfRank_fittingIdeal_tfae (R := S) (M := TensorProduct R S M) d).out
+  refine ((Module.finiteLocallyFreeOfRank_fittingIdeal_tfae (R := S) (M := TensorProduct R S M)
+    d).out
     2 1).mp (And.intro ?_ (by rw [hbc d, htop, Ideal.map_top]))
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · simp [fittingIdeal]
-  · have hindex : (d : ℤ) - 1 = ((d - 1 : ℕ) : ℤ) := by omega
+  · simp [Module.fittingIdeal]
+  · have hindex : (d : ℤ) - 1 = ((d - 1 : ℕ) : ℤ) := by lia
     rw [hindex] at hprev ⊢
     rw [hbc (d - 1), hprev, Ideal.map_bot]
-
-end

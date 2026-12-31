@@ -124,11 +124,13 @@ theorem homologyFunctor_map_conormalTruncationTriangle_mor₁ (i : P.ker) :
     (Iso.inv_comp_eq _).2 ((Iso.eq_comp_inv _).2
       (homologyFunctor_map_twoStepTriangle_mor₁ (diagonalBaseChangeTruncGE P)
         (truncGEHomologyZeroIso P) (truncGEHomologyNegOneIso P)))
-  have h₂ : (diagonalBaseChangeHomologyNegOneIso P).inv ≫
+  have h₂ : (cotangentToHomology P ≫ (diagonalBaseChangeHomologyIsoBarComplex P 1).inv) ≫
       (homologyFunctor _ (-1)).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) =
-        (truncGEHomologyNegOneIso P).inv :=
-    (Iso.inv_comp_eq _).2 ((Iso.eq_comp_inv _).2
+        (truncGEHomologyNegOneIso P).inv := by
+    rw [← diagonalBaseChangeHomologyNegOneIso_inv]
+    exact (Iso.inv_comp_eq _).2 ((Iso.eq_comp_inv _).2
       (map_truncGEπ_comp_truncGEHomologyNegOneIso_hom P))
+  rw [← cotangentToHomology_mk]
   exact (ConcreteCategory.congr_hom h₁ _).trans (ConcreteCategory.congr_hom h₂ _).symm
 
 /-- The composite $\mathcal T_{R/A} \to \tau^{\geq -1} \mathcal T_{R/A} \to R$ with the second
@@ -308,9 +310,11 @@ private lemma homologyFunctor_map_truncGEπ_conormalCycle (i : P.ker)
             (ModuleCat.of R P.Cotangent))).inv (Algebra.Extension.Cotangent.mk i)) := by
   refine Eq.trans ?_ (homologyFunctor_map_conormalTruncationTriangle_mor₁ P i).symm
   have h : conormalHomologyClass P i = (diagonalBaseChangeBarComplex P).homologyπ 1 c :=
-    HomologicalComplex.moduleCatHomologyClass_eq_homologyπ _ _ _ _ _ _ _ c
-      (hc.trans (congrArg (ExtendScalars.mk (extensionTensorMap P) 1)
-        (barTermEquiv_symm_tprod_one_mid_one (i : P.Ring))))
+    (conormalHomologyClass_eq P i).trans <|
+      HomologicalComplex.moduleCatHomologyClass_eq_homologyπ _ _ _ _ _ _ _ c
+        (hc.trans ((congrArg (ExtendScalars.mk (extensionTensorMap P) 1)
+          (barTermEquiv_symm_tprod_one_mid_one (i : P.Ring))).trans
+            ((coe_conormalCycleKer P i).trans (conormalCycle_eq P i)).symm))
   rw [h]
   refine (ConcreteCategory.congr_hom ((homologyFunctor _ (-1)).map_comp _ _) _).trans ?_
   exact congrArg ((homologyFunctor _ (-1)).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)))
@@ -393,10 +397,15 @@ theorem exists_barComplex_conormalTruncationTriangle :
     (diagonalBarResolution k P.Ring).π, tmul_smul_barTermEquiv_symm,
     barTermEquiv_diagonalBarResolution_d P, diagonalBarResolution_π_f_zero_tprod P,
     (diagonalBarResolution k P.Ring).quasiIso, fun _ ↦ free_diagonalBarResolution_X k P.Ring,
-    ⟨diagonalBaseChangeBarTermEquiv P, diagonalBaseChangeBarTermEquiv_mk P,
+    ⟨diagonalBaseChangeBarTermEquiv P, fun n x y v ↦
+      (congrArg (diagonalBaseChangeBarTermEquiv P n) (ExtendScalars.unit_app_apply _ _)).trans
+        (diagonalBaseChangeBarTermEquiv_mk P n x y v),
       tmul_smul_diagonalBaseChangeBarTermEquiv_symm P⟩,
     diagonalBaseChangeIsoExtend P, (conormalTruncationTriangle P).mor₁,
     (conormalTruncationTriangle P).mor₂, conormalConnectingHom_distinguished P,
-    homologyFunctor_map_truncGEπ_comp_mor₂ P, homologyFunctor_map_truncGEπ_conormalCycle P⟩
+    fun c hc ↦ homologyFunctor_map_truncGEπ_comp_mor₂ P c
+      (hc.trans (ExtendScalars.unit_app_apply _ _)),
+    fun i c hc ↦ homologyFunctor_map_truncGEπ_conormalCycle P i c
+      (hc.trans (ExtendScalars.unit_app_apply _ _))⟩
 
 end DCAG.CompleteIntersection

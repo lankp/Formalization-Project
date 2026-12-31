@@ -2,61 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NoetherianCoherator/DerivedExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffinePushforwardQuasicoherentUnconditional
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoheratorFlatPushforward
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSheavesAbelian
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
+public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.DefinedAt
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 /-!
-# The right derived extension of the direct image on quasi-coherent modules
+# K-injective complexes of quasi-coherent modules
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces whose direct image preserves
-quasi-coherence.  The category `QCoh(𝒪_X)` is Grothendieck abelian (Stacks 077V), so every
-complex of quasi-coherent modules has a K-injective resolution (Stacks 079P), and the direct image
-`f_* : QCoh(𝒪_X) ⥤ QCoh(𝒪_Y)` has a total right derived functor
-`Φ : D(QCoh(𝒪_X)) ⥤ D(QCoh(𝒪_Y))`.
+## Main results
 
-This file builds `Φ`, and reduces the commutativity of the square
-
-`D(QCoh(𝒪_X)) ⟶ D_QCoh(𝒪_X) ⟶^{Rf_*} D(𝒪_Y)`,
-`D(QCoh(𝒪_X)) ⟶^{Φ} D(QCoh(𝒪_Y)) ⟶ D_QCoh(𝒪_Y) ⟶ D(𝒪_Y)`
-
-to the invertibility of the comparison `f_* I ⟶ Rf_* I` at complexes `I` of quasi-coherent modules
-with injective terms.  Both composites of the square are then right derived functors of the one
-functor `K(QCoh(𝒪_X)) ⥤ D(𝒪_Y)` given by termwise direct image followed by forgetting
-quasi-coherence, and they are identified by the uniqueness of right derived functors.
-
-## Implementation notes
-
-The square is stated after the fully faithful inclusion `D_QCoh(𝒪_Y) ⥤ D(𝒪_Y)`, so that `Rf_*`
-may be an arbitrary right derived functor of the direct image of all modules; this is the same
-arrangement as `AlgebraicGeometry.Space.derivedQuasicoherentComparisonSquare`.  The comparison
-functors are those of Stacks 08F1,
-`AlgebraicGeometry.Space.quasicoherentDerivedComparisonSchemeUniverse`, which is stated in the
-standard model of the derived categories; that is why this file installs
-`HasDerivedCategory.standard`, as the file of Stacks 08F1 does.
+* `isIso_app_quotient_quasicoherentSheaves_of_isKInjective_of_termwise_injective`: a natural
+  transformation on complexes of quasi-coherent modules that is an isomorphism at the complexes with
+  injective terms is one at the K-injective complexes.
 
 ## References
 
 * [Stacks Project, Tag 09TM](https://stacks.math.columbia.edu/tag/09TM)
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
-* [Stacks Project, Tag 077V](https://stacks.math.columbia.edu/tag/077V)
 -/
 
 @[expose] public noncomputable section
@@ -73,10 +68,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A natural transformation of functors on the homotopy category of complexes of
-quasi-coherent modules is invertible at every K-injective complex as soon as it is invertible at
-the complexes with injective terms: a K-injective complex is homotopy equivalent to its chosen
-K-injective resolution, whose terms are injective. -/
+/-- Let `α` be a natural transformation of functors on the homotopy category of complexes of
+quasi-coherent modules. If `α` is an isomorphism at every complex with injective terms, then it is
+one at every K-injective complex. -/
 theorem isIso_app_quotient_quasicoherentSheaves_of_isKInjective_of_termwise_injective
     (Z : AlgebraicSpaces B S hS) {H : Type*} [Category* H]
     {F₁ F₂ : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ) ⥤ H}

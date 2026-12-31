@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/RelativeDimension/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Scheme
 public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.RelativeDimension.Defs
@@ -25,6 +27,9 @@ and computes the relative dimension of an algebra all of whose fibres have the s
   `Spec(κ(𝔭) ⊗_R S)` at the prime corresponding to `𝔮`.
 * `Algebra.relativeDimensionAt_comap_eq`: the relative dimension is unchanged by passing to a
   principal localization `S_g`.
+* `Algebra.relativeDimensionAt_le_ringKrullDim_fiber`: `dim_𝔮(S/R)` is at most the dimension of the
+  fibre through `𝔮`, and `Algebra.exists_notMem_ringKrullDim_fiber_eq`: equality holds for `S_g`
+  with a suitable `g ∉ 𝔮`.
 * `Algebra.relativeDimension_eq_of_forall_topologicalKrullDim_fiber`: an algebra all of whose
   fibres have dimension `d` has relative dimension `d`.
 -/
@@ -75,8 +80,7 @@ theorem Algebra.relativeDimensionAt_comap_eq {R S : Type*} [CommRing R] [CommRin
     rw [IsScalarTower.algebraMap_eq R S Sg, PrimeSpectrum.comap_comp]
   have hB : PrimeSpectrum.comap (algebraMap S Sg) ⁻¹' F =
       PrimeSpectrum.comap (algebraMap R Sg) ⁻¹' {PrimeSpectrum.comap (algebraMap R Sg) x} := by
-    rw [hcomp, Set.preimage_comp]
-    rfl
+    rw [hcomp, Set.preimage_comp, Function.comp_def]
   calc Algebra.relativeDimensionAt R (Q.comap (algebraMap S Sg))
       = topologicalKrullDimAt F (F.restrictPreimage (PrimeSpectrum.comap (algebraMap S Sg))
           ⟨x, rfl⟩) := rfl
@@ -104,6 +108,79 @@ theorem Ideal.Fiber.exists_comap_includeRight_eq {R S : Type*} [CommRing R] [Com
   exact ⟨_, (e ⟨⟨q, ‹_›⟩, rfl⟩).isPrime,
     (preimageHomeomorphFiber_eq_iff_comap_includeRight_eq ⟨⟨q, ‹_›⟩, rfl⟩ _).1 rfl⟩
 
+/-! ### The relative dimension and the dimension of the fibre -/
+
+/-- Over a field `dim_𝔮(S/k)` is the local dimension of `Spec S` at `𝔮`. -/
+theorem Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_of_field (k : Type*) {S : Type*}
+    [Field k]
+    [CommRing S] [Algebra k S] (q : Ideal S) [q.IsPrime] :
+    Algebra.relativeDimensionAt k q =
+      topologicalKrullDimAt (PrimeSpectrum S) ⟨q, ‹_›⟩ := by
+  have hset : PrimeSpectrum.comap (algebraMap k S) ⁻¹'
+      {PrimeSpectrum.comap (algebraMap k S) (⟨q, ‹_›⟩ : PrimeSpectrum S)} = Set.univ :=
+    Set.eq_univ_iff_forall.mpr fun _ ↦ Subsingleton.elim _ _
+  rw [Algebra.relativeDimensionAt]
+  exact topologicalKrullDimAt_eq_of_homeomorph
+    ((Homeomorph.setCongr hset).trans (Homeomorph.Set.univ (PrimeSpectrum S))) _
+
+/-- `dim_𝔮(S/R)` is at most the dimension of the fibre through `𝔮`. -/
+theorem Algebra.relativeDimensionAt_le_ringKrullDim_fiber {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] (q : Ideal S) [hq : q.IsPrime] :
+    Algebra.relativeDimensionAt R q ≤ ringKrullDim ((q.under R).Fiber S) := by
+  rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
+    ← (PrimeSpectrum.preimageHomeomorphFiber R S
+      ⟨q.under R, inferInstance⟩).isHomeomorph.topologicalKrullDim_eq]
+  exact topologicalKrullDimAt_le_topologicalKrullDim _
+
+/-- For `g ∉ 𝔮` the relative dimension `dim_𝔮(S/R)` is at most the dimension of the fibre of
+`S_g` through `𝔮`. -/
+theorem Algebra.relativeDimensionAt_le_ringKrullDim_fiber_away {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] (g : S) (Sg : Type*) [CommRing Sg] [Algebra S Sg]
+    [IsLocalization.Away g Sg] [Algebra R Sg] [IsScalarTower R S Sg] (q : Ideal S) [hq : q.IsPrime]
+    (hg : g ∉ q) :
+    Algebra.relativeDimensionAt R q ≤ ringKrullDim ((q.under R).Fiber Sg) := by
+  obtain ⟨Q, hQ⟩ : (⟨q, hq⟩ : PrimeSpectrum S) ∈
+      Set.range (PrimeSpectrum.comap (algebraMap S Sg)) := by
+    rwa [PrimeSpectrum.localization_away_comap_range Sg g]
+  obtain rfl : Q.asIdeal.comap (algebraMap S Sg) = q := congrArg PrimeSpectrum.asIdeal hQ
+  have hp : PrimeSpectrum.comap (algebraMap R Sg) Q =
+      ⟨(Q.asIdeal.comap (algebraMap S Sg)).under R, inferInstance⟩ :=
+    PrimeSpectrum.ext (by simp [Ideal.under_def, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq])
+  rw [Algebra.relativeDimensionAt_comap_eq g Sg,
+    ← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
+    ← (PrimeSpectrum.preimageHomeomorphFiber R Sg
+      ⟨(Q.asIdeal.comap (algebraMap S Sg)).under R,
+        inferInstance⟩).isHomeomorph.topologicalKrullDim_eq, ← hp]
+  exact topologicalKrullDimAt_le_topologicalKrullDim _
+
+/-- There is a `g ∉ 𝔮` such that the fibre of `S_g` through `𝔮` has dimension `dim_𝔮(S/R)`. -/
+theorem Algebra.exists_notMem_ringKrullDim_fiber_eq {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] (q : Ideal S) [hq : q.IsPrime] :
+    ∃ g ∉ q, ringKrullDim ((q.under R).Fiber (Localization.Away g)) =
+      Algebra.relativeDimensionAt R q := by
+  set p : PrimeSpectrum R := PrimeSpectrum.comap (algebraMap R S) ⟨q, hq⟩
+  obtain ⟨U, hqU, hU, hdim⟩ := (topologicalKrullDimAt_isLeast
+    (X := ↥(PrimeSpectrum.comap (algebraMap R S) ⁻¹' {p}))
+    ⟨⟨q, hq⟩, rfl⟩).1
+  obtain ⟨V, hV, rfl⟩ := isOpen_induced_iff.mp hU
+  obtain ⟨_, ⟨g, rfl⟩, hg, hgV⟩ :=
+    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hqU hV
+  refine ⟨g, hg, le_antisymm ?_ (Algebra.relativeDimensionAt_le_ringKrullDim_fiber_away g _ q hg)⟩
+  let f : ↥(PrimeSpectrum.comap (algebraMap R (Localization.Away g)) ⁻¹' {p}) →
+      ↥((Subtype.val : ↥(PrimeSpectrum.comap (algebraMap R S) ⁻¹' {p}) → _) ⁻¹' V) := fun x ↦
+    ⟨⟨PrimeSpectrum.comap (algebraMap S _) x.1, by
+      rw [Set.mem_preimage, ← PrimeSpectrum.comap_comp_apply, ← IsScalarTower.algebraMap_eq]
+      exact x.2⟩, hgV ((PrimeSpectrum.localization_away_comap_range (Localization.Away g) g).le
+      (Set.mem_range_self x.1))⟩
+  have hf : Topology.IsInducing f := by
+    refine Topology.IsInducing.of_comp (g := fun x ↦ x.1.1) (by fun_prop) (by fun_prop) ?_
+    exact (PrimeSpectrum.localization_away_isOpenEmbedding (Localization.Away g)
+      g).isInducing.comp .subtypeVal
+  rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
+  refine (PrimeSpectrum.preimageHomeomorphFiber R (Localization.Away g)
+    p).symm.isInducing.topologicalKrullDim_le.trans ?_
+  exact hf.topologicalKrullDim_le.trans hdim.ge
+
 /-! ### The relative dimension of an algebra all of whose fibres have one dimension -/
 
 /-- The relative dimension at a prime `q` lying over `p` is the dimension at `q` of the fibre
@@ -124,14 +201,12 @@ theorem Algebra.relativeDimension_eq_of_forall_topologicalKrullDim_fiber {R S : 
     (h : ∀ p : PrimeSpectrum R,
       topologicalKrullDim ↥(PrimeSpectrum.comap (algebraMap R S) ⁻¹' {p}) = d) :
     Algebra.relativeDimension R S = d := by
-  refine le_antisymm (iSup_le fun q => ?_) ?_
+  refine le_antisymm (iSup_le fun q ↦ ?_) ?_
   · rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber
       (PrimeSpectrum.comap (algebraMap R S) q) q rfl, ← h]
     exact topologicalKrullDimAt_le_topologicalKrullDim _
   · obtain ⟨p₀⟩ := ‹Nonempty (PrimeSpectrum R)›
     rw [← h p₀, TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
-    refine iSup_le fun w => ?_
+    refine iSup_le fun w ↦ ?_
     rw [← Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_fiber p₀ w.1 w.2]
-    exact le_iSup (fun q : PrimeSpectrum S => Algebra.relativeDimensionAt R q.asIdeal) w.1
-
-end
+    exact le_iSup (fun q : PrimeSpectrum S ↦ Algebra.relativeDimensionAt R q.asIdeal) w.1

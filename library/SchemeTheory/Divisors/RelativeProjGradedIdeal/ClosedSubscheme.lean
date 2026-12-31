@@ -2,95 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/ClosedSubscheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjQuasiCompact
-public import SchemeTheory.PropertiesOfSchemes.PushforwardDisjointRange
-public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjMapCard.Basic
-public import SchemeTheory.Divisors.RelativeProjGradedIdeal.Basic
-public import SchemeTheory.Divisors.RelativeProjGradedIdeal.DegreePresenterChart
-public import SchemeTheory.Divisors.RelativeProjGradedIdeal.SectionwiseQuotient
-public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
-public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectExtension
-public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjects
-public import SchemeTheory.CohomologyOfSchemes.SectionEpiAffine.Basic
-public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasicoherentSubobjectGluing.FiniteTypeCover
 public import SchemeTheory.Divisors.GradedAlgebra.UniformDegreeKernel
-public import Preliminaries.SheavesOfModules.SupportSection
+public import SchemeTheory.Divisors.RelativeProjGradedIdeal.DegreePresenterChart
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
+public import SchemeTheory.PropertiesOfSchemes.PushforwardDisjointRange
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectExtension
+public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasicoherentSubobjectGluing.FiniteTypeCover
 
 /-!
 # Closed subschemes of a relative Proj, cut out in one degree
 
-Work in Situation 01NN: a scheme `S` and a quasi-coherent graded `𝒪_S`-algebra `𝒜`, with
-`p : X = Proj_S(𝒜) ⟶ S` the relative homogeneous spectrum. This file states and proves, for a
-closed subscheme `i : Z ⟶ X` of finite presentation, that `Z` is cut out by a **finite type**
-quasi-coherent submodule `ℱ` of a **single** homogeneous piece `𝒜_d` with `d > 0`.
-
-The vocabulary the two tags are stated in —
-`DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.GradedQuotientPresentation`,
-`…CutsOutOnCharts`, `…IsQuotientByDegreeSubmodule`, `…DegreeQuotientPresentation` and
-`…DegreeQuotientPresenter` — is in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/DegreeDefs.lean`.
+Let `𝒜` be a quasi-coherent graded algebra over a scheme `S`. A closed subscheme `Z` of finite
+presentation of `Proj_S(𝒜)` is cut out by a quasi-coherent submodule of finite type of a homogeneous
+piece `𝒜_d` with `d > 0` ([Stacks, Tags 0802 and 0803]).
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.VanishesOver`: every homogeneous local
-  section of `𝒜` over an open of the base is an equation for `Z`.
-* `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.VanishingIdealPresentation`: Tag 0801 as an
-  input to Tag 0803 — `Z` is the relative Proj of the quotient of `𝒜` by a graded ideal `ℐ`
-  containing the sections vanishing on `Z`.
+* `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.VanishesOver`: every homogeneous local section of
+  `𝒜` over opens contained in `U` is killed by the quotient map of the presentation `P`
+* `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.VanishingIdealPresentation`: a presentation of a
+  closed subscheme `Z` as the relative `Proj` of the quotient of `𝒜` by a graded ideal containing
+  the homogeneous sections which vanish on `Z`
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.compactSpace_proj_grading`: the chart of a
-  quasi-compact relative Proj over an affine open of the base is quasi-compact.
-* `…RelativeProjGradedIdeal.exists_finiteType_presentation_supp_of_vanishingIdeal`:
-  the content of **Tag 0803** — the submodule chosen so that `𝒜_d/ℱ` is supported away from an open
-  of the base the closed subscheme misses — with the relative case of Tag 0801 as an argument;
-  the tag is registered on the statement with that argument discharged, in
-  `library/SchemeTheory/Divisors/RelativeProjGradedIdeal/FiniteTypePresentationOffSupport.lean`.
+* `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.compactSpace_proj_grading`: the chart over an
+  affine open of the base is quasi-compact when the structure morphism of the relative Proj is: the
+  chart is the inverse image of that affine open
+* `…RelativeProjGradedIdeal.exists_finiteType_presentation_supp_of_vanishingIdeal`
 
 ## References
 
 * [Stacks Project, Tag 0801](https://stacks.math.columbia.edu/tag/0801)
 * [Stacks Project, Tag 0802](https://stacks.math.columbia.edu/tag/0802)
 * [Stacks Project, Tag 0803](https://stacks.math.columbia.edu/tag/0803)
-
-## Not done here
-
-**Tag 0801 in the relative case is not proved in this file**, and the two statements below are
-written with it as an argument: `…exists_finiteType_degreeQuotientPresentation` (Tag 0802) takes
-a `GradedQuotientPresentation` and `…exists_finiteType_presentation_supp_of_vanishingIdeal`
-(Tag 0803) takes a `VanishingIdealPresentation`.
-
-**Both are produced, in full, downstream.** The constructions are
-`DCAG.AlgebraicGeometry.RelativeProjTwists.gradedQuotientPresentation` and
-`…RelativeProjTwists.vanishingIdealPresentation` in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/VanishingPresentation.lean`, which carry
-no hypothesis beyond the two tags' own, and the registrations of Tags 0802 and 0803 with those
-arguments discharged are
-`DCAG.AlgebraicGeometry.RelativeProjTwists.exists_finiteType_degreeQuotientPresentation` in
-`StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/FiniteTypeDegreeQuotientPresentation.lean`
-and `…RelativeProjTwists.exists_finiteType_presentation_supp` in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/FiniteTypePresentationOffSupport.lean`.
-
-The order is forced: `…compactSpace_proj_grading` below is what makes a chart of a quasi-compact
-relative Proj quasi-compact, which is the hypothesis the absolute case of Tag 0801 is stated
-with, so the construction of the presentation is downstream of this file and the statements here
-cannot consume it.
-
-Two apparent obstructions are *not* among the inputs at all: the
-`Submodule`-versus-`AddSubgroup` grading mismatch has a bridge
-(`DCAG.ProjChartKerQuotient.ker_eq_ker_projMap_quotientMk` reproves the absolute case at an
-`AddSubgroup`-valued grading outright), and the chart-level comparison of the relative twists and
-of the relative section map with the absolute ones exists
-(`…RelativeProjTwists.ChartData.chartIso` and `…RelativeProjTwists.TwistData.ψ_chart`).
 -/
 
 @[expose] public noncomputable section
@@ -114,13 +67,8 @@ variable {S : Scheme.{u}}
 
 /-! ### The charts of a quasi-compact relative Proj are quasi-compact -/
 
-/-- **The chart over an affine open of the base is quasi-compact when the structure morphism of
-the relative Proj is**: the chart is the inverse image of that affine open.
-
-Public because it is the only producer of `CompactSpace (AlgebraicGeometry.Proj (𝒜.grading U))`,
-which is the hypothesis the absolute case of Tag 0801 —
-`DCAG.ClosedSubschemeProjQuotient.ker_eq_ker_ambientHom` — is stated with, and so the form in
-which quasi-compactness of `Proj_S(𝒜) ⟶ S` reaches a chart-level argument. -/
+/-- The chart over an affine open of the base is quasi-compact when the structure morphism of the
+relative Proj is: the chart is the inverse image of that affine open. -/
 public theorem compactSpace_proj_grading (A : SheafGradedAlgebra S)
     [QuasiCompact (relativeProj A).toBase] (U : S.Opens) (hU : IsAffineOpen U) :
     CompactSpace (AlgebraicGeometry.Proj (A.grading U)) := by
@@ -130,14 +78,6 @@ public theorem compactSpace_proj_grading (A : SheafGradedAlgebra S)
   exact QuasiCompact.compactSpace_of_compactSpace (projInclusionToOpen A U hU)
 
 /-! ### The localized kernel on a chart is finitely generated -/
-
-/-- `AlgebraicGeometry.LocallyOfFinitePresentation` respects isomorphisms of arrows. -/
-private theorem respectsIso_locallyOfFinitePresentation :
-    MorphismProperty.RespectsIso
-      (@AlgebraicGeometry.LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) :=
-  MorphismProperty.RespectsIso.mk _
-    (fun _ _ hf => by have := hf; infer_instance)
-    (fun _ _ hf => by have := hf; infer_instance)
 
 /-- For a closed immersion locally of finite presentation, the kernel of the map of sections over
 an affine open of the target and its inverse image is finitely generated. -/
@@ -179,26 +119,15 @@ private theorem ker_eq_map_of_iso_square {R₁ T₁ R₂ T₂ : CommRingCat.{u}}
     (α : R₁ ≅ R₂) (β : T₁ ≅ T₂) {φ : R₁ ⟶ T₁} {φ' : R₂ ⟶ T₂}
     (h : α.hom ≫ φ' = φ ≫ β.hom) :
     RingHom.ker φ.hom = Ideal.map α.inv.hom (RingHom.ker φ'.hom) := by
-  have hsq (x : R₁) : φ'.hom (α.hom.hom x) = β.hom.hom (φ.hom x) :=
-    congrArg (fun k : R₁ ⟶ T₂ => k.hom x) h
-  have hα (x : R₁) : α.inv.hom (α.hom.hom x) = x :=
-    congrArg (fun k : R₁ ⟶ R₁ => k.hom x) α.hom_inv_id
-  have hα' (x : R₂) : α.hom.hom (α.inv.hom x) = x :=
-    congrArg (fun k : R₂ ⟶ R₂ => k.hom x) α.inv_hom_id
-  have hβ (x : T₁) : β.inv.hom (β.hom.hom x) = x :=
-    congrArg (fun k : T₁ ⟶ T₁ => k.hom x) β.hom_inv_id
-  refine le_antisymm (fun x hx => ?_) ?_
-  · have hx' : φ'.hom (α.hom.hom x) = 0 := by
-      rw [hsq, RingHom.mem_ker.mp hx, map_zero]
-    have hmem := Ideal.mem_map_of_mem (α.inv.hom : R₂ →+* R₁) (RingHom.mem_ker.mpr hx')
-    rwa [hα x] at hmem
-  · rw [Ideal.map_le_iff_le_comap]
-    intro y hy
-    refine Ideal.mem_comap.mpr (RingHom.mem_ker.mpr ?_)
-    have h0 : β.hom.hom (φ.hom (α.inv.hom y)) = 0 := by
-      rw [← hsq, hα' y, RingHom.mem_ker.mp hy]
-    have h1 := congrArg β.inv.hom h0
-    rwa [map_zero, hβ] at h1
+  have hφ : RingHom.ker φ.hom = (RingHom.ker φ'.hom).comap α.commRingCatIsoToRingEquiv := by
+    ext x
+    have hx : φ'.hom (α.hom.hom x) = β.commRingCatIsoToRingEquiv (φ.hom x) :=
+      congrArg (fun k : R₁ ⟶ T₂ ↦ k.hom x) h
+    simp only [Ideal.mem_comap, RingHom.mem_ker]
+    exact (EmbeddingLike.map_eq_zero_iff (f := β.commRingCatIsoToRingEquiv)).symm.trans
+      (by rw [← hx]; rfl)
+  rw [hφ]
+  exact (Ideal.map_symm α.commRingCatIsoToRingEquiv).symm
 
 /-- For a graded ring homomorphism whose induced morphism of projective spectra is everywhere
 defined, a closed immersion and locally of finite presentation, the kernel of the induced map of
@@ -255,6 +184,14 @@ private theorem property_projMapData_hom (P : MorphismProperty Scheme.{u}) [P.Re
 
 end Away
 
+/-- Being locally of finite presentation respects isomorphisms of arrows. -/
+private theorem respectsIso_locallyOfFinitePresentation :
+    MorphismProperty.RespectsIso
+      (@AlgebraicGeometry.LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) :=
+  MorphismProperty.RespectsIso.mk _
+    (fun _ _ hf => by have := hf; infer_instance)
+    (fun _ _ hf => by have := hf; infer_instance)
+
 /-- The chart maps of a graded quotient presentation of a closed subscheme locally of finite
 presentation are locally of finite presentation: the chart over an affine open of the base is the
 inverse image of the corresponding chart of the ambient relative Proj. -/
@@ -264,42 +201,24 @@ private theorem locallyOfFinitePresentation_chartMap {A : SheafGradedAlgebra S} 
     (U : S.Opens) (hU : IsAffineOpen U) :
     AlgebraicGeometry.LocallyOfFinitePresentation
       (ProjBundleSurjection.chartMap P.surjective U hU) := by
-  have hri := respectsIso_locallyOfFinitePresentation.{u}
   have hmap : AlgebraicGeometry.LocallyOfFinitePresentation
-      (ProjBundleSurjection.map P.surjective) := by
-    have h0 : AlgebraicGeometry.LocallyOfFinitePresentation
-        (P.iso.hom ≫ ProjBundleSurjection.map P.surjective) := by
-      rw [P.iso_comp]; exact hi
-    exact (MorphismProperty.cancel_left_of_respectsIso _ P.iso.hom _).mp h0
-  have h₂ := ProjBundleSurjection.isPullback_chart P.surjective U hU
-  have h₁ : IsPullback (pullback.fst (ProjBundleSurjection.map P.surjective)
-      ((relativeProj A).chart U hU))
-      (pullback.snd (ProjBundleSurjection.map P.surjective) ((relativeProj A).chart U hU))
-      (ProjBundleSurjection.map P.surjective) ((relativeProj A).chart U hU) :=
-    IsPullback.of_hasPullback _ _
-  have e₁ : Arrow.mk (ProjBundleSurjection.chartMap P.surjective U hU) ≅
-      Arrow.mk (pullback.snd (ProjBundleSurjection.map P.surjective)
-        ((relativeProj A).chart U hU)) :=
-    Arrow.isoMk (h₂.isoIsPullback _ _ h₁) (Iso.refl _)
-  have e₂ := morphismRestrictOpensRange (ProjBundleSurjection.map P.surjective)
-    ((relativeProj A).chart U hU)
-  have := hmap
-  exact (MorphismProperty.arrow_mk_iso_iff
-    (P := @AlgebraicGeometry.LocallyOfFinitePresentation) (e₁.trans e₂.symm)).mpr
-    inferInstance
+      (P.iso.hom ≫ ProjBundleSurjection.map P.surjective) := by
+    rwa [P.iso_comp]
+  have := respectsIso_locallyOfFinitePresentation.{u}
+  exact MorphismProperty.of_isPullback (ProjBundleSurjection.isPullback_chart P.surjective U hU)
+    ((MorphismProperty.cancel_left_of_respectsIso _ P.iso.hom _).mp hmap)
 
-/-- **The localized kernel on a chart is finitely generated.** For a graded quotient presentation
-of a closed subscheme of finite presentation, the kernel of the induced map of degree-zero
-homogeneous localizations away from a positive-degree homogeneous section over an affine open of
-the base is a finitely generated ideal. -/
+/-- For a graded quotient presentation of a closed subscheme of finite presentation, the kernel of
+the induced map of degree-zero homogeneous localizations away from a positive-degree homogeneous
+section over an affine open of the base is a finitely generated ideal. -/
 private theorem away_sectionHom_ker_fg {A : SheafGradedAlgebra S} {Z : Scheme.{u}}
-    {i : Z ⟶ (relativeProj A).scheme} [IsClosedImmersion i]
+    {i : Z ⟶ (relativeProj A).scheme}
     (P : GradedQuotientPresentation A i) (hi : AlgebraicGeometry.LocallyOfFinitePresentation i)
     (U : S.Opens) (hU : IsAffineOpen U)
     (f : A.sectionRing U) (e : ℕ) (hf : f ∈ A.grading U e) (he : 0 < e) :
     (RingHom.ker (HomogeneousLocalization.Away.map (P.hom.sectionHom U) f)).FG := by
   have hdom := ProjBundleSurjection.mapDomain_sectionHom_eq_top P.surjective hU
-  have hri := respectsIso_locallyOfFinitePresentation.{u}
+  have := respectsIso_locallyOfFinitePresentation.{u}
   refine away_map_ker_fg (A.grading U) (P.target.grading U) (P.hom.sectionHom U) ?_ ?_ hdom
     f e hf he
   · exact property_projMapData_hom _ _ (@IsClosedImmersion) _ hdom
@@ -313,8 +232,8 @@ section FiniteType
 
 variable {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
 
-/-- A section of a quasi-coherent module over an affine open lies in a quasi-coherent submodule
-of finite type: this is Tag 01PG, through the extension lemma Tag 01PF. -/
+/-- A section of a quasi-coherent module over an affine open lies in a quasi-coherent submodule of
+finite type ([Stacks, Tag 01PG]). -/
 private theorem exists_finiteTypeSubobject_section (F : X.Modules) [F.IsQuasicoherent]
     (W : X.Opens) (hW : IsAffineOpen W) (s : Γ(F, W)) :
     ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.1 : X.Modules), W)),
@@ -325,30 +244,29 @@ private theorem exists_finiteTypeSubobject_section (F : X.Modules) [F.IsQuasicoh
     exact exists_finiteTypeQuasicoherentSubobject_extension F W hW.isCompact G
 
 /-- Finitely many sections of a quasi-coherent module over affine opens lie in a single
-quasi-coherent submodule of finite type: the quasi-coherent submodules of finite type are
-filtered, so finitely many of them have an upper bound. -/
+quasi-coherent submodule of finite type. -/
 private theorem exists_finiteTypeSubobject_sections (F : X.Modules) [F.IsQuasicoherent]
-    (t : Finset (Σ W : X.Opens, Γ(F, W))) (ht : ∀ x ∈ t, IsAffineOpen x.1) :
+    {ι : Type*} [Finite ι] (W : ι → X.Opens) (hW : ∀ j, IsAffineOpen (W j)) (s : ∀ j, Γ(F, W j)) :
     ∃ G : Subobject F, (G : X.Modules).IsQuasicoherent ∧
       SheafOfModules.IsFiniteType.{u, u, u} (G : X.Modules) ∧
-        ∀ x ∈ t, ∃ z, G.arrow.app x.1 z = x.2 := by
+        ∀ j, ∃ z, G.arrow.app (W j) z = s j := by
   classical
-  have hlocal : ∀ x : t, ∃ G : FiniteTypeQuasicoherentSubobject F,
-      ∃ z, G.1.arrow.app x.1.1 z = x.1.2 :=
-    fun x => exists_finiteTypeSubobject_section F x.1.1 (ht x.1 x.2) x.1.2
+  cases nonempty_fintype ι
+  have hlocal (j) : ∃ G : FiniteTypeQuasicoherentSubobject F, ∃ z, G.1.arrow.app (W j) z = s j :=
+    exists_finiteTypeSubobject_section F (W j) (hW j) (s j)
   choose G z hz using hlocal
   refine ⟨(IsFiltered.sup (Finset.univ.image G) ∅).1,
     (IsFiltered.sup (Finset.univ.image G) ∅).2.1,
-    (IsFiltered.sup (Finset.univ.image G) ∅).2.2, fun x hx => ?_⟩
-  have hle : (G ⟨x, hx⟩).1 ≤ (IsFiltered.sup (Finset.univ.image G) ∅).1 :=
+    (IsFiltered.sup (Finset.univ.image G) ∅).2.2, fun x => ?_⟩
+  have hle : (G x).1 ≤ (IsFiltered.sup (Finset.univ.image G) ∅).1 :=
     leOfHom (IsFiltered.toSup (Finset.univ.image G) ∅
-      (Finset.mem_image.mpr ⟨⟨x, hx⟩, Finset.mem_univ _, rfl⟩)).hom
-  have h1 : (G ⟨x, hx⟩).1.ofLE (IsFiltered.sup (Finset.univ.image G) ∅).1 hle ≫
-      (IsFiltered.sup (Finset.univ.image G) ∅).1.arrow = (G ⟨x, hx⟩).1.arrow :=
+      (Finset.mem_image.mpr ⟨x, Finset.mem_univ _, rfl⟩)).hom
+  have h1 : (G x).1.ofLE (IsFiltered.sup (Finset.univ.image G) ∅).1 hle ≫
+      (IsFiltered.sup (Finset.univ.image G) ∅).1.arrow = (G x).1.arrow :=
     Subobject.ofLE_arrow hle
-  refine ⟨((G ⟨x, hx⟩).1.ofLE _ hle).app x.1 (z ⟨x, hx⟩), ?_⟩
+  refine ⟨((G x).1.ofLE _ hle).app (W x) (z x), ?_⟩
   rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, h1]
-  exact hz ⟨x, hx⟩
+  exact hz x
 
 end FiniteType
 
@@ -430,15 +348,15 @@ private theorem isEquationSubmodule_kernelSubobjectSubmodule (A : SheafGradedAlg
   obtain ⟨b, hb⟩ := ha
   exact (mem_range_kernelInclusion_app_iff A ψ n W a).mp ⟨H.arrow.val.app (op W) b, hb⟩
 
-/-- Passing from a subobject to a larger one does not change the image in `𝒜_n`. -/
+/-- The inclusion of a subobject of the kernel in `𝒜_n` factors through every larger subobject. -/
 private theorem kernelInclusion_app_ofLE (A : SheafGradedAlgebra S) {B : SheafGradedAlgebra S}
     (ψ : SheafGradedAlgebraHom A B) (n : ℕ) {G H : Subobject (kernelModule A ψ n)} (h : G ≤ H)
     (W : S.Opens) (b : Γ((G : S.Modules), W)) :
     ((H.arrow ≫ kernelInclusion A ψ n).val.app (op W)).hom
         ((Subobject.ofLE G H h).val.app (op W) b) =
       ((G.arrow ≫ kernelInclusion A ψ n).val.app (op W)).hom b := by
-  rw [← Subobject.ofLE_arrow h]
-  rfl
+  exact congrArg (fun k : (G : S.Modules) ⟶ _ =>
+    ((k ≫ kernelInclusion A ψ n).val.app (op W)).hom b) (Subobject.ofLE_arrow h)
 
 /-- The submodule cut out by a quasi-coherent subobject is quasi-coherent. -/
 private theorem isQuasicoherent_kernelSubobjectSubmodule (A : SheafGradedAlgebra S)
@@ -450,8 +368,8 @@ private theorem isQuasicoherent_kernelSubobjectSubmodule (A : SheafGradedAlgebra
 
 /-- The submodule cut out by a subobject of finite type is of finite type. -/
 private theorem isFiniteType_kernelSubobjectSubmodule (A : SheafGradedAlgebra S)
-    [CompactSpace S] [QuasiSeparatedSpace S] {B : SheafGradedAlgebra S}
-    (ψ : SheafGradedAlgebraHom A B) (n : ℕ) (H : Subobject (kernelModule A ψ n))
+    {B : SheafGradedAlgebra S} (ψ : SheafGradedAlgebraHom A B) (n : ℕ)
+    (H : Subobject (kernelModule A ψ n))
     (hH : SheafOfModules.IsFiniteType.{u, u, u} (H : S.Modules)) :
     SheafOfModules.IsFiniteType.{u, u, u}
       (kernelSubobjectSubmodule A ψ n H).toSheafOfModules :=
@@ -502,12 +420,34 @@ private structure LocalKernelGenerators (A : SheafGradedAlgebra S) {Z : Scheme.{
       (f : A.sectionRing U))) =
     RingHom.ker (HomogeneousLocalization.Away.map (P.hom.sectionHom U) (f : A.sectionRing U))
 
-/-- **The uniform degree on one chart.** Over an affine open of the base there is a positive
-degree `D` and a family of positive-degree homogeneous sections covering the chart such that, in
-every positive multiple of `D`, the localized kernel is generated by elements of that degree
-dying in the quotient. -/
+/-- Each numerator is the value of a section of the sectionwise kernel. -/
+private theorem LocalKernelGenerators.exists_section {A : SheafGradedAlgebra S} {Z : Scheme.{u}}
+    {i : Z ⟶ (relativeProj A).scheme} {P : GradedQuotientPresentation A i} {d : ℕ} {U : S.Opens}
+    {e : ℕ} {f : A.grading U e} (G : LocalKernelGenerators A P d U e f) (w : ↥G.gens) :
+    ∃ κ : Γ(kernelModule A P.hom d, U),
+      DirectSum.of (A.sectionPieces U) d ((kernelInclusion A P.hom d).app U κ) = G.num w := by
+  obtain ⟨β, hβ⟩ := G.num_deg w
+  obtain ⟨κ, hκ⟩ := (mem_range_kernelInclusion_app_iff A P.hom d U β).mpr
+    ((sectionHom_of_eq_zero_iff P.hom U d β).mp (by rw [hβ]; exact G.num_zero w))
+  exact ⟨κ, (congrArg (DirectSum.of (A.sectionPieces U) d) hκ).trans hβ⟩
+
+/-- A submodule of `𝒜_d` which contains the numerators generates the localized kernel. -/
+private theorem LocalKernelGenerators.ker_le {A : SheafGradedAlgebra S} {Z : Scheme.{u}}
+    {i : Z ⟶ (relativeProj A).scheme} {P : GradedQuotientPresentation A i} {d : ℕ} {U : S.Opens}
+    {e : ℕ} {f : A.grading U e} (G : LocalKernelGenerators A P d U e f)
+    (ℱ : (A.piece (d : ℤ)).Submodule)
+    (h : ∀ w, ∃ a ∈ ℱ.toSubmodule.obj (op U), G.num w = DirectSum.of (A.sectionPieces U) d a) :
+    RingHom.ker (HomogeneousLocalization.Away.map (P.hom.sectionHom U) (f : A.sectionRing U)) ≤
+      chartIdeal A ℱ U f.2 := by
+  rw [← G.span_eq]
+  exact Ideal.span_le.mpr fun z hz => Ideal.subset_span ⟨G.exp, G.num ⟨z, hz⟩, G.num_mem ⟨z, hz⟩,
+    Ideal.subset_span (h ⟨z, hz⟩), (G.num_mk ⟨z, hz⟩).symm⟩
+
+/-- Over an affine open of the base there is a positive degree `D` and a family of positive-degree
+homogeneous sections covering the chart such that, in every positive multiple of `D`, the localized
+kernel is generated by elements of that degree dying in the quotient. -/
 private theorem exists_uniform_degree_chart (A : SheafGradedAlgebra S) {Z : Scheme.{u}}
-    {i : Z ⟶ (relativeProj A).scheme} [IsClosedImmersion i]
+    {i : Z ⟶ (relativeProj A).scheme}
     [QuasiCompact (relativeProj A).toBase] (P : GradedQuotientPresentation A i)
     (hi : AlgebraicGeometry.LocallyOfFinitePresentation i) (U : S.affineOpens) :
     ∃ D : ℕ, 0 < D ∧ ∃ Sg : Finset (Σ n : ℕ, A.grading U.1 n),
@@ -540,19 +480,16 @@ private theorem exists_uniform_degree_chart (A : SheafGradedAlgebra S) {Z : Sche
         (hSpos x hx))
   refine ⟨D, hDpos, Sg, hSpos, hcov, fun D' hdvd hD'pos x => ?_⟩
   obtain ⟨e', hde', T, aa, haa, hphi, hmkk, hspan⟩ := hDdata D' hdvd hD'pos x
-  have hdeg : ∀ w, aa w ∈ A.grading U.1 D' := by
-    intro w
-    have h1 := haa w
-    have h2 : e' • x.1.1 = D' := by rw [hde']; simp
-    rwa [h2] at h1
+  have hdeg (w) : aa w ∈ A.grading U.1 D' := by
+    have h := haa w
+    rwa [show e' • x.1.1 = D' by rw [hde']; simp] at h
   exact ⟨{ exp := e', gens := T, num := aa, num_mem := haa, num_mk := hmkk,
            num_deg := hdeg, num_zero := hphi, span_eq := hspan }⟩
 
-/-- **The uniform degree of Tag 0802.** There is one positive degree `d` and a finite cover of
-the base by affine opens on each of whose charts the localized kernel has degree-`d`
-generators. -/
+/-- There is one positive degree `d` and a finite cover of the base by affine opens on each of whose
+charts the localized kernel has degree-`d` generators. -/
 private theorem exists_uniform_degree_cover (A : SheafGradedAlgebra S) {Z : Scheme.{u}}
-    {i : Z ⟶ (relativeProj A).scheme} [CompactSpace S] [IsClosedImmersion i]
+    {i : Z ⟶ (relativeProj A).scheme} [CompactSpace S]
     [QuasiCompact (relativeProj A).toBase] (P : GradedQuotientPresentation A i)
     (hi : AlgebraicGeometry.LocallyOfFinitePresentation i) :
     ∃ d : ℕ, 0 < d ∧ ∃ BC : Finset S.affineOpens, (⨆ V : ↥BC, (V.1.1 : S.Opens)) = ⊤ ∧
@@ -583,14 +520,13 @@ private theorem exists_uniform_degree_cover (A : SheafGradedAlgebra S) {Z : Sche
     fun V => hScov V.1,
     fun V x => hDDdata V.1 d (hddvd _ (Finset.mem_image_of_mem DD V.2)) hdpos x⟩
 
-/-- **The degree and the finite type subobject of Tag 0802.** For a closed subscheme of finite
-presentation of a quasi-compact relative Proj over a quasi-compact quasi-separated base there is
-a positive degree `d` and a quasi-coherent subobject of finite type of the degree-`d` sectionwise
-kernel which, together with every larger subobject, cuts the closed subscheme out on the
-charts. -/
+/-- For a closed subscheme of finite presentation of a quasi-compact relative Proj over a
+quasi-compact quasi-separated base there is a positive degree `d` and a quasi-coherent subobject of
+finite type of the degree-`d` sectionwise kernel which, together with every larger subobject, cuts
+the closed subscheme out on the charts. -/
 private theorem exists_degreeSubobject (A : SheafGradedAlgebra S) {Z : Scheme.{u}}
     {i : Z ⟶ (relativeProj A).scheme} [CompactSpace S] [QuasiSeparatedSpace S]
-    [IsClosedImmersion i] [QuasiCompact (relativeProj A).toBase]
+    [QuasiCompact (relativeProj A).toBase]
     (P : GradedQuotientPresentation A i)
     (hi : AlgebraicGeometry.LocallyOfFinitePresentation i) :
     ∃ d : ℕ, 0 < d ∧ ∃ G : Subobject (kernelModule A P.hom d),
@@ -602,78 +538,42 @@ private theorem exists_degreeSubobject (A : SheafGradedAlgebra S) {Z : Scheme.{u
   obtain ⟨d, hdpos, BC, hcov, Sg, hSpos, hScov, hdata⟩ := exists_uniform_degree_cover A P hi
   let GG : ∀ (V : ↥BC) (x : ↥(Sg V)), LocalKernelGenerators A P d V.1.1 x.1.1 x.1.2 :=
     fun V x => (hdata V x).some
-  have hKqc := isQuasicoherent_kernelModule A P.hom d
-  have hsec : ∀ (V : ↥BC) (x : ↥(Sg V)) (w : ↥(GG V x).gens),
-      ∃ κ : Γ(kernelModule A P.hom d, V.1.1),
-        DirectSum.of (A.sectionPieces V.1.1) d ((kernelInclusion A P.hom d).app V.1.1 κ) =
-          (GG V x).num w := by
-    intro V x w
-    obtain ⟨β, hβ⟩ := (GG V x).num_deg w
-    obtain ⟨κ, hκ⟩ := (mem_range_kernelInclusion_app_iff A P.hom d V.1.1 β).mpr
-      ((sectionHom_of_eq_zero_iff P.hom V.1.1 d β).mp (by rw [hβ]; exact (GG V x).num_zero w))
-    exact ⟨κ, (congrArg (DirectSum.of (A.sectionPieces V.1.1) d) hκ).trans hβ⟩
-  choose κ hκ using hsec
-  obtain ⟨G, hGqc, hGft, hGsec⟩ :=
-    @exists_finiteTypeSubobject_sections S _ _ (kernelModule A P.hom d) hKqc
-      (BC.attach.biUnion fun V => (Sg V).attach.biUnion fun x =>
-        (GG V x).gens.attach.image fun w =>
-          (⟨V.1.1, κ V x w⟩ : (W : S.Opens) × Γ(kernelModule A P.hom d, W)))
-      (by
-        intro v hv
-        obtain ⟨V, -, hv⟩ := Finset.mem_biUnion.mp hv
-        obtain ⟨x, -, hv⟩ := Finset.mem_biUnion.mp hv
-        obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp hv
-        exact V.1.2)
-  refine ⟨d, hdpos, G, hGqc, hGft, fun H hGH => ?_⟩
-  have hsections : ∀ (V : ↥BC) (x : ↥(Sg V)) (w : ↥(GG V x).gens),
-      ∃ a ∈ (kernelSubobjectSubmodule A P.hom d H).toSubmodule.obj (op V.1.1),
-        (GG V x).num w = DirectSum.of (A.sectionPieces V.1.1) d a := by
-    intro V x w
-    obtain ⟨a0, ha0⟩ := hGsec ⟨V.1.1, κ V x w⟩
-      (Finset.mem_biUnion.mpr ⟨V, Finset.mem_attach _ _,
-        Finset.mem_biUnion.mpr ⟨x, Finset.mem_attach _ _,
-          Finset.mem_image.mpr ⟨w, Finset.mem_attach _ _, rfl⟩⟩⟩)
-    refine ⟨(kernelInclusion A P.hom d).app V.1.1 (κ V x w), ?_, (hκ V x w).symm⟩
-    rw [kernelSubobjectSubmodule_obj A P.hom d H V.1.1]
-    exact ⟨(Subobject.ofLE G H hGH).val.app (op V.1.1) a0,
-      (kernelInclusion_app_ofLE A P.hom d hGH V.1.1 a0).trans
-        (congrArg ((kernelInclusion A P.hom d).val.app (op V.1.1)) ha0)⟩
-  refine ⟨{ index := ↥BC
-            cover := fun V => V.1.1
-            isAffineOpen_cover := fun V => V.1.2
-            iSup_cover := hcov
-            chart := fun V =>
-              { index := ↥(Sg V)
-                elt := fun x => (x.1.2 : A.sectionRing V.1.1)
-                deg := fun x => x.1.1
-                deg_pos := fun x => hSpos V x.1 x.2
-                elt_mem := fun x => x.1.2.2
-                cover := hScov V
-                ker_le := fun x => ?_ } }⟩
-  rw [← (GG V x).span_eq]
-  refine Ideal.span_le.mpr fun z hz => ?_
-  have hzg : z ∈ (GG V x).gens := Finset.mem_coe.mp hz
-  obtain ⟨a, hamem, haeq⟩ := hsections V x ⟨z, hzg⟩
-  refine Ideal.subset_span ⟨(GG V x).exp, (GG V x).num ⟨z, hzg⟩,
-    (GG V x).num_mem ⟨z, hzg⟩, ?_, ((GG V x).num_mk ⟨z, hzg⟩).symm⟩
-  rw [haeq]
-  exact Ideal.subset_span ⟨a, hamem, rfl⟩
+  have := isQuasicoherent_kernelModule A P.hom d
+  choose κ hκ using fun (V : ↥BC) (x : ↥(Sg V)) => (GG V x).exists_section
+  obtain ⟨G, hGqc, hGft, hGsec⟩ := exists_finiteTypeSubobject_sections (kernelModule A P.hom d)
+    (fun j : Σ V : ↥BC, Σ x : ↥(Sg V), ↥(GG V x).gens => j.1.1.1) (fun j => j.1.1.2)
+    fun j => κ j.1 j.2.1 j.2.2
+  refine ⟨d, hdpos, G, hGqc, hGft, fun H hGH => ⟨{
+    index := ↥BC
+    cover := fun V => V.1.1
+    isAffineOpen_cover := fun V => V.1.2
+    iSup_cover := hcov
+    chart := fun V => {
+      index := ↥(Sg V)
+      elt := fun x => (x.1.2 : A.sectionRing V.1.1)
+      deg := fun x => x.1.1
+      deg_pos := fun x => hSpos V x.1 x.2
+      elt_mem := fun x => x.1.2.2
+      cover := hScov V
+      ker_le := fun x => (GG V x).ker_le _ fun w => ?_ } }⟩⟩
+  obtain ⟨a₀, ha₀⟩ := hGsec ⟨V, x, w⟩
+  refine ⟨(kernelInclusion A P.hom d).app V.1.1 (κ V x w), ?_, (hκ V x w).symm⟩
+  rw [kernelSubobjectSubmodule_obj A P.hom d H V.1.1]
+  exact ⟨(Subobject.ofLE G H hGH).val.app (op V.1.1) a₀,
+    (kernelInclusion_app_ofLE A P.hom d hGH V.1.1 a₀).trans
+      (congrArg ((kernelInclusion A P.hom d).val.app (op V.1.1)) ha₀)⟩
 
 /-! ### Tag 0803 -/
 
-/-- Over an open of the base that the closed subscheme misses, every homogeneous local section of
-`𝒜` is an equation for it: this is Tag 0801's identification of the degreewise kernel with the
-sections vanishing on the closed subscheme. -/
+/-- Every homogeneous local section of `𝒜` over opens contained in `U` is killed by the quotient map
+of the presentation `P`. -/
 public def VanishesOver (A : SheafGradedAlgebra S) {Z : Scheme.{u}}
     {i : Z ⟶ (relativeProj A).scheme} (P : GradedQuotientPresentation A i) (U : S.Opens) :
     Prop :=
   ∀ (n : ℕ) (W : S.Opens), W ≤ U → ∀ a : Γ(A.piece (n : ℤ), W), (P.hom.app (n : ℤ)).app W a = 0
 
-/-- **Tag 0801 as an input to Tag 0803.** The closed subscheme is the relative Proj of the
-quotient of `𝒜` by a graded ideal `ℐ` containing the sections vanishing on it.
-
-The single-degree form of Tag 0801 is *not* among the fields: it is derived from the `iso`
-clause below by `…degreeQuotientPresenter_of_gradedQuotientPresentation`. -/
+/-- A presentation of a closed subscheme `Z` as the relative `Proj` of the quotient of `𝒜` by a
+graded ideal containing the homogeneous sections which vanish on `Z` ([Stacks, Tag 0801]). -/
 public structure VanishingIdealPresentation (A : SheafGradedAlgebra S) {Z : Scheme.{u}}
     (i : Z ⟶ (relativeProj A).scheme) where
   /-- The graded ideal of sections vanishing on the closed subscheme. -/
@@ -707,8 +607,7 @@ public def VanishingIdealPresentation.toGradedQuotientPresentation {A : SheafGra
   iso_comp := P.iso_comp
 
 /-- Over an open of the base missing the image of the closed subscheme, every homogeneous local
-section of `𝒜` is an equation for it: the restricted sections live over the empty open, so the
-section lies in `ℐ` and already dies in the sectionwise quotient. -/
+section of `𝒜` is killed by the quotient map of a vanishing-ideal presentation. -/
 public theorem vanishesOver_of_disjoint_range (A : SheafGradedAlgebra S) {Z : Scheme.{u}}
     {i : Z ⟶ (relativeProj A).scheme} (P : VanishingIdealPresentation A i) (U : S.Opens)
     (hU : (U : Set S) ∩ Set.range (i ≫ (relativeProj A).toBase).base = ∅) :
@@ -742,9 +641,23 @@ private theorem isIso_kernelInclusion_app (P : GradedQuotientPresentation A i)
   refine (ConcreteCategory.isIso_iff_bijective _).2 ⟨fun a b hab => Subtype.ext hab, fun y => ?_⟩
   exact ⟨⟨y, mem_kernelSubmodule_of_vanishesOver P hvan n hW y⟩, rfl⟩
 
-/-- A quasi-coherent subobject of finite type of the degree-`n` sectionwise kernel which is all
-of it over an open the closed subscheme misses: the extension lemma Tag 01PF applied to the top
-subobject of the restriction. -/
+/-- Over an open the closed subscheme misses, the sectionwise kernel is of finite type if the pieces
+of `𝒜` are. -/
+private theorem isFiniteType_restrict_kernelModule (P : GradedQuotientPresentation A i)
+    (hvan : VanishesOver A P U)
+    (hA : ∀ n : ℕ, SheafOfModules.IsFiniteType.{u, u, u} (A.piece (n : ℤ))) (n : ℕ) :
+    SheafOfModules.IsFiniteType.{u, u, u} ((kernelModule A P.hom n).restrict U.ι) :=
+  have hiso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map (kernelInclusion A P.hom n)) :=
+    AlgebraicGeometry.isIso_restrictFunctor_map_of_range_le _ U.ι (le_of_eq U.range_ι)
+      fun _ hW => isIso_kernelInclusion_app P hvan n hW
+  have := hA n
+  have : SheafOfModules.IsFiniteType.{u, u, u} ((A.piece (n : ℤ)).restrict U.ι) :=
+    DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict U.ι (A.piece (n : ℤ))
+  DCAG.SheafOfModules.isFiniteType_of_iso.{u} (@asIso _ _ _ _ _ hiso).symm
+
+/-- The degree-`n` kernel of the presentation has a quasi-coherent subobject of finite type which
+has the same sections over the opens contained in `U`, if `U` is quasi-compact, every homogeneous
+local section over `U` is killed and the pieces of `𝒜` are of finite type. -/
 private theorem exists_subobject_full_over [CompactSpace S] [QuasiSeparatedSpace S]
     (P : GradedQuotientPresentation A i) (hUc : IsCompact (U : Set S))
     (hvan : VanishesOver A P U)
@@ -753,14 +666,7 @@ private theorem exists_subobject_full_over [CompactSpace S] [QuasiSeparatedSpace
       SheafOfModules.IsFiniteType.{u, u, u} (G : S.Modules) ∧
         ∀ W : S.Opens, W ≤ U → Function.Surjective (G.arrow.app W) := by
   have hKqc := isQuasicoherent_kernelModule A P.hom n
-  have hresIso : IsIso ((Scheme.Modules.restrictFunctor U.ι).map (kernelInclusion A P.hom n)) :=
-    AlgebraicGeometry.isIso_restrictFunctor_map_of_range_le _ U.ι (le_of_eq U.range_ι)
-      fun W hW => isIso_kernelInclusion_app P hvan n hW
-  have hpieceFt := hA n
-  have hAres : SheafOfModules.IsFiniteType.{u, u, u} ((A.piece (n : ℤ)).restrict U.ι) :=
-    DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict U.ι (A.piece (n : ℤ))
-  have hKres : SheafOfModules.IsFiniteType.{u, u, u} ((kernelModule A P.hom n).restrict U.ι) :=
-    DCAG.SheafOfModules.isFiniteType_of_iso.{u} (@asIso _ _ _ _ _ hresIso).symm
+  have hKres := isFiniteType_restrict_kernelModule P hvan hA n
   have hKresQc : ((kernelModule A P.hom n).restrict U.ι).IsQuasicoherent :=
     Scheme.Modules.isQuasicoherent_restrictFunctor U.ι _
   have htopqc : ((⊤ : Subobject ((kernelModule A P.hom n).restrict U.ι)) :
@@ -796,13 +702,10 @@ private theorem supp_cokernel_disjoint {M : S.Modules} (hM : M.IsQuasicoherent)
     (hfull : ∀ W : S.Opens, W ≤ V → ∀ a : Γ(M, W), a ∈ ℱ.toSubmodule.obj (op W)) :
     (V : Set S) ∩ (⟨(cokernel ℱ.ι).val, (cokernel ℱ.ι).isSheaf⟩ :
         RingedSpace.ModuleSheaf.{u} S.toRingedSpace).supp = ∅ := by
-  have := hM
-  have := hqc
-  have hqc' : (ℱ.toSheafOfModules : S.Modules).IsQuasicoherent := hqc
   have hmono : Mono ℱ.ι := inferInstanceAs (Mono ℱ.ι)
   have hck : (cokernel ℱ.ι).IsQuasicoherent :=
     @DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel S
-      (ℱ.toSheafOfModules : S.Modules) M ℱ.ι hqc' hM
+      (ℱ.toSheafOfModules : S.Modules) M ℱ.ι hqc hM
   have hzero : ∀ W : S.Opens, IsAffineOpen W → W ≤ V →
       ∀ t : Γ(cokernel ℱ.ι, W), t = 0 := by
     intro W hWaff hWV t
@@ -830,12 +733,12 @@ private theorem supp_cokernel_disjoint {M : S.Modules} (hM : M.IsQuasicoherent)
 
 end Supp
 
-/-- The construction of Tag 0803 from a graded quotient presentation, a degree presenter and the
-vanishing of every homogeneous local section over `U`. -/
+/-- Let the closed subscheme have a graded quotient presentation which kills every homogeneous local
+section over `U`. Then it is presented by a quasi-coherent submodule `ℱ` of finite type of one
+homogeneous piece `𝒜_d`, `d > 0`, such that the support of `𝒜_d/ℱ` is disjoint from `U`. -/
 private theorem exists_finiteType_presentation_supp_aux (A : SheafGradedAlgebra S)
     {Z : Scheme.{u}} (i : Z ⟶ (relativeProj A).scheme) (U : S.Opens)
-    [CompactSpace S] [QuasiSeparatedSpace S] [IsClosedImmersion i]
-    [QuasiCompact (relativeProj A).toBase]
+    [CompactSpace S] [QuasiSeparatedSpace S] [QuasiCompact (relativeProj A).toBase]
     (hi : AlgebraicGeometry.FinitePresentation i) (hUc : IsCompact (U : Set S))
     (hA : ∀ n : ℕ, SheafOfModules.IsFiniteType.{u, u, u} (A.piece (n : ℤ)))
     (P : GradedQuotientPresentation A i) (hvan : VanishesOver A P U)
@@ -871,16 +774,9 @@ private theorem exists_finiteType_presentation_supp_aux (A : SheafGradedAlgebra 
   exact ⟨(Subobject.ofLE G' H.1 hG'H).val.app (op W) z,
     (kernelInclusion_app_ofLE A P.hom d hG'H W z).trans ((congrArg _ hz).trans hy)⟩
 
-/-- **Tag 0803, with the relative case of Tag 0801 as an argument.** Given a vanishing-ideal
-presentation of the closed subscheme, a quasi-compact open `U` of the base missing its image, and
-every `𝒜_n` of finite type, the submodule of Tag 0802 may be chosen so that the support of
-`𝒜_d/ℱ` is disjoint from `U`.
-
-The argument `hZ` is discharged downstream, by
-`DCAG.AlgebraicGeometry.RelativeProjTwists.vanishingIdealPresentation`, and the registration of
-Tag 0803 is on the resulting statement,
-`DCAG.AlgebraicGeometry.RelativeProjTwists.exists_finiteType_presentation_supp` in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/FiniteTypePresentationOffSupport.lean`. -/
+/-- Given a vanishing-ideal presentation of the closed subscheme, a quasi-compact open `U` of the
+base missing its image, and every `𝒜_n` of finite type, the submodule of Tag 0802 may be chosen so
+that the support of `𝒜_d/ℱ` is disjoint from `U` ([Stacks, Tag 0803]). -/
 public theorem exists_finiteType_presentation_supp_of_vanishingIdeal (A : SheafGradedAlgebra S)
     {Z : Scheme.{u}} (i : Z ⟶ (relativeProj A).scheme) (U : S.Opens)
     [CompactSpace S] [QuasiSeparatedSpace S] [IsClosedImmersion i]

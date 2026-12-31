@@ -22,7 +22,7 @@ public import Preliminaries.Tags.Attribute
 /-!
 # The definitions of weak approximability that the statements of [LP26] and [GL26] use
 
-The vocabulary of the statements of `Preprints/LP26.lean` and of Appendix A of [GL26]: the
+The vocabulary of the statements of `preprints/LP26.lean` and of Appendix A of [GL26]: the
 definitions those statements mention, and nothing else.  Their API is in the files of their
 subjects, which import this one.
 

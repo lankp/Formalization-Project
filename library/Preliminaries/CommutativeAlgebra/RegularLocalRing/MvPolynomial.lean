@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.RingTheory.Localization.Ideal
 public import Mathlib.RingTheory.Localization.LocalizationLocalization
 public import Mathlib.RingTheory.MvPolynomial.Localization
@@ -32,10 +35,8 @@ attribute [local instance] algebraMvPolynomial
 
 variable {R : Type*} [CommRing R]
 
-/-- **Regularity of a polynomial ring at a prime.**  Let `Q` be a prime ideal of a polynomial ring
-over `R` in finitely many variables such that `R` is regular at the prime below `Q`.  Then the
-polynomial ring is regular at `Q`: its localization is one of a polynomial ring over a regular local
-ring. -/
+/-- Let `Q` be a prime ideal of a polynomial ring over `R` in finitely many variables such that `R`
+is regular at the prime below `Q`. Then the polynomial ring is regular at `Q` -/
 theorem isRegularLocalRing_localization_atPrime {σ : Type*} [Finite σ]
     (Q : Ideal (MvPolynomial σ R)) [Q.IsPrime]
     [IsRegularLocalRing (Localization.AtPrime (Q.comap (C : R →+* MvPolynomial σ R)))] :

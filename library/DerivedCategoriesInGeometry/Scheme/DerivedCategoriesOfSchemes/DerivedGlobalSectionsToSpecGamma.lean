@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Cohomology.HypercohomologySpectralSequence.Convergence
 public import Preliminaries.DerivedCategories.DerivedGlobalSections
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/OpenSubspaceDerivedRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -18,39 +18,25 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId
 
 /-!
-# Restriction to an open subspace, on derived categories
-
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`. Restriction of
-modules along étale morphisms, and along the inclusion of an open subspace, on derived categories,
-as in the proof of [Stacks, Tag 09TG]:
-
-* For a monomorphism `k : Y ⟶ X` which is étale — the inclusion of an open subspace — the counit
-  `(k_* F)|_Y ⟶ F` of `(-)|_Y ⊣ k_*` is an isomorphism, by the base change isomorphism of
-  Stacks 03LX for the cartesian square `Y = Y ×_X Y`.
-* Hence the derived unit `E ⟶ Rk_*(E|_Y)` becomes invertible after restriction to `Y`.
-* For an étale `g : T ⟶ Y`, the derived functor `R(g_* g^*)` vanishes at an object whose
-  restriction to `T` vanishes: on a K-injective representative `I`, the restriction `I|_T` is
-  K-injective and acyclic, hence zero in the homotopy category.
-
-All names are in the namespace `AlgebraicGeometry.Space`.
+# Restriction to an open subspace on derived categories
 
 ## Main definitions
 
-* `restrictThenPushUnit`: the comparison exhibiting `D(h^*) ⋙ Rh_*` as a right derived functor of
-  `h_* ∘ h^*`, for an étale `h`.
-* `pushThenPushUnit`: the comparison exhibiting `Rf_* ⋙ Rg_*` as a right derived functor of
-  `f_* ⋙ g_*`.
+* `AlgebraicGeometry.Space.restrictThenPushUnit`: for `h` étale, the map from `h_* ∘ h^*` to
+  `Rh_* ∘ D(h^*)`.
+* `AlgebraicGeometry.Space.pushThenPushUnit`: the map from `g_* ∘ f_*` to `Rg_* ∘ Rf_*`.
 
 ## Main results
 
-* `isIso_etaleModulePullbackAdjunction_counit_of_mono`: along an étale monomorphism `k : Y ⟶ X` the
-  counit `(k_* F)|_Y ⟶ F` is an isomorphism.
-* `isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono`: the derived unit `E ⟶ Rk_*(E|_Y)`
-  is invertible after restriction to `Y`.
-* `isZero_derivedRestrictPush_of_isZero`: `R(g_* g^*)` vanishes at an object whose restriction
-  vanishes, for an étale `g`.
-* `isRightDerivedFunctor_restrictThenPushUnit`, `isRightDerivedFunctor_pushThenPushUnit`: the two
-  comparisons exhibit right derived functors.
+* `AlgebraicGeometry.Space.isIso_etaleModulePullbackAdjunction_counit_of_mono`: for an étale
+  monomorphism `k : Y ⟶ X`, the map `(k_* F)|_Y ⟶ F` is an isomorphism.
+* `AlgebraicGeometry.Space.isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono`: the map
+  `E ⟶ Rk_*(E|_Y)` is an isomorphism on `Y`.
+* `AlgebraicGeometry.Space.isZero_derivedRestrictPush_of_isZero`: for `g` étale, `R(g_* g^*)`
+  vanishes at complexes whose restriction vanishes.
+* `AlgebraicGeometry.Space.isRightDerivedFunctor_restrictThenPushUnit`,
+  `AlgebraicGeometry.Space.isRightDerivedFunctor_pushThenPushUnit`: the two composites are right
+  derived functors.
 
 ## References
 
@@ -82,8 +68,8 @@ section Mono
 variable {X Y : AlgebraicSpaces B S hS} (k : Y ⟶ X) (hk : IsEtale B S hS k.hom)
 
 include hk in
-/-- **Along an étale monomorphism the counit `(k_* F)|_Y ⟶ F` is an isomorphism**, by the base
-change isomorphism of Stacks 03LX for the cartesian square `Y = Y ×_X Y`. -/
+/-- Let `k : Y ⟶ X` be an étale monomorphism of algebraic spaces and `F` a module on `Y`. The map
+`(k_* F)|_Y ⟶ F` is an isomorphism. -/
 theorem isIso_etaleModulePullbackAdjunction_counit_of_mono [Mono k] :
     IsIso (etaleModulePullbackAdjunction B S hS k hk).counit := by
   have sq : IsPullback (𝟙 Y) (𝟙 Y) k k := IsKernelPair.id_of_mono k
@@ -93,8 +79,8 @@ theorem isIso_etaleModulePullbackAdjunction_counit_of_mono [Mono k] :
       etaleModulePullbackIdIso B S hS _)
 
 include hk in
-/-- Along an étale monomorphism, restriction carries the unit `F ⟶ k_*(F|_Y)` to an isomorphism, by
-the triangle identity. -/
+/-- Let `k : Y ⟶ X` be an étale monomorphism and `F` a module on `X`. The map `F ⟶ k_*(F|_Y)` is an
+isomorphism on `Y`. -/
 theorem isIso_etaleModulePullback_map_unit_of_mono [Mono k]
     (F : Modules.{u, u} B S hS X.1 X.2) :
     IsIso ((etaleModulePullback.{u, u} B S hS k hk).map
@@ -111,8 +97,8 @@ theorem isIso_etaleModulePullback_map_unit_of_mono [Mono k]
       ((etaleModulePullback.{u, u} B S hS k hk).obj F))
 
 include hk in
-/-- Along an étale monomorphism, restriction carries the degreewise unit of a complex to an
-isomorphism of complexes. -/
+/-- Let `k : Y ⟶ X` be an étale monomorphism and `K` a complex of modules on `X`. The map `K ⟶
+k_*(K|_Y)` is an isomorphism on `Y`. -/
 theorem isIso_mapHomologicalComplex_map_unitCochainMap_of_mono [Mono k]
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) :
     IsIso (((etaleModulePullback.{u, u} B S hS k hk).mapHomologicalComplex
@@ -139,7 +125,7 @@ section Derived
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- Every object of `D(𝒪_X)` is the image of a K-injective complex. -/
+/-- Every object of `D(𝒪_X)` is isomorphic to a K-injective complex. -/
 lemma exists_isKInjective_iso (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     ∃ (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (_ : I.IsKInjective),
       Nonempty (DerivedCategory.Q.obj I ≅ M) := by
@@ -157,8 +143,8 @@ variable (k : Y ⟶ X) (hk : IsEtale B S hS k.hom)
   [R.IsRightDerivedFunctor α
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
 
-/-- **Along an étale monomorphism `k : Y ⟶ X`, the derived unit `E ⟶ Rk_*(E|_Y)` becomes invertible
-after restriction to `Y`.** -/
+/-- Let `k : Y ⟶ X` be an étale monomorphism and `E` in `D(𝒪_X)`. The map `E ⟶ Rk_*(E|_Y)` is an
+isomorphism on `Y`. -/
 theorem isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono [Mono k]
     (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     IsIso ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.map
@@ -190,8 +176,8 @@ theorem isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono [Mono k]
 omit [R.IsRightDerivedFunctor α
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] in
 include hk in
-/-- **`R(g_* g^*)` vanishes at an object whose restriction vanishes**, for an étale `g`; the
-restriction of a K-injective complex is K-injective (Stacks 08FI). -/
+/-- Let `g` be étale. The functor `R(g_* g^*)` vanishes at complexes whose restriction along `g`
+vanishes. -/
 theorem isZero_derivedRestrictPush_of_isZero
     (R' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
@@ -236,7 +222,7 @@ section Identify
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- The comparison exhibiting `D(h^*) ⋙ Rh_*` as a right derived functor of `h_* ∘ h^*`. -/
+/-- For an étale `h`, the map from `h_* h^* K` to `Rh_* (h^* K)`, natural in the complex `K`. -/
 def restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
     (Rh : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
@@ -253,8 +239,8 @@ def restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
         (etaleModulePullback.{u, u} B S hS h hh).mapDerivedCategoryFactorsh.symm
         Rh ≪≫ Functor.associator _ _ _).hom
 
-/-- The component of `restrictThenPushUnit` at `K`: `βh` at the restriction of `K`, between the two
-identifications of functors. -/
+/-- The component of `restrictThenPushUnit` at `K` is the map from the direct image of the
+restriction of `K` to its derived direct image. -/
 lemma restrictThenPushUnit_app (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
     (Rh : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
@@ -272,8 +258,7 @@ lemma restrictThenPushUnit_app (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
           Functor.associator _ _ _).hom.app K := by
   simp [restrictThenPushUnit]
 
-/-- `D(h^*) ⋙ Rh_*` is a right derived functor of `h_* ∘ h^*`: restriction preserves K-injective
-complexes (Stacks 08FI). -/
+/-- For an étale `h`, the functor `Rh_* ∘ D(h^*)` is a right derived functor of `h_* ∘ h^*`. -/
 lemma isRightDerivedFunctor_restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
     (Rh : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
@@ -295,7 +280,7 @@ lemma isRightDerivedFunctor_restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S
     rw [restrictThenPushUnit_app]
     exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this inferInstance)
 
-/-- The comparison exhibiting `Rf_* ⋙ Rg_*` as a right derived functor of `f_* ⋙ g_*`. -/
+/-- The map from `g_* f_* K` to `Rg_* Rf_* K`, natural in the complex `K`. -/
 def pushThenPushUnit (f : Z ⟶ Y) (g : Y ⟶ X)
     (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
@@ -314,8 +299,8 @@ def pushThenPushUnit (f : Z ⟶ Y) (g : Y ⟶ X)
     Functor.whiskerLeft _ βg ≫ (Functor.associator _ _ _).inv ≫
     Functor.whiskerRight βf Rg ≫ (Functor.associator _ _ _).hom
 
-/-- The component of `pushThenPushUnit` at `K`: `βg` at `f_* K` followed by `Rg_*` applied to `βf`
-at `K`, after the identification of functors. -/
+/-- The component of `pushThenPushUnit` at `K` is the map `g_* f_* K ⟶ Rg_*(f_* K)`, followed by
+`Rg_*` of `f_* K ⟶ Rf_* K`. -/
 lemma pushThenPushUnit_app (f : Z ⟶ Y) (g : Y ⟶ X)
     (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
@@ -335,8 +320,7 @@ lemma pushThenPushUnit_app (f : Z ⟶ Y) (g : Y ⟶ X)
         Rg.map (βf.app K) := by
   simp [pushThenPushUnit]
 
-/-- `Rf_* ⋙ Rg_*` is a right derived functor of `f_* ⋙ g_*`: the direct image preserves K-injective
-complexes, being right adjoint to an exact functor. -/
+/-- The functor `Rg_* ∘ Rf_*` is a right derived functor of `g_* ∘ f_*`. -/
 lemma isRightDerivedFunctor_pushThenPushUnit (f : Z ⟶ Y) (hf : IsEtale B S hS f.hom) (g : Y ⟶ X)
     (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/CurryingIsomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -10,99 +11,35 @@ public import Preliminaries.CohomologyOnSites.TensorComplex.LocalSections
 public import Preliminaries.CohomologyOnSites.InternalHom.DiagonalMorphism
 import Preliminaries.Tags.StacksAttribute
 
-/-! # The currying isomorphism of internal Hom complexes on a ringed site
+/-!
+# The currying isomorphism `SheafHom(K, SheafHom(L, M)) ≅ SheafHom(Tot(K ⊗ L), M)`
 
-Let `(C, O)` be a ringed site and let `K`, `L` and `M` be complexes of `O`-modules. **Stacks
-0A90** identifies
-
-`SheafHom(K, SheafHom(L, M))` with `SheafHom(Tot(K ⊗_O L), M)`,
-
-and this file constructs that isomorphism of complexes of `O`-modules. On local sections over an
-object `U` of the site it is the transposition
-`AlgebraicGeometry.RingedSite.curryCochain` of
-`DCAG.Ch21.Sec34.CurryingOnASlice`: a degree-`n` section `α` of
-`SheafHom(K, SheafHom(L, M))` over `U` goes to the degree-`n` cochain out of
-`Tot(K ⊗_O L)|_U` whose value on the restricted pure tensor of a section `k` of `K^t` and a
-section `l` of `L^r` is `α(k)(l)`, with no sign.
-
-The construction has three steps. First, currying commutes with the two Hom-complex
-differentials: this is where the Koszul signs of the total tensor complex
-(`AlgebraicGeometry.RingedSite.tensorComplexOverSection_d`) meet those of the Hom-complex
-differential (`AlgebraicGeometry.RingedSite.applyHomSectionOver_differential`), and the sign
-identity that makes them cancel is `(-1)^(t + n + 1) = (-1)^(n + 1) (-1)^t`. Second, the inverse
-is built elementwise: a cochain `β` out of `Tot(K ⊗_O L)|_U` is sent to the cochain taking a
-section `k` of `K^t` to the section of `SheafHom(L, M)` whose cochain is `l ↦ β(k ⊗ l)`. Third,
-the two are mutually inverse — one way because a section of the internal Hom complex is
-determined by its values (`AlgebraicGeometry.RingedSite.homSection_ext`), the other because a
-morphism out of the restricted total tensor complex is determined by its values on the restricted
-pure tensors (`AlgebraicGeometry.RingedSite.tensorComplexOverSection_hom_ext`).
-
-Naturality of the isomorphism in the three complexes is
-`DCAG.Ch21.Sec34.CurryingIsoNaturality`.
+Let `X` be a ringed site and let `K`, `L`, `M` be complexes of `O`-modules. The isomorphism takes a
+section `α` to the section with `k ⊗ l ↦ α(k)(l)`, without a sign.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.curryFun` and `AlgebraicGeometry.RingedSite.uncurryFun`:
-  currying and uncurrying of local sections.
-* `AlgebraicGeometry.RingedSite.uncurryValue`, `uncurryInnerHom`, `uncurryInnerCochain`,
-  `uncurrySection`, `uncurryComponent`, `uncurryCochain`: the elementwise construction of the
-  uncurried cochain.
-* `AlgebraicGeometry.RingedSite.curryHom`, `AlgebraicGeometry.RingedSite.uncurryHom` and
-  `AlgebraicGeometry.RingedSite.curryIsoX`: the degreewise morphisms and isomorphism.
-* `AlgebraicGeometry.RingedSite.sheafHomTensorCurryIso`: the currying isomorphism of complexes.
+* `AlgebraicGeometry.RingedSite.curryFun`, `AlgebraicGeometry.RingedSite.uncurryFun`: currying of
+  sections and its inverse.
+* `AlgebraicGeometry.RingedSite.sheafHomTensorCurryIso`: the isomorphism of complexes.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.curryCochain_delta`: currying commutes with the Hom-complex
-  differentials.
-* `AlgebraicGeometry.RingedSite.homSection_tensor_ext`: a local section of
-  `SheafHom(Tot(K ⊗_O L), M)` is determined by its values on the local pure tensors.
-* `AlgebraicGeometry.RingedSite.uncurryFun_curryFun` and
-  `AlgebraicGeometry.RingedSite.curryFun_uncurryFun`: currying and uncurrying are mutually
-  inverse.
-* `AlgebraicGeometry.RingedSite.applyHomSectionOver_curryFun`: the curried section evaluates on
-  a local pure tensor by `AlgebraicGeometry.RingedSite.curryRule`, which pins the isomorphism
-  down.
-
-## Implementation notes
-
-Two spellings of one module structure meet throughout, and the whole file is arranged so that
-each statement sits at one of them. A section of a restricted complex `A|_U` over an object
-`Over.mk g` of the slice site is a section of `A` over the source of `g`, but its scalars are
-spelled `(O|_U)(Over.mk g)` in the first case and `O(W)` in the second; the two are
-definitionally equal and only the first is found by instance search. Accordingly: the arguments
-and values of `uncurryValue` and of `cochainOutValue` are declared at the *ambient* spelling, so
-that `map_add`/`map_smul` and the bilinearity of
-`AlgebraicGeometry.RingedSite.tensorComplexSection` apply to them directly; and the morphisms of
-sheaves of `O|_U`-modules are assembled with `PresheafOfModules.homMk`, which asks for a
-morphism of presheaves of abelian groups together with a linearity condition, rather than with
-`ModuleCat.ofHom`, whose `Module` instance over the restricted sheaf of rings is not found.
-Restriction of a section is always written `AlgebraicGeometry.RingedSite.restrictSection`, whose
-declared type is the ambient one, for the same reason: `(A.val.map g.op x)` has the type of a
-restriction of scalars, and a goal containing it is not type-correct at the `implicit`
-transparency level, after which every rewrite fails.
-
-The sign bookkeeping of `curryCochain_delta` is isolated in a lemma over an abstract abelian
-group, since `smul_add` does not fire at the mixed spelling the goal reaches.
-
-The properties of `uncurryFun` are deduced from those of `curryFun` through the bijection rather
-than proved directly, which halves the elementwise work.
-
-The degreewise morphisms, in contrast, are morphisms of sheaves of `O`-modules on the ambient
-site, so they are assembled directly from their action on sections; and the isomorphism of
-complexes is `HomologicalComplex.Hom.isoOfComponents`, which asks for the compatibility with the
-differentials in one direction only.
+* `AlgebraicGeometry.RingedSite.curryCochain_delta`: currying commutes with the differentials.
+* `AlgebraicGeometry.RingedSite.applyHomSectionOver_curryFun`: the values of a curried section on
+  the sections `k ⊗ l`.
+* `AlgebraicGeometry.RingedSite.homSection_tensor_ext`: a section of `SheafHom(Tot(K ⊗ L), M)` is
+  determined by its values on the sections `k ⊗ l`.
 
 ## References
 
 * [Stacks Project, Tag 0A90](https://stacks.math.columbia.edu/tag/0A90)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 06YM](https://stacks.math.columbia.edu/tag/06YM)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite CochainComplex.HomComplex
+open DCAG.SheafOfModules.Tensor (ringSheaf tensorComplex)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -111,7 +48,7 @@ universe u
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
   ringSheafOverSectionsCommRing
 
-/-- The sign bookkeeping of the two Leibniz rules, over an abstract abelian group. -/
+/-- The signs of the two Leibniz rules agree. -/
 private lemma negOnePow_leibniz_algebra {A : Type*} [AddCommGroup A] (t n : ℤ) (D c₂ c₃ : A) :
     D + ((n + 1).negOnePow : ℤ) • (c₂ + (t.negOnePow : ℤ) • c₃) =
       D + (t + n + 1).negOnePow • c₃ + (n + 1).negOnePow • c₂ := by
@@ -122,9 +59,9 @@ private lemma negOnePow_leibniz_algebra {A : Type*} [AddCommGroup A] (t n : ℤ)
 
 variable (X : RingedSite.{u, u, u})
 
-/-- Evaluation is `ℤˣ`-linear in the Hom section, for a source section over the same object. -/
+/-- The value `f(x)` of a section `f` of `SheafHom` is compatible with signs in `f`. -/
 lemma applyHomSection_units_zsmul_left
-    {K' L' : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {K' L' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (H : SheafHomComplex X K' L')
     (U : X.C) (n p q : ℤ) (hpq : p + n = q) (c : ℤˣ) (f : (H.obj.X n).val.obj (op U))
     (x : (K'.X p).val.obj (op U)) :
@@ -134,46 +71,45 @@ lemma applyHomSection_units_zsmul_left
 
 variable (U : X.C)
 
-/-- The Hom-complex differential of a cochain between restricted complexes, on sections, with
-the intermediate degree named. -/
+/-- The differential of a cochain of complexes over `U`, on sections. -/
 private lemma delta_val_app_apply
     {A B : CochainComplex
-      (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)) ℤ}
+      (SheafOfModules.{u} ((ringSheaf X.O).over U)) ℤ}
     (n m : ℤ) (hnm : n + 1 = m) (z : Cochain A B n) (p q a : ℤ) (hpq : p + m = q)
     (ha : a = q - 1) (V : (Over U)ᵒᵖ) (x : (A.X p).val.obj V) :
     ((δ n m z).v p q hpq).val.app V x =
-      (B.d a q).val.app V ((z.v p a (by omega)).val.app V x) +
-        m.negOnePow • ((z.v (p + 1) q (by omega)).val.app V
+      (B.d a q).val.app V ((z.v p a (by lia)).val.app V x) +
+        m.negOnePow • ((z.v (p + 1) q (by lia)).val.app V
           ((A.d p (p + 1)).val.app V x)) := by
   rw [δ_v n m hnm z p q hpq a (p + 1) ha rfl]
   simp only [add_val_app_apply, units_zsmul_val_app_apply, comp_val_app_apply]
 
-/-- The differential of a restricted complex acts on sections by the original differential. -/
+/-- The differential of `A|_U` is the one of `A` on sections. -/
 private lemma restrictComplex_d_val_app
-    (A : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (A : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (p q : ℤ) {W : X.C} (g : W ⟶ U)
     (x : (A.X p).val.obj (op W)) :
     ((restrictComplex X A U).d p q).val.app (op (Over.mk g)) x =
       (A.d p q).val.app (op W) x := rfl
 
 variable
-  {K L M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+  {K L M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
   {n : ℤ}
 variable (α : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U))
 
-/-! ## Elementary properties of the currying rule -/
+/-! ## The sections `α(k)(l)` -/
 
-/-- `AlgebraicGeometry.RingedSite.curryRule` with the intermediate degree named. -/
+/-- The section `α(k)(l)`, with a name for the degree of `α(k)`. -/
 lemma curryRule_degree (t r d q : ℤ) (htq : t + n = q) (hd : r + q = d) {W : X.C}
     (g : W ⟶ U) (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     applyHomSection X (sheafHomComplex X L M) W q r d hd
         (applyHomSectionOver X (sheafHomComplex X K (sheafHomComplex X L M).obj) U W g n t q
           htq α k) l =
-      curryRule X U K L M n α t r d (by omega) g k l := by
+      curryRule X U K L M n α t r d (by lia) g k l := by
   subst htq
   rfl
 
-/-- `AlgebraicGeometry.RingedSite.curryRule` is additive in the Hom section. -/
+/-- The section `α(k)(l)` is additive in `α`. -/
 lemma curryRule_add_section (t r d : ℤ) (hd : r + (t + n) = d) {W : X.C} (g : W ⟶ U)
     (α' : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U))
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
@@ -181,18 +117,18 @@ lemma curryRule_add_section (t r d : ℤ) (hd : r + (t + n) = d) {W : X.C} (g : 
       curryRule X U K L M n α t r d hd g k l + curryRule X U K L M n α' t r d hd g k l := by
   rw [curryRule, applyHomSectionOver_add_left, applyHomSection_add_left]
 
-/-- `AlgebraicGeometry.RingedSite.curryRule` is semilinear in the Hom section. -/
+/-- The section `α(k)(l)` is semilinear in `α`. -/
 lemma curryRule_smul_section (t r d : ℤ) (hd : r + (t + n) = d) {W : X.C} (g : W ⟶ U)
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U)) (k : (K.X t).val.obj (op W))
+    (s : (ringSheaf X.O).obj.obj (op U)) (k : (K.X t).val.obj (op W))
     (l : (L.X r).val.obj (op W)) :
     curryRule X U K L M n (s • α) t r d hd g k l =
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map g.op s •
+      (ringSheaf X.O).obj.map g.op s •
         curryRule X U K L M n α t r d hd g k l := by
   rw [← curryRule_degree X U (s • α) t r d (t + n) rfl hd g k l,
     ← curryRule_degree X U α t r d (t + n) rfl hd g k l,
     applyHomSectionOver_smul_left, applyHomSection_smul_left]
 
-/-- `AlgebraicGeometry.RingedSite.curryRule` for a restricted Hom section. -/
+/-- The section `α(k)(l)` is compatible with the restriction of `α`. -/
 lemma curryRule_restrict_section {V : X.C} (i : V ⟶ U) (t r d : ℤ) (hd : r + (t + n) = d)
     {W : X.C} (g : W ⟶ V) (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     curryRule X V K L M n (restrictSection X i α) t r d hd g k l =
@@ -201,21 +137,11 @@ lemma curryRule_restrict_section {V : X.C} (i : V ⟶ U) (t r d : ℤ) (hd : r +
     ← curryRule_degree X U α t r d (t + n) rfl hd (g ≫ i) k l,
     ← applyHomSectionOver_restrict_comp]
 
-variable [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+variable [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-! ## Currying commutes with the differentials -/
 
-/-- **Currying commutes with the Hom-complex differentials.** The curried cochain of the
-differential of a local section `α` of `SheafHom(K, SheafHom(L, M))` is the Hom-complex
-differential of the curried cochain of `α`. -/
+/-- The differential of the curried cochain of `α` is the curried cochain of `dα`. -/
 lemma curryCochain_delta :
     δ n (n + 1) (curryCochain α) =
       curryCochain (((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.d n (n + 1)).val.app
@@ -223,68 +149,66 @@ lemma curryCochain_delta :
   refine Cochain.ext _ _ fun c p hcp ↦ ?_
   refine tensorComplexOverSection_hom_ext fun t r htr W g k l ↦ ?_
   rw [delta_val_app_apply X U n (n + 1) rfl (curryCochain α) c p (p - 1) hcp rfl,
-    curryCochain_v_section α c (p - 1) (by omega) t r htr g k l,
+    curryCochain_v_section α c (p - 1) (by lia) t r htr g k l,
     tensorComplexOverSection_d X U t r c (c + 1) htr rfl g k l]
   simp only [Units.smul_def, map_add, map_zsmul]
-  rw [curryCochain_v_section α (c + 1) p (by omega) (t + 1) r (by omega) g _ l,
-    curryCochain_v_section α (c + 1) p (by omega) t (r + 1) (by omega) g k _,
+  rw [curryCochain_v_section α (c + 1) p (by lia) (t + 1) r (by lia) g _ l,
+    curryCochain_v_section α (c + 1) p (by lia) t (r + 1) (by lia) g k _,
     curryCochain_v_section _ c p hcp t r htr g k l]
   rw [← curryRule_degree X U
       (((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.d n (n + 1)).val.app (op U) α)
-      t r p (t + n + 1) (by omega) (by omega) g k l,
+      t r p (t + n + 1) (by lia) (by lia) g k l,
     applyHomSectionOver_differential X (sheafHomComplex X K (sheafHomComplex X L M).obj) U W g
       n t (t + n) (t + n + 1) rfl rfl α k,
     applyHomSection_add_left, applyHomSection_units_zsmul_left,
     applyHomSection_differential X (sheafHomComplex X L M) W (t + n) r (p - 1) p
-      (by omega) (by omega)
+      (by lia) (by lia)
       (applyHomSectionOver X (sheafHomComplex X K (sheafHomComplex X L M).obj) U W g n t (t + n)
         rfl α k) l,
-    curryRule_degree X U α t r (p - 1) (t + n) rfl (by omega) g k l,
-    curryRule_degree X U α t (r + 1) p (t + n) rfl (by omega) g k _,
-    curryRule_degree X U α (t + 1) r p (t + n + 1) (by omega) (by omega) g _ l,
+    curryRule_degree X U α t r (p - 1) (t + n) rfl (by lia) g k l,
+    curryRule_degree X U α t (r + 1) p (t + n) rfl (by lia) g k _,
+    curryRule_degree X U α (t + 1) r p (t + n + 1) (by lia) (by lia) g _ l,
     ← restrictComplex_d_val_app X U M (p - 1) p g (curryRule X U K L M n α t r (p - 1)
-      (by omega) g k l)]
+      (by lia) g k l)]
   exact negOnePow_leibniz_algebra t n _ _ _
 
 /-! ## Uncurrying -/
 
-variable (β : Cochain (restrictComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj
+variable (β : Cochain (restrictComplex X (((tensorComplex X.O).obj
   K).obj L) U)
   (restrictComplex X M U) n)
 
-/-- The value of a cochain out of the restricted total tensor complex on a local section of the
-total tensor complex, with the types of the argument and the value spelled on the ambient
-site. -/
+/-- The value `β(y)` of a cochain `β : Tot(K ⊗ L)|_U ⟶ M|_U` on a section `y` over `V ⟶ W ⟶ U`. -/
 abbrev cochainOutValue (c d : ℤ) (hcd : c + n = d) {W V : X.C} (g : W ⟶ U) (i : V ⟶ W)
-    (y : ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
+    (y : ((((tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
     (M.X d).val.obj (op V) :=
   (β.v c d hcd).val.app (op (Over.mk (i ≫ g))) y
 
-/-- `cochainOutValue` is additive. -/
+/-- The value `β(y)` is additive in `y`. -/
 lemma cochainOutValue_add (c d : ℤ) (hcd : c + n = d) {W V : X.C} (g : W ⟶ U) (i : V ⟶ W)
-    (y y' : ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
+    (y y' : ((((tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
     cochainOutValue X U β c d hcd g i (y + y') =
       cochainOutValue X U β c d hcd g i y + cochainOutValue X U β c d hcd g i y' :=
   map_add _ y y'
 
-/-- `cochainOutValue` is linear. -/
+/-- The value `β(y)` is linear in `y`. -/
 lemma cochainOutValue_smul (c d : ℤ) (hcd : c + n = d) {W V : X.C} (g : W ⟶ U) (i : V ⟶ W)
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op V))
-    (y : ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
+    (s : (ringSheaf X.O).obj.obj (op V))
+    (y : ((((tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
     cochainOutValue X U β c d hcd g i (s • y) = s • cochainOutValue X U β c d hcd g i y :=
   map_smul _ s y
 
-/-- `cochainOutValue` is compatible with restriction. -/
+/-- The value `β(y)` is compatible with the restriction of `y`. -/
 lemma cochainOutValue_restrict (c d : ℤ) (hcd : c + n = d) {W V V' : X.C} (g : W ⟶ U)
     (i : V ⟶ W) (j : V' ⟶ V)
-    (y : ((((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
+    (y : ((((tensorComplex X.O).obj K).obj L).X c).val.obj (op V)) :
     cochainOutValue X U β c d hcd g (j ≫ i) (restrictSection X j y) =
       restrictSection X j (cochainOutValue X U β c d hcd g i y) :=
   PresheafOfModules.naturality_apply (β.v c d hcd).val
     (Over.homMk j (by simp) : Over.mk ((j ≫ i) ≫ g) ⟶ Over.mk (i ≫ g)).op y
 
-/-- The value of the uncurried cochain of `β`: the value of `β` on the local pure tensor of the
-restriction of a fixed section `k` of `K^t` and a section `l` of `L^r`. -/
+/-- The value `β(k|_V ⊗ l)` for a section `k` of `Kᵗ` over `W` and a section `l` of `Lʳ` over
+`V ⟶ W`. -/
 def uncurryValue (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W))
     (r d : ℤ) (hd : t + r + n = d) {V : X.C} (i : V ⟶ W) (l : (L.X r).val.obj (op V)) :
     (M.X d).val.obj (op V) :=
@@ -292,7 +216,7 @@ def uncurryValue (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W))
     (tensorComplexSection X (K := K) (L := L) (W := V) t r (t + r) rfl
       (restrictSection X i k) l)
 
-/-- `uncurryValue` is additive in the section of `L`. -/
+/-- The value `β(k|_V ⊗ l)` is additive in `l`. -/
 lemma uncurryValue_add_right (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W))
     (r d : ℤ) (hd : t + r + n = d) {V : X.C} (i : V ⟶ W) (l l' : (L.X r).val.obj (op V)) :
     uncurryValue X U β t g k r d hd i (l + l') =
@@ -300,14 +224,14 @@ lemma uncurryValue_add_right (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.
   rw [uncurryValue, uncurryValue, uncurryValue, tensorComplexSection_add_right,
     cochainOutValue_add]
 
-/-- `uncurryValue` is linear in the section of `L`. -/
+/-- The value `β(k|_V ⊗ l)` is linear in `l`. -/
 lemma uncurryValue_smul_right (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W))
     (r d : ℤ) (hd : t + r + n = d) {V : X.C} (i : V ⟶ W)
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op V)) (l : (L.X r).val.obj (op V)) :
+    (s : (ringSheaf X.O).obj.obj (op V)) (l : (L.X r).val.obj (op V)) :
     uncurryValue X U β t g k r d hd i (s • l) = s • uncurryValue X U β t g k r d hd i l := by
   rw [uncurryValue, uncurryValue, tensorComplexSection_smul_right, cochainOutValue_smul]
 
-/-- `uncurryValue` is additive in the section of `K`. -/
+/-- The value `β(k|_V ⊗ l)` is additive in `k`. -/
 lemma uncurryValue_add_left (t : ℤ) {W : X.C} (g : W ⟶ U) (k k' : (K.X t).val.obj (op W))
     (r d : ℤ) (hd : t + r + n = d) {V : X.C} (i : V ⟶ W) (l : (L.X r).val.obj (op V)) :
     uncurryValue X U β t g (k + k') r d hd i l =
@@ -315,17 +239,17 @@ lemma uncurryValue_add_left (t : ℤ) {W : X.C} (g : W ⟶ U) (k k' : (K.X t).va
   rw [uncurryValue, uncurryValue, uncurryValue, restrictSection_add,
     tensorComplexSection_add_left, cochainOutValue_add]
 
-/-- `uncurryValue` is semilinear in the section of `K`. -/
+/-- The value `β(k|_V ⊗ l)` is semilinear in `k`. -/
 lemma uncurryValue_smul_left (t : ℤ) {W : X.C} (g : W ⟶ U)
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W))
+    (s : (ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W))
     (r d : ℤ) (hd : t + r + n = d) {V : X.C} (i : V ⟶ W) (l : (L.X r).val.obj (op V)) :
     uncurryValue X U β t g (s • k) r d hd i l =
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map i.op s •
+      (ringSheaf X.O).obj.map i.op s •
         uncurryValue X U β t g k r d hd i l := by
   rw [uncurryValue, uncurryValue, restrictSection_smul, tensorComplexSection_smul_left,
     cochainOutValue_smul]
 
-/-- `uncurryValue` is compatible with restriction of the section of `L` and of the arrow. -/
+/-- The value `β(k|_V ⊗ l)` is compatible with the restriction of `l`. -/
 lemma uncurryValue_restrict (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W))
     (r d : ℤ) (hd : t + r + n = d) {V V' : X.C} (i : V ⟶ W) (j : V' ⟶ V)
     (l : (L.X r).val.obj (op V)) :
@@ -334,7 +258,7 @@ lemma uncurryValue_restrict (t : ℤ) {W : X.C} (g : W ⟶ U) (k : (K.X t).val.o
   rw [uncurryValue, uncurryValue, restrictSection_comp, restrictSection,
     tensorComplexSection_restrict, ← restrictSection, cochainOutValue_restrict]
 
-/-- `uncurryValue` is compatible with restriction of the section of `K`. -/
+/-- The value `β(k|_V ⊗ l)` is compatible with the restriction of `k`. -/
 lemma uncurryValue_restrict_left (t : ℤ) {W W' : X.C} (g : W ⟶ U) (h : W' ⟶ W)
     (k : (K.X t).val.obj (op W)) (r d : ℤ) (hd : t + r + n = d) {V : X.C} (i : V ⟶ W')
     (l : (L.X r).val.obj (op V)) :
@@ -343,65 +267,64 @@ lemma uncurryValue_restrict_left (t : ℤ) {W W' : X.C} (g : W ⟶ U) (h : W' �
   rw [uncurryValue, uncurryValue, ← restrictSection_comp, cochainOutValue, cochainOutValue,
     Category.assoc]
 
-/-- The map on sections underlying `uncurryInnerHom`. -/
+/-- The morphism `Lʳ|_W ⟶ Mᵈ|_W` of presheaves with `l ↦ β(k ⊗ l)`. -/
 def uncurryInnerPresheafMap (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (r d : ℤ) (hrd : r + q = d) :
-    ((SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) W).obj
+    ((SheafOfModules.overFunctor (ringSheaf X.O) W).obj
         (L.X r)).val.presheaf ⟶
-      ((SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) W).obj
+      ((SheafOfModules.overFunctor (ringSheaf X.O) W).obj
         (M.X d)).val.presheaf where
   app Z := AddCommGrpCat.ofHom
-    (AddMonoidHom.mk' (fun l ↦ uncurryValue X U β t g k r d (by omega) Z.unop.hom l)
-      (fun l l' ↦ uncurryValue_add_right X U β t g k r d (by omega) Z.unop.hom l l'))
+    (AddMonoidHom.mk' (fun l ↦ uncurryValue X U β t g k r d (by lia) Z.unop.hom l)
+      (fun l l' ↦ uncurryValue_add_right X U β t g k r d (by lia) Z.unop.hom l l'))
   naturality := by
     intro Z Z' f
     ext l
     have hw : Z'.unop.hom = f.unop.left ≫ Z.unop.hom := (Over.w f.unop).symm
-    change uncurryValue X U β t g k r d (by omega) Z'.unop.hom
+    change uncurryValue X U β t g k r d (by lia) Z'.unop.hom
         (restrictSection X f.unop.left l) =
-      restrictSection X f.unop.left (uncurryValue X U β t g k r d (by omega) Z.unop.hom l)
+      restrictSection X f.unop.left (uncurryValue X U β t g k r d (by lia) Z.unop.hom l)
     rw [hw]
-    exact uncurryValue_restrict X U β t g k r d (by omega) Z.unop.hom f.unop.left l
+    exact uncurryValue_restrict X U β t g k r d (by lia) Z.unop.hom f.unop.left l
 
-/-- The degree-`(r, d)` component of the uncurried cochain's value on `k`: a morphism of sheaves
-of `O|_W`-modules from `(L^r)|_W` to `(M^d)|_W`. -/
+/-- The morphism `Lʳ|_W ⟶ Mᵈ|_W` of modules with `l ↦ β(k ⊗ l)`. -/
 def uncurryInnerHom (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (r d : ℤ) (hrd : r + q = d) :
     (restrictComplex X L W).X r ⟶ (restrictComplex X M W).X d :=
   ⟨PresheafOfModules.homMk (uncurryInnerPresheafMap X U β t q htq g k r d hrd)
-    (fun Z s l ↦ uncurryValue_smul_right X U β t g k r d (by omega) Z.unop.hom s l)⟩
+    (fun Z s l ↦ uncurryValue_smul_right X U β t g k r d (by lia) Z.unop.hom s l)⟩
 
-/-- `uncurryInnerHom` acts on sections by `uncurryValue`. -/
+/-- The morphism `Lʳ|_W ⟶ Mᵈ|_W` takes `l` to `β(k ⊗ l)`. -/
 lemma uncurryInnerHom_app (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (r d : ℤ) (hrd : r + q = d) {V : X.C} (i : V ⟶ W)
     (l : (L.X r).val.obj (op V)) :
     (uncurryInnerHom X U β t q htq g k r d hrd).val.app (op (Over.mk i)) l =
-      uncurryValue X U β t g k r d (by omega) i l := rfl
+      uncurryValue X U β t g k r d (by lia) i l := rfl
 
-/-- The uncurried cochain's value on `k`: a degree-`q` cochain from `L|_W` to `M|_W`. -/
+/-- The cochain `L|_W ⟶ M|_W` of degree `q` with `l ↦ β(k ⊗ l)`. -/
 def uncurryInnerCochain (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) :
     Cochain (restrictComplex X L W) (restrictComplex X M W) q :=
   Cochain.mk fun r d hrd ↦ uncurryInnerHom X U β t q htq g k r d hrd
 
-/-- The uncurried cochain's value on `k`, as a local section of the internal Hom complex. -/
+/-- The section over `W` of `SheafHom(L, M)` of degree `q` with `l ↦ β(k ⊗ l)`. -/
 def uncurrySection (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) : ((sheafHomComplex X L M).obj.X q).val.obj (op W) :=
   ((sheafHomComplex X L M).sectionsEquiv W q).symm (uncurryInnerCochain X U β t q htq g k)
 
-/-- The defining property of `uncurrySection`. -/
+/-- The section `l ↦ β(k ⊗ l)` of `SheafHom(L, M)` takes `l` to `β(k ⊗ l)`. -/
 lemma applyHomSectionOver_uncurrySection (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (r d : ℤ) (hrd : r + q = d) {V : X.C} (i : V ⟶ W)
     (l : (L.X r).val.obj (op V)) :
     applyHomSectionOver X (sheafHomComplex X L M) W V i q r d hrd
         (uncurrySection X U β t q htq g k) l =
-      uncurryValue X U β t g k r d (by omega) i l := by
+      uncurryValue X U β t g k r d (by lia) i l := by
   rw [applyHomSectionOver, uncurrySection,
     ((sheafHomComplex X L M).sectionsEquiv W q).apply_symm_apply, uncurryInnerCochain,
     Cochain.mk_v]
   exact uncurryInnerHom_app X U β t q htq g k r d hrd i l
 
-/-- `uncurrySection` is additive in the section of `K`. -/
+/-- The section `l ↦ β(k ⊗ l)` of `SheafHom(L, M)` is additive in `k`. -/
 lemma uncurrySection_add (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k k' : (K.X t).val.obj (op W)) :
     uncurrySection X U β t q htq g (k + k') =
@@ -411,15 +334,15 @@ lemma uncurrySection_add (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     applyHomSectionOver_uncurrySection, applyHomSectionOver_uncurrySection,
     uncurryValue_add_left]
 
-/-- `uncurrySection` is semilinear in the section of `K`. -/
+/-- The section `l ↦ β(k ⊗ l)` of `SheafHom(L, M)` is linear in `k`. -/
 lemma uncurrySection_smul (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
-    (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W)) :
+    (s : (ringSheaf X.O).obj.obj (op W)) (k : (K.X t).val.obj (op W)) :
     uncurrySection X U β t q htq g (s • k) = s • uncurrySection X U β t q htq g k := by
   refine homSection_ext X (sheafHomComplex X L M) W q fun r d hrd V i l ↦ ?_
   rw [applyHomSectionOver_uncurrySection, applyHomSectionOver_smul_left,
     applyHomSectionOver_uncurrySection, uncurryValue_smul_left]
 
-/-- `uncurrySection` is compatible with restriction along an arrow of the site. -/
+/-- The section `l ↦ β(k ⊗ l)` of `SheafHom(L, M)` is compatible with the restriction of `k`. -/
 lemma uncurrySection_restrict (t q : ℤ) (htq : t + n = q) {W W' : X.C} (g : W ⟶ U) (h : W' ⟶ W)
     (k : (K.X t).val.obj (op W)) :
     uncurrySection X U β t q htq (h ≫ g) (restrictSection X h k) =
@@ -428,11 +351,11 @@ lemma uncurrySection_restrict (t q : ℤ) (htq : t + n = q) {W W' : X.C} (g : W 
   rw [applyHomSectionOver_uncurrySection, ← applyHomSectionOver_restrict_comp,
     applyHomSectionOver_uncurrySection, uncurryValue_restrict_left]
 
-/-- The map on sections underlying `uncurryComponent`. -/
+/-- The morphism `Kᵗ|_U ⟶ SheafHom(L, M)^q|_U` of presheaves with `k ↦ (l ↦ β(k ⊗ l))`. -/
 def uncurryComponentPresheafMap (t q : ℤ) (htq : t + n = q) :
-    ((SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).obj
+    ((SheafOfModules.overFunctor (ringSheaf X.O) U).obj
         (K.X t)).val.presheaf ⟶
-      ((SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).obj
+      ((SheafOfModules.overFunctor (ringSheaf X.O) U).obj
         ((sheafHomComplex X L M).obj.X q)).val.presheaf where
   app V := AddCommGrpCat.ofHom
     (AddMonoidHom.mk' (fun k ↦ uncurrySection X U β t q htq V.unop.hom k)
@@ -446,26 +369,25 @@ def uncurryComponentPresheafMap (t q : ℤ) (htq : t + n = q) :
     rw [hw]
     exact uncurrySection_restrict X U β t q htq V.unop.hom f.unop.left k
 
-/-- The degree-`(t, q)` component of the uncurried cochain of `β`. -/
+/-- The morphism `Kᵗ|_U ⟶ SheafHom(L, M)^q|_U` of modules with `k ↦ (l ↦ β(k ⊗ l))`. -/
 def uncurryComponent (t q : ℤ) (htq : t + n = q) :
     (restrictComplex X K U).X t ⟶
       (restrictComplex X (sheafHomComplex X L M).obj U).X q :=
   ⟨PresheafOfModules.homMk (uncurryComponentPresheafMap X U β t q htq)
     (fun V s k ↦ uncurrySection_smul X U β t q htq V.unop.hom s k)⟩
 
-/-- `uncurryComponent` acts on sections by `uncurrySection`. -/
+/-- The morphism `Kᵗ|_U ⟶ SheafHom(L, M)^q|_U` takes `k` to `l ↦ β(k ⊗ l)`. -/
 lemma uncurryComponent_app (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) :
     (uncurryComponent X U β t q htq).val.app (op (Over.mk g)) k =
       uncurrySection X U β t q htq g k := rfl
 
-/-- The uncurried cochain of `β`: the degree-`n` cochain from `K|_U` to `SheafHom(L, M)|_U`
-whose value on a section `k` of `K^t` is the cochain `l ↦ β(k ⊗ l)`. -/
+/-- The cochain `K|_U ⟶ SheafHom(L, M)|_U` of degree `n` with `k ↦ (l ↦ β(k ⊗ l))`. -/
 def uncurryCochain :
     Cochain (restrictComplex X K U) (restrictComplex X (sheafHomComplex X L M).obj U) n :=
   Cochain.mk fun t q htq ↦ uncurryComponent X U β t q htq
 
-/-- The defining property of `uncurryCochain`. -/
+/-- The uncurried cochain takes `k` to `l ↦ β(k ⊗ l)`. -/
 lemma uncurryCochain_v (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) :
     ((uncurryCochain X U β).v t q htq).val.app (op (Over.mk g)) k =
@@ -475,57 +397,55 @@ lemma uncurryCochain_v (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
 
 /-! ## Currying and uncurrying on local sections -/
 
-variable (φ : ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+variable (φ : ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
   M).obj.X
   n).val.obj (op U))
 
-/-- The curried local section: the degree-`n` local section of
-`SheafHom(Tot(K ⊗_O L), M)` over `U` whose cochain is the curried cochain of `α`. -/
+/-- The section over `U` of `SheafHom(Tot(K ⊗ L), M)` with `k ⊗ l ↦ α(k)(l)`. -/
 def curryFun :
-    ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M).obj.X
+    ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M).obj.X
       n).val.obj (op U) :=
-  ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+  ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
     M).sectionsEquiv
     U n).symm (curryCochain α)
 
-/-- The uncurried local section: the degree-`n` local section of
-`SheafHom(K, SheafHom(L, M))` over `U` whose cochain is the uncurried cochain of the cochain
-of `φ`. -/
+/-- The section over `U` of `SheafHom(K, SheafHom(L, M))` with `k ↦ (l ↦ φ(k ⊗ l))`. -/
 def uncurryFun : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U) :=
   ((sheafHomComplex X K (sheafHomComplex X L M).obj).sectionsEquiv U n).symm
     (uncurryCochain X U
-      ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+      ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
         M).sectionsEquiv
         U n φ))
 
-/-- The defining property of `curryFun`: it evaluates on a local pure tensor by `curryRule`. -/
+/-- The curried section of `α` takes `k ⊗ l` to `α(k)(l)`. -/
 lemma applyHomSectionOver_curryFun (c d : ℤ) (hcd : c + n = d) (t r : ℤ) (htr : t + r = c)
     {W : X.C} (g : W ⟶ U) (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     applyHomSectionOver X
-        (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M) U W g
+        (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M) U W g
           n c d hcd
         (curryFun X U α) (tensorComplexSection X t r c htr k l) =
-      curryRule X U K L M n α t r d (by omega) g k l := by
+      curryRule X U K L M n α t r d (by lia) g k l := by
   rw [applyHomSectionOver, curryFun,
-    ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+    ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
       M).sectionsEquiv
       U n).apply_symm_apply, ← tensorComplexOverSection_eq X U t r c htr g k l]
   exact curryCochain_v_section α c d hcd t r htr g k l
 
-/-- The defining property of `uncurryFun`. -/
+/-- The uncurried section of `φ` takes `k` to `l ↦ φ(k ⊗ l)`. -/
 lemma applyHomSectionOver_uncurryFun (t q : ℤ) (htq : t + n = q) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) :
     applyHomSectionOver X (sheafHomComplex X K (sheafHomComplex X L M).obj) U W g n t q htq
         (uncurryFun X U φ) k =
       uncurrySection X U
-        ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+        ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
           M).sectionsEquiv
           U n φ) t q htq g k := by
   rw [applyHomSectionOver, uncurryFun,
     ((sheafHomComplex X K (sheafHomComplex X L M).obj).sectionsEquiv U n).apply_symm_apply]
   exact uncurryCochain_v X U _ t q htq g k
 
-/-- Evaluating the uncurried section twice gives the value of `φ` on the local pure tensor. -/
+/-- The values of the uncurried section of `φ` on `k` and on a section `l` over a smaller object are
+`φ(k ⊗ l)`. -/
 lemma applyHomSectionOver_applyHomSectionOver_uncurryFun (t q : ℤ) (htq : t + n = q) (r d : ℤ)
     (hrd : r + q = d) {W V : X.C} (g : W ⟶ U) (i : V ⟶ W) (k : (K.X t).val.obj (op W))
     (l : (L.X r).val.obj (op V)) :
@@ -533,54 +453,53 @@ lemma applyHomSectionOver_applyHomSectionOver_uncurryFun (t q : ℤ) (htq : t + 
         (applyHomSectionOver X (sheafHomComplex X K (sheafHomComplex X L M).obj) U W g n t q htq
           (uncurryFun X U φ) k) l =
       applyHomSectionOver X
-        (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M) U V
+        (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M) U V
           (i ≫ g) n
-        (t + r) d (by omega) φ
+        (t + r) d (by lia) φ
         (tensorComplexSection X t r (t + r) rfl (restrictSection X i k) l) := by
   rw [applyHomSectionOver_uncurryFun, applyHomSectionOver_uncurrySection, uncurryValue]
 
-/-- `curryRule` for an uncurried section is the value of `φ` on the local pure tensor. -/
+/-- The values of the uncurried section of `φ` on `k` and `l` are `φ(k ⊗ l)`. -/
 lemma curryRule_uncurryFun (t r d : ℤ) (hd : r + (t + n) = d) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     curryRule X U K L M n (uncurryFun X U φ) t r d hd g k l =
       applyHomSectionOver X
-        (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M) U W g
+        (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M) U W g
           n
-        (t + r) d (by omega) φ (tensorComplexSection X t r (t + r) rfl k l) := by
+        (t + r) d (by lia) φ (tensorComplexSection X t r (t + r) rfl k l) := by
   rw [← curryRule_degree X U (uncurryFun X U φ) t r d (t + n) rfl hd g k l, applyHomSection,
     applyHomSectionOver_applyHomSectionOver_uncurryFun, Category.id_comp, restrictSection_id]
 
-/-- A local section of `SheafHom(Tot(K ⊗_O L), M)` is determined by its values on the local
-pure tensors. -/
+/-- A section of `SheafHom(Tot(K ⊗ L), M)` is determined by its values on the sections `k ⊗ l`. -/
 lemma homSection_tensor_ext
-    {f f' : ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+    {f f' : ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
       M).obj.X
       n).val.obj (op U)}
     (h : ∀ (c d : ℤ) (hcd : c + n = d) (t r : ℤ) (htr : t + r = c) (W : X.C) (g : W ⟶ U)
       (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)),
       applyHomSectionOver X
-          (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M) U W
+          (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M) U W
             g n c d hcd
           f (tensorComplexSection X t r c htr k l) =
         applyHomSectionOver X
-          (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M) U W
+          (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M) U W
             g n c d hcd
           f' (tensorComplexSection X t r c htr k l)) : f = f' := by
-  refine ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+  refine ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
     M).sectionsEquiv
     U n).injective (Cochain.ext _ _ fun c d hcd ↦ ?_)
   exact tensorComplexOverSection_hom_ext fun t r htr W g k l ↦ h c d hcd t r htr W g k l
 
-/-- Uncurrying is a left inverse of currying on local sections. -/
+/-- Uncurrying after currying is the identity. -/
 lemma uncurryFun_curryFun : uncurryFun X U (curryFun X U α) = α := by
   refine homSection_ext X (sheafHomComplex X K (sheafHomComplex X L M).obj) U n
     fun t q htq V i k ↦ ?_
   subst htq
   refine homSection_ext X (sheafHomComplex X L M) V (t + n) fun r d hrd V' j l ↦ ?_
   rw [applyHomSectionOver_applyHomSectionOver_uncurryFun,
-    applyHomSectionOver_curryFun X U α (t + r) d (by omega) t r rfl (j ≫ i)
+    applyHomSectionOver_curryFun X U α (t + r) d (by lia) t r rfl (j ≫ i)
       (restrictSection X j k) l,
-    ← curryRule_degree X U α t r d (t + n) rfl (by omega) (j ≫ i) (restrictSection X j k) l,
+    ← curryRule_degree X U α t r d (t + n) rfl (by lia) (j ≫ i) (restrictSection X j k) l,
     applyHomSectionOver_restrict_comp X (sheafHomComplex X K (sheafHomComplex X L M).obj)
       U V V' i j n t (t + n) rfl α (restrictSection X j k),
     applyHomSectionOver_map X (sheafHomComplex X K (sheafHomComplex X L M).obj) V V' j n t
@@ -591,31 +510,31 @@ lemma uncurryFun_curryFun : uncurryFun X U (curryFun X U α) = α := by
       (applyHomSectionOver X (sheafHomComplex X K (sheafHomComplex X L M).obj) U V i n t (t + n)
         rfl α k) l]
 
-/-- Uncurrying is a right inverse of currying on local sections. -/
+/-- Currying after uncurrying is the identity. -/
 lemma curryFun_uncurryFun : curryFun X U (uncurryFun X U φ) = φ := by
   refine homSection_tensor_ext X U fun c d hcd t r htr W g k l ↦ ?_
   rw [applyHomSectionOver_curryFun, curryRule_uncurryFun]
   subst htr
   rfl
 
-/-! ## Linearity of currying, and the degreewise isomorphism -/
+/-! ## The isomorphism in each degree -/
 
-/-- The cochain of the curried local section is the curried cochain. -/
+/-- The cochain of the curried section of `α` is the curried cochain of `α`. -/
 lemma sectionsEquiv_curryFun :
-    (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+    (sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
       M).sectionsEquiv U n
         (curryFun X U α) = curryCochain α :=
-  ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+  ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
     M).sectionsEquiv
     U n).apply_symm_apply _
 
-/-- Currying is injective on local sections. -/
+/-- Currying of sections is injective. -/
 lemma curryFun_injective
     {a a' : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U)}
     (h : curryFun X U a = curryFun X U a') : a = a' := by
   rw [← uncurryFun_curryFun X U a, ← uncurryFun_curryFun X U a', h]
 
-/-- Currying is additive. -/
+/-- Currying of sections is additive. -/
 lemma curryFun_add
     (a a' : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U)) :
     curryFun X U (a + a') = curryFun X U a + curryFun X U a' := by
@@ -623,15 +542,15 @@ lemma curryFun_add
   rw [applyHomSectionOver_curryFun, applyHomSectionOver_add_left, applyHomSectionOver_curryFun,
     applyHomSectionOver_curryFun, curryRule_add_section]
 
-/-- Currying is linear over the sections of the structure sheaf. -/
-lemma curryFun_smul (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
+/-- Currying of sections is linear. -/
+lemma curryFun_smul (s : (ringSheaf X.O).obj.obj (op U))
     (a : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U)) :
     curryFun X U (s • a) = s • curryFun X U a := by
   refine homSection_tensor_ext X U fun c d hcd t r htr W g k l ↦ ?_
   rw [applyHomSectionOver_curryFun, applyHomSectionOver_smul_left, applyHomSectionOver_curryFun,
     curryRule_smul_section]
 
-/-- Currying is compatible with restriction along an arrow of the site. -/
+/-- Currying of sections is compatible with restriction. -/
 lemma curryFun_restrict {V : X.C} (i : V ⟶ U)
     (a : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op U)) :
     curryFun X V (restrictSection X i a) = restrictSection X i (curryFun X U a) := by
@@ -639,27 +558,27 @@ lemma curryFun_restrict {V : X.C} (i : V ⟶ U)
   rw [applyHomSectionOver_curryFun, curryRule_restrict_section,
     ← applyHomSectionOver_restrict_comp, applyHomSectionOver_curryFun]
 
-/-- Uncurrying is additive. -/
+/-- Uncurrying of sections is additive. -/
 lemma uncurryFun_add
-    (ψ ψ' : ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+    (ψ ψ' : ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
       M).obj.X
       n).val.obj (op U)) :
     uncurryFun X U (ψ + ψ') = uncurryFun X U ψ + uncurryFun X U ψ' := by
   refine curryFun_injective X U ?_
   rw [curryFun_uncurryFun, curryFun_add, curryFun_uncurryFun, curryFun_uncurryFun]
 
-/-- Uncurrying is linear over the sections of the structure sheaf. -/
-lemma uncurryFun_smul (s : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
-    (ψ : ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+/-- Uncurrying of sections is linear. -/
+lemma uncurryFun_smul (s : (ringSheaf X.O).obj.obj (op U))
+    (ψ : ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
       M).obj.X
       n).val.obj (op U)) :
     uncurryFun X U (s • ψ) = s • uncurryFun X U ψ := by
   refine curryFun_injective X U ?_
   rw [curryFun_uncurryFun, curryFun_smul, curryFun_uncurryFun]
 
-/-- Uncurrying is compatible with restriction along an arrow of the site. -/
+/-- Uncurrying of sections is compatible with restriction. -/
 lemma uncurryFun_restrict {V : X.C} (i : V ⟶ U)
-    (ψ : ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+    (ψ : ((sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
       M).obj.X
       n).val.obj (op U)) :
     uncurryFun X V (restrictSection X i ψ) = restrictSection X i (uncurryFun X U ψ) := by
@@ -668,11 +587,10 @@ lemma uncurryFun_restrict {V : X.C} (i : V ⟶ U)
 
 variable (K L M n)
 
-/-- The degree-`n` component of the currying isomorphism: the morphism of sheaves of `O`-modules
-`SheafHom(K, SheafHom(L, M))^n ⟶ SheafHom(Tot(K ⊗_O L), M)^n` given on local sections by
-currying. -/
+/-- Currying in degree `n`: the morphism `SheafHom(K, SheafHom(L, M))ⁿ ⟶ SheafHom(Tot(K ⊗ L), M)ⁿ`.
+-/
 def curryHom : (sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n ⟶
-    (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M).obj.X n
+    (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M).obj.X n
       :=
   ⟨{ app := fun V ↦ ModuleCat.ofHom
       { toFun := fun a ↦ curryFun X V.unop a
@@ -682,8 +600,9 @@ def curryHom : (sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n ⟶
        rintro ⟨V⟩ ⟨V'⟩ ⟨i : V' ⟶ V⟩
        exact ModuleCat.hom_ext (LinearMap.ext (curryFun_restrict X V i)) }⟩
 
-/-- The degree-`n` component of the inverse of the currying isomorphism. -/
-def uncurryHom : (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
+/-- Uncurrying in degree `n`: the morphism
+`SheafHom(Tot(K ⊗ L), M)ⁿ ⟶ SheafHom(K, SheafHom(L, M))ⁿ`. -/
+def uncurryHom : (sheafHomComplex X (((tensorComplex X.O).obj K).obj L)
   M).obj.X n ⟶
     (sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n :=
   ⟨{ app := fun V ↦ ModuleCat.ofHom
@@ -694,74 +613,52 @@ def uncurryHom : (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex 
        rintro ⟨V⟩ ⟨V'⟩ ⟨i : V' ⟶ V⟩
        exact ModuleCat.hom_ext (LinearMap.ext (uncurryFun_restrict X V i)) }⟩
 
-/-- `curryHom` acts on local sections by `curryFun`. -/
+/-- The morphism `curryHom` on sections. -/
 lemma curryHom_app (V : X.C)
     (a : ((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n).val.obj (op V)) :
     (curryHom X K L M n).val.app (op V) a = curryFun X V a := rfl
 
-/-- The degree-`n` component of the currying isomorphism of Stacks 0A90. -/
+/-- The isomorphism `SheafHom(K, SheafHom(L, M))ⁿ ≅ SheafHom(Tot(K ⊗ L), M)ⁿ`. -/
 def curryIsoX : (sheafHomComplex X K (sheafHomComplex X L M).obj).obj.X n ≅
-    (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M).obj.X n
+    (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M).obj.X n
       where
   hom := curryHom X K L M n
   inv := uncurryHom X K L M n
-  hom_inv_id := by
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    rintro ⟨V⟩
-    exact ModuleCat.hom_ext (LinearMap.ext fun a ↦ uncurryFun_curryFun X V a)
-  inv_hom_id := by
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    rintro ⟨V⟩
-    exact ModuleCat.hom_ext (LinearMap.ext fun ψ ↦ curryFun_uncurryFun X V ψ)
+  hom_inv_id := sheafOfModules_hom_ext_apply fun U a ↦ uncurryFun_curryFun X U.unop a
+  inv_hom_id := sheafOfModules_hom_ext_apply fun U ψ ↦ curryFun_uncurryFun X U.unop ψ
 
 variable {n}
 
-/-- `curryHom` and `uncurryHom` are the two directions of `curryIsoX`. -/
+/-- The morphism of `curryIsoX` is currying. -/
 @[simp] lemma curryIsoX_hom : (curryIsoX X K L M n).hom = curryHom X K L M n := rfl
 
-/-- `curryHom` and `uncurryHom` are the two directions of `curryIsoX`. -/
+/-- The inverse of `curryIsoX` is uncurrying. -/
 @[simp] lemma curryIsoX_inv : (curryIsoX X K L M n).inv = uncurryHom X K L M n := rfl
 
-/-- **Stacks 0A90.** The canonical currying isomorphism of internal Hom complexes on a ringed
-site: `SheafHom(K, SheafHom(L, M)) ≅ SheafHom(Tot(K ⊗_O L), M)`. -/
+/-- The isomorphism `SheafHom(K, SheafHom(L, M)) ≅ SheafHom(Tot(K ⊗ L), M)` of complexes, with
+`α ↦ (k ⊗ l ↦ α(k)(l))`. -/
 @[stacks 0A90 "the currying isomorphism"]
 def sheafHomTensorCurryIso :
     (sheafHomComplex X K (sheafHomComplex X L M).obj).obj ≅
-      (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L) M).obj :=
+      (sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M).obj :=
   HomologicalComplex.Hom.isoOfComponents (fun n ↦ curryIsoX X K L M n) (by
     intro i j hij
     obtain rfl : i + 1 = j := hij
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    rintro ⟨V⟩
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro a
-    refine ((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
-      M).sectionsEquiv
-      V (i + 1)).injective ?_
-    rw [comp_val_app_apply', comp_val_app_apply']
-    change (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
-      M).sectionsEquiv
-        V (i + 1)
-        (((sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
-          M).obj.d i
-          (i + 1)).val.app (op V) (curryFun X V a)) =
-      (sheafHomComplex X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj K).obj L)
-        M).sectionsEquiv
-        V (i + 1)
-        (curryFun X V (((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.d i
-          (i + 1)).val.app (op V) a))
+    refine sheafOfModules_hom_ext_apply fun ⟨V⟩ a ↦ ?_
+    let H := sheafHomComplex X (((tensorComplex X.O).obj K).obj L) M
+    refine (H.sectionsEquiv V (i + 1)).injective ?_
+    rw [comp_val_app_apply, comp_val_app_apply]
+    change H.sectionsEquiv V (i + 1) ((H.obj.d i (i + 1)).val.app (op V) (curryFun X V a)) =
+      H.sectionsEquiv V (i + 1) (curryFun X V
+        (((sheafHomComplex X K (sheafHomComplex X L M).obj).obj.d i (i + 1)).val.app (op V) a))
     rw [SheafHomComplex.sectionsEquiv_d, sectionsEquiv_curryFun, sectionsEquiv_curryFun,
       curryCochain_delta])
 
-/-- The degreewise components of the currying isomorphism. -/
+/-- The currying isomorphism in degree `n`. -/
 @[simp] lemma sheafHomTensorCurryIso_hom_f (n : ℤ) :
     (sheafHomTensorCurryIso X K L M).hom.f n = curryHom X K L M n := rfl
 
-/-- The degreewise components of the inverse of the currying isomorphism. -/
+/-- The inverse of the currying isomorphism in degree `n`. -/
 @[simp] lemma sheafHomTensorCurryIso_inv_f (n : ℤ) :
     (sheafHomTensorCurryIso X K L M).inv.f n = uncurryHom X K L M n := rfl
 

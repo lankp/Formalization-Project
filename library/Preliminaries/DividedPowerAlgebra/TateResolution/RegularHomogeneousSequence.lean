@@ -7,7 +7,7 @@ module
 
 public import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycleSequence
 public import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycleSwap
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SquareZeroLiftStage
+public import Preliminaries.DividedPowerAlgebra.TateResolution.HomogeneousComponent
 public import Preliminaries.DividedPowerAlgebra.TateResolution.StrictCommDGAlgebraGradeZero
 public import Preliminaries.Tags.Attribute
 

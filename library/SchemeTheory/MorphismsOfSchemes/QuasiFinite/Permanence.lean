@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/Permanence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,35 +12,14 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
 
 /-!
-# Permanence and descent of quasi-finiteness
-
-Quasi-finiteness of a morphism to a base passes to its factor through any intermediate scheme:
-if `f ≫ g` is quasi-finite at a point, so is `f`. In the other direction, local
-quasi-finiteness descends along a surjection of sources, provided the morphism it descends to
-is already locally of finite type — the residue field extension at a point of the middle scheme
-is then sandwiched inside an algebraic one, so it is algebraic, which closes the point in its
-fibre. Quasi-finiteness at a point is also stable under composition: the relevant stalk map is
-a composite of two quasi-finite ring maps, and the finite type condition is witnessed on an
-affine neighbourhood small enough to map into an affine neighbourhood of the image point.
+# Quasi-finiteness and compositions
 
 ## Main results
 
-* `AlgebraicGeometry.locallyOfFiniteType_of_comp` and
-  `AlgebraicGeometry.LocallyQuasiFinite.of_comp` jointly prove permanence of local
-  quasi-finiteness.
-* `AlgebraicGeometry.locallyQuasiFinite_of_comp_surjective` descends local quasi-finiteness
-  along a surjective first morphism.
-* `AlgebraicGeometry.finiteTypeAt_comp` and `AlgebraicGeometry.quasiFiniteAt_comp` compose
-  finite type, respectively quasi-finiteness, at a point with the same property at the image
-  of that point.
-
-## Implementation notes
-
-The map from `X` to the base is represented by the composite `f ≫ g`. As in
-`AlgebraicGeometry.quasiFiniteAt`, quasi-finiteness at a point uses that predicate, while local
-quasi-finiteness is represented by the two typeclasses `AlgebraicGeometry.LocallyOfFiniteType`
-and `AlgebraicGeometry.LocallyQuasiFinite`. The two existing Mathlib permanence theorems jointly
-give the local assertion, so they carry the tag directly.
+* `AlgebraicGeometry.quasiFiniteAt_comp`, `AlgebraicGeometry.finiteTypeAt_comp`: a composition is
+  quasi-finite, or of finite type, at a point if its factors are.
+* `AlgebraicGeometry.locallyQuasiFinite_of_comp_surjective`: if `f ≫ g` is locally quasi-finite and
+  `f` is surjective, `g` is locally quasi-finite.
 
 ## References
 
@@ -55,8 +35,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Finite type at a point, recast as local finite type of the restriction to an affine
-neighbourhood of that point. -/
+/-- A morphism is of finite type at `x` if and only if its restriction to an affine open
+neighbourhood of `x` is locally of finite type. -/
 private lemma finiteTypeAt_iff_exists_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     AlgebraicGeometry.finiteTypeAt f x ↔
       ∃ (V : X.affineOpens) (_ : x ∈ V.1), LocallyOfFiniteType (V.1.ι ≫ f) := by
@@ -72,8 +52,7 @@ private lemma finiteTypeAt_iff_exists_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) 
           CommRingCat.hom_comp, RingHom.comp_assoc]
         exact (hiso _).comp (hft.comp (hiso _)))
     infer_instance
-  · rintro ⟨V, hxV, hft⟩
-    have := hft
+  · rintro ⟨V, hxV, _⟩
     obtain ⟨_, ⟨U, hU, rfl⟩, hfxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     let xV : V.1.toScheme := ⟨x, hxV⟩
@@ -82,9 +61,7 @@ private lemma finiteTypeAt_iff_exists_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) 
         (a := xV) (show f x ∈ U from hfxU) ((V.1.ι ≫ f) ⁻¹ᵁ U).isOpen
     change IsAffineOpen W at hW
     let W' : X.affineOpens := ⟨V.1.ι ''ᵁ W, hW.image_of_isOpenImmersion V.1.ι⟩
-    have hW'U : W'.1 ≤ f ⁻¹ᵁ U := by
-      rintro _ ⟨z, hz, rfl⟩
-      exact hWU hz
+    have hW'U : W'.1 ≤ f ⁻¹ᵁ U := fun _ ⟨_, hz, hzx⟩ => hzx ▸ hWU hz
     refine ⟨⟨U, hU⟩, W', ⟨xV, hxW, rfl⟩, hW'U, ?_⟩
     have ht := (V.1.ι ≫ f).finiteType_appLE hU hW hWU
     have eW : W ≤ V.1.ι ⁻¹ᵁ W'.1 := by simp [W']
@@ -108,14 +85,12 @@ add_to_stacks 03WR "fiberwise part of locally quasi-finite"
   AlgebraicGeometry.LocallyQuasiFinite.of_comp
 add_to_ega "II 6.2.4" "(v)" AlgebraicGeometry.LocallyQuasiFinite.of_comp
 
-/-- The stalk map of a composite is the composite of the stalk maps. -/
+/-- The map of local rings of a composition is the composition of the maps of local rings. -/
 private lemma stalkMap_comp_hom {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S) (x : X) :
-    ((f ≫ g).stalkMap x).hom = (f.stalkMap x).hom.comp (g.stalkMap (f x)).hom := by
-  rw [Scheme.Hom.stalkMap_comp]
-  rfl
+    ((f ≫ g).stalkMap x).hom = (f.stalkMap x).hom.comp (g.stalkMap (f x)).hom :=
+  congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp f g x)
 
-/-- A composite is of finite type at a point of its source as soon as the first morphism is
-of finite type there and the second is of finite type at the image of that point. -/
+/-- If `f` is of finite type at `x` and `g` at `f x`, then `f ≫ g` is of finite type at `x`. -/
 public theorem finiteTypeAt_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S) (x : X)
     (hf : AlgebraicGeometry.finiteTypeAt f x)
     (hg : AlgebraicGeometry.finiteTypeAt g (f.base x)) :
@@ -142,8 +117,7 @@ public theorem finiteTypeAt_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S
   rw [← Category.assoc, ← Scheme.Hom.resLE_comp_ι f hle₂, Category.assoc]
   infer_instance
 
-/-- A composite is quasi-finite at a point of its source as soon as the first morphism is
-quasi-finite there and the second is quasi-finite at the image of that point. -/
+/-- If `f` is quasi-finite at `x` and `g` at `f x`, then `f ≫ g` is quasi-finite at `x`. -/
 public theorem quasiFiniteAt_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S) (x : X)
     (hf : quasiFiniteAt f x) (hg : quasiFiniteAt g (f.base x)) :
     quasiFiniteAt (f ≫ g) x := by
@@ -152,8 +126,26 @@ public theorem quasiFiniteAt_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ 
   rw [stalkMap_comp_hom]
   exact RingHom.QuasiFinite.comp hf.2 hg.2
 
-/-- **Stacks Project, Tag 0GWS.** If `f` is surjective, `f ≫ g` is locally
-quasi-finite, and `g` is locally of finite type, then `g` is locally quasi-finite. -/
+/-- If the residue field of `x` is algebraic over that of its image in `S`, so is that of `f x`. -/
+private lemma isAlgebraic_residueField_of_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S) (x : X)
+    (h : letI : Algebra (S.residueField (g (f x))) (X.residueField x) :=
+        ((f ≫ g).residueFieldMap x).hom.toAlgebra
+      Algebra.IsAlgebraic (S.residueField (g (f x))) (X.residueField x)) :
+    letI := (g.residueFieldMap (f x)).hom.toAlgebra
+    Algebra.IsAlgebraic (S.residueField (g (f x))) (Y.residueField (f x)) := by
+  let : Algebra (S.residueField (g (f x))) (X.residueField x) :=
+    ((f ≫ g).residueFieldMap x).hom.toAlgebra
+  let := (g.residueFieldMap (f x)).hom.toAlgebra
+  let := (f.residueFieldMap x).hom.toAlgebra
+  have : IsScalarTower (S.residueField (g (f x))) (Y.residueField (f x)) (X.residueField x) :=
+    IsScalarTower.of_algebraMap_eq fun z ↦
+      congrArg (fun k => k.hom z) (Scheme.residueFieldMap_comp f g x)
+  exact Algebra.IsAlgebraic.of_injective
+    (IsScalarTower.toAlgHom (S.residueField (g (f x))) (Y.residueField (f x)) (X.residueField x))
+    (f.residueFieldMap x).hom.injective
+
+/-- **Stacks 0GWS.** Let `f : X ⟶ Y` be surjective and `g : Y ⟶ S` locally of finite type. If `f ≫
+g` is locally of finite type and locally quasi-finite, `g` is locally quasi-finite. -/
 @[stacks 0GWS]
 public theorem locallyQuasiFinite_of_comp_surjective
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
@@ -170,23 +162,9 @@ public theorem locallyQuasiFinite_of_comp_surjective
     have : Module.Finite (S.residueField (g (f x))) (X.residueField x) :=
       (isClosed_asFiber_iff_finite_residueField (f ≫ g) x).mp
         ((f ≫ g).quasiFiniteAt x).isClopen_singleton_asFiber.isClosed
-    let _ := (g.residueFieldMap (f x)).hom.toAlgebra
-    let _ := (f.residueFieldMap x).hom.toAlgebra
-    have : IsScalarTower (S.residueField (g (f x)))
-        (Y.residueField (f x)) (X.residueField x) :=
-      IsScalarTower.of_algebraMap_eq fun z ↦ by
-        change ((f ≫ g).residueFieldMap x).hom z =
-          (f.residueFieldMap x).hom ((g.residueFieldMap (f x)).hom z)
-        rw [Scheme.residueFieldMap_comp]
-        rfl
-    have : Algebra.IsAlgebraic (S.residueField (g (f x))) (X.residueField x) :=
-      Algebra.IsAlgebraic.of_finite _ _
-    have : Algebra.IsAlgebraic (S.residueField (g (f x))) (Y.residueField (f x)) :=
-      Algebra.IsAlgebraic.of_injective
-        (IsScalarTower.toAlgHom (S.residueField (g (f x)))
-          (Y.residueField (f x)) (X.residueField x))
-        (f.residueFieldMap x).hom.injective
-    exact isClosed_asFiber_of_isAlgebraic_residueField g (f x) inferInstance
+    exact isClosed_asFiber_of_isAlgebraic_residueField g (f x)
+      (isAlgebraic_residueField_of_comp f g x (Algebra.IsAlgebraic.of_finite
+        (S.residueField (g (f x))) (X.residueField x)))
   have hfiberClosed : ∀ (s : S) (y' : g.fiber s), IsClosed ({y'} : Set (g.fiber s)) := by
     intro s y'
     rw [← (g.fiberHomeo s).symm_apply_apply y']

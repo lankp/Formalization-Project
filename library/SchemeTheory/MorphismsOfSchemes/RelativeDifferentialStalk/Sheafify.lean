@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeDifferentialStalk/Sheafify.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,38 +10,23 @@ public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalk.Stalk
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# From the sectionwise presheaf to the sheaf of relative differentials, on stalks
+# Stalks of the sheaf of relative differentials
 
-The sheaf of relative differentials of a morphism `φ` of sheaves of commutative rings is, by
-`AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise`, the sheafification of the
-presheaf of sectionwise Kähler differentials.  **This file shows that passing from that presheaf
-to its sheafification does not change the stalk**, which transports the computation of
-`SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalk.Stalk` from the presheaf to the sheaf.
+For a morphism `O₁ ⟶ O₂` of sheaves of commutative rings on a topological space, the stalk at `x` of
+the sheaf of relative differentials is the module of Kähler differentials of `O₂,ₓ` over `O₁,ₓ`.
+
+## Main definitions
+
+* `DCAG.RelativeDifferentialStalk.stalkModuleOfDifferentialsKaehlerLinearEquiv`: the isomorphism.
+* `DCAG.RelativeDifferentialStalk.stalkSectionwiseLinearEquiv`: the stalks of the presheaf `U ↦
+  Ω[O₂(U)⁄O₁(U)]` and of its sheafification agree.
+* `DCAG.RelativeDifferentialStalk.stalkModuleOfDifferentialsLinearEquiv`: the stalks of the sheaf of
+  relative differentials and of this sheafification agree.
 
 ## Main results
 
-* `DCAG.RelativeDifferentialStalk.toPresheaf_map_toSectionwiseDifferentialsSheaf`: the morphism
-  of presheaves of abelian groups underlying the unit of sheafification
-  `AlgebraicGeometry.SheafOfModules.toSectionwiseDifferentialsSheaf` *is* the unit of
-  sheafification of presheaves of abelian groups.  This holds by `rfl`.
-* `DCAG.RelativeDifferentialStalk.isIso_stalkFunctor_map_toSectionwiseDifferentialsSheaf`: that
-  morphism therefore induces an isomorphism on every stalk.
-
-## Implementation notes
-
-The first result is Mathlib's
-`PresheafOfModules.toPresheaf_map_sheafificationHomEquiv_def`, which is itself stated as `rfl`:
-the unit of `PresheafOfModules.sheafificationAdjunction` at `P` is, on underlying presheaves of
-abelian groups, `CategoryTheory.toSheafify` at `P.presheaf` composed with the identity.  The
-second is then Mathlib's `TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso`, which says the
-stalk functor inverts the unit of sheafification because both it and its composite with
-sheafification are left adjoint to the skyscraper functor.
-
-The `HasSheafify` instance has to be named, and named identically to the way
-`AlgebraicGeometry.SheafOfModules.sectionwiseDifferentialsSheaf` names it, or the statement is
-about a different sheafification functor and does not typecheck against it.  That is why
-`hasSheafifyEssentiallySmallSite` appears in every statement below rather than being left to
-instance search.
+* `DCAG.RelativeDifferentialStalk.stalkModuleOfDifferentialsKaehlerLinearEquiv_germ_d`: the
+  isomorphism is compatible with the universal derivations.
 
 ## References
 
@@ -59,8 +44,8 @@ namespace DCAG.RelativeDifferentialStalk
 
 variable {X : TopCat.{u}} {O₁ O₂ : TopCat.Sheaf CommRingCat.{u} X} (φ : O₁ ⟶ O₂)
 
-/-- **The unit of sheafification of the presheaf of sectionwise differentials is, on underlying
-presheaves of abelian groups, the unit of sheafification of presheaves of abelian groups.** -/
+/-- The morphism from the presheaf of relative differentials to its sheafification is, on presheaves
+of abelian groups, the morphism to the sheafification of presheaves of abelian groups. -/
 public theorem toPresheaf_map_toSectionwiseDifferentialsSheaf :
     letI : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
       hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
@@ -70,7 +55,8 @@ public theorem toPresheaf_map_toSectionwiseDifferentialsSheaf :
           φ.hom).presheaf :=
   rfl
 
-/-- **Sheafifying the presheaf of sectionwise differentials does not change its stalks.** -/
+/-- The morphism from the presheaf of relative differentials to its sheafification is an isomorphism
+on stalks. -/
 public theorem isIso_stalkFunctor_map_toSectionwiseDifferentialsSheaf (x : X) :
     letI : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
       hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
@@ -82,8 +68,8 @@ public theorem isIso_stalkFunctor_map_toSectionwiseDifferentialsSheaf (x : X) :
   exact TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x AddCommGrpCat.{u}
     (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom).presheaf
 
-/-- A morphism of presheaves of modules whose induced map of stalks at `x` is an isomorphism
-gives a linear equivalence of those stalks over the stalk of the ring presheaf. -/
+/-- A morphism of presheaves of modules that is an isomorphism on the stalks at `x` gives a linear
+equivalence of the stalks over the stalk of the presheaf of rings. -/
 public noncomputable def stalkLinearEquivOfIsIso {R : X.Presheaf CommRingCat.{u}}
     (M N : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat)) (f : M ⟶ N) (x : X)
     (h : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
@@ -97,11 +83,8 @@ public noncomputable def stalkLinearEquivOfIsIso {R : X.Presheaf CommRingCat.{u}
       ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
         ((PresheafOfModules.toPresheaf _).map f)))
 
-/-- The stalk of the sheafification of the presheaf of sectionwise differentials is a module over
-the stalk of `O₂`.  This is the module structure of `Mathlib.Algebra.Category.ModuleCat.Stalk`,
-recorded at the spelling of the ring sheaf that `sectionwiseDifferentialsSheaf` carries: instance
-search does not identify `AlgebraicGeometry.SheafOfModules.underlyingRingSheaf O₂` with the
-composition of `O₂` with the forgetful functor to rings on its own. -/
+/-- The stalk of the sheafification of the presheaf of relative differentials as a module over the
+stalk of `O₂`. -/
 public noncomputable instance moduleStalkSectionwiseDifferentialsSheaf (x : X) :
     Module (ToType (O₂.presheaf.stalk x))
       (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -111,8 +94,7 @@ public noncomputable instance moduleStalkSectionwiseDifferentialsSheaf (x : X) :
       (show PresheafOfModules.{u} (O₂.presheaf ⋙ forget₂ CommRingCat RingCat) from
         (sectionwiseDifferentialsSheaf.{u, u} φ).val).presheaf x)))
 
-/-- The stalk of the presheaf of sectionwise differentials, identified with the stalk of its
-sheafification. -/
+/-- The stalk of the presheaf of relative differentials is the stalk of its sheafification. -/
 public noncomputable def stalkSectionwiseLinearEquiv (x : X) :
     letI : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
       hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
@@ -127,8 +109,7 @@ public noncomputable def stalkSectionwiseLinearEquiv (x : X) :
   exact stalkLinearEquivOfIsIso (R := O₂.presheaf) _ _ (toSectionwiseDifferentialsSheaf.{u, u} φ) x
     (isIso_stalkFunctor_map_toSectionwiseDifferentialsSheaf φ x)
 
-/-- The canonical comparison of the sheaf of relative differentials with the sheafification of
-the sectionwise differentials induces an isomorphism on stalks, being an isomorphism. -/
+/-- The isomorphism `moduleOfDifferentialsIsoSectionwise` induces isomorphisms of stalks. -/
 public theorem isIso_stalkFunctor_map_moduleOfDifferentialsIsoSectionwise (x : X) :
     IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
       ((PresheafOfModules.toPresheaf (underlyingRingSheaf O₂).presheaf).map
@@ -136,8 +117,8 @@ public theorem isIso_stalkFunctor_map_moduleOfDifferentialsIsoSectionwise (x : X
           (moduleOfDifferentialsIsoSectionwise.{u, u} φ).hom))) :=
   inferInstance
 
-/-- The stalk of the sheaf of relative differentials, identified with the stalk of the
-sheafification of the presheaf of sectionwise differentials. -/
+/-- The stalk of the sheaf of relative differentials is the stalk of the sheafification of the
+presheaf of relative differentials. -/
 public noncomputable def stalkModuleOfDifferentialsLinearEquiv (x : X) :
     ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
         (moduleOfDifferentials.{u, u, u} φ).val.presheaf x)
@@ -149,12 +130,8 @@ public noncomputable def stalkModuleOfDifferentialsLinearEquiv (x : X) :
       (moduleOfDifferentialsIsoSectionwise.{u, u} φ).hom) x
     (isIso_stalkFunctor_map_moduleOfDifferentialsIsoSectionwise φ x)
 
-/-- **Stacks Project, Tag 08TE.** The stalk of the sheaf of relative differentials of a
-morphism of sheaves of commutative rings is the module of Kähler differentials of its stalk
-map: `Ω_{O₂/O₁, x} = Ω_{O₂,x / O₁,x}`.
-
-It is also Stacks Tag 01V0 at a point: the sheaf of relative differentials commutes with taking
-stalks. -/
+/-- **Stacks 08TE.** The stalk at `x` of the sheaf of relative differentials of `O₁ ⟶ O₂` is the
+module of Kähler differentials of `O₂,ₓ` over `O₁,ₓ`. -/
 @[stacks 08TE "the identification"]
 public noncomputable def stalkModuleOfDifferentialsKaehlerLinearEquiv (x : X)
     [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))] :
@@ -168,8 +145,8 @@ public noncomputable def stalkModuleOfDifferentialsKaehlerLinearEquiv (x : X)
     ((stalkModuleOfDifferentialsLinearEquiv φ x).trans
       (stalkSectionwiseLinearEquiv φ x).symm).trans (stalkLinearEquiv φ.hom x)
 
-/-- The linear equivalence of stalks attached to a stalkwise isomorphism of presheaves of modules
-carries the germ of a section to the germ of its image. -/
+/-- The equivalence `stalkLinearEquivOfIsIso` sends the germ of a section to the germ of its image.
+-/
 public theorem stalkLinearEquivOfIsIso_germ {R : X.Presheaf CommRingCat.{u}}
     (M N : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat)) (f : M ⟶ N) (x : X)
     (h : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
@@ -180,9 +157,8 @@ public theorem stalkLinearEquivOfIsIso_germ {R : X.Presheaf CommRingCat.{u}}
       TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) N.presheaf U x hx ((f.app (op U)).hom m) :=
   presheafModuleStalkLinearMapCommRing_germ M N f x U hx m
 
-/-- The identification of the stalk of the presheaf of sectionwise differentials with the stalk of
-its sheafification carries the germ of a section to the germ of its image under the unit of
-sheafification. -/
+/-- The equivalence `stalkSectionwiseLinearEquiv` sends the germ of a section to the germ of its
+image in the sheafification. -/
 public theorem stalkSectionwiseLinearEquiv_germ (x : X) (U : Opens X) (hx : x ∈ U)
     (m : (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
       φ.hom).obj (op U)) :
@@ -196,9 +172,8 @@ public theorem stalkSectionwiseLinearEquiv_germ (x : X) (U : Opens X) (hx : x �
   stalkLinearEquivOfIsIso_germ (R := O₂.presheaf) _ _ _ x
     (isIso_stalkFunctor_map_toSectionwiseDifferentialsSheaf φ x) U hx m
 
-/-- The identification of the stalk of the sheaf of relative differentials with the stalk of the
-sheafified sectionwise differentials carries the germ of a section to the germ of its image under
-`AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise`. -/
+/-- The equivalence `stalkModuleOfDifferentialsLinearEquiv` sends the germ of a section to the germ
+of its image under the isomorphism of sheaves. -/
 public theorem stalkModuleOfDifferentialsLinearEquiv_germ (x : X) (U : Opens X) (hx : x ∈ U)
     (m : (moduleOfDifferentials.{u, u, u} φ).val.obj (op U)) :
     stalkModuleOfDifferentialsLinearEquiv φ x
@@ -210,8 +185,8 @@ public theorem stalkModuleOfDifferentialsLinearEquiv_germ (x : X) (U : Opens X) 
   stalkLinearEquivOfIsIso_germ (R := O₂.presheaf) _ _ _ x
     (isIso_stalkFunctor_map_moduleOfDifferentialsIsoSectionwise φ x) U hx m
 
-/-- `DCAG.RelativeDifferentialStalk.stalkModuleOfDifferentialsKaehlerLinearEquiv` is the
-composite of its three constituents. -/
+/-- The value of `stalkModuleOfDifferentialsKaehlerLinearEquiv` in terms of the three equivalences
+of which it is composed. -/
 public theorem stalkModuleOfDifferentialsKaehlerLinearEquiv_apply (x : X)
     [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]
     (m : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
@@ -223,13 +198,8 @@ public theorem stalkModuleOfDifferentialsKaehlerLinearEquiv_apply (x : X)
           (stalkModuleOfDifferentialsLinearEquiv φ x m)) :=
   rfl
 
-/-- **Stacks Project, Tag 08TE.** The identification of the stalk of the sheaf of relative
-differentials with the Kähler differentials of the stalk map carries universal differentials to
-universal differentials.
-
-The germ at `x` of the universal relative differential of a section of `O₂` over a neighbourhood
-of `x` goes to the universal differential of the germ of that section. This is what makes the
-identification canonical. -/
+/-- **Stacks 08TE.** The equivalence `stalkModuleOfDifferentialsKaehlerLinearEquiv` sends the germ
+of the universal differential of a section to the universal differential of its germ. -/
 @[stacks 08TE "compatibility with the universal derivations"]
 public theorem stalkModuleOfDifferentialsKaehlerLinearEquiv_germ_d (x : X)
     [DecidableEq (OrderDual (TopologicalSpace.OpenNhds x))]

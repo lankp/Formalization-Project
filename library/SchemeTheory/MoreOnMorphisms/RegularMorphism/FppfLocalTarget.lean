@@ -2,51 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularMorphism/FppfLocalTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
+public import SchemeTheory.MoreOnMorphisms.Basic
 public import SchemeTheory.MoreOnMorphisms.RegularMorphism
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.LocalProperties.Noetherian
-public import SchemeTheory.MoreOnMorphisms.FppfLocalTarget
 public import SchemeTheory.Varieties.Geometrically.RegularBaseChange
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Regular morphisms with locally Noetherian fibres are fppf local on the target
-
-For a morphism of schemes, the property of having locally Noetherian fibres and being regular may
-be tested after an fppf covering of the target.
+# Regular morphisms and geometrically regular fibres
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.isRegular_iff_flat_and_geometricallyRegularFibers`: a morphism is
-  regular exactly when it is flat and all of its fibres are geometrically regular.
-* `AlgebraicGeometry.isGeometricallyRegular_iff_of_isoOver`: geometric regularity over a field is
-  invariant under an isomorphism over that field.
-* `AlgebraicGeometry.isGeometricallyRegular_fiber_iff_of_isPullback`: a fibre with locally
-  Noetherian source is geometrically regular exactly when the corresponding fibre of a base
-  change along a morphism locally of finite type is.
-
-## Implementation notes
-
-Regularity of a morphism is defined pointwise, as flatness at a point together with geometric
-regularity of the fibre at the corresponding point. The first result below repackages this as a
-condition on the morphism and on each whole fibre, which is the form in which the source states
-it; it holds with no Noetherian hypothesis, since both sides quantify over the same points.
-
-The fibre of a base change is the base change of a fibre along the induced extension of residue
-fields, which is finitely generated when the covering morphism is locally of finite presentation.
-Geometric regularity is therefore transported by Tag 038W, whose hypotheses are exactly a
-finitely generated extension and a locally Noetherian source — both available here, the latter
-because having locally Noetherian fibres is part of the property. Flatness is fppf local on the
-target by Tag 02L2 and locally Noetherian fibres by Tag 0392.
+  regular if and only if it is flat and its fibres are geometrically regular.
+* `AlgebraicGeometry.isGeometricallyRegularAt_iff_of_isOpenImmersion`,
+  `AlgebraicGeometry.isGeometricallyRegular_iff_of_arrowIso`: geometric regularity over a field is
+  invariant under open immersions, and under isomorphisms, also of the field.
+* `AlgebraicGeometry.isGeometricallyRegular_fiber_iff_of_isPullback`: a locally Noetherian fibre is
+  geometrically regular if and only if that of a base change locally of finite type is.
 
 ## References
 
+* [Stacks Project, Tag 07R8](https://stacks.math.columbia.edu/tag/07R8)
 * [Stacks Project, Tag 07RA](https://stacks.math.columbia.edu/tag/07RA)
 -/
 
@@ -58,61 +38,96 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 07R8**, the equivalence of conditions (1) and (2). A morphism of
-schemes is regular exactly when it is flat and all of its fibres are geometrically regular. -/
-@[ega "IV 17.5.2" "Restating clause", ega "IV 6.8.4" "more general"]
+/-- A morphism is regular if and only if it is flat and its fibres are geometrically regular
+([Stacks, Tag 07R8], (1) and (2)).  See also [EGA IV, 6.8.4], [EGA IV, 17.5.2]. -/
 public theorem Scheme.Hom.isRegular_iff_flat_and_geometricallyRegularFibers {X Y : Scheme.{u}}
     (f : X ⟶ Y) :
     f.IsRegular ↔ Flat f ∧ ∀ y : Y, IsGeometricallyRegular (f.fiberToSpecResidueField y) := by
-  constructor
-  · intro hf
-    refine ⟨(Flat.iff_flat_stalkMap f).2 fun x => (hf x).1, fun y z => ?_⟩
-    let x := f.fiberι y z
-    have hx : x = f.fiberι y z := rfl
-    clear_value x
-    have hxy : f x = y := by
-      rw [hx]
-      change (f.fiberι y ≫ f) z = y
-      rw [f.fiber_fac]
-      simp
-    cases hxy
-    have hz : f.asFiber x = z := by
-      refine (f.fiberι (f x)).isEmbedding.injective ?_
-      rw [Scheme.Hom.fiberι_asFiber]
-      exact hx
-    simpa [hz] using (hf x).2
-  · rintro ⟨hflat, hgeom⟩ x
-    exact ⟨(Flat.iff_flat_stalkMap f).mp hflat x, hgeom (f x) (f.asFiber x)⟩
+  refine ⟨fun hf ↦ ⟨(Flat.iff_flat_stalkMap f).2 fun x ↦ (hf x).1, fun y z ↦ ?_⟩,
+    fun ⟨hflat, hgeom⟩ x ↦ ⟨(Flat.iff_flat_stalkMap f).mp hflat x, hgeom (f x) (f.asFiber x)⟩⟩
+  have key : ∀ (x : X) (h : f x = y), f.fiberι y z = x →
+      IsGeometricallyRegularAt (f.fiberToSpecResidueField y) z := by
+    rintro x rfl hz
+    obtain rfl : z = f.asFiber x :=
+      (f.fiberι (f x)).isEmbedding.injective (hz.trans (f.fiberι_asFiber x).symm)
+    exact (hf x).2
+  exact key _ (f.apply_fiberι y z) rfl
 
-/-- Geometric regularity over a field passes along an isomorphism over that field. -/
-private theorem isGeometricallyRegular_of_isoOver {k : Type u} [Field k] {X Z : Scheme.{u}}
-    (i : X ≅ Z) (f : X ⟶ Spec (.of k)) (f' : Z ⟶ Spec (.of k)) (hi : f = i.hom ≫ f')
-    (hf : IsGeometricallyRegular f') : IsGeometricallyRegular f := by
-  have h₁ : f ≫ 𝟙 (Spec (.of k)) = i.hom ≫ f' := by simpa using hi
-  intro x K _ _ _ _ x'' hx''
-  let φ : Spec (.of K) ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k K))
-  have h₂ : φ ≫ 𝟙 (Spec (.of k)) = 𝟙 (Spec (.of K)) ≫ φ := by simp
-  let q : pullback f φ ⟶ pullback f' φ := pullback.map f φ f' φ i.hom (𝟙 _) (𝟙 _) h₁ h₂
-  have _ : IsIso q := pullback.map_isIso f φ f' φ i.hom (𝟙 _) (𝟙 _) h₁ h₂
-  have hcomp : q ≫ pullback.fst f' φ = pullback.fst f φ ≫ i.hom := by
-    change pullback.lift (pullback.fst f φ ≫ i.hom) (pullback.snd f φ ≫ 𝟙 _) _ ≫
-      pullback.fst f' φ = _
-    rw [pullback.lift_fst]
-  have hx' : pullback.fst f' φ (q x'') = i.hom x := by
-    rw [← hx'', ← Scheme.Hom.comp_apply, hcomp, Scheme.Hom.comp_apply]
-  have _ : IsRegularLocalRing ((pullback f' φ).presheaf.stalk (q x'')) :=
-    hf (i.hom x) K (q x'') hx'
-  exact IsRegularLocalRing.of_ringEquiv (asIso (q.stalkMap x'')).commRingCatIsoToRingEquiv
+/-- Let `α : k → k'` be an isomorphism of fields, `K` a field over `k'`, and `m : Z ⟶ X` an open
+immersion of a scheme over `k'` into a scheme over `k`, compatible with `α`.  Then `Z ×[k'] K` is
+the inverse image of `Z` in `X ×[k] K`. -/
+private lemma exists_isOpenImmersion_pullback {k k' : Type u} [Field k] [Field k']
+    {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) (g : Z ⟶ Spec (.of k')) (m : Z ⟶ X)
+    [IsOpenImmersion m] (α : CommRingCat.of k ⟶ CommRingCat.of k') [IsIso α]
+    (h : m ≫ f = g ≫ Spec.map α) (K : Type u) [Field K] [Algebra k K] [Algebra k' K]
+    (hK : ofHom (algebraMap k K) = α ≫ ofHom (algebraMap k' K)) :
+    ∃ q : pullback g (Spec.map (ofHom (algebraMap k' K))) ⟶
+        pullback f (Spec.map (ofHom (algebraMap k K))), IsOpenImmersion q ∧
+      (∀ z, pullback.fst f _ (q z) = m (pullback.fst g _ z)) ∧
+        ∀ w, pullback.fst f _ w ∈ Set.range m → w ∈ Set.range q := by
+  have h' : Spec.map (ofHom (algebraMap k' K)) ≫ Spec.map α =
+      𝟙 _ ≫ Spec.map (ofHom (algebraMap k K)) := by
+    rw [Category.id_comp, ← Spec.map_comp, hK]
+  refine ⟨pullback.map g _ f _ m (𝟙 _) (Spec.map α) h.symm h',
+    Scheme.pullback_map_isOpenImmersion _ _ _ _ _ _ _ _ _, fun z ↦ ?_, fun w hw ↦ ?_⟩
+  · rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.map, pullback.lift_fst]
+  · rw [Scheme.Pullback.range_map]
+    exact ⟨hw, pullback.snd f (Spec.map (ofHom (algebraMap k K))) w, rfl⟩
 
-/-- Geometric regularity over a field is invariant under an isomorphism over that field. -/
+/-- Let `α : k → k'` be an isomorphism of fields, and `m : Z ⟶ X` an open immersion of a scheme over
+`k'` into a scheme over `k`, compatible with `α`.  Then `Z` is geometrically regular at `z` if and
+only if `X` is geometrically regular at `m z`. -/
+public theorem isGeometricallyRegularAt_iff_of_isOpenImmersion {k k' : Type u} [Field k] [Field k']
+    {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) (g : Z ⟶ Spec (.of k')) (m : Z ⟶ X)
+    [IsOpenImmersion m] (α : CommRingCat.of k ⟶ CommRingCat.of k') [IsIso α]
+    (h : m ≫ f = g ≫ Spec.map α) (z : Z) :
+    IsGeometricallyRegularAt g z ↔ IsGeometricallyRegularAt f (m z) := by
+  let _ : Algebra k k' := α.hom.toAlgebra
+  have hα := ConcreteCategory.bijective_of_isIso α
+  have : Algebra.FiniteType k k' :=
+    RingHom.finiteType_algebraMap.mp (RingHom.FiniteType.of_surjective _ hα.2)
+  refine ⟨fun hg K _ _ _ w hw ↦ ?_, fun hf K _ _ _ z' hz' ↦ ?_⟩
+  · let _ : Algebra k' K := ((algebraMap k K).comp (inv α).hom).toAlgebra
+    have hK : ofHom (algebraMap k K) = α ≫ ofHom (algebraMap k' K) :=
+      (IsIso.hom_inv_id_assoc α (ofHom (algebraMap k K))).symm
+    have : IsScalarTower k k' K :=
+      IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hK)
+    have : Algebra.EssFiniteType k' K := Algebra.EssFiniteType.of_comp k k' K
+    obtain ⟨q, _, hq, hrange⟩ := exists_isOpenImmersion_pullback f g m α h K hK
+    obtain ⟨z', rfl⟩ := hrange w ⟨z, hw.symm⟩
+    have := hg K z' (m.isEmbedding.injective ((hq z').symm.trans hw))
+    exact IsRegularLocalRing.of_ringEquiv (asIso (q.stalkMap z')).commRingCatIsoToRingEquiv.symm
+  · let _ : Algebra k K := ((algebraMap k' K).comp α.hom).toAlgebra
+    have : IsScalarTower k k' K := IsScalarTower.of_algebraMap_eq' rfl
+    have : Algebra.EssFiniteType k K := Algebra.EssFiniteType.comp k k' K
+    obtain ⟨q, _, hq, -⟩ := exists_isOpenImmersion_pullback f g m α h K rfl
+    have := hf K (q z') ((hq z').trans (congrArg m hz'))
+    exact IsRegularLocalRing.of_ringEquiv (asIso (q.stalkMap z')).commRingCatIsoToRingEquiv
+
+/-- Geometric regularity of a scheme over a field is invariant under isomorphisms of the scheme and
+of the field. -/
+public theorem isGeometricallyRegular_iff_of_arrowIso {k k' : Type u} [Field k] [Field k']
+    {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) (g : Z ⟶ Spec (.of k'))
+    (e : Arrow.mk g ≅ Arrow.mk f) : IsGeometricallyRegular g ↔ IsGeometricallyRegular f := by
+  let m : Z ⟶ X := e.hom.left
+  let α : CommRingCat.of k ⟶ CommRingCat.of k' := Spec.preimage e.hom.right
+  have hα : Spec.map α = e.hom.right := Spec.map_preimage _
+  have : IsIso (Spec.map α) := hα ▸ inferInstanceAs (IsIso e.hom.right)
+  have : IsIso α := (ConcreteCategory.isIso_iff_bijective α).mpr (isIso_SpecMap_iff.mp this)
+  have : IsIso m := inferInstanceAs (IsIso e.hom.left)
+  have key := isGeometricallyRegularAt_iff_of_isOpenImmersion f g m α (hα ▸ e.hom.w)
+  exact ⟨fun h x ↦ by obtain ⟨z, rfl⟩ := m.surjective x; exact (key z).mp (h z),
+    fun h z ↦ (key z).mpr (h (m z))⟩
+
+/-- Geometric regularity over a field is invariant under isomorphisms over the field. -/
 public theorem isGeometricallyRegular_iff_of_isoOver {k : Type u} [Field k] {X Z : Scheme.{u}}
     (i : X ≅ Z) (f : X ⟶ Spec (.of k)) (f' : Z ⟶ Spec (.of k)) (hi : f = i.hom ≫ f') :
     IsGeometricallyRegular f ↔ IsGeometricallyRegular f' :=
-  ⟨isGeometricallyRegular_of_isoOver i.symm f' f (by simp [hi]),
-    isGeometricallyRegular_of_isoOver i f f' hi⟩
+  isGeometricallyRegular_iff_of_arrowIso f' f (Arrow.isoMk i (Iso.refl _) (by simp [hi]))
 
-/-- For a cartesian square whose right-hand morphism is locally of finite type, a fibre of the
-left-hand morphism is geometrically regular exactly when the corresponding fibre above is. -/
+/-- Let `g : U ⟶ Y` be locally of finite type, and let the fibre of `f : X ⟶ Y` over `g x` be
+locally Noetherian.  It is geometrically regular if and only if the fibre over `x` of the base
+change of `f` is. -/
 public theorem isGeometricallyRegular_fiber_iff_of_isPullback {X Y U V : Scheme.{u}}
     {f : X ⟶ Y} {g : U ⟶ Y} {fst : V ⟶ X} {snd : V ⟶ U} (h : IsPullback fst snd f g)
     [LocallyOfFiniteType g] (x : U) (hnoeth : IsLocallyNoetherian (f.fiber (g x))) :

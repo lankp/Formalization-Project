@@ -2,43 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyReduced/TensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
-import Mathlib.Algebra.MvPolynomial.Nilpotent
-import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
-
 public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TFAE
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 
 /-!
 # Reducedness of tensor products over a field
 
-Let `k` be a field. The tensor product `R ⊗[k] S` of a reduced `k`-algebra `R` with a
-geometrically reduced `k`-algebra `S` is reduced, and so is `K ⊗[k] S` for a reduced `k`-algebra
-`S` and a field extension `K/k` which is separable or separably generated. Over a perfect field
-every reduced algebra is geometrically reduced, so any two reduced algebras have reduced tensor
-product.
+Let `k` be a field.
 
 ## Main results
 
-* `Algebra.IsGeometricallyReduced.isReduced_tensorProduct`: the tensor product of a reduced
-  `k`-algebra with a geometrically reduced `k`-algebra is reduced.
-* `PerfectField.isReduced_tensorProduct`: over a perfect field the tensor product of two reduced
-  algebras is reduced.
-* `Algebra.IsGeometricallyReduced.of_isSeparable`: a separable algebraic extension is
-  geometrically reduced.
-* `DCAG.GeometricallyReduced.Separability.isGeometricallyReduced_of_isSeparablyGenerated`: a
-  separably generated field extension is geometrically reduced.
-* `Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated`: for a reduced
-  `k`-algebra `S` and a separable, or separably generated, field extension `K/k`, the ring
-  `K ⊗[k] S` is reduced.
-* `isField_tensorProduct_of_isSeparableExtension_of_isPurelyInseparable` (in the namespace
-  `DCAG.GeometricallyReduced.Separability`): the base change of a separable extension to a
-  purely inseparable one is a field.
+* `Algebra.IsGeometricallyReduced.isReduced_tensorProduct`: `R ⊗[k] S` is reduced for `R` reduced
+  and `S` geometrically reduced.
+* `Algebra.IsGeometricallyReduced.of_isSeparable`,
+  `DCAG.GeometricallyReduced.Separability.isGeometricallyReduced_of_isSeparablyGenerated`: separable
+  algebraic and separably generated field extensions are geometrically reduced.
+* `Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated`: `K ⊗[k] S` is
+  reduced for `S` reduced and `K/k` separable or separably generated.
 
 ## References
 
@@ -90,10 +76,8 @@ private theorem isReduced_tensorProduct_of_isNoetherianRing (k : Type u) [Field 
 
 /-- The tensor product of a reduced `k`-algebra `R` with a geometrically reduced `k`-algebra `S`
 is reduced. -/
-@[stacks 034N "Stated with Mathlib's `Algebra.IsGeometricallyReduced` in place of the source's
-  Definition 030S, the two being equivalent by Lemma 030V; as an instance, since both hypotheses
-  are classes."]
-public instance _root_.Algebra.IsGeometricallyReduced.isReduced_tensorProduct
+@[stacks 034N]
+instance _root_.Algebra.IsGeometricallyReduced.isReduced_tensorProduct
     (k : Type u) (R : Type v) (S : Type w) [Field k] [CommRing R] [Algebra k R] [IsReduced R]
     [CommRing S] [Algebra k S] [Algebra.IsGeometricallyReduced k S] :
     IsReduced (R ⊗[k] S) := by
@@ -115,11 +99,7 @@ public instance _root_.Algebra.IsGeometricallyReduced.isReduced_tensorProduct
 
 end DCAG.GeometricallyReduced.TensorReduced
 
-@[expose] public section
-
 open TensorProduct
-
-end
 
 /-! ### Base change along a separable or separably generated extension -/
 
@@ -139,7 +119,6 @@ private theorem isReduced_tensorProduct_of_isGeometricallyReduced (k F A S : Typ
     (AlgEquiv.injective _)
 
 /-- A separable algebraic extension of finite type is geometrically reduced. -/
-@[ega "IV 6.7.6" "special case"]
 private theorem isGeometricallyReduced_of_essFiniteType (F K : Type*) [Field F] [Field K]
     [Algebra F K] [Algebra.IsSeparable F K] [Algebra.EssFiniteType F K] :
     Algebra.IsGeometricallyReduced F K := by
@@ -148,13 +127,13 @@ private theorem isGeometricallyReduced_of_essFiniteType (F K : Type*) [Field F] 
   exact Algebra.FormallyUnramified.isReduced_of_field (AlgebraicClosure F) _
 
 /-- A separable algebraic extension is geometrically reduced. -/
-public theorem _root_.Algebra.IsGeometricallyReduced.of_isSeparable (F K : Type*) [Field F]
+theorem _root_.Algebra.IsGeometricallyReduced.of_isSeparable (F K : Type*) [Field F]
     [Field K] [Algebra F K] [Algebra.IsSeparable F K] : Algebra.IsGeometricallyReduced F K :=
-  DCAG.FormallySmooth.SeparableTFAE.isGeometricallyReduced_of_forall_essFiniteType F K fun K' =>
+  DCAG.FormallySmooth.SeparableTFAE.isGeometricallyReduced_of_forall_essFiniteType F K fun K' ↦
     isGeometricallyReduced_of_essFiniteType F K'
 
 /-- A separably generated field extension is geometrically reduced. -/
-public theorem isGeometricallyReduced_of_isSeparablyGenerated (k : Type u) (K : Type v) [Field k]
+theorem isGeometricallyReduced_of_isSeparablyGenerated (k : Type u) (K : Type v) [Field k]
     [Field K] [Algebra k K] [Algebra.IsSeparablyGenerated k K] :
     Algebra.IsGeometricallyReduced k K := by
   obtain ⟨s, hs, hsep⟩ :=
@@ -172,26 +151,19 @@ public theorem isGeometricallyReduced_of_isSeparablyGenerated (k : Type u) (K : 
 
 /-- Let `k` be a field, let `S` be a reduced `k`-algebra and let `K/k` be a field extension which
 is either separable or separably generated. Then `K ⊗[k] S` is reduced. -/
-@[stacks 030U "Stated with the two notions of Definition 030O as a disjunctive hypothesis, as in
-  the source: separably generated implies separable is Lemma 030X, whose proof uses this lemma.",
+@[stacks 030U,
   ega "0 23.1.7" "partial",
   ega "IV 4.3.5" "more general",
   ega "IV 4.3.6" "special case"]
-public theorem
+theorem
     _root_.Algebra.isReduced_tensorProduct_of_isSeparableExtension_or_isSeparablyGenerated
     {k K S : Type*} [Field k] [Field K] [Algebra k K] [CommRing S] [Algebra k S] [IsReduced S]
     (hK : Algebra.IsSeparableExtension k K ∨ Algebra.IsSeparablyGenerated k K) :
     IsReduced (K ⊗[k] S) :=
   have : Algebra.IsGeometricallyReduced k K := hK.elim
-    (fun h => have := h;
+    (fun h ↦ have := h;
       DCAG.FormallySmooth.SeparableTFAE.isGeometricallyReduced_of_isSeparableExtension k K)
-    (fun h => have := h; isGeometricallyReduced_of_isSeparablyGenerated k K)
+    (fun h ↦ have := h; isGeometricallyReduced_of_isSeparablyGenerated k K)
   isReduced_tensorProduct_comm.mp inferInstance
 
 end DCAG.GeometricallyReduced.Separability
-
-@[expose] public section
-
-open TensorProduct
-
-end

@@ -2,101 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SegreEmbedding/SegreClosedImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.SegrePresentation
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Local
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.EventualSurjective
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.ProjPoly
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.Reduction
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.EventualSurjective
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Local
+public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.SegrePresentation
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The Segre presentation induces a closed immersion, and what is left of Tag 01WD
+# The Segre presentation induces a closed immersion
 
-The Segre presentation of
-`library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/SegrePresentation.lean` is a graded ring
-homomorphism surjective in every degree, which is more than Stacks Tag 01N1 (2) asks for.  This
-file feeds it to that criterion and reindexes the target, obtaining a closed immersion of
-`AlgebraicGeometry.Proj` of the Segre product into the integral model of projective
-`(n * m + n + m)`-space, and then records the consequence:
-
-**the remaining content of Tag 01WD is exactly one isomorphism of schemes.**
-
-That is
-`DCAG.AlgebraicGeometry.SegreClosedImmersion.absoluteSegre_of_projSegreIso`: an isomorphism
-between `Proj` of the Segre product and the fibre product over the terminal scheme of the two
-integral models yields `DCAG.AlgebraicGeometry.SegreEmbedding.AbsoluteSegre n m`, and with it,
-by `DCAG.AlgebraicGeometry.SegreEmbedding.exists_segreEmbedding_of_absolute`, Tag 01WD over
-every base scheme.  Nothing else is owed.
-
-## What is proved, and the route
-
-* `DCAG.AlgebraicGeometry.SegreClosedImmersion.isClosedImmersion_mapHomOfTop`: a graded ring
-  homomorphism eventually surjective on components induces a closed immersion
-  `Proj ℬ ⟶ Proj 𝒜` on the whole of `Proj ℬ`.  This is
-  `DCAG.AlgebraicGeometry.RelativeProjChain.isClosedImmersion_mapHom_of_eventually_surjective`,
-  which gives the statement on the domain of definition, composed with the two isomorphisms that
-  `DCAG.AlgebraicGeometry.RelativeProj.mapHomOfTop` is built from; the domain of definition is
-  everything by
-  `DCAG.AlgebraicGeometry.RelativeProjChain.mapDomain_eq_top_of_eventually_surjective`.
-
-* `DCAG.AlgebraicGeometry.SegreClosedImmersion.projSegre R X Y` names `Proj` of the Segre
-  product, and `segreProjMap` the morphism it induces to `Proj` of the polynomial ring on `X × Y`;
-  `isClosedImmersion_segreProjMap` is the previous item applied to
-  `DCAG.RingTheory.SegreProduct.eventually_surjective_gradedAddHom`.
-
-* `DCAG.AlgebraicGeometry.SegreClosedImmersion.absoluteSegreHom n m` composes that with the
-  reindexing `DCAG.AlgebraicGeometry.ProjPoly.segreTargetIso`, landing in
-  `AlgebraicGeometry.projectiveSpaceAtUniverse (n * m + n + m)`;
-  `isClosedImmersion_absoluteSegreHom` is its closedness.
-
-* `DCAG.AlgebraicGeometry.SegreClosedImmersion.absoluteSegre_of_projSegreIso` is the handover.
-
-## Implementation notes
-
-Both gradings involved — `MvPolynomial.gradedAlgebra` for the polynomial ring and
-`DCAG.RingTheory.SegreProduct.gradingGradedAlgebra` for the Segre product — are definitions
-rather than instances, and a local instance introduced in a *statement* does not survive into the
-proof of that statement.  So, as in
-`library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/ProjPoly.lean`, the general results here
-take
-the gradings as ordinary instance **binders**, and only the final specialisations supply the
-canonical ones, in the *body* of a definition.  `projSegre` exists to give those specialisations a
-name, so that the handover isomorphism is stated between two named objects and carries no local
-instance at all.
-
-The two rings must share a universe, since that is how
-`DCAG.AlgebraicGeometry.RelativeProj.mapHomOfTop` is stated; the polynomial ring on `X × Y` and
-the Segre product inside the polynomial ring on `X ⊕ Y` do, for any index types and any
-coefficient ring.
-
-## What is not done
-
-The isomorphism that `absoluteSegre_of_projSegreIso` takes as its hypothesis is **not** proved
-here, and is the whole of what Tag 01WD still owes:
-
-`projSegre (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) ≅`
-`  projectiveSpaceOver m (projectiveSpaceAtUniverse.{u} n)`.
-
-Its proof is a gluing argument: `Proj` of the Segre product is covered by the standard opens
-`D₊(x_i y_j)` on which it is the spectrum of the degree-zero homogeneous localisation, the
-product of the two projective spaces is covered by the corresponding products of standard opens,
-and one has to match the two covers and check the compatibilities on overlaps.  The ring-theoretic
-half is done: `library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/SegreCharts.lean` exhibits
-those
-loci as affine opens and proves they cover, and
-`library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/SegreChartRing.lean` computes the ring
-each is
-the spectrum of, as a tensor product of the two chart rings of the two projective spaces, those
-being computed in `library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/PolyChart.lean`.  What
-remains
-is geometric, and those two files' own "what is not done" sections list it.
-
-Nothing is proved about how `absoluteSegreHom` interacts with the structure morphisms to `Spec`
-of the degree-zero parts, and the kernel of the presentation — the two-by-two minors — is not
-identified.
+`Proj` of the Segre product is a closed subscheme of the integral model of projective `(n * m + n +
+m)`-space. An isomorphism of it with the product of the integral models of `ℙⁿ` and `ℙᵐ` gives the
+Segre embedding over every scheme ([Stacks, Tag 01WD]).
 -/
 
 @[expose] public section
@@ -116,9 +41,9 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
   [SetLike τ B] [AddSubgroupClass τ B]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
 
-/-- A graded ring homomorphism surjective in all sufficiently large degrees induces a closed
-immersion on the whole of `Proj ℬ`, not merely on its domain of definition. -/
-public theorem isClosedImmersion_mapHomOfTop (ψ : 𝒜 →+*ᵍ ℬ)
+/-- A graded ring homomorphism that is surjective in all sufficiently large degrees induces a closed
+immersion on `Proj ℬ`. -/
+theorem isClosedImmersion_mapHomOfTop (ψ : 𝒜 →+*ᵍ ℬ)
     (hdom : ProjShared.mapDomain 𝒜 ℬ ψ = ⊤)
     (hψ : ∀ᶠ d : ℕ in Filter.atTop,
       Function.Surjective (GradedRingHom.gradedAddHom ψ d)) :
@@ -140,7 +65,7 @@ variable (R : Type u) [CommRing R] (X Y : Type v)
 
 /-- The morphism `Proj` of the Segre product `⟶` `Proj` of the polynomial ring on the pairs,
 induced by the Segre presentation. -/
-public noncomputable def segreProjHom :
+noncomputable def segreProjHom :
     AlgebraicGeometry.Proj (DCAG.RingTheory.SegreProduct.grading R X Y) ⟶
       AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (X × Y) R) :=
   RelativeProj.mapHomOfTop _ _ (DCAG.RingTheory.SegreProduct.presentation R X Y)
@@ -148,7 +73,7 @@ public noncomputable def segreProjHom :
       (DCAG.RingTheory.SegreProduct.eventually_surjective_gradedAddHom R X Y))
 
 /-- The morphism induced by the Segre presentation is a closed immersion. -/
-public theorem isClosedImmersion_segreProjHom :
+theorem isClosedImmersion_segreProjHom :
     IsClosedImmersion (segreProjHom R X Y) :=
   isClosedImmersion_mapHomOfTop _ _ _ _
     (DCAG.RingTheory.SegreProduct.eventually_surjective_gradedAddHom R X Y)
@@ -159,23 +84,21 @@ end Binders
 
 variable (R : Type u) [CommRing R]
 
-/-- `AlgebraicGeometry.Proj` of the Segre product.  The canonical grading is supplied here, in the
-body, so that statements about this object carry no local instance. -/
-public noncomputable def projSegre (X Y : Type v) : Scheme.{max v u} :=
+/-- `AlgebraicGeometry.Proj` of the Segre product. -/
+noncomputable def projSegre (X Y : Type v) : Scheme.{max v u} :=
   letI := DCAG.RingTheory.SegreProduct.gradingGradedAlgebra R X Y
   AlgebraicGeometry.Proj (DCAG.RingTheory.SegreProduct.grading R X Y)
 
-/-- The morphism induced by the Segre presentation, between the named objects. -/
-public noncomputable def segreProjMap (X Y : Type v) :
+/-- The morphism of projective spectra induced by the Segre presentation. -/
+noncomputable def segreProjMap (X Y : Type v) :
     projSegre R X Y ⟶ ProjPoly.projPoly R (X × Y) :=
   letI : GradedAlgebra (MvPolynomial.homogeneousSubmodule (X × Y) R) :=
     MvPolynomial.gradedAlgebra
   letI := DCAG.RingTheory.SegreProduct.gradingGradedAlgebra R X Y
   segreProjHom R X Y
 
-/-- The morphism induced by the Segre presentation, between the named objects, is a closed
-immersion. -/
-public theorem isClosedImmersion_segreProjMap (X Y : Type v) :
+/-- The morphism of projective spectra induced by the Segre presentation is a closed immersion. -/
+theorem isClosedImmersion_segreProjMap (X Y : Type v) :
     IsClosedImmersion (segreProjMap R X Y) := by
   let : GradedAlgebra (MvPolynomial.homogeneousSubmodule (X × Y) R) :=
     MvPolynomial.gradedAlgebra
@@ -184,30 +107,24 @@ public theorem isClosedImmersion_segreProjMap (X Y : Type v) :
 
 /-! ### The closed immersion into the integral model -/
 
-/-- **The Segre closed immersion into the integral model.**  `Proj` of the Segre product of the
-two polynomial rings in `n + 1` and `m + 1` variables maps to the integral model of projective
-`(n * m + n + m)`-space, by the Segre presentation followed by the reindexing of the variables. -/
-public noncomputable def absoluteSegreHom (n m : ℕ) :
+/-- The morphism from `Proj` of the Segre product of the polynomial rings in `n + 1` and `m + 1`
+variables to the integral model of projective `(n * m + n + m)`-space. -/
+@[ega "II 4.3.1" "special case"]
+noncomputable def absoluteSegreHom (n m : ℕ) :
     projSegre (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) ⟶
       projectiveSpaceAtUniverse.{u} (n * m + n + m) :=
   segreProjMap (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) ≫ (ProjPoly.segreTargetIso n m).hom
 
 /-- The Segre morphism into the integral model of projective space is a closed immersion. -/
-public theorem isClosedImmersion_absoluteSegreHom (n m : ℕ) :
+theorem isClosedImmersion_absoluteSegreHom (n m : ℕ) :
     IsClosedImmersion (absoluteSegreHom.{u} n m) := by
   have := isClosedImmersion_segreProjMap (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1))
   rw [absoluteSegreHom]
   infer_instance
 
-/-- **The remaining content of Stacks Tag 01WD is exactly one isomorphism.**  Given an
-isomorphism of `AlgebraicGeometry.Proj` of the Segre product with the fibre product over the
-terminal scheme of the two integral models, the absolute Segre closed immersion exists, and hence
-— by `DCAG.AlgebraicGeometry.SegreEmbedding.exists_segreEmbedding_of_absolute` — Tag 01WD holds
-over every base scheme.
-
-Nothing beyond that isomorphism is owed: the closed immersion it is composed with is
-`absoluteSegreHom`, which is proved here unconditionally. -/
-public theorem absoluteSegre_of_projSegreIso (n m : ℕ)
+/-- An isomorphism of `Proj` of the Segre product with the fibre product over the terminal scheme of
+the two integral models gives the Segre embedding of the integral models. -/
+theorem absoluteSegre_of_projSegreIso (n m : ℕ)
     (e : projSegre (ULift.{u} ℤ) (Fin (n + 1)) (Fin (m + 1)) ≅
       projectiveSpaceOver m (projectiveSpaceAtUniverse.{u} n)) :
     DCAG.AlgebraicGeometry.SegreEmbedding.AbsoluteSegre.{u} n m := by
@@ -215,5 +132,3 @@ public theorem absoluteSegre_of_projSegreIso (n m : ℕ)
   exact ⟨e.inv ≫ absoluteSegreHom n m, inferInstance⟩
 
 end DCAG.AlgebraicGeometry.SegreClosedImmersion
-
-end

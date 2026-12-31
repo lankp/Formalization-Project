@@ -95,6 +95,7 @@ namespace IsHomotopyColimitWithCoprojections
 variable {F : ℕ ⥤ D} [HasCoproduct F.obj] {K : D} {i : ∀ n, F.obj n ⟶ K}
   {c : K ⟶ (∐ F.obj)⟦(1 : ℤ)⟧}
 
+omit [HasCoproducts.{w} D] in
 /-- **A morphism from a compact object to a homotopy colimit factors through the sequence.** -/
 theorem exists_comp_eq (h : IsHomotopyColimitWithCoprojections F K i c) (A : D)
     [IsCompactObject.{w} A] (z : A ⟶ K) : ∃ (n : ℕ) (x : A ⟶ F.obj n), x ≫ i n = z := by
@@ -144,6 +145,7 @@ theorem exists_comp_map_eq_zero (h : IsHomotopyColimitWithCoprojections F K i c)
 
 variable (t : Triangulated.TStructure D)
 
+omit [HasCoproducts.{w} D] in
 /-- **A morphism from an approximable object to a homotopy colimit factors through the sequence** if
 the sequence and its homotopy colimit are bounded below: `A` receives a morphism from a compact
 object with cone in degrees `≤ a - 2`, where `a` is the lower bound. -/

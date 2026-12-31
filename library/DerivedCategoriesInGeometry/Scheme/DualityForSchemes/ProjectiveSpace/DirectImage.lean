@@ -1,46 +1,52 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpace/DirectImage.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedDirectSums
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
-public import Preliminaries.CommutativeAlgebra.Etale.FilteredColimit.Basic
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
 public import SchemeTheory.CohomologyOfSchemes.GlobalFunctions
-public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.AffineBaseSectionsNatIndexed
-public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.Qcqs
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjToSpec
-public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyMonomial
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.MapBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.AwayChart
 public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartQcoh
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 
 /-!
-# Derived direct image of the twists along `P^n_A → Spec A`
+# The derived direct image of the twists along `P^n_A → Spec A`
 
-Let `A` be a ring and `f : X = P^n_A = Proj A[T₀, …, Tₙ] ⟶ Spec A` the structure morphism. In the
-locally small model of `D(𝒪)`, this file computes `Rf_*` on the twists `𝒪_X(d)` placed in a
-single degree, in the range used by duality for projective space:
+Let `A` be a ring and `f : X = P^n_A = Proj A[T₀, …, Tₙ] ⟶ Spec A` the structure morphism.
 
 * `Rf_* 𝒪_X(d) = 0` for `-n ≤ d ≤ -1`;
+
 * `Rf_* (𝒪_X(-n-1)[n]) ≅ 𝒪_{Spec A}`;
+
 * `Rf_* 𝒪_X(0) ≅ 𝒪_{Spec A}`.
 
-The input is the cohomology of the twists on projective space ([Stacks, Tag 01XT]) together with
-the identification of the higher direct images over an affine base with the cohomology modules
-([Stacks, Tags 01XJ, 01XK]).
+These follow from the cohomology of the twists ([Stacks, Tag 01XT]) and the description of higher
+direct images over an affine base ([Stacks, Tag 01XK]).
+
+## References
+
+* [Stacks Project, Tag 01XK](https://stacks.math.columbia.edu/tag/01XK)
+* [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff)
@@ -82,14 +88,14 @@ abbrev cohomologyOver (F : X.Modules) (i : ℕ) : ModuleCat.{u} R :=
   (ModuleCat.restrictScalars ((Scheme.ΓSpecIso R).inv ≫ f.appTop).hom).obj
     (((moduleGlobalSections X).rightDerived i).obj F)
 
-/-- **[Stacks, Tag 01XK] over `Spec R`, with `R`-coefficients**: the global sections of
-`R^i f_* F` are `H^i(X, F)`, as `R`-modules. -/
+/-- [Stacks, Tag 01XK] over `Spec R`, with `R`-coefficients: the global sections of `R^i f_* F` are
+`H^i(X, F)`, as `R`-modules. -/
 def sectionsRightDerivedIsoCohomologyOver (F : X.Modules) [F.IsQuasicoherent] (i : ℕ) :
     moduleSpecΓFunctor.obj (((Scheme.Modules.pushforward f).rightDerived i).obj F) ≅
       cohomologyOver f F i :=
   ((ModuleCat.restrictScalars (Scheme.ΓSpecIso R).inv.hom).mapIso
-      (DCAG.AlgebraicGeometry.HigherDirectImageQcoh.sectionsRightDerivedPushforwardIso
-        f F i)).symm ≪≫
+      ((DCAG.Cohomology.AffineBase.sectionsRightDerivedPushforwardIso f i).app
+        ⟨F, inferInstance⟩)).symm ≪≫
     (ModuleCat.restrictScalarsComp' _ _ _ rfl).symm.app _
 
 /-- If `H^i(X, F)` vanishes then so does `R^i f_* F`, for `F` quasi-coherent. -/
@@ -130,19 +136,19 @@ private theorem isZero_homology_derivedPushforward_single (F : X.Modules) [F.IsQ
         ((DerivedCategory.singleFunctor X.Modules a).obj F))) := by
   rcases lt_or_ge m a with hm | hm
   · exact isZero_homology_derivedPushforward_single_of_lt f F a m hm
-  · obtain ⟨i, hi⟩ : ∃ i : ℕ, m - a = i := ⟨(m - a).toNat, by omega⟩
+  · obtain ⟨i, hi⟩ : ∃ i : ℕ, m - a = i := ⟨(m - a).toNat, by lia⟩
     exact (isZero_rightDerived_of_isZero f F i (h i hi)).of_iso
       (homologyDerivedPushforwardSingleIso f F a m i hi)
 
-/-- **`Rf_*(F[a]) = 0` when `F` is quasi-coherent with vanishing cohomology.** -/
+/-- `Rf_*(F[a]) = 0` when `F` is quasi-coherent with vanishing cohomology. -/
 theorem isZero_derivedPushforward_single (F : X.Modules) [F.IsQuasicoherent] (a : ℤ)
     (h : ∀ i : ℕ, IsZero (((moduleGlobalSections X).rightDerived i).obj F)) :
     IsZero ((DCAG.Duality.derivedPushforward f).obj
       ((DerivedCategory.singleFunctor X.Modules a).obj F)) := by
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
-  exact fun m => isZero_homology_derivedPushforward_single f F a m fun i _ => h i
+  exact fun m ↦ isZero_homology_derivedPushforward_single f F a m fun i _ ↦ h i
 
-/-- **`Rf_*(F[k]) ≅ 𝒪_{Spec R}` when `F` has cohomology only in degree `k`, free of rank one.** -/
+/-- `Rf_*(F[k]) ≅ 𝒪_{Spec R}` when `F` has cohomology only in degree `k`, free of rank one. -/
 theorem nonempty_derivedPushforward_single_iso (F : X.Modules) [F.IsQuasicoherent] (k : ℕ)
     (h : ∀ i : ℕ, i ≠ k → IsZero (((moduleGlobalSections X).rightDerived i).obj F))
     (e : cohomologyOver f F k ≅ ModuleCat.of R R) :
@@ -154,18 +160,18 @@ theorem nonempty_derivedPushforward_single_iso (F : X.Modules) [F.IsQuasicoheren
     ((DerivedCategory.singleFunctor X.Modules (-(k : ℤ))).obj F)
   have hvan : ∀ m : ℤ, m ≠ 0 → IsZero ((DerivedCategory.homologyFunctor _ m).obj N) := by
     intro m hm
-    exact isZero_homology_derivedPushforward_single f F _ m fun i hi => h i (by omega)
+    exact isZero_homology_derivedPushforward_single f F _ m fun i hi ↦ h i (by lia)
   have : N.IsGE 0 := by
     rw [DerivedCategory.isGE_iff]
-    exact fun i hi => hvan i (by omega)
+    exact fun i hi ↦ hvan i (by lia)
   have : N.IsLE 0 := by
     rw [DerivedCategory.isLE_iff]
-    exact fun i hi => hvan i (by omega)
+    exact fun i hi ↦ hvan i (by lia)
   obtain ⟨Y, ⟨eY⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE N 0
   have e0 : Y ≅ ((Scheme.Modules.pushforward f).rightDerived k).obj F :=
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso (Spec R).Modules 0).app Y).symm ≪≫
       (DerivedCategory.homologyFunctor _ 0).mapIso eY.symm ≪≫
-      homologyDerivedPushforwardSingleIso f F _ 0 k (by omega)
+      homologyDerivedPushforwardSingleIso f F _ 0 k (by lia)
   exact ⟨eY ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso (e0 ≪≫
     isoUnitOfIsQuasicoherent _ (sectionsRightDerivedIsoCohomologyOver f F k ≪≫ e))⟩
 
@@ -183,8 +189,8 @@ variable (A : Type u) [CommRing A] (n : ℕ)
 is `1/(T₀ ⋯ Tₙ)`. -/
 instance uniqueNegativeLaurentMonomials :
     Unique (DCAG.ProjectiveSpace.Cohomology.negativeLaurentMonomials n (-(n : ℤ) - 1)) where
-  default := ⟨fun _ => -1, by
-    refine ⟨?_, fun _ => by norm_num⟩
+  default := ⟨fun _ ↦ -1, by
+    refine ⟨?_, fun _ ↦ by norm_num⟩
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     push_cast; ring⟩
   uniq e := by
@@ -193,9 +199,9 @@ instance uniqueNegativeLaurentMonomials :
       rw [Finset.sum_add_distrib, hsum]
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
       push_cast; ring
-    have hle : ∀ i ∈ Finset.univ, e.1 i + 1 ≤ 0 := fun i _ => by have := hneg i; omega
+    have hle : ∀ i ∈ Finset.univ, e.1 i + 1 ≤ 0 := fun i _ ↦ by have := hneg i; lia
     have := (Finset.sum_eq_zero_iff_of_nonpos hle).1 h0
-    exact Subtype.ext (funext fun i => by have := this i (Finset.mem_univ _); simp; omega)
+    exact Subtype.ext (funext fun i ↦ by have := this i (Finset.mem_univ _); simp; lia)
 
 /-- The top-degree part `((T₀ ⋯ Tₙ)⁻¹ A[T₀⁻¹, …, Tₙ⁻¹])_{-n-1}` is free of rank one. -/
 def negativeTwistPartTopEquiv :
@@ -242,11 +248,11 @@ theorem isZero_cohomology_twist_of_isZero (d : ℤ) (q : ℕ)
   have : Subsingleton (((moduleGlobalSections _).rightDerived q).obj (twist A n d)) := this
   exact ModuleCat.isZero_of_subsingleton _
 
-/-- **`Rf_* 𝒪(d) = 0` for `-n ≤ d ≤ -1`**, on `f : P^n_A ⟶ Spec A`, in every degree `a`. -/
+/-- `Rf_* 𝒪(d) = 0` for `-n ≤ d ≤ -1`, on `f : P^n_A ⟶ Spec A`, in every degree `a`. -/
 theorem isZero_derivedPushforward_twist (d : ℤ) (h₁ : -(n : ℤ) ≤ d) (h₂ : d < 0) (a : ℤ) :
     IsZero ((DCAG.Duality.derivedPushforward (projStructureMorphism A n)).obj
       ((DerivedCategory.singleFunctor _ a).obj (twist A n d))) := by
-  refine isZero_derivedPushforward_single _ _ a fun q => ?_
+  refine isZero_derivedPushforward_single _ _ a fun q ↦ ?_
   have hz : IsZero (DCAG.ProjectiveSpace.Cohomology.twistCohomology A n d q) := by
     by_cases hq : q = n
     · subst hq
@@ -256,23 +262,23 @@ theorem isZero_derivedPushforward_twist (d : ℤ) (h₁ : -(n : ℤ) ≤ d) (h�
         rw [DCAG.ProjectiveSpace.Cohomology.negativeTwistPart_eq_bot_of_le A q d h₁]
         infer_instance
       exact ModuleCat.isZero_of_subsingleton _
-    · exact DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology A n d q (by omega)
+    · exact DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology A n d q (by lia)
   exact isZero_cohomology_twist_of_isZero A n d q hz
 
-/-- **`Rf_* 𝒪 ≅ 𝒪_{Spec A}`** for `f : P^n_A ⟶ Spec A`, with `𝒪 = 𝒪(0)` placed in degree zero. -/
+/-- `Rf_* 𝒪 ≅ 𝒪_{Spec A}` for `f : P^n_A ⟶ Spec A`, with `𝒪 = 𝒪(0)` placed in degree zero. -/
 theorem nonempty_derivedPushforward_twist_zero_iso :
     Nonempty ((DCAG.Duality.derivedPushforward (projStructureMorphism A n)).obj
         ((DerivedCategory.singleFunctor _ 0).obj (twist A n 0)) ≅
       (DerivedCategory.singleFunctor (Spec (CommRingCat.of A)).Modules 0).obj
         (SheafOfModules.unit _)) := by
   have h := nonempty_derivedPushforward_single_iso (projStructureMorphism A n) (twist A n 0) 0
-    (fun i hi => isZero_cohomology_twist_of_isZero A n 0 i
-      (DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology A n 0 i (by omega)))
+    (fun i hi ↦ isZero_cohomology_twist_of_isZero A n 0 i
+      (DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology A n 0 i (by lia)))
     (cohomologyOverIsoTwistCohomology A n 0 0 ≪≫
       DCAG.ProjectiveSpace.Cohomology.twistCohomologyZeroIsoCoeff A n)
   simpa using h
 
-/-- **`Rf_* 𝒪(-n-1)[n] ≅ 𝒪_{Spec A}`** for `f : P^n_A ⟶ Spec A`: the cohomology of `𝒪(-n-1)` is
+/-- `Rf_* 𝒪(-n-1)[n] ≅ 𝒪_{Spec A}` for `f : P^n_A ⟶ Spec A`: the cohomology of `𝒪(-n-1)` is
 concentrated in degree `n`, where it is free of rank one. -/
 theorem nonempty_derivedPushforward_twist_top_iso :
     Nonempty ((DCAG.Duality.derivedPushforward (projStructureMorphism A n)).obj
@@ -280,15 +286,13 @@ theorem nonempty_derivedPushforward_twist_top_iso :
       (DerivedCategory.singleFunctor (Spec (CommRingCat.of A)).Modules 0).obj
         (SheafOfModules.unit _)) :=
   nonempty_derivedPushforward_single_iso (projStructureMorphism A n) (twist A n (-(n : ℤ) - 1)) n
-    (fun i hi => isZero_cohomology_twist_of_isZero A n _ i
+    (fun i hi ↦ isZero_cohomology_twist_of_isZero A n _ i
       (DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology A n (-(n : ℤ) - 1) i
-        (by omega)))
+        (by lia)))
     (cohomologyOverIsoTwistCohomology A n _ n ≪≫
-      DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoNegative A n _ (by omega) ≪≫
+      DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoNegative A n _ (by lia) ≪≫
       (negativeTwistPartTopEquiv A n).toModuleIso)
 
 end ProjectiveSpace
 
 end DCAG.Duality.ProjectiveSpace
-
-end

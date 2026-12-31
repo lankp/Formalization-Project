@@ -2,61 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/HomogeneousProdLeft.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The left-handed ordered product of degree-one sections of a graded algebra
-
-`DCAG.GradedAlgebra.homogeneousProd`
-(`library/Preliminaries/ModulesOnSites/Sheaf/SymmetricPowerSheafification.lean`) multiplies
-`n + 1` degree-one local sections by recursing on the **right**,
-`z₀ ⋯ zₙ = (z₀ ⋯ zₙ₋₁) · zₙ`, because the resulting degree `(n : ℤ) + 1` is *definitionally*
-`((n + 1 : ℕ) : ℤ)` and no transport is needed.
-
-Stacks Tag 01CG, and every consumer that states a symmetric product as `s₀ · (s₁ ⋯ sₙ)`,
-recurses on the **left** instead. That degree is `1 + (n : ℤ)`, which is only *propositionally*
-`((n + 1 : ℕ) : ℤ)`, so the left-handed product has a transport baked into its definition and is
-therefore a genuinely different term. This file introduces it and proves that the two agree.
+# Products of sections of degree one of a graded algebra, from the left
 
 ## Main definitions
 
-* `DCAG.GradedAlgebra.homogeneousProdLeft`: the ordered product of `n` degree-one local
-  sections, multiplying on the left, with the degree transported along
-  `1 + (n : ℤ) = ((n + 1 : ℕ) : ℤ)`.
+* `DCAG.GradedAlgebra.homogeneousProdLeft`: the product `z₀ · (z₁ ⋯ zₙ₋₁)`, formed from the left.
 
 ## Main results
 
-* `DCAG.GradedAlgebra.incl_homogeneousProdLeft`: the transport-free characterization — in the
-  ungraded realization the left-handed product is the `List.prod` of the images of the factors,
-  exactly as `DCAG.GradedAlgebra.incl_homogeneousProd` says of the right-handed one.
-* `DCAG.GradedAlgebra.homogeneousProdLeft_eq_homogeneousProd`: **the two products agree.**
-* `DCAG.GradedAlgebra.homogeneousProdLeft_naturality`: the left-handed product commutes with
-  restriction.
-
-## Implementation notes
-
-* The transport is `DCAG.degCast`
-  (`DifferentialGradedSheaves/Category/ModuleCat/Sheaf/GradedModuleAbelian.lean`) rather than a
-  hand-rolled `Eq.mp (congrArg ...)`: it is the transport the rest of the graded machinery uses,
-  and `DCAG.degCast_rfl` makes `incl_degCast` hold by `subst`-then-`rfl`.
-* The agreement is proved through `DCAG.GradedAlgebra.incl`, not by manipulating the
-  transports: `incl` is injective (`DCAG.GradedAlgebra.incl_inj_of_proj` below, a two-line
-  consequence of `DCAG.GradedAlgebra.proj_incl`), and both products become the same
-  `List.prod` in the ungraded realization, where associativity is `DirectSum.GRing`'s and
-  needs no `HEq`. This is why the `HEq` associativity of the graded multiplication is not used
-  anywhere in this file.
-* `incl_inj_of_proj` duplicates `DCAG.GradedAlgebra.incl_inj`
-  (`library/Preliminaries/ModulesOnSites/Sheaf/TensorAlgebraInhabitant.lean`) at a strictly
-  greater generality: that version fixes the module universe to equal the ring universe
-  (`Pz : ℤ → PresheafOfModules.{w}` over `O : Cᵒᵖ ⥤ CommRingCat.{w}`), whereas the graded
-  algebras this file is about live in `PresheafOfModules.{max w a}`. The proof is the same
-  `proj_incl` cancellation.
+* `DCAG.GradedAlgebra.homogeneousProdLeft_eq_homogeneousProd`: it is equal to the product formed
+  from the right.
 
 ## References
 
@@ -94,24 +57,17 @@ theorem incl_degCast {X : Cᵒᵖ} {i j : ℤ} (h : i = j) (x : (Pc i).obj X) :
   rfl
 
 /-- The ordered product of `n` degree-one local sections of a graded algebra, multiplying on the
-left: `z₀ · (z₁ ⋯ zₙ₋₁)`. The empty product is the algebra unit.
-
-Multiplying on the left produces degree `1 + (n : ℤ)`, which is only propositionally
-`((n + 1 : ℕ) : ℤ)`, so a `DCAG.degCast` transport is part of the definition. The right-handed
-`DCAG.GradedAlgebra.homogeneousProd` needs none; the two agree by
-`DCAG.GradedAlgebra.homogeneousProdLeft_eq_homogeneousProd`. -/
+left: `z₀ · (z₁ ⋯ zₙ₋₁)`. -/
 noncomputable def homogeneousProdLeft (X : Cᵒᵖ) :
     (n : ℕ) → (Fin n → (Pc 1).obj X) → (Pc (n : ℤ)).obj X
   | 0, _ => A.one.eval X
   | n + 1, z =>
       _root_.DCAG.degCast (F := fun k : ℤ => ((Pc k).obj X : Type (max w a)))
-        (show (1 : ℤ) + (n : ℤ) = ((n + 1 : ℕ) : ℤ) by omega)
+        (show (1 : ℤ) + (n : ℤ) = ((n + 1 : ℕ) : ℤ) by lia)
         ((A.mul 1 (n : ℤ)).app X (z 0) (homogeneousProdLeft X n fun i => z i.succ))
 
-/-- The left-handed ordered product of degree-one sections, read in the ungraded realization, is
-the product of their images. This is the transport-free characterization of
-`DCAG.GradedAlgebra.homogeneousProdLeft`, matching
-`DCAG.GradedAlgebra.incl_homogeneousProd` for the right-handed product. -/
+/-- The left-handed ordered product of degree-one sections, read in the ungraded realization, is the
+product of their images. -/
 theorem incl_homogeneousProdLeft (X : Cᵒᵖ) (n : ℕ) (z : Fin n → (Pc 1).obj X) :
     A.incl (n : ℤ) (A.homogeneousProdLeft X n z) = (List.ofFn fun i => A.incl 1 (z i)).prod := by
   induction n with
@@ -120,13 +76,11 @@ theorem incl_homogeneousProdLeft (X : Cᵒᵖ) (n : ℕ) (z : Fin n → (Pc 1).o
       exact (A.one_eq_incl X).symm
   | succ n ih =>
       rw [homogeneousProdLeft,
-        A.incl_degCast (show (1 : ℤ) + (n : ℤ) = ((n + 1 : ℕ) : ℤ) by omega),
+        A.incl_degCast (show (1 : ℤ) + (n : ℤ) = ((n + 1 : ℕ) : ℤ) by lia),
         List.ofFn_succ, List.prod_cons, ← ih fun i => z i.succ]
       exact (A.incl_mul_incl 1 (n : ℤ) (z 0) (A.homogeneousProdLeft X n fun i => z i.succ)).symm
 
-/-- **The left-handed and right-handed ordered products of degree-one sections agree.** Both have
-the same image under the injective map `DCAG.GradedAlgebra.incl`, namely the `List.prod` of the
-images of the factors. -/
+/-- The left-handed and right-handed ordered products of degree-one sections agree. -/
 theorem homogeneousProdLeft_eq_homogeneousProd (X : Cᵒᵖ) (n : ℕ) (z : Fin n → (Pc 1).obj X) :
     A.homogeneousProdLeft X n z = A.homogeneousProd X n z :=
   A.incl_inj_of_proj

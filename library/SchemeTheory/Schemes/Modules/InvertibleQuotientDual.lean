@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExactIso
+public import Preliminaries.SheavesOfModules.InvertibleLocallyFree.Basic
 public import SchemeTheory.CohomologyOfSchemes.CurveDegreeDeterminant
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.KernelConstantRank
 public import SchemeTheory.Divisors.InvertibleMorphismDivisor
@@ -69,8 +70,7 @@ theorem exists_dual_kernel {F E L G Q : X.Modules} (θ : F ⟶ E) (v : E ⟶ L) 
     DCAG.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred
       v inferInstance hL 1 hE
   have hL₁ : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
-    (DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one X L).mp
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL)
+    (DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one X L).mp hL
   have hs : (ShortComplex.mk (kernel.ι v) v (kernel.condition v)).ShortExact :=
     { exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel v) }
   have hd : dualMap θ = dualMap (kernel.ι v) ≫ dualMap (kernel.lift v θ hθ) := by
@@ -83,8 +83,7 @@ theorem exists_dual_kernel {F E L G Q : X.Modules} (θ : F ⟶ E) (v : E ⟶ L) 
       (hf hK) (hf hE) (hf hL₁)
   have hd' : dualMap (kernel.ι v) ≫ dualMap (kernel.lift v θ hθ) ≫ c.hom = dualMap θ ≫ c.hom := by
     rw [hd, Category.assoc]
-  refine ⟨kernel v, (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    ((DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one
+  refine ⟨kernel v, ((DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one
       X _).mpr hK), nonempty_exteriorPower_two_iso _ v _ hs hK hL₁,
     dualMap (kernel.lift v θ hθ) ≫ c.hom, ?_, fun h ↦ h₀ ?_, ⟨?_⟩⟩
   · rw [← cancel_epi (dualMap (kernel.ι v)), ← Category.assoc, hd', w, comp_zero]

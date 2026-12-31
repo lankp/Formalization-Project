@@ -2,98 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/HomBicomplexExt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Tactic.LinearCombination
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
 public import Preliminaries.DerivedCategories.HomBicomplex
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The total complex of the Hom bicomplex computes `Ext`
+# The Hom bicomplex and the Hom complex
 
-Let `C` be an abelian category, let `K` be a cochain complex of `C` which is bounded above, and
-let `I` be a bounded below cochain complex of `C`. The Hom bicomplex
-`CochainComplex.homBicomplex K I` has `(p, q)` term `Hom_C(K⁻ᵖ, Iᑫ)`; its diagonals are finite,
-so its total complex `⊕_{p + q = n} Hom_C(K⁻ᵖ, Iᑫ)` exists. Mathlib's
-`CochainComplex.HomComplex K I` is the complex whose degree `n` term is the *product*
-`∏_p Hom_C(Kᵖ, Iᵖ⁺ⁿ)` of all cochains of degree `n`. Under the two boundedness assumptions only
-finitely many factors are nonzero, and the two complexes are isomorphic: that isomorphism is
-`CochainComplex.HomBicomplex.totalIsoHomComplex`.
-
-Combining it with Mathlib's identification of the cohomology of `HomComplex K I` with homotopy
-classes of maps `K ⟶ I⟦n⟧`, and with [Stacks 06XR] (computation of `Ext` by an injective
-resolution, `ExtByResolutions.ext_via_injective_resolution_bijective`), the degree `n` cohomology
-of the total complex of `homBicomplex K I` is `Extⁿ(K, F)` when `I` is an injective resolution
-of an object `F` placed in degree `0`. This is
-`CochainComplex.homBicomplexTotalHomologyAddEquivExt`, the identification used in the
-construction of the two spectral sequences of [Stacks 07AA].
+Let `K` and `I` be complexes in an abelian category. The Hom bicomplex
+`CochainComplex.homBicomplex K I` has the terms `Hom(K⁻ᵃ, Iᵇ)`. If only finitely many terms on each
+diagonal are nonzero, then its total complex is isomorphic to `CochainComplex.HomComplex K I`. This
+holds if `K` is bounded.
 
 ## Main definitions
 
-* `CochainComplex.HomBicomplex.sign`: the sign `(-1)^(a b + a (a + 1) / 2)` by which the two
-  differential conventions differ.
-* `CochainComplex.HomBicomplex.HasVanishingSummands`: the hypothesis that all summands of a
-  diagonal outside a fixed finite set of first-degrees vanish.
-* `CochainComplex.HomBicomplex.totalToHomComplexX`,
-  `CochainComplex.HomBicomplex.homComplexXToTotalOfSupport` and
-  `CochainComplex.HomBicomplex.homComplexXToTotal`: the degreewise comparison maps.
-* `CochainComplex.HomBicomplex.totalIsoHomComplexOfSupport` and
-  `CochainComplex.HomBicomplex.totalIsoHomComplex`: the comparison isomorphism of complexes,
-  under vanishing summands and under the two boundedness hypotheses respectively.
-
-## Main results
-
-* `CochainComplex.HomBicomplex.totalToHomComplexX_comm`: the degreewise comparison maps form a
-  morphism of complexes.
+* `CochainComplex.HomBicomplex.sign`: the sign by which the differentials differ.
+* `CochainComplex.HomBicomplex.HasVanishingSummands`: the terms on a diagonal are zero outside of a
+  finite set.
+* `CochainComplex.HomBicomplex.totalToHomComplex`: the morphism from the total complex to the Hom
+  complex.
+* `CochainComplex.HomBicomplex.totalIsoHomComplexOfSupport`: the isomorphism.
 
 ## Implementation notes
 
-**The sign is quadratic and is forced.** On the `(a, b)` summand the total complex differential
-is `d₁ + (-1)^a d₂` (`HomologicalComplex₂.ιTotal_d_up_ℤ`, since `ε₁ = 1` and `ε₂ (a, b) = (-1)^a`
-for the `TotalComplexShape` of `ComplexShape.up ℤ`), while the differential of
-`HomComplex K I` is `d_I ∘ z + (-1)^(n+1) z ∘ d_K` (`CochainComplex.HomComplex.δ_v`). Matching
-the two forces a sign `σ` with `σ (a, b + 1) = (-1)^a σ (a, b)` and
-`σ (a + 1, b) = (-1)^(a + b + 1) σ (a, b)`; there is no solution with an exponent that is linear
-or bilinear in `(a, b)`, and the general solution is `σ (a, b) = (-1)^(a b + a (a + 1) / 2)`
-(`sign`), up to a global constant. The division by two is exact (`triangular_succ`).
+On the term `(a, b)` the differential of the total complex is `d₁ + (-1)ᵃ d₂`, and the one of the
+Hom complex is `d_I ∘ z + (-1)ⁿ⁺¹ z ∘ d_K` for `n = a + b`. The sign `σ` therefore has to satisfy
+`σ(a, b + 1) = (-1)ᵃ σ(a, b)` and `σ(a + 1, b) = (-1)ᵃ⁺ᵇ⁺¹ σ(a, b)`. Up to a constant, the solution
+is the exponent `a b + a (a + 1) / 2`.
 
-**Universes.** `C : Type u` with `Category.{v} C`, and nothing is pinned: the value universe `v`
-is only carried by the statements (`AddCommGrpCat.{v}` is where `preadditiveCoyoneda` lands) and
-is never computed from them, so no `max` constraint arises. In particular the ringed-site
-specialisation at `RingedSite.{u, u, u}` and `SheafOfModules.{u}` is an instance of the
-statements here.
-
-**The inverse comparison needs only finitely many nonzero summands.** The two boundedness
-hypotheses enter only through `HasVanishingSummands`, so the inverse map and the comparison
-isomorphism are stated for that hypothesis first and specialised afterwards. Boundedness above
-of `K` alone already supplies it, with no hypothesis on `I`.
-
-**No hypothesis is added.** `EnoughInjectives C` appears only where the chosen resolution
-`CochainComplex.injectiveResolutionSingle` is used, and `HasDerivedCategory C` only where `Ext`
-is mentioned; both are already needed to state the result. The boundedness of `K` is
-`CochainComplex.minus` and that of `I` is the `boundedBelow` field of the resolution, exactly as
-in `Preliminaries.DerivedCategories.HomBicomplex`.
-
-**Spelling discipline.** The `(a, b)` term of `homBicomplex K I` is `Hom_C(K⁻ᵃ, Iᵇ)` only up to
-the spelling `(preadditiveCoyonedaObj _).obj _`, which is definitionally but not syntactically
-`K.X (-a) ⟶ I.X b`; `summandTo` and `summandFrom` are therefore `def`s with *ascribed* types, and
-the arithmetic lemmas about them are stated for binders at the `K.X (-a) ⟶ I.X b` spelling and
-applied at the crossing points only. For the same reason the comparison maps are never unfolded
-by `rw`: `ιTotal_totalToHomComplexX` is the `rfl`-lemma used instead.
+The terms of the Hom bicomplex are `K.X (-a) ⟶ I.X b` by definition only. The morphisms `summandTo`
+and `summandFrom` are stated with the terms of the bicomplex.
 
 ## References
 
-* [Stacks, Tag 06XR](https://stacks.math.columbia.edu/tag/06XR)
-* [Stacks, Tag 07AA](https://stacks.math.columbia.edu/tag/07AA)
-* [Stacks, Tag 012Z](https://stacks.math.columbia.edu/tag/012Z)
+* [Stacks Project, Tag 012Z](https://stacks.math.columbia.edu/tag/012Z)
+* [Stacks Project, Tag 07AA](https://stacks.math.columbia.edu/tag/07AA)
 -/
 
 @[expose] public section
@@ -106,31 +58,31 @@ namespace CochainComplex
 
 namespace HomBicomplex
 
-/-- `(-1)^(a (a + 1) / 2)`. -/
+/-- The sign with exponent `a (a + 1) / 2`. -/
 def triangularSign (a : ℤ) : ℤˣ := (a * (a + 1) / 2).negOnePow
 
-/-- The triangular numbers satisfy `(a + 1) (a + 2) / 2 = a (a + 1) / 2 + (a + 1)` over `ℤ`,
-with exact division. -/
+/-- The triangular numbers satisfy `(a + 1) (a + 2) / 2 = a (a + 1) / 2 + (a + 1)` for integers
+`a`. -/
 lemma triangular_succ (a : ℤ) : (a + 1) * (a + 1 + 1) / 2 = a * (a + 1) / 2 + (a + 1) := by
   have h2 : a * (a + 1) / 2 * 2 = a * (a + 1) :=
     Int.ediv_mul_cancel (Int.even_mul_succ_self a).two_dvd
   have key : (a + 1) * (a + 1 + 1) = (a * (a + 1) / 2 + (a + 1)) * 2 := by linear_combination -h2
   rw [key, Int.mul_ediv_cancel _ (by norm_num)]
 
-/-- `triangularSign (a + 1) = (-1)^(a + 1) * triangularSign a`. -/
+/-- The change of `triangularSign` from `a` to `a + 1`. -/
 lemma triangularSign_succ (a : ℤ) :
     triangularSign (a + 1) = (a + 1).negOnePow * triangularSign a := by
   rw [triangularSign, triangularSign, triangular_succ, Int.negOnePow_add, mul_comm]
 
-/-- `(-1)^(a b + a (a + 1) / 2)`. -/
+/-- The sign with exponent `a b + a (a + 1) / 2`. -/
 def sign (a b : ℤ) : ℤˣ := (a * b).negOnePow * triangularSign a
 
-/-- `sign a (b + 1) = (-1)^a * sign a b`. -/
+/-- The change of `sign` from `b` to `b + 1`. -/
 lemma sign_succ_right (a b : ℤ) : sign a (b + 1) = a.negOnePow * sign a b := by
   rw [sign, sign, show a * (b + 1) = a * b + a by ring, Int.negOnePow_add]
   ac_rfl
 
-/-- `sign (a + 1) b = (-1)^(a + b + 1) * sign a b`. -/
+/-- The change of `sign` from `a` to `a + 1`. -/
 lemma sign_succ_left (a b : ℤ) : sign (a + 1) b = (a + b + 1).negOnePow * sign a b := by
   simp only [sign, triangularSign_succ, show (a + 1) * b = a * b + b by ring, Int.negOnePow_add]
   ac_rfl
@@ -139,7 +91,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] (K I : CochainComplex C ℤ)
 
 open HomComplex
 
-/-- `Cochain.single` is additive in the morphism it is built from. -/
+/-- The cochain `Cochain.single f n` is additive in `f`. -/
 lemma single_add {p q : ℤ} (f g : K.X p ⟶ I.X q) (n : ℤ) :
     Cochain.single (f + g) n = Cochain.single f n + Cochain.single g n := by
   ext p' q' h
@@ -150,89 +102,86 @@ lemma single_add {p q : ℤ} (f g : K.X p ⟶ I.X q) (n : ℤ) :
     · simp [Cochain.single_v_eq_zero' _ _ _ _ _ hq]
   · simp [Cochain.single_v_eq_zero _ _ _ _ _ hp]
 
-/-- `Cochain.single`, as an additive map. -/
+/-- The map `f ↦ Cochain.single f n` as a homomorphism of groups. -/
 def singleAddHom {p q : ℤ} (n : ℤ) : (K.X p ⟶ I.X q) →+ Cochain K I n where
   toFun f := Cochain.single f n
   map_zero' := Cochain.single_zero K I p q n
   map_add' f g := single_add K I f g n
 
-/-- `Cochain.single` commutes with multiplication by a unit of `ℤ`. -/
+/-- The map `f ↦ Cochain.single f n` commutes with signs. -/
 lemma single_units_smul {p q : ℤ} (u : ℤˣ) (f : K.X p ⟶ I.X q) (n : ℤ) :
     Cochain.single (u • f) n = u • Cochain.single f n := by
   rw [Units.smul_def, Units.smul_def]
   exact (singleAddHom K I n).map_zsmul (u : ℤ) f
 
-/-- Evaluation of a cochain at a pair of degrees, as an additive map. -/
+/-- The value of a cochain at a pair of degrees as a homomorphism of groups. -/
 def vAddHom (p q n : ℤ) (h : p + n = q) : Cochain K I n →+ (K.X p ⟶ I.X q) where
   toFun z := z.v p q h
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- The sign-twisted inclusion of the `(a, b)` summand of the Hom bicomplex into the degree `n`
-term of the Hom complex. -/
+/-- The inclusion of the term `(a, b)` of the Hom bicomplex into the Hom complex, with the sign
+`sign a b`. -/
 def signedSingleAddHom (a b n : ℤ) : (K.X (-a) ⟶ I.X b) →+ Cochain K I n where
   toFun φ := sign a b • Cochain.single φ n
   map_zero' := by rw [Cochain.single_zero, smul_zero]
   map_add' φ ψ := by rw [single_add, smul_add]
 
-/-- The sign-twisted projection of the degree `n` term of the Hom complex to the `(p, n - p)`
-summand of the Hom bicomplex. -/
+/-- The projection of the Hom complex to the term `(p, n - p)` of the Hom bicomplex, with the
+sign. -/
 def signedEvalAddHom (p n : ℤ) : Cochain K I n →+ (K.X (-p) ⟶ I.X (n - p)) where
   toFun z := (sign p (n - p))⁻¹ • z.v (-p) (n - p) (by ring)
   map_zero' := by simp
   map_add' z w := by rw [Cochain.add_v, smul_add]
 
-/-- The signed projection to the `(p, n - p)` summand is a left inverse of the signed inclusion
-of that summand. -/
+/-- The composite of the inclusion of a term and the projection to it is the identity. -/
 lemma signedEvalAddHom_signedSingleAddHom (p n : ℤ) (φ : K.X (-p) ⟶ I.X (n - p)) :
     signedEvalAddHom K I p n (signedSingleAddHom K I p (n - p) n φ) = φ := by
   change (sign p (n - p))⁻¹ • (sign p (n - p) • Cochain.single φ n).v (-p) (n - p) (by ring) = φ
   rw [Cochain.units_smul_v, Cochain.single_v, smul_smul, inv_mul_cancel, one_smul]
 
-/-- The signed projection to the `(s, n - s)` summand vanishes on the signed inclusion of the
-`(p, n - p)` summand for `s ≠ p`. -/
+/-- The composite of the inclusion of a term and the projection to a different one is zero. -/
 lemma signedEvalAddHom_signedSingleAddHom_of_ne (p s n : ℤ) (hps : s ≠ p)
     (φ : K.X (-p) ⟶ I.X (n - p)) :
     signedEvalAddHom K I s n (signedSingleAddHom K I p (n - p) n φ) = 0 := by
   change (sign s (n - s))⁻¹ • (sign p (n - p) • Cochain.single φ n).v (-s) (n - s) (by ring) = 0
   rw [Cochain.units_smul_v,
-    Cochain.single_v_eq_zero φ n (-s) (n - s) (by ring) (by omega), smul_zero, smul_zero]
+    Cochain.single_v_eq_zero φ n (-s) (n - s) (by ring) (by lia), smul_zero, smul_zero]
 
-/-- Projecting a cochain to the `(p, n - p)` summand and including it back gives the `single`
-cochain of its `(-p, n - p)` component. -/
+/-- The composite of the projection to a term and its inclusion maps a cochain to its component. -/
 lemma signedSingleAddHom_signedEvalAddHom (p n : ℤ) (z : Cochain K I n) :
     signedSingleAddHom K I p (n - p) n (signedEvalAddHom K I p n z) =
       Cochain.single (z.v (-p) (n - p) (by ring)) n := by
   change sign p (n - p) • Cochain.single ((sign p (n - p))⁻¹ • _) n = _
   rw [single_units_smul, smul_smul, mul_inv_cancel, one_smul]
 
-/-- The `(a, b)` summand of the degreewise comparison map. -/
+/-- The inclusion of the term `(a, b)` of the Hom bicomplex into the Hom complex, as a morphism of
+abelian groups. -/
 noncomputable def summandTo (a b n : ℤ) :
     ((homBicomplex K I).X a).X b ⟶ (HomComplex K I).X n :=
   AddCommGrpCat.ofHom (signedSingleAddHom K I a b n)
 
-/-- The `(p, n - p)` summand of the degreewise inverse comparison map. -/
+/-- The projection of the Hom complex to the term `(p, n - p)` of the Hom bicomplex, as a morphism
+of abelian groups. -/
 noncomputable def summandFrom (p n : ℤ) :
     (HomComplex K I).X n ⟶ ((homBicomplex K I).X p).X (n - p) :=
   AddCommGrpCat.ofHom (signedEvalAddHom K I p n)
 
-/-- `summandFrom K I p n` is a left inverse of `summandTo K I p (n - p) n`. -/
+/-- The composite of the inclusion of a term and the projection to it is the identity. -/
 lemma summandTo_summandFrom (p n : ℤ) :
     summandTo K I p (n - p) n ≫ summandFrom K I p n =
       𝟙 (((homBicomplex K I).X p).X (n - p)) := by
   ext φ
   exact signedEvalAddHom_signedSingleAddHom K I p n φ
 
-/-- For `s ≠ p`, the composite of `summandTo K I p (n - p) n` and `summandFrom K I s n` is
-zero. -/
+/-- The composite of the inclusion of a term and the projection to a different one is zero. -/
 lemma summandTo_summandFrom_of_ne (p s n : ℤ) (hps : s ≠ p) :
     summandTo K I p (n - p) n ≫ summandFrom K I s n = 0 := by
   ext φ
   exact signedEvalAddHom_signedSingleAddHom_of_ne K I p s n hps φ
 
-/-- For `a + b = n`, the Hom complex differential of the signed `single` cochain of
-`φ : K⁻ᵃ ⟶ Iᵇ` is the sum of the signed `single` cochains of `d_K ≫ φ` and `(-1)^a (φ ≫ d_I)`,
-matching the total complex differential. -/
+/-- The inclusions of the terms are compatible with the differentials: the differential of the Hom
+complex maps `φ : K⁻ᵃ ⟶ Iᵇ` to the sum of the images of `d_K ≫ φ` and `(-1)ᵃ (φ ≫ d_I)`. -/
 lemma signedSingleAddHom_comm (a b n : ℤ) (hab : a + b = n) (φ : K.X (-a) ⟶ I.X b) :
     δ n (n + 1) (sign a b • Cochain.single φ n)
       = sign (a + 1) b • Cochain.single (K.d (-(a + 1)) (-a) ≫ φ) (n + 1)
@@ -243,55 +192,49 @@ lemma signedSingleAddHom_comm (a b n : ℤ) (hab : a + b = n) (φ : K.X (-a) ⟶
     mul_comm (sign a b) ((n + 1).negOnePow),
     add_comm (sign a b • Cochain.single (φ ≫ I.d b (b + 1)) (n + 1))]
 
-/-- A finite sum of morphisms of abelian groups, evaluated at an element. -/
+/-- The value of a finite sum of morphisms of abelian groups. -/
 lemma finsetSum_apply {M N : AddCommGrpCat.{v}} {J : Type*} (s : Finset J) (f : J → (M ⟶ N))
     (x : M) : (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
   have h : (∑ i ∈ s, f i).hom = ∑ i ∈ s, (f i).hom := map_sum AddCommGrpCat.homAddEquiv f s
   change (∑ i ∈ s, f i).hom x = _
   rw [h, AddMonoidHom.finsetSum_apply]
 
-/-- A finite sum of cochains, evaluated at a pair of degrees. -/
+/-- The value of a finite sum of cochains at a pair of degrees. -/
 lemma sum_v {J : Type*} (s : Finset J) (n : ℤ) (f : J → Cochain K I n) (p q : ℤ)
     (h : p + n = q) : (∑ i ∈ s, f i).v p q h = ∑ i ∈ s, (f i).v p q h :=
   map_sum (vAddHom K I p q n h) f s
 
-/-- The hypothesis under which the degree-`n` comparison between the total Hom bicomplex and
-the Hom complex is an isomorphism: all the summands outside the finite set `s` of
-first-degrees vanish. It holds when `K` is bounded above by `a` and `I` bounded below by `b`,
-with `s = Finset.Icc (-a) (n - b)` (`eq_zero_of_notMem`), and it holds for every `n` with `s`
-the support of `K` reflected, with no hypothesis on `I` at all. -/
+/-- The terms `Hom(K⁻ᵖ, Iⁿ⁻ᵖ)` of the diagonal of degree `n` are zero for `p` outside of the finite
+set `s`. -/
 def HasVanishingSummands (s : Finset ℤ) (n : ℤ) : Prop :=
   ∀ p ∉ s, ∀ f : K.X (-p) ⟶ I.X (n - p), f = 0
 
-/-- A complex vanishing outside the reflection of `s` has vanishing summands in every
-degree. -/
+/-- If `K⁻ᵖ = 0` for `p` outside of `s`, then the terms outside of `s` are zero in every degree. -/
 lemma hasVanishingSummands_of_isZero_left {s : Finset ℤ}
     (hK : ∀ p ∉ s, IsZero (K.X (-p))) (n : ℤ) : HasVanishingSummands K I s n :=
-  fun p hp f => (hK p hp).eq_of_src f 0
+  fun p hp f ↦ (hK p hp).eq_of_src f 0
 
-/-- Under vanishing summands, the `(p, n - p)` term of the Hom bicomplex is zero for `p`
-outside `s`. -/
+/-- If the terms outside of `s` are zero, then the term `(p, n - p)` of the Hom bicomplex is a zero
+object for `p` outside of `s`. -/
 lemma isZero_summand_of_hasVanishingSummands {s : Finset ℤ} {n : ℤ}
     (hs : HasVanishingSummands K I s n) {p : ℤ} (hp : p ∉ s) :
     IsZero (((homBicomplex K I).X p).X (n - p)) := by
   have : Subsingleton (((homBicomplex K I).X p).X (n - p)) :=
-    ⟨fun a b => (hs p hp a).trans (hs p hp b).symm⟩
+    ⟨fun a b ↦ (hs p hp a).trans (hs p hp b).symm⟩
   exact AddCommGrpCat.isZero_of_subsingleton _
 
-/-- Under vanishing summands, a cochain of degree `n` is the sum of the `single` cochains of
-its components indexed by `s`. -/
+/-- If the terms outside of `s` are zero, then a cochain is the sum of its components in `s`. -/
 lemma sum_single_v_eq_of_hasVanishingSummands {s : Finset ℤ} {n : ℤ}
     (hs : HasVanishingSummands K I s n) (z : Cochain K I n) :
     ∑ p ∈ s, Cochain.single (z.v (-p) (n - p) (by ring)) n = z := by
-  refine Cochain.ext _ _ fun p' q' h => ?_
+  refine Cochain.ext _ _ fun p' q' h ↦ ?_
   obtain ⟨p, rfl⟩ : ∃ p, p' = -p := ⟨-p', by ring⟩
-  obtain rfl : q' = n - p := by omega
+  obtain rfl : q' = n - p := by lia
   rw [sum_v, Finset.sum_eq_single p
-    (fun t _ _ => Cochain.single_v_eq_zero _ n (-p) (n - p) h (by omega))
-    (fun hp => by rw [Cochain.single_v]; exact hs p hp _), Cochain.single_v]
+    (fun t _ _ ↦ Cochain.single_v_eq_zero _ n (-p) (n - p) h (by lia))
+    (fun hp ↦ by rw [Cochain.single_v]; exact hs p hp _), Cochain.single_v]
 
-/-- `summandFrom` followed by `summandTo` sends a cochain to the `single` cochain of its
-`(-p, n - p)` component. -/
+/-- The composite of the projection to a term and its inclusion maps a cochain to its component. -/
 lemma summandFrom_summandTo_apply (p n : ℤ) (z : Cochain K I n) :
     (summandFrom K I p n ≫ summandTo K I p (n - p) n) z =
       Cochain.single (z.v (-p) (n - p) (by ring)) n :=
@@ -299,13 +242,12 @@ lemma summandFrom_summandTo_apply (p n : ℤ) (z : Cochain K I n) :
 
 variable [(homBicomplex K I).HasTotal (ComplexShape.up ℤ)]
 
-/-- The degree `n` part of the comparison map from the total Hom bicomplex to the Hom complex. -/
+/-- The morphism from the total complex of the Hom bicomplex to the Hom complex in degree `n`. -/
 noncomputable def totalToHomComplexX (n : ℤ) :
     ((homBicomplex K I).total (ComplexShape.up ℤ)).X n ⟶ (HomComplex K I).X n :=
-  (homBicomplex K I).totalDesc (fun a b _ => summandTo K I a b n)
+  (homBicomplex K I).totalDesc (fun a b _ ↦ summandTo K I a b n)
 
-/-- The restriction of `totalToHomComplexX K I n` to the `(a, b)` summand is
-`summandTo K I a b n`. -/
+/-- The morphism `totalToHomComplexX` is the inclusion `summandTo` on every term. -/
 @[reassoc]
 lemma ιTotal_totalToHomComplexX (a b n : ℤ)
     (hab : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n) :
@@ -313,8 +255,7 @@ lemma ιTotal_totalToHomComplexX (a b n : ℤ)
       summandTo K I a b n :=
   HomologicalComplex₂.ι_totalDesc _ _ a b hab
 
-/-- The degreewise comparison maps commute with the differentials of the total complex and of
-the Hom complex. -/
+/-- The morphisms `totalToHomComplexX` are compatible with the differentials. -/
 lemma totalToHomComplexX_comm (n : ℤ) :
     totalToHomComplexX K I n ≫ (HomComplex K I).d n (n + 1) =
       ((homBicomplex K I).total (ComplexShape.up ℤ)).d n (n + 1) ≫
@@ -329,7 +270,7 @@ lemma totalToHomComplexX_comm (n : ℤ) :
   ext φ
   exact signedSingleAddHom_comm K I a b n hab φ
 
-/-- The comparison morphism of complexes from the total Hom bicomplex to the Hom complex. -/
+/-- The morphism from the total complex of the Hom bicomplex to the Hom complex. -/
 noncomputable def totalToHomComplex :
     (homBicomplex K I).total (ComplexShape.up ℤ) ⟶ HomComplex K I where
   f := totalToHomComplexX K I
@@ -337,66 +278,66 @@ noncomputable def totalToHomComplex :
     obtain rfl : n + 1 = m := h
     exact totalToHomComplexX_comm K I n
 
-/-- The degree `n` component of `totalToHomComplex K I` is `totalToHomComplexX K I n`. -/
+/-- The components of `totalToHomComplex`. -/
 @[simp]
 lemma totalToHomComplex_f (n : ℤ) :
     (totalToHomComplex K I).f n = totalToHomComplexX K I n :=
   rfl
 
-/-- The degree `n` part of the inverse comparison map, assembled from the summands indexed by
-a finite set `s` of first-degrees. -/
+/-- The morphism from the Hom complex to the total complex of the Hom bicomplex in degree `n` given
+by the terms in the finite set `s`. -/
 noncomputable def homComplexXToTotalOfSupport (s : Finset ℤ) (n : ℤ) :
     (HomComplex K I).X n ⟶ ((homBicomplex K I).total (ComplexShape.up ℤ)).X n :=
   ∑ p ∈ s, summandFrom K I p n ≫
     (homBicomplex K I).ιTotal (ComplexShape.up ℤ) p (n - p) n (by simp [ComplexShape.π_def])
 
-/-- Under vanishing summands outside `s`, `homComplexXToTotalOfSupport K I s n` is a left
-inverse of `totalToHomComplexX K I n`. -/
+/-- If the terms outside of `s` are zero, then `homComplexXToTotalOfSupport` is a left inverse of
+`totalToHomComplexX`. -/
 lemma totalToHomComplexX_homComplexXToTotalOfSupport {s : Finset ℤ} {n : ℤ}
     (hs : HasVanishingSummands K I s n) :
     totalToHomComplexX K I n ≫ homComplexXToTotalOfSupport K I s n = 𝟙 _ := by
   apply HomologicalComplex₂.total.hom_ext
   intro p q hpq
   simp only [ComplexShape.π_def] at hpq
-  obtain rfl : q = n - p := by omega
+  obtain rfl : q = n - p := by lia
   rw [← Category.assoc, ιTotal_totalToHomComplexX, Category.comp_id]
   rw [homComplexXToTotalOfSupport, Preadditive.comp_sum, Finset.sum_eq_single p
-    (fun t _ htp => by
+    (fun t _ htp ↦ by
       rw [← Category.assoc, summandTo_summandFrom_of_ne K I p t n htp, Limits.zero_comp])
-    (fun hp => (isZero_summand_of_hasVanishingSummands K I hs hp).eq_of_src _ _),
+    (fun hp ↦ (isZero_summand_of_hasVanishingSummands K I hs hp).eq_of_src _ _),
     ← Category.assoc, summandTo_summandFrom, Category.id_comp]
 
-/-- Under vanishing summands outside `s`, `homComplexXToTotalOfSupport K I s n` is a right
-inverse of `totalToHomComplexX K I n`. -/
+/-- If the terms outside of `s` are zero, then `homComplexXToTotalOfSupport` is a right inverse of
+`totalToHomComplexX`. -/
 lemma homComplexXToTotalOfSupport_totalToHomComplexX {s : Finset ℤ} {n : ℤ}
     (hs : HasVanishingSummands K I s n) :
     homComplexXToTotalOfSupport K I s n ≫ totalToHomComplexX K I n = 𝟙 _ := by
   have hsum : homComplexXToTotalOfSupport K I s n ≫ totalToHomComplexX K I n
       = ∑ p ∈ s, summandFrom K I p n ≫ summandTo K I p (n - p) n := by
     rw [homComplexXToTotalOfSupport, Preadditive.sum_comp]
-    exact Finset.sum_congr rfl fun p _ => by rw [Category.assoc, ιTotal_totalToHomComplexX]
+    exact Finset.sum_congr rfl fun p _ ↦ by rw [Category.assoc, ιTotal_totalToHomComplexX]
   rw [hsum]
-  refine ConcreteCategory.hom_ext _ _ fun z => ?_
+  refine ConcreteCategory.hom_ext _ _ fun z ↦ ?_
   rw [ConcreteCategory.id_apply, finsetSum_apply,
-    Finset.sum_congr rfl fun p _ => summandFrom_summandTo_apply K I p n z]
+    Finset.sum_congr rfl fun p _ ↦ summandFrom_summandTo_apply K I p n z]
   exact sum_single_v_eq_of_hasVanishingSummands K I hs z
 
-/-- The comparison isomorphism between the total complex of the Hom bicomplex and the Hom
-complex, whenever all summands outside a fixed finite set of first-degrees vanish. -/
+/-- If the terms outside of a finite set are zero, then the total complex of the Hom bicomplex is
+isomorphic to the Hom complex. -/
 noncomputable def totalIsoHomComplexOfSupport (s : Finset ℤ)
     (hs : ∀ n, HasVanishingSummands K I s n) :
     (homBicomplex K I).total (ComplexShape.up ℤ) ≅ HomComplex K I :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n =>
+    (fun n ↦
       { hom := totalToHomComplexX K I n
         inv := homComplexXToTotalOfSupport K I s n
         hom_inv_id := totalToHomComplexX_homComplexXToTotalOfSupport K I (hs n)
         inv_hom_id := homComplexXToTotalOfSupport_totalToHomComplexX K I (hs n) })
-    (fun i j hij => by
+    (fun i j hij ↦ by
       obtain rfl : i + 1 = j := hij
       exact totalToHomComplexX_comm K I i)
 
-/-- The forward map of `totalIsoHomComplexOfSupport K I s hs` is `totalToHomComplex K I`. -/
+/-- The isomorphism `totalIsoHomComplexOfSupport` is given by `totalToHomComplex`. -/
 @[simp]
 lemma totalIsoHomComplexOfSupport_hom (s : Finset ℤ)
     (hs : ∀ n, HasVanishingSummands K I s n) :

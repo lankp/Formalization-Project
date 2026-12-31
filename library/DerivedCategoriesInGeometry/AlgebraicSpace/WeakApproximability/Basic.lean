@@ -107,9 +107,6 @@ namespace DCAG.WeakApproximability
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -269,8 +266,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal V)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     (hU : SatisfiesWA (edsOpen B S hS hsq)) (hY : SatisfiesWA (edsEtale B S hS hsq)) :
     SatisfiesWA X := by
   rw [satisfiesWA_iff] at hU hY ⊢
@@ -278,7 +274,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare
   let j := edsOpenHom B S hS hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hUqc j.hom
   let T := (Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 j.hom))ᶜ
   -- the recollement (GL26 Lemma A.4)
@@ -396,16 +392,16 @@ theorem qcqs_induction_of_isElementaryDistinguishedSquare
       {Uo : Subfunctor Y.1} {f : V ⟶ Y.1} (hsq : IsElementaryDistinguishedSquare B S hS Y.2 Uo f),
       IsQuasiCompactSpace B S hS Y.1 → IsQuasiSeparatedSpace Y →
       IsQuasiCompactSpace B S hS Uo.toFunctor →
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Uo.toFunctor → IsAffineSpace B S hS V →
+      IsAbsolutelyQuasiSeparated B S hS Uo.toFunctor → IsAffineSpace B S hS V →
       P (edsOpen B S hS hsq) → P Y)
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsQuasiSeparatedSpace X) : P X := by
   have qsSub (W : Subfunctor X.1) (hW : IsAlgebraicSpace B S hS W.toFunctor) :
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.toFunctor :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hW hXqs
+      IsAbsolutelyQuasiSeparated B S hS W.toFunctor :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hW hXqs
       (isQuasiSeparated_of_mono B S hS W.ι inferInstance)
   -- Stacks 09IT, from the empty open subspace
-  have hTop := (AlgebraicGeometry.Space.qcqs_induction_on_enlargement B S hS) B.contains_terminal X
+  have hTop := (AlgebraicGeometry.Space.qcqs_induction_on_enlargement B S hS) X
     hXqc hXqs
     (emptySubspace X).1 (emptySubspace X).2 (isQuasiCompactSpace_emptySubspace X)
     (fun W ↦ ∀ hW : IsOpenSubspace B S hS W, P ⟨W.toFunctor, hW.1⟩)
@@ -415,9 +411,9 @@ theorem qcqs_induction_of_isElementaryDistinguishedSquare
       let eU : W₁.toFunctor ≅ (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
         asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))
       have hUqc := IsQuasiCompactSpace.of_iso B S hS hqc₁ eU
-      have hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
+      have hUqs : IsAbsolutelyQuasiSeparated B S hS
           (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
-        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
+        isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS
           hsq.isOpenSubspace.1
           (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono B S hS
             (Subfunctor.range (Subfunctor.homOfLe hle)).ι inferInstance)

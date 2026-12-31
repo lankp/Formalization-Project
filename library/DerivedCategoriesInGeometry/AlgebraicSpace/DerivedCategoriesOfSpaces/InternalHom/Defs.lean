@@ -92,9 +92,9 @@ commutativity constraint of the symmetric monoidal derived category of Stacks 0F
 (`DerivedMonoidalGeneral.derivedSymmetric`), transported to `⊗^L` along AxiomMath's comparison
 `DerivedTensorProduct.monoidalTensorIso`. -/
 def tensorBraiding (X : AlgebraicSpaces B S hS) : tensor X ≅ (tensor X).flip :=
-  letI := DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
+  letI := DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal
     (smallEtaleRingedSite B S hS X.1 X.2).O
-  letI := DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
+  letI := DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric
     (smallEtaleRingedSite B S hS X.1 X.2).O
   (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso.symm ≪≫
     BraidedCategory.curriedBraidingNatIso _ ≪≫
@@ -170,17 +170,17 @@ the first map of the display, `Rf_* R𝓗om(L, f^× K) ⟶ R𝓗om(Rf_* L, K)` (
 `coheratorPushforwardSheafHomIso`, Stacks 0GG4). -/
 def pushforwardQcHomTrace (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
     (quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2 hXqs
+        (isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hXqc f.hom)
+        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.2 hXqs
           f.hom)).obj
-        ((qcHom adjX L).obj ((quasicoherentDerivedRightAdjoint B.contains_terminal f hXqc hXqs
+        ((qcHom adjX L).obj ((quasicoherentDerivedRightAdjoint f hXqc hXqs
           hYqs).obj K)) ⟶
       (qcHom adjY ((quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2 hXqs
+        (isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hXqc f.hom)
+        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS X.2 hXqs
           f.hom)).obj L)).obj K :=
-  (coheratorPushforwardSheafHomIso B.contains_terminal f hXqc hXqs hYqs adjX adjY L K).inv ≫
-    QY.map (smallEtalePushforwardTrace B.contains_terminal f hXqc hXqs hYqs L K)
+  (coheratorPushforwardSheafHomIso f hXqc hXqs hYqs adjX adjY L K).inv ≫
+    QY.map (smallEtalePushforwardTrace f hXqc hXqs hYqs L K)
 
 end PushforwardTrace
 

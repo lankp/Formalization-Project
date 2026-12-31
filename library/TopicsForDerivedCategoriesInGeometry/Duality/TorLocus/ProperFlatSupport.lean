@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHom
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPullbackMonoidal
@@ -45,8 +46,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -63,7 +62,7 @@ theorem isZero_tensorObj_pull_iff_isZero_tensorObj_upperTimes {Q Y : AlgebraicSp
     {F : D B S hS Q} (hF : AlgebraicSpace.Dqc Q F) (y : (AlgebraicSpace.Dqc Y).FullSubcategory) :
     IsZero (tensorObj F ((pull p).obj y.obj)) ↔
       IsZero (tensorObj F ((upperTimes p hp).obj y).obj) := by
-  have := isIso_quasicoherentDerivedCompareWithPullback_app_of_isProper B.contains_terminal p hYqc
+  have := isIso_quasicoherentDerivedCompareWithPullback_app_of_isProper p hYqc
     hp.tgtQs hpp hpf
     hpfp y
   let ω := ((upperTimes p hp).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj
@@ -80,9 +79,9 @@ perfect, all spaces being Noetherian.  Then `Lw^*p^×𝒪_Y ≅ p'^×𝒪_{Y'}` 
 theorem nonempty_pullQc_upperTimes_structure_iso {Q' Q Y' Y : AlgebraicSpaces B S hS}
     {w : Q' ⟶ Q} {p' : Q' ⟶ Y'} {p : Q ⟶ Y} {v : Y' ⟶ Y} (sq : IsPullback w p' p v)
     (hp : IsQcqsHom p) (hp' : IsQcqsHom p') (hpp : IsProper B S hS p.hom)
-    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS B.contains_terminal Q.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hYN' :
-      IsNoetherian B S hS B.contains_terminal Y'.1)
+    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS Q.1)
+    (hYN : IsNoetherian B S hS Y.1) (hYN' :
+      IsNoetherian B S hS Y'.1)
     (hvf : IsFlat B S hS v.hom) :
     Nonempty ((pullQc w).obj ((upperTimes p hp).obj (derivedStructureSheaf B S hS Y.1 Y.2)) ≅
       (upperTimes p' hp').obj (derivedStructureSheaf B S hS Y'.1 Y'.2)) := by
@@ -97,9 +96,9 @@ theorem nonempty_pullQc_upperTimes_structure_iso {Q' Q Y' Y : AlgebraicSpaces B 
 theorem isZero_of_isZero_tensorObj_upperTimes_of_isPullback {Q' Q Y' Y : AlgebraicSpaces B S hS}
     {w : Q' ⟶ Q} {p' : Q' ⟶ Y'} {p : Q ⟶ Y} {v : Y' ⟶ Y} (sq : IsPullback w p' p v)
     (hp : IsQcqsHom p) (hp' : IsQcqsHom p') (hpp : IsProper B S hS p.hom)
-    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS B.contains_terminal Q.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hYN' :
-      IsNoetherian B S hS B.contains_terminal Y'.1)
+    (hpp' : Space.IsPerfect B S hS p'.hom) (hQN : IsNoetherian B S hS Q.1)
+    (hYN : IsNoetherian B S hS Y.1) (hYN' :
+      IsNoetherian B S hS Y'.1)
     (hvf : IsFlat B S hS v.hom) (hvs : IsSurjective B S hS v.hom)
     (hω : ∀ F : D B S hS Q', AlgebraicSpace.Dqc Q' F → IsZero (tensorObj F
       ((upperTimes p' hp').obj (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj) → IsZero F)

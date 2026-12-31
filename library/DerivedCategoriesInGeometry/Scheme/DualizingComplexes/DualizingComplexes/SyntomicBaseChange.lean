@@ -2,137 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DualizingComplexes/SyntomicBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Complexes.TensorInvertible
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.FaithfullyFlatDescent
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.DerivedTensorUnconditional
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.Dualizing
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
-import all Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.FiniteInjectiveDimension
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.Homothety
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.EndomorphismUnit
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
 
 /-!
-# Ascent and descent of dualizing complexes along a syntomic base change
+# Dualizing complexes and local complete intersection homomorphisms
 
-Let `φ : A → B` be a homomorphism of Noetherian rings which is syntomic and surjective on
-spectra, or faithfully flat and a local complete intersection, or faithfully flat of finite type
-with Gorenstein fibres.  Then `K` in `D(A)` is a dualizing complex for `A` exactly when
-`K ⊗_A^L B` is a dualizing complex for `B`.
+Let `f : A ⟶ B` be a local complete intersection homomorphism of Noetherian rings, `f^!` the upper
+shriek functor and `ω = f^!(A)` the relative dualizing complex. Then `ω` is invertible, `f^!(K)` is
+the derived tensor product over `B` of `K ⊗ B` with `ω`, and `K ⊗ B` is a dualizing complex if `K`
+is one.
+
+## Main definitions
+
+* `Dualizing.relativeDualizingUnit`: the relative dualizing complex.
 
 ## Main results
 
-* `Dualizing.isDualizingComplex_derivedExtensionScalars_of_upperShriek` — the ascent argument,
-  from the invertibility of `ω^•_{B/A}` and the tensor formula at `K`.
-
-These are not the statements of record of Tag 0E4D.  Every input they take is proved in
-`Scheme.DualizingComplexes.DualizingComplexes.SyntomicBaseChangeUnconditional`, which
-states the three cases under exactly the source's hypotheses and with nothing carried, as
-`Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_syntomic_unconditional`,
-`Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_faithfullyFlat_lci_unconditional`
-and `Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_gorensteinFibres_unconditional`.
-The forms here are kept because a consumer holding the inputs for its own reasons — as the
-scheme-level [Stacks, Tag 0E4N] does, quantified over affine pairs — can use them without
-establishing the hypotheses of a case.
-
-## Implementation notes
-
-The descent direction is unconditional: it is [Stacks, Tag 0E4A], here
-`Dualizing.isDualizingComplex_of_faithfullyFlat`, and the faithful flatness it needs is derived
-from the hypotheses of each case — in case (1) from syntomicity together with surjectivity on
-spectra, by [Stacks, Tag 00HQ].
-
-The ascent direction is the source's argument: upper shriek of `K` is a dualizing complex by
-[Stacks, Tag 0BZL], it differs from `K ⊗_A^L B` by the invertible twist `ω^•_{B/A} = φ^!(A)`,
-and tensoring with an invertible object neither creates nor destroys the property of being
-dualizing, which is `Dualizing.isDualizingComplex_tensor_of_isInvertible` and, in the direction
-needed here, `Dualizing.isDualizingComplex_of_tensor_isInvertible` below.
-
-Two inputs of that argument are taken as hypotheses in this file, at the single object `K` of
-the statement rather than as natural isomorphisms.
-
-* `hInv`, the invertibility of `ω^•_{B/A}`, is [Stacks, Tag 0E4B] for cases (1) and (2).  In
-  case (3) `hInv` is *not* a hypothesis: it is derived from the Gorenstein fibres by
-  [Stacks, Tag 0E4C], `Dualizing.isGorensteinRing_fiber_iff_isInvertible_upperShriekFunctor_unit`,
-  which holds with nothing carried.
-* `hTensor`, the identification `φ^!(K) = (K ⊗_A^L B) ⊗_B ω^•_{B/A}`, is the tensor formula of
-  [Stacks, Tag 0BZU] composed with the change-of-rings projection
-  `K ⊗_A^L ω = (K ⊗_A^L B) ⊗_B ω` of [Stacks, Tag 06Y6], the `changeOfRings` field of
-  `CochainComplex.DerivedTensor.DerivedTensorChangeOfRings`.  Tag 0BZU's conclusion is stated
-  for `Dualizing.derivedTensorProductOver`, so the composite needs the comparison of that
-  functor with derived extension of scalars followed by derived tensoring, which is the
-  left-derived-functor uniqueness of two further functors.
-
-Neither input is open.  `hInv` is `Dualizing.PolynomialPresentation`'s
-`isInvertible_upperShriekFunctor_obj_unit_of_isLocalCompleteIntersection`,
-proved unconditionally in
-`DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.CompleteIntersection` by the
-local criterion of
-[Stacks, Tag 0FNT] — not only for a presentation whose kernel is generated by a weakly regular
-sequence, which is the narrower
-`…isInvertible_upperShriekFunctor_obj_unit_of_isWeaklyRegular` in the same file.  Tag 0BZU holds
-with the conclusion of [Stacks, Tag 0BZE] discharged, as
-`Dualizing.PolynomialPresentation.nonempty_upperShriekFunctor_iso_derivedTensorProduct` in
-`DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.DerivedTensorUnconditional`, and
-the composite
-with the Tag 06Y6 projection is assembled in
-`Scheme.DualizingComplexes.DualizingComplexes.SyntomicBaseChangeUnconditional`.  That
-module therefore restates cases (1) and (2) with nothing carried, as
-`Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_syntomic_unconditional` and
-`Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_faithfullyFlat_lci_unconditional`,
-and case (3), whose only remaining input is `hTensor`, as
-`Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_gorensteinFibres_unconditional`.
-
-`Dualizing.IsDualizingComplex` here is the predicate over a *ring* of [Stacks, Tag 0A7B], the
-structure declared in `Preliminaries.MoreOnAlgebra.Dualizing.Complex`; the development also has a
-scheme-level predicate of the same short name,
-`DCAG.Duality.IsDualizingComplex` in
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme`,
-which is a
-different notion and is not what any statement below is about.
-
-Upper shriek depends on a presentation and is well defined only up to isomorphism, that
-independence being [Stacks, Tag 0BZJ], which this library has unconditionally as
-`Dualizing.PolynomialPresentation.nonempty_upperShriekFunctor_iso`; as everywhere
-else in this subtree the statements are nonetheless made at an arbitrary polynomial presentation
-`p` of `φ`, which is the stronger reading and depends on Tag 0BZJ not at all.  A presentation
-exists exactly when `φ` is of finite
-type (`Dualizing.nonempty_polynomialPresentation`), so taking it as data also supplies the finite
-type hypothesis of case (3).  The module universe is the universe of the two rings, which is the
-generality of Tags 0BZL, 0BZU and 0E4C in this library.
+* `Dualizing.isInvertible_relativeDualizingUnit_of_isLocalCompleteIntersection`: the relative
+  dualizing complex is invertible.
+* `Dualizing.nonempty_upperShriekFunctor_obj_iso_derivedExtensionScalars_tensor_of_lci`: the formula
+  for `f^!(K)`.
+* `Dualizing.isDualizingComplex_derivedExtensionScalars_of_isLocalCompleteIntersection`: extension
+  of scalars preserves dualizing complexes.
 
 ## References
 
 * [Stacks Project, Tag 0E4D](https://stacks.math.columbia.edu/tag/0E4D)
-* [Stacks Project, Tag 0E4A](https://stacks.math.columbia.edu/tag/0E4A)
 * [Stacks Project, Tag 0E4B](https://stacks.math.columbia.edu/tag/0E4B)
-* [Stacks Project, Tag 0E4C](https://stacks.math.columbia.edu/tag/0E4C)
 * [Stacks Project, Tag 0BZL](https://stacks.math.columbia.edu/tag/0BZL)
 * [Stacks Project, Tag 0BZU](https://stacks.math.columbia.edu/tag/0BZU)
-* [Stacks Project, Tag 07D3](https://stacks.math.columbia.edu/tag/07D3)
+* [Stacks Project, Tag 06Y6](https://stacks.math.columbia.edu/tag/06Y6)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory
-open CochainComplex.DerivedExtensionScalars
+open CochainComplex.DerivedTensor CochainComplex.DerivedExtensionScalars
 
-attribute [local instance] HasDerivedCategory.standard
+attribute [local instance 10000] HasDerivedCategory.standard
 
 universe u
 
 namespace Dualizing
 
-/-- **Cancelling an invertible tensor factor.**  If `X ⊗ L` is a dualizing complex for a
-Noetherian ring and `L` is an invertible object of its derived category, then `X` is a dualizing
-complex.  This is the converse reading of `Dualizing.isDualizingComplex_tensor_of_isInvertible`,
-obtained by tensoring with a two-sided inverse of `L`. -/
+/-- If `X ⊗ L` is a dualizing complex and `L` is invertible, then `X` is a dualizing complex. -/
 theorem isDualizingComplex_of_tensor_isInvertible {B : Type u} [CommRing B] [IsNoetherianRing B]
     {X L : DerivedCategory (ModuleCat.{u} B)}
     (hL : letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
@@ -153,34 +73,163 @@ section
 
 variable {A B : Type u} [CommRing A] [CommRing B] [IsNoetherianRing A] [IsNoetherianRing B]
 
-/-- The relative dualizing complex `ω^•_{B/A} = φ^!(A)` read at a polynomial presentation `p` of
-`φ : A →+* B`: the value of algebraic upper shriek at `A` placed in cohomological degree zero. -/
+/-- The relative dualizing complex `f^!(A)`, given by a polynomial presentation of `f : A ⟶ B`. It
+is reducible so that the lemmas on the upper shriek functor apply. -/
 abbrev relativeDualizingUnit {f : A →+* B} (p : PolynomialPresentation f) :
     DerivedCategory (ModuleCat.{u} B) :=
   p.upperShriekFunctor.{u, u}.obj
     ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
 
-/-- **Ascent of a dualizing complex through an invertible twist of upper shriek.**  If `K` is a
-dualizing complex for `A`, the relative dualizing complex `ω^•_{B/A} = φ^!(A)` of a presentation
-`p` of `φ` is invertible, and `φ^!(K)` is `(K ⊗_A^L B) ⊗_B ω^•_{B/A}`, then `K ⊗_A^L B` is a
-dualizing complex for `B`.
+/-! ### The relative dualizing complex -/
 
-The three inputs are [Stacks, Tag 0BZL] for `φ^!(K)`, the invertibility hypothesis, and the
-identification; the conclusion follows by cancelling the invertible factor. -/
-theorem isDualizingComplex_derivedExtensionScalars_of_upperShriek
-    (f : A →+* B) (p : PolynomialPresentation f)
-    (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsDualizingComplex K)
-    (hInv : letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
-      MonoidalCategory.IsInvertible (relativeDualizingUnit p))
-    (hTensor : letI :=
-        (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
-      Nonempty (p.upperShriekFunctor.{u, u}.obj K ≅
-        ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj K) ⊗
-          relativeDualizingUnit p)) :
-    IsDualizingComplex ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj K) := by
+/-- The relative dualizing complex is the value of `f^!` at the unit of the tensor product of
+`A`-modules. -/
+def relativeDualizingUnitIso {f : A →+* B} (p : PolynomialPresentation f) :
+    letI : MonoidalCategoryStruct (ModuleCat.{u} A) :=
+      ModuleCat.liftedModuleMonoidalStruct.{u, u}
+    letI : MonoidalCategory (ModuleCat.{u} A) := ModuleCat.liftedModuleMonoidal.{u, u}
+    p.upperShriekFunctor.{u, u}.obj
+        ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj
+          (MonoidalCategoryStruct.tensorUnit (ModuleCat.{u} A))) ≅
+      relativeDualizingUnit p :=
+  p.upperShriekFunctor.{u, u}.mapIso
+    ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).mapIso
+      (ULift.moduleEquiv : ULift.{u} A ≃ₗ[A] A).toModuleIso)
+
+omit [IsNoetherianRing B] in
+/-- The relative dualizing complex of a local complete intersection homomorphism is invertible. -/
+theorem isInvertible_relativeDualizingUnit_of_isLocalCompleteIntersection
+    {f : A →+* B} (p : PolynomialPresentation f)
+    (hlci : RingHom.IsLocalCompleteIntersection f) :
+    letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+    MonoidalCategory.IsInvertible (relativeDualizingUnit p) := by
   let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
-  exact isDualizingComplex_of_tensor_isInvertible hInv
-    (isDualizingComplex_of_iso hTensor.some (p.upperShriekFunctor_isDualizingComplex K hK))
+  exact isInvertible_of_iso (relativeDualizingUnitIso p)
+    (p.isInvertible_upperShriekFunctor_obj_unit_of_isLocalCompleteIntersection hlci)
+
+/-! ### The tensor product over `B` -/
+
+/-- The extension of scalars in the factorization of `K ↦ K ⊗ N` over `B` is derived extension of
+scalars. -/
+def changeOfRingsBIso (f : A →+* B) (N : CochainComplex (ModuleCat.{u} B) ℤ) :
+    (canonicalDerivedTensorChangeOfRings.{u, u, u} f N).B ≅
+      (derivedExtensionScalarsGeneral.{u, u, u} f).functor :=
+  Functor.leftDerivedNatIso _ _
+    (canonicalDerivedTensorChangeOfRings.{u, u, u} f N).alphaB
+    (derivedExtensionScalarsGeneral.{u, u, u} f).comparison
+    (HomologicalComplex.quasiIso (ModuleCat.{u} A) (ComplexShape.up ℤ)) (Iso.refl _)
+
+omit [IsNoetherianRing A] [IsNoetherianRing B] in
+/-- If `N` is K-flat, then `X ⊗ N` computes the derived tensor product for every complex `X`. -/
+theorem isIso_alphaG (f : A →+* B) (N : CochainComplex (ModuleCat.{u} B) ℤ) (hN : N.KFlat) :
+    IsIso (canonicalDerivedTensorChangeOfRings.{u, u, u} f N).alphaG := by
+  refine Functor.isIso_of_isLeftDerivedFunctor_of_inverts _ _
+    (W := HomologicalComplex.quasiIso (ModuleCat.{u} B) (ComplexShape.up ℤ)) ?_
+  intro X Y g hg
+  have : QuasiIso g := hg
+  have h : QuasiIso ((CochainComplex.tensorRightLarge.{u, u} N).map g) :=
+    CochainComplex.DerivedTensor.quasiIso_tright_map.{u, u} N hN g
+  exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 h
+
+/-- For K-flat complexes `X` and `N` the tensor product in the factorization of `K ↦ K ⊗ N` over `B`
+is the one of the monoidal category `D(B)`. -/
+def tensorFactorObjIso (f : A →+* B) (N : CochainComplex (ModuleCat.{u} B) ℤ) (hN : N.KFlat)
+    (X : CochainComplex (ModuleCat.{u} B) ℤ) (hX : X.KFlat) :
+    letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+    (canonicalDerivedTensorChangeOfRings.{u, u, u} f N).G.obj (DerivedCategory.Q.obj X) ≅
+      DerivedCategory.Q.obj X ⊗ DerivedCategory.Q.obj N := by
+  letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+  let T := canonicalDerivedTensorChangeOfRings.{u, u, u} f N
+  let S := canonicalSymmetricDerivedTensorProduct B
+  let t := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+    B).choose_spec.choose_spec.choose
+  have := isIso_alphaG f N hN
+  refine asIso (T.alphaG.app X) ≪≫ ?_
+  exact (S.tensorProduct.comparison X N hX hN).symm ≪≫
+    ((t.app (DerivedCategory.Q.obj X)).app (DerivedCategory.Q.obj N)).symm
+
+omit [IsNoetherianRing A] [IsNoetherianRing B] in
+/-- For a K-flat complex `N` the tensor product in the factorization of `K ↦ K ⊗ N` over `B` is the
+one of the monoidal category `D(B)`. -/
+theorem nonempty_tensorFactorObjIso (f : A →+* B)
+    (N : CochainComplex (ModuleCat.{u} B) ℤ) (hN : N.KFlat)
+    (X : DerivedCategory (ModuleCat.{u} B)) :
+    letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+    Nonempty ((canonicalDerivedTensorChangeOfRings.{u, u, u} f N).G.obj X ≅
+      X ⊗ DerivedCategory.Q.obj N) := by
+  let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+  obtain ⟨X₀, hX₀, ⟨eX⟩⟩ := CochainComplex.KFlat.exists_kFlat_representative X
+  exact ⟨(canonicalDerivedTensorChangeOfRings.{u, u, u} f N).G.mapIso eX.symm ≪≫
+    tensorFactorObjIso f N hN X₀ hX₀ ≪≫ tensorIso eX (Iso.refl _)⟩
+
+/-! ### The formula for the upper shriek functor -/
+
+omit [IsNoetherianRing A] [IsNoetherianRing B] in
+/-- Let `B` be perfect over the polynomial ring of a presentation of `f`. Then `f^!(K)` is the
+derived tensor product over `B` of `K ⊗ B` with the relative dualizing complex. -/
+theorem nonempty_upperShriekFunctor_obj_iso_derivedExtensionScalars_tensor_of_isPerfect
+    (f : A →+* B) (p : PolynomialPresentation f)
+    (hp : letI : Module p.Poly B := Module.compHom B p.toRingHom
+      DCAG.Perfect.IsPerfectModule.{u, u, u + 1} (R := p.Poly) B)
+    (K : DerivedCategory (ModuleCat.{u} A)) :
+    letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+    Nonempty (p.upperShriekFunctor.{u, u}.obj K ≅
+      ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj K) ⊗
+        relativeDualizingUnit p) := by
+  let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+  let : MonoidalCategoryStruct (ModuleCat.{u} A) :=
+    ModuleCat.liftedModuleMonoidalStruct.{u, u}
+  let : MonoidalCategory (ModuleCat.{u} A) := ModuleCat.liftedModuleMonoidal.{u, u}
+  obtain ⟨eF⟩ := p.nonempty_upperShriekFunctor_iso_derivedTensorProduct.{u} hp
+  let ω' := p.upperShriekFunctor.{u, u}.obj
+    ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj
+      (MonoidalCategoryStruct.tensorUnit (ModuleCat.{u} A)))
+  let Lc := (DerivedCategory.Qh (C := ModuleCat.{u} B)).objPreimage ω' |>.as
+  obtain ⟨N, hN, ⟨eQa⟩⟩ := CochainComplex.KFlat.exists_kFlat_representative
+    (DerivedCategory.Q.obj Lc)
+  let S := canonicalDerivedTensorChangeOfRings.{u, u, u} f Lc
+  let T := canonicalDerivedTensorChangeOfRings.{u, u, u} f N
+  let eST : S.F ≅ T.F := InvertibleKernel.derivedTensorIsoOfDerivedIso.{u, u} f eQa.symm S T
+  let eOmega : DerivedCategory.Q.obj N ≅ relativeDualizingUnit p :=
+    eQa ≪≫ ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} B)).app Lc).symm ≪≫
+      (DerivedCategory.Qh (C := ModuleCat.{u} B)).objObjPreimageIso ω' ≪≫
+      relativeDualizingUnitIso p
+  obtain ⟨eG⟩ := nonempty_tensorFactorObjIso f N hN
+    ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj K)
+  refine ⟨eF.app K ≪≫ eST.app K ≪≫ T.changeOfRings.app K ≪≫ ?_⟩
+  exact T.G.mapIso ((changeOfRingsBIso f N).app K) ≪≫ eG ≪≫ tensorIso (Iso.refl _) eOmega
+
+omit [IsNoetherianRing A] [IsNoetherianRing B] in
+/-- Let `f` be a local complete intersection homomorphism. Then `f^!(K)` is the derived tensor
+product over `B` of `K ⊗ B` with the relative dualizing complex. -/
+theorem nonempty_upperShriekFunctor_obj_iso_derivedExtensionScalars_tensor_of_lci
+    (f : A →+* B) (p : PolynomialPresentation f)
+    (hlci : RingHom.IsLocalCompleteIntersection f)
+    (K : DerivedCategory (ModuleCat.{u} A)) :
+    letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory B).choose
+    Nonempty (p.upperShriekFunctor.{u, u}.obj K ≅
+      ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj K) ⊗
+        relativeDualizingUnit p) := by
+  refine nonempty_upperShriekFunctor_obj_iso_derivedExtensionScalars_tensor_of_isPerfect f p ?_ K
+  have := hlci.perfect
+  algebraize [f]
+  let : Module p.Poly B := Module.compHom B p.toRingHom
+  exact (DCAG.Perfect.isPerfectModule_iff_exists_finite_projective_resolution B).mpr
+    (Algebra.Perfect.exists_finite_projective_resolution
+      (AlgHom.mk p.toRingHom fun r ↦ congrArg (· r) p.commutes) p.surjective)
+
+/-- Let `A ⟶ B` be a local complete intersection homomorphism of Noetherian rings and `K` a
+dualizing complex over `A`. Then the derived extension of scalars of `K` to `B` is a dualizing
+complex. -/
+theorem isDualizingComplex_derivedExtensionScalars_of_isLocalCompleteIntersection
+    (f : A →+* B) (hlci : RingHom.IsLocalCompleteIntersection f)
+    (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsDualizingComplex K) :
+    IsDualizingComplex ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj K) := by
+  obtain ⟨p⟩ := nonempty_polynomialPresentation f hlci.1
+  obtain ⟨e⟩ := nonempty_upperShriekFunctor_obj_iso_derivedExtensionScalars_tensor_of_lci f p hlci K
+  exact isDualizingComplex_of_tensor_isInvertible
+    (isInvertible_relativeDualizingUnit_of_isLocalCompleteIntersection p hlci)
+    (isDualizingComplex_of_iso e (p.upperShriekFunctor_isDualizingComplex K hK))
 
 end
 

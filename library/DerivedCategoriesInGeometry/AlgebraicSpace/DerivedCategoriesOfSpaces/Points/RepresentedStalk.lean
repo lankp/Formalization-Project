@@ -7,24 +7,10 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Modules.RepresentedAssociatedModuleRestriction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.PointwiseSup
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualizingComplexEtaleCharts
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohenMacaulayLocus
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.VanishingResults.CohenMacaulayDualizingComplex
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkHomology
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ConcentratedDualizingModule
-public import Preliminaries.CommutativeAlgebra.Depth.SemilinearEquivCohenMacaulay
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import Preliminaries.MoreOnAlgebra.Reflexive
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
-public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
-public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
-public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
-public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
-public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
-public import SchemeTheory.Varieties.FiberRank.GenericPoint
 
 /-!
 # The cohomology at a point of a complex on a scheme
@@ -55,11 +41,8 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 namespace DCAG.AlgebraicSpace
 
-
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 

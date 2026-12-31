@@ -2,47 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FpqcCoveringAtlas.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Categories.Pullback
-public import Preliminaries.Tags.StacksAttribute
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleChartSmallerBase
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedSubspaceIdeals
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSiteObject
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Thickenings
-public import SchemeTheory.MoreOnMorphisms.Thickenings
-public import SchemeTheory.TopologiesOnSchemes.Fpqc.Coverings
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 
 /-!
-# Recognising an fpqc covering of algebraic spaces on an étale atlas
+# Fpqc coverings and isomorphisms
 
-Let `S` be a scheme contained in a big fppf site `B`, let `X` be an algebraic space over `S`
-and let `a : U ⟶ X` be a surjective étale morphism from a scheme in the site. A family of
-morphisms of algebraic spaces with target `X` is an fpqc covering exactly when the family
-pulled back to `U` is an fpqc covering of `U`.
+Fpqc coverings are stable under composition with isomorphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFpqcCovering_isoComp`: the fpqc condition is unchanged by
-  precomposing each member of a family with an isomorphism.
-
-## References
-
-* [Stacks Project, Tag 03MS](https://stacks.math.columbia.edu/tag/03MS)
-* [Stacks Project, Tag 03MM](https://stacks.math.columbia.edu/tag/03MM)
-* [Stacks Project, Tag 03MR](https://stacks.math.columbia.edu/tag/03MR)
-* [Stacks Project, Tag 022C](https://stacks.math.columbia.edu/tag/022C)
+* `AlgebraicGeometry.Space.isFpqcCovering_iso_comp`: an fpqc covering stays one if each member
+  is preceded by an isomorphism.
 -/
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory
 
 universe u v
 
@@ -50,17 +51,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits of presheaves on the big fppf site is deep
-/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
-without this shortcut). -/
-local instance (priority := high) fpqcCoveringAtlas_hasLimitsOfShape_discrete (J : Type) :
-    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
-
-/-- The fpqc condition of Stacks 03MQ is unchanged by precomposing every member of a family
-with an isomorphism. -/
-theorem isFpqcCovering_isoComp {I : Type v}
+/-- If each member of an fpqc covering is preceded by an isomorphism, the family is an fpqc
+covering. -/
+theorem isFpqcCovering_iso_comp {I : Type v}
     {X Y : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (e : ∀ i, X i ⟶ Y i) [∀ i, IsIso (e i)] (g : ∀ i, Y i ⟶ Z)
     (hg : IsFpqcCovering B S hS g) :
@@ -70,8 +63,7 @@ theorem isFpqcCovering_isoComp {I : Type v}
   obtain ⟨V, hfinite, hcover, hfactor⟩ := hg.2 T h
   refine ⟨V, hfinite, hcover, fun j ↦ ?_⟩
   obtain ⟨i, b, hb⟩ := hfactor j
-  refine ⟨i, b ≫ inv (e i), ?_⟩
-  rwa [Category.assoc, ← Category.assoc (inv (e i)), IsIso.inv_hom_id, Category.id_comp]
+  exact ⟨i, b ≫ inv (e i), by rwa [Category.assoc, IsIso.inv_hom_id_assoc]⟩
 
 end AlgebraicGeometry.Space
 

@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SmallEtaleDerivedPullbackSheafHomMapComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackLocality
@@ -20,12 +22,6 @@ Stacks 08I3 for `f ≫ g`,
 
 is, through the compositor `ι : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D, the composite
 `Lf^*(c^g) ≫ c^f` of `Lf^*` of the map for `g` with the map for `f` at `(Lg^*K, Lg^*L)`.
-
-The abstract form is `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.homComparison_comp`
-(the comparison of a composite functor) together with
-`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.homComparison_congr'` (invariance under a
-monoidal isomorphism of functors); the input of the second is the compatibility of Stacks 07A4
-with composition, `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`.
 
 ## Main results
 
@@ -86,7 +82,7 @@ theorem smallEtaleDerivedPullbackSheafHomMap_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (smallEtaleDerivedPullbackTensorIso (f ≫ g)) (smallEtaleDerivedModulePullbackCompIso B S hS f g)
     (tensorHomEquivNaturalLeft_smallEtale B S hS X) (tensorHomEquivDinatural_smallEtale B S hS X)
     (tensorHomEquivTargetNatural_smallEtale B S hS X)
-    (fun x => (NatTrans.congr_app (smallEtaleDerivedPullbackTensorIso_comp f g) x).trans
+    (fun x ↦ (NatTrans.congr_app (smallEtaleDerivedPullbackTensorIso_comp f g) x).trans
       (Category.assoc _ _ _).symm) K L
   have hcomp := Transpose.homComparison_comp (smallEtaleDerivedModulePullback B S hS g)
     (smallEtaleDerivedModulePullback B S hS f) (smallEtaleDerivedSheafHom B S hS Z)
@@ -99,10 +95,9 @@ theorem smallEtaleDerivedPullbackSheafHomMap_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (smallEtaleDerivedPullbackTensorIso g) (smallEtaleDerivedPullbackTensorIso f)
     (tensorHomEquivNaturalLeft_smallEtale B S hS Y) (tensorHomEquivNaturalLeft_smallEtale B S hS X)
     K L
-  refine hcongr.trans ?_
-  rw [hcomp]
-  simp only [Category.assoc]
-  rfl
+  rw [hcomp] at hcongr
+  simp only [Category.assoc] at hcongr
+  exact hcongr
 
 /-- **The map of Stacks 08I3 for a composite is invertible exactly when `Lf^*(c^g) ≫ c^f` is.** -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_comp_iff (f : X ⟶ Y) (g : Y ⟶ Z)

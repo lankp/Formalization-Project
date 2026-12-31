@@ -2,86 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisExtRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExt
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The maps of the Mayer–Vietoris sequence of homomorphisms
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S`, let `P = U ×_X V` and let `E`, `F` be objects of `D(𝒪_X)`.  Stacks 08H9 is the
-Mayer–Vietoris long exact sequence
+Let `j_{Y!} ⊣ j_Y^*` be exact adjunctions for `Y = U, V, P`, and let
+`j_{P!}E|_P ⟶ j_{U!}E|_U ⊕ j_{V!}E|_V ⟶ E ⟶ (j_{P!}E|_P)[1]` be a distinguished triangle.  The
+sequence
 
-`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`
+`⋯ ⟶ Hom(E, F[n]) ⟶ Hom(E|_U, F|_U[n]) ⊕ Hom(E|_V, F|_V[n]) ⟶ Hom(E|_P, F|_P[n]) ⟶ ⋯`
 
-whose maps are, in the source, the restrictions along the morphisms of the square, their
-difference over the intersection, and the connecting homomorphism of the Mayer–Vietoris
-distinguished triangle.
-`DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExt` obtains
-the exactness with its three maps quantified over.  This file says what they are.
+of the restrictions, their difference and the map given by the third morphism is exact.
 
 ## Main definitions
 
-* `CategoryTheory.comparisonShiftedHomMap`: the map `Ext^n(E|_U, F|_U) ⟶ Ext^n(E|_P, F|_P)`
-  induced by a comparison `j_{P!}((-)|_P) ⟶ j_{U!}((-)|_U)` of extensions by zero, read through
-  the identifications of Stacks 08FJ.
-* `CategoryTheory.mayerVietorisShiftedHomBoundary`: the connecting homomorphism attached to a
-  connecting morphism of the Mayer–Vietoris triangle.
+* `CategoryTheory.comparisonShiftedHomMap`: the map from morphisms over `U` to morphisms over `P`.
+* `CategoryTheory.mayerVietorisShiftedHomBoundary`: the connecting homomorphism.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.mapDerivedCategory_counit_eq`: **the derived form of the counit of
-  an adjunction of exact functors is the counit of the derived adjunction.**  This is what turns
-  the first map of the sequence into a restriction map; the triangle of Stacks 08GV is built from
-  the former and the identification of Stacks 08FJ is built from the latter.
-* `CategoryTheory.Adjunction.shiftedHomMapDerivedCategoryEquiv_derivedCounit`: across the
-  identification of Stacks 08FJ, precomposition with that counit is the action
-  `CategoryTheory.ShiftedHom.map` of derived restriction.
-* `CategoryTheory.mayerVietoris_shiftedHom_longExactSequence_restrictions`: for a Mayer–Vietoris
-  triangle of three exact adjunctions, the sequence **with those maps** is exact at each of its
-  three kinds of spot and in every integer degree.
-* `AlgebraicGeometry.Space.exists_mem_distTriang_edsDerivedShriekMayerVietoris`: part (2) of
-  Stacks 08GV read at the composites of the derived functors, which is the triangle the
-  connecting homomorphism comes from.
+* `CategoryTheory.Adjunction.mapDerivedCategory_counit_eq`: the counit of the derived adjunction is
+  the derived counit.
+* `CategoryTheory.mayerVietoris_shiftedHom_longExactSequence_restrictions`: the long exact sequence.
+* `AlgebraicGeometry.Space.exists_mem_distTriang_edsDerivedShriekMayerVietoris`: the triangle of an
+  elementary distinguished square.
 
-Stacks 08H9 itself is registered on
-`AlgebraicGeometry.Space.mayerVietoris_derivedHom_longExactSequence_of_eds_lowerShriek` of
-`DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExtTag`, which
-assembles these.
+## References
 
-## Implementation notes
-
-The content of the file is the identification of the counit.  The triangle of Stacks 08GV is
-built from `CategoryTheory.NatTrans.mapDerivedCategory` of the degreewise counit, read
-through the comparison `CategoryTheory.Functor.mapDerivedCategoryComp` of the derived functor of
-a composite and the comparison `CategoryTheory.Functor.mapDerivedCategoryIdIso` for the identity;
-the identification of homomorphism groups is built from the counit of
-`CategoryTheory.Adjunction.mapDerivedCategory`, the localization of the degreewise adjunction.
-That the two agree is proved where a transformation out of a localized category is determined,
-namely on the image of `DerivedCategory.Q`: `CategoryTheory.Localization.natTrans_ext` reduces it
-to a computation with the three comparisons at a cochain complex, which is then a degreewise
-identity.  The two `Q`-formulas that the computation needs,
-`CategoryTheory.Functor.mapDerivedCategoryComp_inv_app_Q` and
-`CategoryTheory.Functor.mapDerivedCategoryIdIso_hom_app_Q`, are proved here; the second has to
-cross from `DerivedCategory.Qh` to `DerivedCategory.Q`, since the comparison for the identity is
-a lift along the first, and that crossing goes through
-`CategoryTheory.DerivedCategory.quotientCompQhIso` because `Qh` carries `no_expose`.
-
-The two maps out of the summands are *not* produced from a restriction-of-a-restriction functor:
-that would need the comparison of the two legs of the square on derived categories to commute
-with the shift.  They are produced from the comparisons of the square, and
-`AlgebraicGeometry.Space.edsDerivedHomRestrictionOpen_map` is what says that such a comparison
-really does restrict — it carries the restriction of `x` to `U` to the restriction of `x` to `P`.
-
-The three geometric maps are given names, and the carrier of the tag mentions those names rather
-than their definitions; written out inline they make the statement unreadable, and elaborating
-the structure maps of the triangle through a wrapper is what exhausts the heartbeat budget in
-this chapter.
+* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
+* [Stacks Project, Tag 08H9](https://stacks.math.columbia.edu/tag/08H9)
 -/
 
 @[expose] public noncomputable section
@@ -100,8 +58,8 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCat
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   {C₃ : Type u₃} [Category.{v₃} C₃] [Abelian C₃] [HasDerivedCategory.{w₃} C₃]
 
-/-- The comparison of the derived functor of a composite with the composite of the derived
-functors, at an object in the image of the localization. -/
+/-- The isomorphism between the derived functor of a composite and the composite of the derived
+functors, at a complex. -/
 theorem Functor.mapDerivedCategoryComp_inv_app_Q (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃) [F.Additive]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F] [G.Additive]
     [PreservesFiniteLimits G] [PreservesFiniteColimits G] (K : CochainComplex C₁ ℤ) :
@@ -117,8 +75,7 @@ theorem Functor.mapDerivedCategoryComp_inv_app_Q (F : C₁ ⥤ C₂) (G : C₂ �
     Localization.liftNatTrans_app]
   simp [Localization.Lifting.iso]
 
-/-- The comparison of the derived functor of the identity with the identity, at an object in the
-image of the localization. -/
+/-- The isomorphism between the derived functor of the identity and the identity, at a complex. -/
 theorem Functor.mapDerivedCategoryIdIso_hom_app_Q (K : CochainComplex C₁ ℤ) :
     (𝟭 C₁).mapDerivedCategoryFactors.inv.app K ≫
         (Functor.mapDerivedCategoryIdIso _).hom.app (DerivedCategory.Q.obj K) =
@@ -137,8 +94,7 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
 
 omit [HasDerivedCategory C] [HasDerivedCategory D] [PreservesFiniteLimits L]
   [PreservesFiniteColimits L] [PreservesFiniteLimits R] [PreservesFiniteColimits R] in
-/-- The counit of an adjunction of exact functors, degreewise on cochain complexes, read
-through the two comparisons for a composite and for the identity. -/
+/-- The counit of the adjunction on cochain complexes is the counit in each degree. -/
 private theorem counit_mapHomologicalComplex_key (adj : L ⊣ R) (K : CochainComplex D ℤ) :
     (Functor.mapHomologicalComplexCompIso (Iso.refl (R ⋙ L))
           (ComplexShape.up ℤ)).hom.app K ≫
@@ -148,25 +104,24 @@ private theorem counit_mapHomologicalComplex_key (adj : L ⊣ R) (K : CochainCom
   ext i
   simp [Adjunction.mapHomologicalComplex]
 
-/-- **The derived form of the counit of an adjunction of exact functors is the counit of the
-derived adjunction.** -/
+/-- The counit of the derived adjunction of exact functors is the derived counit. -/
 theorem Adjunction.mapDerivedCategory_counit_eq (adj : L ⊣ R) :
     (Functor.mapDerivedCategoryComp R L).inv ≫
         NatTrans.mapDerivedCategory adj.counit ≫
         (Functor.mapDerivedCategoryIdIso _).hom =
       (Adjunction.mapDerivedCategory adj).counit := by
   refine Localization.natTrans_ext DerivedCategory.Q
-    (HomologicalComplex.quasiIso D (ComplexShape.up ℤ)) fun K => ?_
+    (HomologicalComplex.quasiIso D (ComplexShape.up ℤ)) fun K ↦ ?_
   rw [NatTrans.comp_app, NatTrans.comp_app, Functor.mapDerivedCategoryComp_inv_app_Q,
-    NatTrans.mapDerivedCategory_app_Q,
+    NatTrans.mapDerivedCategory_app_Q_obj,
     Adjunction.mapDerivedCategory, Adjunction.localization_counit_app]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   rw [Functor.mapDerivedCategoryIdIso_hom_app_Q, ← Functor.map_comp, ← Functor.map_comp,
     counit_mapHomologicalComplex_key]
   simp only [Iso.symm_inv]
 
-/-- **Across the identification of Stacks 08FJ, precomposition with the counit of the derived
-adjunction is the action of derived restriction on shifted morphisms.** -/
+/-- The equivalence `shiftedHomMapDerivedCategoryEquiv` takes the composite of the counit of the
+derived adjunction with `x : E ⟶ F⟦n⟧` to the image of `x` under the right adjoint. -/
 theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_counit (adj : L ⊣ R)
     (E F : DerivedCategory D) (n : ℤ) (x : E ⟶ F⟦n⟧) :
     adj.shiftedHomMapDerivedCategoryEquiv (R.mapDerivedCategory.obj E) F n
@@ -175,9 +130,7 @@ theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_counit (adj : L ⊣ R)
   simp [Adjunction.shiftedHomMapDerivedCategoryEquiv, DCAG.ExtensionByZero.postcompAddEquiv,
     Adjunction.homEquiv_unit, ShiftedHom.map]
 
-/-- The derived counit of an adjunction of exact functors, read at an object: the composite of
-the comparison of the derived functor of a composite, the derived form of the counit, and the
-comparison of the derived functor of the identity. -/
+/-- The counit of the derived adjunction of exact functors at an object is the derived counit. -/
 theorem Adjunction.derivedCounit_app (adj : L ⊣ R) (E : DerivedCategory D) :
     (Functor.mapDerivedCategoryComp R L).inv.app E ≫
         (NatTrans.mapDerivedCategory adj.counit).app E ≫
@@ -186,8 +139,8 @@ theorem Adjunction.derivedCounit_app (adj : L ⊣ R) (E : DerivedCategory D) :
   simpa only [NatTrans.comp_app] using
     NatTrans.congr_app (Adjunction.mapDerivedCategory_counit_eq adj) E
 
-/-- **The restriction map of the Mayer–Vietoris sequence is the action of derived restriction on
-shifted morphisms.** -/
+/-- The equivalence `shiftedHomMapDerivedCategoryEquiv` takes the composite of the derived counit
+with `x : E ⟶ F⟦n⟧` to the image of `x` under the right adjoint. -/
 theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_derivedCounit (adj : L ⊣ R)
     (E F : DerivedCategory D) (n : ℤ) (x : E ⟶ F⟦n⟧) :
     adj.shiftedHomMapDerivedCategoryEquiv (R.mapDerivedCategory.obj E) F n
@@ -198,7 +151,8 @@ theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_derivedCounit (adj : L ⊣ 
   have h := adj.shiftedHomMapDerivedCategoryEquiv_counit E F n x
   rwa [← Adjunction.derivedCounit_app adj E, Category.assoc, Category.assoc] at h
 
-/-- The inverse form of `Adjunction.shiftedHomMapDerivedCategoryEquiv_derivedCounit`. -/
+/-- The inverse of `shiftedHomMapDerivedCategoryEquiv` takes the image of `x : E ⟶ F⟦n⟧` under the
+right adjoint to the composite of the derived counit with `x`. -/
 theorem Adjunction.shiftedHomMapDerivedCategoryEquiv_symm_map (adj : L ⊣ R)
     (E F : DerivedCategory D) (n : ℤ) (x : E ⟶ F⟦n⟧) :
     (adj.shiftedHomMapDerivedCategoryEquiv (R.mapDerivedCategory.obj E) F n).symm
@@ -226,7 +180,7 @@ variable {AX : Type*} [Category* AX] [Abelian AX] [HasDerivedCategory AX]
   [rP.Additive] [PreservesFiniteLimits rP] [PreservesFiniteColimits rP]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 
-/-- Exactness is transported along three additive equivalences described pointwise. -/
+/-- Exactness passes along additive equivalences that respect the maps. -/
 private theorem exact_of_conj_addEquiv {X₁ X₂ X₃ Y₁ Y₂ Y₃ : Type*}
     [AddCommGroup X₁] [AddCommGroup X₂] [AddCommGroup X₃]
     [AddCommGroup Y₁] [AddCommGroup Y₂] [AddCommGroup Y₃]
@@ -236,16 +190,15 @@ private theorem exact_of_conj_addEquiv {X₁ X₂ X₃ Y₁ Y₂ Y₃ : Type*}
     (h₁₂ : ∀ x, g₁₂ (e₁ x) = e₂ (f₁₂ x)) (h₂₃ : ∀ x, g₂₃ (e₂ x) = e₃ (f₂₃ x)) :
     Function.Exact f₁₂ f₂₃ := by
   have hf₁₂ : f₁₂ = ⇑(e₂.symm.toAddMonoidHom.comp (g₁₂.comp e₁.toAddMonoidHom)) :=
-    funext fun x => by simp [h₁₂]
+    funext fun x ↦ by simp [h₁₂]
   have hf₂₃ : f₂₃ = ⇑(e₃.symm.toAddMonoidHom.comp (g₂₃.comp e₂.toAddMonoidHom)) :=
-    funext fun x => by simp [h₂₃]
+    funext fun x ↦ by simp [h₂₃]
   rw [hf₁₂, hf₂₃]
   exact Function.Exact.of_ladder_addEquiv_of_exact' e₁ e₂ e₃
-    (AddMonoidHom.ext fun x => by simp) (AddMonoidHom.ext fun x => by simp) H
+    (AddMonoidHom.ext fun x ↦ by simp) (AddMonoidHom.ext fun x ↦ by simp) H
 
-/-- **The pair of the two derived restrictions of a shifted morphism corresponds, under the two
-identifications of Stacks 08FJ, to the pair of its composites with the two derived counits**:
-the first map of the Mayer–Vietoris sequence is the pair of the two restrictions. -/
+/-- Under the equivalences `shiftedHomMapDerivedCategoryEquiv`, the first map of the Mayer–Vietoris
+sequence is the pair of the restrictions. -/
 private theorem shiftedHomRestriction_eq_restrictions (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ rV)
     (E F : DerivedCategory AX) (n : ℤ) (x : E ⟶ F⟦n⟧) :
     shiftedHomRestriction
@@ -263,9 +216,8 @@ private theorem shiftedHomRestriction_eq_restrictions (adjU : shriekU ⊣ rU) (a
     adjV.shiftedHomMapDerivedCategoryEquiv_symm_map E F n x]
   simp only [Category.assoc]
 
-/-- **The Mayer–Vietoris combination of the two derived comparisons corresponds, under the
-identifications of Stacks 08FJ, to the difference of the two maps they induce**: the second map
-of the Mayer–Vietoris sequence is that difference. -/
+/-- Under the equivalences `shiftedHomMapDerivedCategoryEquiv`, the second map of the Mayer–Vietoris
+sequence is the difference of the maps of the two comparisons. -/
 private theorem shiftedHomDifference_eq_sub (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ rV)
     (adjP : shriekP ⊣ rP) (cO : rP ⋙ shriekP ⟶ rU ⋙ shriekU)
     (cE : rP ⋙ shriekP ⟶ rV ⋙ shriekV) (E F : DerivedCategory AX) (n : ℤ)
@@ -296,12 +248,8 @@ private theorem shiftedHomDifference_eq_sub (adjU : shriekU ⊣ rU) (adjV : shri
   rw [map_sub, AddEquiv.symm_apply_apply, AddEquiv.symm_apply_apply, shiftedHomDifference_apply,
     Preadditive.neg_comp, ← sub_eq_add_neg]
 
-/-- **The map on shifted morphism groups induced by a comparison of extensions by zero.**  For a
-natural transformation `c : j_{P!}((-)|_P) ⟶ j_{U!}((-)|_U)`, this is the map
-`Ext^n(E|_U, F|_U) ⟶ Ext^n(E|_P, F|_P)` obtained by precomposing with the derived form of `c`,
-read through the two identifications of Stacks 08FJ.  When `c` is compatible with the counits
-it carries the restriction of a morphism of `D(𝒪_X)` to `U` to its restriction to `P`, by
-`CategoryTheory.comparisonShiftedHomMap_map`. -/
+/-- The map `Hom(E|_U, F|_U[n]) ⟶ Hom(E|_P, F|_P[n])` that a natural transformation
+`c : j_{P!}((-)|_P) ⟶ j_{U!}((-)|_U)` gives by composition. -/
 def comparisonShiftedHomMap (adjU : shriekU ⊣ rU) (adjP : shriekP ⊣ rP)
     (c : rP ⋙ shriekP ⟶ rU ⋙ shriekU) (E F : DerivedCategory AX) (n : ℤ) :
     (rU.mapDerivedCategory.obj E ⟶ (rU.mapDerivedCategory.obj F)⟦n⟧) →+
@@ -313,9 +261,8 @@ def comparisonShiftedHomMap (adjU : shriekU ⊣ rU) (adjP : shriekP ⊣ rP)
       (adjU.shiftedHomMapDerivedCategoryEquiv
         (rU.mapDerivedCategory.obj E) F n).symm.toAddMonoidHom)
 
-/-- **The connecting homomorphism of the Mayer–Vietoris sequence of a triangle.**  It is
-composition with the third map `δ` of the Mayer–Vietoris triangle, read through the
-identification of Stacks 08FJ over the intersection. -/
+/-- The connecting homomorphism `Hom(E|_P, F|_P[n]) ⟶ Hom(E, F[n + 1])` of the Mayer–Vietoris
+sequence, composition with the third morphism `δ` of the triangle. -/
 def mayerVietorisShiftedHomBoundary (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ rV)
     (adjP : shriekP ⊣ rP) (cO : rP ⋙ shriekP ⟶ rU ⋙ shriekU)
     (cE : rP ⋙ shriekP ⟶ rV ⋙ shriekV) (E F : DerivedCategory AX)
@@ -337,12 +284,10 @@ def mayerVietorisShiftedHomBoundary (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ 
     (adjP.shiftedHomMapDerivedCategoryEquiv
       (rP.mapDerivedCategory.obj E) F n).symm.toAddMonoidHom
 
-/-- **The Mayer–Vietoris long exact sequence of a triangle of three exact adjunctions, with its
-maps.**  The first map of the sequence is the pair of the actions of the two derived restrictions
-on shifted morphisms; the second is the difference of two maps into the shifted morphisms over
-the intersection, each of which carries the restriction of a morphism of the ambient derived
-category to its restriction to the intersection; and the connecting map is the one attached to
-the given triangle. -/
+/-- Let `j_{Y!} ⊣ j_Y^*` be exact adjunctions for `Y = U, V, P` with a distinguished triangle
+`j_{P!}E|_P ⟶ j_{U!}E|_U ⊕ j_{V!}E|_V ⟶ E ⟶ (j_{P!}E|_P)[1]`.  The restrictions `Hom(E, F[n]) ⟶
+Hom(E|_U, F|_U[n]) ⊕ Hom(E|_V, F|_V[n])`, the difference of the maps to `Hom(E|_P, F|_P[n])` and the
+connecting homomorphism to `Hom(E, F[n + 1])` form an exact sequence. -/
 theorem mayerVietoris_shiftedHom_longExactSequence_restrictions
     (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ rV) (adjP : shriekP ⊣ rP)
     (cO : rP ⋙ shriekP ⟶ rU ⋙ shriekU) (cE : rP ⋙ shriekP ⟶ rV ⋙ shriekV)
@@ -366,18 +311,18 @@ theorem mayerVietoris_shiftedHom_longExactSequence_restrictions
             (Functor.mapDerivedCategoryIdIso _).hom.app E)) δ ∈
       distTriang (DerivedCategory AX)) (n : ℤ) :
     Function.Exact
-        (fun x : E ⟶ F⟦n⟧ =>
+        (fun x : E ⟶ F⟦n⟧ ↦
           (ShiftedHom.map x rU.mapDerivedCategory, ShiftedHom.map x rV.mapDerivedCategory))
-        (fun w => comparisonShiftedHomMap adjU adjP cO E F n w.1 -
+        (fun w ↦ comparisonShiftedHomMap adjU adjP cO E F n w.1 -
           comparisonShiftedHomMap adjV adjP cE E F n w.2) ∧
       Function.Exact
         (fun w : (rU.mapDerivedCategory.obj E ⟶ (rU.mapDerivedCategory.obj F)⟦n⟧) ×
-            (rV.mapDerivedCategory.obj E ⟶ (rV.mapDerivedCategory.obj F)⟦n⟧) =>
+            (rV.mapDerivedCategory.obj E ⟶ (rV.mapDerivedCategory.obj F)⟦n⟧) ↦
           comparisonShiftedHomMap adjU adjP cO E F n w.1 -
             comparisonShiftedHomMap adjV adjP cE E F n w.2)
         (mayerVietorisShiftedHomBoundary adjU adjV adjP cO cE E F δ n) ∧
       Function.Exact (mayerVietorisShiftedHomBoundary adjU adjV adjP cO cE E F δ n)
-        (fun x : E ⟶ F⟦n + 1⟧ =>
+        (fun x : E ⟶ F⟦n + 1⟧ ↦
           (ShiftedHom.map x rU.mapDerivedCategory, ShiftedHom.map x rV.mapDerivedCategory)) := by
   let eUV (m : ℤ) := (AddEquiv.prodCongr
     (adjU.shiftedHomMapDerivedCategoryEquiv (rU.mapDerivedCategory.obj E) F m)
@@ -390,18 +335,16 @@ theorem mayerVietoris_shiftedHom_longExactSequence_restrictions
       (shiftedHomDifference_eq_sub adjU adjV adjP cO cE E F n)
   · exact exact_of_conj_addEquiv (eUV n) eP (AddEquiv.refl (E ⟶ F⟦n + 1⟧))
       (exact_shiftedHomDifference_biprodTriangleShiftedHomδ _ _ _ _ δ hT F n (n + 1) rfl)
-      (shiftedHomDifference_eq_sub adjU adjV adjP cO cE E F n) (fun z => rfl)
+      (shiftedHomDifference_eq_sub adjU adjV adjP cO cE E F n) (fun z ↦ rfl)
   · exact exact_of_conj_addEquiv eP (AddEquiv.refl (E ⟶ F⟦n + 1⟧)) (eUV (n + 1))
       (exact_biprodTriangleShiftedHomδ_shiftedHomRestriction _ _ _ _ δ hT F n (n + 1) rfl)
-      (fun z => rfl) (shiftedHomRestriction_eq_restrictions adjU adjV E F (n + 1))
+      (fun z ↦ rfl) (shiftedHomRestriction_eq_restrictions adjU adjV E F (n + 1))
 
 end Sequence
 
 end CategoryTheory
 
 namespace AlgebraicGeometry.Space
-
-open CategoryTheory.Pretriangulated
 
 universe u
 
@@ -432,9 +375,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [shriekV.Additive] [PreservesFiniteLimits shriekV] [PreservesFiniteColimits shriekV]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 include adjU adjV adjP in
-/-- **The Mayer–Vietoris distinguished triangle of part (2) of Stacks 08GV, read at the
-composites of the derived functors.**  Its first map is the pair of the derived forms of the two
-comparisons of the square, and its second the sum of the two derived adjunction counits. -/
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square and `P = U ×_X V`.  Each object `E`
+of `D(𝒪_X)` has a distinguished triangle `j_{P!}E|_P ⟶ j_{U!}E|_U ⊕ j_{V!}E|_V ⟶ E ⟶
+(j_{P!}E|_P)[1]` whose first two maps are given by the comparisons of the square and by the counits.
+-/
 theorem exists_mem_distTriang_edsDerivedShriekMayerVietoris
     (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
     ∃ δ : E ⟶ (shriekP.mapDerivedCategory.obj
@@ -483,5 +427,3 @@ theorem exists_mem_distTriang_edsDerivedShriekMayerVietoris
 end Data
 
 end AlgebraicGeometry.Space
-
-end

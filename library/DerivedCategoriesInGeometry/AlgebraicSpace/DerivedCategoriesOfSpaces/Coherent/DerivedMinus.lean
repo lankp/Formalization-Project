@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedComparison
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.SerreClass
@@ -46,9 +48,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS)
@@ -137,12 +136,12 @@ def cohDerivedMinusEquivCohInQcohCompIso :
         (DerivedCategory.Minus.ι ⋙ (cohInQcoh X).ι.mapDerivedCategory) ≅
       cohDerivedMinusInclusion X :=
   Functor.isoWhiskerLeft DerivedCategory.Minus.ι
-    (Functor.mapDerivedCategoryCompIsoOfCompIso
+    (Dualizing.mapDerivedCategoryCompNatIso
       (F := (cohEquivCohInQcoh X).functor)
       (G := (cohInQcoh X).ι) (H := cohToQcoh X) (Iso.refl _))
 
 variable {X} (hqc : IsQuasiCompactSpace B S hS X.1)
-  (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+  (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
 
 include hqc hqs
 
@@ -193,7 +192,7 @@ enough subobjects (`exists_cohInQcoh_epi_comp`), so the claim is AxiomMath's
 `ObjectProperty.full_faithful_essImage_minus_mapDerivedCategory` (Stacks 0FCL). -/
 @[paper Lan26g "lem:enhanced_bounded_above_equivalence"]
 theorem isEquivalence_cohToQcohDerivedMinus
-    (hX : Space.IsNoetherian B S hS B.contains_terminal X.1) :
+    (hX : Space.IsNoetherian B S hS X.1) :
     (cohToQcohDerivedMinus X).IsEquivalence :=
   have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hX.2.2⟩

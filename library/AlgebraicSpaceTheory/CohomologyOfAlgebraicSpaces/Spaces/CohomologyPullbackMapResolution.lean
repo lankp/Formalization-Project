@@ -2,39 +2,90 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CohomologyPullbackMapResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ChartOfOpenMorphismLift
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyPullback
-public import Preliminaries.MoreOnAlgebra.CompositeCollapseResolution
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Stacks.InvertibleCoherent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeDecency
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreInducing
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonablePermanence
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ClosedSubsetsOfProperSpaces
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Flat.QuasiFiniteAtComposition
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ModuleMapChartRestriction
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.CompositeChartData
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineChartBaseChangePresieve
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationCancellation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModulePointChartIndependence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ModulePullbackSupportEquality
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactAffineMorphism
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae03KM
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SpaceRationalFunctionChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentSituation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CartesianChartDiagramsOfModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartBaseChangeComparisonBijective
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionCoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionToOpen
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeIdEtaleChartTensor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteLocallyFreeChartComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationChartRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkExactness
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkInvertible
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleModuleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelianSmallEtale
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesTensorQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffinePushforwardQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleGlobalSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.AffineEtaleEnlargementOfOpen.Enlargement
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
+public import Preliminaries.CommutativeAlgebra.TensorProduct.SubmoduleFaithfullyFlatDescent
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorExtendHomology
+public import Preliminaries.DerivedCategories.DerivedCategory.PostcomposedTotalRightDerived
 public import Preliminaries.DerivedCategories.RightDerivedCoEdgeAdjunction
-public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Flat.PurityFlatInjection
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
+public import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
+public import Preliminaries.ModulesOnSites.Spaces.FiniteLocallyFreeSiteComparison
+public import Preliminaries.MoreOnAlgebra.CompositeCollapseResolution
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCoveringFpqc
+public import SchemeTheory.Descent.Modules.FiniteLocallyFreeDescent.Fpqc
+public import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.RelativeWeakAssassin.FinitePushforward
+public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.ProjectiveSectionsAlongFibre
+public import SchemeTheory.MoreOnFlatness.Etale.FlatFiniteTypeNeighborhood
+public import SchemeTheory.MoreOnFlatness.WeaklyAssociatedTensorPullbackFibre
+public import SchemeTheory.MoreOnMorphisms.RelativeAssassin.ContainmentConstructible
+public import SchemeTheory.PicardSchemesOfCurves.Group
+import Preliminaries.DerivedCategories.RightDerivedCoEdge
 
 /-!
-# The pullback map on cohomology, on injective resolutions
-
-For a flat affine morphism `f : X ⟶ Y` of algebraic spaces and a quasi-coherent `𝒪_Y`-module `𝓖`,
-`AlgebraicGeometry.Space.cohomologyPullbackMap` is the map `H^i(Y, 𝓖) ⟶ H^i(X, f^*𝓖)` that part (2)
-of **Stacks 073K** extends scalars of.  It is built from three chosen identifications: the collapse
-`R^i(Γ(Y, −) ∘ f_*) ≅ R^iΓ(Y, f_*−)` of **Stacks 0733**, the derived form of **Stacks 0732**, and
-the extraction of the exact restriction of scalars from a right derived functor.  This file
-computes it on injective resolutions: read through an injective resolution `I` of `𝓖` and the
-chosen injective resolution `J` of `f^*𝓖`, it is the cohomology of the morphism of complexes
-
-`Γ(Y, I) ⟶ Γ(Y, f_*J) ⟶ Γ(X, J)`
-
-given by a lift `γ : I ⟶ f_*J` of the unit `𝓖 ⟶ f_*f^*𝓖` and the comparison of **Stacks 0732**,
-followed by the comparison of the exact restriction of scalars with cohomology.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isoRightDerivedObj_inv_comp_cohomologyPullbackMap`
+# The pullback map on cohomology by injective resolutions
 
 ## References
 
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
 -/
 
 @[expose] public noncomputable section
@@ -50,11 +101,12 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
-attribute [local instance 10000] spaceModulesAbelianWrittenOut
+attribute [local instance 10000] modulesAbelianSmallEtale
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
-
-/-- **The pullback map on cohomology, on injective resolutions.** -/
+/-- Let `γ` be a morphism from an injective resolution of `G` to the direct image of one of `f^* G`
+that extends the unit `G ⟶ f_* f^* G`. The pullback map `Hⁿ(Y, G) ⟶ Hⁿ(X, f^* G)` is induced by `γ`.
+-/
 theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
     (haff : IsAffineHom B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite)
@@ -87,15 +139,13 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
               (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) n).inv := by
   have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.1 Y.2
   have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
-  have hZ := fun n hn => isZero_rightDerived_modulePushforward_of_chartwise B S hS f
-    (relativelyRepresentable_of_isAffineHom B S hS f haff) ((modulePullback B S hS f).obj G) n
-    (chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS f haff
-      (relativelyRepresentable_of_isAffineHom B S hS f haff) _
-      (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG) n hn)
+  have hZ := fun n hn ↦
+    isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite B S hS f haff _
+      (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG) n hn
   have hA := DCAG.RightDerivedComp.isoRightDerivedObj_inv_comp_map_comp_objIsoOfAcyclicImage_inv
     (modulePushforward B S hS f) (globalSectionsFunctor.{u + 1, u, u, u}
       (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
-    hZ (acyclicPushforwardOfInjective_of_isFlat B S hS f hflat) (injectiveResolution G)
+    hZ (acyclicPushforwardOfInjective B S hS f) (injectiveResolution G)
     ((modulePullbackAdjunction B S hS f).unit.app G) γ hγ n
   have hB := InjectiveResolution.rightDerived_app_eq (globalSectionsPushforwardIsoSite B S hS f).hom
     (injectiveResolution ((modulePullback B S hS f).obj G)) n
@@ -109,7 +159,7 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
         (DCAG.RightDerivedComp.objIsoOfAcyclicImage (modulePushforward B S hS f)
           (globalSectionsFunctor.{u + 1, u, u, u}
             (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
-          hZ (acyclicPushforwardOfInjective_of_isFlat B S hS f hflat) n).inv ≫
+          hZ (acyclicPushforwardOfInjective B S hS f) n).inv ≫
         (NatTrans.rightDerived (globalSectionsPushforwardIsoSite B S hS f).hom n).app
           ((modulePullback B S hS f).obj G) ≫
         ((globalSectionsFunctor.{u + 1, u, u, u}
@@ -129,5 +179,3 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
   exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) hC)
 
 end AlgebraicGeometry.Space
-
-end

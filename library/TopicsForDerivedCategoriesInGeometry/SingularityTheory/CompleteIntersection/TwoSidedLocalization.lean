@@ -218,14 +218,16 @@ lemma isPushout_leftAction :
 
 /-- If `S` is flat over `R`, the homomorphism `R ⊗[k] R → S ⊗[k] R` that extends the left factor is
 flat. -/
-lemma flat_extendLeft [Module.Flat R S] : (extendLeft k R S R).toRingHom.Flat :=
-  RingHom.Flat.tensorProductMap (f := IsScalarTower.toAlgHom k R S) (g := AlgHom.id k R)
+lemma flat_extendLeft [Module.Flat R S] : (extendLeft k R S R).toRingHom.Flat := by
+  rw [extendLeft_eq_map]
+  exact RingHom.Flat.tensorProductMap (f := IsScalarTower.toAlgHom k R S) (g := AlgHom.id k R)
     (RingHom.flat_algebraMap_iff.mpr inferInstance) (RingHom.Flat.id R)
 
 /-- If `S` is flat over `R`, the homomorphism `S ⊗[k] R → S ⊗[k] S` that extends the right factor is
 flat. -/
-lemma flat_extendRight [Module.Flat R S] : (extendRight k R S S).toRingHom.Flat :=
-  RingHom.Flat.tensorProductMap (f := AlgHom.id k S) (g := IsScalarTower.toAlgHom k R S)
+lemma flat_extendRight [Module.Flat R S] : (extendRight k R S S).toRingHom.Flat := by
+  rw [extendRight_eq_map]
+  exact RingHom.Flat.tensorProductMap (f := AlgHom.id k S) (g := IsScalarTower.toAlgHom k R S)
     (RingHom.Flat.id S) (RingHom.flat_algebraMap_iff.mpr inferInstance)
 
 variable [Epi (CommRingCat.ofHom (algebraMap R S))]

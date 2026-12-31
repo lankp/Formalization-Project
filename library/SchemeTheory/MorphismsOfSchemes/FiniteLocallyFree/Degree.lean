@@ -2,59 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteLocallyFree/Degree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
-public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition.Basic
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
 public import Preliminaries.SheavesOfModules.StalkFreeBridge.Comparison
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.LocalAtTarget
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Local
+public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Rank
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The degree decomposition of a finite locally free morphism
-
-A finite locally free morphism of schemes has locally constant degree, so its target is the
-disjoint union of open and closed subschemes on each of which the morphism has one fixed
-degree: for `f : X ⟶ S` finite locally free there are opens `S_d ⊆ S`, one for each `d : ℕ`,
-which are pairwise disjoint, cover `S`, and are such that `f ∣_ S_d` is finite locally free of
-degree `d`.
+# The degree of a finite locally free morphism
 
 ## Main results
 
-* `DCAG.Morphisms.exists_isClopenDecomposition_isFiniteLocallyFreeOfRank`: the decomposition
-  of the target of a finite locally free morphism by the degree.
-* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.rank_eq_of_point`: a morphism whose target has a
-  point has at most one degree.
-
-## Implementation notes
-
-The piece `S_d` is the union of all opens over which `f_* 𝒪_X` is free of rank `d`; it is open
-by construction and closed because the pieces are pairwise disjoint and cover `S`, which is
-`DCAG.Chow.IsClopenDecomposition.isClopen`. The restriction of `f` to `S_d` is Mathlib's
-`AlgebraicGeometry.Scheme.Hom.morphismRestrict`, written `f ∣_ S_d`.
-
-That the pieces are pairwise disjoint is well-definedness of the rank of a locally free sheaf
-of modules, Stacks Tag 01C9: two free presentations of `f_* 𝒪_X` over opens through one point
-have index sets of the same cardinality. That is
-`LocallyFreeRank.Trivialization.rank_eq_of_mem`, stated for the presentation of local
-trivialisations by `LocallyFreeRank.Trivialization`; the bridge to the free presentations of
-Stacks Tag 01C6 is `DCAG.StalkFreeBridge.trivializationOfGeneratingSections`, and the
-nontriviality of every stalk of the structure sheaf that the rank theorem needs holds because
-those stalks are local rings.
-
-Finite local freeness of a fixed rank is used throughout in the pointwise form
-`AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFreeOfRank`, which is manifestly local, and
-transported to the morphism by `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_pointwise`
-together with `DCAG.Morphisms.pushforwardStructureSheafRestrictIso`, the compatibility of
-`f_* 𝒪_X` with restriction to an open of the target. No base-change comparison of direct
-images is needed, so Stacks Tag 02KG does not enter.
+* `DCAG.Morphisms.exists_isClopenDecomposition_isFiniteLocallyFreeOfRank`: the target of a finite
+  locally free morphism is a disjoint union of opens `S_d` over which the morphism has degree `d`.
+* `DCAG.Morphisms.IsFiniteLocallyFreeOfRank.rank_eq_of_point`: the degree over a nonempty scheme is
+  unique.
 
 ## References
 
-* [Stacks Project, Tag 01C9](https://stacks.math.columbia.edu/tag/01C9)
 * [Stacks Project, Tag 04MH](https://stacks.math.columbia.edu/tag/04MH)
 -/
 
@@ -66,23 +38,14 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- Every stalk of the structure sheaf of a scheme is a nonzero ring, which is the full-support
-hypothesis of the rank theorem for locally free sheaves of modules. -/
-private theorem stalksNontrivial (S : Scheme.{u}) :
-    LocallyFreeRank.StalksNontrivial S.toTopCat S.sheaf := by
-  intro x
-  have : IsLocalRing (S.presheaf.stalk x) := S.isLocalRing x
-  change Nontrivial (S.presheaf.stalk x)
-  infer_instance
-
-/-- Reindexing a free sheaf of modules along an equivalence of index sets. -/
+/-- A bijection of sets gives an isomorphism of the free modules on them. -/
 private def freeIsoFreeOfEquiv {S : Scheme.{u}} {I J : Type u} (e : I ≃ J) :
     SheafOfModules.free.{u} (R := S.ringCatSheaf) I ≅ SheafOfModules.free.{u} J :=
   Sigma.whiskerEquiv (f := fun _ : I ↦ SheafOfModules.unit S.ringCatSheaf)
     (g := fun _ : J ↦ SheafOfModules.unit S.ringCatSheaf) e fun _ ↦ Iso.refl _
 
-/-- **Well-definedness of the degree.** Two free presentations of ranks `d` and `e` of a sheaf
-of modules on a scheme, over opens through a common point, have `d = e`. -/
+/-- If a module is free of rank `d` on one neighbourhood of a point and of rank `e` on another, then
+`d = e`. -/
 private theorem eq_of_restrict_iso_free {S : Scheme.{u}} (M : S.Modules) {x : S}
     {U V : S.Opens} (hU : x ∈ U) (hV : x ∈ V) {d e : ℕ}
     (εU : M.restrict U.ι ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin d)))
@@ -95,7 +58,7 @@ private theorem eq_of_restrict_iso_free {S : Scheme.{u}} (M : S.Modules) {x : S}
   have := hσU
   have := hσV
   have hrank := LocallyFreeRank.Trivialization.rank_eq_of_mem S.toTopCat S.sheaf
-    (stalksNontrivial S) M x hU hV
+    (LocallyFreeRank.scheme_stalksNontrivial S) M x hU hV
     (DCAG.StalkFreeBridge.trivializationOfGeneratingSections U M σU)
     (DCAG.StalkFreeBridge.trivializationOfGeneratingSections V M σV)
   have hU' : Cardinal.mk σU.I = (d : Cardinal.{u}) := Cardinal.mk_eq_nat_iff.mpr ⟨qU⟩
@@ -105,8 +68,7 @@ private theorem eq_of_restrict_iso_free {S : Scheme.{u}} (M : S.Modules) {x : S}
     exact hrank
   exact Nat.cast_injective this
 
-/-- **Well-definedness of the degree.** A morphism of schemes whose target has a point is finite
-locally free of at most one degree. -/
+/-- A morphism to a nonempty scheme is finite locally free of at most one degree. -/
 theorem IsFiniteLocallyFreeOfRank.rank_eq_of_point {X S : Scheme.{u}} (f : X ⟶ S) (x : S)
     {d e : ℕ} (hd : IsFiniteLocallyFreeOfRank f d) (he : IsFiniteLocallyFreeOfRank f e) :
     d = e := by
@@ -114,21 +76,21 @@ theorem IsFiniteLocallyFreeOfRank.rank_eq_of_point {X S : Scheme.{u}} (f : X ⟶
   obtain ⟨V, hV, ⟨εV⟩⟩ := ((isFiniteLocallyFreeOfRank_iff_pointwise f e).mp he).2 x
   exact eq_of_restrict_iso_free _ hU hV εU εV
 
-/-- The largest open subset of `S` over which a sheaf of modules is locally free of rank `d`:
-the union of all opens carrying a free presentation of rank `d`. -/
+/-- The largest open over which a module is locally free of rank `d`. -/
 @[sga "5 VII 3.2"]
 private def freeOfRankLocus {S : Scheme.{u}} (M : S.Modules) (d : ℕ) : S.Opens :=
   ⨆ W : {W : S.Opens //
     Nonempty (M.restrict W.ι ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin d)))}, W.1
 
+/-- A point lies in `freeOfRankLocus M d` if and only if `M` is free of rank `d` on a neighbourhood
+of it. -/
 private theorem mem_freeOfRankLocus_iff {S : Scheme.{u}} (M : S.Modules) (d : ℕ) (x : S) :
     x ∈ freeOfRankLocus M d ↔ ∃ W : S.Opens, x ∈ W ∧
       Nonempty (M.restrict W.ι ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin d))) := by
   rw [freeOfRankLocus, Opens.mem_iSup]
   exact ⟨fun ⟨W, hW⟩ ↦ ⟨W.1, hW, W.2⟩, fun ⟨W, hW, hfree⟩ ↦ ⟨⟨W, hfree⟩, hW⟩⟩
 
-/-- On the locus where a pointwise finite locally free sheaf of modules is free of rank `d`,
-its restriction is finite locally free of rank `d`. -/
+/-- The restriction of `M` to `freeOfRankLocus M d` is finite locally free of rank `d`. -/
 private theorem isFiniteLocallyFreeOfRank_restrict_freeOfRankLocus {S : Scheme.{u}}
     (M : S.Modules) (d : ℕ) :
     Scheme.Modules.IsFiniteLocallyFreeOfRank (M.restrict (freeOfRankLocus M d).ι) d := by
@@ -144,11 +106,9 @@ private theorem isFiniteLocallyFreeOfRank_restrict_freeOfRankLocus {S : Scheme.{
     (Scheme.Modules.restrictFreeIso ((freeOfRankLocus M d).ι ∣_ W)
       (ULift.{u, 0} (Fin d))).symm
 
-/-- **Stacks Project, Tag 04MH.** The target of a finite locally free morphism of schemes
-decomposes as a disjoint union of open and closed subschemes indexed by the degree: there is a
-family `S_d`, `d : ℕ`, of opens of `S` which are pairwise disjoint and cover `S` — hence open
-and closed, by `DCAG.Chow.IsClopenDecomposition.isClopen` — and such that the restriction
-`f ∣_ S_d` is finite locally free of degree `d` for every `d`. -/
+/-- **Stacks 04MH.** Let `f : X ⟶ S` be finite locally free. There are pairwise disjoint opens `S_d`
+of `S`, for `d ≥ 0`, that cover `S` and over which `f` is finite locally free of degree `d`. -/
+@[stacks 04MH]
 theorem exists_isClopenDecomposition_isFiniteLocallyFreeOfRank {X S : Scheme.{u}} (f : X ⟶ S)
     [IsFiniteLocallyFree f] :
     ∃ U : ℕ → S.Opens, DCAG.Chow.IsClopenDecomposition U ∧

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorMateFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,24 +12,10 @@ public import Preliminaries.MoreOnAlgebra.TensorMate
 /-!
 # A closed formula for the lax monoidal structure map of derived base change
 
-`Dualizing.derivedTensorBaseChange` is the lax monoidal structure map
-`μ_{X,Y} : F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)` of a model `F` of derived extension of scalars along
-`f : R → A`, defined as `DCAG.DerivedHom.DerivedHomAdjunction.laxTensorOfHomMate`, a double
-adjoint transpose of coevaluation followed by the change-of-rings comparison
-`DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChangeMate`.
-
-For every morphism `ψ : X ⊗ᴸ_R Y ⟶ W` out of a derived tensor product,
-
-`μ_{X,Y} ≫ F ψ` is the adjoint transpose of `F (ψ̃) ≫ RHom-base-change at (Y, W)`,
-
-where `ψ̃ : X ⟶ RHom_R(Y, W)` is the transpose of `ψ` and the last factor is the derived-Hom
-base-change morphism `DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange` of Stacks 0E1X.
-Taking `ψ` to be the identity gives a closed formula for `μ` itself, with coevaluation in place
-of `ψ̃`.
-
-The equation is first proved for an arbitrary pair of derived tensor–Hom adjunctions, an
-arbitrary adjunction `F ⊣ G` between their derived categories, and an arbitrary comparison of the
-two internal-Hom bifunctors, and then specialized to derived base change.
+Let `F : D(R) ⥤ D(A)` be a model of derived extension of scalars along `R → A` and
+`μ : F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)` its lax monoidal structure map,
+`Dualizing.derivedTensorBaseChange`. It is expressed by coevaluation and the base-change map of
+[stacks 0E1X].
 
 ## Main results
 
@@ -168,5 +155,3 @@ theorem derivedTensorBaseChange_eq
   DerivedHomAdjunction.laxTensorOfHomMate_eq _ _ _ _ X Y
 
 end Dualizing
-
-end

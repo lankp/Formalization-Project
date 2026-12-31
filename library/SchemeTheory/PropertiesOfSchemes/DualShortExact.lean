@@ -6,6 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
 public import SchemeTheory.Divisors.ReflexiveHull.DualStalk
 public import Preliminaries.SheavesOfModules.ReflexiveHull.LocalKernelPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness

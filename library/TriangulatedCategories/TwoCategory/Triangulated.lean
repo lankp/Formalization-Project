@@ -14,6 +14,7 @@ public import Preliminaries.DerivedCategories.Shift.CommShift
 public import TriangulatedCategories.Functor
 public import TriangulatedCategories.TwoCategory.Transadjunction
 public import TriangulatedCategories.TwoCategory.Translation
+import TriangulatedCategories.Basic
 
 /-!
 # The 2-category `Triang` of triangulated categories
@@ -273,7 +274,8 @@ def toTrans : StrictPseudofunctor TriangCat.{v, u} Trans.TransCat.{v, u} :=
   StrictPseudofunctor.mk'
     { obj X := ⟨X.base, shiftFunctor X.base (1 : ℤ)⟩
       map f := (⟨f.F, f.F.commShiftIso (1 : ℤ)⟩ : Trans.Hom _ _)
-      map₂ η := ⟨η.τ, fun c ↦ (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
+      map₂ η := ⟨η.τ, by exact Trans.isTransnatural_iff.2 fun c ↦
+        (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
       map₂_id f := rfl
       map₂_comp η θ := rfl
       map_id X := Trans.Hom.ext rfl (heq_of_eq (by
@@ -344,7 +346,8 @@ def toCatWithTranslation :
     { obj X := { toTransCat := ⟨X.base, shiftFunctor X.base (1 : ℤ)⟩ }
       map f := InducedBicategory.mkHom (⟨f.F, f.F.commShiftIso (1 : ℤ)⟩ : Trans.Hom _ _)
       map₂ η := InducedBicategory.mkHom₂
-        ⟨η.τ, fun c ↦ (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
+        ⟨η.τ, by exact Trans.isTransnatural_iff.2 fun c ↦
+          (NatTrans.shift_app_comm η.τ (1 : ℤ) c).symm⟩
       map₂_id f := rfl
       map₂_comp η θ := rfl
       map_id X := by exact InducedBicategory.hom_ext (toTrans.map_id X)
@@ -484,12 +487,13 @@ adjunction in `Triang` if and only if its unit and counit commute with the shift
 theorem isAdjunctionInTriang_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) :
     IsAdjunctionInTriang f g adj ↔ adj.CommShift ℤ := by
   constructor
-  · rintro ⟨A, hu, -⟩
+  · intro h
+    obtain ⟨A, hu, -⟩ := isAdjunctionInTriang_iff_exists.1 h
     have := A.unit.commShift
     rw [hu] at this
     exact CategoryTheory.Adjunction.CommShift.mk' _ ℤ this
   · intro
-    exact ⟨adjunctionOfCommShift f g adj, rfl, rfl⟩
+    exact isAdjunctionInTriang_iff_exists.2 ⟨adjunctionOfCommShift f g adj, rfl, rfl⟩
 
 /-! ### Adjoints and equivalences in `Triang` (Lemma B.10) -/
 
@@ -573,7 +577,8 @@ A pair $(F,\xi)$ is the 1-morphism `Hom.ofOne F ξ`. -/
 theorem isLeftAdjoint_iff (f : X ⟶ Y) : f.F.IsLeftAdjoint ↔ Bicategory.IsLeftAdjoint f := by
   constructor
   · intro _
-    obtain ⟨A, -, -⟩ := isAdjunctionInTriang_rightAdjoint f (.ofIsLeftAdjoint f.F)
+    obtain ⟨A, -, -⟩ :=
+      isAdjunctionInTriang_iff_exists.1 (isAdjunctionInTriang_rightAdjoint f (.ofIsLeftAdjoint f.F))
     exact .mk A
   · intro _
     exact (Adjunction.toCat (Bicategory.Adjunction.ofIsLeftAdjoint f)).isLeftAdjoint
@@ -613,7 +618,8 @@ a similar statement for left adjoints. -/
 theorem isRightAdjoint_iff (g : Y ⟶ X) : g.F.IsRightAdjoint ↔ Bicategory.IsRightAdjoint g := by
   constructor
   · intro _
-    obtain ⟨A, -, -⟩ := isAdjunctionInTriang_leftAdjoint g (.ofIsRightAdjoint g.F)
+    obtain ⟨A, -, -⟩ :=
+      isAdjunctionInTriang_iff_exists.1 (isAdjunctionInTriang_leftAdjoint g (.ofIsRightAdjoint g.F))
     exact .mk A
   · intro _
     exact (Adjunction.toCat (Bicategory.Adjunction.ofIsRightAdjoint g)).isRightAdjoint

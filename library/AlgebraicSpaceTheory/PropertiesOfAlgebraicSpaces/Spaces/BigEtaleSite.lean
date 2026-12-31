@@ -2,39 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/BigEtaleSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
 public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite
-public import Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite
 
 /-!
 # Fibre products of algebraic spaces étale over an algebraic space
 
-The spaces-étale site `AlgebraicGeometry.Space.SpacesEtale` of an algebraic space `X` over a scheme
-`S` of a big fppf site (Stacks 03G0) has as objects the algebraic spaces over `S` equipped with an
-étale morphism to `X`, as morphisms the commuting triangles over `X`, and as covering families
-those whose members jointly cover the points of their target.
-
-Being étale over `X` is an `ObjectProperty` of the slice above `X`, closed under isomorphisms and
-fibre products. Hence the inclusion of the site into the slice creates fibre products, and the
-algebraic space underlying a fibre product in the site is the fibre product of the underlying
-algebraic spaces.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.isEtaleOver_isClosedUnderIsomorphisms`: being étale over `X` is
-  invariant under isomorphism in the slice above `X`.
-* `AlgebraicGeometry.Space.isEtaleOver_isClosedUnderLimitsOfShape_walkingCospan`: a fibre product
-  in the slice above `X` of two objects étale over `X` is again étale over `X`.
 * `AlgebraicGeometry.Space.SpacesEtale.instCreatesPullbacksInclusion`: the inclusion of the
-  spaces-étale site of `X` into the slice above `X` creates fibre products.
-* `AlgebraicGeometry.Space.SpacesEtale.instPreservesPullbacksToSpaces`: the algebraic space
-  underlying a fibre product in the spaces-étale site of `X` is the fibre product of the underlying
-  algebraic spaces.
+  algebraic spaces étale over `X` into all algebraic spaces over `X` creates fibre products.
 
 ## References
 
@@ -52,7 +34,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-- Being étale over `X` is invariant under isomorphism in the slice above `X`. -/
+/-- An algebraic space over `X` isomorphic to one étale over `X` is étale over `X`. -/
 instance isEtaleOver_isClosedUnderIsomorphisms :
     (IsEtaleOver B S hS X).IsClosedUnderIsomorphisms where
   of_iso {U U'} e h := by
@@ -63,12 +45,11 @@ instance isEtaleOver_isClosedUnderIsomorphisms :
     have hcomp : IsEtale B S hS (e.inv.left.hom ≫ U.hom.hom) :=
       isEtale_comp B S hS (isEtale_of_isIso B S hS e.inv.left.hom) h
     have hw : e.inv.left ≫ U.hom = U'.hom := Over.w e.inv
-    have heq : e.inv.left.hom ≫ U.hom.hom = U'.hom.hom := by rw [← hw]; rfl
+    have heq : e.inv.left.hom ≫ U.hom.hom = U'.hom.hom := congrArg (·.hom) hw
     change IsEtale B S hS U'.hom.hom
     exact heq ▸ hcomp
 
-/-- A fibre product in the slice above `X` of two objects étale over `X` is again étale over
-`X`. -/
+/-- The fibre product over `X` of two algebraic spaces étale over `X` is étale over `X`. -/
 instance isEtaleOver_isClosedUnderLimitsOfShape_walkingCospan :
     (IsEtaleOver B S hS X).IsClosedUnderLimitsOfShape WalkingCospan := by
   apply ObjectProperty.IsClosedUnderLimitsOfShape.mk'
@@ -82,31 +63,24 @@ instance isEtaleOver_isClosedUnderLimitsOfShape_walkingCospan :
       (D.obj WalkingCospan.one).left.property X.property _ _ _
       (hD WalkingCospan.left) (hD WalkingCospan.one)
       (by simpa only [ObjectProperty.FullSubcategory.comp_hom] using
-        congrArg (fun k : _ ⟶ X => k.hom) (Over.w (D.map WalkingCospan.Hom.inl)))
+        congrArg (fun k : _ ⟶ X ↦ k.hom) (Over.w (D.map WalkingCospan.Hom.inl)))
   have hright : IsEtale B S hS ((limit.π D WalkingCospan.right).left).hom :=
     isEtale_of_isPullback B S hS _ _ _ _ hpb hinl
   have hw : (limit.π D WalkingCospan.right).left ≫ (D.obj WalkingCospan.right).hom =
       (limit D).hom := Over.w (limit.π D WalkingCospan.right)
   have hcomp := isEtale_comp B S hS hright (hD WalkingCospan.right)
   have heq : ((limit.π D WalkingCospan.right).left).hom ≫
-      (D.obj WalkingCospan.right).hom.hom = (limit D).hom.hom := by rw [← hw]; rfl
+      (D.obj WalkingCospan.right).hom.hom = (limit D).hom.hom := congrArg (·.hom) hw
   change IsEtale B S hS (limit D).hom.hom
   exact heq ▸ hcomp
 
 namespace SpacesEtale
 
-/-- The inclusion of the algebraic spaces étale over `X` into the slice above `X` creates fibre
-products. -/
+/-- The inclusion of the algebraic spaces étale over `X` into all algebraic spaces over `X` creates
+fibre products. -/
 noncomputable instance instCreatesPullbacksInclusion :
     CreatesLimitsOfShape WalkingCospan (inclusion B S hS X) :=
   inferInstanceAs (CreatesLimitsOfShape WalkingCospan (IsEtaleOver B S hS X).ι)
-
-/-- The algebraic space underlying a fibre product in the spaces-étale site of `X` is the fibre
-product of the underlying algebraic spaces. -/
-instance instPreservesPullbacksToSpaces :
-    PreservesLimitsOfShape WalkingCospan (toSpaces B S hS X) :=
-  inferInstanceAs (PreservesLimitsOfShape WalkingCospan
-    (inclusion B S hS X ⋙ Over.forget X))
 
 end SpacesEtale
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsClauseThreeToTwo.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -251,7 +252,7 @@ theorem factorGenSieve_mem (n : ℤ) (U : X.C) : factorGenSieve hK n U ∈ X.J U
     have hval : Function.Bijective fun c : (goodIdempotents hK).Corner d (op W'') =>
         (c.1 : (X.O.obj.obj (op W'') : Type u)) :=
       ⟨Subtype.val_injective, fun r => ⟨⟨r,
-        (DCAG.Cohomology.InvertibleDerived.mem_corner_iff_of_comm
+        (IsIdempotentElem.mem_corner_iff_mul_left
         ((goodIdempotents hK).idem d (op W''))).mpr (by
         rw [hW'', one_mul])⟩, rfl⟩⟩
     exact (ht g').comp hval

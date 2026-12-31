@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistBaseChange/Iso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,52 +11,33 @@ public import SchemeTheory.ConstructionsOfSchemes.TwistBaseChange.Sections
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The comparison maps on the twists are isomorphisms for a graded localization
+# The comparison maps of the twists under localization at an element of degree zero
 
-Let `ψ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings exhibiting `B` as a
-localization of `A` away from an element `g` of degree `0`. This file proves that the comparison
-map
-
-`θ n : mapHom* 𝒪_{Proj 𝒜}(n) ⟶ ι* 𝒪_{Proj ℬ}(n)`
-
-is an isomorphism for every `n : ℤ`, and deduces the same for the restriction map of a
-quasi-coherent graded algebra along a basic open inclusion of affine opens of the base.
+Let `ψ : 𝒜 →+*ᵍ ℬ` exhibit `B` as the localization of `A` at an element of degree zero. Then the
+comparison map from the pullback of `𝒪(n)` on `Proj 𝒜` to the restriction of `𝒪(n)` on `Proj ℬ` to
+`U(ψ)` is an isomorphism for every `n` [Stacks, Tag 01NO]. The criterion proved here asks that `U(ψ)
+⟶ Proj 𝒜` be an open immersion, that the maps on fibres be injective and that homogeneous fractions
+lift.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TwistBaseChange.adjointTwistMap`: the adjoint comparison map, typed
-  as a morphism of `𝒪`-modules on the scheme `Proj 𝒜`.
-* `DCAG.AlgebraicGeometry.TwistBaseChange.restrictTwistMap`: the comparison transported from
-  the pullback to the restriction along the open immersion `mapHom`.
+* `adjointTwistMap`: the morphism from `𝒪(n)` on `Proj 𝒜` to the pushforward of `𝒪(n)` on `U(ψ)`.
+* `restrictTwistMap`: the comparison map from the restriction of `𝒪(n)` along the open immersion
+  `U(ψ) ⟶ Proj 𝒜` to `𝒪(n)` on `U(ψ)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistBaseChange.isIso_twistMap_of_inputs`: the comparison map is an
-  isomorphism as soon as `mapHom` is an open immersion, the fibre comparison is injective at every
-  point of `U(ψ)`, and homogeneous fractions lift pointwise
-  (`DCAG.AlgebraicGeometry.TwistBaseChange.FractionLift`).
-* `DCAG.AlgebraicGeometry.TwistBaseChange.mono_restrictTwistMap`, `epi_restrictTwistMap` and
-  `isIso_restrictTwistMap`: under these inputs the restricted comparison map is a monomorphism,
-  an epimorphism and an isomorphism.
-* `DCAG.AlgebraicGeometry.TwistBaseChange.leftAdjointUniq_hom_app_homEquiv_symm`: the canonical
-  isomorphism of two left adjoints of one right adjoint carries the inverse transpose taken in one
-  adjunction to the inverse transpose taken in the other.
-
-## Implementation notes
-
-A morphism out of `mapHom* 𝒪_{Proj 𝒜}(n)` has no usable description on sections, so the pullback
-is replaced by the restriction along the open immersion `mapHom`, whose sections over an open `V`
-of `U(ψ)` are the sections of `𝒪_{Proj 𝒜}(n)` over the image `mapHom ''ᵁ V`. Both functors are
-left adjoint to the pushforward, and by `leftAdjointUniq_hom_app_homEquiv_symm` invertibility of
-`θ` is equivalent to invertibility of `restrictTwistMap`. That is shown by monomorphy and
-epimorphy, the category of sheaves of modules on a scheme being balanced: monomorphy is
-injectivity on sections, and epimorphy is local surjectivity.
-
-`AlgebraicGeometry.Scheme.Modules` is a `def`, and a twisting sheaf is an object of it only
-through the further `def`s `TopCat.Sheaf`, `sheafCompose` and `AlgebraicGeometry.Proj`, which are
-made `implicit_reducible` locally. `adjointTwistMap` carries the `def`-valued type so that
-`AlgebraicGeometry.Scheme.Modules.Hom.app` applies to it, and some equations are applied through
-`Eq.trans` rather than `rw`, since the goals are not type-correct at `implicit` transparency.
+* `isIso_twistMap_of_injective_of_fractionLift`: let `U(ψ) ⟶ Proj 𝒜` be an open immersion, let the
+  maps on fibres be injective and let homogeneous fractions lift along `ψ`. Then the comparison map
+  from the pullback of `𝒪(n)` is an isomorphism for every `n`.
+* `mono_restrictTwistMap`: if the maps on fibres are injective, the comparison map is a
+  monomorphism.
+* `epi_restrictTwistMap`: if homogeneous fractions lift along `ψ`, the comparison map is an
+  epimorphism.
+* `isIso_restrictTwistMap`: if the maps on fibres are injective and homogeneous fractions lift along
+  `ψ`, the comparison map is an isomorphism.
+* `leftAdjointUniq_hom_app_homEquiv_symm`: the isomorphism between two left adjoints of one functor
+  carries the transpose of a morphism for one adjunction to its transpose for the other.
 
 ## References
 
@@ -83,10 +65,9 @@ universe u w w'
 
 /-! ### Two left adjoints of one right adjoint -/
 
-/-- For two adjunctions with the same right adjoint, the canonical isomorphism of the two left
-adjoints carries the inverse transpose taken in one adjunction to the inverse transpose taken in
-the other. -/
-public theorem leftAdjointUniq_hom_app_homEquiv_symm {C D : Type*} [Category C] [Category D]
+/-- The isomorphism between two left adjoints of one functor carries the transpose of a morphism for
+one adjunction to its transpose for the other. -/
+theorem leftAdjointUniq_hom_app_homEquiv_symm {C D : Type*} [Category C] [Category D]
     {L L' : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) (adj' : L' ⊣ R) {X : C} {Y : D}
     (φ : X ⟶ R.obj Y) :
     (Adjunction.leftAdjointUniq adj adj').hom.app X ≫ (adj'.homEquiv X Y).symm φ =
@@ -98,8 +79,8 @@ public theorem leftAdjointUniq_hom_app_homEquiv_symm {C D : Type*} [Category C] 
       Equiv.apply_symm_apply]
   exact (adj.homEquiv X Y).injective (h1.trans (Equiv.apply_symm_apply _ _).symm)
 
-/-- If the inverse transpose of `φ` in one adjunction is an isomorphism, so is its inverse
-transpose in any other adjunction with the same right adjoint. -/
+/-- If the transpose of `φ` for one adjunction is an isomorphism, so is its transpose for any other
+adjunction with the same right adjoint. -/
 private theorem isIso_homEquiv_symm_of_isIso {C D : Type*} [Category C] [Category D]
     {L L' : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) (adj' : L' ⊣ R) {X : C} {Y : D}
     (φ : X ⟶ R.obj Y) (h : IsIso ((adj.homEquiv X Y).symm φ)) :
@@ -107,6 +88,36 @@ private theorem isIso_homEquiv_symm_of_isIso {C D : Type*} [Category C] [Categor
   have : IsIso ((Adjunction.leftAdjointUniq adj adj').hom.app X ≫ (adj'.homEquiv X Y).symm φ) :=
     (leftAdjointUniq_hom_app_homEquiv_symm adj adj' φ).symm ▸ h
   exact IsIso.of_isIso_comp_left ((Adjunction.leftAdjointUniq adj adj').hom.app X) _
+
+/-- For open immersions `f : X ⟶ Y` and `j : X ⟶ Z`, the morphism `M|_X ⟶ N|_X` which corresponds to
+a morphism `M ⟶ f_* (N|_X)`. -/
+def restrictTranspose {X Y Z : Scheme.{u}} (f : X ⟶ Y) (j : X ⟶ Z) [IsOpenImmersion f]
+    [IsOpenImmersion j] {M : Y.Modules} {N : Z.Modules}
+    (φ : M ⟶ (Scheme.Modules.pushforward f).obj ((Scheme.Modules.restrictFunctor j).obj N)) :
+    (Scheme.Modules.restrictFunctor f).obj M ⟶ (Scheme.Modules.restrictFunctor j).obj N :=
+  ((Scheme.Modules.restrictAdjunction f).homEquiv _ _).symm φ
+
+/-- Over an open `V` of `X`, the morphism `M|_X ⟶ N|_X` which corresponds to `φ : M ⟶ f_* (N|_X)` is
+`φ` over the image of `V`. -/
+theorem restrictTranspose_app {X Y Z : Scheme.{u}} (f : X ⟶ Y) (j : X ⟶ Z) [IsOpenImmersion f]
+    [IsOpenImmersion j] {M : Y.Modules} {N : Z.Modules}
+    (φ : M ⟶ (Scheme.Modules.pushforward f).obj ((Scheme.Modules.restrictFunctor j).obj N))
+    (V : X.Opens) :
+    (restrictTranspose f j φ).app V = φ.app (f ''ᵁ V) ≫
+      ((Scheme.Modules.restrictFunctor j).obj N).presheaf.map
+        (eqToHom (f.preimage_image_eq V).symm).op := by
+  rw [restrictTranspose, Adjunction.homEquiv_counit, Scheme.Modules.Hom.comp_app]
+  exact congrArg (_ ≫ ·) (Scheme.Modules.restrictAdjunction_counit_app_app _ _ _)
+
+/-- If the morphism `M|_X ⟶ N|_X` which corresponds to `φ : M ⟶ f_* (N|_X)` is an isomorphism, so is
+the morphism `f^* M ⟶ N|_X` which corresponds to `φ`. -/
+theorem isIso_homEquiv_symm_of_isIso_restrictTranspose {X Y Z : Scheme.{u}} (f : X ⟶ Y)
+    (j : X ⟶ Z) [IsOpenImmersion f] [IsOpenImmersion j] {M : Y.Modules} {N : Z.Modules}
+    (φ : M ⟶ (Scheme.Modules.pushforward f).obj ((Scheme.Modules.restrictFunctor j).obj N))
+    (h : IsIso (restrictTranspose f j φ)) :
+    IsIso (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv M
+      ((Scheme.Modules.restrictFunctor j).obj N)).symm φ) :=
+  isIso_homEquiv_symm_of_isIso (Scheme.Modules.restrictAdjunction f) _ φ h
 
 section
 
@@ -116,55 +127,45 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
   (ψ : 𝒜 →+*ᵍ ℬ) [IsOpenImmersion (mapHom 𝒜 ℬ ψ)]
 
-/-- The adjoint comparison map `DCAG.AlgebraicGeometry.ProjTwistCompare.twistPushforwardMap`,
-typed as a morphism of `𝒪`-modules on the scheme `Proj 𝒜`. -/
+/-- The morphism from `𝒪(n)` on `Proj 𝒜` to the pushforward of `𝒪(n)` on `U(ψ)`. -/
 @[ega "II 8.12.4" "special case"]
-public abbrev adjointTwistMap (n : ℤ) :
+abbrev adjointTwistMap (n : ℤ) :
     Scheme.Modules.Hom (X := AlgebraicGeometry.Proj 𝒜) (twistingSheaf 𝒜 n)
       ((Scheme.Modules.pushforward (mapHom 𝒜 ℬ ψ)).obj
         ((Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).obj (twistingSheaf ℬ n))) :=
   twistPushforwardMap 𝒜 ℬ ψ n
 
-/-- The comparison map on the `n`-th twist, transported from the pullback to the restriction
-along the open immersion `mapHom`. -/
-public def restrictTwistMap (n : ℤ) :
+/-- The comparison map from the restriction of `𝒪(n)` along the open immersion `U(ψ) ⟶ Proj 𝒜` to
+`𝒪(n)` on `U(ψ)`. -/
+def restrictTwistMap (n : ℤ) :
     (Scheme.Modules.restrictFunctor (mapHom 𝒜 ℬ ψ)).obj (twistingSheaf 𝒜 n) ⟶
       (Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).obj (twistingSheaf ℬ n) :=
-  ((Scheme.Modules.restrictAdjunction (mapHom 𝒜 ℬ ψ)).homEquiv _ _).symm
-    (adjointTwistMap 𝒜 ℬ ψ n)
+  restrictTranspose (mapHom 𝒜 ℬ ψ) (mapDomain 𝒜 ℬ ψ).ι (adjointTwistMap 𝒜 ℬ ψ n)
 
-/-- The comparison on sections of the restricted comparison map: over an open `V` of `U(ψ)` it is
-the comparison on sections over the image of `V`, followed by the restriction along the equality
-of opens `mapHom ⁻¹ᵁ (mapHom ''ᵁ V) = V`. -/
-public theorem restrictTwistMap_app (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens) :
+/-- Over an open `V` of `U(ψ)`, the comparison map is the comparison on sections over the image of
+`V`. -/
+theorem restrictTwistMap_app (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens) :
     (restrictTwistMap 𝒜 ℬ ψ n).app V =
       (adjointTwistMap 𝒜 ℬ ψ n).app (mapHom 𝒜 ℬ ψ ''ᵁ V) ≫
         ((Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).obj
           (twistingSheaf ℬ n)).presheaf.map
-            (eqToHom ((mapHom 𝒜 ℬ ψ).preimage_image_eq V).symm).op := by
-  have h : restrictTwistMap 𝒜 ℬ ψ n =
-      (Scheme.Modules.restrictFunctor (mapHom 𝒜 ℬ ψ)).map (adjointTwistMap 𝒜 ℬ ψ n) ≫
-        (Scheme.Modules.restrictAdjunction (mapHom 𝒜 ℬ ψ)).counit.app
-          ((Scheme.Modules.restrictFunctor (mapDomain 𝒜 ℬ ψ).ι).obj (twistingSheaf ℬ n)) :=
-    Adjunction.homEquiv_counit _ _ _ _
-  rw [h, Scheme.Modules.Hom.comp_app, Scheme.Modules.restrictAdjunction_counit_app_app]
-  rfl
+            (eqToHom ((mapHom 𝒜 ℬ ψ).preimage_image_eq V).symm).op :=
+  restrictTranspose_app (mapHom 𝒜 ℬ ψ) (mapDomain 𝒜 ℬ ψ).ι (adjointTwistMap 𝒜 ℬ ψ n) V
 
-/-- The pointwise formula for the restricted comparison map on sections. -/
-public theorem restrictTwistMap_app_val (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens)
+/-- The value of the comparison map at a point is the map on fibres applied to the value of the
+section. -/
+theorem restrictTwistMap_app_val (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens)
     (s : (twistingSheaf 𝒜 n).val.obj (.op (mapHom 𝒜 ℬ ψ ''ᵁ V)))
     (w : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ V)) :
     (((restrictTwistMap 𝒜 ℬ ψ n).app V) s).1 w =
       twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ w)
         (s.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ w),
-          ⟨liftPt 𝒜 ℬ ψ w, liftPt_mem 𝒜 ℬ ψ w, rfl⟩⟩) := by
-  rw [restrictTwistMap_app]
-  rfl
+          ⟨liftPt 𝒜 ℬ ψ w, liftPt_mem 𝒜 ℬ ψ w, rfl⟩⟩) :=
+  congrArg (fun ρ ↦ (ρ s).1 w) (restrictTwistMap_app 𝒜 ℬ ψ n V)
 
-/-- The reindexing of points over the image of an open of `U(ψ)` is surjective: every point of
-`mapHom ''ᵁ V` comes from a point of `V`. -/
-public theorem surjective_imageIndex (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens) :
-    Function.Surjective (fun w : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ V) =>
+/-- Every point of the image of an open `V` of `U(ψ)` comes from a point of `V`. -/
+theorem surjective_imageIndex (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens) :
+    Function.Surjective (fun w : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ V) ↦
       (⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ w),
         ⟨liftPt 𝒜 ℬ ψ w, liftPt_mem 𝒜 ℬ ψ w, rfl⟩⟩ : ↥(mapHom 𝒜 ℬ ψ ''ᵁ V))) := by
   rintro ⟨x, hx⟩
@@ -188,34 +189,33 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
 
 /-! ### Injectivity, hence monomorphy -/
 
-/-- The restricted comparison map is injective on sections over every open of `U(ψ)`. -/
-public theorem injective_restrictTwistMap_app
+/-- If the maps on fibres are injective, the comparison map is injective on sections over every open
+of `U(ψ)`. -/
+theorem injective_restrictTwistMap_app
     (hfib : ∀ y : (mapDomain 𝒜 ℬ ψ).toScheme, Function.Injective (twistFibreMap 𝒜 ℬ ψ y))
     (n : ℤ) (V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens) :
-    Function.Injective fun s => (restrictTwistMap 𝒜 ℬ ψ n).app V s := by
+    Function.Injective fun s ↦ (restrictTwistMap 𝒜 ℬ ψ n).app V s := by
   intro x y hxy
   refine Subtype.ext (funext ?_)
-  refine (surjective_imageIndex 𝒜 ℬ ψ V).forall.mpr fun w => ?_
+  refine (surjective_imageIndex 𝒜 ℬ ψ V).forall.mpr fun w ↦ ?_
   refine hfib (liftPt 𝒜 ℬ ψ w) ?_
   refine Eq.trans (restrictTwistMap_app_val 𝒜 ℬ ψ n V x w).symm ?_
   exact Eq.trans (congrFun (congrArg Subtype.val hxy) w)
     (restrictTwistMap_app_val 𝒜 ℬ ψ n V y w)
 
-/-- If the fibre comparison is injective at every point of `U(ψ)`, the restricted comparison map
-is a monomorphism. -/
-public theorem mono_restrictTwistMap
+/-- If the maps on fibres are injective, the comparison map is a monomorphism. -/
+theorem mono_restrictTwistMap
     (hfib : ∀ y : (mapDomain 𝒜 ℬ ψ).toScheme, Function.Injective (twistFibreMap 𝒜 ℬ ψ y))
     (n : ℤ) : Mono (restrictTwistMap 𝒜 ℬ ψ n) := by
   have happ : ∀ U, Mono (((Scheme.Modules.toPresheaf (mapDomain 𝒜 ℬ ψ).toScheme).map
-      (restrictTwistMap 𝒜 ℬ ψ n)).app U) := fun U =>
+      (restrictTwistMap 𝒜 ℬ ψ n)).app U) := fun U ↦
     ConcreteCategory.mono_of_injective _ (injective_restrictTwistMap_app 𝒜 ℬ ψ hfib n U.unop)
   exact (Scheme.Modules.toPresheaf _).mono_of_mono_map (NatTrans.mono_of_mono_app _)
 
 /-! ### Local surjectivity, hence epimorphy -/
 
-/-- If homogeneous fractions lift pointwise, the restricted comparison map is an
-epimorphism. -/
-public theorem epi_restrictTwistMap (hlift : FractionLift 𝒜 ℬ ψ) (n : ℤ) :
+/-- If homogeneous fractions lift along `ψ`, the comparison map is an epimorphism. -/
+theorem epi_restrictTwistMap (hlift : FractionLift 𝒜 ℬ ψ) (n : ℤ) :
     Epi (restrictTwistMap 𝒜 ℬ ψ n) := by
   have hind : Topology.IsInducing (mapHom 𝒜 ℬ ψ).base :=
     (mapHom 𝒜 ℬ ψ).isOpenEmbedding.isInducing
@@ -230,16 +230,16 @@ public theorem epi_restrictTwistMap (hlift : FractionLift 𝒜 ℬ ψ) (n : ℤ)
       (.op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) from t) y hy
   have himg : mapHom 𝒜 ℬ ψ ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V₁) ≤ V₁ :=
     (mapHom 𝒜 ℬ ψ).image_preimage_le V₁
-  refine ⟨mapHom 𝒜 ℬ ψ ⁻¹ᵁ V₁, fun p hp => hV₁U hp,
+  refine ⟨mapHom 𝒜 ℬ ψ ⁻¹ᵁ V₁, fun p hp ↦ hV₁U hp,
     ⟨(twistingSheaf 𝒜 n).val.presheaf.map (homOfLE himg).op s, ?_⟩, hyV₁⟩
-  refine Subtype.ext (funext fun w => ?_)
+  refine Subtype.ext (funext fun w ↦ ?_)
   exact Eq.trans (restrictTwistMap_app_val 𝒜 ℬ ψ n (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V₁) _ w) (hs w _)
 
 /-! ### The isomorphism -/
 
-/-- If the fibre comparison is injective at every point of `U(ψ)` and homogeneous fractions lift
-pointwise, the restricted comparison map is an isomorphism. -/
-public theorem isIso_restrictTwistMap
+/-- If the maps on fibres are injective and homogeneous fractions lift along `ψ`, the comparison map
+is an isomorphism. -/
+theorem isIso_restrictTwistMap
     (hfib : ∀ y : (mapDomain 𝒜 ℬ ψ).toScheme, Function.Injective (twistFibreMap 𝒜 ℬ ψ y))
     (hlift : FractionLift 𝒜 ℬ ψ) (n : ℤ) :
     IsIso (restrictTwistMap 𝒜 ℬ ψ n) :=
@@ -247,17 +247,16 @@ public theorem isIso_restrictTwistMap
   have := epi_restrictTwistMap 𝒜 ℬ ψ hlift n
   isIso_of_mono_of_epi _
 
-/-- If the induced morphism is an open immersion, the fibre comparison is injective at every
-point of `U(ψ)`, and homogeneous fractions lift pointwise, then the comparison map `θ n` on the
-`n`-th twisting sheaf is an isomorphism, for every `n : ℤ`. -/
-public theorem isIso_twistMap_of_inputs
+/-- Let `U(ψ) ⟶ Proj 𝒜` be an open immersion, let the maps on fibres be injective and let
+homogeneous fractions lift along `ψ`. Then the comparison map from the pullback of `𝒪(n)` is an
+isomorphism for every `n`. -/
+theorem isIso_twistMap_of_injective_of_fractionLift
     (hfib : ∀ y : (mapDomain 𝒜 ℬ ψ).toScheme, Function.Injective (twistFibreMap 𝒜 ℬ ψ y))
     (hlift : FractionLift 𝒜 ℬ ψ) (n : ℤ) :
     IsIso (twistMap 𝒜 ℬ ψ n) := by
-  have h4 := isIso_homEquiv_symm_of_isIso
-    (Scheme.Modules.restrictAdjunction (mapHom 𝒜 ℬ ψ))
-    (Scheme.Modules.pullbackPushforwardAdjunction (mapHom 𝒜 ℬ ψ)) (adjointTwistMap 𝒜 ℬ ψ n)
-    (isIso_restrictTwistMap 𝒜 ℬ ψ hfib hlift n)
+  have := isIso_restrictTwistMap 𝒜 ℬ ψ hfib hlift n
+  have h4 := isIso_homEquiv_symm_of_isIso_restrictTranspose (mapHom 𝒜 ℬ ψ) (mapDomain 𝒜 ℬ ψ).ι
+    (adjointTwistMap 𝒜 ℬ ψ n) this
   have h5 : IsIso ((Scheme.Modules.restrictFunctorIsoPullback (mapDomain 𝒜 ℬ ψ).ι).hom.app
       (twistingSheaf ℬ n)) := NatIso.isIso_app_of_isIso _ _
   rw [twistMap]

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulSelfExtGlobalAnnihilation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,42 +10,18 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExt
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobalGeneration
 
 /-!
-# The sheaf of ideals annihilates the composition-product algebra of a global resolution
+# The sheaf of ideals annihilates the self-Ext sheaves of the quotient
 
 Let `Y` be a ringed space, `𝓘 ⊆ O_Y` a Koszul-regular sheaf of ideals and `Q` a K-injective
-complex of `O_Y`-modules presenting the quotient `O_Y/𝓘`.  The descent of the
-composition-product algebra of `Q` along the quotient map exists exactly because `𝓘` annihilates
-every homogeneous piece of that algebra, and this file proves that it does.
-
-The statement is **not** unconditional in `Q`: it uses the presentation `e`, and the morphism `Φ`
-whose cokernel the resolution presents, through the comparison of models over an open.  What
-makes it provable is that annihilation of a section of a sheaf is local on the space: over the
-open of a Koszul presentation of `𝓘` the comparison of the two models identifies the pieces of
-the composition-product algebra of `Q` with those of the Koszul algebra, where the annihilation
-is `DCAG.RegularSequence.KoszulChainData.smul_homologyPiece_eq_zero`, and the opens carrying a
-Koszul presentation cover `Y`.
+resolution of `O_Y/𝓘`. Then `𝓘` annihilates every homogeneous piece of the composition-product
+algebra of `Q`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_globalHomologyPiece_eq_zero_of_le`: the
-  annihilation over an open contained in the open of a Koszul presentation.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_globalHomologyPiece_eq_zero`: **the
-  hypothesis `hAglob` of the gluing of [Stacks, Tag 0BQY]** — the annihilation over every open of
-  `Y`, for the quotient map by a Koszul-regular sheaf of ideals.
-
-## Implementation notes
-
-**Where the restriction to an open subspace is crossed.** The annihilation available over a
-member `U` of the cover is stated on the site `Opens ↥U` of the open subspace, so its reading at
-an object is about the sections of the piece over the *image* in `Y` of an open of `↥U`.  Over an
-open `W ⊆ U` of `Y` that image is `W` again, but only after an equality of opens, not
-definitionally; `smul_globalHomologyPiece_eq_zero_of_eq_open` is the one place that equality is
-substituted, and everything downstream of it is about opens of `Y`.
-
-**Why the slice site needs no crossing at all.** The sections of the restriction to `Opens Y / U`
-of a sheaf of graded algebras over a slice object *are* its sections over the underlying open —
-`SheafOfModules.GradedAlgebra.smul_over_eq_zero` is proved by applying the global statement — so
-nothing here has to move between `Opens Y` and `Opens Y / U`.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_globalHomologyPiece_eq_zero_of_le`: the statement
+  over an open contained in the open of a Koszul presentation.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_globalHomologyPiece_eq_zero`: the statement over
+  every open of `Y`.
 
 ## References
 
@@ -100,8 +76,7 @@ omit [∀ V : Opens Y.carrier,
   [∀ V : Opens Y.carrier,
     HasWeakSheafify ((Opens.grothendieckTopology Y.carrier).over V) CommRingCat.{u}]
   [HasWeakSheafify (Opens.grothendieckTopology Y.carrier) CommRingCat.{u}] in
-/-- **Annihilation of a homogeneous piece over an open is carried along an equality of opens.**
-The one place the image in `Y` of an open of an open subspace is identified with that open. -/
+/-- Annihilation of a homogeneous piece over an open is carried along an equality of opens. -/
 theorem smul_globalHomologyPiece_eq_zero_of_eq_open (n : ℤ) {A W : Opens Y.carrier}
     (hAW : A = W)
     (h : ∀ b : (structureSheafRing Y).obj.obj (op A), b ∈ J.obj (op A) →
@@ -115,39 +90,27 @@ include hQ e in
 omit [∀ V : Opens Y.carrier,
     HasWeakSheafify ((Opens.grothendieckTopology Y.carrier).over V) CommRingCat.{u}]
   [HasWeakSheafify (Opens.grothendieckTopology Y.carrier) CommRingCat.{u}] in
-/-- **Over an open contained in the open of a Koszul presentation, the sheaf of ideals
-annihilates every homogeneous piece of the composition-product algebra of `Q`.**
-
-Over the open of the presentation the chain of presentations identifies the pieces of the
-composition-product algebra of `Q` with those of the Koszul algebra of the presentation's own
-sequence, where the annihilation is
-`DCAG.RegularSequence.KoszulChainData.smul_homologyPiece_eq_zero`; that identification is
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.smul_openSubspaceGradedAlgebra_piece_eq_zero`, whose
-generation hypothesis is the presentation's own, read on the slice site by
-`sectionIdeal_sliceIdealOfSections_eq`.
-
-The statement there is read on the site of the open subspace, so what it annihilates are the
-sections over the image in `Y` of an open of `↥U`; `smul_globalHomologyPiece_eq_zero_of_eq_open`
-carries that back to an open `W ⊆ U` of `Y`, the image of the preimage of `W` being `W`. -/
+/-- Over an open contained in the open of a Koszul presentation, the sheaf of ideals
+annihilates every homogeneous piece of the composition-product algebra of `Q`. -/
 theorem smul_globalHomologyPiece_eq_zero_of_le (d : KoszulPresentation Y J) (n : ℤ)
     (W : Opens Y.carrier) (hW : W ≤ d.U)
     (b : (structureSheafRing Y).obj.obj (op W)) (hb : b ∈ J.obj (op W))
     (m : ((globalHomologyGradedAlgebra Q).piece n).val.obj (op W)) : b • m = 0 := by
   have : QuasiIso (koszulChainData (koszulHomOfSections (openSubspace d.U).sheaf
-      fun j => sectionOnRestriction Y d.U (d.f j))).augmentation :=
+      fun j ↦ sectionOnRestriction Y d.U (d.f j))).augmentation :=
     quasiIso_koszulChainData_augmentation _
       (quasiIso_koszulAugmentation_restrict Y d.U d.f d.koszulExact)
   refine smul_globalHomologyPiece_eq_zero_of_eq_open J Q n
     (A := (d.U.overEquivalence.inverse.obj
       (d.U.overEquivalence.functor.obj (Over.mk (homOfLE hW)))).left) ?_ ?_ b hb m
   · ext x
-    refine ⟨fun hx => ?_, fun hx => ⟨⟨x, hW hx⟩, hx, rfl⟩⟩
+    refine ⟨fun hx ↦ ?_, fun hx ↦ ⟨⟨x, hW hx⟩, hx, rfl⟩⟩
     obtain ⟨y, hy, rfl⟩ := hx
     exact hy
   · intro c hc t
     refine smul_openSubspaceGradedAlgebra_piece_eq_zero d.U d.f
       (koszulChainData (koszulHomOfSections (openSubspace d.U).sheaf
-        fun j => sectionOnRestriction Y d.U (d.f j)))
+        fun j ↦ sectionOnRestriction Y d.U (d.f j)))
       J.ι (sectionIdeal_sliceIdealOfSections_eq d.U d.f J d.generated) Q hQ e n
       (op (d.U.overEquivalence.functor.obj (Over.mk (homOfLE hW)))) c ?_ t
     have hker := kerIdeal_quotientRingHom (koszulOpenSubspaceIdeal d.U d.f)
@@ -162,15 +125,8 @@ theorem smul_globalHomologyPiece_eq_zero_of_le (d : KoszulPresentation Y J) (n :
 include hQ e in
 omit [∀ V : Opens Y.carrier,
     HasWeakSheafify ((Opens.grothendieckTopology Y.carrier).over V) CommRingCat.{u}] in
-/-- **The sheaf of ideals annihilates every homogeneous piece of the composition-product algebra
-of `Q`, over every open of `Y`.**  This is the hypothesis `hAglob` of the gluing of
-[Stacks, Tag 0BQY], for the quotient map by a Koszul-regular sheaf of ideals.
-
-Annihilation of a section of a sheaf of modules is local on the space
-(`DCAG.SheafOfModules.eq_zero_of_locally_eq_zero`), and the opens contained in the open of some
-Koszul presentation form a covering sieve of every open, the presentations covering `Y`
-(`iSup_koszulPresentation_eq_top`); over such an open the annihilation is
-`smul_globalHomologyPiece_eq_zero_of_le`. -/
+/-- The sheaf of ideals annihilates every homogeneous piece of the composition-product algebra
+of `Q`, over every open of `Y`, for a Koszul-regular sheaf of ideals. -/
 theorem smul_globalHomologyPiece_eq_zero (hJ : IsKoszulRegularIdealSheaf Y J) (n : ℤ)
     (W : (Opens Y.carrier)ᵒᵖ)
     (b : (structureSheafRing Y).obj.obj W)
@@ -180,9 +136,9 @@ theorem smul_globalHomologyPiece_eq_zero (hJ : IsKoszulRegularIdealSheaf Y J) (n
     have h := (SheafOfModules.mem_kerIdeal (quotientRingHom J) W b).mpr hb
     rwa [kerIdeal_quotientRingHom J] at h
   refine eq_zero_of_locally_eq_zero (b • m)
-    (S := { arrows := fun V _ => ∃ d : KoszulPresentation Y J, V ≤ d.U
-            downward_closed := fun {_ _ _} hd g => hd.imp fun _ h => le_trans (leOfHom g) h })
-    ((Opens.mem_grothendieckTopology _).mpr fun y hy => ?_) (fun {V} g hg => ?_)
+    (S := { arrows := fun V _ ↦ ∃ d : KoszulPresentation Y J, V ≤ d.U
+            downward_closed := fun {_ _ _} hd g ↦ hd.imp fun _ h ↦ le_trans (leOfHom g) h })
+    ((Opens.mem_grothendieckTopology _).mpr fun y hy ↦ ?_) (fun {V} g hg ↦ ?_)
   · obtain ⟨d, hyd⟩ :=
       Opens.mem_iSup.mp ((iSup_koszulPresentation_eq_top J hJ).ge (Opens.mem_top y))
     exact ⟨W.unop ⊓ d.U, homOfLE inf_le_left, ⟨d, inf_le_right⟩, ⟨hy, hyd⟩⟩
@@ -192,5 +148,3 @@ theorem smul_globalHomologyPiece_eq_zero (hJ : IsKoszulRegularIdealSheaf Y J) (n
       (J.toSubmodule.map_mem g.op hbJ) _
 
 end DCAG.AlgebraicGeometry.RegularIdealSheaf
-
-end

@@ -2,28 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/PresheafOfModules/StalkMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Stalk
 
 /-!
-# The stalk map of a morphism of presheaves of modules
-
-A morphism of presheaves of modules over a presheaf of commutative rings `R` on a topological
-space induces, at each point, a map between the stalks of the underlying presheaves of abelian
-groups. That map is additive, and it is linear over the stalk of `R`.
+# The map on stalks of a morphism of presheaves of modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.stalkMapAdd`: the induced map on stalks, as an additive homomorphism.
-* `AlgebraicGeometry.stalkMapLinear`: the same map, as a linear map over the stalk of `R`.
-
-## Implementation notes
-
-The stalks are taken in `AddCommGrpCat`, with the module structure over the stalk of `R` provided
-by `Mathlib.Algebra.Category.ModuleCat.Stalk`.
+* `AlgebraicGeometry.stalkMapAdd`: the additive map on the stalks at a point.
+* `AlgebraicGeometry.stalkMapLinear`: the same map, linear over the stalk of the presheaf of rings.
 -/
 
 @[expose] public section
@@ -34,8 +25,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The map on module stalks induced by a morphism of presheaves of modules, as a homomorphism
-of additive groups. -/
+/-- The additive map on the stalks at `x` given by a morphism of presheaves of modules. -/
 noncomputable def stalkMapAdd
     {X : TopCat.{u}} {R : X.Presheaf CommRingCat.{u}}
     (M N : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
@@ -45,8 +35,8 @@ noncomputable def stalkMapAdd
   ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
     ((PresheafOfModules.toPresheaf (R ⋙ forget₂ CommRingCat.{u} RingCat.{u})).map φ)).hom
 
-/-- The map on module stalks induced by a morphism of presheaves of modules, as a linear map
-over the stalk of the structure presheaf. -/
+/-- The map on the stalks at `x` given by a morphism of presheaves of modules, linear over the
+stalk of the presheaf of rings. -/
 noncomputable def stalkMapLinear
     {X : TopCat.{u}} {R : X.Presheaf CommRingCat.{u}}
     (M N : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
@@ -85,5 +75,3 @@ noncomputable def stalkMapLinear
   simp
 
 end AlgebraicGeometry
-
-end

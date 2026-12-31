@@ -2,81 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/SubsetSectionsOfCoeff.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.CompactSections
-public import Preliminaries.SheavesOnSpaces.Functors.Pullback.SectionsAndStalks
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.SubsetSections
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
+public import Preliminaries.SheavesOnSpaces.Functors.Pullback.SectionsAndStalks
 
 /-!
-# Sections along a quasi-compact separated subset, at arbitrary coefficients
+# Sections of a sheaf along a subset
 
-Let `X` be a topological space and let `Z ⊆ X` be a quasi-compact subset any two distinct points
-of which have disjoint open neighbourhoods in `X`. For a sheaf `F` on `X` with values in a
-concrete category `C` this file proves that the canonical map
+Let `F` be a sheaf on a topological space `X` with values in a concrete category, and `Z` a subset
+of `X`. The canonical map
 
 `colim_{U ⊇ Z open} F(U) ⟶ Γ(Z, F|_Z)`
 
-is an isomorphism, where `F|_Z` is the inverse image of `F` along the inclusion `Z → X`. This is
-the degree-zero half of [Stacks, Tag 09V3] with no restriction on the coefficients — in
-particular for sheaves of abelian groups, which is the form in which the positive-degree half of
-that tag uses it.
+is injective, and every section of `F|_Z` comes locally from sections of `F`. This is the part of
+[Stacks, Tag 09V3] in degree zero that holds for every subset.
 
 ## Main definitions
 
-* `DCAG.Topology.neighborhoodSections` is the diagram `U ↦ F(U)` over the open neighbourhoods
-  of `Z`, which are cofiltered.
-* `DCAG.Topology.subsetSectionsMap` is the induced map out of the colimit. It is packaged
-  separately from the theorem so that the result records that *this* map, rather than merely some
-  isomorphism, is invertible.
+* `DCAG.Topology.neighborhoodSections`: the diagram `U ↦ F(U)` over the open neighbourhoods of `Z`.
+* `DCAG.Topology.subsetSectionsMap`: the canonical map.
 
 ## Main results
 
-* `DCAG.Topology.injective_subsetSectionsMap`: the comparison is injective for an *arbitrary*
-  subset of an arbitrary space — no compactness and no separation.
-
-## Implementation notes
-
-The separation hypothesis is [Stacks, Tag 09V3]'s own — distinct points of `Z` are separated by
-disjoint opens of `X` — rather than Hausdorffness of `X`, because that is what its application in
-[Stacks, Tag 09V5] can supply: there `Z` is the fibre of a *separated* map, which satisfies it by
-[Stacks, Tag 0CY2] (3) with no assumption on the ambient space.
-
-The whole argument is carried out in stalks, through
-`library/Preliminaries/SheavesOnSpaces/Functors/Pullback/SectionsAndStalks.lean`: a section of
-`F|_Z` has,
-at each point of `Z`, a germ, which is a germ of `F` at that point of `X`, and
-`DCAG.Topology.germ_ambientSection`
-identifies the germs of the sections induced by ambient sections. Injectivity is then
-`DCAG.Topology.exists_opens_restrict_eq_of_germ_eqOn` (sections with the same germs along `Z`
-agree on a neighbourhood of `Z`) and surjectivity is
-`DCAG.Topology.exists_opens_glue_of_isCompact_of_pairwiseSeparated` (local ambient sections
-representing the germs can be shrunk and glued), both from
-`library/Preliminaries/CohomologyOfSheaves/CompactSubset/CompactSections.lean`
-and both already stated at arbitrary coefficients.
-
-This is the coefficient-general form of `DCAG.Topology.isIso_sectionsOfClosedMap`
-(`library/Preliminaries/CohomologyOfSheaves/CompactSubset/SubsetSections.lean`), which is the same
-statement for sheaves of sets proved in the classical germ model `GermPullback.sheaf`; the category
-of open neighbourhoods
-`DCAG.Topology.OpenNhdsSet` and its cofilteredness are taken from that file rather than
-restated. The two comparison maps are built from the two units — the sheaf-level adjunction unit
-there, the presheaf-level one followed by sheafification here — the latter being the route along
-which the germ computation of
-`library/Preliminaries/SheavesOnSpaces/Functors/Pullback/SectionsAndStalks.lean` is available.
-
-Several identities are applied as terms rather than by `rw`. In these goals one object has two
-definitionally but not syntactically equal spellings (`(unop U).obj` versus
-`(openNhdsSetInclusion Z).obj (unop U)`, `x` versus `subsetInclusion X Z ⟨x, hx⟩`), and `rw`
-matches syntactically at the `implicit` transparency level, so it rejects the rewrite.
+* `DCAG.Topology.injective_subsetSectionsMap`: the canonical map is injective.
+* `DCAG.Topology.exists_ambient_repr_of_subset`: a section of `F|_Z` has, near every point, the
+  germs of a section of `F`.
 
 ## References
 
 * [Stacks Project, Tag 09V3](https://stacks.math.columbia.edu/tag/09V3)
 * [Stacks Project, Tag 008H](https://stacks.math.columbia.edu/tag/008H)
-* [SGA 4, Expose V bis, 4.1.3]
 -/
 
 @[expose] public section
@@ -154,9 +115,8 @@ theorem colimit_ι_neighborhoodSections_map (F : X.Sheaf C) (Z : Set X)
   (ConcreteCategory.comp_apply _ _ s).symm.trans
     (ConcreteCategory.congr_hom (colimit.w (neighborhoodSections F Z) a.op) s)
 
-/-- **Injectivity of the comparison**, for an arbitrary subset of an arbitrary space: two
-sections on neighbourhoods of `Z` which induce the same section of the restriction already agree
-on a neighbourhood of `Z`. -/
+/-- Two sections on neighbourhoods of a subset `Z` that induce the same section of the restriction
+to `Z` agree on a neighbourhood of `Z`. -/
 theorem injective_subsetSectionsMap (F : X.Sheaf C) (Z : Set X) :
     Function.Injective (subsetSectionsMap F Z) := by
   intro α β hαβ
@@ -184,9 +144,9 @@ theorem injective_subsetSectionsMap (F : X.Sheaf C) (Z : Set X) :
     Subsingleton.elim ((openNhdsSetInclusion Z).map hAj) iAj]
   exact hA
 
-/-- A section of the restriction of `F` to `Z` over an open `W` is, near every point of `W`,
-induced by a section of `F` on an open of the ambient space — and that ambient section can be
-chosen so that its germs along the whole of its trace on `Z` are the prescribed ones. -/
+/-- Let `σ` be a section of the restriction of `F` to `Z` over an open `W`, and `z ∈ W`. There are
+an open neighbourhood `N` of `z` in `X` with `N ∩ Z ⊆ W` and a section of `F` on `N` that has the
+germs of `σ` at the points of `N ∩ Z`. -/
 theorem exists_ambient_repr_of_subset (F : X.Sheaf C) (Z : Set X) {W : Opens (TopCat.of Z)}
     (σ : ToType (((TopCat.Sheaf.pullback C (DCAG.subsetInclusion X Z)).obj F).presheaf.obj
       (op W))) (z : TopCat.of Z) (hzW : z ∈ W) :
@@ -213,13 +173,9 @@ theorem exists_ambient_repr_of_subset (F : X.Sheaf C) (Z : Set X) {W : Opens (To
     ((TopCat.Sheaf.pullback C (DCAG.subsetInclusion X Z)).obj F).presheaf.germ_eq
       z hz hzW _ _ h1
   obtain ⟨O, hO, hOW⟩ := isOpen_induced_iff.mp W₀.2
-  have hmem : ∀ (w : X) (hwZ : w ∈ Z), w ∈ O → (⟨w, hwZ⟩ : TopCat.of Z) ∈ W₀ := by
-    intro w hwZ hwO
-    have h : (⟨w, hwZ⟩ : TopCat.of Z) ∈ Subtype.val ⁻¹' O := hwO
-    rwa [hOW] at h
-  have hzO : (z : X) ∈ O := by
-    have h : z ∈ Subtype.val ⁻¹' O := by rw [hOW]; exact hzW₀
-    exact h
+  have hmem (w : X) (hwZ : w ∈ Z) (hwO : w ∈ O) : (⟨w, hwZ⟩ : TopCat.of Z) ∈ W₀ :=
+    (congrArg ((⟨w, hwZ⟩ : Z) ∈ ·) hOW).mp hwO
+  have hzO : (z : X) ∈ O := (congrArg (z ∈ ·) hOW).mpr hzW₀
   refine ⟨N₀ ⊓ ⟨O, hO⟩, ⟨hzN₀, hzO⟩, fun w hw ↦ iW₂.le (hmem w.1 w.2 hw.2),
     F.presheaf.map (homOfLE (inf_le_left : N₀ ⊓ ⟨O, hO⟩ ≤ N₀)).op a₀, ?_⟩
   intro w hwZ hwN

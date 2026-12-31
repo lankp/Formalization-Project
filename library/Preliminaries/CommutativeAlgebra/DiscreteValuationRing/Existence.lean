@@ -2,20 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DiscreteValuationRing/Existence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.FieldTheory.FinTrdeg
+public import Mathlib.RingTheory.KrullDimension.Field
 public import Preliminaries.CommutativeAlgebra.IntegralClosure.DedekindDomain
-public import Preliminaries.CommutativeAlgebra.KrullAkizuki.IntermediateRingNoetherian
 public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Integral
-public import Mathlib.FieldTheory.FinTrdeg
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Discrete valuation rings that dominate a Noetherian local domain
@@ -60,18 +57,17 @@ private theorem ne_bot_of_comap_eq_maximalIdeal {R A : Type*} [CommRing R] [IsLo
     [CommRing A] (f : R →+* A) (hf : Function.Injective f) {I : Ideal A}
     (h : I.comap f = maximalIdeal R) (hR : ¬ IsField R) : I ≠ ⊥ := by
   obtain ⟨a, ha, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
-    (fun hb => hR (IsLocalRing.isField_iff_maximalIdeal_eq.2 hb))
+    (fun hb ↦ hR (IsLocalRing.isField_iff_maximalIdeal_eq.2 hb))
   rw [← h, Ideal.mem_comap] at ha
-  exact fun hI => ha0 (hf (by rw [map_zero]; exact Ideal.mem_bot.mp (hI ▸ ha)))
+  exact fun hI ↦ ha0 (hf (by rw [map_zero]; exact Ideal.mem_bot.mp (hI ▸ ha)))
 
 /-- A localization of `S` at a prime contracting to the maximal ideal of a local ring `R`
 dominates `R`. -/
-@[ega "I 8.1.1" "(i) ⇒ (ii)"]
 private theorem isLocalHom_algebraMap_of_comap_eq_maximalIdeal {R S : Type*} [CommRing R]
     [IsLocalRing R] [CommRing S] [Algebra R S] (D : Type*) [CommRing D] [Algebra S D]
     [Algebra R D] [IsScalarTower R S D] {𝔮 : Ideal S} [𝔮.IsPrime] [IsLocalization.AtPrime D 𝔮]
     (h : 𝔮.comap (algebraMap R S) = maximalIdeal R) : IsLocalHom (algebraMap R D) := by
-  refine ⟨fun r hu => ?_⟩
+  refine ⟨fun r hu ↦ ?_⟩
   rw [IsScalarTower.algebraMap_apply R S D, IsLocalization.AtPrime.isUnit_to_map_iff D 𝔮] at hu
   rw [← IsLocalRing.notMem_maximalIdeal, ← h]
   exact hu
@@ -136,7 +132,7 @@ private theorem isFractionRing_adjoin
     [IsScalarTower R K F] {t : Set F} (ht : IntermediateField.adjoin K t = ⊤) :
     IsFractionRing ↥(Algebra.adjoin R t) F := by
   have : FaithfulSMul R F := .trans R K F
-  refine IsFractionRing.of_field _ _ fun z => ?_
+  refine IsFractionRing.of_field _ _ fun z ↦ ?_
   obtain ⟨r, hr, s, hs, hz⟩ := IntermediateField.mem_adjoin_iff_div.mp
     (ht ▸ IntermediateField.mem_top (F := K) (x := z))
   obtain ⟨d₁, hd₁, hm₁⟩ := exists_ne_zero_mul_mem_adjoin R K t hr
@@ -152,17 +148,13 @@ private theorem isFractionRing_adjoin
   · rw [hz]
     exact (mul_div_mul_left _ _ hd).symm
 
-/-- In a domain of Krull dimension at most one, every nonzero prime ideal is maximal.
-
-This is the converse of `Ring.DimensionLEOne.instKrullDimLEOfNatNat`, deduced from
-`Ring.krullDimLE_one_iff_of_isPrime_bot` since `⊥` is prime. -/
+/-- In a domain of dimension at most one, nonzero primes are maximal. -/
 private theorem dimensionLEOne_of_krullDimLE_one (A : Type*) [CommRing A] [IsDomain A]
     [Ring.KrullDimLE 1 A] : Ring.DimensionLEOne A :=
-  ⟨fun hp hpp => Ring.krullDimLE_one_iff_of_isPrime_bot.mp ‹_› _ hp hpp⟩
+  ⟨fun hp hpp ↦ Ring.krullDimLE_one_iff_of_isPrime_bot.mp ‹_› _ hp hpp⟩
 
-/-- **Krull–Akizuki, Stacks 00PG.**  The integral closure of a one-dimensional Noetherian domain
-`B` with fraction field `K` in a finite extension `L/K` is a Dedekind domain. -/
-@[ega "IV 18.9.7.8" "more general"]
+/-- The integral closure of a one-dimensional Noetherian domain `B` in a finite extension of its
+field of fractions is a Dedekind domain. -/
 private theorem isDedekindDomain_integralClosure
     (B : Type*) [CommRing B] [IsDomain B] [IsNoetherianRing B]
     (K : Type*) [Field K] [Algebra B K] [IsFractionRing B K]
@@ -174,13 +166,39 @@ private theorem isDedekindDomain_integralClosure
   exact (IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
     B K L ↥(integralClosure B L)).1
 
-/-- **Stacks 00PH, the case of a finite extension.**  Let `R` be a Noetherian local domain with
-fraction field `K` which is not a field, and let `L/K` be a finite extension.  Then there is an
-`R`-subalgebra of `L` which is a discrete valuation ring with fraction field `L` dominating
-`R`. -/
-@[ega "II 7.1.2" "special case",
-  ega "II 7.1.7" "L/K a finite extension",
-  ega "IV 15.1.1.6" "partial"]
+/-- Let `B` be a Noetherian local domain of dimension one with field of fractions `K`, and `L/K` a
+finite extension. Then a discrete valuation ring with field of fractions `L` dominates `B`. -/
+private theorem exists_isDiscreteValuationRing_of_ringKrullDim_eq_one
+    (B : Type*) [CommRing B] [IsDomain B] [IsNoetherianRing B] [IsLocalRing B]
+    (K : Type*) [Field K] [Algebra B K] [IsFractionRing B K]
+    (L : Type*) [Field L] [Algebra K L] [Module.Finite K L]
+    [Algebra B L] [IsScalarTower B K L] (hdim : ringKrullDim B = 1) :
+    ∃ A : Subalgebra B L, IsDiscreteValuationRing A ∧ IsFractionRing A L ∧
+      IsLocalHom (algebraMap B A) := by
+  have hB : ¬ IsField B := fun h ↦ by
+    rw [ringKrullDim_eq_zero_of_isField h] at hdim
+    simp at hdim
+  let C := integralClosure B L
+  have : IsFractionRing C L := integralClosure.isFractionRing_of_finite_extension K L
+  have : IsDedekindDomain C := isDedekindDomain_integralClosure B K L hdim
+  have : FaithfulSMul B L := .trans B K L
+  have hinj : Function.Injective (algebraMap B C) := injective_algebraMap_of_isScalarTower _ _ L
+  obtain ⟨Q, hQ⟩ := RingHom.IsIntegral.comap_surjective (f := algebraMap B C)
+    (fun w ↦ Algebra.IsIntegral.isIntegral w) hinj ⟨maximalIdeal B, inferInstance⟩
+  have hcomap : Q.asIdeal.comap (algebraMap B C) = maximalIdeal B :=
+    congrArg PrimeSpectrum.asIdeal hQ
+  let D : Subalgebra C L := Localization.subalgebra.ofField L Q.asIdeal.primeCompl
+    (Ideal.primeCompl_le_nonZeroDivisors Q.asIdeal)
+  have : IsLocalization.AtPrime D Q.asIdeal := Localization.subalgebra.isLocalization_ofField ..
+  have : IsDiscreteValuationRing D :=
+    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain C
+      (ne_bot_of_comap_eq_maximalIdeal _ hinj hcomap hB) D
+  refine ⟨D.restrictScalars B, ‹_›, inferInstanceAs (IsFractionRing D L), ?_⟩
+  rw [algebraMap_restrictScalars_eq, ← IsScalarTower.algebraMap_eq B C D]
+  exact isLocalHom_algebraMap_of_comap_eq_maximalIdeal D hcomap
+
+/-- Let `R` be a Noetherian local domain that is not a field, with field of fractions `K`, and `L/K`
+a finite extension. Then a discrete valuation ring with field of fractions `L` dominates `R`. -/
 private theorem exists_isDiscreteValuationRing_of_module_finite
     (R : Type*) [CommRing R] [IsDomain R] [IsNoetherianRing R] [IsLocalRing R]
     (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
@@ -188,83 +206,28 @@ private theorem exists_isDiscreteValuationRing_of_module_finite
     [Algebra R L] [IsScalarTower R K L] (hR : ¬ IsField R) :
     ∃ A : Subalgebra R L, IsDiscreteValuationRing A ∧ IsFractionRing A L ∧
       IsLocalHom (algebraMap R A) := by
-  -- Step 1 (00P8): a one-dimensional Noetherian local domain `B` with `R ⊆ B ⊆ K`.
   obtain ⟨R', hle, hnoeth, hdim, -⟩ := exists_localSubring_isNoetherian_ringKrullDim_eq_one R K hR
-  obtain ⟨hsub, hloc⟩ := LocalSubring.le_def.mp hle
-  have hRB : (algebraMap R K).range ≤ R'.toSubring := hsub
-  have : IsLocalRing ↥R'.toSubring := R'.isLocalRing
-  have : IsNoetherianRing ↥R'.toSubring := hnoeth
-  let algRB : Algebra R ↥R'.toSubring := algebraOfRange R'.toSubring hRB
-  have : IsScalarTower R ↥R'.toSubring K := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  let algBL : Algebra ↥R'.toSubring L :=
-    ((algebraMap K L).comp (algebraMap ↥R'.toSubring K)).toAlgebra
-  have : IsScalarTower ↥R'.toSubring K L := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower R ↥R'.toSubring L :=
-    IsScalarTower.of_algebraMap_eq fun r => IsScalarTower.algebraMap_apply R K L r
-  have : FaithfulSMul ↥R'.toSubring K :=
-    (faithfulSMul_iff_algebraMap_injective _ _).2 fun _ _ hab => Subtype.ext hab
-  have : IsFractionRing ↥R'.toSubring K := IsFractionRing.of_field _ _ fun z => by
+  obtain ⟨hRB, hloc⟩ := LocalSubring.le_def.mp hle
+  let B := R'.toSubring
+  have : IsLocalRing B := R'.isLocalRing
+  have : IsNoetherianRing B := hnoeth
+  let : Algebra R B := algebraOfRange B hRB
+  have : IsScalarTower R B K := .of_algebraMap_eq fun _ ↦ rfl
+  let : Algebra B L := ((algebraMap K L).comp (algebraMap B K)).toAlgebra
+  have : IsScalarTower B K L := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower R B L := .of_algebraMap_eq fun r ↦ IsScalarTower.algebraMap_apply R K L r
+  have : FaithfulSMul B K := (faithfulSMul_iff_algebraMap_injective _ _).2 Subtype.val_injective
+  have : IsFractionRing B K := IsFractionRing.of_field _ _ fun z ↦ by
     obtain ⟨a, b, -, hz⟩ := IsFractionRing.div_surjective (A := R) z
     exact ⟨⟨algebraMap R K a, hRB ⟨a, rfl⟩⟩, ⟨algebraMap R K b, hRB ⟨b, rfl⟩⟩, hz.symm⟩
-  have hlocRB : IsLocalHom (algebraMap R ↥R'.toSubring) :=
-    ⟨fun r hu => isUnit_of_isUnit_range R K r (hloc.map_nonunit _ hu)⟩
-  have hBnotField : ¬ IsField ↥R'.toSubring := fun h => by
-    rw [ringKrullDim_eq_zero_of_isField h] at hdim; simp at hdim
-  -- Step 2 (00PG): the integral closure `C` of `B` in `L` is a Dedekind domain.
-  set C : Subalgebra ↥R'.toSubring L := integralClosure ↥R'.toSubring L
-  have : IsFractionRing ↥C L := integralClosure.isFractionRing_of_finite_extension K L
-  have : IsDedekindDomain ↥C := isDedekindDomain_integralClosure ↥R'.toSubring K L hdim
-  -- Step 3 (00GQ): a prime `𝔮` of `C` lying over the maximal ideal of `B`.
-  have : FaithfulSMul ↥R'.toSubring L := .trans ↥R'.toSubring K L
-  have hinjBC : Function.Injective (algebraMap ↥R'.toSubring ↥C) :=
-    injective_algebraMap_of_isScalarTower _ _ L
-  obtain ⟨Q, hQ⟩ := integral_overring_surjective (algebraMap ↥R'.toSubring ↥C)
-    (fun w => Algebra.IsIntegral.isIntegral w) hinjBC
-    ⟨maximalIdeal ↥R'.toSubring, inferInstance⟩
-  have hcomap : Q.asIdeal.comap (algebraMap ↥R'.toSubring ↥C) = maximalIdeal ↥R'.toSubring :=
-    congrArg PrimeSpectrum.asIdeal hQ
-  have hQp : Q.asIdeal.IsPrime := Q.isPrime
-  have hQbot : Q.asIdeal ≠ ⊥ :=
-    ne_bot_of_comap_eq_maximalIdeal _ hinjBC hcomap hBnotField
-  -- Step 4 (00PD): the localization of `C` at `𝔮`.
-  set D : Subalgebra ↥C L :=
-    Localization.subalgebra.ofField L Q.asIdeal.primeCompl
-      (Ideal.primeCompl_le_nonZeroDivisors Q.asIdeal)
-  have hDloc : IsLocalization.AtPrime ↥D Q.asIdeal :=
-    Localization.subalgebra.isLocalization_ofField L Q.asIdeal.primeCompl
-      (Ideal.primeCompl_le_nonZeroDivisors Q.asIdeal)
-  have : IsDiscreteValuationRing ↥D :=
-    IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain ↥C hQbot ↥D
-  -- Domination: `𝔮` contracts to `𝔪_R`, so `R` maps locally into `C_𝔮`.
-  let algRC : Algebra R ↥C :=
-    ((algebraMap ↥R'.toSubring ↥C).comp (algebraMap R ↥R'.toSubring)).toAlgebra
-  have : IsScalarTower R ↥R'.toSubring ↥C := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower R ↥C L := IsScalarTower.of_algebraMap_eq fun r => by
-    rw [IsScalarTower.algebraMap_apply R ↥R'.toSubring L,
-      IsScalarTower.algebraMap_apply ↥R'.toSubring ↥C L]
-    rfl
-  have hcomapRC : Q.asIdeal.comap (algebraMap R ↥C) = maximalIdeal R := by
-    rw [show algebraMap R ↥C
-        = (algebraMap ↥R'.toSubring ↥C).comp (algebraMap R ↥R'.toSubring) from rfl,
-      ← Ideal.comap_comap, hcomap, maximalIdeal_comap]
-  have hlocRD : IsLocalHom (algebraMap R ↥D) :=
-    isLocalHom_algebraMap_of_comap_eq_maximalIdeal ↥D hcomapRC
-  refine ⟨Subalgebra.restrictScalars R D, inferInstanceAs (IsDiscreteValuationRing ↥D),
-    inferInstanceAs (IsFractionRing ↥D L), ?_⟩
-  rw [algebraMap_restrictScalars_eq, ← IsScalarTower.algebraMap_eq R ↥C ↥D]
-  exact hlocRD
+  obtain ⟨A, hA, hA', hA''⟩ := exists_isDiscreteValuationRing_of_ringKrullDim_eq_one B K L hdim
+  refine ⟨A.restrictScalars R, hA, hA', ?_⟩
+  rw [algebraMap_restrictScalars_eq]
+  exact ⟨fun r hu ↦ isUnit_of_isUnit_range R K r (hloc.map_nonunit _ (hA''.map_nonunit _ hu))⟩
 
-/-- **Stacks 00PH, after the choice of a transcendence basis.**  Let `R` be a Noetherian local
-domain which is not a field, let `F` be a field containing `R` faithfully, and let `L/F` be a
-finite extension.  Suppose `S` is a Noetherian `R`-subalgebra of `F` with fraction field `F`
-carrying a prime `𝔫` contracting to the maximal ideal of `R`.  Then there is an `R`-subalgebra
-of `L` which is a discrete valuation ring with fraction field `L` dominating `R`.
-
-Applied with `F = K(x₁, …, x_r)`, `S = R[x₁, …, x_r]` and `𝔫` the ideal generated by `𝔪_R` and
-the `xᵢ`, this reduces the theorem to the case of a finite extension. -/
-@[ega "II 7.1.2" "special case",
-  ega "II 7.1.7" "L/K a finite extension",
-  ega "IV 15.1.1.6" "partial"]
+/-- Let `R` be a local ring, `F` a field that contains it, and `S` a Noetherian ring with
+`R ⊆ S ⊆ F` and field of fractions `F` that has a prime over the maximal ideal of `R`. Let `L/F` be
+a finite extension. Then a discrete valuation ring with field of fractions `L` dominates `R`. -/
 private theorem exists_isDiscreteValuationRing_of_isPrime_comap
     (R : Type*) [CommRing R] [IsLocalRing R]
     (F : Type*) [Field F] [Algebra R F] [FaithfulSMul R F]
@@ -275,7 +238,6 @@ private theorem exists_isDiscreteValuationRing_of_isPrime_comap
     (hR : ¬ IsField R) :
     ∃ A : Subalgebra R L, IsDiscreteValuationRing A ∧ IsFractionRing A L ∧
       IsLocalHom (algebraMap R A) := by
-  -- `D = S_𝔫`, a Noetherian local domain with fraction field `F` dominating `R`.
   set D : Subalgebra ↥S F :=
     Localization.subalgebra.ofField F 𝔫.primeCompl
       (Ideal.primeCompl_le_nonZeroDivisors 𝔫)
@@ -288,78 +250,63 @@ private theorem exists_isDiscreteValuationRing_of_isPrime_comap
     isLocalHom_algebraMap_of_comap_eq_maximalIdeal ↥D h𝔫
   have hinjRD : Function.Injective (algebraMap R ↥D) :=
     injective_algebraMap_of_isScalarTower R _ F
-  have hDnotField : ¬ IsField ↥D := fun hfield =>
+  have hDnotField : ¬ IsField ↥D := fun hfield ↦
     ne_bot_of_comap_eq_maximalIdeal _ hinjRD (maximalIdeal_comap _) hR
       (IsLocalRing.isField_iff_maximalIdeal_eq.1 hfield)
-  -- Apply the finite case over `D ⊆ F`.
   obtain ⟨A, hA1, hA2, hA3⟩ :=
     exists_isDiscreteValuationRing_of_module_finite ↥D F L hDnotField
   refine ⟨Subalgebra.restrictScalars R A, hA1, hA2, ?_⟩
   rw [algebraMap_restrictScalars_eq]
-  exact ⟨fun r hu => hlocRD.map_nonunit r (hA3.map_nonunit _ hu)⟩
+  exact ⟨fun r hu ↦ hlocRD.map_nonunit r (hA3.map_nonunit _ hu)⟩
 
-/-- **Stacks 00PH.** Let `R` be a Noetherian local domain with fraction field `K` which is not a
-field, and let `L/K` be a finitely generated field extension. Then there is an `R`-subalgebra `A`
-of `L` which is a discrete valuation ring with fraction field `L` and which dominates `R`, the
-last condition being `IsLocalHom (algebraMap R ↥A)`, that is `𝔪_A ∩ R = 𝔪_R`. -/
-@[stacks 00PH "`A` is produced as a `Subalgebra R L`, so that both inclusions are `algebraMap`s
-and domination is `IsLocalHom (algebraMap R ↥A)`. `L/K` finitely generated as a field extension
-is `Algebra.EssFiniteType K L`, by `IntermediateField.fg_top_iff`.",
+/-- Let `y` be algebraically independent over a local ring `R`. Then some prime of `R[y]` lies over
+the maximal ideal of `R`. -/
+private theorem exists_isPrime_comap_eq_maximalIdeal_of_algebraicIndependent {R F ι : Type*}
+    [CommRing R] [IsLocalRing R] [CommRing F] [Algebra R F] {y : ι → F}
+    (hy : AlgebraicIndependent R y) :
+    ∃ 𝔫 : Ideal (Algebra.adjoin R (Set.range y)), 𝔫.IsPrime ∧
+      𝔫.comap (algebraMap R _) = maximalIdeal R := by
+  let φ : Algebra.adjoin R (Set.range y) →ₐ[R] ResidueField R :=
+    (MvPolynomial.aeval 0).comp (hy.aevalEquiv.symm : _ →ₐ[R] MvPolynomial ι R)
+  refine ⟨RingHom.ker φ, RingHom.ker_isPrime _, ?_⟩
+  ext r
+  simp only [Ideal.mem_comap, RingHom.mem_ker, φ.commutes]
+  exact Ideal.Quotient.eq_zero_iff_mem
+
+/-- Let `R` be a Noetherian local domain that is not a field, with field of fractions `K`, and `L/K`
+a finitely generated field extension. Then there is a discrete valuation ring `R ⊆ A ⊆ L` with field
+of fractions `L` that dominates `R`. -/
+@[stacks 00PH,
   ega "II 7.1.7",
   ega "IV 15.1.1.6" "DVR dom. A, frac field K",
   ega "II 7.1.2" "special case"]
-public theorem _root_.exists_isDiscreteValuationRing_isFractionRing_of_not_isField
+theorem _root_.exists_isDiscreteValuationRing_isFractionRing_of_not_isField
     {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R] [IsLocalRing R]
     (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
     {L : Type*} [Field L] [Algebra K L] [Algebra.EssFiniteType K L]
     [Algebra R L] [IsScalarTower R K L] (hR : ¬ IsField R) :
     ∃ A : Subalgebra R L, IsDiscreteValuationRing A ∧ IsFractionRing A L ∧
       IsLocalHom (algebraMap R A) := by
-  classical
-  -- A finite transcendence basis of `L/K`, and the intermediate field `F = K(x)` it generates.
   obtain ⟨s, hs⟩ := exists_finset_isTranscendenceBasis K L
-  set x : ↥s → L := ((↑) : ↥s → L)
-  set F : IntermediateField K L := IntermediateField.adjoin K (Set.range x)
-  have : Algebra.IsAlgebraic ↥F L := hs.isAlgebraic_field
-  have : Algebra.EssFiniteType ↥F L := Algebra.EssFiniteType.of_comp K ↥F L
-  have : FiniteDimensional ↥F L := Algebra.finite_of_essFiniteType_of_isAlgebraic
-  let algRF : Algebra R ↥F := ((algebraMap K ↥F).comp (algebraMap R K)).toAlgebra
-  have : IsScalarTower R K ↥F := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower R ↥F L := IsScalarTower.of_algebraMap_eq fun r => by
-    rw [IsScalarTower.algebraMap_apply R K L r]; rfl
-  have : FaithfulSMul R ↥F := .trans R K ↥F
-  -- The transcendence basis, viewed inside `F`, and `S = R[x] ⊆ F`.
-  set y : ↥s → ↥F := fun i => ⟨x i, IntermediateField.subset_adjoin K _ ⟨i, rfl⟩⟩
-  have hyx : (F.val : ↥F →ₐ[K] L) ∘ y = x := rfl
-  have hindR : AlgebraicIndependent R y :=
-    (AlgebraicIndependent.of_comp (F.val : ↥F →ₐ[K] L) (by rw [hyx]; exact hs.1)).restrictScalars
-      (IsFractionRing.injective R K)
-  set S : Subalgebra R ↥F := Algebra.adjoin R (Set.range y)
-  set e : MvPolynomial ↥s R ≃ₐ[R] ↥S := hindR.aevalEquiv with he
-  have : IsNoetherianRing ↥S := isNoetherianRing_of_ringEquiv _ e.toRingEquiv
-  have : IsFractionRing ↥S ↥F := isFractionRing_adjoin R K
-    (adjoin_eq_top_of_image (by rw [← Set.range_comp, hyx]))
-  -- The maximal ideal `𝔫` of `S` generated by `𝔪_R` and the `xᵢ`, as the kernel of
-  -- evaluation at `0` into the residue field of `R`.
-  set φ : ↥S →ₐ[R] ResidueField R :=
-    (MvPolynomial.aeval fun _ : ↥s => (0 : ResidueField R)).comp (e.symm : ↥S →ₐ[R] _) with hφ
-  have hφsurj : Function.Surjective φ := by
-    intro c
-    obtain ⟨r, hr⟩ := Ideal.Quotient.mk_surjective (I := maximalIdeal R) c
-    refine ⟨e (MvPolynomial.C r), ?_⟩
-    rw [hφ]
-    simp only [AlgHom.coe_comp, Function.comp_apply, AlgEquiv.coe_toAlgHom,
-      AlgEquiv.symm_apply_apply, MvPolynomial.aeval_C]
-    exact hr
-  have hnprime : (RingHom.ker φ).IsPrime := (RingHom.ker_isMaximal_of_surjective φ hφsurj).isPrime
-  have hnR : (RingHom.ker φ).comap (algebraMap R ↥S) = maximalIdeal R := by
-    ext r
-    simp only [Ideal.mem_comap, RingHom.mem_ker, φ.commutes]
-    exact Ideal.Quotient.eq_zero_iff_mem
-  exact exists_isDiscreteValuationRing_of_isPrime_comap R ↥F L S (RingHom.ker φ) hnR hR
+  let F : IntermediateField K L := IntermediateField.adjoin K (Set.range ((↑) : s → L))
+  have : Algebra.IsAlgebraic F L := hs.isAlgebraic_field
+  have : Algebra.EssFiniteType F L := .of_comp K F L
+  have : FiniteDimensional F L := Algebra.finite_of_essFiniteType_of_isAlgebraic
+  let : Algebra R F := ((algebraMap K F).comp (algebraMap R K)).toAlgebra
+  have : IsScalarTower R K F := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower R F L := .of_algebraMap_eq fun r ↦ by
+    exact IsScalarTower.algebraMap_apply R K L r
+  have : FaithfulSMul R F := .trans R K F
+  -- the transcendence basis, viewed inside `F`
+  let y : s → F := fun i ↦ ⟨i, IntermediateField.subset_adjoin K _ ⟨i, rfl⟩⟩
+  have hF : F.val ∘ y = ((↑) : s → L) := rfl
+  have hy : AlgebraicIndependent R y :=
+    (AlgebraicIndependent.of_comp F.val (hF ▸ hs.1)).restrictScalars (IsFractionRing.injective R K)
+  have : IsNoetherianRing (Algebra.adjoin R (Set.range y)) :=
+    isNoetherianRing_of_ringEquiv _ hy.aevalEquiv.toRingEquiv
+  have : IsFractionRing (Algebra.adjoin R (Set.range y)) F := isFractionRing_adjoin R K
+    (adjoin_eq_top_of_image (by rw [← Set.range_comp, hF]))
+  obtain ⟨𝔫, _, h𝔫⟩ := exists_isPrime_comap_eq_maximalIdeal_of_algebraicIndependent hy
+  exact exists_isDiscreteValuationRing_of_isPrime_comap R F L _ 𝔫 h𝔫 hR
 
 end DCAG.DiscreteValuationRing.Existence
-
-@[expose] public section
-
-end

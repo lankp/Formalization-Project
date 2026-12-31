@@ -2,47 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/QuasiFinite/Descent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Finiteness.Descent
-public import Mathlib.RingTheory.QuasiFinite.Basic
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 public import Mathlib.RingTheory.RingHom.QuasiFinite
 
 /-!
-# Descent of quasi-finiteness along faithfully flat ring maps
-
-Let `R → T` be a faithfully flat ring map and let `S` be an `R`-algebra. This file shows that if
-`T ⊗[R] S` is quasi-finite over `T`, then `S` is quasi-finite over `R`, and deduces the
-corresponding `RingHom.CodescendsAlong` statement.
-
-This completes the family of descent results of `Mathlib/RingTheory/Finiteness/Descent.lean` (for
-`Module.Finite`, `Algebra.FiniteType` and `Algebra.FinitePresentation`) and of
-`Mathlib/RingTheory/Etale/Descent.lean` (for smooth, unramified and étale algebras), from which
-`Algebra.QuasiFinite` is absent.
+# Descent of quasi-finiteness
 
 ## Main results
 
-* `Algebra.QuasiFinite.of_quasiFinite_tensorProduct_of_faithfullyFlat`: quasi-finiteness of
-  algebras descends along faithfully flat base change.
-* `RingHom.QuasiFinite.codescendsAlong_faithfullyFlat`: the same statement in the form
-  `RingHom.CodescendsAlong RingHom.QuasiFinite RingHom.FaithfullyFlat`, which is the shape
-  consumed by `AlgebraicGeometry.HasRingHomProperty.descendsAlong_flat`.
-
-## Implementation notes
-
-`Algebra.QuasiFinite R S` asks that the fibre `κ(p) ⊗[R] S` be a finite `κ(p)`-module for every
-prime `p` of `R`. Since `R → T` is faithfully flat, every such `p` is of the form `q.under R` for
-a prime `q` of `T` (`Ideal.exists_isPrime_liesOver_of_faithfullyFlat`), and the fibre of
-`T ⊗[R] S` at `q` is `κ(q) ⊗[κ(p)] (κ(p) ⊗[R] S)`; this is the identification already used in
-the proof of `Algebra.QuasiFinite.baseChange`, and it is assembled from
-`Algebra.TensorProduct.cancelBaseChange` on both sides. The `κ(p)`-algebra structure on `κ(q)` is
-the one induced by `Localization.AtPrime.algebraOfLiesOver`, which is deliberately not an instance
-in Mathlib and so has to be introduced by hand. Faithful flatness of `κ(p) → κ(q)` is automatic,
-`κ(q)` being a nontrivial module over a field, so
-`Module.Finite.of_finite_tensorProduct_of_faithfullyFlat` applies.
+* `Algebra.QuasiFinite.of_quasiFinite_tensorProduct_of_faithfullyFlat`: quasi-finiteness of algebras
+  descends along faithfully flat base change.
+* `RingHom.QuasiFinite.codescendsAlong_faithfullyFlat`: the same for ring homomorphisms.
 
 ## References
 
@@ -74,13 +48,10 @@ lemma Algebra.QuasiFinite.of_quasiFinite_tensorProduct_of_faithfullyFlat
     .of_surjective e.toLinearMap e.surjective
   exact Module.Finite.of_finite_tensorProduct_of_faithfullyFlat q.ResidueField
 
-/-- Quasi-finiteness of ring homomorphisms codescends along faithfully flat ring maps: if
-`R → T` is faithfully flat and `T → T ⊗[R] S` is quasi-finite, then `R → S` is quasi-finite. -/
+/-- Quasi-finiteness of ring homomorphisms codescends along faithfully flat ring maps. -/
 lemma RingHom.QuasiFinite.codescendsAlong_faithfullyFlat :
     RingHom.CodescendsAlong RingHom.QuasiFinite RingHom.FaithfullyFlat := by
   refine .mk _ RingHom.QuasiFinite.respectsIso fun R S T _ _ _ _ _ h h' ↦ ?_
   rw [RingHom.quasiFinite_algebraMap] at h' ⊢
   rw [RingHom.faithfullyFlat_algebraMap_iff] at h
   exact .of_quasiFinite_tensorProduct_of_faithfullyFlat S
-
-end

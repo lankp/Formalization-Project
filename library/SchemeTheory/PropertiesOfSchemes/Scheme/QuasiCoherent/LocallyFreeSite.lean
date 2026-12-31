@@ -2,86 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherent/LocallyFreeSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.RankLocalGenerators
 
 /-!
-# Local freeness: trivialising restrictions versus local generators
+# Locally free modules by restriction and by local generators
 
-There are two ways to say that a sheaf of modules on a scheme `X` is locally free, and the
-library contains both.
-
-* `AlgebraicGeometry.Scheme.Modules.IsLocallyFree` and its finite and fixed-rank refinements ask
-  that every point have an open neighbourhood `U` on which the *restriction*
-  `F.restrict U.ι : U.toScheme.Modules` is isomorphic to a free sheaf.
-* `CategoryTheory.SheafOfModules.IsLocallyFree` and
-  `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, which are the definitions of Stacks Tag
-  01C6, ask for a `CategoryTheory.SheafOfModules.LocalGeneratorsData`: a family of opens covering
-  the terminal object of the Zariski site together with generating sections of each `F.over U`, a
-  sheaf of modules on the *slice site* `Over U`, whose evaluation maps are isomorphisms.
-
-This file proves the two agree. The comparison is
-`AlgebraicGeometry.Scheme.Modules.overEquiv`, which identifies sheaves of modules on the slice
-site `Over U` with sheaves of modules on the open subscheme `U`; it carries `F.over U` to
-`F.restrict U.ι` by `AlgebraicGeometry.Scheme.Modules.overFunctorEquiv` and it carries free
-sheaves to free sheaves of the same index because it is an equivalence, hence preserves the
-coproducts that define them.
+A module `F` on a scheme `X` can be called finite locally free in two ways: every point has an open
+neighbourhood `U` such that `F|_U` is isomorphic to a finite free module
+(`AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFree`), or `F` has local generators over a cover
+of the site that are bases (`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, [Stacks, Tag
+01C6]). The two agree.
 
 ## Main definitions
 
-* `DCAG.Modules.freeOverEquivIso` is the identification of free sheaves across `overEquiv`.
-* `DCAG.Modules.restrictIsoFree` and `DCAG.Modules.freeIsoOver` convert a trivialisation of
-  `F.over U` into one of `F.restrict U.ι` and back.
-* `DCAG.Modules.localGeneratorsDataOfFreeIsoFamily` packages a trivialising cover whose index
-  types vary from member to member as `LocalGeneratorsData`.
+* `DCAG.Modules.restrictIsoFree` and `DCAG.Modules.freeIsoOver`: a trivialization of `F` over the
+  localized site `Over U` gives one of `F|_U`, and conversely.
+* `DCAG.Modules.localGeneratorsDataOfFreeIsoFamily`: the local generators given by trivializations
+  on a cover.
 
 ## Main results
 
-* `DCAG.Modules.isLocallyFree_of_free_iso_family` and
-  `DCAG.Modules.isFiniteLocallyFree_of_free_iso_family` recognise local freeness from such a
-  cover.
-* `DCAG.Modules.isLocallyFree_iff_localGenerators`,
-  `DCAG.Modules.isFiniteLocallyFree_iff_localGenerators` and
-  `DCAG.Modules.isFiniteLocallyFreeOfRank_iff_localGenerators` are the three comparisons.
-* `DCAG.Modules.tilde_isLocallyFree_iff_module`,
-  `DCAG.Modules.tilde_isFiniteLocallyFree_iff_module` and
-  `DCAG.Modules.tilde_isFiniteLocallyFreeOfRank_iff_module` are Stacks Tag 05JM stated with the
-  Tag 01C6 definition of local freeness.
-
-## Implementation notes
-
-The family versions of the recognition lemmas generalise
-`DCAG.SheafOfModules.localGeneratorsDataOfFreeIso` and
-`DCAG.SheafOfModules.isFiniteLocallyFree_of_free_iso`, which fix one index type `A` for the
-whole cover, to covers whose index type varies from point to point. They are term proofs: the
-field `LocalGeneratorsData.IsLocallyFreeData.isIso` binds its index at the type
-`(localGeneratorsDataOfFreeIsoFamily Y hY h).I`, so the application of
-`DCAG.SheafOfModules.isIso_generatingSections_ofEpi` has to be checked at default
-transparency.
-
-Those recognition lemmas are stated on a bare site, with binders literally of the form
-`SheafOfModules.{u} R`, and only then applied at `X.Modules`. This is not a stylistic choice.
-`AlgebraicGeometry.Scheme.Modules` is a `def` for `SheafOfModules.{u} X.ringCatSheaf` and is not
-reducible, so elaborating `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F` for
-`F : X.Modules` cannot read the universe parameters off `F` and silently defaults them to `0`.
-At the scheme level the universe arguments therefore have to be written out --- both on the
-predicates, as `.{u, u, u}`, and on each application of a recognition lemma --- and the
-recognition lemmas themselves have to live where no such annotation is needed.
-
-For the same reason `freeOverEquivIso` supplies the hypothesis of
-`CategoryTheory.SheafOfModules.mapFreeIso` by explicit application rather than by instance
-search: `(Scheme.Modules.overEquiv U).functor` is a left adjoint, so it preserves the relevant
-coproducts, but the instance is about `SheafOfModules` while the functor's codomain is
-`Scheme.Modules`, and typeclass resolution unfolds at reducible transparency only. Mathlib's own
-`TopologicalSpace.Opens.sheafOfModulesEquivOver` is proved with
-`backward.isDefEq.respectTransparency` disabled for this reason; no such option is needed here,
-because the only place it bites is this one instance argument, and `Iso.refl` already identifies
-the slice site's unit module with that of `U` at default transparency.
+* `DCAG.Modules.isFiniteLocallyFree_iff_localGenerators` and
+  `DCAG.Modules.isFiniteLocallyFreeOfRank_iff_localGenerators`: the two notions agree.
+* `DCAG.Modules.tilde_isFiniteLocallyFreeOfRank_iff_module`: the sheaf associated to an `R`-module
+  `M` is finite locally free of rank `r` if and only if `M` is ([Stacks, Tag 05JM]).
 
 ## References
 
@@ -103,8 +53,8 @@ variable {C : Type u₁} [Category.{v} C] {J : GrothendieckTopology C} {R : Shea
   [∀ X, HasWeakSheafify (J.over X) AddCommGrpCat.{u}]
   [∀ X, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The local generators data of a sheaf of modules trivialised over a cover of the terminal
-object by free sheaves whose index types are allowed to depend on the member of the cover. -/
+/-- The local generators given by isomorphisms with free sheaves on a cover, whose index types
+depend on the member of the cover. -/
 noncomputable def localGeneratorsDataOfFreeIsoFamily {M : SheafOfModules.{u} R} {I : Type u₁}
     {A : I → Type u} (Y : I → C) (hY : J.CoversTop Y)
     (h : ∀ i, SheafOfModules.free.{u} (A i) ≅ M.over (Y i)) :
@@ -115,8 +65,8 @@ noncomputable def localGeneratorsDataOfFreeIsoFamily {M : SheafOfModules.{u} R} 
   generators i :=
     (SheafOfModules.free.generatingSections (R := R.over (Y i)) (A i)).ofEpi (h i).hom
 
-/-- A sheaf of modules trivialised over a cover of the terminal object by free sheaves on finite
-index types, allowed to vary over the cover, is finite locally free. -/
+/-- A sheaf of modules isomorphic to a finite free sheaf on each member of a cover is finite locally
+free. -/
 theorem isFiniteLocallyFree_of_free_iso_family {M : SheafOfModules.{u} R} {I : Type u₁}
     {A : I → Type u} (hA : ∀ i, Finite (A i)) (Y : I → C) (hY : J.CoversTop Y)
     (h : ∀ i, SheafOfModules.free.{u} (A i) ≅ M.over (Y i)) :
@@ -131,9 +81,8 @@ section Scheme
 
 variable {X : Scheme.{u}}
 
-/-- `AlgebraicGeometry.Scheme.Modules.overEquiv U` carries the free sheaf of modules on the slice
-site `Over U` to the free sheaf of modules on the open subscheme `U`, with the same index
-type. -/
+/-- The equivalence `AlgebraicGeometry.Scheme.Modules.overEquiv U` carries free sheaves to free
+sheaves on the same index type. -/
 noncomputable def freeOverEquivIso (U : X.Opens) (I : Type u) :
     SheafOfModules.free (R := (U : Scheme.{u}).ringCatSheaf) I ≅
       (Scheme.Modules.overEquiv U).functor.obj
@@ -143,17 +92,16 @@ noncomputable def freeOverEquivIso (U : X.Opens) (I : Type u) :
     Functor.instPreservesColimitsOfShapeOfIsLeftAdjoint.{u, u, u, u + 1, u, u + 1} F
   @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _ F I h (Iso.refl _)
 
-/-- A trivialisation of `F.over U`, the module `F` seen on the slice site over an open `U`, as a
-trivialisation of the restriction `F.restrict U.ι` to the open subscheme `U`. -/
+/-- A trivialization of `F` over the localized site `Over U` gives a trivialization of the
+restriction of `F` to the open subscheme `U`. -/
 noncomputable def restrictIsoFree (U : X.Opens) (F : X.Modules) (I : Type u)
     (e : SheafOfModules.free (R := X.ringCatSheaf.over U) I ≅ F.over U) :
     F.restrict (Scheme.Opens.ι U) ≅ SheafOfModules.free (R := (U : Scheme.{u}).ringCatSheaf) I :=
   (freeOverEquivIso U I ≪≫ (Scheme.Modules.overEquiv U).functor.mapIso e ≪≫
     (Scheme.Modules.overFunctorEquiv U).app F).symm
 
-/-- A trivialisation of the restriction `F.restrict U.ι` to an open subscheme `U`, as a
-trivialisation of `F.over U` on the slice site over `U`. The two are related by the fully
-faithful functor of `AlgebraicGeometry.Scheme.Modules.overEquiv U`. -/
+/-- A trivialization of the restriction of `F` to the open subscheme `U` gives a trivialization of
+`F` over the localized site `Over U`. -/
 noncomputable def freeIsoOver (U : X.Opens) (F : X.Modules) (I : Type u)
     (e : F.restrict (Scheme.Opens.ι U) ≅
       SheafOfModules.free (R := (U : Scheme.{u}).ringCatSheaf) I) :
@@ -161,8 +109,8 @@ noncomputable def freeIsoOver (U : X.Opens) (F : X.Modules) (I : Type u)
   (Scheme.Modules.overEquiv U).functor.preimageIso
     ((freeOverEquivIso U I).symm ≪≫ e.symm ≪≫ ((Scheme.Modules.overFunctorEquiv U).app F).symm)
 
-/-- A family of opens of `X` containing their own index point covers the terminal object of the
-Zariski site of `X`. -/
+/-- A family of opens indexed by the points of `X`, each containing its index, covers the final
+object of the Zariski site. -/
 theorem coversTop_of_mem {U : ↥X → X.Opens} (hU : ∀ x, x ∈ U x) :
     (Opens.grothendieckTopology ↥X).CoversTop U := by
   rw [Opens.coversTop_iff, IsOpenCover, eq_top_iff]
@@ -170,9 +118,8 @@ theorem coversTop_of_mem {U : ↥X → X.Opens} (hU : ∀ x, x ∈ U x) :
   simp only [Opens.mem_iSup]
   exact ⟨x, hU x⟩
 
-/-- For local generators data with invertible evaluation maps, every point lies in a member
-`q.X i` of the cover on which the restriction of the module is isomorphic to the free sheaf on
-the index type of the generators. -/
+/-- If `F` has local generators that are bases, then every point lies in a member of the cover on
+which `F` is free. -/
 theorem exists_restrict_iso_free (F : X.Modules)
     (q : SheafOfModules.LocalGeneratorsData.{u} F) (hq : q.IsLocallyFreeData) (x : ↥X) :
     ∃ i : q.I, x ∈ q.X i ∧ Nonempty (F.restrict (Scheme.Opens.ι (q.X i)) ≅
@@ -185,7 +132,8 @@ theorem exists_restrict_iso_free (F : X.Modules)
   exact ⟨i, hi, ⟨restrictIsoFree (q.X i) F (q.generators i).I
     (@asIso _ _ _ _ (q.generators i).π (hq.isIso i))⟩⟩
 
-/-- The two notions of finite local freeness of a sheaf of modules on a scheme agree. -/
+/-- A module on a scheme is finite locally free if and only if it has finite local generators that
+are bases. -/
 theorem isFiniteLocallyFree_iff_localGenerators (F : X.Modules) :
     F.IsFiniteLocallyFree ↔
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F := by
@@ -198,8 +146,8 @@ theorem isFiniteLocallyFree_iff_localGenerators (F : X.Modules) :
     obtain ⟨i, hi, he⟩ := exists_restrict_iso_free F q hfree x
     exact ⟨q.X i, hi, (q.generators i).I, (hfin.isFiniteType i).finite, he⟩
 
-/-- The two notions of finite local freeness of rank `r` of a sheaf of modules on a scheme
-agree. -/
+/-- A module on a scheme is finite locally free of rank `r` if and only if it has local generators
+that are bases of `r` elements. -/
 theorem isFiniteLocallyFreeOfRank_iff_localGenerators (F : X.Modules) (r : ℕ) :
     F.IsFiniteLocallyFreeOfRank r ↔
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F r := by
@@ -220,19 +168,16 @@ section Tilde
 
 variable (R : Type u) [CommRing R] (M : Type u) [AddCommGroup M] [Module R M]
 
-/-- The sheaf `M̃` associated to an `R`-module `M` is a finite locally free `𝒪_X`-module of rank
-`r` on `X = Spec R`, in the sense of Stacks Tag 01C6, if and only if `M` is a finite locally free
-`R`-module of rank `r`. -/
+/-- The sheaf associated to an `R`-module `M` on `Spec R` is finite locally free of rank `r` if and
+only if `M` is ([Stacks, Tag 05JM]). -/
 @[stacks 05JM "finite locally free of rank r"]
 theorem tilde_isFiniteLocallyFreeOfRank_iff_module (r : ℕ) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         (tilde (R := CommRingCat.of R) (ModuleCat.of R M)) r ↔
       Module.IsFiniteLocallyFreeOfRank R M r :=
   (isFiniteLocallyFreeOfRank_iff_localGenerators _ r).symm.trans
-    (_root_.tilde_isFiniteLocallyFreeOfRank_iff R M r)
+    (_root_.AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff R M r)
 
 end Tilde
 
 end DCAG.Modules
-
-end

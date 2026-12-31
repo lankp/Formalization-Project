@@ -2,37 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatUntensoredBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatPushforwardBaseChange
-public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADerivedUnit
-public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SheafyTraceGlobalHom
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SingleDegreeRankOpen
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SheafyTraceGlobalHom
+public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADerivedUnit
+public import Preliminaries.CohomologyOnSites.DerivedTensor.CanonicalBifunctorComparison
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 
 /-!
-# Homology sheaves of a module placed in degree zero
+# Modules placed in degree zero
 
-Auxiliary results for the untensored base change of `Rf_*ℱ` along a cartesian square, the
-base-change half of [Stacks, Tag 0B91] (2), which is
-`AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.baseChangeDerivedPushforward`: a
-quasi-coherent module placed in degree zero has quasi-coherent homology sheaves, quasi-coherence
-of the homology sheaves transports along isomorphisms, and the ordinary pullback of a module
-placed in degree zero is the pullback of the module placed in degree zero.
+## Main definitions
+
+* `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.pullbackComplexSingleIso`: pullback commutes
+  with placing a module in degree zero.
 
 ## Main results
 
-* `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.isQuasicoherent_homology_singleFunctor`
-* `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.isQuasicoherent_homology_of_iso`
-* `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.pullbackComplexSingleIso`
-
-## References
-
-* [Stacks Project, Tag 0B91](https://stacks.math.columbia.edu/tag/0B91)
-* [Stacks Project, Tag 0A1D](https://stacks.math.columbia.edu/tag/0A1D)
-* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
+* `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.isQuasicoherent_homology_singleFunctor`: a
+  quasi-coherent module placed in degree zero has quasi-coherent cohomology.
+* `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.isQuasicoherent_homology_of_iso`:
+  quasi-coherence of the cohomology is invariant under isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -49,7 +46,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
-/-- **A quasi-coherent module placed in degree zero has quasi-coherent homology sheaves.** -/
+/-- A quasi-coherent module placed in degree zero has quasi-coherent cohomology sheaves. -/
 theorem isQuasicoherent_homology_singleFunctor {X : Scheme.{u}} (M : X.Modules)
     (hM : M.IsQuasicoherent) (n : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules n).obj
@@ -61,7 +58,7 @@ theorem isQuasicoherent_homology_singleFunctor {X : Scheme.{u}} (M : X.Modules)
   · exact DCAG.Duality.isQuasicoherent_of_isZero _
       (Scheme.Modules.isZero_homologyFunctor_singleFunctor_obj M hn)
 
-/-- Quasi-coherence of the homology sheaves transports along an isomorphism in the derived
+/-- Quasi-coherence of the cohomology sheaves is invariant under isomorphism in the derived
 category. -/
 theorem isQuasicoherent_homology_of_iso {X : Scheme.{u}} {A B : DerivedCategory X.Modules}
     (e : A ≅ B) (h : ∀ n : ℤ, ((DerivedCategory.homologyFunctor X.Modules n).obj B).IsQuasicoherent)
@@ -69,10 +66,11 @@ theorem isQuasicoherent_homology_of_iso {X : Scheme.{u}} {A B : DerivedCategory 
   (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     ((DerivedCategory.homologyFunctor X.Modules n).mapIso e).symm (h n)
 
-/-- The ordinary pullback of a module placed in degree zero is the pullback of the module placed
-in degree zero. -/
+/-- The termwise pullback of a module placed in degree zero is its pullback placed in degree zero.
+-/
 def pullbackComplexSingleIso {X X' : Scheme.{u}} (g' : X' ⟶ X) (M : X.Modules) :
-    DerivedCategory.Q.obj ((pullbackComplex g'.toLRSHom.toShHom).obj (singleDegreeComplex M)) ≅
+    (DerivedCategory.Q (C := X'.Modules)).obj
+        ((pullbackComplex g'.toLRSHom.toShHom).obj (singleDegreeComplex M)) ≅
       (DerivedCategory.singleFunctor X'.Modules 0).obj ((Scheme.Modules.pullback g').obj M) :=
   DerivedCategory.Q.mapIso
       ((HomologicalComplex.singleMapHomologicalComplex
@@ -80,5 +78,3 @@ def pullbackComplexSingleIso {X X' : Scheme.{u}} (g' : X' ⟶ X) (M : X.Modules)
     ((DerivedCategory.singleFunctorIsoCompQ X'.Modules 0).app _).symm
 
 end AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
-
-end

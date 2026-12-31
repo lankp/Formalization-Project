@@ -2,26 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteIntersection/FieldGlobalToRingMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
 public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
 public import Preliminaries.MoreOnAlgebra.Localization
 
 /-!
-# From a global complete intersection over a field to a local complete intersection ring map
-
-A global complete intersection over a field `k` (Definition 00S9 (1), in the spelling
-`IsGlobalCompleteIntersectionOver` of Section 10.136) is a `k`-algebra `C` presented as
-`C = k[x_1, …, x_n]/(f_1, …, f_c)` with `dim C + c = n`. A relative global complete intersection
-(Definition 00SP) is a ring map `R → S` with a presentation `S = R[x_1, …, x_n]/(f_1, …, f_c)`
-all of whose nonempty fibres have dimension `n - c`. A local complete intersection ring map
-(Definition 07D0) is a ring map of finite type one of whose polynomial presentations has
-Koszul-regular kernel.
-
-Over a field the first notion is a special case of the second, and the second implies the third.
+# Global complete intersections over a field and ring maps
 
 ## Main results
 
@@ -29,13 +20,6 @@ Over a field the first notion is a special case of the second, and the second im
   complete intersection over a field `k` is a relative global complete intersection over `k`.
 * `RingHom.IsLocalCompleteIntersection.of_isRelativeGlobalCompleteIntersection`: the structure map
   of a relative global complete intersection is a local complete intersection ring map.
-
-## References
-
-* [Stacks 00S9](https://stacks.math.columbia.edu/tag/00S9), Definition 10.135.1
-* [Stacks 00SP](https://stacks.math.columbia.edu/tag/00SP), Definition 10.136.5
-* [Stacks 07D0](https://stacks.math.columbia.edu/tag/07D0), Definition 10.137.1
-* [Stacks 07D2](https://stacks.math.columbia.edu/tag/07D2), Lemma 10.137.3
 -/
 
 @[expose] public section
@@ -116,5 +100,3 @@ theorem RingHom.IsLocalCompleteIntersection.of_isRelativeGlobalCompleteIntersect
   rw [← P.ker_eq_ker_aeval_val, ← P.span_range_relation_eq_ker]
   exact isKoszulRegularIdeal_span_range P.relation
     (RingHom.isKoszulRegular_relation_of_isRelativeGlobalCompleteIntersection P hP)
-
-end

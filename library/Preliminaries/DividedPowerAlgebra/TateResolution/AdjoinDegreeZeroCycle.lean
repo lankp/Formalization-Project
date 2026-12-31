@@ -63,7 +63,7 @@ section Coefficients
 -/
 theorem isDifferentialGradedAlgebra_adjoinOne [IsStrictlyGradedComm 𝒜] {z : A} (hz : z ∈ 𝒜 0) :
     IsDifferentialGradedAlgebra (grade 𝒜 1) (oddExtensionDifferential 𝒜 dA 1 z) :=
-  oddExtensionDifferential_isDGA 𝒜 dA 1 one_pos odd_one z hz
+  oddExtensionDifferential_isDGA 𝒜 dA one_pos odd_one hz
     (IsDifferentialGradedAlgebra.d_grade_zero (𝒜 := 𝒜) (d := dA) hz)
 
 end Coefficients

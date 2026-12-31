@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsPairedSplitting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -176,7 +176,7 @@ theorem isInvertibleModule_factorModule_pairingTensor (n : ℤ) :
     let eq : E.Corner n (op W') ≃
         {a : (X.O.obj.obj (op W') : Type u) // X.O.obj.map g'.op (A.f n) * a = a} :=
       { toFun := fun c => ⟨c.1, hval ▸ E.mem_corner n c⟩
-        invFun := fun a => ⟨a.1, (DCAG.Cohomology.InvertibleDerived.mem_corner_iff_of_comm
+        invFun := fun a => ⟨a.1, (IsIdempotentElem.mem_corner_iff_mul_left
           (E.idem n (op W'))).mpr (by rw [hval]; exact a.2)⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }

@@ -2,37 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/DirectLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Colimit.Ring
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.RingTheory.Flat.Basic
 
 /-!
 # Flatness and directed colimits
 
-Let `{R_i, φ_{ii'}}` be a system of commutative rings over a directed set `I`, and let
-`R = colim_i R_i` be its direct limit.
+Let `R` be the colimit of a directed system of commutative rings `R_i`.
 
-1. If `M` is an `R`-module which is flat as an `R_i`-module for every `i`, via the
-   structure map `R_i → R`, then `M` is flat as an `R`-module.
-2. For each `i` let `M_i` be a flat `R_i`-module, and for `i ≤ i'` let
-   `f_{ii'} : M_i → M_{i'}` be a `φ_{ii'}`-semilinear map with `f_{ii} = id` and
-   `f_{i'i''} ∘ f_{ii'} = f_{ii''}`. Then `M = colim_i M_i` is a flat `R`-module.
-
-Over a fixed commutative ring, a directed colimit of flat modules is flat, and a directed
-colimit of faithfully flat algebras is faithfully flat.
+1. An `R`-module that is flat over every `R_i` is flat over `R`.
+2. The colimit of a compatible system of flat `R_i`-modules `M_i` is flat over `R`.
 
 ## Main results
 
-* `DCAG.ColimitRingsFlat.flat_directLimit`, `directLimit_flat` and `colimit_flat_of_flat`:
-  over a fixed commutative ring, a directed colimit of flat modules is flat.
-* `directLimit_map_injective`: a map of direct limits induced by injective component maps is
-  injective.
+* `DCAG.ColimitRingsFlat.flat_directLimit`, `directLimit_flat`, `Module.Flat.directLimit`: over a
+  fixed ring, a directed colimit of flat modules is flat.
+* `directLimit_map_injective`: a directed colimit of injective maps is injective.
+
+A directed colimit of faithfully flat algebras is faithfully flat.
+
+## References
+
+* [Stacks Project, Tag 05UT](https://stacks.math.columbia.edu/tag/05UT)
 -/
 
 @[expose] public section
@@ -51,7 +46,7 @@ private theorem flat_directLimit.map_inj_aux
     {f : (i j : ι) → i ≤ j → G i →ₗ[R] G j}
     {G' : ι → Type*} [(i : ι) → AddCommMonoid (G' i)] [(i : ι) → Module R (G' i)]
     {f' : (i j : ι) → i ≤ j → G' i →ₗ[R] G' j}
-    [DirectedSystem G' (fun i j h => (f' i j h : G' i → G' j))]
+    [DirectedSystem G' (fun i j h ↦ (f' i j h : G' i → G' j))]
     (g : (i : ι) → G i →ₗ[R] G' i)
     (hg : ∀ (i j : ι) (h : i ≤ j), g j ∘ₗ f i j h = f' i j h ∘ₗ g i)
     (hinj : ∀ i, Function.Injective (g i)) :
@@ -68,38 +63,15 @@ end DCAG.ColimitRingsFlat
 
 /-! ### A colimit of faithfully flat algebras is faithfully flat -/
 
-@[expose] public section
-
 open scoped Classical in
-/-- A directed colimit of flat `R`-modules is flat.
-
-Write `M = colim_i G_i`. By the flatness criterion
-`Module.Flat.iff_rTensor_injectiveₛ` it suffices to show that for every `R`-module `P`
-and submodule `N ⊆ P` the map `N ⊗ M → P ⊗ M` induced by `N.subtype` is injective.
-
-Tensoring commutes with directed colimits, so `TensorProduct.directLimitRight` gives
-`R`-linear isomorphisms `N ⊗ M ≃ colim_i (N ⊗ G_i)` and `P ⊗ M ≃ colim_i (P ⊗ G_i)`.
-Under them the map in question is conjugate to `Module.DirectLimit.map` of the
-componentwise maps `N ⊗ G_i → P ⊗ G_i`: this is naturality of `directLimitRight` in the
-second tensor factor, and on a pure tensor `n ⊗ of_i y` both sides return
-`of_i (N.subtype n ⊗ y)`.
-
-Each component is injective because `G_i` is flat, and componentwise injectivity
-propagates to the colimit map: an element of the source colimit comes from some stage,
-and if two such have equal images then their images agree already at a later stage,
-where injectivity at that stage applies. Conjugating back gives the claim. -/
-@[ega "0 6.1.2",
-  ega "0 6.2.3" "constant ring system",
-  sga "3 V 4.1.2" "partial",
-  sga "4 V 1.2" "special case",
-  sga "4 VI 8.6.4" "special case",
-  sga "4 XVII 5.5.1.2" "partial"]
+/-- A directed colimit of flat `R`-modules is flat. See also [SGA, 3 V 4.1.2], [SGA, 4 V 1.2],
+[SGA, 4 VI 8.6.4], [SGA, 4 XVII 5.5.1.2], [EGA, 0 6.1.2], [EGA, 0 6.2.3]. -/
 theorem directLimit_flat
     {R : Type*} [CommRing R] {ι : Type*} [Preorder ι] [IsDirectedOrder ι] [Nonempty ι]
     [DecidableEq ι]
     {G : ι → Type*} [(i : ι) → AddCommGroup (G i)] [(i : ι) → Module R (G i)]
     (f : (i j : ι) → i ≤ j → G i →ₗ[R] G j)
-    [DirectedSystem G (fun i j h => f i j h)]
+    [DirectedSystem G (fun i j h ↦ f i j h)]
     (hflat : ∀ i, Module.Flat R (G i)) :
     Module.Flat R (Module.DirectLimit G f) := by
   rw [Module.Flat.iff_rTensor_injectiveₛ]
@@ -135,8 +107,6 @@ theorem directLimit_flat
 
 /-! ### A colimit of flat modules is flat -/
 
-@[expose] public section
-
 open Module
 
 /-- A map of direct limits induced by injective component maps is injective. -/
@@ -147,67 +117,40 @@ theorem directLimit_map_injective
     {f : (i j : ι) → i ≤ j → G i →ₗ[R] G j}
     {G' : ι → Type*} [(i : ι) → AddCommGroup (G' i)] [(i : ι) → Module R (G' i)]
     {f' : (i j : ι) → i ≤ j → G' i →ₗ[R] G' j}
-    [DirectedSystem G' (fun i j h => f' i j h)]
+    [DirectedSystem G' (fun i j h ↦ f' i j h)]
     (g : (i : ι) → G i →ₗ[R] G' i)
     (hg : ∀ (i j : ι) (h : i ≤ j), g j ∘ₗ f i j h = f' i j h ∘ₗ g i)
     (hinj : ∀ i, Function.Injective (g i)) :
     Function.Injective (Module.DirectLimit.map g hg) := by
   exact DCAG.ColimitRingsFlat.flat_directLimit.map_inj_aux g hg hinj
 
-/-- Stacks 05UT: the direct limit (colimit) of a directed system of flat
-$R$-modules is flat. -/
-@[stacks 05UT,
-  ega "0 6.1.2",
-  ega "0 6.2.3" "constant ring system",
-  ega "0 6.3.4" "partial",
-  sga "3 V 4.1.2" "partial",
-  sga "4 V 1.2" "special case",
-  sga "4 VI 8.6.4" "special case",
-  sga "4 XVII 5.5.1.2" "partial",
-  sga "4 XVII 5.5.6.3" "partial"]
-theorem colimit_flat_of_flat
+/-- The direct limit (colimit) of a directed system of flat $R$-modules is flat. See also
+[EGA, 0 6.3.4], [SGA, 3 V 4.1.2], [SGA, 4 V 1.2], [SGA, 4 VI 8.6.4], [SGA, 4 XVII 5.5.1.2],
+[SGA, 4 XVII 5.5.6.3], [EGA, 0 6.1.2], [EGA, 0 6.2.3]. -/
+@[stacks 05UT]
+theorem Module.Flat.directLimit
     {R : Type*} [CommRing R]
     {ι : Type*} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] [DecidableEq ι]
     (G : ι → Type*) [(i : ι) → AddCommGroup (G i)] [(i : ι) → Module R (G i)]
-    (f : (i j : ι) → i ≤ j → G i →ₗ[R] G j) [DirectedSystem G (fun i j h => f i j h)]
+    (f : (i j : ι) → i ≤ j → G i →ₗ[R] G j) [DirectedSystem G (fun i j h ↦ f i j h)]
     [∀ i, Module.Flat R (G i)] :
     Module.Flat R (Module.DirectLimit G f) := by
   rw [Module.Flat.iff_rTensor_preserves_injective_linearMap]
   intro N N' _ _ _ _ p hp
-  set e : TensorProduct R N (Module.DirectLimit G f) ≃ₗ[R]
-      Module.DirectLimit (fun i ↦ TensorProduct R N (G i))
-        (fun i j h ↦ LinearMap.lTensor N (f i j h)) :=
-    TensorProduct.directLimitRight f N with he
-  set e' : TensorProduct R N' (Module.DirectLimit G f) ≃ₗ[R]
-      Module.DirectLimit (fun i ↦ TensorProduct R N' (G i))
-        (fun i j h ↦ LinearMap.lTensor N' (f i j h)) :=
-    TensorProduct.directLimitRight f N' with he'
-  set g : (i : ι) → TensorProduct R N (G i) →ₗ[R] TensorProduct R N' (G i) :=
-    fun i ↦ LinearMap.rTensor (G i) p with hgdef
-  have hg : ∀ (i j : ι) (h : i ≤ j),
-      g j ∘ₗ (LinearMap.lTensor N (f i j h)) =
-        (LinearMap.lTensor N' (f i j h)) ∘ₗ g i := by
-    intro i j h
-    simp only [hgdef, LinearMap.rTensor_comp_lTensor, LinearMap.lTensor_comp_rTensor]
-  have hginj : ∀ i, Function.Injective (g i) := fun _ ↦
-    Module.Flat.rTensor_preserves_injective_linearMap p hp
-  have hDinj : Function.Injective (Module.DirectLimit.map g hg) :=
-    directLimit_map_injective g hg hginj
-  have hsq : (LinearMap.rTensor (Module.DirectLimit G f) p) ∘ₗ (e.symm : _ →ₗ[R] _) =
-      (e'.symm : _ →ₗ[R] _) ∘ₗ (Module.DirectLimit.map g hg) := by
-    refine LinearMap.ext fun z ↦ Module.DirectLimit.induction_on z fun i nx ↦ ?_
-    refine nx.inductionOn (fun n x ↦ ?_) (fun a b ha hb ↦ ?_)
-    · have hgix : g i (n ⊗ₜ[R] x) = p n ⊗ₜ[R] x := by
-        simp only [hgdef, LinearMap.rTensor_tmul]
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, he, he',
-        TensorProduct.directLimitRight_symm_of_tmul, LinearMap.rTensor_tmul,
-        Module.DirectLimit.map_apply_of, hgix]
-    · simp only [map_add, LinearMap.comp_apply] at *
-      rw [ha, hb]
-  have hcomp : Function.Injective
-      ((LinearMap.rTensor (Module.DirectLimit G f) p) ∘ₗ (e.symm.toLinearMap)) := by
-    rw [hsq]
-    exact e'.symm.injective.comp hDinj
-  intro a b hab
-  refine e.injective (hcomp ?_)
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, e.symm_apply_apply] using hab
+  let g (i : ι) : TensorProduct R N (G i) →ₗ[R] TensorProduct R N' (G i) := p.rTensor (G i)
+  have hg (i j : ι) (h : i ≤ j) :
+      g j ∘ₗ (f i j h).lTensor N = (f i j h).lTensor N' ∘ₗ g i := by
+    simp only [g, LinearMap.rTensor_comp_lTensor, LinearMap.lTensor_comp_rTensor]
+  have hinj : Function.Injective (Module.DirectLimit.map g hg) :=
+    directLimit_map_injective g hg fun _ ↦ Module.Flat.rTensor_preserves_injective_linearMap p hp
+  have hsq (z) : p.rTensor (Module.DirectLimit G f) ((TensorProduct.directLimitRight f N).symm z) =
+      (TensorProduct.directLimitRight f N').symm (Module.DirectLimit.map g hg z) := by
+    refine Module.DirectLimit.induction_on z fun i z ↦ ?_
+    induction z with
+    | add a b ha hb => simp only [map_add, ha, hb]
+    | tmul n x => simp only [TensorProduct.directLimitRight_symm_of_tmul, LinearMap.rTensor_tmul,
+        Module.DirectLimit.map_apply_of, g]
+  refine Function.Injective.of_comp_right (g := (TensorProduct.directLimitRight f N).symm) ?_
+    (TensorProduct.directLimitRight f N).symm.surjective
+  rw [show _ ∘ _ = _ from funext hsq]
+  exact (TensorProduct.directLimitRight f N').symm.injective.comp hinj

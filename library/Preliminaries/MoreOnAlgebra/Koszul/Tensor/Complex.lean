@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedQuasiCoherent
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulOrthogonality.AffineComparison
+import Preliminaries.DerivedCategories.Duality.KoszulOrthogonality.Abstract
 import Preliminaries.DerivedCategories.Duality.CompactGeneration.AffineGenerator
 public import Preliminaries.MoreOnAlgebra.Koszul.DerivedKoszul
 public import Preliminaries.MoreOnAlgebra.Koszul.Tensor.Basic

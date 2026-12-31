@@ -2,53 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/Generators/CoherentMonoNeighbourhood.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.CategoryTheory.Sites.ConstantSheaf
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Topology.Sheaves.Stalks
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeLocallySurjective
-public import Preliminaries.SheavesOfModules.Coherent
 public import Preliminaries.SheavesOfModules.Exactness
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Injectivity near a stalk of a morphism into a coherent module
 
-Let `φ : G ⟶ F` be a morphism of sheaves of modules with `G` of finite type and `F` coherent.
-If the induced map on the stalk at a point `x` is injective, then the restriction of `φ` to
-some open neighbourhood of `x` is a monomorphism.
-
-Coherence of `F` makes the kernel `K` of `φ` of finite type, and injectivity on the stalk at `x`
-says that `K_x` vanishes. Stacks 01B8, applied to the zero map into `K`, then gives a
-neighbourhood on which every stalk of `K` vanishes, and vanishing of the kernel stalks is
-injectivity of the stalk maps, hence — by the sheaf-theoretic criterion — injectivity of the
-restricted morphism on sections.
-
-## Main definitions
-
-No new definitions are introduced.
-
 ## Main results
 
-* `DCAG.SheafOfModules.exists_isMono_over_of_stalk_injective`: an open neighbourhood on which
-  the restricted morphism is a monomorphism.
-
-## Implementation notes
-
-Restriction to an open set is `SheafOfModules.Hom.over`, the morphism on the over-site of that
-open; being a monomorphism there is injectivity of the restricted sheaf morphism. The stalk map
-is the map of underlying additive stalks. The statement is for an arbitrary sheaf of rings on a
-topological space, which covers a ringed space's structure sheaf.
-
-Stacks 01B8 is stated for a sheaf of rings on a *ringed space*, so an auxiliary ringed space
-with the same underlying topological space is supplied by `auxiliaryRingedSpace`; its structure
-sheaf plays no role, since the statement applied only involves `R`.
+* `DCAG.SheafOfModules.exists_isMono_over_of_stalk_injective`: a morphism from a module of finite
+  type to a coherent module that is injective on the stalk at `x` is a monomorphism over a
+  neighbourhood of `x`.
 
 ## References
 
@@ -67,8 +36,7 @@ variable {X : TopCat.{u}}
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
   {G F : _root_.SheafOfModules.{u} R}
 
-/-- A ringed space with underlying space `X`, used only to feed the ringed-space form of
-Stacks 01B8; its structure sheaf is the constant sheaf of integers. -/
+/-- The space `X` with the constant sheaf of integers as structure sheaf. -/
 private noncomputable def auxiliaryRingedSpace (X : TopCat.{u}) :
     AlgebraicGeometry.RingedSpace.{u, u} :=
   { carrier := X
@@ -79,11 +47,12 @@ private noncomputable def auxiliaryRingedSpace (X : TopCat.{u}) :
       ((CategoryTheory.constantSheaf (Opens.grothendieckTopology X) CommRingCat.{u}).obj
         (CommRingCat.of (ULift.{u} ℤ))).property }
 
+/-- The zero presheaf of modules. -/
 private noncomputable def zeroModulePresheaf
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) :
     PresheafOfModules.{u} R.obj :=
-  { obj := fun U => ModuleCat.of (R.obj.obj U) (ULift.{u, 0} Unit)
-    map := fun _ => 0
+  { obj := fun U ↦ ModuleCat.of (R.obj.obj U) (ULift.{u, 0} Unit)
+    map := fun _ ↦ 0
     map_id := by intro U; ext z; cases z with | up z => cases z; rfl
     map_comp := by intro U V W f g; ext z; cases z with | up z => cases z; rfl }
 
@@ -96,23 +65,24 @@ private theorem subsingleton_zeroModulePresheaf_obj
 /-- An additive group all of whose elements are zero is a zero object. -/
 private theorem isZero_of_forall_eq_zero {A : AddCommGrpCat.{u}} (h : ∀ a : A, a = 0) :
     IsZero A :=
-  have : Subsingleton A := ⟨fun a b => (h a).trans (h b).symm⟩
+  have : Subsingleton A := ⟨fun a b ↦ (h a).trans (h b).symm⟩
   AddCommGrpCat.isZero_of_subsingleton _
 
+/-- The zero sheaf of modules. -/
 private noncomputable def zeroModuleSheaf
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) :
     _root_.SheafOfModules.{u} R where
   val := zeroModulePresheaf R
   isSheaf := by
-    exact (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing _).2 fun ι U _ _ =>
-      ⟨0, fun i => (subsingleton_zeroModulePresheaf_obj R (U i)).elim _ _,
-        fun _ _ => (subsingleton_zeroModulePresheaf_obj R (iSup U)).elim _ _⟩
+    exact (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing _).2 fun ι U _ _ ↦
+      ⟨0, fun i ↦ (subsingleton_zeroModulePresheaf_obj R (U i)).elim _ _,
+        fun _ _ ↦ (subsingleton_zeroModulePresheaf_obj R (iSup U)).elim _ _⟩
 
 private theorem stalk_subsingleton_of_pointwise_subsingleton
     (P : TopCat.Presheaf AddCommGrpCat.{u} X)
     (hP : ∀ U : Opens X, Subsingleton (P.obj (op U))) (x : X) :
     Subsingleton (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P x) := by
-  refine ⟨fun a b => ?_⟩
+  refine ⟨fun a b ↦ ?_⟩
   obtain ⟨U, hxU, s, rfl⟩ := P.exists_germ_eq a
   obtain ⟨V, hxV, t, rfl⟩ := P.exists_germ_eq b
   have hxW : x ∈ U ⊓ V := ⟨hxU, hxV⟩
@@ -122,18 +92,16 @@ private theorem stalk_subsingleton_of_pointwise_subsingleton
     ← P.germ_res_apply (homOfLE inf_le_right) x hxW t, hs]
 
 private theorem mono_toSheaf_of_mono {M N : _root_.SheafOfModules.{u} R}
-    (f : M ⟶ N) [Mono f] : Mono ((_root_.SheafOfModules.toSheaf R).map f) := by
+    (f : M ⟶ N) [Mono f] :
+    Mono (C := TopCat.Sheaf AddCommGrpCat.{u} X) ((_root_.SheafOfModules.toSheaf R).map f) := by
+  change Mono (C := Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
+    ((_root_.SheafOfModules.toSheaf R).map f)
   rw [Sheaf.Hom.mono_iff_presheaf_mono, NatTrans.mono_iff_mono_app]
   intro U
   change Mono ((forget₂ (ModuleCat (R.obj.obj U)) AddCommGrpCat).map
     ((_root_.SheafOfModules.evaluation R U).map f))
   exact Functor.map_mono (forget₂ (ModuleCat (R.obj.obj U)) AddCommGrpCat)
     ((_root_.SheafOfModules.evaluation R U).map f)
-
-private theorem stalk_mono_of_explicit_mono {A B : TopCat.Sheaf AddCommGrpCat.{u} X}
-    (f : A ⟶ B) (hf : Mono f) (x : X) :
-    Mono ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map f.hom) :=
-  TopCat.Presheaf.stalk_mono_of_mono f x
 
 private theorem exists_stalk_isZero_neighborhood
     (M : _root_.SheafOfModules.{u} R) [M.IsFiniteType] (x : X)
@@ -150,12 +118,12 @@ private theorem exists_stalk_isZero_neighborhood
   obtain ⟨U, hxU, hU⟩ := DCAG.SheafOfModules.LocallySurjective.exists_open_surjOnStalk (X := Xr)
     (R := R) φ
     (show _root_.SheafOfModules.IsFiniteType.{u, u, u} M from inferInstance) x hsurj
-  refine ⟨U, hxU, fun y hy => ?_⟩
+  refine ⟨U, hxU, fun y hy ↦ ?_⟩
   have hsource : Subsingleton ((TopCat.Presheaf.stalkFunctor Ab.{u} y).obj
       (zeroModuleSheaf R).val.presheaf) := by
     exact stalk_subsingleton_of_pointwise_subsingleton _
       (subsingleton_zeroModulePresheaf_obj R) y
-  refine isZero_of_forall_eq_zero fun a => ?_
+  refine isZero_of_forall_eq_zero fun a ↦ ?_
   obtain ⟨c, hc⟩ := hU y hy a
   obtain rfl : c = 0 := hsource.elim _ _
   have hzero : (ConcreteCategory.hom
@@ -182,60 +150,47 @@ private theorem stalk_injective_of_kernel_stalk_isZero
     exact (map_sub (ConcreteCategory.hom gx) a b).trans (sub_eq_zero.mpr hab)
   obtain ⟨c, hc⟩ := (ShortComplex.ab_exact_iff_ker_le_range).mp hSx hmem
   obtain rfl : c = 0 := (AddCommGrpCat.subsingleton_of_isZero hK).elim _ _
-  -- `hc` lives at `↑T.X₂` and the goal at `↑(Fst.obj G)`; those are the same type, but only
-  -- after unfolding `stalkShortComplex`, which `simp` will not do. So state the equation at
-  -- `T.X₂` and let `exact`'s defeq check cross the boundary.
   exact sub_eq_zero.mp (hc.symm.trans (map_zero _))
 
-/-- **Stacks Project, Tag 01C0.** A morphism from a finite-type sheaf of modules to a coherent
-sheaf of modules which is injective on one stalk is injective after restriction to a
-neighbourhood of that point. -/
-@[stacks 01C0]
-theorem exists_isMono_over_of_stalk_injective
-    (φ : G ⟶ F) [G.IsFiniteType] [F.IsCoherent] (x : X)
+/-- The stalk at `x` of the kernel of a morphism that is injective on stalks at `x` is zero. -/
+private theorem isZero_stalk_kernel (φ : G ⟶ F) (x : X)
     (hx : Function.Injective
       (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
         ((PresheafOfModules.toPresheaf R.obj).map φ.val)))) :
-    ∃ U : Opens X, x ∈ U ∧ Mono (φ.over U) := by
+    IsZero ((AlgebraicGeometry.SheafOfModules.stalkAddCommGroupFunctor R x).obj (kernel φ)) := by
   let K := kernel φ
-  -- `SheafOfModules.IsCoherent` and `DCAG.SheafOfModules.IsCoherent` are the same two-field
-  -- class under two names; `isFiniteType_kernel_of_isCoherent` asks for the latter, so convert
-  -- field by field, as `DCAG.SheafOfModules.isCoherent_iff_isFinitePresentation` does.
-  have hCoh : IsCoherent F :=
-    ⟨_root_.SheafOfModules.IsCoherent.isFiniteType,
-      _root_.SheafOfModules.IsCoherent.kernel_isFiniteType⟩
-  have : K.IsFiniteType := isFiniteType_kernel_of_isCoherent φ
-  have hKx : IsZero ((AlgebraicGeometry.SheafOfModules.stalkAddCommGroupFunctor R x).obj K) := by
-    let Fst := AlgebraicGeometry.SheafOfModules.stalkAddCommGroupFunctor R x
-    have hx' : Function.Injective (ConcreteCategory.hom (Fst.map φ)) := hx
-    have hkinj : Function.Injective (ConcreteCategory.hom
-        ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
-          (((_root_.SheafOfModules.toSheaf R).map (kernel.ι φ)).hom))) :=
-      (AddCommGrpCat.mono_iff_injective _).1
-        (stalk_mono_of_explicit_mono _ (mono_toSheaf_of_mono (kernel.ι φ)) x)
-    have hk (c : Fst.obj K) : (ConcreteCategory.hom (Fst.map φ))
-        ((ConcreteCategory.hom (Fst.map (kernel.ι φ))) c) = 0 := by
-      rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, kernel.condition, Functor.map_zero]
-      simp
-    exact isZero_of_forall_eq_zero fun a => hkinj (hx' ((hk a).trans (hk 0).symm))
-  obtain ⟨U, hxU, hKU⟩ := exists_stalk_isZero_neighborhood K x hKx
-  have hφy : ∀ y : X, y ∈ U → Function.Injective
+  let Fst := AlgebraicGeometry.SheafOfModules.stalkAddCommGroupFunctor R x
+  have hx' : Function.Injective (ConcreteCategory.hom (Fst.map φ)) := hx
+  have hkinj : Function.Injective (ConcreteCategory.hom
+      ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
+        (((_root_.SheafOfModules.toSheaf R).map (kernel.ι φ)).hom))) :=
+    have := mono_toSheaf_of_mono (kernel.ι φ)
+    (AddCommGrpCat.mono_iff_injective _).1
+      (TopCat.Presheaf.stalk_mono_of_mono ((_root_.SheafOfModules.toSheaf R).map (kernel.ι φ)) x)
+  have hk (c : Fst.obj K) : (ConcreteCategory.hom (Fst.map φ))
+      ((ConcreteCategory.hom (Fst.map (kernel.ι φ))) c) = 0 := by
+    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, kernel.condition, Functor.map_zero]
+    simp
+  exact isZero_of_forall_eq_zero fun a ↦ hkinj (hx' ((hk a).trans (hk 0).symm))
+
+/-- A morphism of modules that is injective on the stalks at the points of `U` is a monomorphism
+over `U`. -/
+private theorem mono_over_of_injective_stalk (φ : G ⟶ F) (U : Opens X)
+    (hφ : ∀ y : X, y ∈ U → Function.Injective
       (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map
-        ((PresheafOfModules.toPresheaf R.obj).map φ.val))) :=
-    fun y hy => stalk_injective_of_kernel_stalk_isZero φ y (hKU y hy)
-  refine ⟨U, hxU, ?_⟩
+        ((PresheafOfModules.toPresheaf R.obj).map φ.val)))) : Mono (φ.over U) := by
   apply (_root_.SheafOfModules.forget (R.over U)).mono_of_mono_map
   apply (PresheafOfModules.toPresheaf (R.over U).obj).mono_of_mono_map
-  refine (NatTrans.mono_iff_mono_app _).2 fun V => ?_
+  refine (NatTrans.mono_iff_mono_app _).2 fun V ↦ ?_
   let W := Opposite.op V.unop.left
   have hApp := TopCat.Presheaf.app_injective_of_stalkFunctor_map_injective
       (C := AddCommGrpCat.{u})
       (((_root_.SheafOfModules.toSheaf R).map φ).hom) V.unop.left
-      (fun y hy => by
+      (fun y hy ↦ by
         change Function.Injective (ConcreteCategory.hom
           ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map
             (((_root_.SheafOfModules.toSheaf R).map φ).hom)))
-        exact hφy y ((V.unop.hom.le : V.unop.left ≤ U) hy))
+        exact hφ y ((V.unop.hom.le : V.unop.left ≤ U) hy))
   have hGroup : Mono ((forget₂ (ModuleCat (R.obj.obj W)) AddCommGrpCat).map
       ((_root_.SheafOfModules.evaluation R W).map φ)) :=
     (AddCommGrpCat.mono_iff_injective _).2 hApp
@@ -247,6 +202,22 @@ theorem exists_isMono_over_of_stalk_injective
     ext a
     rfl
   exact heq ▸ hGroup
+
+/-- A morphism from a sheaf of modules of finite type to a coherent one that is injective on the
+stalk at `x` is a monomorphism over a neighbourhood of `x`. -/
+@[stacks 01C0]
+theorem exists_isMono_over_of_stalk_injective
+    (φ : G ⟶ F) [G.IsFiniteType] [F.IsCoherent] (x : X)
+    (hx : Function.Injective
+      (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
+        ((PresheafOfModules.toPresheaf R.obj).map φ.val)))) :
+    ∃ U : Opens X, x ∈ U ∧ Mono (φ.over U) := by
+  let K := kernel φ
+  have : K.IsFiniteType := isFiniteType_kernel_of_isCoherent φ
+  have hKx := isZero_stalk_kernel φ x hx
+  obtain ⟨U, hxU, hKU⟩ := exists_stalk_isZero_neighborhood K x hKx
+  exact ⟨U, hxU, mono_over_of_injective_stalk φ U fun y hy ↦
+    stalk_injective_of_kernel_stalk_isZero φ y (hKU y hy)⟩
 
 end DCAG.SheafOfModules
 

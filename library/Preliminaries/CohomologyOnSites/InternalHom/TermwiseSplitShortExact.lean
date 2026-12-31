@@ -1,57 +1,39 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/TermwiseSplitShortExact.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/TermwiseSplitShortExact.lean and
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/InternalHomTermwiseSplit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Colimits
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Preliminaries.CohomologyOnSites.InternalHom.HomMapComparison
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexFunctoriality
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
 
 /-!
-# Internal Hom of a termwise split short exact sequence of complexes
+# The internal Hom complex of a termwise split short exact sequence
 
-Let `(C, O)` be a ringed site and let
+Let `(C, O)` be a ringed site, `B` a complex of `O`-modules and `E₁ ⟶ E₂ ⟶ E₃` a short complex of
+complexes of `O`-modules that splits in every degree. Then
 
-`0 ⟶ S₁ ⟶ S₂ ⟶ S₃ ⟶ 0`
+`SheafHom(E₃, B) ⟶ SheafHom(E₂, B) ⟶ SheafHom(E₁, B)`
 
-be a short complex of complexes of `O`-modules which is split in every degree.  Applying the
-internal Hom complex in either variable gives a short complex of complexes of `O`-modules which
-is again split in every degree — by
-`DCAG.Cohomology.InternalHom.internalHomComplex_termwiseSplit_first` and `..._second` — and a
-termwise split short complex in an abelian category is short exact.
+splits in every degree; in particular it is short exact.
 
-This file records that consequence.  It is the step the Stacks project's proof of 08JC consists
-of: the assignment `(L, M) ↦ SheafHom(L, M)` "transforms a termwise split short exact sequence of
-complexes in either variable into a termwise split short exact sequence", from which the
-statement about distinguished triangles follows, since a short exact sequence of complexes gives
-a distinguished triangle in the derived category by
-`CategoryTheory.DerivedCategory.triangleOfSES_distinguished`.
+## Main definitions
+
+* `AlgebraicGeometry.RingedSite.internalHomShortComplex`: the short complex of internal Hom
+  complexes.
+* `AlgebraicGeometry.RingedSite.internalHomTermwiseSplitting`: its splitting in each degree.
 
 ## Main results
 
-* `DCAG.Cohomology.InternalHom.internalHom_shortExact_first`: the same in the contravariant
-  variable, where the order of the two maps is reversed.
-
-## Implementation notes
-
-The existential `w` is the vanishing of the composite, which the termwise split theorems produce
-rather than take as a hypothesis, so it is passed along rather than reproved.  Short exactness is
-then degreewise, by `CategoryTheory.ShortComplex.Splitting.shortExact` on each degree and
-`HomologicalComplex.shortExact_of_degreewise_shortExact` to assemble.
-
-Neither declaration carries `@[stacks 08JC]`.  Tag 08JC is the statement about *distinguished
-triangles* in `D(O)`; these are its cochain-level input, and a tag attribute here would report
-the whole of 08JC formalized off that input: only the presence of an attribute is read, never
-the clause comment on it.  What remains is to carry these across the localisation: for a
-distinguished triangle of `D(O)`, present it as the triangle of a termwise split short exact
-sequence of complexes, apply the results below, and transport along the K-injective model
-comparison `AlgebraicGeometry.RingedSite.derivedSheafHomComparison` together with its
-naturality.  The identification
-`DCAG.Cohomology.InternalHom.homMap_eq_sheafHomComplexMap` is what lets those two be composed,
-since the comparison is stated for `AlgebraicGeometry.RingedSite.homMap` and the results below
-for `DCAG.Cohomology.InternalHom.sheafHomComplexMap`.
+* `AlgebraicGeometry.RingedSite.internalHomShortComplex_shortExact`: it is short exact.
 
 ## References
 
@@ -60,33 +42,50 @@ for `DCAG.Cohomology.InternalHom.sheafHomComplexMap`.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory DCAG.SheafOfModules.Tensor
 
-universe u
+universe m u v w
 
-namespace DCAG.Cohomology.InternalHom
+namespace AlgebraicGeometry.RingedSite
 
-variable (X : AlgebraicGeometry.RingedSite.{u, u, u})
-    [HasWeakSheafify X.J AddCommGrpCat.{u}]
+variable (X : RingedSite.{u, v, w})
+  (S : ShortComplex (CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ))
+  (B : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ)
 
-/-- **The cochain-level content of Stacks 08JC, contravariant variable.**  Internal Hom into a
-fixed complex `K` carries a termwise split short complex of complexes of `O`-modules to a short
-exact sequence of internal Hom complexes, with the order of the two maps reversed. -/
-theorem internalHom_shortExact_first
-    (S : ShortComplex
-      (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ))
-    (hS : ∀ n, Nonempty
-      ((S.map (HomologicalComplex.eval
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-          (ComplexShape.up ℤ) n)).Splitting))
-    (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
-    ∃ w : sheafHomComplexMap X S.g (𝟙 K) ≫ sheafHomComplexMap X S.f (𝟙 K) = 0,
-      (ShortComplex.mk (sheafHomComplexMap X S.g (𝟙 K))
-        (sheafHomComplexMap X S.f (𝟙 K)) w).ShortExact := by
-  exact (internalHomComplex_termwiseSplit_first X S hS K).imp
-    fun _ hw => HomologicalComplex.shortExact_of_degreewise_shortExact _
-      fun n => (hw n).some.shortExact
+/-- The short complex `SheafHom(E₃, B) ⟶ SheafHom(E₂, B) ⟶ SheafHom(E₁, B)` of a short complex
+`E₁ ⟶ E₂ ⟶ E₃`. -/
+@[reducible]
+def internalHomShortComplex :
+    ShortComplex (CochainComplex (SheafOfModules.{max u v m} (ringSheaf X.O)) ℤ) :=
+  ShortComplex.mk (homMap X S.g (𝟙 B)) (homMap X S.f (𝟙 B)) <| by
+    rw [homMap_comp, S.zero]
+    exact HomologicalComplex.hom_ext _ _ fun n ↦ homDegreeMap_zero_left X _ n
 
-end DCAG.Cohomology.InternalHom
+/-- The splitting of `internalHomShortComplex` in degree `n`: precomposition with the splittings of
+`E₁ ⟶ E₂ ⟶ E₃`. -/
+def internalHomTermwiseSplitting
+    (σ : ∀ p : ℤ, (S.map (HomologicalComplex.eval _ _ p)).Splitting) (n : ℤ) :
+    ((internalHomShortComplex X S B).map (HomologicalComplex.eval _ _ n)).Splitting where
+  r := homDegreeMap X (fun p ↦ show S.X₃.X p ⟶ S.X₂.X p from (σ p).s) (fun q ↦ 𝟙 (B.X q)) n
+  s := homDegreeMap X (fun p ↦ show S.X₂.X p ⟶ S.X₁.X p from (σ p).r) (fun q ↦ 𝟙 (B.X q)) n
+  f_r := (homDegreeMap_comp X _ _ _ _ n).trans <| (homDegreeMap_congr X
+    (fun p ↦ (σ p).s_g) (fun q ↦ Category.comp_id _) n).trans (homDegreeMap_id X n)
+  s_g := (homDegreeMap_comp X _ _ _ _ n).trans <| (homDegreeMap_congr X
+    (fun p ↦ (σ p).f_r) (fun q ↦ Category.comp_id _) n).trans (homDegreeMap_id X n)
+  id := by
+    refine (congrArg₂ (· + ·) (homDegreeMap_comp X _ _ _ _ n)
+      (homDegreeMap_comp X _ _ _ _ n)).trans <| (homDegreeMap_add_left X _ _ _ n).symm.trans <|
+        (homDegreeMap_congr X (fun p ↦ ?_) (fun q ↦ Category.comp_id _) n).trans
+          (homDegreeMap_id X n)
+    exact (add_comm _ _).trans (σ p).id
+
+/-- `internalHomShortComplex` is short exact if `E₁ ⟶ E₂ ⟶ E₃` splits in every degree. -/
+theorem internalHomShortComplex_shortExact
+    (σ : ∀ p : ℤ, (S.map (HomologicalComplex.eval _ _ p)).Splitting) :
+    (internalHomShortComplex X S B).ShortExact :=
+  HomologicalComplex.shortExact_of_degreewise_shortExact _
+    fun n ↦ (internalHomTermwiseSplitting X S B σ n).shortExact
+
+end AlgebraicGeometry.RingedSite
 
 end

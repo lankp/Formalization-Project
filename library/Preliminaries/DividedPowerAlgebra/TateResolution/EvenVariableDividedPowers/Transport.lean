@@ -2,104 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/EvenVariableDividedPowers/Transport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Combinatorics.Enumerative.Bell
-public import Mathlib.Data.Finsupp.Multiset
-public import Mathlib.Data.Fintype.Vector
-public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.DividedPowers.Basic
-public import Preliminaries.DividedPowerAlgebra.AugmentationIdeal
-public import Preliminaries.DividedPowerAlgebra.Extend.Existence
-public import Mathlib.Algebra.CharP.Algebra
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
-public import Mathlib.RingTheory.AdicCompletion.Functoriality
-public import Mathlib.RingTheory.DividedPowers.SubDPIdeal
-public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.Ideal.NatInt
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
-public import Preliminaries.DividedPowerAlgebra.Criteria
-public import Preliminaries.DividedPowerAlgebra.Ring.Basic
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.Algebra.Ring.TransferInstance
-public import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
-public import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Preserves.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
-public import Mathlib.RingTheory.DividedPowers.DPMorphism
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.SetTheory.Cardinal.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.WideEqualizers
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.Elements
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.CategoryTheory.Limits.ConeCategory
-public import Preliminaries.DividedPowerAlgebra.Polynomial.Basic
-public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariable
 public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.EvenPolynomial
-import all Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.EvenPolynomial
 import all Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.Basic
+import all Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.EvenPolynomial
 
 /-!
-# Divided powers after adjoining an even variable: the transported operation
+# The divided powers of the algebra with an even variable
 
-Let `A` be a strictly graded-commutative graded `R`-algebra with a divided power structure `γ`
-on its positive even part, and let `d > 0` be even. This file transports the canonical
-structure of Tag 07H5 to the positive even part of `A⟨T⟩`, extends it by zero to an operation
-on all of `A⟨T⟩`, and computes that operation on the coefficient algebra, on the formal
-monomials and on homogeneous elements. It ends with the square-zero facts about products of
-two odd homogeneous elements used for the `dpow_mul_odd` axiom. Apart from the general lemma
-`positiveEvenPart_inter_grade_zero_eq_zero`, all declarations here are private auxiliaries for
-`Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.Structure`.
+Let $A$ be strictly graded-commutative with divided powers $\gamma$ on its positive even part, and
+$T$ of even degree $d > 0$. The canonical divided powers of the divided power polynomial algebra
+over the even part of $A$ give divided powers on the positive even part of $A\langle T \rangle$.
+They extend $\gamma$, are homogeneous, and satisfy
+$\gamma_n(a T^{(i)}) = \frac{(ni)!}{n! (i!)^n} a^n T^{(ni)}$.
 
 ## References
 
+* [Stacks Project, Tag 07H5](https://stacks.math.columbia.edu/tag/07H5)
 * [Stacks Project, Tag 09PI](https://stacks.math.columbia.edu/tag/09PI)
 -/
 
@@ -271,76 +194,79 @@ private theorem evenExtensionDpow_coeffEmbedding
     evenDPAToExtension_algebraMap]
   rfl
 
+private theorem evenExtensionDpow_index_zero (d : ℕ) [Fact (Even d)] (hd : 0 < d)
+    (γ : DividedPowerStructure 𝒜) {x : EvenVariableAlgebra A}
+    (hx : x ∈ positiveEvenPart (grade 𝒜 d)) : evenExtensionDpow d hd γ 0 x = 1 :=
+  (evenExtensionDpow_of_mem d hd γ 0 hx).trans (congrArg Subtype.val
+    ((evenExtensionDividedPowers d hd γ).dpow_zero
+      (x := ⟨x, positiveEvenPart_le_evenPart _ hx⟩) hx))
+
+private theorem evenExtensionDpow_zero (d : ℕ) [Fact (Even d)] (hd : 0 < d)
+    (γ : DividedPowerStructure 𝒜) {n : ℕ} (hn : n ≠ 0) : evenExtensionDpow d hd γ n 0 = 0 := by
+  rw [evenExtensionDpow_of_mem d hd γ n (Submodule.zero_mem _)]
+  exact congrArg Subtype.val ((evenExtensionDividedPowers d hd γ).dpow_eval_zero hn)
+
+private theorem evenExtensionDpow_add (d : ℕ) [Fact (Even d)] (hd : 0 < d)
+    (γ : DividedPowerStructure 𝒜) (n : ℕ) {x y : EvenVariableAlgebra A}
+    (hx : x ∈ positiveEvenPart (grade 𝒜 d)) (hy : y ∈ positiveEvenPart (grade 𝒜 d)) :
+    evenExtensionDpow d hd γ n (x + y) = ∑ ij ∈ Finset.antidiagonal n,
+      evenExtensionDpow d hd γ ij.1 x * evenExtensionDpow d hd γ ij.2 y := by
+  rw [evenExtensionDpow_of_mem d hd γ n ((positiveEvenPart _).add_mem hx hy)]
+  simp only [evenExtensionDpow_of_mem d hd γ _ hx, evenExtensionDpow_of_mem d hd γ _ hy]
+  refine (congrArg Subtype.val ((evenExtensionDividedPowers d hd γ).dpow_add
+    (x := ⟨x, positiveEvenPart_le_evenPart _ hx⟩)
+    (y := ⟨y, positiveEvenPart_le_evenPart _ hy⟩) hx hy)).trans ?_
+  simp only [AddSubmonoidClass.coe_finsetSum, Subalgebra.coe_mul]
+
+private theorem evenExtensionDpow_mul (d : ℕ) [Fact (Even d)] (hd : 0 < d)
+    (γ : DividedPowerStructure 𝒜) (n : ℕ) {x y : EvenVariableAlgebra A}
+    (hx : x ∈ evenPart (grade 𝒜 d)) (hy : y ∈ positiveEvenPart (grade 𝒜 d)) :
+    evenExtensionDpow d hd γ n (x * y) = x ^ n * evenExtensionDpow d hd γ n y := by
+  rw [evenExtensionDpow_of_mem d hd γ n (evenPart_mul_positiveEvenPart _ hx hy),
+    evenExtensionDpow_of_mem d hd γ n hy]
+  exact congrArg Subtype.val ((evenExtensionDividedPowers d hd γ).dpow_mul
+    (a := ⟨x, hx⟩) (x := ⟨y, positiveEvenPart_le_evenPart _ hy⟩) hy)
+
+private theorem uniformBell_eq_dividedPowerMonomialCoefficient (n : ℕ) {i : ℕ} (hi : i ≠ 0) :
+    Nat.uniformBell n i = dividedPowerMonomialCoefficient n i := by
+  rw [Nat.uniformBell_eq_div n hi, dividedPowerMonomialCoefficient, mul_comm n.factorial]
+
+private theorem canonicalEvenPolynomialDividedPowers_dpow_dp (γ : DividedPowerStructure 𝒜)
+    (n : ℕ) {i : ℕ} (hi : i ≠ 0) :
+    (canonicalEvenPolynomialDividedPowers γ).dpow n
+        (dividedPowerPolynomialVariableMonomial (evenSubalgebra 𝒜) () i) =
+      Nat.uniformBell n i *
+        dividedPowerPolynomialVariableMonomial (evenSubalgebra 𝒜) () (n * i) := by
+  have hmem : dividedPowerPolynomialVariable (evenSubalgebra 𝒜) () ∈
+      dividedPowerPolynomialIdeal (positiveEvenIdeal 𝒜) Unit :=
+    Submodule.mem_sup_right (variable_mem_positiveIdeal _ ())
+  have h := (canonicalEvenPolynomialDividedPowers γ).dpow_comp (m := n) hi hmem
+  simp only [canonicalEvenPolynomialDividedPowers] at h
+  rwa [dividedPowerPolynomialDividedPowers_dpow_variable,
+    dividedPowerPolynomialDividedPowers_dpow_variable] at h
+
+omit [IsStrictlyGradedComm 𝒜] in
+private theorem monomial_one_mem_positiveEvenPart (d : ℕ) [Fact (Even d)] (hd : 0 < d)
+    {i : ℕ} (hi : 0 < i) : monomial i (1 : A) ∈ positiveEvenPart (grade 𝒜 d) :=
+  evenPolynomial_monomial_mem_positiveEvenPart d hd i (one_mem_evenPart 𝒜)
+    fun h ↦ absurd h hi.ne'
+
 private theorem evenExtensionDpow_monomial_one
     (d : ℕ) [Fact (Even d)] (hd : 0 < d)
     (γ : DividedPowerStructure 𝒜) (n i : ℕ) (hi : 0 < i) :
     evenExtensionDpow d hd γ n (monomial i (1 : A)) =
-      monomial (n * i)
-        (dividedPowerMonomialCoefficient n i • (1 : A)) := by
-  let B := evenSubalgebra 𝒜
-  let P := DividedPowerAlgebra B (Unit →₀ B)
-  let E := evenDPAToExtensionEquiv (𝒜 := 𝒜) d
-  let t := Finsupp.single () (1 : B)
-  have hpos : monomial i (1 : A) ∈
-      positiveEvenPart (EvenVariableAlgebra.grade 𝒜 d) := by
-    apply evenPolynomial_monomial_mem_positiveEvenPart d hd i
-    · exact Submodule.mem_iSup_of_mem 0 (by simpa using SetLike.one_mem_graded 𝒜)
-    · intro hi0
-      omega
-  rw [evenExtensionDpow_of_mem d hd γ n hpos]
-  let z : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) :=
-    ⟨monomial i (1 : A), positiveEvenPart_le_evenPart _ hpos⟩
-  have hz : z = E (DividedPowerAlgebra.dp B i t) := by
-    simpa [z, B, P, E, t] using (evenDPAToExtension_dp_monomial d i).symm
-  have hvarmem :
-      dividedPowerPolynomialVariable B () ∈
-        dividedPowerPolynomialIdeal (positiveEvenIdeal 𝒜) Unit := by
-    rw [dividedPowerPolynomialIdeal]
-    apply Submodule.mem_sup_right
-    apply RingHom.mem_ker.mpr
-    change dividedPowerPolynomialAugmentation B Unit
-      (DividedPowerAlgebra.dp B 1 (Finsupp.single () (1 : B))) = 0
-    rw [dividedPowerPolynomialAugmentation_dp_single]
-    simp
-  have hcomp :=
-    (canonicalEvenPolynomialDividedPowers γ).dpow_comp
-      (m := n) (n := i) (by omega) hvarmem
-  simp only [canonicalEvenPolynomialDividedPowers] at hcomp
-  rw [dividedPowerPolynomialDividedPowers_dpow_variable,
-    dividedPowerPolynomialDividedPowers_dpow_variable] at hcomp
-  have hcoefEven :
-      dividedPowerMonomialCoefficient n i • (1 : A) ∈ evenPart 𝒜 :=
-    (evenPart 𝒜).nsmul_mem
-      (Submodule.mem_iSup_of_mem 0 (by simpa using SetLike.one_mem_graded 𝒜))
-      (dividedPowerMonomialCoefficient n i)
-  have htarget :
-      E ((Nat.uniformBell n i : P) * DividedPowerAlgebra.dp B (n * i) t) =
-        ⟨monomial (n * i)
-          (dividedPowerMonomialCoefficient n i • (1 : A)),
-          evenPolynomial_monomial_mem_evenPart d (n * i)
-            hcoefEven⟩ := by
-    rw [map_mul, map_natCast, evenDPAToExtension_dp_monomial]
-    apply Subtype.ext
-    change (Nat.uniformBell n i : EvenVariableAlgebra A) *
-        monomial (n * i) (1 : A) = _
-    rw [show (Nat.uniformBell n i : EvenVariableAlgebra A) =
-      coeffEmbedding (Nat.uniformBell n i : A) by simp,
-      coeffEmbedding_apply, EvenVariableAlgebra.monomial_mul_monomial]
-    have hcoeff : Nat.uniformBell n i = dividedPowerMonomialCoefficient n i := by
-      rw [Nat.uniformBell_eq_div n (by omega : i ≠ 0)]
-      simp [dividedPowerMonomialCoefficient,
-        Nat.mul_comm]
-    simp [hcoeff, EvenVariableAlgebra.monomial]
-  change ((evenExtensionDividedPowers d hd γ).dpow n z :
-    EvenVariableAlgebra A) = _
-  rw [hz, evenExtensionDividedPowers, DividedPowers.ofRingEquiv_dpow_apply]
-  simp only [
-    dividedPowerPolynomialVariableMonomial] at hcomp
-  have hcomp' : (canonicalEvenPolynomialDividedPowers γ).dpow n
-      (DividedPowerAlgebra.dp B i t) =
-      (Nat.uniformBell n i : P) * DividedPowerAlgebra.dp B (n * i) t := by
-    simpa only [canonicalEvenPolynomialDividedPowers] using hcomp
-  rw [hcomp', htarget]
+      monomial (n * i) (dividedPowerMonomialCoefficient n i • (1 : A)) := by
+  have hz : (⟨monomial i (1 : A), positiveEvenPart_le_evenPart _
+      (monomial_one_mem_positiveEvenPart d hd hi)⟩ : evenSubalgebra (grade 𝒜 d)) =
+      evenDPAToExtensionEquiv (𝒜 := 𝒜) d (dividedPowerPolynomialVariableMonomial _ () i) :=
+    (evenDPAToExtension_dp_monomial d i).symm
+  rw [evenExtensionDpow_of_mem d hd γ n (monomial_one_mem_positiveEvenPart d hd hi), hz,
+    evenExtensionDividedPowers, DividedPowers.ofRingEquiv_dpow_apply,
+    canonicalEvenPolynomialDividedPowers_dpow_dp γ n hi.ne', map_mul, map_natCast,
+    dividedPowerPolynomialVariableMonomial, evenDPAToExtension_dp_monomial,
+    uniformBell_eq_dividedPowerMonomialCoefficient n hi.ne',
+    ← nsmul_eq_mul]
+  exact (map_nsmul (monomialLinearMap (R := ℤ) (n * i)) _ (1 : A)).symm
 
 private theorem evenExtensionDpow_monomial
     (d : ℕ) [Fact (Even d)] (hd : 0 < d)
@@ -348,220 +274,69 @@ private theorem evenExtensionDpow_monomial
     {a : A} (ha : a ∈ evenPart 𝒜) :
     evenExtensionDpow d hd γ n (monomial i a) =
       monomial (n * i) (dividedPowerMonomialCoefficient n i • a ^ n) := by
-  let X : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) :=
-    ⟨coeffEmbedding a, by
-      exact evenPolynomial_monomial_mem_evenPart d 0 ha⟩
-  have hy : monomial i (1 : A) ∈
-      positiveEvenPart (EvenVariableAlgebra.grade 𝒜 d) := by
-    apply evenPolynomial_monomial_mem_positiveEvenPart d hd i
-    · exact Submodule.mem_iSup_of_mem 0 (by simpa using SetLike.one_mem_graded 𝒜)
-    · omega
-  let Y : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) :=
-    ⟨monomial i (1 : A), positiveEvenPart_le_evenPart _ hy⟩
-  have hpos : monomial i a ∈
-      positiveEvenPart (EvenVariableAlgebra.grade 𝒜 d) := by
-    apply evenPolynomial_monomial_mem_positiveEvenPart d hd i
-    · exact ha
-    · omega
-  let Z : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) :=
-    ⟨monomial i a, positiveEvenPart_le_evenPart _ hpos⟩
-  have hz : Z = X * Y := by
-    apply Subtype.ext
-    change monomial i a = coeffEmbedding a * monomial i (1 : A)
-    rw [show coeffEmbedding a = monomial 0 a by rfl,
-      EvenVariableAlgebra.monomial_mul_monomial]
-    simp [EvenVariableAlgebra.monomial]
-  have hmul := (evenExtensionDividedPowers d hd γ).dpow_mul
-      (n := n) (a := X) (x := Y) hy
-  have hmul' := congrArg (fun z : evenSubalgebra
-      (EvenVariableAlgebra.grade 𝒜 d) => (z : EvenVariableAlgebra A)) hmul
-  rw [evenExtensionDpow_of_mem d hd γ n hpos]
-  change ((evenExtensionDividedPowers d hd γ).dpow n Z :
-      EvenVariableAlgebra A) = _
-  calc
-    (((evenExtensionDividedPowers d hd γ).dpow n Z :
-        evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) : EvenVariableAlgebra A) =
-      (((evenExtensionDividedPowers d hd γ).dpow n (X * Y) :
-        evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) : EvenVariableAlgebra A) := by
-          rw [hz]
-    _ = ((X ^ n * (evenExtensionDividedPowers d hd γ).dpow n Y :
-        evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) : EvenVariableAlgebra A) := hmul'
-    _ = monomial (n * i) (dividedPowerMonomialCoefficient n i • a ^ n) := by
-      rw [Subalgebra.coe_mul, Subalgebra.coe_pow]
-      change ((X : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
-          EvenVariableAlgebra A) ^ n *
-        (((evenExtensionDividedPowers d hd γ).dpow n Y :
-          evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) : EvenVariableAlgebra A) = _
-      have hyDP : (((evenExtensionDividedPowers d hd γ).dpow n Y :
-          evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) : EvenVariableAlgebra A) =
-          evenExtensionDpow d hd γ n (monomial i (1 : A)) := by
-        rw [evenExtensionDpow_of_mem d hd γ n hy]
-      rw [hyDP, show (X : EvenVariableAlgebra A) = coeffEmbedding a by rfl]
-      rw [evenExtensionDpow_monomial_one d hd γ n i hi]
-      rw [show coeffEmbedding a = monomial 0 a by rfl]
-      have hpow : monomial 0 a ^ n = monomial 0 (a ^ n) := by
-        simpa only [coeffEmbedding_apply] using (map_pow (coeffEmbedding :
-          A →+* EvenVariableAlgebra A) a n).symm
-      rw [hpow, EvenVariableAlgebra.monomial_mul_monomial]
-      simp only [Nat.zero_add, Nat.choose_zero_right, one_smul]
-      apply congrArg (EvenVariableAlgebra.monomial (n * i))
-      simpa using (Nat.cast_commute
-        (dividedPowerMonomialCoefficient n i) (a ^ n)).eq.symm
-
-/-- An element of the positive even part of a graded algebra that lies in degree `0` is zero. -/
-theorem positiveEvenPart_inter_grade_zero_eq_zero
-    {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
-    (𝒜 : ℕ → Submodule R A) [GradedAlgebra 𝒜]
-    (x : A) (hx : x ∈ positiveEvenPart 𝒜) (hx0 : x ∈ 𝒜 0) : x = 0 := by
-  change x ∈ (⨆ d : ℕ, 𝒜 (2 * (d + 1))) at hx
-  rw [Submodule.iSup_eq_span] at hx
-  have hproj_aux : ∀ y : A,
-      y ∈ Submodule.span R (⋃ d : ℕ, (𝒜 (2 * (d + 1)) : Set A)) →
-        GradedAlgebra.proj 𝒜 0 y = 0 := by
-    intro y hy
-    induction hy using Submodule.span_induction with
-    | mem y hy =>
-        obtain ⟨d, hd⟩ := Set.mem_iUnion.mp hy
-        rw [GradedAlgebra.proj_apply,
-          DirectSum.decompose_of_mem_ne 𝒜 hd (by omega)]
-    | zero => simp
-    | add y z hy hz ihy ihz => simp [map_add, ihy, ihz]
-    | smul r y hy ih => simp [map_smul, ih]
-  have hproj : GradedAlgebra.proj 𝒜 0 x = 0 := hproj_aux x hx
-  have hprojx : GradedAlgebra.proj 𝒜 0 x = x := by
-    rw [GradedAlgebra.proj_apply, DirectSum.decompose_of_mem_same 𝒜 hx0]
-  exact hprojx.symm.trans hproj
+  have hmul : monomial i a = coeffEmbedding a * monomial i (1 : A) := by simp
+  rw [hmul, evenExtensionDpow_mul d hd γ n
+    (x := coeffEmbedding a) (evenPolynomial_monomial_mem_evenPart d 0 ha)
+    (monomial_one_mem_positiveEvenPart d hd hi), evenExtensionDpow_monomial_one d hd γ n i hi,
+    ← map_pow]
+  simp [(Nat.cast_commute _ (a ^ n)).eq]
 
 private theorem evenExtensionDpow_zero_mem_grade
     (d : ℕ) [Fact (Even d)] (hd : 0 < d)
     (γ : DividedPowerStructure 𝒜) (n k : ℕ) :
-    evenExtensionDpow d hd γ n 0 ∈ EvenVariableAlgebra.grade 𝒜 d (2 * n * k) := by
-  rw [evenExtensionDpow_of_mem d hd γ n (Submodule.zero_mem _)]
-  change ((evenExtensionDividedPowers d hd γ).dpow n
-    (0 : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
-      EvenVariableAlgebra A) ∈ _
-  by_cases hn : n = 0
-  · subst n
-    rw [(evenExtensionDividedPowers d hd γ).dpow_zero (Submodule.zero_mem _)]
-    simpa using SetLike.one_mem_graded (EvenVariableAlgebra.grade 𝒜 d)
-  · rw [(evenExtensionDividedPowers d hd γ).dpow_eval_zero hn]
+    evenExtensionDpow d hd γ n 0 ∈ grade 𝒜 d (2 * n * k) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · rw [evenExtensionDpow_index_zero d hd γ (Submodule.zero_mem _)]
+    simpa using SetLike.one_mem_graded (grade 𝒜 d)
+  · rw [evenExtensionDpow_zero d hd γ hn]
     exact Submodule.zero_mem _
+
+private theorem evenExtensionDpow_monomial_mem_grade
+    (d : ℕ) [Fact (Even d)] (hd : 0 < d) (γ : DividedPowerStructure 𝒜) {k i : ℕ}
+    (hk : 0 < k) (hid : i * d ≤ 2 * k) {a : A} (ha : a ∈ 𝒜 (2 * k - i * d)) (n : ℕ) :
+    evenExtensionDpow d hd γ n (monomial i a) ∈ grade 𝒜 d (2 * n * k) := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · rw [zero_mul, Nat.sub_zero] at ha
+    have hapos : a ∈ positiveEvenPart 𝒜 := by
+      obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+      exact Submodule.mem_iSup_of_mem l ha
+    rw [← coeffEmbedding_apply, evenExtensionDpow_coeffEmbedding d hd γ n hapos,
+      coeffEmbedding_mem_grade_iff]
+    rcases eq_or_ne n 0 with rfl | hn
+    · simpa [γ.dpow_zero hapos] using SetLike.one_mem_graded 𝒜
+    · exact γ.dpow_mem_grade hn hapos ha
+  · obtain ⟨q, hq⟩ := Fact.out (p := Even d)
+    have haEven : a ∈ evenPart 𝒜 := by
+      refine Submodule.mem_iSup_of_mem (k - i * q) ?_
+      rwa [show 2 * (k - i * q) = 2 * k - i * d by rw [hq, mul_add]; lia]
+    have hdegree : 2 * n * k = n * (2 * k - i * d) + n * i * d := by
+      rw [mul_assoc n i, ← mul_add, Nat.sub_add_cancel hid]
+      ring
+    rw [evenExtensionDpow_monomial d hd γ n i hi haEven, hdegree]
+    exact monomial_mem_grade 𝒜 d (n * i) _
+      ((𝒜 _).nsmul_mem (by simpa using SetLike.pow_mem_graded n ha) _)
 
 private theorem evenExtensionDpow_mem_grade
     (d : ℕ) [Fact (Even d)] (hd : 0 < d)
     (γ : DividedPowerStructure 𝒜) {n k : ℕ} {x : EvenVariableAlgebra A}
-    (hxpos : x ∈ positiveEvenPart (EvenVariableAlgebra.grade 𝒜 d))
-    (hxgrade : x ∈ EvenVariableAlgebra.grade 𝒜 d (2 * k)) :
-    evenExtensionDpow d hd γ n x ∈ EvenVariableAlgebra.grade 𝒜 d (2 * n * k) := by
-  by_cases hk : k = 0
-  · subst k
-    have hxzero : x = 0 :=
-      positiveEvenPart_inter_grade_zero_eq_zero
-        (EvenVariableAlgebra.grade 𝒜 d) x hxpos hxgrade
-    subst x
+    (hxpos : x ∈ positiveEvenPart (grade 𝒜 d))
+    (hxgrade : x ∈ grade 𝒜 d (2 * k)) :
+    evenExtensionDpow d hd γ n x ∈ grade 𝒜 d (2 * n * k) := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [positiveEvenPart_inter_grade_zero_eq_zero _ x hxpos hxgrade]
     exact evenExtensionDpow_zero_mem_grade d hd γ n 0
-  · have hkpos : 0 < k := Nat.pos_of_ne_zero hk
-    have hgradePos : EvenVariableAlgebra.grade 𝒜 d (2 * k) ≤
-        positiveEvenPart (EvenVariableAlgebra.grade 𝒜 d) := by
-      have hdegree : 2 * k = 2 * ((k - 1) + 1) := by omega
-      rw [hdegree]
-      exact le_iSup_of_le (k - 1) le_rfl
-    apply EvenVariableAlgebra.homogeneous_induction_on
-      (𝒜 := 𝒜) (d := d) (m := 2 * k)
-      (P := fun z ↦ ∀ n : ℕ, evenExtensionDpow d hd γ n z ∈
-        EvenVariableAlgebra.grade 𝒜 d (2 * n * k)) hxgrade
-    · exact fun n ↦ evenExtensionDpow_zero_mem_grade d hd γ n k
-    · intro i a hid ha n
-      have hmonoGrade : EvenVariableAlgebra.monomial i a ∈
-          EvenVariableAlgebra.grade 𝒜 d (2 * k) := by
-        have hsum : (2 * k - i * d) + i * d = 2 * k := by omega
-        rw [← hsum]
-        exact EvenVariableAlgebra.monomial_mem_grade 𝒜 d i
-          (2 * k - i * d) ha
-      have hmonoPos := hgradePos hmonoGrade
-      rcases Fact.out (p := Even d) with ⟨q, hq⟩
-      have hcoeffDegree : 2 * k - i * d = 2 * (k - i * q) := by
-        have hid' : i * d = 2 * (i * q) := by rw [hq]; ring
-        rw [hid']
-        omega
-      have haEven : a ∈ evenPart 𝒜 := by
-        apply Submodule.mem_iSup_of_mem (k - i * q)
-        rw [← hcoeffDegree]
-        exact ha
-      by_cases hi : i = 0
-      · subst i
-        have hapos : a ∈ positiveEvenPart 𝒜 := by
-          apply Submodule.mem_iSup_of_mem (k - 1)
-          have hbase : 2 * k - 0 * d = 2 * ((k - 1) + 1) := by omega
-          rw [← hbase]
-          exact ha
-        rw [show EvenVariableAlgebra.monomial 0 a = coeffEmbedding a by rfl,
-          evenExtensionDpow_coeffEmbedding d hd γ n hapos]
-        by_cases hn : n = 0
-        · subst n
-          rw [γ.dpow_zero hapos]
-          simpa using SetLike.one_mem_graded 𝒜
-        · have hdpow : γ.dpow n a ∈ 𝒜 (2 * n * k) :=
-            γ.dpow_mem_grade hn hapos (by simpa using ha)
-          simpa [EvenVariableAlgebra.coeffEmbedding_mem_grade_iff] using hdpow
-      · have hcoefPow : a ^ n ∈ 𝒜 (n * (2 * k - i * d)) := by
-          have h := SetLike.pow_mem_graded n ha
-          convert h using 1
-        have hcoef :
-            dividedPowerMonomialCoefficient n i • a ^ n ∈
-              𝒜 (n * (2 * k - i * d)) :=
-          (𝒜 (n * (2 * k - i * d))).nsmul_mem hcoefPow _
-        have hdegree : n * (2 * k - i * d) + (n * i) * d = 2 * n * k := by
-          have hsum : (2 * k - i * d) + i * d = 2 * k := by omega
-          calc
-            n * (2 * k - i * d) + (n * i) * d =
-                n * ((2 * k - i * d) + i * d) := by ring
-            _ = n * (2 * k) := congrArg (fun t : ℕ ↦ n * t) hsum
-            _ = 2 * n * k := by ring
-        change evenExtensionDpow d hd γ n (monomial i a) ∈
-          EvenVariableAlgebra.grade 𝒜 d (2 * n * k)
-        rw [evenExtensionDpow_monomial d hd γ n i (Nat.pos_of_ne_zero hi) haEven]
-        rw [← hdegree]
-        exact EvenVariableAlgebra.monomial_mem_grade 𝒜 d (n * i)
-          (n * (2 * k - i * d)) hcoef
-    · intro y z hy hz ihy ihz n
-      have hypos := hgradePos hy
-      have hzpos := hgradePos hz
-      let Y : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) :=
-        ⟨y, positiveEvenPart_le_evenPart _ hypos⟩
-      let Z : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) :=
-        ⟨z, positiveEvenPart_le_evenPart _ hzpos⟩
-      have hadd := (evenExtensionDividedPowers d hd γ).dpow_add
-        (n := n) (x := Y) (y := Z) hypos hzpos
-      have hadd' : ((evenExtensionDividedPowers d hd γ).dpow n (Y + Z) :
-          EvenVariableAlgebra A) =
-        ∑ ij ∈ Finset.antidiagonal n,
-          (((evenExtensionDividedPowers d hd γ).dpow ij.1 Y :
-            evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
-            EvenVariableAlgebra A) *
-          (((evenExtensionDividedPowers d hd γ).dpow ij.2 Z :
-            evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
-            EvenVariableAlgebra A) := by
-        simpa only [Subalgebra.coe_add, Subalgebra.coe_mul,
-          AddSubmonoidClass.coe_finsetSum] using
-          congrArg (fun w : evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d) =>
-            (w : EvenVariableAlgebra A)) hadd
-      rw [evenExtensionDpow_of_mem d hd γ n
-        ((positiveEvenPart _).add_mem hypos hzpos)]
-      change ((evenExtensionDividedPowers d hd γ).dpow n (Y + Z) :
-        EvenVariableAlgebra A) ∈ EvenVariableAlgebra.grade 𝒜 d (2 * n * k)
-      rw [hadd']
-      apply Submodule.sum_mem
-      intro ij hij
-      have hmul := SetLike.mul_mem_graded (ihy ij.1) (ihz ij.2)
-      rw [evenExtensionDpow_of_mem d hd γ ij.1 hypos,
-        evenExtensionDpow_of_mem d hd γ ij.2 hzpos] at hmul
-      have hdegree : 2 * ij.1 * k + 2 * ij.2 * k = 2 * n * k := by
-        have hanti := Finset.mem_antidiagonal.mp hij
-        rw [← hanti]
-        ring
-      rw [hdegree] at hmul
-      exact hmul
+  have hle : grade 𝒜 d (2 * k) ≤ positiveEvenPart (grade 𝒜 d) := by
+    obtain ⟨l, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+    exact le_iSup (fun l ↦ grade 𝒜 d (2 * (l + 1))) l
+  refine homogeneous_induction_on (P := fun z ↦ ∀ n : ℕ,
+    evenExtensionDpow d hd γ n z ∈ grade 𝒜 d (2 * n * k)) hxgrade
+    (fun n ↦ evenExtensionDpow_zero_mem_grade d hd γ n k)
+    (fun i a hid ha n ↦ evenExtensionDpow_monomial_mem_grade d hd γ hk hid ha n) ?_ n
+  intro y z hy hz ihy ihz n
+  rw [evenExtensionDpow_add d hd γ n (hle hy) (hle hz)]
+  refine Submodule.sum_mem _ fun ij hij ↦ ?_
+  rw [← Finset.mem_antidiagonal.mp hij, mul_add, add_mul]
+  exact SetLike.mul_mem_graded (ihy ij.1) (ihz ij.2)
 
 private theorem extensionOddProduct_mem
     {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
@@ -569,9 +344,8 @@ private theorem extensionOddProduct_mem
     {d e : ℕ} {x y : A}
     (hx : x ∈ 𝒜 (2 * d + 1)) (hy : y ∈ 𝒜 (2 * e + 1)) :
     x * y ∈ positiveEvenPart 𝒜 := by
-  have hxy := SetLike.mul_mem_graded hx hy
-  have hdegree : (2 * d + 1) + (2 * e + 1) = 2 * (d + e + 1) := by omega
-  exact Submodule.mem_iSup_of_mem (d + e) (hdegree ▸ hxy)
+  have hdegree : (2 * d + 1) + (2 * e + 1) = 2 * (d + e + 1) := by lia
+  exact Submodule.mem_iSup_of_mem (d + e) (hdegree ▸ SetLike.mul_mem_graded hx hy)
 
 private theorem dividedPowers_dpow_add_eq_zero_of_mul_eq_zero
     {B : Type*} [CommRing B] {I : Ideal B} (D : DividedPowers I)
@@ -585,17 +359,17 @@ private theorem dividedPowers_dpow_add_eq_zero_of_mul_eq_zero
   intro ij hij
   have hsum := Finset.mem_antidiagonal.mp hij
   by_cases hi : ij.1 = 0
-  · have hj : 1 < ij.2 := by omega
+  · have hj : 1 < ij.2 := by lia
     simp [hi, D.dpow_zero ha, hpb ij.2 hj]
   by_cases hj : ij.2 = 0
-  · have hi' : 1 < ij.1 := by omega
+  · have hi' : 1 < ij.1 := by lia
     simp [hj, D.dpow_zero hb, hpa ij.1 hi']
   by_cases hi' : ij.1 = 1
   · by_cases hj' : ij.2 = 1
     · simp [hi', hj', D.dpow_one ha, D.dpow_one hb, hab]
-    · have hj'' : 1 < ij.2 := by omega
+    · have hj'' : 1 < ij.2 := by lia
       simp [hpb ij.2 hj'']
-  · have hi'' : 1 < ij.1 := by omega
+  · have hi'' : 1 < ij.1 := by lia
     simp [hpa ij.1 hi'']
 
 omit [GradedAlgebra 𝒜] [IsStrictlyGradedComm 𝒜] in
@@ -605,55 +379,13 @@ private theorem extensionOddCoeff_mem
     (ha : a ∈ 𝒜 (2 * k + 1 - i * d)) :
     ∃ q : ℕ, d = 2 * q ∧ a ∈ 𝒜 (2 * (k - i * q) + 1) := by
   rcases Fact.out (p := Even d) with ⟨q, hq⟩
-  have hq' : d = 2 * q := by omega
+  have hq' : d = 2 * q := by lia
   refine ⟨q, hq', ?_⟩
   have hidEven : i * d = 2 * (i * q) := by rw [hq]; ring
-  have hid' : i * d ≤ 2 * k := by omega
-  have hdegree : 2 * k + 1 - i * d = 2 * (k - i * q) + 1 := by omega
+  have hid' : i * d ≤ 2 * k := by lia
+  have hdegree : 2 * k + 1 - i * d = 2 * (k - i * q) + 1 := by lia
   rw [← hdegree]
   exact ha
-
-/-- Two odd homogeneous elements of `A⟨T⟩` anticommute. -/
-private theorem extensionOdd_mul_comm
-    {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
-    {𝒜 : ℕ → Submodule R A} [IsStrictlyGradedComm 𝒜]
-    (d : ℕ) [Fact (Even d)] {k l : ℕ} {x y : EvenVariableAlgebra A}
-    (hx : x ∈ EvenVariableAlgebra.grade 𝒜 d (2 * k + 1))
-    (hy : y ∈ EvenVariableAlgebra.grade 𝒜 d (2 * l + 1)) :
-    x * y = -(y * x) := by
-  have hxodd : Odd (2 * k + 1) := ⟨k, by omega⟩
-  have hyodd : Odd (2 * l + 1) := ⟨l, by omega⟩
-  simpa only [(hxodd.mul hyodd).neg_one_pow, neg_one_smul] using
-    IsStrictlyGradedComm.graded_comm hx hy
-
-omit [GradedAlgebra 𝒜] in
-private theorem extensionOddProduct_same_left_zero
-    (d : ℕ) [Fact (Even d)] (_hd : 0 < d)
-    {k l m : ℕ} {x y z : EvenVariableAlgebra A}
-    (hx : x ∈ EvenVariableAlgebra.grade 𝒜 d (2 * k + 1))
-    (hy : y ∈ EvenVariableAlgebra.grade 𝒜 d (2 * l + 1))
-    (_hz : z ∈ EvenVariableAlgebra.grade 𝒜 d (2 * m + 1)) :
-    (x * y) * (x * z) = 0 := by
-  have hcomm := extensionOdd_mul_comm d hy hx
-  have hx2 := IsStrictlyGradedComm.odd_sq_zero hx
-  calc
-    (x * y) * (x * z) = x * (y * x) * z := by simp only [mul_assoc]
-    _ = -(x * x) * (y * z) := by
-      rw [hcomm]
-      simp only [mul_neg, neg_mul, mul_assoc]
-    _ = 0 := by rw [← pow_two, hx2]; simp
-
-omit [GradedAlgebra 𝒜] in
-private theorem extensionOddProduct_same_right_zero
-    (d : ℕ) [Fact (Even d)] (hd : 0 < d)
-    {k l m : ℕ} {x y z : EvenVariableAlgebra A}
-    (hx : x ∈ EvenVariableAlgebra.grade 𝒜 d (2 * k + 1))
-    (hy : y ∈ EvenVariableAlgebra.grade 𝒜 d (2 * l + 1))
-    (hz : z ∈ EvenVariableAlgebra.grade 𝒜 d (2 * m + 1)) :
-    (x * y) * (z * y) = 0 := by
-  rw [extensionOdd_mul_comm d hx hy, extensionOdd_mul_comm d hz hy]
-  simp only [neg_mul, mul_neg, neg_neg]
-  exact extensionOddProduct_same_left_zero d hd hy hx hz
 
 end Structure
 

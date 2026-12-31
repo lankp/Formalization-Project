@@ -20,7 +20,7 @@ representative (`Representative.exists_represents`), and the hypotheses of Lemma
 together over `Spec k` (`DCAG.Examples.dbqc_push_representative_nonVacuity`,
 `DCAG.Examples.dbqc_pull_representative_of_dbqc_tensorObj_push_nonVacuity`).
 
-The proofs use AxiomMath's `isAbsolutelyQuasiSeparated_of_isAffineSpace` (Stacks 03JX) and
+The proofs use AxiomMath's `IsAffineSpace.isAbsolutelyQuasiSeparated` (Stacks 03JX) and
 `isQuasiCompactSpace_yoneda_of_isAffine`.
 
 ## Main definitions
@@ -76,7 +76,7 @@ theorem baseSpace_qcqs {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S
     IsQuasiCompactSpace B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
       IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (inferInstanceAs (IsAffine S)),
-    isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS B.contains_terminal
+    IsAffineSpace.isAbsolutelyQuasiSeparated B S hS
       ⟨_, inferInstanceAs (IsAffine S), ⟨Iso.refl _⟩⟩⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

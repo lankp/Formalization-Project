@@ -11,20 +11,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import SchemeTheory.Varieties.Varieties.FunctionFieldEquivalence.Basic
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Mathlib.Algebra.Category.Ring.Basic
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import SchemeTheory.Varieties.Geometrically.IrreducibleSeparablyClosed
 public import SchemeTheory.Varieties.Geometrically.ReducedProduct
 public import SchemeTheory.Varieties.Pullback.StalkTensor
 public import SchemeTheory.GroupoidSchemes.OverField.IdentityComponent
-public import Preliminaries.CommutativeAlgebra.LocalRing.CounitalComulReduced
-public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.RingHom.Flat
 public import SchemeTheory.MorphismsOfSchemes.Open.OverField
 public import SchemeTheory.GroupoidSchemes.OverField.Multiplication
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
 
 /-!
 # Flatness of a rational quotient map of a group scheme, by translation

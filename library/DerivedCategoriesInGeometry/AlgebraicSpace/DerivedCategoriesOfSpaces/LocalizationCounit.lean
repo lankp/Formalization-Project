@@ -6,11 +6,15 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModuleAffineBaseChangeIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleAllPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentGenericFreeChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FlatModuleChartDiagramSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineBijective
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
 public import Mathlib.RingTheory.Localization.BaseChange
+public import SchemeTheory.MoreOnFlatness.FlatteningStratification.AffineFlatness
 
 /-!
 # The counit of modules along a localization of affine schemes

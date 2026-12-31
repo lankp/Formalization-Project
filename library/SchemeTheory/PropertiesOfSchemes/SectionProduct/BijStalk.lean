@@ -2,62 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionProduct/BijStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Stalk
-public import SchemeTheory.PropertiesOfSchemes.TensorSectionNonvanishing.Basic
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleTrivialization
+public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
+public import SchemeTheory.PropertiesOfSchemes.TensorSectionNonvanishing.Basic
 
 /-!
 # Multiplication by a nonvanishing section is bijective on stalks
 
-Let `X` be a scheme, `F` an `𝒪_X`-module and `f : 𝒪_X ⟶ L` a global section of an `𝒪_X`-module
-`L`. This file proves that
-
-`DCAG.TensorSectionNonvanishing.mulRight F f : F ⟶ F ⊗ L`
-
-is **bijective** on the stalk at `x` as soon as `f` is bijective on sections over every open
-inside some neighbourhood of `x`. This is the whiskered form of clause 2 of [Stacks, Tag 01CY]:
-for `L` invertible and `f` nonvanishing, `f` is an isomorphism over every open inside the
-nonvanishing locus (`DCAG.SheafOfModules.isIso_over_of_le_nonvanishingLocus`), and this
-survives tensoring by an arbitrary `F`.
-
 ## Main definitions
 
-* `DCAG.SectionProduct.BijStalk`: a morphism of `𝒪_X`-modules is bijective on the stalk at `x`.
+* `DCAG.SectionProduct.BijStalk`: a morphism of modules is bijective on the stalk at `x`.
 
 ## Main results
 
-* `DCAG.SectionProduct.pstalkHom_bijective_of_app_bijective_le`: a morphism of presheaves of
-  modules that is bijective on sections over every open inside `W` is bijective on the stalk at
-  every point of `W`.
-* `DCAG.SectionProduct.whiskerLeft_app_bijective`: tensoring on the left preserves
-  bijectivity on sections over a fixed open.
-* `DCAG.SectionProduct.BijStalk.whiskerLeft`: tensoring on the left preserves bijectivity on
-  the stalk at `x`, for a morphism bijective on sections near `x`.
-* `DCAG.SectionProduct.bijective_mapFun_mulRight_of_app_bijective`: multiplication by a global
-  section `f` is bijective on the stalk at `x` when `f` is bijective on sections near `x`.
-* `DCAG.SectionProduct.app_bijective_of_le_nonvanishingLocus`: a section of a module
-  trivialised by a pairing is bijective on sections over every open inside its nonvanishing
-  locus.
-
-## Implementation notes
-
-At the presheaf level the objectwise tensor product is sectionwise, so
-`(PresheafOfModules.tensorHom (𝟙 A) φ).app U` sends `a ⊗ₜ p` to `a ⊗ₜ φ.app U p`, and tensoring
-with a bijection is a bijection. Bijectivity on all small enough opens gives bijectivity on the
-stalk, the stalk being a filtered colimit over neighbourhoods and the opens inside `W` being
-cofinal among those. Sheafification does not change stalks (for the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` this goes through
-`DCAG.SheafOfModules.Tensor.sheafificationIso`), and the monoidal `tensorLeft` of
-`SheafOfModules` is isomorphic to the sheafified sectionwise tensor product by
-`DCAG.SheafInternalHom.tensorLeftIso`. No flatness of `F` is needed: `f` is not merely
-injective but invertible near `x`.
-
-The hypothesis is phrased as bijectivity of `φ.app (op U)` for every `U ≤ W`, rather than as
-`IsIso (φ.over W)`; the two are interchangeable by `DCAG.SheafOfModules.over_app_eq`.
+* `DCAG.SectionProduct.pstalkHom_bijective_of_app_bijective_le`: a morphism that is bijective on
+  sections over the opens inside `W` is bijective on the stalks at the points of `W`.
+* `DCAG.SectionProduct.BijStalk.whiskerLeft`: tensoring preserves bijectivity on a stalk, for a
+  morphism that is bijective on sections near the point.
+* `DCAG.SectionProduct.bijective_mapFun_mulRight_of_app_bijective`: multiplication `F ⟶ F ⊗ L` by a
+  global section of `L` is bijective on the stalk at `x` if the section is bijective near `x`.
+* `DCAG.SectionProduct.app_bijective_of_le_nonvanishingLocus`: a section of a module `L` with
+  `L ⊗ N ≅ 𝒪_X` is bijective on sections over the opens inside its nonvanishing locus.
 
 ## References
 
@@ -78,16 +52,14 @@ namespace DCAG.SectionProduct
 
 variable {X : Scheme.{u}}
 
-/-! ### Bijectivity on a stalk from bijectivity on a neighbourhood basis -/
-
-/-- A morphism of presheaves of modules bijective on sections over every open inside `W` is
+/-- A morphism of presheaves of modules that is bijective on sections over every open inside `W` is
 bijective on the stalk at every point of `W`. -/
 theorem pstalkHom_bijective_of_app_bijective_le
     {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (ψ : P ⟶ Q) {W : X.Opens} {x : X}
     (hx : x ∈ W) (h : ∀ U : X.Opens, U ≤ W → Function.Bijective (ψ.app (op U))) :
     Function.Bijective (pstalkHom ψ x) := by
   constructor
-  · refine (injective_iff_map_eq_zero _).2 fun a ha => ?_
+  · refine (injective_iff_map_eq_zero _).2 fun a ha ↦ ?_
     obtain ⟨U, hxU, t, rfl⟩ := exists_pgerm_eq P a
     set V : X.Opens := U ⊓ W with hV
     have hxV : x ∈ V := ⟨hxU, hx⟩
@@ -117,8 +89,6 @@ theorem pstalkHom_bijective_of_app_bijective_le
     refine ⟨pgerm P V x hxV s, ?_⟩
     rw [pstalkHom_pgerm ψ x V hxV s, hs, pgerm_res Q i x hxV t]
 
-/-! ### Tensoring on the left preserves bijectivity on sections -/
-
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
   DCAG.SheafInternalHom.isMonoidal_localIso
@@ -127,8 +97,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-/-- An additive map `F : MA ⊗[R] MP → MA ⊗[R] MQ` sending `a ⊗ₜ p` to `a ⊗ₜ g p` for a bijective
-linear map `g : MP →ₗ[R] MQ` is bijective. -/
+/-- Let `g : MP →ₗ[R] MQ` be bijective. An additive map `MA ⊗[R] MP → MA ⊗[R] MQ` that sends
+`a ⊗ₜ p` to `a ⊗ₜ g p` is bijective. -/
 theorem bijective_of_tmul_eq {R : Type*} [CommRing R] {MA MP MQ : Type*}
     [AddCommGroup MA] [Module R MA] [AddCommGroup MP] [Module R MP]
     [AddCommGroup MQ] [Module R MQ] {g : MP →ₗ[R] MQ} (hg : Function.Bijective g)
@@ -156,15 +126,13 @@ theorem whiskerLeft_app_bijective (A : PresheafOfModulesOfCommRing.{u} X.preshea
     (h : Function.Bijective (φ.app (op U))) :
     Function.Bijective ((PresheafOfModules.tensorHom (𝟙 A) φ).app (op U)) :=
   bijective_of_tmul_eq (g := ModuleCat.Hom.hom (φ.app (op U))) h _
-    (fun u v => map_add _ u v) (fun _ _ => rfl)
+    (fun u v ↦ map_add _ u v) (fun _ _ ↦ rfl)
 
-/-! ### Bijectivity on stalks for modules on a scheme -/
-
-/-- The map induced by a morphism of `𝒪_X`-modules on the stalks at `x` is bijective. -/
+/-- A morphism of modules on a scheme is bijective on the stalk at `x`. -/
 def BijStalk {M N : X.Modules} (φ : M ⟶ N) (x : X) : Prop :=
   Function.Bijective (DCAG.ModuleStalk.mapFun φ x)
 
-/-- An isomorphism of `𝒪_X`-modules is bijective on every stalk. -/
+/-- An isomorphism of modules is bijective on stalks. -/
 theorem bijStalk_of_isIso {M N : X.Modules} (φ : M ⟶ N) [IsIso φ] (x : X) : BijStalk φ x :=
   mapFun_bijective_of_isIso φ x
 
@@ -180,11 +148,11 @@ theorem bijStalk_of_hom_inv {M N : X.Modules} {e : M ⟶ N} {e' : N ⟶ M}
     exact ⟨DCAG.ModuleStalk.mapFun e' x z, by
       rw [← DCAG.ModuleStalk.mapFun_comp, h2, DCAG.ModuleStalk.mapFun_id]⟩
 
-/-- The map on stalks induced by a composite is the composite of the induced maps. -/
+/-- The map on stalks of a composite is the composite of the maps on stalks. -/
 private theorem mapFun_comp_eq {M N K : X.Modules} (φ : M ⟶ N) (ψ : N ⟶ K) (x : X) :
     DCAG.ModuleStalk.mapFun (φ ≫ ψ) x =
       DCAG.ModuleStalk.mapFun ψ x ∘ DCAG.ModuleStalk.mapFun φ x :=
-  funext fun m => DCAG.ModuleStalk.mapFun_comp φ ψ x m
+  funext fun m ↦ DCAG.ModuleStalk.mapFun_comp φ ψ x m
 
 /-- A composite of morphisms bijective on the stalk at `x` is bijective on the stalk at `x`. -/
 theorem BijStalk.comp {M N K : X.Modules} {φ : M ⟶ N} {ψ : N ⟶ K} {x : X}
@@ -231,7 +199,7 @@ theorem bijective_pstalkHom_sheafify_map
       ((forgetFun X).map ((sheafify X.presheaf (hStruct X)).map φ)) x v
     have r := pstalkHom_comp φ (toSheafify X.presheaf (hStruct X) Q) x v
     have e := congrArg
-      (fun α : P ⟶ (forgetFun X).obj ((sheafify X.presheaf (hStruct X)).obj Q) =>
+      (fun α : P ⟶ (forgetFun X).obj ((sheafify X.presheaf (hStruct X)).obj Q) ↦
         pstalkHom α x v) hnat
     exact l.symm.trans (e.symm.trans r)
   have hright : Function.Bijective
@@ -244,10 +212,8 @@ theorem bijective_pstalkHom_sheafify_map
     exact hleft
   exact (Function.Bijective.of_comp_iff _ hP).mp hright
 
-/-- If a morphism of presheaves of modules is bijective on the stalk at `x`, then so is its
-image under the sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification` ending
-`DCAG.SheafOfModules.Tensor.sheafTensor`; it agrees with `sheafify` up to the natural
-isomorphism `DCAG.SheafOfModules.Tensor.sheafificationIso`. -/
+/-- If a morphism of presheaves of modules is bijective on the stalk at `x`, then so is its image
+under the sheafification `DCAG.SheafOfModules.Tensor.sheafification`. -/
 theorem bijStalk_sheafification_map
     {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q) (x : X)
     (h : Function.Bijective (pstalkHom φ x)) :
@@ -262,8 +228,8 @@ theorem bijStalk_sheafification_map
     (BijStalk.comp (bijective_pstalkHom_sheafify_map φ x h)
       (bijStalk_of_hom_inv (i.hom_inv_id_app Q) (i.inv_hom_id_app Q) x))
 
-/-- If `f` is bijective on sections over every open inside a neighbourhood `W` of `x`, then
-`A ◁ f` is bijective on the stalk at `x`. -/
+/-- If `f` is bijective on sections over every open inside a neighbourhood of `x`, then `A ◁ f` is
+bijective on the stalk at `x`. -/
 theorem BijStalk.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {W : X.Opens} {x : X}
     (hx : x ∈ W)
     (hf : ∀ U : X.Opens, U ≤ W → Function.Bijective (((forgetFun X).map f).app (op U))) :
@@ -271,7 +237,7 @@ theorem BijStalk.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {W 
   set e := DCAG.SheafInternalHom.tensorLeftIso X.presheaf (hStruct X) A with he
   have hpre : Function.Bijective
       (pstalkHom (PresheafOfModules.tensorHom (𝟙 A.val) f.val) x) :=
-    pstalkHom_bijective_of_app_bijective_le _ hx fun U hU =>
+    pstalkHom_bijective_of_app_bijective_le _ hx fun U hU ↦
       whiskerLeft_app_bijective A.val f.val U (hf U hU)
   refine BijStalk.of_comp_right _
     (bijStalk_of_hom_inv (e.hom_inv_id_app N) (e.inv_hom_id_app N) x) ?_
@@ -279,13 +245,10 @@ theorem BijStalk.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {W 
   exact BijStalk.comp (bijStalk_of_hom_inv (e.hom_inv_id_app M) (e.inv_hom_id_app M) x)
     (bijStalk_sheafification_map (PresheafOfModules.tensorHom (𝟙 A.val) f.val) x hpre)
 
-/-! ### Multiplication by a section on stalks -/
-
 open DCAG.TensorSectionNonvanishing
 
-/-- If a global section `f` of `L` is bijective on sections over every open inside a
-neighbourhood `W` of `x`, then multiplication by `f`, `F ⟶ F ⊗ L`, is bijective on the stalk at
-`x`. -/
+/-- If a global section `f` of `L` is bijective on sections over every open inside a neighbourhood
+of `x`, then multiplication by `f`, `F ⟶ F ⊗ L`, is bijective on the stalk at `x`. -/
 theorem bijective_mapFun_mulRight_of_app_bijective (F : X.Modules) {L : X.Modules}
     (f : 𝟙_ X.Modules ⟶ L) {W : X.Opens} {x : X} (hx : x ∈ W)
     (hf : ∀ U : X.Opens, U ≤ W → Function.Bijective (((forgetFun X).map f).app (op U))) :
@@ -294,8 +257,6 @@ theorem bijective_mapFun_mulRight_of_app_bijective (F : X.Modules) {L : X.Module
   have hu : BijStalk ((ρ_ F).inv) x := bijStalk_of_isIso _ x
   exact BijStalk.comp hu hw
 
-/-! ### Clause 2 at a point of the nonvanishing locus -/
-
 section Nonvanishing
 
 open DCAG.SheafOfModules
@@ -303,8 +264,8 @@ open DCAG.SheafOfModules.TensorStalkRingedSpace
 
 variable (L N : X.Modules)
 
-/-- A global section `s` of a module `L` trivialised by `ψ : L ⊗ N ≅ 𝒪_X` is bijective on
-sections over every open inside its nonvanishing locus. -/
+/-- A global section of a module `L` with an isomorphism `L ⊗ N ≅ 𝒪_X` is bijective on sections over
+every open inside its nonvanishing locus. -/
 theorem app_bijective_of_le_nonvanishingLocus
     (ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor
       ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (L)).obj (N)) ≅
@@ -318,11 +279,9 @@ theorem app_bijective_of_le_nonvanishingLocus
     ((_root_.SheafOfModules.toSheaf _).map (L.unitHomEquiv.symm s)) U ?_
   intro y hy
   exact (DCAG.SheafOfModules.bijective_stalkFunctor_iff (X := X.toRingedSpace) _ _ _ y).mpr
-    (DCAG.SheafOfModules.bijective_stalkMapL_of_mem_nonvanishingLocus
+    (DCAG.SheafOfModules.bijective_stalkMapL_unitHomEquiv_symm
       (X := X.toRingedSpace) ψ s y (hW y (hU hy)))
 
 end Nonvanishing
 
 end DCAG.SectionProduct
-
-end

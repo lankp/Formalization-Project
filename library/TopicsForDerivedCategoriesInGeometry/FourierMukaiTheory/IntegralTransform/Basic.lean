@@ -7,6 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Characterizations
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Defs
 
 /-!
@@ -61,13 +62,15 @@ def isLimitFibreProduct (Y₁ Y₂ : AlgebraicSpaces B S hS) :
 /-- A span transform with zero kernel sends every object to a zero object. -/
 theorem isZero_spanTransform_obj {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
     (q : W ⟶ Y₂) {K : D B S hS W} (hK : IsZero K) (E : D B S hS Y₁) :
-    IsZero ((spanTransform p q K).obj E) :=
-  isZero_push_obj q (isZero_tensorObj_right _ hK)
+    IsZero ((spanTransform p q K).obj E) := by
+  rw [spanTransform_obj]
+  exact isZero_push_obj q (isZero_tensorObj_right _ hK)
 
 /-- **`Φ_0 ≅ 0`**: the integral transform with a zero kernel is a zero functor. -/
 theorem isZero_transform_of_isZero {Y₁ Y₂ : AlgebraicSpaces B S hS}
-    {K : D B S hS (fibreProduct Y₁ Y₂)} (hK : IsZero K) : IsZero (transform K) :=
-  Functor.isZero _ fun E ↦ isZero_spanTransform_obj _ _ hK E
+    {K : D B S hS (fibreProduct Y₁ Y₂)} (hK : IsZero K) : IsZero (transform K) := by
+  rw [transform_eq]
+  exact Functor.isZero _ fun E ↦ isZero_spanTransform_obj _ _ hK E
 
 /-- The relative integral transform with a zero kernel is a zero functor. -/
 theorem isZero_transformOver_of_isZero {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)

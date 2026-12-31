@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/ExtensionByZeroAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,76 +11,30 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Extension by zero for modules on a ringed site
+# The direct sum formula for extension by zero
 
-Let `(C, O)` be a ringed site and let `U` be an object of `C`. Restriction along
-`Over.forget U` sends a sheaf of `O`-modules to a sheaf of `O_U`-modules on the localized
-site `C/U`. This file establishes that this restriction functor has a left adjoint `j_{U!}`
-(extension by zero) at the level of *presheaves* of modules, and it computes the presheaf
-whose sheafification is `j_{U!}`: its module of sections over `V` is the direct sum of the
-modules `G(φ : V ⟶ U)` indexed by all maps `φ : V ⟶ U`.
-
-Mathlib supplies the names but not the existence. Restriction is
-`SheafOfModules.pushforward` along `Over.forget U` for the identity map of `O_U`, so
-`SheafOfModules.pullback` is `j_{U!}`, `SheafOfModules.pullbackPushforwardAdjunction` is the
-adjunction, and `SheafOfModules.pullbackIso` exhibits it as a sheafification — but all three
-are defined only under the hypothesis `(SheafOfModules.pushforward φ).IsRightAdjoint`, which
-is exactly the existence Stacks 03DI asserts, so none of them discharges it. What discharges
-it here is `presheafRestrictionIsRightAdjoint`, the presheaf-level instance, from which
-`DCAG.Sites.ExtensionByZero.sheafRestrictionIsRightAdjoint`
-(`library/Preliminaries/ModulesOnSites/ExtensionByZeroExactness.lean`) obtains the
-sheaf-level one; the hypothesis-free statements of Stacks 03DI — the displayed bijection and
-the identification of `j_{U!} G` with the sheafification of the direct-sum presheaf — are in
-`StacksFrontier/CategoryTheory/Sites/Modules/ExtensionByZeroDirectSumSheafification.lean`. The
-direct-sum formula itself is proved here by building the direct-sum presheaf by hand and
-checking that it satisfies the universal property of the presheaf-level pullback.
+Let `(C, O)` be a ringed site and `U` an object of `C`. The extension by zero `j_{U!} G` of a sheaf
+of modules on `C/U` is the sheafification of the presheaf with sections `⨁_{φ : V ⟶ U} G(φ)` over
+`V`.
 
 ## Main definitions
 
-* `DCAG.Sites.ExtensionByZero.directSumPresheaf`: the presheaf of modules whose sections
-  over `V` are `⨁_{φ : V ⟶ U} G(φ)`.
-* `DCAG.Sites.ExtensionByZero.extensionByZeroSummands`: the family of modules indexed by
-  the maps `V ⟶ U` that this direct sum is taken over.
+* `DCAG.Sites.ExtensionByZero.directSumPresheaf`: the presheaf with these direct sums as sections.
 
 ## Main results
 
-* `DCAG.Sites.ExtensionByZero.directSumPresheafIso`: the direct-sum presheaf is the
-  presheaf-level pullback along `Over.forget U`.
-* `DCAG.Sites.ExtensionByZero.extensionByZeroPresheafSectionIso`: the direct-sum formula
-  for the sections of the presheaf whose sheafification is `j_{U!} G`.
-* `DCAG.Sites.ExtensionByZero.extensionByZeroPresheafSectionIso_inv_ι`: that comparison is
-  the canonical one, namely the unit of the presheaf-level adjunction on each summand.
+* `DCAG.Sites.ExtensionByZero.directSumPresheafIso`: it is the presheaf-level pullback along
+  `Over.forget U`.
+* `DCAG.Sites.ExtensionByZero.extensionByZeroPresheafSectionIso`: the direct sum formula for the
+  sections.
+* `DCAG.Sites.ExtensionByZero.extensionByZeroPresheafSectionIso_inv_ι`: on each summand it is the
+  unit of the adjunction.
 
 ## Implementation notes
 
-The direct-sum presheaf is produced at the level of a presheaf of rings `S` on `C`, since
-nothing in its construction uses the sheaf condition; the statements for a ringed site are
-the special case `S = O`. The universal property is checked against
-`PresheafOfModules.pullbackPushforwardAdjunction`, which is what `SheafOfModules.pullbackIso`
-sheafifies, so the resulting comparison is literally the unit of that adjunction on each
-summand; `extensionByZeroPresheafSectionIso_inv_ι` records this.
-
-It is also produced with the objects of `C` in a universe `c` unrelated to the universe `u`
-of its morphisms, its rings and its module sections, since nothing in the construction of the
-direct sum relates the two: the direct sum is indexed by the hom-set `V ⟶ U`, which lies in
-`Type u` whatever the universe of the objects. The existence of the left adjoint is the one
-step that does depend on the size of `C`, so the few declarations that mention
-`PresheafOfModules.pullback` take `(PresheafOfModules.pushforward _).IsRightAdjoint` as a
-hypothesis rather than obtaining it from Mathlib's smallness instance. For a site whose
-objects lie in `Type u` that hypothesis is discharged by instance search, which is why the
-sheaf-level section below, where `C : Type u`, never mentions it.
-
-The auxiliary family `presheafSummands` is indexed by an object of `Cᵒᵖ` rather than of `C`,
-even though the mathematics only involves `C`. The reason is that `directSumPresheaf` must
-have `ModuleCat (S.obj X)` as its module of sections over `X : Cᵒᵖ`, whereas the coproduct of
-a family indexed over `C` carries its `HasColimit` instance in `ModuleCat (S.obj (op V))`.
-The two are definitionally equal, but the equality is not available to unification, which
-cannot unfold `CategoryTheory.Limits.getColimitCocone`. Indexing by `Cᵒᵖ` makes the instances
-match syntactically, which is what lets the proofs below rewrite with `Sigma.ι_comp_desc` and
-reduce to components with `Sigma.hom_ext`.
-
-`extensionByZeroPresheafSectionIso_inv_ι` is stated with `HEq` because the two sides live in
-`ModuleCat` over rings that are equal but not syntactically identical.
+The functor `j_{U!}` is `SheafOfModules.pullback` along `Over.forget U`. The families of summands
+are indexed by objects of `Cᵒᵖ`, so that their coproducts lie in the category `ModuleCat (S.obj X)`
+of the sections of a presheaf of modules.
 
 ## References
 
@@ -112,19 +67,12 @@ section Presheaf
 
 variable {C : Type c} [Category.{u} C] (U : C) (S : Cᵒᵖ ⥤ RingCat.{u})
 
-/-- The family of modules indexed by the maps from `X.unop` to `U`, for a presheaf of modules
-over a presheaf of rings `S`. -/
+/-- The modules `G(φ)`, for `φ : X ⟶ U`. -/
 abbrev presheafSummands (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)) (X : Cᵒᵖ) :
     (X.unop ⟶ U) → ModuleCat (S.obj X) :=
   fun φ => G.obj (op (Over.mk φ))
 
-/-- The restriction map of `G` along `f`, from the summand indexed by `φ` to the summand
-indexed by `f.unop ≫ φ`.
-
-This is `G.map` of the evident map of `C/U`, but with its source and target spelled in terms
-of `S.obj X` and `S.map f`. Those agree with what `G.map` produces only after unfolding
-`Over.forget` and `Functor.op`; naming the morphism performs that identification once, where
-the elaborator can still see it, and keeps it out of the rewriting below. -/
+/-- The restriction map of `G` from `G(φ)` to `G(f ≫ φ)`. -/
 noncomputable def summandRestriction (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (φ : X.unop ⟶ U) :
     presheafSummands U S G X φ ⟶
@@ -132,8 +80,8 @@ noncomputable def summandRestriction (G : PresheafOfModules.{u} ((Over.forget U)
         (presheafSummands U S G Y (f.unop ≫ φ)) :=
   G.map (Over.homMk f.unop : Over.mk (f.unop ≫ φ) ⟶ Over.mk φ).op
 
-/-- The restriction maps of `directSumPresheaf`: the summand indexed by `φ` is sent into the
-summand indexed by `f ≫ φ` by the restriction map of `G`. -/
+/-- The restriction map of `directSumPresheaf` along `f`: it sends the summand of `φ` to that of `f
+≫ φ` by the restriction map of `G`. -/
 noncomputable def presheafRestriction (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     (∐ presheafSummands U S G X) ⟶
@@ -143,7 +91,7 @@ noncomputable def presheafRestriction (G : PresheafOfModules.{u} ((Over.forget U
       (ModuleCat.restrictScalars (S.map f).hom).map
         (Sigma.ι (presheafSummands U S G Y) (f.unop ≫ φ))
 
-/-- `presheafRestriction` precomposed with the inclusion of the summand indexed by `φ`. -/
+/-- The map `presheafRestriction` on the summand of `φ`. -/
 @[reassoc]
 lemma ι_comp_presheafRestriction (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (φ : X.unop ⟶ U) :
@@ -153,7 +101,7 @@ lemma ι_comp_presheafRestriction (G : PresheafOfModules.{u} ((Over.forget U).op
           (Sigma.ι (presheafSummands U S G Y) (f.unop ≫ φ)) :=
   Sigma.ι_comp_desc _ _
 
-/-- `presheafRestriction` applied to an element of the summand indexed by `φ`. -/
+/-- The map `presheafRestriction` on an element of the summand of `φ`. -/
 @[simp]
 lemma presheafRestriction_ι_apply
     (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S))
@@ -165,8 +113,7 @@ lemma presheafRestriction_ι_apply
   subst ψ
   exact congrArg (fun k => k x) (ι_comp_presheafRestriction U S G f φ)
 
-/-- The presheaf of `S`-modules whose sections over `V` are the direct sum of the sections of
-`G` over all objects `φ : V ⟶ U` of `C/U`. -/
+/-- The presheaf of modules with sections `⨁_{φ : V ⟶ U} G(φ)`. -/
 noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)) :
     PresheafOfModules.{u} S where
   obj X := ∐ presheafSummands U S G X
@@ -177,8 +124,7 @@ noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((Over.forget U).
       Sigma.ι (presheafSummands U S G X) φ x
     rw [presheafRestriction_ι_apply U S G (𝟙 X) φ φ (Category.id_comp φ)]
     change Sigma.ι (presheafSummands U S G X) φ (G.map (𝟙 _) x) = _
-    rw [G.map_id]
-    rfl
+    simp
   map_comp {X Y Z} f g := by
     apply Sigma.hom_ext; intro φ; ext x
     change presheafRestriction U S G (f ≫ g)
@@ -197,23 +143,20 @@ noncomputable def directSumPresheaf (G : PresheafOfModules.{u} ((Over.forget U).
         (Over.homMk g.unop : Over.mk (g.unop ≫ f.unop ≫ φ) ⟶
           Over.mk (f.unop ≫ φ)).op x)
 
-/-- Restriction of presheaves of modules along `Over.forget U`, i.e. `j_U^*` at the level of
-presheaves. -/
+/-- Restriction of presheaves of modules along `Over.forget U`. -/
 noncomputable abbrev restrictionFunctor :
     PresheafOfModules.{u} S ⥤ PresheafOfModules.{u} ((Over.forget U).op ⋙ S) :=
   PresheafOfModules.pushforward (F := Over.forget U)
     (𝟙 ((Over.forget U).op ⋙ S))
 
-/-- The component of a map `α : G ⟶ j_U^* H` at the object `φ : X.unop ⟶ U` of `C/U`, with
-its source and target spelled as `presheafSummands U S G X φ` and `H.obj X`. As with
-`summandRestriction`, naming it performs the identification of those spellings once. -/
+/-- The component `G(φ) ⟶ H(X)` of a morphism from `G` to the restriction of `H`. -/
 noncomputable def descComponent {G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)}
     {H : PresheafOfModules.{u} S} (α : G ⟶ (restrictionFunctor U S).obj H) (X : Cᵒᵖ)
     (φ : X.unop ⟶ U) : presheafSummands U S G X φ ⟶ H.obj X :=
   α.app (op (Over.mk φ))
 
-/-- The canonical map from `G` to the restriction of `directSumPresheaf G`, given over
-`φ : V ⟶ U` by the inclusion of the summand indexed by `φ`. -/
+/-- The morphism from `G` to the restriction of `directSumPresheaf G`, the inclusion of the summand
+of `φ` at `φ`. -/
 noncomputable def directSumInclusion (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)) :
     G ⟶ (restrictionFunctor U S).obj (directSumPresheaf U S G) where
   app X := Sigma.ι (presheafSummands U S G (op X.unop.left)) X.unop.hom
@@ -222,13 +165,10 @@ noncomputable def directSumInclusion (G : PresheafOfModules.{u} ((Over.forget U)
     change Sigma.ι (presheafSummands U S G (op Y.unop.left)) Y.unop.hom (G.restrictₛₗ f x) =
       presheafRestriction U S G f.unop.left.op
         (Sigma.ι (presheafSummands U S G (op X.unop.left)) X.unop.hom x)
-    rw [presheafRestriction_ι_apply U S G f.unop.left.op X.unop.hom Y.unop.hom (Over.w f.unop)]
-    rfl
+    exact (presheafRestriction_ι_apply U S G f.unop.left.op X.unop.hom Y.unop.hom (Over.w f.unop)
+      x).symm
 
-/-- The naturality square for the map out of the direct sum determined by `α`. It is stated
-for `presheafRestriction` rather than for `(directSumPresheaf U S G).map`, so that the
-coproducts it mentions carry the same `HasCoproduct` instance throughout and the proof can
-reduce to components. -/
+/-- The maps `⨁_φ G(φ) ⟶ H(X)` induced by `α` commute with the restriction maps. -/
 lemma presheafRestriction_comp_desc
     {G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)} {H : PresheafOfModules.{u} S}
     (α : G ⟶ (restrictionFunctor U S).obj H) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
@@ -240,8 +180,8 @@ lemma presheafRestriction_comp_desc
     Sigma.ι_comp_desc_assoc]
   exact α.naturality _
 
-/-- The map out of `directSumPresheaf G` determined by a map `G ⟶ j_U^* H`: it is given on the
-summand indexed by `φ` by the component of the map at `φ`. -/
+/-- The morphism `directSumPresheaf G ⟶ H` that corresponds to a morphism from `G` to the
+restriction of `H`. -/
 noncomputable def directSumDesc
     {G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)} {H : PresheafOfModules.{u} S}
     (α : G ⟶ (restrictionFunctor U S).obj H) : directSumPresheaf U S G ⟶ H where
@@ -251,21 +191,20 @@ noncomputable def directSumDesc
 variable [(PresheafOfModules.pushforward.{u} (F := Over.forget U)
   (𝟙 ((Over.forget U).op ⋙ S))).IsRightAdjoint]
 
-/-- The presheaf-level adjunction between extension by zero and restriction along
-`Over.forget U`. -/
+/-- The adjunction between extension by zero and restriction of presheaves of modules. -/
 noncomputable abbrev restrictionAdjunction :=
   PresheafOfModules.pullbackPushforwardAdjunction.{u} (F := Over.forget U)
     (R := S) (S := (Over.forget U).op ⋙ S) (𝟙 ((Over.forget U).op ⋙ S))
 
-/-- The comparison map from the direct-sum presheaf to the presheaf-level pullback, induced by
-the unit of `restrictionAdjunction`. -/
+/-- The morphism from the direct sum presheaf to the pullback of `G`, induced by the unit of the
+adjunction. -/
 noncomputable def directSumComparison (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)) :
     directSumPresheaf U S G ⟶ (PresheafOfModules.pullback
       (F := Over.forget U) (𝟙 ((Over.forget U).op ⋙ S))).obj G :=
   directSumDesc U S ((restrictionAdjunction U S).unit.app G)
 
-/-- The inverse comparison map, obtained from `directSumInclusion` by the universal property of
-the presheaf-level pullback. -/
+/-- The morphism from the pullback of `G` to the direct sum presheaf, induced by
+`directSumInclusion`. -/
 noncomputable def directSumComparisonInv
     (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)) :
     (PresheafOfModules.pullback
@@ -273,7 +212,7 @@ noncomputable def directSumComparisonInv
   ((restrictionAdjunction U S).homEquiv G (directSumPresheaf U S G)).symm
     (directSumInclusion U S G)
 
-/-- The direct-sum presheaf is the presheaf-level pullback of `G` along `Over.forget U`. -/
+/-- The direct sum presheaf is the pullback of `G` along `Over.forget U`. -/
 noncomputable def directSumPresheafIso
     (G : PresheafOfModules.{u} ((Over.forget U).op ⋙ S)) :
     directSumPresheaf U S G ≅ (PresheafOfModules.pullback
@@ -310,22 +249,19 @@ section Sheaf
 variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
   (R : Sheaf J RingCat.{u}) (U : C)
 
-/-- Restriction of presheaves of modules along `Over.forget U` has a left adjoint. This is
-Mathlib's existence result, restated with the morphism of presheaves of rings spelled as the
-identity of `R.over U`, which is the form the declarations below ask for. -/
+/-- Restriction of presheaves of modules over the underlying presheaf of `R` has a left adjoint. -/
 instance presheafRestrictionIsRightAdjoint :
     (PresheafOfModules.pushforward.{u} (F := Over.forget U) (R := R.obj)
       (S := (R.over U).obj)
       (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)).hom).IsRightAdjoint :=
   PresheafOfModules.instIsRightAdjointPushforward _
 
-/-- The family of modules indexed by the maps from `V` to `U`. -/
+/-- The modules `G(φ)`, for `φ : V ⟶ U` and a sheaf of modules `G`. -/
 abbrev extensionByZeroSummands (G : SheafOfModules.{u} (R.over U)) (V : C) :
     (V ⟶ U) → ModuleCat (R.obj.obj (op V)) :=
   fun φ => G.val.obj (op (Over.mk φ))
 
-/-- The presheaf whose sheafification is extension by zero has over `V` the direct sum of
-the sections over all maps from `V` to `U`. -/
+/-- The sections over `V` of the presheaf-level pullback of `G` are `⨁_{φ : V ⟶ U} G(φ)`. -/
 @[stacks 03DI "direct-sum formula"]
 noncomputable def extensionByZeroPresheafSectionIso
     (G : SheafOfModules.{u} (R.over U)) (V : C) :
@@ -348,8 +284,9 @@ noncomputable def extensionByZeroPresheafSectionIso
     infer_instance
   exact (asIso comparison).symm
 
-/-- The direct-sum comparison is the canonical one: on the summand indexed by
-`φ : V ⟶ U`, its inverse is the unit of the presheaf adjunction at `φ`. -/
+/-- On the summand of `φ`, the inverse of `extensionByZeroPresheafSectionIso` is the unit of the
+adjunction at `φ`. The equality is heterogeneous, since the two rings of sections are equal by
+definition only. -/
 @[stacks 03DI "canonical direct-sum comparison"]
 theorem extensionByZeroPresheafSectionIso_inv_ι
     [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]

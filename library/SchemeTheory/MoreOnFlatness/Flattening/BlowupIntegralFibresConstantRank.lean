@@ -2,49 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/BlowupIntegralFibresConstantRank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import SchemeTheory.Divisors.CartierAffineLocal.Basic
-public import SchemeTheory.MoreOnFlatness.Blowup.DominatedByBlowup
+public import SchemeTheory.MoreOnFlatness.Blowup.CartierComplement
+public import SchemeTheory.MoreOnFlatness.Blowup.StrictTransformProblem.Successive
 public import SchemeTheory.MoreOnFlatness.Flattening.BlowupIntegralFibresAffineCase
 public import SchemeTheory.MoreOnFlatness.Flattening.FreeRankStalkBasis
 
 /-!
-# Stacks 0811 when the generic fibre rank is constant
-
-With the rank of `F` at the generic point of the fibre the same at every point of the
-distinguished open `U`, the two reductions of Remark 38.30.1 ([Stacks, Tag 080Y]) bring the
-strict-transform problem of [Stacks, Tag 0811] to the affine case solved by
-[Stacks, Tag 0810]: one `U`-admissible blowup makes the boundary an effective Cartier divisor,
-and then the problem is local on the base, where [Stacks, Tag 01WS] cuts that divisor out on an
-affine open by a single nonzerodivisor.
+# Flattening for families with geometrically integral fibres: constant rank
 
 ## Main results
 
-* `AlgebraicGeometry.FlatteningSituation.isSolvable_of_constantRank`: the statement above.
-
-## Implementation notes
-
-The locality hypothesis of `AlgebraicGeometry.StrictTransformProblem.isSolvable_of_local` is
-quantified over every strict-transform problem carrying the same property, so it is discharged
-by `AlgebraicGeometry.freeOnSurjectiveOpen_of_cover` after rewriting the property of that problem
-into `AlgebraicGeometry.FreeOnSurjectiveOpen` with the supplied equality of properties.
-
-On the affine open produced by [Stacks, Tag 01WS] the inverse image of the distinguished open is
-the basic open of the nonzerodivisor: the complement of the distinguished open is the support of
-the exceptional divisor, which on that affine open is the zero locus of the principal ideal the
-nonzerodivisor generates. The section of the open subscheme is
-`AlgebraicGeometry.Scheme.Hom.appLE` of the inclusion, for which
-`AlgebraicGeometry.Scheme.basicOpen_appLE` computes the basic open.
+* `AlgebraicGeometry.FlatteningSituation.isSolvable_of_constantRank`: the flattening problem is
+  solvable if `F` is finite locally free of a fixed rank near the generic points of the fibres over
+  `U`.
 
 ## References
 
-* [Stacks Project, Tag 0811](https://stacks.math.columbia.edu/tag/0811)
-* [Stacks Project, Tag 080Y](https://stacks.math.columbia.edu/tag/080Y)
-* [Stacks Project, Tag 0810](https://stacks.math.columbia.edu/tag/0810)
 * [Stacks Project, Tag 01WS](https://stacks.math.columbia.edu/tag/01WS)
+* [Stacks Project, Tag 080Y](https://stacks.math.columbia.edu/tag/080Y)
+* [Stacks Project, Tag 0811](https://stacks.math.columbia.edu/tag/0811)
 -/
 
 @[expose] public noncomputable section
@@ -57,8 +38,7 @@ namespace AlgebraicGeometry
 
 namespace FlatteningSituation
 
-/-- **The locality on the base of `AlgebraicGeometry.FreeOnSurjectiveOpen`, in the shape the
-local-global reduction of [Stacks, Tag 080Y] consumes it.** -/
+/-- The property of the flattening problem is local on the base. -/
 theorem freeOnSurjectiveOpen_local (D : FlatteningSituation.{u})
     (E : StrictTransformProblem.{u}) (hEP : @E.P = @D.problem.P) {ι : Type} [Finite ι]
     (W : ι → E.S.Opens) (hW : ∀ i, IsCompact (W i : Set E.S))
@@ -66,69 +46,46 @@ theorem freeOnSurjectiveOpen_local (D : FlatteningSituation.{u})
     (h : ∀ i, (E.restrict (W i) (hW i)).P (E.restrict (W i) (hW i)).f
       (E.restrict (W i) (hW i)).F) :
     E.P E.f E.F := by
-  have hEP' : ∀ {Y T : Scheme.{u}} (g : Y ⟶ T) (G : Y.Modules),
-      E.P g G = FreeOnSurjectiveOpen g G := fun {Y T} g G ↦
+  have hE {Y T : Scheme.{u}} (g : Y ⟶ T) (G : Y.Modules) : E.P g G = FreeOnSurjectiveOpen g G :=
     congrFun (congrFun (congrFun (congrFun hEP Y) T) g) G
-  rw [hEP']
-  refine freeOnSurjectiveOpen_of_cover E.f E.F W hcover fun i ↦ ?_
-  rw [← hEP']
-  exact h i
+  rw [hE]
+  exact freeOnSurjectiveOpen_of_cover E.f E.F W hcover fun i ↦ (hE _ _).mp (h i)
 
-/-- **[Stacks, Tag 0811] when the generic fibre rank is constant.** One `U`-admissible blowup
-makes the complement of the distinguished open an effective Cartier divisor, the problem is then
-local on the base, and on an affine open where that divisor is cut out by a nonzerodivisor the
-affine engine [Stacks, Tag 0810] closes the case. -/
+/-- Let `U` be the complement of the support of `J` and `V` an affine open on which `J` is generated
+by `g`.  Then `U ∩ V` is the open of `V` where `g` is invertible. -/
+private theorem preimage_eq_basicOpen_of_ideal_eq_span {Y : Scheme.{u}} (J : Y.IdealSheafData)
+    {U : Y.Opens} (hU : (J.support : Set Y) = (U : Set Y)ᶜ) (V : Y.affineOpens) (g : Γ(Y, V.1))
+    (hg : J.ideal V = Ideal.span {g}) (hV : (⊤ : V.1.toScheme.Opens) ≤ V.1.ι ⁻¹ᵁ V.1) :
+    V.1.ι ⁻¹ᵁ U = V.1.toScheme.basicOpen (V.1.ι.appLE V.1 ⊤ hV g) := by
+  rw [Scheme.basicOpen_appLE, top_inf_eq]
+  refine TopologicalSpace.Opens.ext (Set.ext fun v ↦ not_iff_not.mp ?_)
+  have h := Scheme.IdealSheafData.mem_support_iff_of_mem (I := J) (U := V) v.2
+  rw [hg, Scheme.zeroLocus_span, Scheme.mem_zeroLocus_iff] at h
+  simp only [Set.mem_singleton_iff, forall_eq] at h
+  exact (Set.ext_iff.mp hU _).symm.trans h
+
+/-- If `F` is finite locally free of rank `r` near the points over `U` whose closure contains their
+fibre, then the situation is solvable. -/
 theorem isSolvable_of_constantRank (D : FlatteningSituation.{u}) (r : ℕ)
     (hr : ∀ x : D.X, D.f.base x ∈ D.U → D.f.base ⁻¹' {D.f.base x} ⊆ closure {x} →
       FreeAtPointOfRank D.F x r) :
     D.IsSolvable := by
-  classical
-  obtain ⟨C, hCfp, hCU, hbdry⟩ := cartierBoundaryReduction D.U D.compact_U
-  refine D.problem.isSolvable_of_transform C hCfp hCU
-    (D.isSolvable_transform C hCfp hCU ?_)
-  set D₁ := D.transform C hCfp hCU with hD₁
-  have hr₁ := D.freeAtPointOfRank_transform C hCfp hCU r hr
+  obtain ⟨C, hC, hCU, hCE⟩ := exists_exceptionalIdeal_support_eq_compl D.U D.compact_U
+  refine D.problem.isSolvable_of_transform C hC hCU (D.isSolvable_transform C hC hCU ?_)
+  let D₁ := D.transform C hC hCU
   refine StrictTransformProblem.isSolvable_of_local D₁.problem
-    (fun E hEP ↦ D₁.freeOnSurjectiveOpen_local E (by rw [hEP])) fun y ↦ ?_
-  -- Tag 01WS: on an affine open the exceptional divisor is cut out by a nonzerodivisor.
-  obtain ⟨V, hyV, g, -, hgideal⟩ :=
-    DCAG.CartierAffineLocal.exists_affineOpen_nonZeroDivisor (exceptionalIdeal C)
-      inferInstance y
-  have : IsAffine V.1.toScheme := V.2
-  have hVle : (⊤ : V.1.toScheme.Opens) ≤ V.1.ι ⁻¹ᵁ V.1 := fun v _ ↦ v.2
-  set a : Γ(V.1.toScheme, ⊤) := V.1.ι.appLE V.1 ⊤ hVle g with ha
-  -- The inverse image of the distinguished open is the basic open of that nonzerodivisor.
-  have hbasic : (V.1.ι ⁻¹ᵁ (blowUpToBase C ⁻¹ᵁ D.U) : V.1.toScheme.Opens) =
-      V.1.toScheme.basicOpen a := by
-    rw [ha, Scheme.basicOpen_appLE, top_inf_eq]
-    refine TopologicalSpace.Opens.ext (Set.ext fun v ↦ ?_)
-    change (blowUpToBase C).base (V.1.ι.base v) ∈ D.U ↔ V.1.ι.base v ∈ (blowUp C).basicOpen g
-    have hsupp : V.1.ι.base v ∈ ((exceptionalIdeal C).support : Set (blowUp C)) ↔
-        ¬ ((blowUpToBase C).base (V.1.ι.base v) ∈ D.U) := by
-      rw [hbdry]
-      exact Iff.rfl
-    have h1 := Scheme.IdealSheafData.mem_support_iff_of_mem
-      (I := exceptionalIdeal C) (U := V) v.2
-    rw [hgideal, Scheme.zeroLocus_span, Scheme.mem_zeroLocus_iff] at h1
-    have hzl : V.1.ι.base v ∈ ((exceptionalIdeal C).support : Set (blowUp C)) ↔
-        V.1.ι.base v ∉ (blowUp C).basicOpen g := by
-      refine h1.trans ⟨fun hz ↦ hz g (Set.mem_singleton g), fun hz t ht ↦ ?_⟩
-      rw [Set.mem_singleton_iff] at ht
-      exact ht ▸ hz
-    exact not_iff_not.mp (hsupp.symm.trans hzl)
-  have : IsAffine (D₁.restrict V.1 V.2.isCompact).S := V.2
-  refine ⟨V.1, V.2.isCompact, hyV, D₁.isSolvable_restrict V.1 V.2.isCompact ?_⟩
-  refine isSolvable_of_affine_of_basicOpen (D₁.restrict V.1 V.2.isCompact) a hbasic r
-    fun x hx hgen ↦ ?_
-  refine nonempty_basis_stalk_of_freeAtPointOfRank _ x r
-    (D₁.freeAtPointOfRank_restrict V.1 V.2.isCompact r hr₁ x ?_ hgen)
-  change (D₁.restrict V.1 V.2.isCompact).f.base x ∈
-    (V.1.ι ⁻¹ᵁ (blowUpToBase C ⁻¹ᵁ D.U) : V.1.toScheme.Opens)
-  rw [hbasic]
-  exact hx
+    (fun E hE ↦ D₁.freeOnSurjectiveOpen_local E (by rw [hE])) fun y ↦ ?_
+  obtain ⟨V, hyV, g, -, hg⟩ :=
+    DCAG.CartierAffineLocal.exists_affineOpen_nonZeroDivisor (exceptionalIdeal C) inferInstance y
+  have hV := preimage_eq_basicOpen_of_ideal_eq_span _ hCE V g hg fun v _ ↦ v.2
+  let D₂ := D₁.restrict V.1 V.2.isCompact
+  have : IsAffine D₂.S := V.2
+  refine ⟨V.1, V.2.isCompact, hyV, D₁.isSolvable_restrict V.1 V.2.isCompact
+    (D₂.isSolvable_of_affine_of_basicOpen _ hV r fun x hx hgen ↦ ?_)⟩
+  exact nonempty_basis_stalk_of_freeAtPointOfRank _ x r
+    (D₁.freeAtPointOfRank_restrict V.1 V.2.isCompact r
+      (D.freeAtPointOfRank_transform C hC hCU r hr) x (hV.ge hx) hgen)
 
 end FlatteningSituation
 
 end AlgebraicGeometry
-
-end

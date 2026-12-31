@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/GenericFibre/PolynomialQuotientBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -25,24 +26,13 @@ factorisation domain and so an irreducible element generates a prime ideal.
 * `MvPolynomial.isDomain_quotient_span_singleton`: the quotient of `K[xᵢ]` by an irreducible
   polynomial is a domain.
 * `MvPolynomial.tensorEquivOfBaseChange`: the identification `R[xᵢ] ⊗[R] K ≃ K[xᵢ]`.
-* `MvPolynomial.quotientSpanTensorEquiv`: the identification
-  `(R[xᵢ] ⧸ (P)) ⊗[R] K ≃ K[xᵢ] ⧸ (P^φ)`.
+* `MvPolynomial.quotientSpanTensorEquiv`: the identification `(R[xᵢ] ⧸ (P)) ⊗[R] K ≃ K[xᵢ] ⧸ (P^φ)`.
 * `MvPolynomial.isDomain_quotientSpan_tensor`: the base change is a domain when `P^φ` is
   irreducible.
 
-## Implementation notes
-
-`MvPolynomial.algebraTensorAlgEquiv` identifies `K ⊗[R] R[xᵢ]` with `K[xᵢ]` as a `K`-algebra;
-the form used here has the two tensor factors in the other order and is only an `R`-algebra map,
-so it is obtained from that equivalence by `Algebra.TensorProduct.comm` and
-`AlgEquiv.restrictScalars`.
-
-No finiteness hypothesis on `ι` is needed: `MvPolynomial.uniqueFactorizationMonoid` holds for an
-arbitrary index type.
-
 ## References
 
-* [Stacks Project, Tag 0559](https://stacks.math.columbia.edu/tag/0559)
+* [Stacks Project, Lemma 37.27.5 (Tag 0559)](https://stacks.math.columbia.edu/tag/0559)
 -/
 
 @[expose] public section
@@ -53,10 +43,10 @@ universe u v w
 
 namespace MvPolynomial
 
-/-- The quotient of a multivariate polynomial ring over a field by an irreducible polynomial is
-a domain. -/
+/-- The quotient of a multivariate polynomial ring over a field by an irreducible polynomial is a
+domain. -/
 @[sga "3 III 4.6.6" "partial"]
-public theorem isDomain_quotient_span_singleton {K : Type u} [Field K] {ι : Type v}
+theorem isDomain_quotient_span_singleton {K : Type u} [Field K] {ι : Type v}
     {Q : MvPolynomial ι K} (hQ : Irreducible Q) :
     IsDomain (MvPolynomial ι K ⧸ Ideal.span {Q}) :=
   have : (Ideal.span {Q} : Ideal (MvPolynomial ι K)).IsPrime :=
@@ -67,21 +57,21 @@ public theorem isDomain_quotient_span_singleton {K : Type u} [Field K] {ι : Typ
 variable (R : Type u) [CommRing R] (K : Type v) [CommRing K] [Algebra R K] (ι : Type w)
 
 /-- Base change of a multivariate polynomial ring: `R[xᵢ] ⊗[R] K` is `K[xᵢ]`. -/
-public noncomputable def tensorEquivOfBaseChange :
+noncomputable def tensorEquivOfBaseChange :
     MvPolynomial ι R ⊗[R] K ≃ₐ[R] MvPolynomial ι K :=
   (Algebra.TensorProduct.comm R (MvPolynomial ι R) K).trans
     ((algebraTensorAlgEquiv R K).restrictScalars R)
 
-/-- `MvPolynomial.tensorEquivOfBaseChange` sends `p ⊗ₜ x` to `x` times the coefficientwise image
-of `p` in `K[xᵢ]`. -/
+/-- `MvPolynomial.tensorEquivOfBaseChange` sends `p ⊗ₜ x` to `x` times the coefficientwise image of
+`p` in `K[xᵢ]`. -/
 @[simp]
-public theorem tensorEquivOfBaseChange_tmul (p : MvPolynomial ι R) (x : K) :
+theorem tensorEquivOfBaseChange_tmul (p : MvPolynomial ι R) (x : K) :
     tensorEquivOfBaseChange R K ι (p ⊗ₜ[R] x) = x • p.map (algebraMap R K) := by
   simp [tensorEquivOfBaseChange]
 
-/-- Base change of the quotient of a multivariate polynomial ring by a principal ideal:
-`(R[xᵢ] ⧸ (P)) ⊗[R] K` is `K[xᵢ] ⧸ (P^φ)`. -/
-public noncomputable def quotientSpanTensorEquiv (P : MvPolynomial ι R) :
+/-- Base change of the quotient of a multivariate polynomial ring by a principal ideal: `(R[xᵢ] ⧸
+(P)) ⊗[R] K` is `K[xᵢ] ⧸ (P^φ)`. -/
+noncomputable def quotientSpanTensorEquiv (P : MvPolynomial ι R) :
     (MvPolynomial ι R ⧸ Ideal.span {P}) ⊗[R] K ≃ₐ[R]
       MvPolynomial ι K ⧸ Ideal.span {P.map (algebraMap R K)} :=
   (Algebra.TensorProduct.quotientTensorEquiv (R := R) R K (MvPolynomial ι R)
@@ -92,12 +82,10 @@ public noncomputable def quotientSpanTensorEquiv (P : MvPolynomial ι R) :
 
 /-- If the coefficientwise image of `P` in `K[xᵢ]` is irreducible, where `K` is a field, then the
 base change `(R[xᵢ] ⧸ (P)) ⊗[R] K` is a domain. -/
-public theorem isDomain_quotientSpan_tensor {K : Type v} [Field K] [Algebra R K]
+theorem isDomain_quotientSpan_tensor {K : Type v} [Field K] [Algebra R K]
     (P : MvPolynomial ι R) (hP : Irreducible (P.map (algebraMap R K))) :
     IsDomain ((MvPolynomial ι R ⧸ Ideal.span {P}) ⊗[R] K) :=
   have := isDomain_quotient_span_singleton hP
   MulEquiv.isDomain _ (quotientSpanTensorEquiv R K ι P).toRingEquiv.toMulEquiv
 
 end MvPolynomial
-
-end

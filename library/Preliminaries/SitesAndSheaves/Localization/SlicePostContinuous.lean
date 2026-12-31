@@ -2,102 +2,92 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Localization/SlicePostContinuous.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
-public import Mathlib.CategoryTheory.Sites.Over
 public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
 
 /-!
-# A continuous functor of sites stays continuous on the slices
+# Continuous functors of slice sites
 
-Let `u : C ⥤ D` be a continuous functor of sites, `J` on `C` and `K` on `D`, and let `X` be an
-object of `C`. Localizing at `X` gives `Over.post u : C/X ⥤ D/u(X)`, and the two slices carry the
-localized topologies `J.over X` and `K.over (u X)`. This file proves that `Over.post u` is again
-continuous.
-
-Mathlib has the *cocontinuous* half as an instance
-(`CategoryTheory.Functor.IsCocontinuous` of `Over.post`), and it has
-`CategoryTheory.CoverPreserving.overPost`, which is the easy half of continuity; but
-`Functor.IsContinuous` is strictly stronger than cover-preservation, and Mathlib leaves the
-statement below as a hypothesis everywhere it is needed — in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/HigherDirectImage/BiggerSiteGlobalCohomology.lean`
-among others. It is discharged here once and for all.
+Let `u : C ⥤ D` be a continuous functor of sites and `V` an object of `C`. The functor
+`Over.post u : C/V ⥤ D/u(V)` is continuous.
 
 ## Main results
 
-* `CategoryTheory.Functor.isContinuous_overPost`: `Over.post u` is continuous for the localized
-  topologies.
-
-## Implementation notes
-
-The proof is the one of Stacks 00Y1 read through the equivalence
-`Sh(D/u(X)) ≌ Sh(D)/h_{u(X)}^#` of
-`library/Preliminaries/SitesAndSheaves/Localization/SheavesOverRepresentable.lean`: a sheaf `G` on
-`D/u(X)` is the *fibre* of a map of sheaves on `D` over the tautological section of
-`h_{u(X)}^#`, and restricting a fibre along `Over.post u` is the fibre of the restricted map,
-which is a sheaf on `C/X` by `CategoryTheory.OverShriek.isSheaf_fiber` — its two hypotheses being
-sheafhood and separatedness of restrictions along `u` followed by `Over.forget X`, i.e. exactly
-what continuity of `u` provides. That argument needs the coefficient universe to be the morphism
-universe of both sites, so it is run on the small models `AsSmall C` and `AsSmall D` with the
-induced topologies and transported back along the two equivalences, whose slice functors are
-continuous because an equivalence is representably flat.
+* `CategoryTheory.Functor.isContinuous_overPost`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 00WV](https://stacks.math.columbia.edu/tag/00WV)
 * [Stacks Project, Tag 00Y1](https://stacks.math.columbia.edu/tag/00Y1)
+* [Stacks Project, Tag 03CF](https://stacks.math.columbia.edu/tag/03CF)
 -/
 
 @[expose] public section
 
 open Opposite
 
-namespace CategoryTheory.Functor
-
 universe v v₁ v₂ u₁ u₂
 
-/-- `Over.post F` is continuous when both sites are small and the coefficient universe is the
-common object-and-morphism universe: the small case of
-`CategoryTheory.Functor.isContinuous_overPost`. -/
-private theorem isContinuous_overPost_small
-    {C D : Type v} [SmallCategory C] [SmallCategory D]
-    (J : GrothendieckTopology C) (K : GrothendieckTopology D)
-    (F : C ⥤ D) [F.IsContinuous J K] (X : C) :
-    (Over.post (X := X) F).IsContinuous (J.over X) (K.over (F.obj X)) := by
-  refine ⟨fun G => ?_⟩
-  let T := (OverShriek.sheafFunctorToOver (U := F.obj X) K).obj G
-  let A := (presheafToSheaf K (Type v)).obj (yoneda.obj (F.obj X))
-  let ρ : yoneda.obj X ⟶ F.op ⋙ A.obj :=
-    { app := fun Y => ↾fun f => (toSheafify K (yoneda.obj (F.obj X))).app (F.op.obj Y) (F.map f)
-      naturality := by
-        intro Y Z f
-        ext g
-        dsimp
-        simpa [A, F.map_comp] using
-          (NatTrans.naturality_apply (toSheafify K (yoneda.obj (F.obj X)))
-            (F.map f.unop).op (F.map g)) }
-  have hF' := (Over.forget X).op_comp_isSheaf_of_types (J.over X) J
-    (⟨_, (isSheaf_iff_isSheaf_of_type _ _).2 (F.op_comp_isSheaf_of_types J K T.left)⟩ :
-      Sheaf J (Type v))
-  have hA' := (Over.forget X).op_comp_isSheaf_of_types (J.over X) J
-    (⟨_, (isSheaf_iff_isSheaf_of_type _ _).2 (F.op_comp_isSheaf_of_types J K A)⟩ :
-      Sheaf J (Type v))
-  have h := OverShriek.isSheaf_fiber ρ (Functor.whiskerLeft F.op T.hom.hom) hF' hA'.isSeparated
-  let e := Functor.isoWhiskerLeft (Over.post (X := X) F).op
-    ((sheafToPresheaf (K.over (F.obj X)) (Type v)).mapIso
-      ((OverShriek.sheafUnitIso K).app G))
-  rw [← isSheaf_iff_isSheaf_of_type]
-  exact (Presheaf.isSheaf_of_iso_iff e).2 ((isSheaf_iff_isSheaf_of_type _ _).2 h)
+namespace CategoryTheory
 
-/-- **A continuous functor of sites induces a continuous functor of slices.** For `u : C ⥤ D`
-continuous and `X : C`, the functor `Over.post u : C/X ⥤ D/u(X)` is continuous for the localized
-topologies `J.over X` and `K.over (u X)`.
+namespace OverShriek
 
-Mathlib supplies the cocontinuous counterpart as an instance but takes this statement as a
-hypothesis; it holds with no hypothesis beyond continuity of `u`. -/
+variable {C : Type v} [SmallCategory C] {D : Type v} [SmallCategory D]
+
+/-- The morphism from `h_V` to the restriction of `A` along `u` that `ρ : h_{u(V)} ⟶ A` induces: it
+sends `a : X ⟶ V` to the image of `u(a)` under `ρ`. -/
+def postSection (u : C ⥤ D) (V : C) {A : Dᵒᵖ ⥤ Type v} (ρ : yoneda.obj (u.obj V) ⟶ A) :
+    yoneda.obj V ⟶ u.op ⋙ A where
+  app X := ↾fun a ↦ ρ.app (op (u.obj X.unop)) (u.map a)
+  naturality X Y g := by
+    ext a
+    simpa [u.map_comp] using NatTrans.naturality_apply ρ (u.map g.unop).op (u.map a)
+
+/-- The restriction along `C/V ⥤ D/u(V)` of the fibre of `φ : F ⟶ A` over `ρ` is the fibre of the
+restriction of `φ`. -/
+theorem fiber_overPost (u : C ⥤ D) (V : C) {A : Dᵒᵖ ⥤ Type v}
+    (ρ : yoneda.obj (u.obj V) ⟶ A) {F : Dᵒᵖ ⥤ Type v} (φ : F ⟶ A) :
+    (Over.post (X := V) u).op ⋙ fiber ρ φ =
+      fiber (postSection u V ρ) (Functor.whiskerLeft u.op φ) := rfl
+
+variable (J : GrothendieckTopology C) (K : GrothendieckTopology D)
+
+/-- Let `φ : F ⟶ A` be a morphism of sheaves on `D` and `ρ` a section of `A` over `u(V)`. The
+restriction of the fibre of `φ` over `ρ` to `C/V` is a sheaf. -/
+theorem isSheaf_fiber_overPost (u : C ⥤ D) [u.IsContinuous J K] (V : C)
+    {A : Dᵒᵖ ⥤ Type v} (hA : Presheaf.IsSheaf K A) (ρ : yoneda.obj (u.obj V) ⟶ A)
+    {F : Dᵒᵖ ⥤ Type v} (hF : Presheaf.IsSheaf K F) (φ : F ⟶ A) :
+    Presieve.IsSheaf (J.over V) ((Over.post (X := V) u).op ⋙ fiber ρ φ) := by
+  have h : ∀ {B : Dᵒᵖ ⥤ Type v}, Presheaf.IsSheaf K B →
+      Presheaf.IsSheaf (J.over V) ((Over.forget V).op ⋙ u.op ⋙ B) := fun hB ↦
+    (Over.forget V).op_comp_isSheaf (J.over V) J ⟨_, u.op_comp_isSheaf J K ⟨_, hB⟩⟩
+  rw [fiber_overPost]
+  exact isSheaf_fiber _ _ ((isSheaf_iff_isSheaf_of_type _ _).1 (h hF))
+    ((isSheaf_iff_isSheaf_of_type _ _).1 (h hA)).isSeparated
+
+end OverShriek
+
+namespace Functor
+
+/-- The functor `C/V ⥤ D/u(V)` induced by a continuous functor `u` of small sites is continuous. -/
+private theorem isContinuous_overPost_small {C D : Type v} [SmallCategory C] [SmallCategory D]
+    (J : GrothendieckTopology C) (K : GrothendieckTopology D) (u : C ⥤ D) [u.IsContinuous J K]
+    (V : C) : (Over.post (X := V) u).IsContinuous (J.over V) (K.over (u.obj V)) where
+  op_comp_isSheaf_of_types G := by
+    have e : G.obj ≅ OverShriek.fiber (toSheafify K (yoneda.obj (u.obj V)))
+        (sheafifyMap K (OverShriek.presheafToYoneda G.obj)) :=
+      (sheafToPresheaf _ _).mapIso (asIso ((OverShriek.sheafUnit K (U := u.obj V)).app G))
+    exact Presieve.isSheaf_iso (J.over V)
+      (isoWhiskerLeft (Over.post (X := V) u).op e).symm
+      (OverShriek.isSheaf_fiber_overPost J K u V
+        ((presheafToSheaf K (Type v)).obj (yoneda.obj (u.obj V))).property _
+        ((presheafToSheaf K (Type v)).obj (OverShriek.presheaf G.obj)).property _)
+
+/-- If `F : C ⥤ D` is a continuous functor of sites and `X` an object of `C`, then the functor
+`Over.post F : C/X ⥤ D/F(X)` is continuous. -/
+@[stacks 03CF "(a), continuity"]
 theorem isContinuous_overPost
     {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -130,6 +120,6 @@ theorem isContinuous_overPost
     (Over.post (X := X) eC.functor ⋙ Over.post F') (Over.post eD.inverse)
     (J.over X) (K'.over (F'.obj (eC.functor.obj X))) (K.over (F.obj X))
 
-end CategoryTheory.Functor
+end Functor
 
-end
+end CategoryTheory

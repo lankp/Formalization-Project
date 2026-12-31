@@ -2,44 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/KernelIdealAffineChartFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactKernelQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeOnSiteAffineCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.KernelIdealEtaleLocal
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactKernelQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSchemeStructureSharp
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.RingedToposHom
+public import Preliminaries.ModulesOnSites.RingedToposSmallModel
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoiRing
+public import SchemeTheory.EtaleCohomology.RecoveringMorphisms.RingedSiteHom
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.TopologiesOnSchemes.BigSites.ZariskiPrecoverage
+public import SchemeTheory.TopologiesOnSchemes.SiteStructureSheaf
+public import SchemeTheory.TopologiesOnSchemes.Smooth.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Zariski.StandardCovering
 
 /-!
-# Finite type of the kernel ideal sheaf, read on the affine étale charts
+# Kernel ideal sheaves of finite type
 
-Let `f : X ⟶ Y` be a representable quasi-compact morphism of algebraic spaces over a scheme
-`S` contained in a big fppf site `B`.  Its kernel ideal sheaf
-`𝓘 = Ker(𝒪_Y ⟶ f_*𝒪_X)` of Stacks 03G8 is of finite type on the small étale site of `Y`
-exactly when, for every affine étale chart `C` of `Y`, the ideal cut out in the functions on
-`C` by the cartesian projection `X ×_Y C ⟶ C` is finitely generated.
-
-Both halves are already available.  Finite type on the site is finiteness of the sections over
-the affine charts, which is
-`AlgebraicGeometry.Space.isFiniteTypeOnSite_iff_forall_affine_moduleFinite`; the kernel ideal
-sheaf of a quasi-compact morphism is cartesian on affine charts, which is
-`AlgebraicGeometry.Space.isCartesianOnAffineCharts_kernelIdealSheaf`; and its sections over a
-chart are the kernel of pullback of regular functions along the cartesian projection, which is
-Stacks 03G8, part (2).
+Let $f : X → Y$ be a representable quasi-compact morphism of algebraic spaces. The kernel of $𝒪_Y →
+f_*𝒪_X$ is of finite type if and only if, for each affine étale chart $C$ of $Y$, the kernel of
+$Γ(C, 𝒪) → Γ(X ×_Y C, 𝒪)$ is a finitely generated ideal.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ker_structureSharp_app_eq_ker_appTop`: the sections of the kernel
-  ideal sheaf over an étale chart `C` are the kernel of pullback of regular functions along the
-  cartesian projection `X ×_Y C ⟶ C`.
-* `AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg` and
-  `AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker`: finite
-  type of the kernel ideal sheaf is finite generation of those ideals over the affine charts.
-* `AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation`: a
-  closed immersion of finite presentation has kernel ideal sheaf of finite type.
+* `AlgebraicGeometry.Space.ker_structureSharp_app_eq_ker_appTop`: the sections of the kernel over an
+  étale chart.
+* `AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker`: the
+  equivalence above.
+* `AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation`: the ideal
+  sheaf of a closed immersion of finite presentation is of finite type.
 
 ## References
 
@@ -59,11 +59,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **The sections of the kernel ideal sheaf over an étale chart are the kernel of pullback of
-regular functions along the cartesian projection.**  The structure map of Stacks 03G8, read
-through the identification of the sections of `f_*𝒪_X` over the chart with the functions on
-`X ×_Y C`, is that pullback (Stacks 03G8, part (2)), and the identification is an isomorphism
-of sheaves of rings, hence injective on sections, so the two kernels agree. -/
+/-- Over an étale chart `C` of $Y$, the kernel of $𝒪_Y → f_*𝒪_X$ is the kernel of the pullback of
+functions along $X ×_Y C → C$. -/
 theorem ker_structureSharp_app_eq_ker_appTop (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (C : SmallEtale B S hS Y.1) :
     RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom =
@@ -75,30 +72,22 @@ theorem ker_structureSharp_app_eq_ker_appTop (f : X ⟶ Y)
       (asIso (chartProjectionSharpDirectImage B S hS f hf)) (op C)
   have happ : ∀ x, ((chartProjectionSharpDirectImage B S hS f hf).hom.app (op C)).hom
         (((structureSharp B S hS f).hom.app (op C)).hom x)
-      = ((BigFppfOver.toScheme B S hS).map (hf.snd C.1.hom)).appTop.hom x := fun x =>
+      = ((BigFppfOver.toScheme B S hS).map (hf.snd C.1.hom)).appTop.hom x := fun x ↦
     congrArg
       (fun t : structureRingSheaf B S hS Y ⟶
           ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
             (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-            (structureRingSheaf B S hS X) => (t.hom.app (op C)).hom x)
+            (structureRingSheaf B S hS X) ↦ (t.hom.app (op C)).hom x)
       (structureSharp_comp_chartProjectionSharpDirectImage B S hS f hf)
-  refine Ideal.ext fun a =>
-    ⟨fun ha => RingHom.mem_ker.2 ?_, fun ha => RingHom.mem_ker.2 ?_⟩
+  refine Ideal.ext fun a ↦
+    ⟨fun ha ↦ RingHom.mem_ker.2 ?_, fun ha ↦ RingHom.mem_ker.2 ?_⟩
   · refine (happ a).symm.trans ?_
     rw [RingHom.mem_ker.1 ha]
     exact map_zero _
   · exact (map_eq_zero_iff _ hinj).1 ((happ a).trans (RingHom.mem_ker.1 ha))
 
-/-- Finiteness of the ideal of sections of the kernel ideal sheaf over a chart, as a module
-over the functions on that chart, is finite generation of that ideal. -/
-theorem moduleFinite_ker_structureSharp_iff_fg (f : X ⟶ Y) (C : SmallEtale B S hS Y.1) :
-    Module.Finite ((structureRingSheaf B S hS Y).obj.obj (op C))
-        (RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom) ↔
-      (RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom).FG :=
-  Module.Finite.iff_fg
-
-/-- **Finite type of the kernel ideal sheaf is finite generation of the ideals of sections over
-the affine étale charts.** -/
+/-- For a quasi-compact morphism `f`, the kernel of $𝒪_Y → f_*𝒪_X$ is of finite type if and only if
+its sections over each affine étale chart form a finitely generated ideal. -/
 theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) :
     SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS f).toSheafOfModules ↔
@@ -107,12 +96,12 @@ theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg (f : X ⟶ Y)
           (RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom).FG :=
   Iff.trans (isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS Y.1 Y.2 _
       (isCartesianOnAffineCharts_kernelIdealSheaf B S hS f hqc))
-    (forall_congr' fun C => imp_congr_right fun _ =>
-      moduleFinite_ker_structureSharp_iff_fg B S hS f C)
+    (forall_congr' fun C ↦ imp_congr_right fun _ ↦
+      Module.Finite.iff_fg (N := RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom))
 
-/-- **Finite type of the kernel ideal sheaf of a representable quasi-compact morphism is finite
-generation, over every affine étale chart `C` of the target, of the ideal cut out by the
-cartesian projection `X ×_Y C ⟶ C`.** -/
+/-- For a representable quasi-compact morphism `f`, the kernel of $𝒪_Y → f_*𝒪_X$ is of finite type
+if and only if, for each affine étale chart `C` of $Y$, the kernel of the pullback of functions
+along $X ×_Y C → C$ is a finitely generated ideal. -/
 theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) (hf : yoneda.relativelyRepresentable f.hom) :
     SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS f).toSheafOfModules ↔
@@ -121,23 +110,18 @@ theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker (f : X ⟶ 
           (RingHom.ker
             ((BigFppfOver.toScheme B S hS).map (hf.snd C.1.hom)).appTop.hom).FG :=
   Iff.trans (isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg B S hS f hqc)
-    (forall_congr' fun C => imp_congr_right fun _ =>
+    (forall_congr' fun C ↦ imp_congr_right fun _ ↦
       iff_of_eq (congrArg Submodule.FG (ker_structureSharp_app_eq_ker_appTop B S hS f hf C)))
 
-/-! ### The ideal sheaf of a closed immersion of finite presentation -/
+/-! ### Closed immersions of finite presentation -/
 
-/-- **A closed immersion of finite presentation has kernel ideal sheaf of finite type.**  This
-is one implication of Stacks 084Q.  Local finite presentation of `i` gives local finite
-presentation of the cartesian projection `Z ×_X C ⟶ C` at every affine étale chart `C`, the
-case of schemes (Stacks 01TV) makes the ideal of that closed immersion finitely generated over
-every affine open of `C` — in particular over `C` itself, which is affine — and that ideal is
-the ideal of sections of the kernel ideal sheaf over `C`. -/
+/-- The ideal sheaf of a closed immersion of finite presentation is of finite type. -/
 @[ega "IV 8.6.1" "Necessary direction"]
 theorem isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation (i : X ⟶ Y)
     (hi : IsClosedImmersion B S hS i.hom) (h : IsFinitePresentation B S hS i.hom) :
     SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS i).toSheafOfModules := by
   refine (isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker B S hS i
-    (isQuasiCompact_of_isClosedImmersion' B S hS hi) hi.rep).2 fun C hC => ?_
+    (isQuasiCompact_of_isClosedImmersion' B S hS hi) hi.rep).2 fun C hC ↦ ?_
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj C.1.left) := hC
   have hqEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})

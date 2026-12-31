@@ -2,10 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/StalkFinitePresentationAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjects
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
+public import SchemeTheory.Divisors.ZeroSchemeFactorization
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.CommutativeAlgebra.Flat.FinitePresentationNearFlatPrime
 public import Preliminaries.MoreOnAlgebra.RingEquivTransport
 public import SchemeTheory.MoreOnFlatness.FlatteningStratification.AffineFlatness
@@ -13,70 +21,28 @@ public import SchemeTheory.MoreOnFlatness.Morphisms.Flat.StalkFinitePresentation
 public import SchemeTheory.MorphismsOfSchemes.Flat.AffineComparison
 
 /-!
-# Stacks 05I7 read in an affine chart: the algebra form
+# Finite presentation at a prime where a module is flat
 
-Stacks 05I7 says that a finite type quasi-coherent module which is flat over the base at a point
-of a morphism locally of finite presentation has a finitely presented stalk there. Its geometric
-form is `DCAG.Flatness.finitePresentation_stalk_of_isFlatOverAt`. This file translates it into
-the algebra statement that the affine content of Stacks 05IK consumes, namely
-`DCAG.Flatness.FinitePresentationLocalizedModuleAtPrimeOfFlat`: for a ring map `R → S` of finite
-presentation, a finite `S`-module `M` and a prime `q` of `S` at which `M` is flat over `R`, the
-localization `M_q` is a finitely presented `S_q`-module.
-
-The translation is the expected dictionary. The morphism is `Spec` of `algebraMap R S`, which is
-locally of finite presentation because the ring map is (`AlgebraicGeometry.HasRingHomProperty`);
-the module is `M^~`, which is quasi-coherent and of finite type because `M` is finite
-(`AlgebraicGeometry.tilde_isFiniteType_iff`); and flatness over the base at `q` is flatness of
-`M_q` over `R` (`AlgebraicGeometry.isFlatOverAt_spec_tilde_iff_flat_localizedModule`). What the
-geometric statement returns is finite presentation of the *stalk* of `M^~` over the *stalk* of the
-structure sheaf, and both stalks are localizations — of `M` and of `S` at `q` — so
-`Module.FinitePresentation.of_isLocalizedModule_of_isLocalization` turns that into the statement
-about `LocalizedModule.AtPrime` over `Localization.AtPrime`. That last step is
-`AlgebraicGeometry.finitePresentation_localizedModule_of_finitePresentation_stalk_tilde`, the
-converse of the computation inside `DCAG.StalkFiniteType.finitePresentation_stalk`.
+Let `R → S` be a ring map of finite presentation, `M` a finite `S`-module and `q` a prime of `S`
+such that `M_q` is flat over `R`. Then `M_q` is a finitely presented `S_q`-module.
 
 ## Main results
 
-* `AlgebraicGeometry.finitePresentation_localizedModule_of_finitePresentation_stalk_tilde`:
-  finite presentation of the stalk of `N^~` over the local ring of `Spec R` gives finite
-  presentation of `N_x` over `R_x`.
-* `DCAG.Flatness.finitePresentation_localizedModule_atPrime_of_flat`: **the algebra form of
-  Stacks 05I7**, for `R`, `S` and `M` in one universe.
-* `DCAG.Flatness.finitePresentation_isLocalizedModule_of_flat`: the same with the localization
-  of the ring and of the module given as arbitrary models, in arbitrary universes.
-* `DCAG.Flatness.existsAwayFlatFinitePresentationOfFlatAtPrime`: the keystone of
-  Stacks 38.8, outright.
-* `DCAG.Flatness.finitePresentationLocalizedModuleAtPrimeOfFlat`: **the proposition
-  `DCAG.Flatness.FinitePresentationLocalizedModuleAtPrimeOfFlat` itself**, at three independent
-  universes, which is the one hypothesis of
-  `DCAG.Flatness.existsAwayFlatFinitePresentationOfFlatAtPrime_of_finitePresentation_atPrime`.
-
-## Implementation notes
-
-**Universes.** The geometric route is universe-monomorphic: `Spec` of a ring in `Type u` is a
-`Scheme.{u}`, `tilde` wants a module in `Type u` over it, and
-`DCAG.Flatness.finitePresentation_stalk_of_isFlatOverAt` is stated for `X S : Scheme.{u}`. So
-`DCAG.Flatness.finitePresentation_localizedModule_atPrime_of_flat` puts `R`, `S` and `M` in one
-universe. The three universes of the `def` are recovered afterwards by lifting the data to
-`Type (max u v w)` with `ULift` and reading the conclusion back: because
-`DCAG.Flatness.finitePresentation_isLocalizedModule_of_flat` lets the localization be *any*
-model in *any* universe, the models chosen upstairs are the original `Localization.AtPrime q` and
-`LocalizedModule.AtPrime q M`, so the conclusion needs no transport at all. Only the hypotheses
-are transported, by `library/Preliminaries/MoreOnAlgebra/RingEquivTransport.lean`.
-
-**Instances on the stalk.** The `𝒪_{Spec R,x}`-module structure on the stalk of `M^~` is not found
-by instance search at the spelling `(tilde N).presheaf.stalk x` with `x : PrimeSpectrum R`, so it
-is supplied by name, exactly as `DCAG.StalkFiniteType.finitePresentation_stalk_tilde` supplies
-it; the hypothesis of
-`AlgebraicGeometry.finitePresentation_localizedModule_of_finitePresentation_stalk_tilde` is stated
-against that named instance and the geometric statement's anonymous one is accepted for it by
-`exact`, the two being definitionally equal.
+* `AlgebraicGeometry.finitePresentation_localizedModule_of_finitePresentation_stalk_tilde`: if the
+  stalk of `N^~` at a prime is finitely presented over the local ring, so is the localization of
+  `N`.
+* `DCAG.Flatness.finitePresentation_localizedModule_atPrime_of_flat`: the statement for `R`, `S` and
+  `M` in one universe.
+* `DCAG.Flatness.finitePresentation_isLocalizedModule_of_flat`: the statement for an arbitrary
+  localization.
+* `DCAG.Flatness.finitePresentationLocalizedModuleAtPrimeOfFlat`: the statement for three universes.
+* `DCAG.Flatness.existsAwayFlatFinitePresentationOfFlatAtPrime`: flatness and finite presentation of
+  `M` after inverting an element outside `q`.
 
 ## References
 
 * [Stacks Project, Tag 05I7](https://stacks.math.columbia.edu/tag/05I7)
 * [Stacks Project, Tag 05IK](https://stacks.math.columbia.edu/tag/05IK)
-* [Stacks Project, Tag 01PC](https://stacks.math.columbia.edu/tag/01PC)
 -/
 
 @[expose] public noncomputable section
@@ -87,14 +53,8 @@ universe u u₁ u₂ v w
 
 namespace AlgebraicGeometry
 
-/-- The localization of `N` at a prime `x` is a finitely presented module over the localization of
-`R` there as soon as the stalk of `N^~` at `x` is a finitely presented module over the stalk of
-the structure sheaf.
-
-Both stalks are localizations — `AlgebraicGeometry.StructureSheaf.IsLocalization.to_stalk` for the
-ring and `AlgebraicGeometry.tilde.isLocalizedModule_toStalk` for the module — so this is
-`Module.FinitePresentation.of_isLocalizedModule_of_isLocalization`. It is the converse of the
-computation performed inside `DCAG.StalkFiniteType.finitePresentation_stalk`. -/
+/-- If the stalk of `N^~` at a prime `x` of `R` is finitely presented over the local ring of `Spec
+R` at `x`, then `N_x` is a finitely presented `R_x`-module. -/
 public theorem finitePresentation_localizedModule_of_finitePresentation_stalk_tilde
     {R : CommRingCat.{u}} (N : ModuleCat.{u} R) (x : PrimeSpectrum (R : Type u))
     (h : letI : Module (ToType ((Spec R).presheaf.stalk x))
@@ -128,17 +88,9 @@ end AlgebraicGeometry
 
 namespace DCAG.Flatness
 
-/-- **The algebra form of Stacks Project, Tag 05I7**, for `R`, `S`
-and `M` in a single universe. Let `R → S` be of finite presentation, let `M` be a finite
-`S`-module and let `q` be a prime of `S` at which `M` is flat over `R`. Then `M_q` is a finitely
-presented `S_q`-module.
-
-The proof reads the data on `Spec S` over `Spec R`: the module becomes `M^~`, which is
-quasi-coherent and of finite type, flatness over the base at `q` is the hypothesis by
-`AlgebraicGeometry.isFlatOverAt_spec_tilde_iff_flat_localizedModule`, and the geometric statement
-`DCAG.Flatness.finitePresentation_stalk_of_isFlatOverAt` gives finite presentation of the stalk,
-which is the conclusion by
-`AlgebraicGeometry.finitePresentation_localizedModule_of_finitePresentation_stalk_tilde`. -/
+/-- **Stacks 05I7, for rings.** Let `R → S` be of finite presentation, `M` a finite `S`-module and
+`q` a prime of `S` such that `M_q` is flat over `R`. Then `M_q` is a finitely presented
+`S_q`-module. -/
 public theorem finitePresentation_localizedModule_atPrime_of_flat
     (R : Type u) [CommRing R] (S : Type u) [CommRing S] [Algebra R S]
     [Algebra.FinitePresentation R S] (M : Type u) [AddCommGroup M] [Module S M] [Module R M]
@@ -158,17 +110,9 @@ public theorem finitePresentation_localizedModule_atPrime_of_flat
     (finitePresentation_stalk_of_isFlatOverAt (Spec.map φ) (tilde Mc) q
       ((isFlatOverAt_spec_tilde_iff_flat_localizedModule φ Mc hφ q).mpr hq))
 
-/-- **The algebra form of Stacks Project, Tag 05I7 at an arbitrary model of the localization.**
-With `R`, `S` and `M` in one universe, let `A` be any localization of `S` at `q` and let
-`f : M →ₗ[S] N` exhibit any localization of `M` at `q`; both may live in their own universes. If
-`N` is flat over `R` then `N` is a finitely presented `A`-module.
-
-The hypothesis is transported to the canonical model by
-`IsLocalizedModule.linearEquiv` and the conclusion back by
-`Module.FinitePresentation.of_isLocalizedModule_of_isLocalization`. Keeping the model free is what
-makes the change of universe in
-`DCAG.Flatness.finitePresentationLocalizedModuleAtPrimeOfFlat` cost nothing on the side of the
-conclusion. -/
+/-- **Stacks 05I7, for rings.** Let `R → S` be of finite presentation, `M` a finite `S`-module, `A`
+a localization of `S` at a prime `q` and `N` a localization of `M` at `q`. If `N` is flat over `R`,
+it is a finitely presented `A`-module. -/
 public theorem finitePresentation_isLocalizedModule_of_flat
     (R : Type u) [CommRing R] (S : Type u) [CommRing S] [Algebra R S]
     [Algebra.FinitePresentation R S] (M : Type u) [AddCommGroup M] [Module S M] [Module R M]
@@ -186,18 +130,56 @@ public theorem finitePresentation_isLocalizedModule_of_flat
     (A₁ := Localization.AtPrime q.asIdeal) q.asIdeal.primeCompl
     (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M) f
 
-attribute [local instance] ULift.algebra' in
-/-- For every ring map `R → S` of finite presentation, every finite `S`-module `M` and every prime
-`q` of `S` at which `M` is flat over `R`, the localization `M_q` is a finitely presented
-`S_q`-module, with `R`, `S` and `M` in three independent universes. -/
-public theorem finitePresentationLocalizedModuleAtPrimeOfFlat :
-    FinitePresentationLocalizedModuleAtPrimeOfFlat.{u, v, w} := by
-  intro R _ S _ _ _ M _ _ _ _ _ q hq
+section ULift
+
+attribute [local instance] ULift.algebra'
+
+/-- The localization of `S` at a prime is the localization of `ULift S` at the corresponding prime.
+-/
+private theorem isLocalization_atPrime_ulift {S : Type v} [CommRing S] (q : PrimeSpectrum S) :
+    IsLocalization.AtPrime (Localization.AtPrime q.asIdeal)
+      (PrimeSpectrum.comap (ULift.ringEquiv : ULift.{w} S ≃+* S).toRingHom q).asIdeal :=
+  (isLocalizedModule_iff_isLocalization'
+      (PrimeSpectrum.comap (ULift.ringEquiv : ULift.{w} S ≃+* S).toRingHom q).asIdeal.primeCompl
+      _).mp <|
+    IsLocalizedModule.of_ringEquiv (p := q.asIdeal.primeCompl)
+      (ULift.ringEquiv : ULift.{w} S ≃+* S) (fun _ => Iff.rfl)
+      (Algebra.linearMap S (Localization.AtPrime q.asIdeal))
+      (Algebra.linearMap (ULift.{w} S) (Localization.AtPrime q.asIdeal))
+      (ULift.ringEquiv : ULift.{w} S ≃+* S).toAddEquiv (AddEquiv.refl _)
+      (fun _ _ => map_mul (ULift.ringEquiv : ULift.{w} S ≃+* S) _ _) (fun _ _ => rfl) fun _ => rfl
+
+/-- The localization of an `S`-module `M` at a prime is the localization of `ULift M` at the
+corresponding prime of `ULift S`. -/
+private theorem exists_isLocalizedModule_atPrime_ulift {S : Type v} [CommRing S] {M : Type u}
+    [AddCommGroup M] [Module S M] (q : PrimeSpectrum S) :
+    ∃ f : ULift.{u₁} M →ₗ[ULift.{w} S] LocalizedModule.AtPrime q.asIdeal M,
+      IsLocalizedModule (PrimeSpectrum.comap
+        (ULift.ringEquiv : ULift.{w} S ≃+* S).toRingHom q).asIdeal.primeCompl f := by
+  let eM : ULift.{u₁} M ≃+ M := (ULift.moduleEquiv (R := S) (M := M)).toAddEquiv
+  let f : ULift.{u₁} M →ₗ[ULift.{w} S] LocalizedModule.AtPrime q.asIdeal M :=
+    { toFun := fun m => LocalizedModule.mkLinearMap q.asIdeal.primeCompl M (eM m)
+      map_add' := fun m₁ m₂ => by simp
+      map_smul' := fun s m =>
+        (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M).map_smul s.down (eM m) }
+  exact ⟨f, IsLocalizedModule.of_ringEquiv (p := q.asIdeal.primeCompl) ULift.ringEquiv
+    (fun _ => Iff.rfl)
+    (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M) f
+    eM (AddEquiv.refl _) (fun _ _ => rfl) (fun _ _ => rfl) fun _ => rfl⟩
+
+/-- Let `R → S` be of finite presentation, `M` a finite `S`-module and `q` a prime of `S` such that
+`M_q` is flat over `R`. Then `M_q` is a finitely presented `S_q`-module. The rings and the module
+may lie in different universes. -/
+public theorem finitePresentationLocalizedModuleAtPrimeOfFlat
+    (R : Type u) [CommRing R] (S : Type v) [CommRing S] [Algebra R S]
+    [Algebra.FinitePresentation R S] (M : Type w) [AddCommGroup M] [Module S M] [Module R M]
+    [IsScalarTower R S M] [Module.Finite S M] (q : PrimeSpectrum S)
+    (hq : Module.Flat R (LocalizedModule.AtPrime q.asIdeal M)) :
+    Module.FinitePresentation (Localization.AtPrime q.asIdeal)
+      (LocalizedModule.AtPrime q.asIdeal M) := by
   let eR : ULift.{max v w} R ≃+* R := ULift.ringEquiv
   let eS : ULift.{max u w} S ≃+* S := ULift.ringEquiv
   let eM : ULift.{max u v} M ≃+ M := (ULift.moduleEquiv (R := S) (M := M)).toAddEquiv
-  have hSM : ∀ (s' : ULift.{max u w} S) (m' : ULift.{max u v} M),
-      eM (s' • m') = eS s' • eM m' := fun _ _ => rfl
   have halg : ∀ r' : ULift.{max v w} R,
       algebraMap (ULift.{max v w} R) (ULift.{max u w} S) r'
         = eS.symm (algebraMap R S (eR r')) := fun _ => rfl
@@ -205,34 +187,18 @@ public theorem finitePresentationLocalizedModuleAtPrimeOfFlat :
     Algebra.FinitePresentation.of_ringEquiv eR.symm eS.symm fun r => by
       rw [halg, eR.apply_symm_apply]
   have : Module.Finite (ULift.{max u w} S) (ULift.{max u v} M) :=
-    Module.Finite.of_semilinearEquiv eS eM hSM
+    Module.Finite.of_semilinearEquiv eS eM fun _ _ => rfl
   have : IsScalarTower (ULift.{max v w} R) (ULift.{max u w} S) (ULift.{max u v} M) :=
     IsScalarTower.of_algebraMap_smul fun r' m' =>
       congrArg ULift.up (IsScalarTower.algebraMap_smul S (eR r') (eM m'))
   let q' : PrimeSpectrum (ULift.{max u w} S) := PrimeSpectrum.comap eS.toRingHom q
-  have hp : ∀ s' : ULift.{max u w} S,
-      s' ∈ q'.asIdeal.primeCompl ↔ eS s' ∈ q.asIdeal.primeCompl := fun _ => Iff.rfl
-  -- the localization of the ring, kept in its original universe
   have : IsLocalization.AtPrime (Localization.AtPrime q.asIdeal) q'.asIdeal :=
-    (isLocalizedModule_iff_isLocalization' q'.asIdeal.primeCompl _).mp <|
-      IsLocalizedModule.of_ringEquiv eS hp
-        (Algebra.linearMap S (Localization.AtPrime q.asIdeal))
-        (Algebra.linearMap (ULift.{max u w} S) (Localization.AtPrime q.asIdeal))
-        eS.toAddEquiv (AddEquiv.refl _) (fun _ _ => map_mul eS _ _) (fun _ _ => rfl) fun _ => rfl
-  -- the localization of the module, kept in its original universe
+    isLocalization_atPrime_ulift q
   have : IsScalarTower (ULift.{max u w} S) (Localization.AtPrime q.asIdeal)
       (LocalizedModule.AtPrime q.asIdeal M) :=
     IsScalarTower.of_algebraMap_smul fun s' n =>
       IsScalarTower.algebraMap_smul (Localization.AtPrime q.asIdeal) (eS s') n
-  let f' : ULift.{max u v} M →ₗ[ULift.{max u w} S] LocalizedModule.AtPrime q.asIdeal M :=
-    { toFun := fun m' => LocalizedModule.mkLinearMap q.asIdeal.primeCompl M (eM m')
-      map_add' := fun m₁ m₂ => by simp
-      map_smul' := fun s' m' => by
-        simp only [RingHom.id_apply, hSM]
-        exact (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M).map_smul (eS s') (eM m') }
-  have : IsLocalizedModule q'.asIdeal.primeCompl f' :=
-    IsLocalizedModule.of_ringEquiv eS hp (LocalizedModule.mkLinearMap q.asIdeal.primeCompl M) f'
-      eM (AddEquiv.refl _) hSM (fun _ _ => rfl) fun _ => rfl
+  obtain ⟨f', _⟩ := exists_isLocalizedModule_atPrime_ulift.{w, max u v, v, max u w} (M := M) q
   have : IsScalarTower (ULift.{max v w} R) (ULift.{max u w} S)
       (LocalizedModule.AtPrime q.asIdeal M) :=
     IsScalarTower.of_algebraMap_smul fun r' n => IsScalarTower.algebraMap_smul S (eR r') n
@@ -240,17 +206,22 @@ public theorem finitePresentationLocalizedModuleAtPrimeOfFlat :
     (ULift.{max u w} S) (ULift.{max u v} M) q' f'
     (Module.Flat.of_semilinearEquiv eR (AddEquiv.refl _) fun _ _ => rfl)
 
-/-- **The affine content of Stacks Project, Tag 05IK.** Composing
-`DCAG.Flatness.finitePresentationLocalizedModuleAtPrimeOfFlat` with
-`DCAG.Flatness.existsAwayFlatFinitePresentationOfFlatAtPrime_of_finitePresentation_atPrime`
-discharges both inputs of that theorem, so
-`DCAG.Flatness.ExistsAwayFlatFinitePresentationOfFlatAtPrime` — the keystone of Stacks 38.8 —
-holds at three independent universes. At `u = v = w` this is the instantiation `.{u, u, u}` that
-most consumers of the keystone use. -/
-public theorem existsAwayFlatFinitePresentationOfFlatAtPrime :
-    ExistsAwayFlatFinitePresentationOfFlatAtPrime.{u, v, w} :=
-  existsAwayFlatFinitePresentationOfFlatAtPrime_of_finitePresentation_atPrime
-    finitePresentationLocalizedModuleAtPrimeOfFlat
+end ULift
+
+/-- Let `R → S` be of finite presentation, where `R` has finitely many weakly associated primes, and
+let `q` be a prime of `S` at which a finite `S`-module `M` is flat over `R`. Then there is a `g ∉ q`
+such that `M_g` is of finite presentation over `S_g` and flat over `R`. -/
+public theorem existsAwayFlatFinitePresentationOfFlatAtPrime
+    (R : Type u) [CommRing R] (S : Type v) [CommRing S] [Algebra R S]
+    [Algebra.FinitePresentation R S] (M : Type w) [AddCommGroup M] [Module S M] [Module R M]
+    [IsScalarTower R S M] [Module.Finite S M]
+    (hR : (weaklyAssociatedPrimes R R).Finite) (q : PrimeSpectrum S)
+    (hq : Module.Flat R (LocalizedModule.AtPrime q.asIdeal M)) :
+    ∃ g ∉ q.asIdeal,
+      Module.FinitePresentation (Localization.Away g) (LocalizedModule.Away g M) ∧
+        Module.Flat R (LocalizedModule.Away g M) :=
+  have := finitePresentationLocalizedModuleAtPrimeOfFlat R S M q hq
+  Module.exists_finitePresentation_away_and_flat_away R S M hR q hq
 
 end DCAG.Flatness
 

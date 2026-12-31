@@ -56,16 +56,32 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
   [Module.Projective k P.Ring]
 
+/-- The isomorphism of $H^0(\tau^{\geq -1} \mathcal T_{R/A})$ with the diagonal bimodule `R` is that
+of $H^0(\mathcal T_{R/A})$, by the identification of the two cohomologies. -/
+lemma truncGEHomologyZeroIso_hom :
+    (truncGEHomologyZeroIso P).hom =
+      (homologyTruncGEIso (diagonalBaseChange P) (-1) 0 (by lia)).inv ≫
+        (diagonalBaseChangeHomologyZeroIso P).hom :=
+  rfl
+
 /-- For a presentation `A → R` with `A` projective over `k`, the isomorphisms from `H⁰` of
 `R ⊗ᴸ_A R` and of its truncation in degrees at least `-1` to the diagonal bimodule `R` are
 compatible with the projection to the truncation. -/
 @[reassoc (attr := simp)]
 lemma map_truncGEπ_comp_truncGEHomologyZeroIso_hom :
     (homologyFunctor _ 0).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) ≫
-      (truncGEHomologyZeroIso P).hom = (diagonalBaseChangeHomologyZeroIso P).hom :=
-  (homologyTruncGEIso (diagonalBaseChange P) (-1) 0 (by lia)).hom_inv_id_assoc _
+      (truncGEHomologyZeroIso P).hom = (diagonalBaseChangeHomologyZeroIso P).hom := by
+  rw [truncGEHomologyZeroIso_hom, ← homologyTruncGEIso_hom _ _ _ (by lia), Iso.hom_inv_id_assoc]
 
 variable [Module.Projective k R]
+
+/-- The isomorphism of $H^{-1}(\tau^{\geq -1} \mathcal T_{R/A})$ with $I / I^2$ is that of
+$H^{-1}(\mathcal T_{R/A})$, by the identification of the two cohomologies. -/
+lemma truncGEHomologyNegOneIso_hom :
+    (truncGEHomologyNegOneIso P).hom =
+      (homologyTruncGEIso (diagonalBaseChange P) (-1) (-1) le_rfl).inv ≫
+        (diagonalBaseChangeHomologyNegOneIso P).hom :=
+  rfl
 
 /-- For a presentation `A → R` with `A` and `R` projective over `k`, the isomorphisms from `H⁻¹` of
 `R ⊗ᴸ_A R` and of its truncation in degrees at least `-1` to `I / I ^ 2` are compatible with the
@@ -73,13 +89,24 @@ projection to the truncation. -/
 @[reassoc (attr := simp)]
 lemma map_truncGEπ_comp_truncGEHomologyNegOneIso_hom :
     (homologyFunctor _ (-1)).map ((t.truncGEπ (-1)).app (diagonalBaseChange P)) ≫
-      (truncGEHomologyNegOneIso P).hom = (diagonalBaseChangeHomologyNegOneIso P).hom :=
-  (homologyTruncGEIso (diagonalBaseChange P) (-1) (-1) le_rfl).hom_inv_id_assoc _
+      (truncGEHomologyNegOneIso P).hom = (diagonalBaseChangeHomologyNegOneIso P).hom := by
+  rw [truncGEHomologyNegOneIso_hom, ← homologyTruncGEIso_hom _ _ _ le_rfl, Iso.hom_inv_id_assoc]
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- The conormal module `I / I ^ 2`, as a complex of diagonal bimodules, is in degrees `≤ 0`. -/
+instance instIsLEConormalBimodule : (conormalBimodule P).IsLE 0 :=
+  inferInstanceAs (((singleFunctor _ 0).obj _).IsLE 0)
 
 /-- The truncation triangle of $\tau^{\geq -1} \mathcal T_{R/A}$ is distinguished. -/
 lemma conormalTruncationTriangle_distinguished :
     conormalTruncationTriangle P ∈ distTriang _ :=
   twoStepTriangle_distinguished _ _ _
+
+/-- The morphism $\theta_{R/A}$ is the connecting morphism of $\tau^{\geq -1} \mathcal T_{R/A}$. -/
+lemma conormalConnectingHom_eq_twoStepConnectingHom :
+    conormalConnectingHom P = twoStepConnectingHom (diagonalBaseChangeTruncGE P)
+      (truncGEHomologyZeroIso P) (truncGEHomologyNegOneIso P) :=
+  rfl
 
 /-- The morphism $\theta_{R/A}$ is the third morphism of the truncation triangle, followed by the
 identification of $(I / I^2)[1][1]$ with $(I / I^2)[2]$. -/

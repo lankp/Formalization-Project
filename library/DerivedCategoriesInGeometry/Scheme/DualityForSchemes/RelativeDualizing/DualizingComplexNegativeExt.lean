@@ -6,13 +6,13 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingModelSliceSite
 public import Preliminaries.CohomologyOfSheaves.AffineCrossing
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.GrothendieckModel
 public import Preliminaries.MoreOnAlgebra.Dualizing.LocalizationCriterion
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
 
 /-!
 # Dualizing complexes have no negative self-Ext
@@ -135,7 +135,7 @@ theorem subsingleton_shiftedHom_overFunctor_of_isAffineOpen (V : X.Opens) (hV : 
   -- through the fully faithful derived functor of `~`
   have h₁ : Subsingleton (ShiftedHom ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)
       ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω) n) :=
-    let := (StandardModel.mapDerivedCategoryFullyFaithful Γ(X, V)).full
+    let := (tildeMapDerivedCategoryFullyFaithful Γ(X, V)).full
     subsingleton_shiftedHom_map_of_full _ (hω.subsingleton_shiftedHom_self hn)
   -- through restriction along the isomorphism `V ≅ Spec Γ(X, V)`
   have h₂ : Subsingleton (ShiftedHom
@@ -150,7 +150,7 @@ theorem subsingleton_shiftedHom_overFunctor_of_isAffineOpen (V : X.Opens) (hV : 
       (Scheme.Modules.restrictFunctor (inv k)).mapDerivedCategory _ _ n ?_
     let e := (DCAG.DerivedGlueing.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctor k)
       (Scheme.Modules.restrictFunctor (inv k)) ≪≫
-        Functor.mapDerivedCategoryCongr
+        DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
           (Scheme.Modules.restrictFunctorCompInvIso k) ≪≫
         DCAG.Homology.mapDerivedCategoryIdIso).app
       ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)
@@ -202,7 +202,8 @@ theorem eq_zero_of_isDualizingComplex (K : DerivedCategory X.Modules) (hK : IsDu
     (W.sheafOfModulesEquivOver O).counitIso
   let e : T.mapDerivedCategory.obj (S.mapDerivedCategory.obj B) ≅ B :=
     (DCAG.DerivedGlueing.mapDerivedCategoryCompIso S T ≪≫
-      Functor.mapDerivedCategoryCongr (W.sheafOfModulesEquivOver O).unitIso.symm ≪≫
+      DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+        (W.sheafOfModulesEquivOver O).unitIso.symm ≪≫
       DCAG.Homology.mapDerivedCategoryIdIso).app B
   have h₁ : Subsingleton (ShiftedHom (S.mapDerivedCategory.obj B)
       (S.mapDerivedCategory.obj B) (-1)) :=

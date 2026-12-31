@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/PseudoCoherentNakayama.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Mathlib.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.Nakayama
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
@@ -13,23 +16,13 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Derived Nakayama lemma for pseudo-coherent complexes
-
-Let `R` be a commutative ring and let `I ⊆ R` be an ideal contained in the Jacobson radical.
-Derived reduction modulo `I`, the derived extension of scalars along `R → R/I`, detects
-isomorphisms between pseudo-coherent objects of `D(R)`: if `K ⟶ L` is a morphism of
-pseudo-coherent objects which becomes an isomorphism after `- ⊗ᴸ_R R/I`, it is an isomorphism.
-
-The proof reduces to objects through the cone, which is again pseudo-coherent. A pseudo-coherent
-object `C` is represented by a complex `P` of finite free modules ending in the degree `n` of its
-highest cohomology, so that `Hⁿ(C)` is the cokernel of the last differential of `P`; that
-complex computes `C ⊗ᴸ_R R/I`, and Nakayama's lemma shows that the last differential is already
-surjective when it is so modulo `I`.
+# Derived extension of scalars preserves pseudo-coherent complexes
 
 ## Main results
 
-* `DCAG.PseudoCoherence.isPseudoCoherent_totalDerivedExtensionScalars_obj`: derived
-  extension of scalars preserves pseudo-coherence.
+* `DCAG.PseudoCoherence.isPseudoCoherent_totalDerivedExtensionScalars_obj`: for a ring homomorphism
+  `R ⟶ B` the functor `- ⊗ᴸ_R B` maps pseudo-coherent objects of `D(R)` to pseudo-coherent objects
+  of `D(B)`.
 -/
 
 @[expose] public section
@@ -44,12 +37,12 @@ universe u v w
 
 namespace DCAG.PseudoCoherence
 
-/-- Extension of scalars along a ring map is a left adjoint. -/
+/-- Extension of scalars is a left adjoint. -/
 private theorem isLeftAdjoint_extendScalars {R : Type u} {B : Type w} [CommRing R] [CommRing B]
     (φ : R →+* B) : (ModuleCat.extendScalars.{u, w, max v u w} φ).IsLeftAdjoint :=
   (ModuleCat.extendRestrictScalarsAdj.{max v u w, u, w} φ).isLeftAdjoint
 
-/-- Derived extension of scalars is computed by a bounded-above complex of free modules. -/
+/-- Derived extension of scalars is computed by bounded above complexes of free modules. -/
 private theorem isIso_comparison_app_of_free {R : Type u} {B : Type w} [CommRing R] [CommRing B]
     {φ : R →+* B} (D : TotalDerivedExtensionScalars.{u, v, w} φ)
     (P : CochainComplex (ModuleCat.{max v u w} R) ℤ) (n : ℤ) [P.IsStrictlyLE n]
@@ -57,10 +50,8 @@ private theorem isIso_comparison_app_of_free {R : Type u} {B : Type w} [CommRing
   have (i : ℤ) : Projective (P.X i) := have := hP i; inferInstance
   D.comparison_isIso_of_projective P n
 
-/-- Derived extension of scalars along a ring map `φ : R →+* B` sends pseudo-coherent objects to
-pseudo-coherent objects: a bounded-above complex `E` of finite free `R`-modules representing `K`
-computes the derived functor, and its degreewise extension of scalars is a bounded-above complex
-of finite free `B`-modules. -/
+/-- Derived extension of scalars along a ring homomorphism maps pseudo-coherent objects to
+pseudo-coherent objects. -/
 theorem isPseudoCoherent_totalDerivedExtensionScalars_obj
     {R : Type u} {B : Type w} [CommRing R] [CommRing B] {φ : R →+* B}
     (D : TotalDerivedExtensionScalars.{u, v, w} φ)
@@ -68,10 +59,10 @@ theorem isPseudoCoherent_totalDerivedExtensionScalars_obj
     IsPseudoCoherent (D.functor.obj K) := by
   obtain ⟨E, hE, ⟨e⟩⟩ := hK
   obtain ⟨b, hb⟩ := hE.upperBound
-  have := isIso_comparison_app_of_free D E b fun i => (hE.finiteFree i).2
+  have := isIso_comparison_app_of_free D E b fun i ↦ (hE.finiteFree i).2
   have := isLeftAdjoint_extendScalars.{u, v, w} φ
   let F := ModuleCat.extendScalars.{u, w, max v u w} φ
-  refine ⟨(F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E, ⟨⟨b, ?_⟩, fun i => ?_⟩,
+  refine ⟨(F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E, ⟨⟨b, ?_⟩, fun i ↦ ?_⟩,
     ⟨(asIso (D.comparison.app E)).symm ≪≫ D.functor.mapIso e⟩⟩
   · rw [CochainComplex.isStrictlyLE_iff]
     intro i hi

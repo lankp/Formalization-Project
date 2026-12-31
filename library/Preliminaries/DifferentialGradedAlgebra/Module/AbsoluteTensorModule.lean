@@ -2,63 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/AbsoluteTensorModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.DifferentialGradedAlgebra.BimoduleTensorExact
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorShift
 public import Preliminaries.DifferentialGradedAlgebra.Endomorphism.BimoduleTotalization
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorAlgebraComparison
 public import Preliminaries.DifferentialGradedAlgebra.Module.Restriction
 public import Preliminaries.DifferentialGradedAlgebra.TensorProduct
 public import Preliminaries.DifferentialGradedAlgebra.DifferentialGraded.HomRepresentation
-public import Preliminaries.DifferentialGradedAlgebra.Module.BaseChangeTensorKFlat
+public import Preliminaries.DifferentialGradedAlgebra.Module.KoszulSign
 
 /-!
-# Tensoring a differential graded module with a differential graded module
+# The tensor product of differential graded modules over the base ring
 
-Let `R` be a commutative ring, let `(A, d)` and `(B, d)` be differential graded `R`-algebras, let
-`L` be a right differential graded `A`-module and let `N` be a right differential graded
-`B`-module. The tensor product `L ⊗_R N` of the complex underlying `L` with the complex
-underlying `N`, with `B` acting on the second factor, is a right differential graded `B`-module.
-
-This is the absolute tensor product with *no algebra on either side*: the left factor enters only
-through its grading and its differential, so the construction applies to an arbitrary differential
-graded module in that slot. `DifferentialGradedModule.absoluteTensorLeft` is the special case in
-which the left factor is the regular module of a differential graded algebra, and
-`DifferentialGradedModule.absoluteTensor` is the mirror case with the algebra on the right.
+Let `L` be a right differential graded `A`-module and `N` a right differential graded `B`-module.
+The tensor product `L ⊗_R N` of the underlying complexes, with `B` acting on the second factor, is a
+right differential graded `B`-module.
 
 ## Main definitions
 
-* `DifferentialGradedModule.absoluteTensorModule`: the right differential graded `B`-module
-  `L ⊗_R N`, with `B` acting on the second factor and with the signed tensor differential.
+* `DifferentialGradedModule.absoluteTensorModule`: the module `L ⊗_R N`
 
 ## Main results
 
-* `DifferentialGradedModule.absModTmul_mem`: a pure tensor of homogeneous elements is homogeneous
-  of the sum of the degrees.
-* `DifferentialGradedModule.absModDifferential_tmul`: the differential on a pure tensor whose left
-  factor is homogeneous.
-* `DifferentialGradedModule.absMod_smul_tmul`: the right `B`-action on a pure tensor.
-
-## Implementation notes
-
-*Why the module has to be built by hand.* The grading of `L ⊗_R N` is spanned by the pure tensors
-of homogeneous elements, and the direct-sum decomposition it has to carry is the regrouping of the
-bigraded pieces `L^p ⊗_R N^q` by total degree. That regrouping is `absModTotalEquiv`, assembled
-from `TensorProduct.directSum` and `DirectSum.sigmaLcurryEquiv` exactly as for
-`DifferentialGradedModule.absoluteTensorLeft`; the `leibniz`, `smul_mem` and `d_mem` fields are
-then proved by induction over the spanning set.
-
-*Universes.* The differential graded algebras and their modules live in a single universe `u`,
-following the encoding of Tag 09JJ used throughout this chapter.
+* `DifferentialGradedModule.absModDifferential_tmul`: the differential on pure tensors
+* `DifferentialGradedModule.absMod_smul_tmul`: the action on pure tensors
 
 ## References
 
-* [Stacks Project, Tag 065W](https://stacks.math.columbia.edu/tag/065W) is the tensor product of
-  differential graded algebras, whose signed differential this one copies, and
-  [Tag 09JI](https://stacks.math.columbia.edu/tag/09JI) is the notion of a differential graded
-  module.
+* [Stacks Project, Tag 065W](https://stacks.math.columbia.edu/tag/065W)
+* [Stacks Project, Tag 09JI](https://stacks.math.columbia.edu/tag/09JI)
 -/
 
 @[expose] public noncomputable section
@@ -79,8 +54,6 @@ end KoszulSign
 variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
   (L : DifferentialGradedModule.{u, u, u} A) (N : DifferentialGradedModule.{u, u, u} B)
 
-/-! ### The grading and the differential -/
-
 /-- The degree-`n` part of `L ⊗_R N` is spanned by the pure tensors whose factors have degrees
 adding up to `n`. -/
 def absModGrading (n : ℤ) : Submodule R (L.M ⊗[R] N.M) :=
@@ -99,8 +72,6 @@ theorem absModDifferential_tmul (p : ℤ) (b : L.grading p) (a : N.M) :
   simp only [absModDifferential, LinearMap.add_apply, TensorProduct.map_tmul,
     LinearMap.id_apply, absKoszulSign_apply_coe]
   simp only [← Int.cast_smul_eq_zsmul R, TensorProduct.smul_tmul']
-
-/-! ### The direct sum decomposition -/
 
 /-- Regrouping the bigraded pieces of `L ⊗_R N` by their total degree. -/
 def absModFiberEquiv :
@@ -245,8 +216,6 @@ def absModDecomposition : DirectSum.Decomposition (absModGrading L N) := by
     ext x
     simp
 
-/-! ### The differential graded module -/
-
 /-- A pure tensor of elements of degrees `p` and `q` lies in degree `p + q`. -/
 theorem absModTmul_mem (p q : ℤ) (b : L.M) (a : N.M) (hb : b ∈ L.grading p)
     (ha : a ∈ N.grading q) :
@@ -264,11 +233,11 @@ theorem absModDifferential_mem (n : ℤ) (x : L.M ⊗[R] N.M)
     apply Submodule.add_mem
     · convert absModTmul_mem L N (p + 1) q (L.d b) a (L.d_mem p b hb) ha using 1
       congr 1
-      omega
+      lia
     · apply zsmul_mem
       convert absModTmul_mem L N p (q + 1) b (N.d a) hb (N.d_mem q a ha) using 1
       congr 1
-      omega
+      lia
   | zero => simp
   | add x y hx hy ihx ihy => simpa using (absModGrading L N (n + 1)).add_mem ihx ihy
   | smul r x hx ih => simpa using (absModGrading L N (n + 1)).smul_mem r ih
@@ -365,10 +334,8 @@ theorem absMod_leibniz (n m : ℤ) (z : L.M ⊗[R] N.M) (a : B.A)
 
 attribute [local instance] absModDecomposition
 
-/-- **`L ⊗_R N`**: a right differential graded `A`-module `L`, tensored over the base ring with a
-right differential graded `B`-module `N`, is a right differential graded `B`-module, with `B`
-acting on the second factor and with the signed tensor differential. Neither factor is required
-to be an algebra: the left one enters only through its grading and its differential. -/
+/-- The right differential graded `B`-module `L ⊗_R N`, with `B` acting on the second factor and the
+differential `x ⊗ y ↦ d x ⊗ y + (-1)^{|x|} x ⊗ d y`. -/
 @[reducible]
 def absoluteTensorModule : DifferentialGradedModule.{u, u, u} B where
   M := L.M ⊗[R] N.M

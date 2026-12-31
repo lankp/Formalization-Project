@@ -2,45 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/RegularSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.Regular.IsSMulRegular
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 
 /-!
 # Regular sections of a sheaf of modules
 
-A global section `s` of a sheaf of modules `L` over a sheaf of rings `O` is *regular* when
-multiplication by `s`, viewed as a morphism `O ⟶ L`, is a monomorphism. For the structure
-sheaf of a locally ringed space this is a pointwise condition: a section is regular exactly
-when its germ at every point is a nonzerodivisor. On a scheme it can equivalently be tested
-on all affine opens, or on the members of a single affine open covering.
-
 ## Main definitions
 
-* `AlgebraicGeometry.IsRegularSection`: the morphism from the structure sheaf associated to a
-  global section of a sheaf of modules is a monomorphism.
-
-## Implementation notes
-
-The equivalence `SheafOfModules.unitHomEquiv` identifies a global section `s` with the
-module-sheaf morphism `f ↦ f • s` from the structure sheaf, so categorical monicity expresses
-exactly injectivity in the source. The predicate is defined for every module sheaf; the
-source's assumption that the sheaf is invertible is imposed by applications of the definition.
-
-The structure sheaf is regarded as a sheaf of modules via `SheafOfModules.unit`. A global
-section in that sense is a compatible family of sections, whose component on an open `U` is
-`f.val (.op U)`; so the stalkwise criterion applies the germ map to the component on the whole
-space, while the affine criteria use the components on affine opens.
+* `AlgebraicGeometry.IsRegularSection`: a global section of a sheaf of modules by which
+  multiplication is injective.
 
 ## References
 

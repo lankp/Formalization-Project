@@ -1,28 +1,37 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/SchemeToRing.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkCohomologyMapTransport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.LocalizedModuleCriterion
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModelTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingTensor
+public import Preliminaries.DerivedCategories.LocalizedModuleHomology
 
 /-!
-# The map of Stacks 0DJ7 on schemes and on rings
+# The map of [Stacks, Tag 0DJ7] on schemes and on rings
 
-The map of Stacks 0DJ7 at a point of a commutative square of schemes is the ring-level map of the
-square of local rings, up to the identification of the two module structures carried by the
-cohomology of a derived base change.  It transports along isomorphisms of the source and of the
+The map of [Stacks, Tag 0DJ7] at a point of a commutative square of schemes is the map of the
+square of local rings, under the identification of the two module structures on the cohomology of a
+derived base change. Its invertibility is invariant under isomorphisms of the source and of the
 target.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_ring`: the map of Stacks 0DJ7 at a point
-  is invertible exactly when the ring-level base-change map of the stalks is.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_iff_ring`: the map of [Stacks, Tag 0DJ7] at a
+  point is invertible exactly when the ring-level base-change map of the stalks is.
 * `RingTheory.TorIndependence.isIso_chosenBaseChangeMap_iff_of_iso`: invertibility of the
   base-change map is preserved under isomorphisms of the source and of the target.
+
+## References
+
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
 -/
 
 @[expose] public noncomputable section
@@ -33,6 +42,8 @@ open RingTheory.TorIndependence
 
 universe u
 
+/-- Restriction of scalars along `φ`, on derived categories. -/
+local notation "resD[" φ "]" => Functor.mapDerivedCategory (ModuleCat.restrictScalars φ)
 
 namespace RingTheory.TorIndependence
 
@@ -46,38 +57,38 @@ def baseChangeCohomologyCatIso (K : DerivedCategory (ModuleCat.{u} A)) (n : ℤ)
       baseChangeCohomology (R := R) (R' := R') K n :=
   LinearEquiv.toModuleIso (show baseChangeCohomologyCat (R := R) (R' := R') K n ≃ₗ[A ⊗[R] R']
       baseChangeCohomology (R := R) (R' := R') K n from
-    { toFun := fun m => m
-      invFun := fun m => m
-      map_add' := fun _ _ => rfl
-      map_smul' := fun b m =>
+    { toFun := fun m ↦ m
+      invFun := fun m ↦ m
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun b m ↦
         congrArg
-          (fun M : Module (A ⊗[R] R') (baseChangeCohomologyOverBase (R := R) (R' := R') K n) =>
+          (fun M : Module (A ⊗[R] R') (baseChangeCohomologyOverBase (R := R) (R' := R') K n) ↦
             (letI := M; (b • (show baseChangeCohomologyOverBase (R := R) (R' := R') K n from m) :
               baseChangeCohomologyOverBase (R := R) (R' := R') K n)))
           (baseChangeCohomologyModule_eq (R := R) (R' := R') K n)
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl })
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl })
 
 variable {A' : Type u} [CommRing A'] [Algebra R A'] [Algebra A A'] [Algebra R' A']
   [IsScalarTower R A A'] [IsScalarTower R R' A']
 
-/-- The base-change map chosen by `exists_unique_ringBaseChangeCohomologyMap` is invertible
+/-- The base-change map chosen by `existsUnique_baseChangeCohomologyMap` is invertible
 exactly when the constructed one is. -/
 theorem isIso_choose_ringBaseChangeCohomologyMap_iff (K : DerivedCategory (ModuleCat.{u} A))
     (K' : DerivedCategory (ModuleCat.{u} A'))
     (φ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
       (algebraMap A A')).functor.obj K ⟶ K') (n : ℤ) :
-    IsIso (Classical.choose (exists_unique_ringBaseChangeCohomologyMap
+    IsIso (Classical.choose (existsUnique_baseChangeCohomologyMap
       (R := R) (A := A) (R' := R') (A' := A') K K' φ n).exists) ↔
       IsIso (ringBaseChangeCohomologyMap (R := R) (R' := R') K K' φ n) := by
   have key : ringBaseChangeCohomologyMap (R := R) (R' := R') K K' φ n =
       (ModuleCat.extendScalars (baseChangeTensorRingMap (R := R) (A := A) (R' := R')
           (A' := A'))).map (baseChangeCohomologyCatIso (R := R) (R' := R') K n).hom ≫
-        Classical.choose (exists_unique_ringBaseChangeCohomologyMap
+        Classical.choose (existsUnique_baseChangeCohomologyMap
           (R := R) (A := A) (R' := R') (A' := A') K K' φ n).exists :=
-    ModuleCat.ExtendScalars.hom_ext fun m =>
+    ModuleCat.ExtendScalars.hom_ext fun m ↦
       (ringBaseChangeCohomologyMap_one_tmul (R := R) (R' := R') K K' φ n m).trans
-        (Classical.choose_spec (exists_unique_ringBaseChangeCohomologyMap
+        (Classical.choose_spec (existsUnique_baseChangeCohomologyMap
           (R := R) (A := A) (R' := R') (A' := A') K K' φ n).exists m).symm
   rw [key]
   have : IsIso ((ModuleCat.extendScalars (baseChangeTensorRingMap (R := R) (A := A) (R' := R')
@@ -87,12 +98,12 @@ theorem isIso_choose_ringBaseChangeCohomologyMap_iff (K : DerivedCategory (Modul
   exact (isIso_comp_left_iff ((ModuleCat.extendScalars (baseChangeTensorRingMap (R := R) (A := A)
     (R' := R') (A' := A'))).map (baseChangeCohomologyCatIso (R := R) (R' := R') K n).hom) _).symm
 
-/-- The base-change map chosen by `exists_unique_ringBaseChangeCohomologyMap`. -/
+/-- The base-change map chosen by `existsUnique_baseChangeCohomologyMap`. -/
 abbrev chosenBaseChangeMap (K : DerivedCategory (ModuleCat.{u} A))
     (K' : DerivedCategory (ModuleCat.{u} A'))
     (φ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
       (algebraMap A A')).functor.obj K ⟶ K') (n : ℤ) :=
-  Classical.choose (exists_unique_ringBaseChangeCohomologyMap
+  Classical.choose (existsUnique_baseChangeCohomologyMap
       (R := R) (A := A) (R' := R') (A' := A') K K' φ n).exists
 
 /-- The base-change map of `φ ≫ ψ` is the base-change map of `φ` followed by the map induced by
@@ -104,28 +115,28 @@ theorem chosenBaseChangeMap_comp_target (K : DerivedCategory (ModuleCat.{u} A))
     chosenBaseChangeMap (R := R) (R' := R') K K'' (φ ≫ ψ) n =
       chosenBaseChangeMap (R := R) (R' := R') K K' φ n ≫
         (DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).map ψ := by
-  have h₁ := Classical.choose_spec (exists_unique_ringBaseChangeCohomologyMap
+  have h₁ := Classical.choose_spec (existsUnique_baseChangeCohomologyMap
       (R := R) (A := A) (R' := R') (A' := A') K K'' (φ ≫ ψ) n).exists
-  have h₂ := Classical.choose_spec (exists_unique_ringBaseChangeCohomologyMap
+  have h₂ := Classical.choose_spec (existsUnique_baseChangeCohomologyMap
       (R := R) (A := A) (R' := R') (A' := A') K K' φ n).exists
-  refine ModuleCat.ExtendScalars.hom_ext fun m => ?_
+  refine ModuleCat.ExtendScalars.hom_ext fun m ↦ ?_
   refine (h₁ m).trans (Eq.trans ?_ (congrArg
     ((DerivedCategory.homologyFunctor (ModuleCat.{u} A') n).map ψ).hom (h₂ m)).symm)
   have n1 := ((ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategoryHomologyIso
     n).hom.naturality ψ
   have hc : (DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
         ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app K ≫
-          (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map (φ ≫ ψ)) =
+          resD[algebraMap R' A'].map (φ ≫ ψ)) =
       (DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
         ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app K ≫
-          (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map φ) ≫
+          resD[algebraMap R' A'].map φ) ≫
       (DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
-        ((ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map ψ) := by
+        (resD[algebraMap R' A'].map ψ) := by
     simp only [Functor.map_comp, Category.assoc]
-  have key := congrArg (fun t => t.hom (((DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
+  have key := congrArg (fun t ↦ t.hom (((DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
         ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app K ≫
-          (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map φ)).hom m)) n1
-  exact (congrArg (fun t => (((ModuleCat.restrictScalars
+          resD[algebraMap R' A'].map φ)).hom m)) n1
+  exact (congrArg (fun t ↦ (((ModuleCat.restrictScalars
     (algebraMap R' A')).mapDerivedCategoryHomologyIso n).app K'').hom.hom (t.hom m)) hc).trans key
 
 /-- The base-change map of the derived extension of scalars of `θ` followed by `φ` is the
@@ -141,32 +152,33 @@ theorem chosenBaseChangeMap_comp_source {K₁ K₂ : DerivedCategory (ModuleCat.
       (ModuleCat.extendScalars (baseChangeTensorRingMap (R := R) (A := A) (R' := R')
           (A' := A'))).map (baseChangeCohomologyMapHom (R := R) (R' := R') K₁ K₂ θ n) ≫
         chosenBaseChangeMap (R := R) (R' := R') K₂ K' φ n := by
-  have h₁ := Classical.choose_spec (exists_unique_ringBaseChangeCohomologyMap
+  have h₁ := Classical.choose_spec (existsUnique_baseChangeCohomologyMap
       (R := R) (A := A) (R' := R') (A' := A') K₁ K'
       ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
           (algebraMap A A')).functor.map θ ≫ φ) n).exists
-  have h₂ := Classical.choose_spec (exists_unique_ringBaseChangeCohomologyMap
+  have h₂ := Classical.choose_spec (existsUnique_baseChangeCohomologyMap
       (R := R) (A := A) (R' := R') (A' := A') K₂ K' φ n).exists
   have hτ := ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).naturality θ).symm
-  refine ModuleCat.ExtendScalars.hom_ext fun m => (h₁ m).trans ?_
+  refine ModuleCat.ExtendScalars.hom_ext fun m ↦ (h₁ m).trans ?_
   refine Eq.trans ?_
     (h₂ ((baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₂ θ n).hom m)).symm
   congr 1
   have hc : (DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
         ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app K₁ ≫
-          (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map
+          resD[algebraMap R' A'].map
             ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
               (algebraMap A A')).functor.map θ ≫ φ)) =
       baseChangeCohomologyOverBaseMap (R := R) (R' := R') K₁ K₂ θ n ≫
         (DerivedCategory.homologyFunctor (ModuleCat.{u} R') n).map
           ((squareDerivedComparison (R := R) (A := A) (R' := R') (A' := A')).app K₂ ≫
-            (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory.map φ) := by
+            resD[algebraMap R' A'].map φ) := by
     dsimp only [Functor.comp_map] at hτ
-    rw [Functor.map_comp (ModuleCat.restrictScalars (algebraMap R' A')).mapDerivedCategory,
+    rw [Functor.map_comp resD[algebraMap R' A'],
       ← Category.assoc, hτ, Category.assoc, Functor.map_comp]
-  exact congrArg (fun l => l.hom m) hc
+  exact congrArg (fun l ↦ l.hom m) hc
 
-/-- **The base-change map transports along isomorphisms of the source and of the target.** -/
+/-- Invertibility of the base-change map is invariant under isomorphisms of the source and of the
+target. -/
 theorem isIso_chosenBaseChangeMap_iff_of_iso {K₁ K₂ : DerivedCategory (ModuleCat.{u} A)}
     {K₁' K₂' : DerivedCategory (ModuleCat.{u} A')} (θ : K₁ ≅ K₂) (ψ : K₁' ≅ K₂')
     (φ₁ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
@@ -200,22 +212,17 @@ attribute [local instance] HasDerivedCategory.standard
 variable {X X' S S' : Scheme.{u}} (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
   (w : g' ≫ f = f' ≫ g)
 
-/-- **The map of Stacks 0DJ7 is invertible exactly when the ring-level base-change map of the
-stalks is.** -/
+/-- The map of [Stacks, Tag 0DJ7] at a point is invertible if and only if the base-change map of the
+stalks is. -/
 theorem isIso_baseChangeCohomologyMap_iff_ring
     (K : DerivedCategory X.Modules) (K' : DerivedCategory X'.Modules)
     (φ : (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
       g'.toLRSHom.toShHom).obj K ⟶ K') (x' : X') (n : ℤ) :
-    letI : Algebra (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x')) :=
-      ((f.stalkMap (g' x')).hom).toAlgebra
-    letI : Algebra (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x')) :=
-      (baseStalkMap f g f' g' w x').toAlgebra
-    letI : Algebra (S.presheaf.stalk (f (g' x'))) (X'.presheaf.stalk x') :=
-      (((g'.stalkMap x').hom).comp ((f.stalkMap (g' x')).hom)).toAlgebra
-    letI : Algebra (X.presheaf.stalk (g' x')) (X'.presheaf.stalk x') :=
-      ((g'.stalkMap x').hom).toAlgebra
-    letI : Algebra (S'.presheaf.stalk (f' x')) (X'.presheaf.stalk x') :=
-      ((f'.stalkMap x').hom).toAlgebra
+    letI := ((f.stalkMap (g' x')).hom).toAlgebra
+    letI := (baseStalkMap f g f' g' w x').toAlgebra
+    letI := (((g'.stalkMap x').hom).comp ((f.stalkMap (g' x')).hom)).toAlgebra
+    letI := ((g'.stalkMap x').hom).toAlgebra
+    letI := ((f'.stalkMap x').hom).toAlgebra
     letI : IsScalarTower (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x'))
         (X'.presheaf.stalk x') := IsScalarTower.of_algebraMap_eq' rfl
     letI : IsScalarTower (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x'))
@@ -225,16 +232,11 @@ theorem isIso_baseChangeCohomologyMap_iff_ring
         (R' := S'.presheaf.stalk (f' x')) ((derivedStalkFunctor (g' x')).obj K)
         ((derivedStalkFunctor x').obj K')
         ((derivedPullbackStalkIso g' x').inv.app K ≫ (derivedStalkFunctor x').map φ) n) := by
-  let : Algebra (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x')) :=
-    ((f.stalkMap (g' x')).hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x')) :=
-    (baseStalkMap f g f' g' w x').toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' x'))) (X'.presheaf.stalk x') :=
-    (((g'.stalkMap x').hom).comp ((f.stalkMap (g' x')).hom)).toAlgebra
-  let : Algebra (X.presheaf.stalk (g' x')) (X'.presheaf.stalk x') :=
-    ((g'.stalkMap x').hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk (f' x')) (X'.presheaf.stalk x') :=
-    ((f'.stalkMap x').hom).toAlgebra
+  let := ((f.stalkMap (g' x')).hom).toAlgebra
+  let := (baseStalkMap f g f' g' w x').toAlgebra
+  let := (((g'.stalkMap x').hom).comp ((f.stalkMap (g' x')).hom)).toAlgebra
+  let := ((g'.stalkMap x').hom).toAlgebra
+  let := ((f'.stalkMap x').hom).toAlgebra
   let : IsScalarTower (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x'))
       (X'.presheaf.stalk x') := IsScalarTower.of_algebraMap_eq' rfl
   let : IsScalarTower (S.presheaf.stalk (f (g' x'))) (S'.presheaf.stalk (f' x'))

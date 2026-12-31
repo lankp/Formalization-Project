@@ -2,14 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/BoxPairings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxTransform
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Linear
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.SituationBoxPairing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxTransform
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.BoxPairing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.DerivedExternalTensor
 public import Preliminaries.Categories.Linear.BoxPairingTransport
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.RestrictionUnivLE
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CohomologicalWindow
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentGradedCoprod
+public import SchemeTheory.MoreOnGroupoidSchemes.SectionsOnIntersection
 
 /-!
 # The derived box pairing
@@ -101,7 +107,7 @@ def derivedTensorFlipIso (W : Scheme.{u}) (C : DerivedCategory W.Modules) :
       (derivedTensorProductFunctor W.toRingedSpace.sheaf).obj C :=
   letI := DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal W.toRingedSpace.sheaf
   letI := DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric W.toRingedSpace.sheaf
-  NatIso.ofComponents (fun D => β_ D C) (fun d => BraidedCategory.braiding_naturality_left d C)
+  NatIso.ofComponents (fun D ↦ β_ D C) (fun d ↦ BraidedCategory.braiding_naturality_left d C)
 
 /-- Tensoring on the left with a fixed object of `D(𝒪_Z)` is `k`-linear. -/
 theorem derivedTensor_obj_linear (Z : Over (Spec (.of k))) (C : DerivedCategory Z.left.Modules) :
@@ -115,7 +121,7 @@ theorem derivedTensor_obj_linear (Z : Over (Spec (.of k))) (C : DerivedCategory 
 
 variable {k A B}
 
-/-- **The derived external product of morphisms is `k`-linear in the first factor.** -/
+/-- The derived external product of morphisms is `k`-linear in the first factor. -/
 theorem derivedBoxMapLeft_smul (r : k) {E E' : DerivedCategory A.left.Modules} (a : E ⟶ E')
     (C : DerivedCategory B.left.Modules) :
     letI : Linear k A.left.Modules := modulesLinear k A
@@ -142,7 +148,7 @@ theorem derivedBoxMapLeft_smul (r : k) {E E' : DerivedCategory A.left.Modules} (
   rw [Functor.map_smul]
   exact hT.map_smul _ _
 
-/-- **The derived external product of morphisms is `k`-linear in the second factor.** -/
+/-- The derived external product of morphisms is `k`-linear in the second factor. -/
 theorem derivedBoxMapRight_smul (r : k) (E : DerivedCategory A.left.Modules)
     {C C' : DerivedCategory B.left.Modules} (b : C ⟶ C') :
     letI : Linear k B.left.Modules := modulesLinear k B
@@ -216,7 +222,7 @@ variable (k)
 variable {𝒳 𝒢 : Type*} [Category* 𝒳] [Category* 𝒢] [Preadditive 𝒳] [Preadditive 𝒢]
   [Linear k 𝒳] [Linear k 𝒢] (E : ℕ → 𝒳) (G : ℕ → 𝒢)
 
-/-- **The derived box pairing**: for families of `k`-linear maps `θ`, `ψ` carrying morphisms
+/-- The derived box pairing: for families of `k`-linear maps `θ`, `ψ` carrying morphisms
 between the `Eᵢ` and the `Gᵢ` to morphisms in `D(𝒪_X)` and `D(𝒪_Y)` compatibly with
 composition, the pairing `(a, b) ↦ θ(a) ⊠ ψ(b)` on `X ×_k Y`. -/
 def derivedBoxPairing (Eo : ℕ → DerivedCategory A.left.Modules)
@@ -228,20 +234,20 @@ def derivedBoxPairing (Eo : ℕ → DerivedCategory A.left.Modules)
       (G i ⟶ G j) →ₗ[k] (Go i ⟶ Go j))
     (ψ_comp : ∀ i j l (b : G i ⟶ G j) (b' : G j ⟶ G l), ψ i l (b ≫ b') = ψ i j b ≫ ψ j l b') :
     letI : Linear k (pullback A.hom B.hom).Modules := modulesLinear k (overPullback k A B)
-    Linear.BoxPairing (k := k) E G (fun i => derivedBox A.hom B.hom (Eo i) (Go i)) :=
+    Linear.BoxPairing (k := k) E G (fun i ↦ derivedBox A.hom B.hom (Eo i) (Go i)) :=
   letI : Linear k A.left.Modules := modulesLinear k A
   letI : Linear k B.left.Modules := modulesLinear k B
   letI : Linear k (pullback A.hom B.hom).Modules := modulesLinear k (overPullback k A B)
-  { box := fun i j => LinearMap.mk₂ k (fun a b => derivedBoxMap A.hom B.hom (θ i j a) (ψ i j b))
-      (fun a a' b => by
+  { box := fun i j ↦ LinearMap.mk₂ k (fun a b ↦ derivedBoxMap A.hom B.hom (θ i j a) (ψ i j b))
+      (fun a a' b ↦ by
         simp only [derivedBoxMap, map_add, derivedBoxMapLeft_add, Preadditive.add_comp])
-      (fun r a b => by
+      (fun r a b ↦ by
         simp only [derivedBoxMap, map_smul, derivedBoxMapLeft_smul, Linear.smul_comp])
-      (fun a b b' => by
+      (fun a b b' ↦ by
         simp only [derivedBoxMap, map_add, derivedBoxMapRight_add, Preadditive.comp_add])
-      (fun r a b => by
+      (fun r a b ↦ by
         simp only [derivedBoxMap, map_smul, derivedBoxMapRight_smul, Linear.comp_smul])
-    box_comp := fun i j l a b a' b' => by
+    box_comp := fun i j l a b a' b' ↦ by
       simp only [LinearMap.mk₂_apply, derivedBoxMap_comp, θ_comp, ψ_comp] }
 
 end Linear

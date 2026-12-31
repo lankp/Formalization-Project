@@ -2,40 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/Essential.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
-public import Mathlib.Algebra.Category.ModuleCat.Limits
-public import Mathlib.Algebra.Category.ModuleCat.Subobject
-public import Mathlib.CategoryTheory.Abelian.Basic
 public import Preliminaries.HomologicalAlgebra.Subobject.Limits
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Preliminaries.HomologicalAlgebra.Subobject.Lattice
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Essential monomorphisms and essential epimorphisms
+# Essential monomorphisms
 
-A monomorphism `i : A ⟶ B` is *essential* when every nonzero subobject of `B` meets the image
-of `i`; dually an epimorphism `f : X ⟶ Y` is *essential* when no proper subobject of `X` is
-carried onto all of `Y`. The first notion is the one that makes `B` an *essential extension* of
-`A`, and it is the basic ingredient in the construction of injective hulls; the second is the
-ingredient in the notion of a projective cover.
-
-Both notions are defined for an arbitrary category with the limits the definition mentions —
-images for the epimorphism version, pullbacks and a zero object for the monomorphism version —
-so in particular they apply in every abelian category. The sources state them for abelian
-categories only.
-
-The closure properties proved here are the categorical half of the theory: essential
-monomorphisms and essential epimorphisms are closed under composition, essentiality of a
-subobject is inherited by its intersections, an essential epimorphism stays essential after
-dividing out the image of the kernel of another epimorphism out of the same object, and a
-filtered colimit of essential extensions of a fixed object is again an essential extension.
-
-For modules the categorical definition is elementwise: a submodule `M ⊆ N` is essential exactly
-when every nonzero `x : N` has a nonzero multiple `r • x` lying in `M`.
+A monomorphism `i : A ⟶ B` is *essential* if every nonzero subobject of `B` meets the image of `i`;
+then `B` is an *essential extension* of `A`.
 
 ## Main definitions
 
@@ -44,7 +28,7 @@ when every nonzero `x : N` has a nonzero multiple `r • x` lying in `M`.
 
 ## Main results
 
-* `Module.isEssentialEpi_comp`, `Module.isEssentialMono_comp` — closure under composition.
+* `Module.isEssentialMono_comp` — closure under composition.
 * `Module.isEssentialMono_subtype_iff` — the elementwise criterion for submodules.
 
 ## References
@@ -84,12 +68,12 @@ theorem isEssentialMono_comp {A B C : 𝒜} (i : A ⟶ B) (j : B ⟶ C) [Mono i]
     rw [inf_comm]
     change (Subobject.map j).obj P = (Subobject.inf.obj (Quotient.mk'' (MonoOver.mk j))).obj X
     exact (Subobject.inf_eq_map_pullback' (MonoOver.mk j) X).symm
-  have hP : P ≠ ⊥ := fun h => hj X hX (by rw [← hPX, h, Subobject.map_bot])
+  have hP : P ≠ ⊥ := fun h ↦ hj X hX (by rw [← hPX, h, Subobject.map_bot])
   rw [show X ⊓ Subobject.mk (i ≫ j) =
       (Subobject.map j).obj (P ⊓ Subobject.mk i) by
     rw [Subobject.inf_map, hPX, Subobject.map_mk, inf_assoc,
       inf_eq_right.mpr (Subobject.mk_le_mk_of_comm i (by simp))]]
-  exact fun h => hi P hP (Subobject.map_obj_injective j (h.trans (Subobject.map_bot j).symm))
+  exact fun h ↦ hi P hP (Subobject.map_obj_injective j (h.trans (Subobject.map_bot j).symm))
 
 end Injections
 
@@ -104,32 +88,41 @@ private lemma subobjectModule_mk_eq_range {R : Type u} [Ring R]
     refine ⟨(Subobject.underlyingIso f).inv y, ?_⟩
     simp
 
+/-- A nonzero element has a nonzero multiple in the image of an essential monomorphism. -/
+private theorem IsEssentialMono.exists_smul_mem_range {R : Type u} [Ring R]
+    {A B : ModuleCat.{z, u} R} {f : A ⟶ B} [Mono f] (h : IsEssentialMono f) (x : (↑B : Type z))
+    (hx : x ≠ 0) :
+    ∃ (r : R),
+      Membership.mem (γ := Submodule R (↑B : Type z))
+      ((B.subobjectModule : Subobject B → Submodule R (↑B : Type z)) (Subobject.mk f) : Submodule R
+      (↑B : Type z)) (r • x) ∧ r • x ≠ 0 := by
+  let P : Submodule R B := R ∙ x
+  have hP : P ≠ ⊥ :=
+    (Submodule.ne_bot_iff _).2 ⟨x, Submodule.mem_span_singleton_self x, hx⟩
+  have hcat := h ((ModuleCat.subobjectModule B).symm P) (by
+    intro hbot
+    apply hP
+    have := congrArg (ModuleCat.subobjectModule B) hbot
+    rw [OrderIso.apply_symm_apply] at this
+    exact this.trans (ModuleCat.subobjectModule B).map_bot)
+  have hmeet : P ⊓ ModuleCat.subobjectModule B (Subobject.mk f) ≠ ⊥ := by
+    intro hbot
+    apply hcat
+    apply (ModuleCat.subobjectModule B).injective
+    rw [OrderIso.map_inf, OrderIso.apply_symm_apply]
+    exact hbot.trans (ModuleCat.subobjectModule B).map_bot.symm
+  obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet)
+  obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.2).1
+  exact ⟨r, by simpa [hr] using (Submodule.mem_inf.mp y.2).2,
+    by simpa [hr] using fun hzero ↦ hy (Subtype.ext hzero)⟩
+
 private lemma isEssentialMono_iff_smul_mem_range {R : Type u} [Ring R]
     {A B : ModuleCat.{z, u} R} (f : A ⟶ B) [Mono f] :
     IsEssentialMono f ↔
       ∀ x : B, x ≠ 0 → ∃ r : R, r • x ∈ LinearMap.range f.hom ∧ r • x ≠ 0 := by
   rw [← subobjectModule_mk_eq_range f]
   constructor
-  · intro h x hx
-    let P : Submodule R B := R ∙ x
-    have hP : P ≠ ⊥ :=
-      (Submodule.ne_bot_iff _).2 ⟨x, Submodule.mem_span_singleton_self x, hx⟩
-    have hcat := h ((ModuleCat.subobjectModule B).symm P) (by
-      intro hbot
-      apply hP
-      have := congrArg (ModuleCat.subobjectModule B) hbot
-      rw [OrderIso.apply_symm_apply] at this
-      exact this.trans (ModuleCat.subobjectModule B).map_bot)
-    have hmeet : P ⊓ ModuleCat.subobjectModule B (Subobject.mk f) ≠ ⊥ := by
-      intro hbot
-      apply hcat
-      apply (ModuleCat.subobjectModule B).injective
-      rw [OrderIso.map_inf, OrderIso.apply_symm_apply]
-      exact hbot.trans (ModuleCat.subobjectModule B).map_bot.symm
-    obtain ⟨y, hy⟩ := Submodule.nonzero_mem_of_bot_lt ((bot_lt_iff_ne_bot).2 hmeet)
-    obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (Submodule.mem_inf.mp y.2).1
-    exact ⟨r, by simpa [hr] using (Submodule.mem_inf.mp y.2).2,
-      by simpa [hr] using fun hzero ↦ hy (Subtype.ext hzero)⟩
+  · exact IsEssentialMono.exists_smul_mem_range
   · intro h B' hB' hbot
     have hbot' := congrArg (ModuleCat.subobjectModule B) hbot
     rw [OrderIso.map_inf] at hbot'
@@ -167,5 +160,3 @@ end
 end FilteredColimit
 
 end Module
-
-end

@@ -2,51 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/GenericFibre/DenseOpenGeometricallyIrreducible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 
 /-!
-# Geometric irreducibility over a point passes to and from a dense open
+# Geometric irreducibility passes to and from a dense open
 
-Let `g : X ⟶ S` be a morphism of schemes whose target is the spectrum of a field, and let
-`j : U ⟶ X` be an open immersion with dense image. Then `X` is geometrically irreducible over
-`S` if and only if `U` is.
-
-Mathlib has the direction which restricts to an open subscheme; the direction which extends from
-a dense open is proved here. Over the spectrum of a field every morphism is universally open, so
-the projection of a base change `X ×_S Spec K ⟶ X` is an open map, and the preimage of a dense
-set under an open map is dense. The base change of `U` is therefore an irreducible dense subset
-of the base change of `X`, which makes the latter irreducible.
+Let `X` be a scheme over the spectrum of a field. If a dense open subscheme of `X` is geometrically
+irreducible, so is `X`, because the projections of the base changes to fields are open.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricallyIrreducible_of_dense_isOpenImmersion`: geometric
-  irreducibility of a dense open over the spectrum of a field extends to the ambient scheme.
-* `AlgebraicGeometry.geometricallyIrreducible_of_dense_open`: the same for an open subscheme.
-* `AlgebraicGeometry.geometricallyIrreducible_dense_open_comp_iff`: the resulting equivalence.
-* `AlgebraicGeometry.geometricallyIrreducible_fiberToSpecResidueField_of_dense_open`: the form
-  used for the fibres of a morphism, where the open is cut out of the total space.
-
-## Implementation notes
-
-The hypothesis on the target is `IsIntegral S` together with `Subsingleton S`, which is how
-Mathlib states "the spectrum of a field" for the purpose of universal openness; both hold for
-`Spec (Y.residueField y)`, the target of
-`AlgebraicGeometry.Scheme.Hom.fiberToSpecResidueField`.
-
-The main statement is in terms of an arbitrary open immersion rather than of an open subscheme,
-because the opens that arise in the fibres of a morphism are the base changes of opens of the
-total space, which are open immersions not presented as open subschemes.
-
-The extension direction needs no nonemptiness hypothesis: the dense open being geometrically
-irreducible over a nonempty target already forces it to be nonempty. The restriction direction
-does, since a morphism between empty schemes is vacuously geometrically irreducible; it appears
-as `Nonempty X` in the equivalence.
+* `AlgebraicGeometry.geometricallyIrreducible_of_dense_isOpenImmersion`
+* `AlgebraicGeometry.geometricallyIrreducible_dense_open_comp_iff`
+* `AlgebraicGeometry.geometricallyIrreducible_fiberToSpecResidueField_of_dense_open`: the statement
+  for a fibre and an open of the source.
 -/
 
 @[expose] public section
@@ -59,7 +32,7 @@ namespace AlgebraicGeometry
 
 /-- A scheme which is geometrically irreducible over the spectrum of a field on a dense open
 subscheme is geometrically irreducible. -/
-public theorem geometricallyIrreducible_of_dense_isOpenImmersion {U X S : Scheme.{u}}
+theorem geometricallyIrreducible_of_dense_isOpenImmersion {U X S : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j] (g : X ⟶ S) [IsIntegral S] [Subsingleton S]
     (hj : Dense (Set.range j)) (h : GeometricallyIrreducible (j ≫ g)) :
     GeometricallyIrreducible g := by
@@ -83,14 +56,14 @@ public theorem geometricallyIrreducible_of_dense_isOpenImmersion {U X S : Scheme
 
 /-- A scheme which is geometrically irreducible over the spectrum of a field on a dense open
 subscheme is geometrically irreducible. -/
-public theorem geometricallyIrreducible_of_dense_open {X S : Scheme.{u}} (g : X ⟶ S)
+theorem geometricallyIrreducible_of_dense_open {X S : Scheme.{u}} (g : X ⟶ S)
     [IsIntegral S] [Subsingleton S] (U : X.Opens) (hU : Dense (U : Set X))
     (h : GeometricallyIrreducible (U.ι ≫ g)) : GeometricallyIrreducible g :=
   geometricallyIrreducible_of_dense_isOpenImmersion U.ι g (by rwa [U.range_ι]) h
 
-/-- Over the spectrum of a field, a nonempty scheme is geometrically irreducible exactly when
-one of its dense open subschemes is. -/
-public theorem geometricallyIrreducible_dense_open_comp_iff {X S : Scheme.{u}} (g : X ⟶ S)
+/-- Over the spectrum of a field, a nonempty scheme is geometrically irreducible exactly when one of
+its dense open subschemes is. -/
+theorem geometricallyIrreducible_dense_open_comp_iff {X S : Scheme.{u}} (g : X ⟶ S)
     [IsIntegral S] [Subsingleton S] [Nonempty X] (U : X.Opens) (hU : Dense (U : Set X)) :
     GeometricallyIrreducible (U.ι ≫ g) ↔ GeometricallyIrreducible g := by
   refine ⟨geometricallyIrreducible_of_dense_open g U hU, fun h ↦ ?_⟩
@@ -102,10 +75,10 @@ public theorem geometricallyIrreducible_dense_open_comp_iff {X S : Scheme.{u}} (
     exact ⟨u, Subsingleton.elim _ _⟩
   infer_instance
 
-/-- If an open subscheme of the total space meets a fibre in a dense open which is
-geometrically irreducible over the residue field of that point, then the fibre itself is
-geometrically irreducible. -/
-public theorem geometricallyIrreducible_fiberToSpecResidueField_of_dense_open
+/-- If an open subscheme of the total space meets a fibre in a dense open which is geometrically
+irreducible over the residue field of that point, then the fibre itself is geometrically
+irreducible. -/
+theorem geometricallyIrreducible_fiberToSpecResidueField_of_dense_open
     {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) (U : X.Opens)
     (hU : Dense ((f.fiberι y ⁻¹ᵁ U : (f.fiber y).Opens) : Set ↥(f.fiber y)))
     (h : GeometricallyIrreducible
@@ -114,5 +87,3 @@ public theorem geometricallyIrreducible_fiberToSpecResidueField_of_dense_open
   geometricallyIrreducible_of_dense_open (f.fiberToSpecResidueField y) _ hU h
 
 end AlgebraicGeometry
-
-end

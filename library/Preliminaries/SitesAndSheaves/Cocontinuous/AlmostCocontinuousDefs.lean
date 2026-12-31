@@ -2,22 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cocontinuous/AlmostCocontinuousDefs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.CoverLifting
+public import Mathlib.CategoryTheory.Sites.Grothendieck
 
-/-! # Almost cocontinuous functors
+/-!
+# Almost cocontinuous functors
 
-## Main results
+## Main definitions
 
-* `SheafTheoreticallyEmptySite`: an object of a site is sheaf theoretically empty exactly when
-  the empty sieve on it is a covering sieve.
-* `IsAlmostCocontinuous`: the notion of an *almost cocontinuous* functor between sites
-  (Stacks 04B7).
+* `SheafTheoreticallyEmptySite`: an object of a site is sheaf theoretically empty.
+* `IsAlmostCocontinuous`: a functor between sites is almost cocontinuous.
 
-Tags covered: 04B7.
+## References
+
+* [Stacks Project, Tag 04B7](https://stacks.math.columbia.edu/tag/04B7)
 -/
 
 @[expose] public section
@@ -26,16 +28,14 @@ open CategoryTheory
 
 variable {C : Type*} [Category C] {D : Type*} [Category D]
 
-/-- An object `X` of a site `(D, K)` is *sheaf theoretically empty* if the empty sieve on `X`
-is a covering sieve for `K`. -/
+/-- An object of a site is sheaf theoretically empty if the empty sieve covers it. -/
 def SheafTheoreticallyEmptySite
     (K : GrothendieckTopology D) (X : D) : Prop :=
   (⊥ : Sieve X) ∈ K X
 
-/-- **Stacks 04B7.** A functor `u : C ⥤ D` between sites `(C, J)` and `(D, K)` is *almost
-cocontinuous* if for every object `U` of `C` and every covering sieve `S` of `u U` there is a
-covering sieve `T` of `U` such that each arrow `f : V ⟶ U` in `T` either has `u V` sheaf
-theoretically empty, or has `u f` in `S`. -/
+/-- A functor `u : C ⥤ D` between sites is almost cocontinuous if for each object `U` of `C` and
+each covering sieve `S` of `u(U)` there is a covering sieve `T` of `U` such that for each `f : V ⟶
+U` in `T`, either `u(V)` is sheaf theoretically empty or `u(f)` is in `S`. -/
 @[stacks 04B7]
 def IsAlmostCocontinuous (u : C ⥤ D) (J : GrothendieckTopology C)
     (K : GrothendieckTopology D) : Prop :=

@@ -92,7 +92,7 @@ set_option linter.unusedVariables false in
 /-- **Lemma 4.13**, by `FieldKernels.span_image_stalkImage_eq`. -/
 theorem lem_dvr (hE : boundedCoherentDerived (pullback f₁ f₂) E)
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
@@ -241,9 +241,9 @@ theorem prop_not_normal (k : Type u) [Field k] [IsAlgClosed k]
     ∃ (Y₁ Y₂ : Scheme.{u}) (f₁ : Y₁ ⟶ Spec (.of k)) (f₂ : Y₂ ⟶ Spec (.of k))
       (_ : IsProper f₁) (_ : IsProper f₂) (E : DerivedCategory (pullback f₁ f₂).Modules)
       (hE : IsPartnerKernel f₁ f₂ E),
-      (IsVariety k f₁ ∧ DCAG.HProjective.IsHProjective f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
+      (IsVariety k f₁ ∧ AlgebraicGeometry.IsProjectiveMorphism f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
         Scheme.IsLocalCompleteIntersectionOver k f₁) ∧
-      (IsVariety k f₂ ∧ DCAG.HProjective.IsHProjective f₂ ∧ topologicalKrullDim Y₂ = 2 ∧
+      (IsVariety k f₂ ∧ AlgebraicGeometry.IsProjectiveMorphism f₂ ∧ topologicalKrullDim Y₂ = 2 ∧
         Scheme.IsLocalCompleteIntersectionOver k f₂) ∧
       IsNormal Y₁ ∧ ¬ IsNormal Y₂ ∧ (hE.pointLocusFst : Set Y₁).Nonempty :=
   DCAG.FieldKernels.exists_isPartnerKernel_isNormal_not_isNormal k h₂ h₃
@@ -261,7 +261,8 @@ theorem rem_not_normal (k : Type u) [Field k]
     [IsAlgClosed k] (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) :
     ∃ (Y₁ Y₂ : Scheme.{u}) (f₁ : Y₁ ⟶ Spec (.of k)) (f₂ : Y₂ ⟶ Spec (.of k)) (_ : IsProper f₁)
       (_ : IsProper f₂) (_ : IsVariety k f₁) (E : DerivedCategory (pullback f₁ f₂).Modules)
-      (hE : IsPartnerKernel f₁ f₂ E), IsHProjective f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
+      (hE : IsPartnerKernel f₁ f₂ E),
+      AlgebraicGeometry.IsProjectiveMorphism f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
       IsNormal Y₁ ∧ Scheme.IsLocalCompleteIntersectionOver k f₁ ∧ IsCohenMacaulay Y₁ ∧
       (hE.pointLocusFst : Set Y₁).Nonempty ∧ ¬ IsNormal Y₂ ∧
       ¬ Scheme.HasPseudoRationalSingularities k f₁ 2 :=

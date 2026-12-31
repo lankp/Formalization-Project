@@ -2,53 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageBaseChangeAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyPullbackMapResolution
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsPullbackBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeMapHorizontal
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeCanonicalIsIso
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleBaseChangeSpellings
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeHigher
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeResolution
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBaseTerminalChartIsomorphismDetection
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentUnconditional
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBasePushforwardInjectiveAcyclic
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBaseHigherDirectImageAcyclic
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackFlatExact
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoheratorFlatPushforward
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedExactFunctor
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyPullbackMapResolution
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMap
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMapIso
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeTranspose
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsPullbackBaseChange
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModuleFlatBaseChangeQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.PushforwardInjectiveChartCohomology
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleBaseChangeComparison
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeHigher
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.PseudoCoherentPullbackRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartwiseIsomorphismDetection
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeMapHorizontal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSheavesAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.TerminalAffineChartIso
+public import Preliminaries.CohomologyOnSites.Acyclicity.PushforwardOfAnInjective
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.ChaoticComparisonMorphism
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.BaseChange
 public import Preliminaries.DerivedCategories.BaseChangeSquareGlobalSections
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowNaturalTransformations
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedExactFunctor
+public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
+public import SchemeTheory.CohomologyOfSchemes.FlatModuleCohomologyBaseChange.DerivedLocality
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsSquareComparison
 
 /-!
-# Stacks 073K, part (1), over affine bases
+# Flat base change of higher direct images over affine bases
 
-For the cartesian square of **Stacks 073J** with `Y` and `Y'` affine, `g` flat and `f`
-quasi-compact and quasi-separated, the base change map of **Stacks 0736** is invertible at a
-quasi-coherent `𝓕` placed in degree zero.
-
-## Implementation notes
-
-The base change map is invertible at `𝓕[0]` as soon as a chosen morphism of complexes
-`Q : g^*f_*I ⟶ f'_*J` is a quasi-isomorphism, where `I` is the chosen injective resolution of `𝓕`,
-`J` the one of `𝓕' = (g')^*𝓕`, and `Q` is the degree-zero base change map on `I` followed by
-`f'_*` of a comparison `(g')^*I ⟶ J`
-(`DCAG.Cohomology.BaseChange.isIso_derived_app_single_of_quasiIso_cocomplex`).  In each degree
-the induced morphism `g^*Hⁿ(f_*I) ⟶ Hⁿ(f'_*J)` is a morphism of quasi-coherent modules on the
-affine `Y'`, so it is invertible as soon as it is on global sections.  On global sections it is
-read, through extension of scalars and the isomorphism
-`AlgebraicGeometry.Space.isIso_globalSectionsPullbackBaseChange` of global sections of an inverse
-image over affine bases, as the comparison map of **Stacks 073K**, part (2),
-`AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeMap`, which is invertible by
-`AlgebraicGeometry.Space.BaseChangeDiagram.isIso_affineCohomologyBaseChangeMap`.
+Let `X' = X ×_Y Y'` be a cartesian square with affine bases, `g : Y' ⟶ Y` flat, `f : X ⟶ Y`
+quasi-compact and quasi-separated, `I` an injective resolution of a quasi-coherent module `𝓕` on `X`
+and `J` one of `𝓕' = (g')^* 𝓕`. The morphism of complexes `g^* f_* I ⟶ f'_* J` is an isomorphism on
+cohomology: this can be tested on global sections, where it is the flat base change of cohomology.
 
 ## References
 
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 0736](https://stacks.math.columbia.edu/tag/0736)
 -/
 
 @[expose] public noncomputable section
@@ -68,8 +65,7 @@ namespace BaseChangeDiagram
 
 variable (D : BaseChangeDiagram B S hS)
 
-/-- The identifications of global sections of direct images (**Stacks 0732**) commute with the
-comparison of the direct images along the two sides of the square. -/
+/-- The isomorphisms `Γ(Y, g_* 𝓝) ≅ Γ(Y', 𝓝)` commute with `f_* g'_* ≅ g_* f'_*`. -/
 theorem globalSectionsPushforwardIsoSite_squareComparison_hom
     (N : Modules.{u, u} B S hS D.X'.1 D.X'.2) :
     (globalSectionsFunctor.{u + 1, u, u, u}
@@ -91,19 +87,18 @@ theorem globalSectionsPushforwardIsoSite_squareComparison_hom
 
 section Resolutions
 
-attribute [local instance 10000] spaceModulesAbelianWrittenOut
+attribute [local instance 10000] modulesAbelianSmallEtale
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
 variable (hg : IsFlat B S hS D.g.hom)
 
 include hg in
-/-- If `g` is flat, then the inverse image along `g'` preserves finite limits. -/
+/-- If `g` is flat, then `(g')^*` preserves finite limits. -/
 theorem preservesFiniteLimits_pullback_g' :
     PreservesFiniteLimits (modulePullback B S hS D.g') :=
   preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS D.g' (D.isFlat_g' hg)
 
-/-- The augmentation of the pullback of the chosen injective resolution of `𝓕` along `g'` is a
-quasi-isomorphism. -/
+/-- The inverse image `(g')^* I` is a resolution of `𝓕'`. -/
 private theorem quasiIso_mapι_pullback_g' (hg : IsFlat B S hS D.g.hom) :
     QuasiIso (DCAG.RightDerivedComp.mapι (modulePullback B S hS D.g')
       (injectiveResolution D.F)) := by
@@ -113,9 +108,7 @@ private theorem quasiIso_mapι_pullback_g' (hg : IsFlat B S hS D.g.hom) :
     (injectiveResolution D.F)
     (fun n hn ↦ Functor.isZero_rightDerived_of_exact (modulePullback B S hS D.g') D.F n hn)
 
-/-- The comparison `(g')^*I ⟶ J` of the inverse image of the chosen injective resolution `I` of
-`𝓕` with the chosen injective resolution `J` of `𝓕' = (g')^*𝓕`: `(g')^*` is exact, so `(g')^*I` is
-a resolution of `𝓕'`, and `J` is injective. -/
+/-- The morphism `(g')^* I ⟶ J` over `𝓕'`. -/
 def resolutionComparison :
     ((modulePullback B S hS D.g').mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (injectiveResolution D.F).cocomplex ⟶ (injectiveResolution D.pulledBack).cocomplex :=
@@ -128,7 +121,7 @@ def resolutionComparison :
     (DCAG.RightDerivedComp.mapι (modulePullback B S hS D.g') (injectiveResolution D.F))
     (injectiveResolution D.pulledBack)
 
-/-- The comparison `(g')^*I ⟶ J` of injective resolutions is a quasi-isomorphism. -/
+/-- The morphism `(g')^* I ⟶ J` is a quasi-isomorphism. -/
 theorem quasiIso_resolutionComparison : QuasiIso (D.resolutionComparison hg) := by
   have := D.quasiIso_mapι_pullback_g' hg
   have h := DCAG.RightDerivedComp.comp_descOfResolution
@@ -140,7 +133,7 @@ theorem quasiIso_resolutionComparison : QuasiIso (D.resolutionComparison hg) := 
   exact quasiIso_of_comp_left (DCAG.RightDerivedComp.mapι (modulePullback B S hS D.g')
     (injectiveResolution D.F)) _
 
-/-- The resolution comparison preserves the augmentations in degree zero. -/
+/-- The morphism `(g')^* I ⟶ J` commutes with the augmentations. -/
 theorem resolutionComparison_f_zero :
     (modulePullback B S hS D.g').map ((injectiveResolution D.F).ι.f 0) ≫
       (D.resolutionComparison hg).f 0 = (injectiveResolution D.pulledBack).ι.f 0 := by
@@ -152,7 +145,7 @@ theorem resolutionComparison_f_zero :
   simp only [HomologicalComplex.comp_f, DCAG.RightDerivedComp.mapι_f_zero] at h
   exact h
 
-/-- The lift `I ⟶ g'_*J` of the unit `𝓕 ⟶ g'_*(g')^*𝓕`. -/
+/-- The morphism `I ⟶ g'_* J` over the unit `𝓕 ⟶ g'_* 𝓕'`. -/
 def unitLift : (injectiveResolution D.F).cocomplex ⟶
     ((modulePushforward B S hS D.g').mapHomologicalComplex (ComplexShape.up ℕ)).obj
       (injectiveResolution D.pulledBack).cocomplex :=
@@ -161,8 +154,7 @@ def unitLift : (injectiveResolution D.F).cocomplex ⟶
     ((modulePushforward B S hS D.g').mapHomologicalComplex (ComplexShape.up ℕ)).map
       (D.resolutionComparison hg)
 
-/-- In degree zero, the augmentation of `I` followed by the lift `I ⟶ g'_*J` is the unit
-`𝓕 ⟶ g'_*(g')^*𝓕` followed by `g'_*` of the augmentation of `J`. -/
+/-- The morphism `I ⟶ g'_* J` commutes with the augmentations. -/
 theorem unitLift_f_zero :
     (injectiveResolution D.F).ι.f 0 ≫ (D.unitLift hg).f 0 =
       (modulePullbackAdjunction B S hS D.g').unit.app D.F ≫
@@ -180,13 +172,12 @@ end Resolutions
 
 section PullbackChain
 
-attribute [local instance 10000] spaceModulesAbelianWrittenOut
+attribute [local instance 10000] modulesAbelianSmallEtale
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
 variable (hg : IsFlat B S hS D.g.hom)
 
-/-- On the chosen injective resolutions, the pullback map on cohomology along `g'` is the map on
-cohomology induced by the lift `I ⟶ g'_*J` of the unit, read on global sections. -/
+/-- The pullback `Hⁿ(X, 𝓕) ⟶ Hⁿ(X', 𝓕')` is induced by `I ⟶ g'_* J` on global sections. -/
 theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' (hY : IsAffineSpace B S hS D.Y.1)
     (hY' : IsAffineSpace B S hS D.Y'.1) (n : ℕ) :
     ((injectiveResolution D.F).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
@@ -221,19 +212,11 @@ end PullbackChain
 
 section Affine
 
-attribute [local instance 10000] spaceModulesAbelianWrittenOut
+attribute [local instance 10000] modulesAbelianSmallEtale
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules
 
-/-- Over an affine base, the direct image of an injective module is acyclic for global
-sections. -/
-theorem acyclic_globalSections_pushforward_of_injective {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
-    (hW : IsAffineSpace B S hS W.1) (M : Modules.{u, u} B S hS Z.1 Z.2) (hM : Injective M) :
-    DCAG.RightDerivedComp.acyclic (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)) ((modulePushforward B S hS k).obj M) :=
-  acyclicPushforwardOfInjective_of_isAffineSpace B S hS k hW M hM
-
-/-- Over an affine base, the higher direct images of a quasi-coherent module along a quasi-compact
-quasi-separated morphism are acyclic for global sections. -/
+/-- The higher direct images of a quasi-coherent module along a quasi-compact and quasi-separated
+morphism to an affine base are acyclic for global sections. -/
 theorem acyclic_globalSections_rightDerived_pushforward {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
     (hW : IsAffineSpace B S hS W.1) (hkqc : IsQuasiCompact B S hS k.hom)
     (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
@@ -243,8 +226,9 @@ theorem acyclic_globalSections_rightDerived_pushforward {Z W : AlgebraicSpaces B
       (((modulePushforward B S hS k).rightDerived q).obj M) :=
   acyclicHigherDirectImages_of_isAffineSpace_of_affineTarget B S hS k hW hkqc hkqs M q
 
-/-- Over an affine base, the comparison of global sections with the cohomology of the direct image
-of the chosen injective resolution of a quasi-coherent module is invertible. -/
+/-- For a quasi-compact and quasi-separated `k : Z ⟶ W` with `W` affine and an injective resolution
+of a quasi-coherent module on `Z`, the cohomology of the global sections of its direct image is the
+module of global sections of the cohomology. -/
 theorem isIso_homologyToMapHomology_globalSections_pushforward {Z W : AlgebraicSpaces B S hS}
     (k : Z ⟶ W) (hW : IsAffineSpace B S hS W.1) (hkqc : IsQuasiCompact B S hS k.hom)
     (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
@@ -259,14 +243,13 @@ theorem isIso_homologyToMapHomology_globalSections_pushforward {Z W : AlgebraicS
     (globalSectionsFunctor.{u + 1, u, u, u} (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
     (((modulePushforward B S hS k).mapHomologicalComplex (ComplexShape.up ℕ)).obj
       (injectiveResolution M).cocomplex)
-    (fun q ↦ acyclic_globalSections_pushforward_of_injective k hW
+    (fun q ↦ acyclicPushforwardOfInjective B S hS k
       ((injectiveResolution M).cocomplex.X q) ((injectiveResolution M).injective q))
     (fun q ↦ DCAG.Cohomology.RightDerivedCoEdge.acyclic_of_iso _
       ((injectiveResolution M).isoRightDerivedObj (modulePushforward B S hS k) q)
       (acyclic_globalSections_rightDerived_pushforward k hW hkqc hkqs M q)) n
 
-/-- A morphism of `𝒪_Y`-modules whose global sections are bijective is bijective on a terminal
-chart. -/
+/-- A morphism of modules that is bijective on global sections is bijective on a terminal chart. -/
 theorem bijective_val_app_of_bijective_globalSections {Z : AlgebraicSpaces B S hS}
     {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) {V : SmallEtale B S hS Z.1}
     (hV : IsTerminal V)
@@ -284,11 +267,9 @@ theorem bijective_val_app_of_bijective_globalSections {Z : AlgebraicSpaces B S h
   exact ((sectionsEvalAddEquiv N hV).bijective.comp h).comp
     (sectionsEvalAddEquiv M hV).symm.bijective
 
-/-- **The affine case of Stacks 073K, part (1), degreewise.**  Over affine bases, with `g` flat and
-`f` quasi-compact and quasi-separated, the morphism of complexes `g^*f_*I ⟶ f'_*J` given by the
-degree-zero base change map on the chosen injective resolution `I` of `𝓕` followed by `f'_*` of the
-comparison `(g')^*I ⟶ J` is an isomorphism on cohomology in every degree. -/
-theorem isIso_homologyMap_baseChange_affine (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- For affine bases, a flat `g` and a quasi-compact and quasi-separated `f`, the morphism
+`g^* f_* I ⟶ f'_* J` is an isomorphism on cohomology. -/
+theorem isIso_homologyMap_baseChange_affine
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
@@ -326,8 +307,8 @@ theorem isIso_homologyMap_baseChange_affine (hZ : B.Contains (⊤_ Scheme.{u}))
   have hEY := isIso_homologyToMapHomology_globalSections_pushforward D.f hY hqc hqs D.F n
   have hEY' := isIso_homologyToMapHomology_globalSections_pushforward D.f' hY' hf'qc hf'qs
     D.pulledBack n
-  have hV₀ : IsTerminal V₀ := isTerminal_of_isIso_chart B S hS D.Y V₀
-  have hV₀' : IsTerminal V₀' := isTerminal_of_isIso_chart B S hS D.Y' V₀'
+  have hV₀ : IsTerminal V₀ := isTerminalOfIsIsoChart B S hS D.Y V₀
+  have hV₀' : IsTerminal V₀' := isTerminalOfIsIsoChart B S hS D.Y' V₀'
   have hu : IsIso (globalSectionsPullbackBaseChange B S hS D.g
       ((((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (injectiveResolution D.F).cocomplex).homology n)) :=
@@ -336,7 +317,7 @@ theorem isIso_homologyMap_baseChange_affine (hZ : B.Contains (⊤_ Scheme.{u}))
   have hp : IsIso (((ModuleCat.extendRestrictScalarsAdj.{u + 1, u + 1, u + 1}
       (globalSectionsRingHomSite B S hS D.g)).homEquiv _ _).symm
         (D.affineCohomologyPullbackOverBase hg hY hY' n)) :=
-    D.isIso_affineCohomologyBaseChangeMap V₀ V₀' hZ hg hqc hqs n
+    D.isIso_affineCohomologyBaseChangeMap V₀ V₀' hg hqc hqs n
   have hΓθ := DCAG.Cohomology.RightDerivedCoEdge.isIso_globalSections_baseChange_homology
     (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
     (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
@@ -376,5 +357,3 @@ end Affine
 end BaseChangeDiagram
 
 end AlgebraicGeometry.Space
-
-end

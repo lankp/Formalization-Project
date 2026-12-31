@@ -2,41 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/BimoduleTensorShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; shorter proofs; the commutation of
+the tensor functor with the shift is added.
 -/
 module
 
+public import Mathlib.CategoryTheory.Shift.CommShift
 public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensor
-public import Preliminaries.DifferentialGradedAlgebra.Module.ShiftCancel
+public import Preliminaries.DifferentialGradedAlgebra.Module.HasShift
 public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Shifts commute with tensoring by a differential graded bimodule
+# The tensor product with a bimodule commutes with the shift
 
-For a right differential graded `A`-module `M` and a differential graded `(A, B)`-bimodule `N`,
-shifting the relative tensor product `M ⊗_A N` agrees with tensoring the shift: there is a
-canonical isomorphism `(M ⊗_A N)[k] ≅ M[k] ⊗_A N` of right differential graded `B`-modules, and
-on pure tensors it is the identity, with no intervening sign.
+Let `M` be a right differential graded `A`-module and `N` a differential graded
+`(A, B)`-bimodule.  The isomorphism `(M ⊗_A N)[k] ≅ M[k] ⊗_A N` is the identity on pure tensors,
+without a sign.
+
+## Main definitions
+
+* `DifferentialGraded.Bimodule.tensorObj`, `DifferentialGraded.Bimodule.tensorPure`: the module
+  `M ⊗_A N` and its pure tensors.
+* `DifferentialGraded.Bimodule.tensorShiftIso`: the isomorphism `(M ⊗_A N)[k] ≅ M[k] ⊗_A N`.
+* `DifferentialGraded.Bimodule.tensorCompFunctorCommShift`: the functor `M ↦ M ⊗_A N` commutes
+  with the shift.
 
 ## Main results
 
-* `DifferentialGraded.Bimodule.tensorShiftIso`: the isomorphism, specified by its sign-free
-  action on pure tensors.
-
-## Implementation notes
-
-*Both directions come from the universal property.* The underlying module of a shift is the
-module itself, so the universal balanced bilinear map of `M ⊗_A N` is also one into the shift
-once its degrees and its Leibniz sign are corrected; the two comparison morphisms are therefore
-obtained by lifting such maps along the universal property of Tag 09LM, and they are mutually
-inverse because each composite agrees with the identity on pure tensors, which the uniqueness
-half of that property turns into an equality of morphisms.
-
-*The sign bookkeeping is where the content is.* The Leibniz rule of the shift carries the factor
-`(-1)^k`, so the balanced bilinear map into `(M ⊗_A N)[k]` has to have its own sign rewritten
-from `(-1)^{p + k}` to `(-1)^p`; that is `negOnePow_mul_add_self`. The backward direction instead
-lands in a double shift, which `DifferentialGradedModule.shiftShiftNegIso` cancels, and
-`DifferentialGradedModule.Hom.unshift` divides out the leftover unit.
+* `DifferentialGraded.Bimodule.tensorObj_hom_ext`: homomorphisms out of `M ⊗_A N` that agree on
+  pure tensors are equal.
 
 ## References
 
@@ -46,220 +41,191 @@ lands in a double shift, which `DifferentialGradedModule.shiftShiftNegIso` cance
 @[expose] public section
 
 open CategoryTheory
-open scoped TensorProduct
 
 namespace DifferentialGraded.Bimodule
 
 universe u
 
-variable {R : Type u} [CommRing R]
-variable {A B : DifferentialGradedAlgebra R}
+variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra.{u, u} R}
 
 open DifferentialGradedModule
 
-private lemma negOnePow_mul_add_self (p k : ℤ) :
-    (k.negOnePow : ℤ) * (p + k).negOnePow = p.negOnePow := by
-  have h : k.negOnePow * (p + k).negOnePow = p.negOnePow := by
-    rw [Int.negOnePow_add]
-    calc
-      k.negOnePow * (p.negOnePow * k.negOnePow) =
-          p.negOnePow * (k.negOnePow * k.negOnePow) := by ac_rfl
-      _ = p.negOnePow := by rw [Int.units_mul_self, mul_one]
-  simpa only [Units.val_mul] using congrArg (fun x : Units ℤ => (x : ℤ)) h
+/-- The right differential graded `B`-module `M ⊗_A N`. Reducible, so that the lemmas on
+`tensorDGFunctor` apply. -/
+noncomputable abbrev tensorObj (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A) :
+    DifferentialGradedModule.{u, u, u} B :=
+  (tensorDGFunctor N).functor.obj M
 
-/-- The universal balanced bilinear map of `M ⊗_A N`, read as one out of `M[k]` into the shift
-`(M ⊗_A N)[k]`. -/
-private noncomputable def tensorShiftBackwardBilinear (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    BalancedBilinearMap (shift M k) N (shift ((tensorDGFunctor N).functor.obj M) k) :=
-  let T := tensorDGFunctor N
-  { toLinearMap := (T.pure M).toLinearMap
-    map_grading := by
-      intro p q x y
-      have h := (T.pure M).map_grading (p + k) q ⟨x.val, by simp⟩ y
-      change (T.pure M).toLinearMap x.val y ∈ (T.functor.obj M).grading (p + q + k)
-      change (T.pure M).toLinearMap x.val y ∈ (T.functor.obj M).grading (p + k + q) at h
-      rw [show p + q + k = p + k + q by omega]
-      exact h
-    map_d := by
-      intro p x y
-      change (shift (T.functor.obj M) k).d ((T.pure M).toLinearMap x.val y) =
-        (T.pure M).toLinearMap ((shift M k).d x.val) y +
-          (p.negOnePow : ℤ) • (T.pure M).toLinearMap x.val (N.rightModule.d y)
-      have hd := (T.pure M).map_d (p + k) ⟨x.val, by simp⟩ y
-      change (T.functor.obj M).d ((T.pure M).toLinearMap x.val y) =
-        (T.pure M).toLinearMap (M.d x.val) y +
-          ((p + k).negOnePow : ℤ) •
-            (T.pure M).toLinearMap x.val (N.rightModule.d y) at hd
-      simp only [LinearMap.smul_apply, shift_d]
-      rw [hd]
-      simp only [map_zsmul, Units.smul_def]
-      rw [smul_add, smul_smul, negOnePow_mul_add_self]
-      rfl
-    balance := by
-      intro p q n x y a
-      exact (T.pure M).balance (p + k) q n ⟨x.val, by simp⟩ y a
-    map_right := by
-      intro x y b
-      exact (T.pure M).map_right (x : M.M) y b }
+/-- The bilinear map `(x, y) ↦ x ⊗ y` with values in `M ⊗_A N`. Reducible, as `tensorObj` is. -/
+noncomputable abbrev tensorPure (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A) :
+    BalancedBilinearMap M N (tensorObj N M) :=
+  (tensorDGFunctor N).pure M
 
-/-- The comparison morphism `M[k] ⊗_A N ⟶ (M ⊗_A N)[k]`. -/
-private noncomputable def tensorShiftBackward (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    DifferentialGradedModule.Hom ((tensorDGFunctor N).functor.obj (shift M k))
-      (shift ((tensorDGFunctor N).functor.obj M) k) :=
-  ((tensorDGFunctor N).universal (shift M k) (shift ((tensorDGFunctor N).functor.obj M) k)
-    (tensorShiftBackwardBilinear N M k)).choose
+/-- The composite of a balanced bilinear map with a homomorphism of its target. -/
+noncomputable def BalancedBilinearMap.postcomp {M : DifferentialGradedModule.{u, u, u} A}
+    {N : Bimodule A B} {P Q : DifferentialGradedModule.{u, u, u} B}
+    (t : BalancedBilinearMap M N P) (g : P ⟶ Q) : BalancedBilinearMap M N Q where
+  toLinearMap := t.toLinearMap.compr₂ g.toFun
+  map_grading p q x y := g.map_grading _ _ (t.map_grading p q x y)
+  map_d p x y := by
+    have hg (z : P.M) : Q.d (g.toFun z) = g.toFun (P.d z) := (LinearMap.congr_fun g.map_d z).symm
+    simp only [LinearMap.compr₂_apply, hg, t.map_d p x y, map_add, map_zsmul]
+  balance p q n x y a := congrArg g.toFun (t.balance p q n x y a)
+  map_right x y b := by
+    simp only [LinearMap.compr₂_apply, t.map_right x y b, g.map_smul]
 
-private theorem tensorShiftBackward_pure (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) (x : (shift M k).M) (y : N.rightModule.M) :
-    (tensorShiftBackward N M k).toFun
-      (((tensorDGFunctor N).pure (shift M k)).toLinearMap x y) =
-      ((tensorDGFunctor N).pure M).toLinearMap x y :=
-  ((tensorDGFunctor N).universal (shift M k) (shift ((tensorDGFunctor N).functor.obj M) k)
-    (tensorShiftBackwardBilinear N M k)).choose_spec.1 x y
+/-- Two homomorphisms out of `M ⊗_A N` that agree on pure tensors are equal. -/
+theorem tensorObj_hom_ext (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A)
+    {P : DifferentialGradedModule.{u, u, u} B} (g h : tensorObj N M ⟶ P)
+    (H : ∀ (x : M.M) (y : N.rightModule.M), g.toFun ((tensorPure N M).toLinearMap x y) =
+      h.toFun ((tensorPure N M).toLinearMap x y)) : g = h :=
+  ((tensorDGFunctor N).universal M P ((tensorPure N M).postcomp g)).unique (fun _ _ ↦ rfl)
+    fun x y ↦ (H x y).symm
 
-/-- The universal balanced bilinear map of `M[k] ⊗_A N`, read as one out of `M` into the shift of
-that tensor product by `-k`. -/
-private noncomputable def tensorShiftForwardBilinear (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    BalancedBilinearMap M N (shift ((tensorDGFunctor N).functor.obj (shift M k)) (-k)) :=
-  let T := tensorDGFunctor N
-  { toLinearMap := (T.pure (shift M k)).toLinearMap
-    map_grading := by
-      intro p q x y
-      have hx : x.val ∈ (shift M k).grading (p - k) := by
-        simp [shift_grading]
-      have hy := (T.pure (shift M k)).map_grading (p - k) q ⟨x.val, hx⟩ y
-      change (T.pure (shift M k)).toLinearMap x.val y ∈
-        (T.functor.obj (shift M k)).grading (p - k + q) at hy
-      change (T.pure (shift M k)).toLinearMap x.val y ∈
-        (T.functor.obj (shift M k)).grading (p + q - k)
-      rw [show p + q - k = p - k + q by omega]
-      exact hy
-    map_d := by
-      intro p x y
-      change (shift (T.functor.obj (shift M k)) (-k)).d
-          ((T.pure (shift M k)).toLinearMap x.val y) =
-        (T.pure (shift M k)).toLinearMap (M.d x.val) y +
-          (p.negOnePow : ℤ) • (T.pure (shift M k)).toLinearMap x.val (N.rightModule.d y)
-      have hd := (T.pure (shift M k)).map_d (p - k)
-        ⟨x.val, by simp [shift_grading]⟩ y
-      change (T.functor.obj (shift M k)).d ((T.pure (shift M k)).toLinearMap x.val y) =
-        (T.pure (shift M k)).toLinearMap ((shift M k).d x.val) y +
-          ((p - k).negOnePow : ℤ) •
-            (T.pure (shift M k)).toLinearMap x.val (N.rightModule.d y) at hd
-      simp only [LinearMap.smul_apply, shift_d]
-      rw [hd]
-      simp only [shift_d, LinearMap.smul_apply, map_zsmul, Units.smul_def]
-      simp only [smul_add, smul_smul]
-      congr 1
-      · norm_cast
-        rw [← Int.negOnePow_add, show -k + k = 0 by omega]
-        simp
-      · norm_cast
-        rw [← Int.negOnePow_add, show -k + (p - k) = p + 2 * (-k) by omega,
-          Int.negOnePow_add, Int.negOnePow_two_mul, mul_one]
-    balance := by
-      intro p q n x y a
-      have hx : x.val ∈ (shift M k).grading (p - k) := by
-        simp [shift_grading]
-      have hy := (T.pure (shift M k)).balance (p - k) q n ⟨x.val, hx⟩ y a
-      convert hy using 1
-    map_right := by
-      intro x y b
-      exact (T.pure (shift M k)).map_right (x : M.M) y b }
+/-- The homomorphism `g ⊗ 1` sends `x ⊗ y` to `g x ⊗ y`. -/
+theorem tensorCompFunctor_map_pure (N : Bimodule A B)
+    {M P : DifferentialGradedModule.{u, u, u} A} (g : M ⟶ P) (x : M.M) (y : N.rightModule.M) :
+    ((tensorCompFunctor N).map g).toFun ((tensorPure N M).toLinearMap x y) =
+      (tensorPure N P).toLinearMap (g.toFun x) y :=
+  (tensorDGFunctor N).map_pure (cocycleOfHom A g).1 x y
 
-private noncomputable def tensorShiftForwardAux (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    DifferentialGradedModule.Hom ((tensorDGFunctor N).functor.obj M)
-      (shift ((tensorDGFunctor N).functor.obj (shift M k)) (-k)) :=
-  ((tensorDGFunctor N).universal M
-    (shift ((tensorDGFunctor N).functor.obj (shift M k)) (-k))
-    (tensorShiftForwardBilinear N M k)).choose
+section Shift
 
-private theorem tensorShiftForwardAux_pure (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) (x : M.M) (y : N.rightModule.M) :
-    (tensorShiftForwardAux N M k).toFun
-      (((tensorDGFunctor N).pure M).toLinearMap x y) =
-      ((tensorDGFunctor N).pure (shift M k)).toLinearMap x y :=
-  ((tensorDGFunctor N).universal M
-    (shift ((tensorDGFunctor N).functor.obj (shift M k)) (-k))
-    (tensorShiftForwardBilinear N M k)).choose_spec.1 x y
+variable (N : Bimodule A B) (M : DifferentialGradedModule.{u, u, u} A) (k : ℤ)
 
-/-- The comparison morphism `(M ⊗_A N)[k] ⟶ M[k] ⊗_A N`. -/
-private noncomputable def tensorShiftForward (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    DifferentialGradedModule.Hom (shift ((tensorDGFunctor N).functor.obj M) k)
-      ((tensorDGFunctor N).functor.obj (shift M k)) :=
-  DifferentialGradedModule.Hom.comp
-    (shiftShiftNegIso ((tensorDGFunctor N).functor.obj (shift M k)) k).hom
-    (shiftMap (tensorShiftForwardAux N M k) k)
+/-- Two homomorphisms out of `(M ⊗_A N)[k]` that agree on pure tensors are equal. -/
+private theorem shift_tensorObj_hom_ext {P : DifferentialGradedModule.{u, u, u} B}
+    (g h : shift (tensorObj N M) k ⟶ P)
+    (H : ∀ (x : M.M) (y : N.rightModule.M), g.toFun ((tensorPure N M).toLinearMap x y) =
+      h.toFun ((tensorPure N M).toLinearMap x y)) : g = h := by
+  let e := (shiftFunctorCompIsoId (DifferentialGradedModule.{u, u, u} B) k (-k)
+    (add_neg_cancel k)).inv.app (tensorObj N M)
+  have he (z) : e.toFun z = z := shiftFunctorCompIsoId_inv_toFun _ k (-k) _ z
+  have h' : e ≫ shiftMap g (-k) = e ≫ shiftMap h (-k) :=
+    tensorObj_hom_ext N M _ _ fun x y ↦ by
+      change g.toFun (e.toFun _) = h.toFun (e.toFun _)
+      rw [he, H]
+  refine DifferentialGradedModule.Hom.ext (LinearMap.ext fun z ↦ ?_)
+  have hz : g.toFun (e.toFun z) = h.toFun (e.toFun z) :=
+    LinearMap.congr_fun (congrArg DifferentialGradedModule.Hom.toFun h') z
+  rwa [he] at hz
 
-private theorem tensorShiftForward_pure (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) (x : M.M) (y : N.rightModule.M) :
-    (tensorShiftForward N M k).toFun
-      (((tensorDGFunctor N).pure M).toLinearMap x y) =
-      ((tensorDGFunctor N).pure (shift M k)).toLinearMap x y := by
-  change (tensorShiftForwardAux N M k).toFun
-    (((tensorDGFunctor N).pure M).toLinearMap x y) = _
-  exact tensorShiftForwardAux_pure N M k x y
+/-- A balanced bilinear map on `M` and `N` with values in `P`, as one on `M[k]` and `N` with values
+in `P[k]`. -/
+private noncomputable def BalancedBilinearMap.shift {M : DifferentialGradedModule.{u, u, u} A}
+    {N : Bimodule A B} {P : DifferentialGradedModule.{u, u, u} B}
+    (t : BalancedBilinearMap M N P) (k : ℤ) :
+    BalancedBilinearMap (shift M k) N (shift P k) where
+  toLinearMap := t.toLinearMap
+  map_grading p q x y := by
+    have h := t.map_grading (p + k) q x y
+    rwa [add_right_comm] at h
+  map_d p x y := by
+    refine (congrArg (k.negOnePow • ·) (t.map_d (p + k) x y)).trans ?_
+    have h : k.negOnePow * (p + k).negOnePow = p.negOnePow := by
+      rw [Int.negOnePow_add, mul_left_comm, Int.units_mul_self, mul_one]
+    have h' : t.toLinearMap ((k.negOnePow : ℤ) • M.d x.1) y =
+        (k.negOnePow : ℤ) • t.toLinearMap (M.d x.1) y :=
+      LinearMap.congr_fun (map_zsmul t.toLinearMap (k.negOnePow : ℤ) (M.d x.1)) y
+    rw [smul_add, ← Units.smul_def, smul_smul, h]
+    exact congrArg (· + _) h'.symm
+  balance p q n x y a := t.balance (p + k) q n x y a
+  map_right := t.map_right
 
-private theorem tensorShiftForwardBackward_id (N : Bimodule A B)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    DifferentialGradedModule.Hom.comp (tensorShiftBackward N M k)
-        (tensorShiftForward N M k) =
-      DifferentialGradedModule.Hom.id (shift ((tensorDGFunctor N).functor.obj M) k) := by
-  let T := tensorDGFunctor N
-  let X := T.functor.obj M
-  let c := DifferentialGradedModule.Hom.comp (tensorShiftBackward N M k)
-    (tensorShiftForward N M k)
-  let c' := DifferentialGradedModule.Hom.unshift k c
-  obtain ⟨u, hu, huniq⟩ := T.universal M X (T.pure M)
-  have hc : ∀ (x : M.M) (y : N.rightModule.M),
-      c'.toFun ((T.pure M).toLinearMap x y) = (T.pure M).toLinearMap x y := by
-    intro x y
-    change (tensorShiftBackward N M k).toFun
-      ((tensorShiftForward N M k).toFun ((T.pure M).toLinearMap x y)) = _
-    rw [tensorShiftForward_pure, tensorShiftBackward_pure]
-  have hid : ∀ (x : M.M) (y : N.rightModule.M),
-      (DifferentialGradedModule.Hom.id X).toFun ((T.pure M).toLinearMap x y) =
-        (T.pure M).toLinearMap x y := fun _ _ => rfl
-  have hfun : c'.toFun = (DifferentialGradedModule.Hom.id X).toFun :=
-    congrArg DifferentialGradedModule.Hom.toFun ((huniq c' hc).trans (huniq _ hid).symm)
-  exact DifferentialGradedModule.Hom.ext hfun
+/-- A balanced bilinear map composed with a homomorphism in its first variable. -/
+private noncomputable def BalancedBilinearMap.precomp {M M' : DifferentialGradedModule.{u, u, u} A}
+    {N : Bimodule A B} {P : DifferentialGradedModule.{u, u, u} B}
+    (t : BalancedBilinearMap M N P) (g : M' ⟶ M) : BalancedBilinearMap M' N P where
+  toLinearMap := t.toLinearMap ∘ₗ g.toFun
+  map_grading p q x y := t.map_grading p q ⟨_, g.map_grading p x x.2⟩ y
+  map_d p x y := by
+    have hg : M.d (g.toFun x) = g.toFun (M'.d x) := (LinearMap.congr_fun g.map_d _).symm
+    exact (t.map_d p ⟨_, g.map_grading p x x.2⟩ y).trans (by rw [hg]; rfl)
+  balance p q n x y a := (congrArg (t.toLinearMap · (y : N.rightModule.M)) (g.map_smul _ _)).trans
+    (t.balance p q n ⟨_, g.map_grading p x x.2⟩ y a)
+  map_right x y b := t.map_right (g.toFun x) y b
 
-/-- **Stacks 0FQN.** The canonical, sign-free identification `(M ⊗_A N)[k] ≅ M[k] ⊗_A N`: it
-sends each pure tensor to the same pure tensor. -/
+private theorem exists_tensorShift :
+    ∃ e : shift (tensorObj N M) k ≅ tensorObj N (shift M k),
+      ∀ (x : M.M) (y : N.rightModule.M), e.hom.toFun ((tensorPure N M).toLinearMap x y) =
+        (tensorPure N (shift M k)).toLinearMap x y := by
+  let i := (shiftFunctorCompIsoId (DifferentialGradedModule.{u, u, u} A) k (-k)
+    (add_neg_cancel k)).inv.app M
+  let j := (shiftFunctorCompIsoId (DifferentialGradedModule.{u, u, u} B) (-k) k
+    (neg_add_cancel k)).hom.app (tensorObj N (shift M k))
+  obtain ⟨p, hp, -⟩ := (tensorDGFunctor N).universal (shift M k) _ ((tensorPure N M).shift k)
+  obtain ⟨q, hq, -⟩ := (tensorDGFunctor N).universal M _
+    (((tensorPure N (shift M k)).shift (-k)).precomp i)
+  have hq' (x : M.M) (y : N.rightModule.M) :
+      j.toFun (q.toFun ((tensorPure N M).toLinearMap x y)) =
+        (tensorPure N (shift M k)).toLinearMap x y := by
+    refine (shiftFunctorCompIsoId_hom_toFun _ (-k) k _ _).trans ((hq x y).trans ?_)
+    exact congrArg ((tensorPure N (shift M k)).toLinearMap · y)
+      (shiftFunctorCompIsoId_inv_toFun M k (-k) _ x)
+  refine ⟨⟨shiftMap q k ≫ j, p, ?_, ?_⟩, hq'⟩
+  · exact shift_tensorObj_hom_ext N M k _ _ fun x y ↦ (congrArg p.toFun (hq' x y)).trans (hp x y)
+  · exact tensorObj_hom_ext N _ _ _ fun x y ↦
+      (congrArg (fun z ↦ j.toFun (q.toFun z)) (hp x y)).trans (hq' x y)
+
+/-- The isomorphism `(M ⊗_A N)[k] ≅ M[k] ⊗_A N` that is the identity on pure tensors. -/
 @[stacks 0FQN, no_expose]
-noncomputable def tensorShiftIso (N : Bimodule A B) (M : DifferentialGradedModule A) (k : ℤ) :
-    { e : shift ((tensorDGFunctor N).functor.obj M) k ≅
-        (tensorDGFunctor N).functor.obj (shift M k) //
-      ∀ (x : M.M) (y : N.rightModule.M),
-        e.hom.toFun (((tensorDGFunctor N).pure M).toLinearMap x y) =
-          ((tensorDGFunctor N).pure (shift M k)).toLinearMap x y } := by
-  let T := tensorDGFunctor N
-  let f := tensorShiftForward N M k
-  let g := tensorShiftBackward N M k
-  refine ⟨{ hom := f, inv := g, hom_inv_id := ?_, inv_hom_id := ?_ }, ?_⟩
-  · exact tensorShiftForwardBackward_id N M k
-  · let X := T.functor.obj (shift M k)
-    let c := DifferentialGradedModule.Hom.comp f g
-    obtain ⟨u, hu, huniq⟩ := T.universal (shift M k) X (T.pure (shift M k))
-    have hc : ∀ (x : (shift M k).M) (y : N.rightModule.M),
-        c.toFun ((T.pure (shift M k)).toLinearMap x y) =
-          (T.pure (shift M k)).toLinearMap x y := by
-      intro x y
-      change f.toFun (g.toFun ((T.pure (shift M k)).toLinearMap x y)) = _
-      rw [tensorShiftBackward_pure]
-      exact tensorShiftForward_pure N M k x y
-    have hid : ∀ (x : (shift M k).M) (y : N.rightModule.M),
-        (DifferentialGradedModule.Hom.id X).toFun
-            ((T.pure (shift M k)).toLinearMap x y) =
-          (T.pure (shift M k)).toLinearMap x y := fun _ _ => rfl
-    exact (huniq c hc).trans (huniq _ hid).symm
-  · intro x y
-    change f.toFun ((T.pure M).toLinearMap x y) = _
-    exact tensorShiftForward_pure N M k x y
+noncomputable def tensorShiftIso : shift (tensorObj N M) k ≅ tensorObj N (shift M k) :=
+  (exists_tensorShift N M k).choose
+
+/-- The isomorphism `(M ⊗_A N)[k] ≅ M[k] ⊗_A N` is the identity on pure tensors. -/
+theorem tensorShiftIso_hom_pure (x : M.M) (y : N.rightModule.M) :
+    (tensorShiftIso N M k).hom.toFun ((tensorPure N M).toLinearMap x y) =
+      (tensorPure N (shift M k)).toLinearMap x y :=
+  (exists_tensorShift N M k).choose_spec x y
+
+/-- The isomorphism `M[k] ⊗_A N ≅ (M ⊗_A N)[k]` is the identity on pure tensors. -/
+theorem tensorShiftIso_inv_pure (x : M.M) (y : N.rightModule.M) :
+    (tensorShiftIso N M k).inv.toFun ((tensorPure N (shift M k)).toLinearMap x y) =
+      (tensorPure N M).toLinearMap x y := by
+  rw [← tensorShiftIso_hom_pure]
+  exact LinearMap.congr_fun (congrArg DifferentialGradedModule.Hom.toFun
+    (tensorShiftIso N M k).hom_inv_id) _
+
+end Shift
+
+/-- The isomorphism `M[k] ⊗_A N ≅ (M ⊗_A N)[k]`, natural in `M`. -/
+noncomputable def tensorCompCommShiftIso (N : Bimodule A B) (k : ℤ) :
+    CategoryTheory.shiftFunctor (DifferentialGradedModule A) k ⋙ tensorCompFunctor N ≅
+      tensorCompFunctor N ⋙ CategoryTheory.shiftFunctor (DifferentialGradedModule B) k :=
+  NatIso.ofComponents (fun M ↦ (tensorShiftIso N M k).symm) fun {M P} g ↦
+    tensorObj_hom_ext N (shift M k) _ _ fun x y ↦
+      ((congrArg (tensorShiftIso N P k).inv.toFun
+        (tensorCompFunctor_map_pure N (shiftMap g k) x y)).trans
+          (tensorShiftIso_inv_pure N P k _ y)).trans
+        ((congrArg ((tensorCompFunctor N).map g).toFun (tensorShiftIso_inv_pure N M k x y)).trans
+          (tensorCompFunctor_map_pure N g x y)).symm
+
+/-- The functor `M ↦ M ⊗_A N` commutes with the shift. -/
+@[instance_reducible, ega "II 2.1.2" "special case"]
+noncomputable instance tensorCompFunctorCommShift (N : Bimodule A B) :
+    (tensorCompFunctor N).CommShift ℤ where
+  commShiftIso := tensorCompCommShiftIso N
+  commShiftIso_zero := by
+    ext M
+    rw [Functor.CommShift.isoZero_hom_app]
+    refine tensorObj_hom_ext N (shift M 0) _ _ fun x y ↦ ?_
+    refine (tensorShiftIso_inv_pure N M 0 x y).trans (Eq.symm ?_)
+    refine (shiftFunctorZero_inv_toFun (tensorObj N M) _).trans ?_
+    refine (tensorCompFunctor_map_pure N _ x y).trans ?_
+    exact congrArg ((tensorPure N M).toLinearMap · y) (shiftFunctorZero_hom_toFun M x)
+  commShiftIso_add a b := by
+    ext M
+    rw [Functor.CommShift.isoAdd_hom_app]
+    refine tensorObj_hom_ext N (shift M (a + b)) _ _ fun x y ↦ ?_
+    refine (tensorShiftIso_inv_pure N M (a + b) x y).trans (Eq.symm ?_)
+    refine (shiftFunctorAdd_inv_toFun (tensorObj N M) a b _).trans ?_
+    have h := (tensorCompFunctor_map_pure N
+      ((shiftFunctorAdd (DifferentialGradedModule A) a b).hom.app M) x y).trans
+        (congrArg ((tensorPure N (shift (shift M a) b)).toLinearMap · y)
+          (shiftFunctorAdd_hom_toFun M a b x))
+    refine (congrArg (fun z ↦ (tensorShiftIso N M a).inv.toFun
+      ((tensorShiftIso N (shift M a) b).inv.toFun z)) h).trans ?_
+    exact (congrArg (tensorShiftIso N M a).inv.toFun
+      (tensorShiftIso_inv_pure N (shift M a) b x y)).trans (tensorShiftIso_inv_pure N M a x y)
 
 end DifferentialGraded.Bimodule

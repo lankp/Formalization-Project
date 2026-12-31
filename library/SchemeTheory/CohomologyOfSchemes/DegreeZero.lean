@@ -2,49 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpaceHigherDirectImage/DegreeZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.GlobalFunctions
 public import SchemeTheory.CohomologyOfSchemes.Vanishing
 public import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.CoefficientBaseChangeCartesian
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
-# The degree-zero direct image of the structure sheaf of projective space
+# Functions on projective space
 
-Let `S` be a scheme, let `n` be a natural number and let `f : ℙⁿ_S ⟶ S` be the structure
-morphism of projective `n`-space over `S`. The direct image of the structure sheaf of `ℙⁿ_S` is
-the structure sheaf of `S`:
-
-`f_* 𝒪_{ℙⁿ_S} = 𝒪_S`.
-
-This is stated here as the invertibility of the canonical map on sections, over every affine
-open `V` of the base: `f` induces an isomorphism `Γ(S, V) ≅ Γ(ℙⁿ_S, f⁻¹V)`, and the sections of
-`f_* 𝒪_{ℙⁿ_S}` over `V` are by definition the sections of `𝒪_{ℙⁿ_S}` over `f⁻¹V`.
-
-The names in the list below are relative to the
-`DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage` namespace.
+For the structure morphism `f : ℙⁿ_S ⟶ S` over a scheme `S` and an affine open `V` of `S` the
+homomorphism `Γ(S, V) ⟶ Γ(ℙⁿ_S, f⁻¹(V))` is an isomorphism.
 
 ## Main results
 
-* `isIso_appTop_structureMorphism_projectiveSpaceOverRing`: **`Γ(ℙⁿ_{Spec R}, 𝒪) = R`** on the
-  library's model of projective space, for every commutative ring `R`.
-* `isIso_appTop_structureMorphism_projectiveSpaceOver`: the same over an arbitrary affine base
-  scheme.
-* `isIso_app_structureMorphism_projectiveSpaceOver` and
-  `bijective_app_structureMorphism_projectiveSpaceOver`: **`f_* 𝒪_{ℙⁿ_S} = 𝒪_S`**, in the form
-  that the structure morphism induces an isomorphism on the sections over every affine open of
-  the base.
-* `isIso_appTop_of_sq` and `isIso_app_of_isIso_appTop_morphismRestrict`: invertibility of the
-  map on sections is invariant under isomorphisms of morphisms and passes from the restriction
-  to an open of the target.
+* `isIso_appTop_structureMorphism_projectiveSpaceOver`: the case of an affine scheme `S` and
+  `V = S`.
+* `isIso_app_structureMorphism_projectiveSpaceOver`: the general case.
 
 ## References
 
-* [Stacks Project, Tag 01XW](https://stacks.math.columbia.edu/tag/01XW)
-* [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01XT, 01XW
 -/
 
 @[expose] public noncomputable section
@@ -57,15 +42,14 @@ namespace DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-! ### Two transport lemmas -/
+/-! ### Isomorphisms on functions -/
 
-/-- An isomorphism of schemes induces an invertible map on global sections. -/
+/-- An isomorphism of schemes is an isomorphism on global functions. -/
 private theorem isIso_appTop_hom {X Y : Scheme.{u}} (e : X ≅ Y) : IsIso e.hom.appTop :=
   inferInstanceAs (IsIso (Scheme.Γ.map e.hom.op))
 
-/-- **Transport of the map on global sections along an isomorphism of morphisms.** If
-`f ≫ β = α ≫ f'` with `α` and `β` isomorphisms of schemes, then `f` induces an invertible map on
-global sections as soon as `f'` does. -/
+/-- If `f` and `f'` are isomorphic morphisms and `f'` is an isomorphism on global functions, then so
+is `f`. -/
 theorem isIso_appTop_of_sq {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y')
     (α : X ≅ X') (β : Y ≅ Y') (hsq : f ≫ β.hom = α.hom ≫ f') (hf' : IsIso f'.appTop) :
     IsIso f.appTop := by
@@ -78,42 +62,36 @@ theorem isIso_appTop_of_sq {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y
   rw [h]
   infer_instance
 
-/-- **Sections over an open of the target are global sections of the restriction.** If the
-restriction of `f` to an open `U` of the target induces an invertible map on global sections,
-then `f` induces an invertible map on the sections over `U`. -/
+/-- If the restriction of `f` to an open `U` of the target is an isomorphism on global functions,
+then `f` is an isomorphism on the functions over `U`. -/
 theorem isIso_app_of_isIso_appTop_morphismRestrict {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)
     (h : IsIso ((f ∣_ U).appTop)) : IsIso (f.app U) := by
   replace h : IsIso ((f ∣_ U).app ⊤) := h
   rw [morphismRestrict_app'] at h
   rw [Scheme.Hom.app_eq_appLE]
   exact (Scheme.Hom.appLE_congr f _ (Scheme.Opens.ι_image_top U)
-    (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U)) (fun g => IsIso g)).mp h
+    (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U)) (fun g ↦ IsIso g)).mp h
 
-/-! ### The identification over an affine base -/
+/-! ### Affine bases -/
 
-/-- The ring homomorphism from `R` to the degree-zero part of `R[T₀, …, Tₙ]` for the
-total-degree grading, taken as the degree-zero component of `algebraMap`, is
-`DCAG.ProjectiveCohomology.polyDegreeZeroHom`. -/
+/-- The homomorphism from `R` to the polynomials of degree zero is `polyDegreeZeroHom`. -/
 theorem polyDegreeZeroHom_eq (R : Type u) [CommRing R] (n : ℕ) :
     CommRingCat.ofHom ((GradedRing.projZeroRingHom'
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).comp
       (algebraMap R (MvPolynomial (Fin (n + 1)) R)))
       = DCAG.ProjectiveCohomology.polyDegreeZeroHom R n := by
-  refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
+  refine CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext ?_)
   change ((DirectSum.decompose (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.C r)) 0 : MvPolynomial (Fin (n + 1)) R) = MvPolynomial.C r
   exact DirectSum.decompose_of_mem_same _
     ((MvPolynomial.mem_homogeneousSubmodule 0 _).2 (MvPolynomial.isHomogeneous_C _ r))
 
-/-- **`Γ(ℙⁿ_{Spec R}, 𝒪) = R`**, on the library's model of projective space: the structure
-morphism `ℙⁿ_{Spec R} ⟶ Spec R` induces an isomorphism on global sections, for every
-commutative ring `R` and every `n`. -/
-@[sga "7 XI 1.1" "1.1(ii), special case"]
+/-- The homomorphism from `R` to the global functions on `ℙⁿ_{Spec R}` is an isomorphism. -/
 theorem isIso_appTop_structureMorphism_projectiveSpaceOverRing (n : ℕ) (R : CommRingCat.{u}) :
     IsIso ((projectiveSpaceOverRing n R ↘ Spec R).appTop) := by
   have hname : DCAG.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff R n
       = DCAG.ProjectiveCohomology.projModelToSpec R n :=
-    congrArg (fun φ => AlgebraicGeometry.Proj.toSpecZero
+    congrArg (fun φ ↦ AlgebraicGeometry.Proj.toSpecZero
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) ≫ Spec.map φ)
       (polyDegreeZeroHom_eq R n)
   have hcomp : IsIso ((Scheme.ΓSpecIso R).inv ≫
@@ -131,8 +109,7 @@ theorem isIso_appTop_structureMorphism_projectiveSpaceOverRing (n : ℕ) (R : Co
   exact IsIso.of_isIso_comp_right _
     (DCAG.ProjectiveCohomology.projModelIso (R : Type u) n).hom.appTop
 
-/-- **`Γ(ℙⁿ_S, 𝒪) = Γ(S, 𝒪)` over an affine base scheme `S`.** The structure morphism of `ℙⁿ_S`
-induces an isomorphism on global sections. -/
+/-- For an affine scheme `S` the global functions on `S` and on `ℙⁿ_S` agree. -/
 theorem isIso_appTop_structureMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme.{u})
     [IsAffine S] : IsIso ((projectiveSpaceOver n S ↘ S).appTop) := by
   have : IsIso (projectiveSpaceOverMap n S.isoSpec.hom) :=
@@ -143,24 +120,11 @@ theorem isIso_appTop_structureMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme
   rw [asIso_hom]
   exact (projectiveSpaceOverMap_fst n S.isoSpec.hom).symm
 
-/-! ### The degree-zero identification over an arbitrary base -/
+/-! ### General bases -/
 
-/-- **The degree-zero identification `f_* 𝒪_{ℙⁿ_S} = 𝒪_S`.** For the structure morphism
-`f : ℙⁿ_S ⟶ S` over an arbitrary scheme `S` and an arbitrary `n`, the canonical map
-`𝒪_S ⟶ f_* 𝒪_{ℙⁿ_S}` is an isomorphism on the sections over every affine open `V` of the base:
-`f` induces an isomorphism `Γ(S, V) ≅ Γ(ℙⁿ_S, f⁻¹V)`.
-
-Since the affine opens form a basis of `S` and a morphism of sheaves that is invertible on a
-basis is invertible, this is the full assertion that the direct image of the structure sheaf of
-`ℙⁿ_S` is the structure sheaf of `S`. -/
-@[stacks 01XW "the degree-zero clause at the zeroth twist, sectionwise and for the underived \
-direct image: the structure morphism of ℙⁿ_S induces an isomorphism Γ(S, V) ≅ Γ(ℙⁿ_S, f⁻¹V) for \
-every affine open V of the base, which is f_* 𝒪 = 𝒪_S on a basis of opens. The degree-zero row \
-at every twist, assembled as an isomorphism of module sheaves on S and in the R⁰ f_* spelling, \
-is ProjectiveSpaceHigherDirectImage.baseDegreeSheafIsoPushforwardTwistOver and \
-...baseDegreeSheafIsoRightDerivedPushforwardTwistOver in ...DegreeZeroRow; the whole display, \
-its three rows in one statement at n >= 1, is \
-...rightDerivedPlusPushforwardTwistOverDisplay in ...Display"]
+/-- For an affine open `V` of `S` and `f : ℙⁿ_S ⟶ S` the homomorphism `Γ(S, V) ⟶ Γ(ℙⁿ_S, f⁻¹(V))` is
+an isomorphism. -/
+@[stacks 01XW "degree zero and d = 0, on affine opens"]
 theorem isIso_app_structureMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) {V : S.Opens}
     (hV : IsAffineOpen V) : IsIso ((projectiveSpaceOver n S ↘ S).app V) := by
   have hA := isPullback_morphismRestrict (projectiveSpaceOver n S ↘ S) V
@@ -174,5 +138,3 @@ theorem isIso_app_structureMorphism_projectiveSpaceOver (n : ℕ) (S : Scheme.{u
   exact (IsPullback.isoIsPullback_hom_fst _ _ hA hB).symm
 
 end DCAG.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage
-
-end

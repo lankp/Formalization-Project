@@ -2,62 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/DenseOpenAgreement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.OpenFamilyGlue
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.SchemeImageDominant
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparatedEqualizer
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
 
 /-!
-# Agreement of the restrictions of the cover of Stacks 089J on a dense open
+# Glueing morphisms that agree on a scheme-theoretically dense open subscheme
 
-Let `Z` be an object of the big fppf category over `S`, let `gᵢ : Z ⟶ Y` be `d` morphisms of
-schemes and let `W ⊆ Y` be open, so that the opens `gᵢ⁻¹(W)` cover
-`X' = AlgebraicGeometry.Space.unionPreimageObj`. Morphisms `gᵢ⁻¹(W) ⟶ X` into an algebraic space
-`X` separated over the base which agree on a scheme-theoretically dense quasi-compact open
-`V ⊆ Z` lying inside every `gᵢ⁻¹(W)` agree on every common refinement, and so glue to a unique
-morphism `X' ⟶ X`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.openSubObjLift`: a morphism of the site whose range lies in an open of
-  its target, factored through that open.
-* `AlgebraicGeometry.Space.preimageObjι`, `AlgebraicGeometry.Space.unionPreimageObjι`: the
-  inclusions of a member `gᵢ⁻¹(W)` of the covering and of `X'` itself into `Z`.
-* `AlgebraicGeometry.Space.overlapObj`: the overlap `gᵢ⁻¹(W) ⊓ gᵢ'⁻¹(W)` of two members of the
-  covering, as an object of the big fppf category over `S`, with its inclusion
-  `AlgebraicGeometry.Space.overlapObjι` into `Z` and its two open immersions
-  `AlgebraicGeometry.Space.overlapInclLeft` and `AlgebraicGeometry.Space.overlapInclRight` into
-  those members.
+Let `gᵢ : Z ⟶ Y` be finitely many morphisms of schemes and `W ⊆ Y` open.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.schemeTheoreticImageSubfunctor_yoneda_eq_top_of_comp`: scheme-theoretic
-  density of a quasi-compact morphism of the site restricts to an open of the site through which
-  it factors.
-* `AlgebraicGeometry.Space.exists_factor_overlapObj`: a pair of morphisms into two members of the
-  covering which agree in `Z` factors through their overlap.
-* `AlgebraicGeometry.Space.eq_comp_overlapIncl_of_eq_on_dense`: two of the `d` morphisms,
-  restricted to the overlap of their domains, agree as soon as they agree on a
-  scheme-theoretically dense open of `Z` lying inside both domains and the target is separated
-  over the base.
-* `AlgebraicGeometry.Space.agree_unionPreimageIncl_of_eq_on_dense`: under the same hypotheses
-  the `d` morphisms agree on every common refinement of their domains.
-* `AlgebraicGeometry.Space.existsUnique_glueHom_unionPreimageObj_of_eq_on_dense`: **the morphism
-  `X' ⟶ X` of Stacks 089J exists and is unique**, given the `d` morphisms, a dense open inside
-  all of their domains on which they agree, and separatedness of `X` over the base.
-* `AlgebraicGeometry.Space.existsUnique_glueHom_unionPreimageObj_of_eq_on_dominant`: the same,
-  with the density hypothesis in its scheme-level form.
+* `AlgebraicGeometry.Space.existsUnique_glueHom_unionPreimageObj_of_eq_on_dense`: morphisms from the
+  `gᵢ⁻¹(W)` to a separated algebraic space that agree on a scheme-theoretically dense open subscheme
+  of `Z` glue uniquely to `⋃ᵢ gᵢ⁻¹(W)`.
 
 ## References
 
 * [Stacks Project, Tag 084N](https://stacks.math.columbia.edu/tag/084N)
-* [Stacks Project, Tag 089E](https://stacks.math.columbia.edu/tag/089E)
 * [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
@@ -71,29 +43,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Restriction of scheme-theoretic density to an open of the site -/
+/-! ### Scheme-theoretic density in an open subscheme -/
 
-/-- **A morphism of the big fppf category over `S` which becomes a monomorphism of schemes is a
-monomorphism.** -/
+/-- A morphism of the site is a monomorphism if its morphism of schemes is. -/
 theorem mono_of_mono_map_toScheme {A D : BigFppfOver B S hS} (j : A ⟶ D)
     (hj : Mono ((BigFppfOver.toScheme B S hS).map j)) : Mono j :=
-  ⟨fun {_} g₁ g₂ h => BigFppfOver.map_toScheme_injective B S hS
+  ⟨fun {_} g₁ g₂ h ↦ BigFppfOver.map_toScheme_injective B S hS
     ((cancel_mono ((BigFppfOver.toScheme B S hS).map j)).1 (by
       rw [← Functor.map_comp, ← Functor.map_comp, h]))⟩
 
-/-- **A square whose top edge is an identity and whose right edge is a monomorphism is
-cartesian.** -/
-theorem isPullback_id_comp_of_mono {C : Type*} [Category C] {V O D : C} (v : V ⟶ O) (j : O ⟶ D)
-    [Mono j] : IsPullback (𝟙 V) v (v ≫ j) j := by
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (by simp) (fun s => s.fst) (fun s => ?_)
-    (fun s => ?_) (fun s m h₁ _ => ?_))
-  · simp
-  · exact (cancel_mono j).1 (by simpa using s.condition)
-  · simpa using h₁
-
-/-- **Scheme-theoretic density restricts to an open of the site.** If a quasi-compact morphism
-`v ≫ j` of the big fppf category over `S` has scheme-theoretically dense image and `j` is an open
-immersion of schemes, then `v` has scheme-theoretically dense image too. -/
+/-- If the scheme-theoretic image of the quasi-compact morphism `v ≫ j` is everything and `j` is an
+open immersion, then the scheme-theoretic image of `v` is everything. -/
 theorem schemeTheoreticImageSubfunctor_yoneda_eq_top_of_comp {V O D : BigFppfOver B S hS}
     (v : V ⟶ O) (j : O ⟶ D)
     [hji : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j)]
@@ -101,7 +61,7 @@ theorem schemeTheoreticImageSubfunctor_yoneda_eq_top_of_comp {V O D : BigFppfOve
     (hdense : schemeTheoreticImageSubfunctor B S hS (yoneda.map (v ≫ j)) = ⊤) :
     schemeTheoreticImageSubfunctor B S hS (yoneda.map v) = ⊤ := by
   have hmono : Mono j := mono_of_mono_map_toScheme B S hS j inferInstance
-  have hsq : IsPullback (𝟙 V) v (v ≫ j) j := isPullback_id_comp_of_mono v j
+  have hsq : IsPullback (𝟙 V) v (v ≫ j) j := .of_horiz_isIso_mono ⟨by simp⟩
   have hpb : IsPullback (pullback.fst (v ≫ j) j) (pullback.snd (v ≫ j) j) (v ≫ j) j :=
     IsPullback.of_hasPullback (v ≫ j) j
   have he : (hpb.isoIsPullback V O hsq).hom ≫ v = pullback.snd (v ≫ j) j :=
@@ -115,21 +75,15 @@ theorem schemeTheoreticImageSubfunctor_yoneda_eq_top_of_comp {V O D : BigFppfOve
       Subfunctor.image_top]
   have h089E := schemeTheoreticImageSubfunctor_pullback_snd_yoneda_of_flat B S hS j (v ≫ j)
   rw [hdense] at h089E
-  rw [schemeTheoreticImageSubfunctor_congr_range' B S hS (yoneda.map v)
+  rw [schemeTheoreticImageSubfunctor_congr_range B S hS (yoneda.map v)
       (yoneda.map (pullback.snd (v ≫ j) j)) (isAlgebraicSpace_yoneda B S hS O) hrange.symm,
     h089E]
   exact (Subfunctor.preimage_eq_top_iff ⊤ (yoneda.map j)).2 le_top
 
-/-! ### Lifting a morphism into an open of the site -/
+/-! ### Morphisms to an open subscheme -/
 
-/-- The range of a composite of morphisms of schemes lies in the range of its second factor. -/
-theorem range_base_comp_subset {A D C : Scheme.{u}} (f : A ⟶ D) (h : D ⟶ C) :
-    Set.range ⇑(f ≫ h) ⊆ Set.range ⇑h := by
-  rintro x ⟨y, rfl⟩
-  exact ⟨f.base y, by simp⟩
-
-/-- **A morphism of the big fppf category over `S` whose range lies in an open of the target
-factors through that open**, as a morphism of the site. -/
+/-- The factorization of a morphism of the site through an open subscheme that contains its image.
+-/
 def openSubObjLift (T : BigFppfOver B S hS) (U : T.left.obj.Opens) {A : BigFppfOver B S hS}
     (a : A ⟶ T) (ha : Set.range ⇑((BigFppfOver.toScheme B S hS).map a) ⊆ (U : Set T.left.obj)) :
     A ⟶ BigFppfOver.openSubObj B S hS T U :=
@@ -147,8 +101,7 @@ def openSubObjLift (T : BigFppfOver B S hS) (U : T.left.obj.Opens) {A : BigFppfO
         show (Over.hom T).hom = B.inclusion.map T.hom from rfl,
         show (Over.hom A).hom = B.inclusion.map A.hom from rfl, ← Functor.map_comp, Over.w])
 
-/-- The scheme morphism underlying `AlgebraicGeometry.Space.openSubObjLift`, followed by the
-inclusion of the open, is the scheme morphism underlying the original morphism. -/
+/-- The factorization on schemes, followed by the inclusion, is the morphism. -/
 theorem openSubObjLift_toScheme_comp (T : BigFppfOver B S hS) (U : T.left.obj.Opens)
     {A : BigFppfOver B S hS} (a : A ⟶ T)
     (ha : Set.range ⇑((BigFppfOver.toScheme B S hS).map a) ⊆ (U : Set T.left.obj)) :
@@ -156,19 +109,17 @@ theorem openSubObjLift_toScheme_comp (T : BigFppfOver B S hS) (U : T.left.obj.Op
       (BigFppfOver.toScheme B S hS).map a :=
   IsOpenImmersion.lift_fac _ _ _
 
-/-- The scheme morphism underlying the inclusion of an open `U` of the site is the inclusion
-`U.ι` of the open subscheme. -/
+/-- The inclusion of an open subscheme in the site is the inclusion of schemes. -/
 theorem openSubHom_toScheme (T : BigFppfOver B S hS) (U : T.left.obj.Opens) :
     (BigFppfOver.toScheme B S hS).map (BigFppfOver.openSubHom B S hS T U) = U.ι :=
   rfl
 
-/-- **The inclusion of an open of the site is a monomorphism.** -/
+/-- The inclusion of an open subscheme is a monomorphism of the site. -/
 theorem mono_openSubHom (T : BigFppfOver B S hS) (U : T.left.obj.Opens) :
     Mono (BigFppfOver.openSubHom B S hS T U) :=
   mono_of_mono_map_toScheme B S hS _ (by rw [openSubHom_toScheme]; infer_instance)
 
-/-- `AlgebraicGeometry.Space.openSubObjLift`, followed by the inclusion of the open, is the
-original morphism. -/
+/-- The factorization followed by the inclusion is the morphism. -/
 theorem openSubObjLift_comp_openSubHom (T : BigFppfOver B S hS) (U : T.left.obj.Opens)
     {A : BigFppfOver B S hS} (a : A ⟶ T)
     (ha : Set.range ⇑((BigFppfOver.toScheme B S hS).map a) ⊆ (U : Set T.left.obj)) :
@@ -178,40 +129,38 @@ theorem openSubObjLift_comp_openSubHom (T : BigFppfOver B S hS) (U : T.left.obj.
         BigFppfOver.openSubHom B S hS T U) = (BigFppfOver.toScheme B S hS).map a by
       rw [Functor.map_comp, openSubHom_toScheme, openSubObjLift_toScheme_comp])
 
-/-! ### The overlap of two members of the covering of `X'` -/
+/-! ### The intersection of two members of the covering -/
 
 section UnionPreimage
 
 variable (Z : BigFppfOver B S hS) {Y : Scheme.{u}} {n : ℕ}
     (g : Fin n → (Z.left.obj ⟶ Y)) (W : Y.Opens)
 
-/-- The inclusion of the `i`-th member `gᵢ⁻¹(W)` of the covering into `Z`. -/
+/-- The inclusion of `gᵢ⁻¹(W)` in `Z`. -/
 def preimageObjι (i : Fin n) : preimageObj B S hS Z g W i ⟶ Z :=
   BigFppfOver.openSubHom B S hS Z (g i ⁻¹ᵁ W)
 
-/-- The scheme morphism underlying `AlgebraicGeometry.Space.preimageObjι` is the inclusion of the
-open subscheme `gᵢ⁻¹(W)`. -/
+/-- The morphism of schemes underlying `preimageObjι` is the inclusion. -/
 theorem preimageObjι_toScheme (i : Fin n) :
     (BigFppfOver.toScheme B S hS).map (preimageObjι B S hS Z g W i) = (g i ⁻¹ᵁ W).ι :=
   rfl
 
-/-- The inclusion of a member of the covering into `Z` is a monomorphism. -/
+/-- The inclusion of `gᵢ⁻¹(W)` in `Z` is a monomorphism. -/
 theorem mono_preimageObjι (i : Fin n) : Mono (preimageObjι B S hS Z g W i) :=
   mono_openSubHom B S hS Z (g i ⁻¹ᵁ W)
 
-/-- The inclusion of `X' = ⋃ᵢ gᵢ⁻¹(W)` into `Z`. -/
+/-- The inclusion of `⋃ᵢ gᵢ⁻¹(W)` in `Z`. -/
 def unionPreimageObjι : unionPreimageObj B S hS Z g W ⟶ Z :=
   BigFppfOver.openSubHom B S hS Z (unionPreimageOpens B S hS Z g W)
 
-/-- The scheme morphism underlying `AlgebraicGeometry.Space.unionPreimageObjι` is the inclusion
-of the open subscheme `X'`. -/
+/-- The morphism of schemes underlying `unionPreimageObjι` is the inclusion. -/
 theorem unionPreimageObjι_toScheme :
     (BigFppfOver.toScheme B S hS).map (unionPreimageObjι B S hS Z g W) =
       (unionPreimageOpens B S hS Z g W).ι :=
   rfl
 
-/-- The inclusion of `gᵢ⁻¹(W)` into `X'`, followed by the inclusion of `X'` into `Z`, is the
-inclusion of `gᵢ⁻¹(W)` into `Z`. -/
+/-- The inclusions of `gᵢ⁻¹(W)` in the union and of the union in `Z` compose to that of `gᵢ⁻¹(W)` in
+`Z`. -/
 theorem unionPreimageIncl_comp_unionPreimageObjι (i : Fin n) :
     unionPreimageIncl B S hS Z g W i ≫ unionPreimageObjι B S hS Z g W =
       preimageObjι B S hS Z g W i :=
@@ -223,50 +172,47 @@ theorem unionPreimageIncl_comp_unionPreimageObjι (i : Fin n) :
         preimageObjι_toScheme]
       exact Scheme.homOfLE_ι _ _)
 
-/-- **The overlap `gᵢ⁻¹(W) ⊓ gᵢ'⁻¹(W)` of two members of the covering of `X'`**, as an object of
-the big fppf category over `S`. -/
+/-- The intersection of `gᵢ⁻¹(W)` and `gᵢ'⁻¹(W)`, as an object of the site. -/
 abbrev overlapObj (i i' : Fin n) : BigFppfOver B S hS :=
   BigFppfOver.openSubObj B S hS Z (g i ⁻¹ᵁ W ⊓ g i' ⁻¹ᵁ W)
 
-/-- The inclusion of the overlap of two members of the covering into `Z`. -/
+/-- The inclusion of the intersection in `Z`. -/
 def overlapObjι (i i' : Fin n) : overlapObj B S hS Z g W i i' ⟶ Z :=
   BigFppfOver.openSubHom B S hS Z (g i ⁻¹ᵁ W ⊓ g i' ⁻¹ᵁ W)
 
-/-- The scheme morphism underlying `AlgebraicGeometry.Space.overlapObjι` is the inclusion of the
-open subscheme `gᵢ⁻¹(W) ⊓ gᵢ'⁻¹(W)`. -/
+/-- The morphism of schemes underlying `overlapObjι` is the inclusion. -/
 theorem overlapObjι_toScheme (i i' : Fin n) :
     (BigFppfOver.toScheme B S hS).map (overlapObjι B S hS Z g W i i') =
       (g i ⁻¹ᵁ W ⊓ g i' ⁻¹ᵁ W).ι :=
   rfl
 
-/-- The inclusion of the overlap into the `i`-th member of the covering. -/
+/-- The inclusion of the intersection in `gᵢ⁻¹(W)`. -/
 def overlapInclLeft (i i' : Fin n) :
     overlapObj B S hS Z g W i i' ⟶ preimageObj B S hS Z g W i :=
   openSubObjLift B S hS Z (g i ⁻¹ᵁ W) (overlapObjι B S hS Z g W i i')
-    (by rw [overlapObjι_toScheme, Scheme.Opens.range_ι]; exact fun _ hx => hx.1)
+    (by rw [overlapObjι_toScheme, Scheme.Opens.range_ι]; exact fun _ hx ↦ hx.1)
 
-/-- The inclusion of the overlap into the `i'`-th member of the covering. -/
+/-- The inclusion of the intersection in `gᵢ'⁻¹(W)`. -/
 def overlapInclRight (i i' : Fin n) :
     overlapObj B S hS Z g W i i' ⟶ preimageObj B S hS Z g W i' :=
   openSubObjLift B S hS Z (g i' ⁻¹ᵁ W) (overlapObjι B S hS Z g W i i')
-    (by rw [overlapObjι_toScheme, Scheme.Opens.range_ι]; exact fun _ hx => hx.2)
+    (by rw [overlapObjι_toScheme, Scheme.Opens.range_ι]; exact fun _ hx ↦ hx.2)
 
-/-- The inclusion of the overlap into the `i`-th member of the covering, followed by the inclusion
-of that member into `Z`, is the inclusion of the overlap into `Z`. -/
+/-- The inclusions of the intersection in `gᵢ⁻¹(W)` and of this in `Z` compose to that of the
+intersection. -/
 theorem overlapInclLeft_comp_preimageObjι (i i' : Fin n) :
     overlapInclLeft B S hS Z g W i i' ≫ preimageObjι B S hS Z g W i =
       overlapObjι B S hS Z g W i i' :=
   openSubObjLift_comp_openSubHom B S hS Z _ _ _
 
-/-- The inclusion of the overlap into the `i'`-th member of the covering, followed by the
-inclusion of that member into `Z`, is the inclusion of the overlap into `Z`. -/
+/-- The inclusions of the intersection in `gᵢ'⁻¹(W)` and of this in `Z` compose to that of the
+intersection. -/
 theorem overlapInclRight_comp_preimageObjι (i i' : Fin n) :
     overlapInclRight B S hS Z g W i i' ≫ preimageObjι B S hS Z g W i' =
       overlapObjι B S hS Z g W i i' :=
   openSubObjLift_comp_openSubHom B S hS Z _ _ _
 
-/-- **A pair of morphisms into two members of the covering which agree in `Z` factors through
-their overlap.** -/
+/-- Two morphisms to `gᵢ⁻¹(W)` and `gᵢ'⁻¹(W)` that agree in `Z` factor through the intersection. -/
 theorem exists_factor_overlapObj {T : BigFppfOver B S hS} (i i' : Fin n)
     (a : T ⟶ preimageObj B S hS Z g W i) (a' : T ⟶ preimageObj B S hS Z g W i')
     (h : a ≫ preimageObjι B S hS Z g W i = a' ≫ preimageObjι B S hS Z g W i') :
@@ -278,9 +224,13 @@ theorem exists_factor_overlapObj {T : BigFppfOver B S hS} (i i' : Fin n)
       ((g i ⁻¹ᵁ W ⊓ g i' ⁻¹ᵁ W : Z.left.obj.Opens) : Set Z.left.obj) := by
     refine Set.subset_inter ?_ ?_
     · rw [Functor.map_comp, preimageObjι_toScheme]
-      exact (range_base_comp_subset _ _).trans (Scheme.Opens.range_ι _).subset
+      refine Set.Subset.trans ?_ (Scheme.Opens.range_ι _).subset
+      rintro _ ⟨x, rfl⟩
+      exact ⟨_, (Scheme.Hom.comp_apply _ _ x).symm⟩
     · rw [h, Functor.map_comp, preimageObjι_toScheme]
-      exact (range_base_comp_subset _ _).trans (Scheme.Opens.range_ι _).subset
+      refine Set.Subset.trans ?_ (Scheme.Opens.range_ι _).subset
+      rintro _ ⟨x, rfl⟩
+      exact ⟨_, (Scheme.Hom.comp_apply _ _ x).symm⟩
   have hb : openSubObjLift B S hS Z (g i ⁻¹ᵁ W ⊓ g i' ⁻¹ᵁ W)
       (a ≫ preimageObjι B S hS Z g W i) hr ≫ overlapObjι B S hS Z g W i i' =
       a ≫ preimageObjι B S hS Z g W i :=
@@ -293,15 +243,40 @@ theorem exists_factor_overlapObj {T : BigFppfOver B S hS} (i i' : Fin n)
     refine (cancel_mono (preimageObjι B S hS Z g W i')).1 ?_
     rw [Category.assoc, overlapInclRight_comp_preimageObjι, hb, h]
 
-/-! ### The agreement step, and the morphism `X' ⟶ X` -/
+/-! ### The glued morphism -/
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Let `X` be an algebraic space over `S` whose structure
-morphism `q` is separated, let `v : V ⟶ Z` be a quasi-compact open immersion of the site with
-scheme-theoretically dense image which factors through every member `gᵢ⁻¹(W)` of the covering of
-`X'`, and let `φ i : gᵢ⁻¹(W) ⟶ X` be morphisms which agree after restriction to `V`. Then any two
-of them agree on the overlap of their domains. -/
+/-- Let `v : V ⟶ Z` be a quasi-compact open immersion with scheme-theoretically dense image that is
+contained in every `gᵢ⁻¹(W)`. Then `V` is a scheme-theoretically dense open subscheme of the
+intersection of two of these. -/
+theorem exists_dense_hom_overlapObj {V : BigFppfOver B S hS} (v : V ⟶ Z)
+    (hvo : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map v))
+    (hvq : AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme B S hS).map v))
+    (hvdense : schemeTheoreticImageSubfunctor B S hS (yoneda.map v) = ⊤)
+    (vp : ∀ i, V ⟶ preimageObj B S hS Z g W i)
+    (hvp : ∀ i, vp i ≫ preimageObjι B S hS Z g W i = v) (i i' : Fin n) :
+    ∃ vo : V ⟶ overlapObj B S hS Z g W i i', vo ≫ overlapInclLeft B S hS Z g W i i' = vp i ∧
+      vo ≫ overlapInclRight B S hS Z g W i i' = vp i' ∧
+        AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map vo) ∧
+          schemeTheoreticImageSubfunctor B S hS (yoneda.map vo) = ⊤ := by
+  obtain ⟨vo, hvoL, hvoR⟩ := exists_factor_overlapObj B S hS Z g W i i' (vp i) (vp i')
+    (by rw [hvp i, hvp i'])
+  obtain rfl : vo ≫ overlapObjι B S hS Z g W i i' = v := by
+    rw [← overlapInclLeft_comp_preimageObjι B S hS Z g W i i', ← Category.assoc, hvoL, hvp i]
+  have hι : AlgebraicGeometry.IsOpenImmersion
+      ((BigFppfOver.toScheme B S hS).map (overlapObjι B S hS Z g W i i')) := by
+    rw [overlapObjι_toScheme]
+    infer_instance
+  refine ⟨vo, hvoL, hvoR, ?_, schemeTheoreticImageSubfunctor_yoneda_eq_top_of_comp B S hS vo
+    (overlapObjι B S hS Z g W i i') hvdense⟩
+  rw [Functor.map_comp] at hvo
+  exact IsOpenImmersion.of_comp _
+    ((BigFppfOver.toScheme B S hS).map (overlapObjι B S hS Z g W i i'))
+
+/-- Let `X` be separated over `S`, and `v : V ⟶ Z` a quasi-compact open immersion with
+scheme-theoretically dense image that is contained in every `gᵢ⁻¹(W)`. If morphisms `φ i` from the
+`gᵢ⁻¹(W)` to `X` agree on `V`, then `φ i` and `φ i'` agree on the intersection. -/
 theorem eq_comp_overlapIncl_of_eq_on_dense (hX : IsAlgebraicSpace B S hS X)
     (q : X ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS)))) (hq : IsSeparated B S hS q)
     {V : BigFppfOver B S hS} (v : V ⟶ Z)
@@ -314,43 +289,24 @@ theorem eq_comp_overlapIncl_of_eq_on_dense (hX : IsAlgebraicSpace B S hS X)
     (hagree : ∀ i i', yoneda.map (vp i) ≫ φ i = yoneda.map (vp i') ≫ φ i') (i i' : Fin n) :
     yoneda.map (overlapInclLeft B S hS Z g W i i') ≫ φ i =
       yoneda.map (overlapInclRight B S hS Z g W i i') ≫ φ i' := by
-  obtain ⟨vo, hvoL, hvoR⟩ := exists_factor_overlapObj B S hS Z g W i i' (vp i) (vp i')
-    (by rw [hvp i, hvp i'])
-  have hvoZ : vo ≫ overlapObjι B S hS Z g W i i' = v := by
-    rw [← overlapInclLeft_comp_preimageObjι B S hS Z g W i i', ← Category.assoc, hvoL, hvp i]
-  have : AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (overlapObjι B S hS Z g W i i')) := by
-    rw [overlapObjι_toScheme]; infer_instance
-  have : AlgebraicGeometry.QuasiCompact
-      ((BigFppfOver.toScheme B S hS).map (vo ≫ overlapObjι B S hS Z g W i i')) := by
-    rw [hvoZ]; exact hvq
-  have hvodense : schemeTheoreticImageSubfunctor B S hS (yoneda.map vo) = ⊤ :=
-    schemeTheoreticImageSubfunctor_yoneda_eq_top_of_comp B S hS vo
-      (overlapObjι B S hS Z g W i i') (by rw [hvoZ]; exact hvdense)
-  have : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map vo) := by
-    have : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map vo ≫
-        (BigFppfOver.toScheme B S hS).map (overlapObjι B S hS Z g W i i')) := by
-      rw [← Functor.map_comp, hvoZ]; exact hvo
-    exact IsOpenImmersion.of_comp _
-      ((BigFppfOver.toScheme B S hS).map (overlapObjι B S hS Z g W i i'))
+  obtain ⟨vo, hvoL, hvoR, hvoo, hvodense⟩ :=
+    exists_dense_hom_overlapObj B S hS Z g W v hvo hvq hvdense vp hvp i i'
   refine eq_of_eq_on_of_schemeTheoreticImageSubfunctor_eq_top B S hS
     (isAlgebraicSpace_yoneda B S hS (Over.mk (𝟙 (B.obj hS))))
     (isAlgebraicSpace_yoneda B S hS (overlapObj B S hS Z g W i i')) hX
     ((yoneda.map (overlapInclLeft B S hS Z g W i i') ≫ φ i) ≫ q) q _ _ rfl
-    ((isTerminal_yoneda_obj_base B S hS).hom_ext _ _) (Subfunctor.range (yoneda.map vo))
-    (isOpenSubspace_range_of_isOpenImmersion V (yoneda.map vo)
-      (isOpenImmersion_yoneda_map B S hS vo inferInstance)) ?_ ?_ hq
+    ((isTerminalYonedaTerminalObj B S hS).hom_ext _ _) (Subfunctor.range (yoneda.map vo)) ?_ ?_ hq
   · refine (cancel_epi (Subfunctor.toRange (yoneda.map vo))).1 ?_
     simp only [← Category.assoc, Subfunctor.toRange_ι, ← Functor.map_comp, hvoL, hvoR]
     exact hagree i i'
-  · rw [schemeTheoreticImageSubfunctor_congr_range' B S hS
+  · rw [schemeTheoreticImageSubfunctor_congr_range B S hS
       (Subfunctor.range (yoneda.map vo)).ι (yoneda.map vo)
       (isAlgebraicSpace_yoneda B S hS (overlapObj B S hS Z g W i i'))
       (by rw [Subfunctor.range_ι])]
     exact hvodense
 
-/-- Under the hypotheses of `AlgebraicGeometry.Space.eq_comp_overlapIncl_of_eq_on_dense`, any two
-of the morphisms `φ i` agree on every common refinement of their domains over `X'`. -/
+/-- Let `X`, `v` and `φ` be as in `eq_comp_overlapIncl_of_eq_on_dense`. If `a : T ⟶ gᵢ⁻¹(W)` and `a'
+: T ⟶ gᵢ'⁻¹(W)` are equal as morphisms to the union, then `φ i` after `a` is `φ i'` after `a'`. -/
 theorem agree_unionPreimageIncl_of_eq_on_dense (hX : IsAlgebraicSpace B S hS X)
     (q : X ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS)))) (hq : IsSeparated B S hS q)
     {V : BigFppfOver B S hS} (v : V ⟶ Z)
@@ -379,11 +335,9 @@ theorem agree_unionPreimageIncl_of_eq_on_dense (hX : IsAlgebraicSpace B S hS X)
           hagree i i']
     _ = yoneda.map a' ≫ φ i' := by rw [← hbR, Functor.map_comp, Category.assoc]
 
-/-- **The morphism `X' ⟶ X` of Stacks 089J exists and is unique.** Let `X` be an algebraic space
-separated over the base, let `v : V ⟶ Z` be a quasi-compact open immersion with
-scheme-theoretically dense image factoring through each `gᵢ⁻¹(W)`, and let
-`φ i : gᵢ⁻¹(W) ⟶ X` be morphisms which agree after restriction to `V`. Then there is a unique
-morphism out of `AlgebraicGeometry.Space.unionPreimageObj` restricting to every `φ i`. -/
+/-- Let `X` be separated over `S`, and `v : V ⟶ Z` a quasi-compact open immersion with
+scheme-theoretically dense image that is contained in every `gᵢ⁻¹(W)`. Morphisms from the `gᵢ⁻¹(W)`
+to `X` that agree on `V` come from a unique morphism on the union. -/
 theorem existsUnique_glueHom_unionPreimageObj_of_eq_on_dense (hX : IsAlgebraicSpace B S hS X)
     (q : X ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS)))) (hq : IsSeparated B S hS q)
     {V : BigFppfOver B S hS} (v : V ⟶ Z)
@@ -397,15 +351,14 @@ theorem existsUnique_glueHom_unionPreimageObj_of_eq_on_dense (hX : IsAlgebraicSp
     ∃! ψ : (yoneda.obj (unionPreimageObj B S hS Z g W) :
         (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) ⟶ X,
       ∀ i, yoneda.map (unionPreimageIncl B S hS Z g W i) ≫ ψ = φ i := by
-  obtain ⟨ψ, hψ, huniq⟩ := glueHom_unionPreimageObj B S hS Z g W hX (fun i => φ i.down)
-    (fun T i i' a a' hc => agree_unionPreimageIncl_of_eq_on_dense B S hS Z g W hX q hq v hvo
+  obtain ⟨ψ, hψ, huniq⟩ := glueHom_unionPreimageObj B S hS Z g W hX (fun i ↦ φ i.down)
+    (fun T i i' a a' hc ↦ agree_unionPreimageIncl_of_eq_on_dense B S hS Z g W hX q hq v hvo
       hvq hvdense vp hvp φ hagree T i.down i'.down a a' hc)
-  exact ⟨ψ, fun i => hψ ⟨i⟩, fun ψ' hψ' => huniq ψ' fun i => hψ' i.down⟩
+  exact ⟨ψ, fun i ↦ hψ ⟨i⟩, fun ψ' hψ' ↦ huniq ψ' fun i ↦ hψ' i.down⟩
 
-/-- **The morphism `X' ⟶ X` of Stacks 089J, with the density hypothesis in scheme-level form.**
-The statement of
-`AlgebraicGeometry.Space.existsUnique_glueHom_unionPreimageObj_of_eq_on_dense`, with `v`
-scheme-theoretically dominant as a morphism of schemes. -/
+/-- Let `X` be separated over `S`, and `v : V ⟶ Z` a quasi-compact, scheme-theoretically dominant
+open immersion whose image is contained in every `gᵢ⁻¹(W)`. Morphisms from the `gᵢ⁻¹(W)` to `X` that
+agree on `V` come from a unique morphism on the union. -/
 theorem existsUnique_glueHom_unionPreimageObj_of_eq_on_dominant (hX : IsAlgebraicSpace B S hS X)
     (q : X ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS)))) (hq : IsSeparated B S hS q)
     {V : BigFppfOver B S hS} (v : V ⟶ Z)

@@ -2,56 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/NormalizedFiniteMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Normalized
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Preliminaries.MoreOnAlgebra.Dualizing.OverField
 public import Preliminaries.MoreOnAlgebra.Dualizing.ResidueFieldShift
 
 /-!
 # Normalized dualizing complexes under a finite local map
 
-Let `f : A → B` be a finite local homomorphism of Noetherian local rings and let `K` be a
-*normalized* dualizing complex over `A` (`Dualizing.IsNormalizedDualizingComplex`). Then
-`RHom_A(B, K)` is a normalized dualizing complex over `B`. This is [Stacks, Tag 0AX1].
-
-That `RHom_A(B, K)` is dualizing is [Stacks, Tag 0AX0]
-(`Dualizing.isDualizingComplex_derivedHom_of_finite`), and by [Stacks, Tag 0A7L]
-(`Dualizing.derivedHom_localResidueField_iso_shift`) it is normalized *after some shift* `n`. The
-content here is that `n = 0`, and it is proved by exhibiting a nonzero morphism from `κ_B` in
-degree zero into `RHom_B(κ_B, RHom_A(B, K))`: if `n` were nonzero there would be none, because
-`κ_B` in degree zero admits no nonzero morphism to a nonzero shift of itself
-(`Dualizing.residueSingle_shift_hom_eq_zero`).
-
-The nonzero morphism is built by transport along adjunctions. Normalization of `K` gives a
-nonzero map `κ_A[0] → K` in `D(A)` after restricting scalars, by
-`Dualizing.restrictScalarsDerived_adj_derivedHom` ([Stacks, Tag 0A70]); the extension
-`κ_A → κ_B` of residue fields is finite, hence splits as a map of `A`-modules
-(`Dualizing.residueFieldMap_finite` and
-`Dualizing.exists_linearMap_retraction_of_finite_extension`), and composing with the retraction
-turns that into a nonzero map `κ_B[0] → K` in `D(A)`. Adjunction again, now along
-`A → κ_B`, and the compatibility of derived Hom with composition of ring maps
-(`Dualizing.derivedHomCompIso`, [Stacks, Tag 0C0F]) move it to the required morphism in `D(B)`.
-Nonvanishing survives each step because every map used is an isomorphism, a split monomorphism,
-or an adjunction bijection.
+Let `A → B` be a finite local homomorphism of Noetherian local rings and `K` a normalized dualizing
+complex over `A`.  Then `RHom_A(B, K)` is a normalized dualizing complex over `B`.
 
 ## Main results
 
-* `Dualizing.isNormalizedDualizingComplex_derivedHom` — **[Stacks, Tag 0AX1]**.
-
-## Implementation notes
-
-The splitting of `κ_A → κ_B` is used only as a splitting of `A`-modules, which is why the
-residue-field extension is turned into a tower `A → κ_A → κ_B` by hand. The three single-complex
-facts the argument needs over a field — that the identity of `κ[0]` is nonzero and that morphisms
-into nonzero shifts vanish — are `Dualizing.residueSingle_id_ne_zero` and
-`Dualizing.residueSingle_shift_hom_eq_zero`.
-
-Derived categories are at `HasDerivedCategory.standard`, forced by `Dualizing.derivedHom`, which
-bakes that model into its own type; see the note in
-`library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/NormalizedShift.lean`.
+* `Dualizing.isNormalizedDualizingComplex_derivedHom`: [Stacks, Tag 0AX1].
 
 ## References
 
@@ -98,10 +68,10 @@ theorem exists_residueField_retraction
   let _ : Algebra A kB := t.toAlgebra
   let _ : Algebra kA kB := g.toAlgebra
   let _ : IsScalarTower A kA kB := IsScalarTower.of_algebraMap_eq'
-    (RingHom.ext fun a => (IsLocalRing.ResidueField.map_residue f a).symm)
+    (RingHom.ext fun a ↦ (IsLocalRing.ResidueField.map_residue f a).symm)
   let _ : Module.Finite kA kB := residueFieldMap_finite f hf
   obtain ⟨r, i, hsplit⟩ :=
-    exists_linearMap_retraction_of_finite_extension (A := A) (K := kA) (L := kB)
+    exists_linearMap_retraction_of_fieldExtension (A := A) (K := kA) (L := kB)
   let X_A₀ := ModuleCat.of A kA
   let X_B₀ := ModuleCat.of A kB
   refine ⟨by
@@ -188,7 +158,7 @@ theorem isNormalizedDualizingComplex_derivedHom
     (f_t.mapDerivedCategorySingleFunctor 0).hom.app M_B ≫ w
   have hwT : wT ≠ 0 := by simpa [wT] using hw
   let uT : S_B ⟶ (derivedHom.{u, v} t).obj K := adjT.homEquiv S_B K wT
-  have huT : uT ≠ 0 := fun h =>
+  have huT : uT ≠ 0 := fun h ↦
     hwT ((adjT.homEquiv S_B K).injective (by simpa [uT] using h))
   obtain ⟨eComp⟩ := derivedHomCompIso.{u, v} f (IsLocalRing.residue B)
   let uB := uT ≫ (eComp.app K).inv
@@ -200,5 +170,3 @@ theorem isNormalizedDualizingComplex_derivedHom
   exact ⟨eB ≪≫ shiftZero ℤ _⟩
 
 end Dualizing
-
-end

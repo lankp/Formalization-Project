@@ -2,32 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DualShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.PropertyI
+public import Preliminaries.DifferentialGradedAlgebra.Module.Shift
 
-/-! # Shifting the graded dual of a direct sum of shifts of the algebra
+/-!
+# Shifts of products of shifts of the dual
 
-Let `(A, d)` be a differential graded algebra. `DifferentialGraded.LeftModule.directSumShifts`
-is the left differential graded `A`-module `⨁ᵢ A[jᵢ]`, and
-`DifferentialGradedModule.productDualShifts` is the product `∏ᵢ A^∨[kᵢ]` of shifts of the graded
-dual of `A`, presented as the graded dual `(⨁ᵢ A[-kᵢ])^∨`.
-
-Reindexing the shifts of `⨁ᵢ A[jᵢ]` by a constant `e` changes neither its underlying module nor
-its differential — only its grading, by `(⨁ᵢ A[jᵢ + e])^n = (⨁ᵢ A[jᵢ])^{n+e}`. On the graded
-dual this is exactly a shift, and this file proves it:
-
-`(⨁ᵢ A[jᵢ + e])^∨ ≅ ((⨁ᵢ A[jᵢ])^∨)[-e]`, hence `∏ᵢ A^∨[kᵢ + c] ≅ (∏ᵢ A^∨[kᵢ])[c]`.
-
-The second form is the identification called `dualShift_iso` in the implementation notes of
-`library/Preliminaries/DifferentialGradedAlgebra/Module/PropertyI.lean` and left unproved there. It
-is
-what recognises a *shift* of a product of shifts of `A^∨` as again a product of shifts of
-`A^∨` — needed, for instance, to present the graded pieces of the filtration of Tag 09KU, which
-are shifts `I''ᵢ[-i]` of such products, in the form the field
-`DifferentialGradedModule.PropertyIFiltration.quotientMap` demands.
+`(⨁ᵢ A[jᵢ + e])^∨ ≅ ((⨁ᵢ A[jᵢ])^∨)[-e]`, and hence `∏ᵢ A^∨[kᵢ + c] ≅ (∏ᵢ A^∨[kᵢ])[c]`.
 
 ## Main definitions
 
@@ -37,40 +22,6 @@ are shifts `I''ᵢ[-i]` of such products, in the form the field
   `(⨁ᵢ A[jᵢ + e])^∨ ≅ ((⨁ᵢ A[jᵢ])^∨)[-e]`.
 * `DifferentialGradedModule.productDualShiftsShiftIso`: the isomorphism
   `∏ᵢ A^∨[kᵢ + c] ≅ (∏ᵢ A^∨[kᵢ])[c]`.
-
-## Main results
-
-* `DifferentialGraded.LeftModule.directSumShifts_grading_congr`: reindexing the shifts by `e`
-  reindexes the grading by `e`.
-* `DifferentialGraded.LeftModule.dualPiece_directSumShifts_congr` and
-  `DifferentialGraded.LeftModule.dualCarrier_directSumShifts_congr`: the graded pieces of the
-  dual are reindexed by `-e`, while the carrier of the dual does not change at all.
-* `DifferentialGraded.LeftModule.signedDifferential_directSumShifts_congr` and
-  `DifferentialGraded.LeftModule.dualD0_directSumShifts_congr`: the signed differential, and
-  with it the differential of the dual, picks up the sign `(-1)^e`.
-
-## Implementation notes
-
-*Where the two halves of a shift come from.* The graded dual reads the grading twice. Once to
-cut out the characters supported in a single degree, which is where the reindexing of
-`dualPiece` shows up; and once through the parity operator inside
-`DifferentialGraded.LeftModule.signedDifferential`, which is where the sign `(-1)^e` comes from.
-Those are precisely the grading and the sign of a shift, which is why the two modules are
-isomorphic. They are not *equal*: their carriers are subtypes of the same character module cut
-out by two submodules that are only propositionally equal, so the comparison has to be written
-down as a map.
-
-*Why no structure field below is proved by `rfl`.* The map is the identity on underlying
-characters, so every field is `rfl` in principle. In practice the kernel does not survive it:
-unfolding `DifferentialGraded.LeftModule.dualChar` at a *concrete* `directSumShifts` forces the
-whole `DifferentialGraded.LeftModule.dual` structure — including the chosen direct-sum
-decomposition of the shifted grading — through `whnf`, and a one-line `rfl` of this shape
-exhausts the kernel's budget (while the same term with the projection spelled as a
-bare `Subtype.val` checks in a second). The fix is the standard one: every step is a *lemma*
-stated at a generic left module, where no such term can appear, applied here. `dualChar_dualOf`,
-`dualChar_add`, `dualChar_smul`, `dualChar_d` already exist for this purpose;
-`DifferentialGraded.LeftModule.dualChar_zsmul` and
-`DifferentialGraded.LeftModule.dualChar_shift_d` are added below for the same reason.
 
 ## References
 
@@ -101,11 +52,6 @@ namespace DifferentialGraded.LeftModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 
-/-! ### Two facts about the graded dual, stated generically
-
-These are the generic lemmas the construction below needs in place of `rfl`; see the
-implementation notes. -/
-
 /-- A `ℤ`-multiple of a point of the graded dual, read on underlying characters. -/
 theorem dualChar_zsmul {M : LeftModule A} (c : ℤ) (x : (dual M).M) :
     dualChar (c • x) = c • dualChar x := rfl
@@ -128,47 +74,42 @@ theorem mem_shift_dual_grading {M : LeftModule A} {c n : ℤ}
 
 /-! ### Reindexing the shifts of `⨁ᵢ A[jᵢ]` -/
 
-variable {ι : Type u} [DecidableEq ι] {j j' : ι → ℤ} {e : ℤ}
+variable {ι : Type u} {j j' : ι → ℤ} {e : ℤ}
 
-/-- **Reindexing the shifts of `⨁ᵢ A[jᵢ]` by a constant reindexes its grading.** If
-`jᵢ' = jᵢ + e` for every `i`, then `(⨁ᵢ A[jᵢ'])^n = (⨁ᵢ A[jᵢ])^{n+e}`. -/
+/-- If `jᵢ' = jᵢ + e` for all `i`, then `(⨁ᵢ A[jᵢ'])^n = (⨁ᵢ A[jᵢ])^{n+e}`. -/
 theorem directSumShifts_grading_congr (hj : ∀ i, j' i = j i + e) (n : ℤ) :
     (directSumShifts A j').grading n = (directSumShifts A j).grading (n + e) := by
-  refine Submodule.ext fun x => ?_
+  refine Submodule.ext fun x ↦ ?_
   rw [mem_directSumShifts_grading, mem_directSumShifts_grading]
-  refine forall_congr' fun i => ?_
+  refine forall_congr' fun i ↦ ?_
   rw [hj i, show n + (j i + e) = n + e + j i from by ring]
 
-omit [DecidableEq ι] in
 /-- The reindexed hypothesis, read from the other side: `jᵢ = jᵢ' + (-e)`. -/
 theorem directSumShifts_congr_symm (hj : ∀ i, j' i = j i + e) : ∀ i, j i = j' i + -e :=
-  fun i => by rw [hj i]; ring
+  fun i ↦ by rw [hj i]; ring
 
-/-- The differential of `⨁ᵢ A[jᵢ]` does not depend on the shifts: it is the componentwise `d_A`
-for every choice of `j`. -/
+/-- The differential of `⨁ᵢ A[jᵢ]` does not depend on the shifts. -/
 theorem directSumShifts_d_congr (x : (directSumShifts A j').M) :
     (directSumShifts A j').d x = (directSumShifts A j).d x := rfl
 
-/-- **Reindexing the shifts multiplies the parity operator by `(-1)^e`.** A point homogeneous of
-degree `n` for `j'` is homogeneous of degree `n + e` for `j`, and the two signs differ by
+/-- If `jᵢ' = jᵢ + e` for all `i`, the parity operators of `⨁ᵢ A[jᵢ']` and `⨁ᵢ A[jᵢ]` differ by
 `(-1)^e`. -/
 theorem parity_directSumShifts_congr (hj : ∀ i, j' i = j i + e)
     (x : (directSumShifts A j').M) :
     DirectSum.parity (directSumShifts A j').grading x
       = (e.negOnePow : ℤ) • DirectSum.parity (directSumShifts A j).grading x := by
   refine induction_homogeneous (M := directSumShifts A j')
-    (p := fun y => DirectSum.parity (directSumShifts A j').grading y
+    (p := fun y ↦ DirectSum.parity (directSumShifts A j').grading y
       = (e.negOnePow : ℤ) • DirectSum.parity (directSumShifts A j).grading y) x
-    (fun n y hy => ?_) (by simp) (fun y z hy hz => by
+    (fun n y hy ↦ ?_) (by simp) (fun y z hy hz ↦ by
       simp only [map_add, hy, hz, smul_add])
   have hy' : y ∈ (directSumShifts A j).grading (n + e) := by
     rw [← directSumShifts_grading_congr hj]; exact hy
   rw [DirectSum.parity_apply_of_mem _ hy, DirectSum.parity_apply_of_mem _ hy', smul_smul,
     ← Units.val_mul, Int.negOnePow_mul_negOnePow_add]
 
-/-- **Reindexing the shifts multiplies the signed differential by `(-1)^e`.** This is the
-operator whose `ℚ/ℤ`-dual is the differential of the graded dual, so it is the source of the
-sign of a shift on the dual side. -/
+/-- If `jᵢ' = jᵢ + e` for all `i`, the signed differentials of `⨁ᵢ A[jᵢ']` and `⨁ᵢ A[jᵢ]` differ by
+`(-1)^e`. -/
 theorem signedDifferential_directSumShifts_congr (hj : ∀ i, j' i = j i + e)
     (x : (directSumShifts A j').M) :
     signedDifferential (directSumShifts A j') x
@@ -176,36 +117,33 @@ theorem signedDifferential_directSumShifts_congr (hj : ∀ i, j' i = j i + e)
   rw [signedDifferential, signedDifferential, LinearMap.comp_apply, LinearMap.comp_apply,
     parity_directSumShifts_congr hj, map_zsmul, directSumShifts_d_congr (j' := j') (j := j)]
 
-/-- **Reindexing the shifts reindexes the graded pieces of the dual in the opposite
-direction.** A character of `⨁ᵢ A[jᵢ']` supported in degree `n` is a character of `⨁ᵢ A[jᵢ]`
-supported in degree `n - e`. -/
+/-- If `jᵢ' = jᵢ + e` for all `i`, the characters of `⨁ᵢ A[jᵢ']` of degree `n` are those of
+`⨁ᵢ A[jᵢ]` of degree `n - e`. -/
 theorem dualPiece_directSumShifts_congr (hj : ∀ i, j' i = j i + e) (n : ℤ) :
     dualPiece (directSumShifts A j') n = dualPiece (directSumShifts A j) (n - e) := by
-  refine Submodule.ext fun l => ?_
+  refine Submodule.ext fun l ↦ ?_
   rw [mem_dualPiece, mem_dualPiece]
   constructor
   · intro h m hm x hx
-    refine h (m - e) (by omega) x ?_
+    refine h (m - e) (by lia) x ?_
     rwa [directSumShifts_grading_congr hj, show m - e + e = m by ring]
   · intro h m hm x hx
     rw [directSumShifts_grading_congr hj] at hx
-    exact h (m + e) (by omega) x hx
+    exact h (m + e) (by lia) x hx
 
 /-- The characters supported in single degrees of `⨁ᵢ A[jᵢ']` are sums of such for `⨁ᵢ A[jᵢ]`. -/
 private theorem dualCarrier_directSumShifts_le (hj : ∀ i, j' i = j i + e) :
     dualCarrier (directSumShifts A j') ≤ dualCarrier (directSumShifts A j) :=
-  iSup_le fun n => le_iSup_of_le (n - e) (dualPiece_directSumShifts_congr hj n).le
+  iSup_le fun n ↦ le_iSup_of_le (n - e) (dualPiece_directSumShifts_congr hj n).le
 
-/-- **Reindexing the shifts does not change the carrier of the dual.** The graded pieces are
-only relabelled, so their supremum — the characters that are sums of homogeneous ones — is the
-same submodule of `CharacterModule (⨁ᵢ A)`. -/
+/-- The dual of `⨁ᵢ A[jᵢ]` as a set of characters does not change if all `jᵢ` change by the same
+number. -/
 theorem dualCarrier_directSumShifts_congr (hj : ∀ i, j' i = j i + e) :
     dualCarrier (directSumShifts A j') = dualCarrier (directSumShifts A j) :=
   le_antisymm (dualCarrier_directSumShifts_le hj)
     (dualCarrier_directSumShifts_le (directSumShifts_congr_symm hj))
 
-/-- **Reindexing the shifts multiplies the differential of the dual by `(-1)^e`**, that
-differential being precomposition with the signed differential. -/
+/-- If `jᵢ' = jᵢ + e` for all `i`, the differentials of the duals differ by `(-1)^e`. -/
 theorem dualD0_directSumShifts_congr (hj : ∀ i, j' i = j i + e)
     (l : CharacterModule (directSumShifts A j').M) :
     dualD0 (directSumShifts A j') l = (e.negOnePow : ℤ) • dualD0 (directSumShifts A j) l := by
@@ -215,9 +153,7 @@ theorem dualD0_directSumShifts_congr (hj : ∀ i, j' i = j i + e)
 
 /-! ### The comparison isomorphism -/
 
-/-- **The point of `(⨁ᵢ A[jᵢ])^∨` carrying the same character as a given point of
-`(⨁ᵢ A[jᵢ'])^∨`.** The two carriers are cut out of the same character module by the same
-submodule, by `DifferentialGraded.LeftModule.dualCarrier_directSumShifts_congr`. -/
+/-- The element of `(⨁ᵢ A[jᵢ])^∨` with the same character as an element of `(⨁ᵢ A[jᵢ'])^∨`. -/
 def dualShiftTransport (hj : ∀ i, j' i = j i + e) (x : (dual (directSumShifts A j')).M) :
     (dual (directSumShifts A j)).M :=
   dualOf (M := directSumShifts A j) (dualChar (M := directSumShifts A j') x)
@@ -248,7 +184,7 @@ def dualShiftTransportLinear (hj : ∀ i, j' i = j i + e) :
     (x : (dual (directSumShifts A j')).M) :
     dualShiftTransportLinear hj x = dualShiftTransport hj x := rfl
 
-/-- **`(⨁ᵢ A[jᵢ + e])^∨ ⟶ ((⨁ᵢ A[jᵢ])^∨)[-e]`**, the identity on underlying characters. -/
+/-- The homomorphism `(⨁ᵢ A[jᵢ + e])^∨ ⟶ ((⨁ᵢ A[jᵢ])^∨)[-e]` that is the identity on characters. -/
 def dualShiftTransportHom (hj : ∀ i, j' i = j i + e) :
     dual (directSumShifts A j') ⟶ DifferentialGradedModule.shift (dual (directSumShifts A j))
       (-e) where
@@ -265,13 +201,13 @@ def dualShiftTransportHom (hj : ∀ i, j' i = j i + e) :
       show n + -e = n - e from by ring, ← dualPiece_directSumShifts_congr hj]
     exact mem_dual_grading.mp hx
   map_d := by
-    refine LinearMap.ext fun x => dualChar_injective (M := directSumShifts A j) ?_
+    refine LinearMap.ext fun x ↦ dualChar_injective (M := directSumShifts A j) ?_
     rw [LinearMap.comp_apply, LinearMap.comp_apply, dualShiftTransportLinear_apply,
       dualChar_dualShiftTransport, dualChar_d, dualD0_directSumShifts_congr hj,
       dualChar_shift_d, dualShiftTransportLinear_apply, dualChar_dualShiftTransport,
       Int.negOnePow_neg]
 
-/-- **`((⨁ᵢ A[jᵢ])^∨)[-e] ⟶ (⨁ᵢ A[jᵢ + e])^∨`**, the identity on underlying characters. -/
+/-- The homomorphism `((⨁ᵢ A[jᵢ])^∨)[-e] ⟶ (⨁ᵢ A[jᵢ + e])^∨` that is the identity on characters. -/
 def dualShiftTransportInvHom (hj : ∀ i, j' i = j i + e) :
     DifferentialGradedModule.shift (dual (directSumShifts A j)) (-e) ⟶
       dual (directSumShifts A j') where
@@ -289,26 +225,24 @@ def dualShiftTransportInvHom (hj : ∀ i, j' i = j i + e) :
       dualPiece_directSumShifts_congr hj, show n - e = n + -e from by ring]
     exact mem_shift_dual_grading.mp hx
   map_d := by
-    refine LinearMap.ext fun x => dualChar_injective (M := directSumShifts A j') ?_
+    refine LinearMap.ext fun x ↦ dualChar_injective (M := directSumShifts A j') ?_
     rw [LinearMap.comp_apply, LinearMap.comp_apply, dualShiftTransportLinear_apply,
       dualChar_dualShiftTransport, dualChar_shift_d, dualChar_d,
       dualD0_directSumShifts_congr hj, dualShiftTransportLinear_apply,
       dualChar_dualShiftTransport, Int.negOnePow_neg]
 
-/-- **The graded dual turns a reindexing of the shifts into a shift:**
-`(⨁ᵢ A[jᵢ + e])^∨ ≅ ((⨁ᵢ A[jᵢ])^∨)[-e]`. The isomorphism is the identity on underlying
-characters. -/
+/-- The isomorphism `(⨁ᵢ A[jᵢ + e])^∨ ≅ ((⨁ᵢ A[jᵢ])^∨)[-e]`. -/
 def dualDirectSumShiftsIso (hj : ∀ i, j' i = j i + e) :
     dual (directSumShifts A j') ≅
       DifferentialGradedModule.shift (dual (directSumShifts A j)) (-e) where
   hom := dualShiftTransportHom hj
   inv := dualShiftTransportInvHom hj
-  hom_inv_id := DifferentialGradedModule.Hom.ext (LinearMap.ext fun x =>
+  hom_inv_id := DifferentialGradedModule.Hom.ext (LinearMap.ext fun x ↦
     dualChar_injective (M := directSumShifts A j') (by
       rw [DifferentialGradedModule.Hom.comp_toFun_apply]
       exact (dualChar_dualShiftTransport (directSumShifts_congr_symm hj)
           (dualShiftTransport hj x)).trans (dualChar_dualShiftTransport hj x)))
-  inv_hom_id := DifferentialGradedModule.Hom.ext (LinearMap.ext fun x =>
+  inv_hom_id := DifferentialGradedModule.Hom.ext (LinearMap.ext fun x ↦
     dualChar_injective (M := directSumShifts A j) (by
       rw [DifferentialGradedModule.Hom.comp_toFun_apply]
       exact (dualChar_dualShiftTransport hj
@@ -323,16 +257,12 @@ open DifferentialGraded.LeftModule
 
 variable {R : Type u} [CommRing R]
 
-/-- **A shift of a product of shifts of `A^∨` is again a product of shifts of `A^∨`:**
-`∏ᵢ A^∨[kᵢ + c] ≅ (∏ᵢ A^∨[kᵢ])[c]`. This is the identification `dualShift_iso` named in the
-implementation notes of `library/Preliminaries/DifferentialGradedAlgebra/Module/PropertyI.lean`, and
-it
-is the identity on underlying characters. -/
-def productDualShiftsShiftIso (A : DifferentialGradedAlgebra R) {ι : Type u} [DecidableEq ι]
+/-- The isomorphism `∏ᵢ A^∨[kᵢ + c] ≅ (∏ᵢ A^∨[kᵢ])[c]`. -/
+def productDualShiftsShiftIso (A : DifferentialGradedAlgebra R) {ι : Type u}
     (k : ι → ℤ) (c : ℤ) :
-    productDualShifts A (fun i => k i + c) ≅ shift (productDualShifts A k) c :=
-  dualDirectSumShiftsIso (A := A) (j := fun i => -k i) (j' := fun i => -(k i + c)) (e := -c)
-      (fun _ => by ring) ≪≫
+    productDualShifts A (fun i ↦ k i + c) ≅ shift (productDualShifts A k) c :=
+  dualDirectSumShiftsIso (A := A) (j := fun i ↦ -k i) (j' := fun i ↦ -(k i + c)) (e := -c)
+      (fun _ ↦ by ring) ≪≫
     eqToIso (congrArg (shift (productDualShifts A k)) (neg_neg c))
 
 end DifferentialGradedModule

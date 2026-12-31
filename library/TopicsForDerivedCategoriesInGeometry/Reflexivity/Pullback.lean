@@ -113,6 +113,7 @@ theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
   rw [transpose, Adjunction.homEquiv_naturality_left_symm, Functor.flip_obj_map, ← transpose,
     transpose_sheafHomPullbackMap]
   have h1 := Mates.pullTensorIso_naturality_left f φ K
+  rw [← pullTensorIso_hom, ← pullTensorIso_hom] at h1
   have h2 : ((tensor Y).map ((pull f).map φ)).app ((pull f).obj K) ≫
       (pullTensorIso f (sheafHomObj K L) K).inv =
       (pullTensorIso f M K).inv ≫ (pull f).map (((tensor X).map φ).app K) := by
@@ -125,8 +126,11 @@ theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`). -/
 theorem map_braid_hom_comp_pullTensor_hom (f : Y ⟶ X) (K L : D B S hS X) :
     (pull f).map (braid K L).hom ≫ (pullTensorIso f L K).hom =
-      (pullTensorIso f K L).hom ≫ (braid ((pull f).obj K) ((pull f).obj L)).hom :=
-  smallEtaleDerivedPullbackTensorIso_braiding f K L
+      (pullTensorIso f K L).hom ≫ (braid ((pull f).obj K) ((pull f).obj L)).hom := by
+  have h := smallEtaleDerivedPullbackTensorIso_braiding f K L
+  rw [← tensorBraiding_hom_app_app, ← tensorBraiding_hom_app_app, ← pullTensorIso_hom,
+    ← pullTensorIso_hom] at h
+  exact h
 
 /-- **The canonical morphism commutes with derived pullback**: for `f : Y ⟶ X` and `E, A ∈ D(X)`,
 `Lf^*δ_E ≫ ρ_f(R𝓗om(E, A), A) = δ_{Lf^*E} ≫ R𝓗om(ρ_f(E, A), Lf^*A)`. -/

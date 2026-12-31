@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
-public import Mathlib.CategoryTheory.Subobject.Basic
 
 /-!
 # Groupoid schemes
@@ -21,26 +20,6 @@ axioms on generalized points.
 ## Main definitions
 
 * `DCAG.Groupoids.GroupoidScheme` is a groupoid object in schemes over a fixed scheme.
-
-## Implementation notes
-
-The source presents a groupoid scheme as the quintuple consisting of its objects, arrows,
-source, target and composition, subject to being a groupoid after evaluation on every test
-scheme. Its identity and inverse maps are then unique, and are bundled here as data; the
-displayed axioms are the internal form of the pointwise groupoid axioms. Associativity and
-preservation of composition are stated on generalized points, which avoids choosing a
-particular model for the object of composable triples.
-
-Invariance of a closed subscheme is an equality of scheme-theoretic inverse images rather
-than only a condition on points; `Scheme.IdealSheafData.comap` is Mathlib's scheme-theoretic
-inverse image of a closed subscheme.
-
-Invariance of a monomorphism is the same kind of condition read in the subobject poset of the
-arrow scheme: equality there of the two pullbacks says exactly that they are isomorphic over
-the arrow scheme, which is equality of subschemes of it. The monomorphism is not asked to be
-an immersion, and a subobject of the object scheme is tested by
-`DCAG.Groupoids.IsInvariantMonomorphism` applied to its
-`CategoryTheory.Subobject.arrow`.
 
 ## References
 

@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 public import Preliminaries.Tags.Attribute

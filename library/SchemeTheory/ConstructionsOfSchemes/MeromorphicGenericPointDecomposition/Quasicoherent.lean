@@ -2,31 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import SchemeTheory.Descent.FpqcQuasicoherent
+public import SchemeTheory.Divisors.GenericPointSheaf.ProductSections
 public import SchemeTheory.Divisors.AssociatedPoints.Reduced
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import SchemeTheory.Descent.QuasiCoherent.Effective
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.GenericPointSheaf.Sections
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Comparison
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Basic
 
 /-!
 # Restriction of a product of modules to an open subscheme
 
-Restriction along an open immersion is objectwise, so it commutes with products of
-`𝒪_X`-modules: the comparison map out of the restriction of a product is an isomorphism, because
-on sections both sides are the families of sections of the factors over the image open.
-
-A product may equally be taken over the subtype of those indices whose factors admit more than
-one morphism into them: the factors discarded admit a unique morphism from any object, so the
-projections to them carry no information.
-
-Also recorded here: at a generic point `η` of an irreducible component the canonical morphism
-`j_η : Spec 𝒪_{X, η} ⟶ X` is an affine morphism, the preimage of an open set being everything
-when it contains `η` and empty otherwise.
+Restriction along an open immersion commutes with products of `𝒪_X`-modules. A product does not
+change when factors are left out to which every object has exactly one morphism. At a generic point
+`η` of an irreducible component the morphism `Spec 𝒪_{X, η} ⟶ X` is affine.
 -/
 
 @[expose] public section
@@ -39,9 +51,9 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- The canonical morphism from the spectrum of the local ring at a generic point of an
-irreducible component is an affine morphism: the preimage of an open set is everything if the
-generic point lies in it, and empty otherwise. -/
+/-- The canonical morphism from the spectrum of the local ring at a generic point of an irreducible
+component is an affine morphism: the inverse image of an open set is everything if the generic point
+lies in it, and empty otherwise. -/
 instance isAffineHom_fromSpecStalk_of_mem_genericPoints (η : genericPoints X) :
     IsAffineHom (X.fromSpecStalk η.1) :=
   DCAG.AlgebraicGeometry.MeromorphicQuasicoherent.isAffineHom_fromSpecStalk η.2
@@ -74,9 +86,7 @@ lemma modulesSectionsPiEquiv_restrictPiComparison {Y : Scheme.{u}} (f : Y ⟶ X)
       (Pi.lift_comp_π (fun i ↦ (Scheme.Modules.restrictFunctor f).map (Pi.π N i)) i)
   exact ConcreteCategory.congr_hom h x
 
-/-- Restriction to an open subscheme commutes with products: the comparison map is an
-isomorphism, because on sections both sides are the families of sections of the factors over
-the image open. -/
+/-- Restriction to an open subscheme commutes with products. -/
 lemma isIso_restrictPiComparison {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
     {ι : Type u} (N : ι → X.Modules) : IsIso (restrictPiComparison f N) := by
   rw [Scheme.Modules.Hom.isIso_iff_isIso_app]
@@ -99,9 +109,8 @@ noncomputable def restrictPiIso {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion 
 
 /-! ### Discarding the factors with no sections -/
 
-/-- A product may be taken over the subtype of indices whose factors admit more than one
-morphism into them: the factors discarded admit a unique morphism from anything, so the
-projections to them carry no information. -/
+/-- A product is the product over the indices outside a set of factors that have exactly one
+morphism from every object. -/
 noncomputable def piSubtypeIsoOfSubsingletonHom {C : Type*} [Category C] [HasZeroMorphisms C]
     {ι : Type*} (P : ι → C) (p : ι → Prop) [HasProductsOfShape ι C]
     [HasProductsOfShape {i // p i} C]

@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartDerivedSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeChartSections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Coherence
@@ -83,8 +94,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
@@ -182,12 +191,11 @@ theorem isBoundedPseudoCoherent_sheafHomObj_of_isBoundedAbove
     (hb : DerivedCategoryB.IsBoundedAbove (sheafHomObj E A)) :
     IsBoundedPseudoCoherent (sheafHomObj E A) := by
   obtain ⟨d, hd⟩ := hE.dbqc.1.2
-  obtain ⟨b, hb'⟩ := hA.1.1.1
+  obtain ⟨b, hb'⟩ := hA.dbqc.1.1
   have hEd : E.IsLE d := (DerivedCategory.isLE_iff E d).2 hd
   have hAb : A.IsGE b := (DerivedCategory.isGE_iff A b).2 hb'
-  have hAc := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS X.1 X.2
-    B.contains_terminal hX
-    A fun n ↦ hA.1.2 n).1 hA.2).2
+  have hAc := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS X.1 X.2 hX
+    A fun n ↦ hA.dqc n).1 hA.isPseudoCoherent).2
   have := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
   have hge : DerivedCategory.IsGE (sheafHomObj E A) (b - d) :=
     @DerivedCategory.TStructure.t.isGE_of_iso _ _ _ _ _ _ _ _ _
@@ -247,7 +255,7 @@ theorem isDerivedReflexive_yonedaSpace_iff
     sheafHomObj_mem_Dqc_of_isPseudoCoherent hEb.isPseudoCoherent ⟨hA.dbqc.1.1, hA.dqc⟩
   have hcoh :=
     ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS _
-      (AlgebraicGeometry.yonedaSpace B S hS U).2 B.contains_terminal hU (sheafHomObj E A) hFqc).1
+      (AlgebraicGeometry.yonedaSpace B S hS U).2 hU (sheafHomObj E A) hFqc).1
         hDb.isPseudoCoherent).2
   have hP : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor _ n).obj (sheafHomObj E A)).IsQuasicoherentOnSite ∧
@@ -272,7 +280,7 @@ theorem isNoetherianSpace_of_isEtale {Y : AlgebraicSpaces B S hS}
     (hqc : IsQuasiCompact B S hS s.hom) (hqs : IsQuasiSeparated B S hS s.hom) :
     AlgebraicSpace.IsNoetherianSpace Y :=
   ⟨isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hX.1 s.hom hqc,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y.2 hX.2.1 hqs,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS Y.2 hX.2.1 hqs,
     isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y.2 X.2 s.hom
       (isLocallyOfFiniteType_of_isEtale' B S hS s.hom hs) hX.2.2⟩
 
@@ -314,11 +322,11 @@ theorem exists_qcqs_etale_chart
         IsQuasiSeparated B S hS s.hom := by
   obtain ⟨U, s, hU, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X hX.1
   exact ⟨U, s, hs, hsurj,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hX.2.1
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hX.2.1
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU) s.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
       (isAlgebraicSpace_yoneda B S hS U)
-      (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal U hU) s.hom⟩
+      (isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS U hU) s.hom⟩
 
 variable (B S hS) in
 /-- **Lemma 8.3, (2) ⇒ (1)** (`lem:derived_reflexive_by_covers`): for `X` Noetherian,
@@ -342,7 +350,7 @@ theorem isDerivedReflexive_of_nonempty_iso_bidual
   obtain ⟨U, s, hs, hsurj, hqc, hqs⟩ := exists_qcqs_etale_chart hX
   exact isDerivedReflexive_of_pull s hs hsurj hEqc ⟨hA.dbqc.1.1, hA.dqc⟩ hEb hDb
     (isDerivedReflexive_pull_of_nonempty_iso_bidual hX
-      ⟨⟨hEb.isBounded, fun n ↦ hEqc n⟩, hEb.isPseudoCoherent⟩ hA hDb hα s hs hqc hqs)
+      (dbCoh_iff.2 ⟨⟨hEb.isBounded, fun n ↦ hEqc n⟩, hEb.isPseudoCoherent⟩) hA hDb hα s hs hqc hqs)
 
 /-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), all four conditions: for `X` Noetherian and
 `E, A ∈ D^b_coh(X)` with `E`, `R𝓗om(E, A)` bounded pseudo-coherent, the following are equivalent:

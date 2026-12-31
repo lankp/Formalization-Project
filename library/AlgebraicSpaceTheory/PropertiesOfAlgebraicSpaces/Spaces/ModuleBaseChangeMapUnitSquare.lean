@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleBaseChangeMapUnitSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleEtaleBaseChangeUnitSquare
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Pushouts.FormalGlueingModulesFlatBaseChange
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # The unit square of the base change map of modules on algebraic spaces
 
 For a commutative square `i ≫ f = f' ≫ g` of algebraic spaces, the base change map
 `AlgebraicGeometry.Space.moduleBaseChangeMap` is the mate of the comparison of the two composite
-direct images.  This file records the square it makes with the two **units** of the adjunctions
-of the horizontal morphisms, `CategoryTheory.unit_mateEquiv_symm` at those adjunctions.
+direct images.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.unit_comp_modulePushforward_map_moduleBaseChangeMap`: the direct image
-  along `f` of the unit along `i`, followed by the comparison of the two composite direct images,
-  is the unit along `g` followed by the direct image along `g` of the base change map.
-
-## Implementation notes
-
-Reading the mate backwards through the units needs no counit of
-`AlgebraicGeometry.Space.modulePullbackAdjunction`: the identity holds for every commutative
-square with nothing assumed, and it determines the map, a morphism out of a value of a left
-adjoint being determined by its adjunct.  A chartwise reading of the base change map therefore
-goes through it, since the unit of `AlgebraicGeometry.Space.modulePullbackAdjunction` is computed
-on the sections over an étale chart — it is `AlgebraicGeometry.Space.modulePullbackChartSection`
-— and the counit is not.
+  along `f` of the unit along `i`, followed by the comparison of the two composite direct images, is
+  the unit along `g` followed by the direct image along `g` of the base change map.
 -/
 
 @[expose] public noncomputable section
@@ -45,10 +39,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X X' Y Y' : AlgebraicSpaces B S hS} (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
 
-/-- `CategoryTheory.unit_mateEquiv_symm` with the 2-cell presented as a plain natural
-transformation between the two composites and with every component written out, so that an
-instantiation of it has nothing left to unify.  Without this intermediate the instantiation below
-exhausts the elaborator's recursion depth on the final match. -/
+/-- `CategoryTheory.unit_mateEquiv_symm` for a natural transformation between the two composites of
+right adjoints, in terms of components. -/
 private theorem unit_mate_of_natTrans {A₁ A₂ A₃ A₄ : Type*}
     [Category A₁] [Category A₂] [Category A₃] [Category A₄]
     {L₁ : A₁ ⥤ A₂} {R₁ : A₂ ⥤ A₁} {L₂ : A₃ ⥤ A₄} {R₂ : A₄ ⥤ A₃}
@@ -59,25 +51,9 @@ private theorem unit_mate_of_natTrans {A₁ A₂ A₃ A₄ : Type*}
         R₂.map (((mateEquiv adj₁ adj₂).symm (TwoSquare.mk R₁ H G R₂ ρ)).app c) :=
   unit_mateEquiv_symm adj₁ adj₂ (TwoSquare.mk R₁ H G R₂ ρ) c
 
-/-- **The unit square of the base change map itself**, for an arbitrary commutative square and
-with no counit anywhere: the direct image along `f` of the unit of the adjunction of `i`,
-followed by the comparison of the two composite direct images, is the unit of the adjunction of
-`g` followed by the direct image along `g` of
-`AlgebraicGeometry.Space.moduleBaseChangeMap`.
-
-Since a morphism out of a value of a left adjoint is determined by its adjunct, this pins the
-base change map down exactly as
-`AlgebraicGeometry.Space.moduleBaseChangeMap_adjoint_split` does, but through the *units* of the
-two adjunctions of the horizontal morphisms instead of the counit of the adjunction of `f`.
-That is what a chartwise reading of the base change map needs: this development computes the
-unit of `AlgebraicGeometry.Space.modulePullbackAdjunction` on the sections over an étale chart,
-as `AlgebraicGeometry.Space.modulePullbackChartSection`, and computes no counit of it.  So the
-counit computation that the implementation notes above record as unavailable is not needed to
-read the base change map backwards; only the units are.
-
-This is `CategoryTheory.unit_mateEquiv_symm` at the two adjunctions of the horizontal morphisms
-and at the 2-cell whose mate the base change map is, which is
-`AlgebraicGeometry.Space.modulePushforwardSquareComparison` on the nose. -/
+/-- For a commutative square `i ≫ f = f' ≫ g`, the direct image along `f` of the unit `K ⟶ i_*i^*K`
+followed by the comparison `f_*i_*i^*K ⟶ g_*f'_*i^*K` is the unit of `f_*K` along `g` followed by
+the direct image along `g` of the base change map. -/
 theorem unit_comp_modulePushforward_map_moduleBaseChangeMap (comm : i ≫ f = f' ≫ g)
     (K : Modules.{u, u} B S hS X.1 X.2) :
     (modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS i).unit.app K) ≫
@@ -97,5 +73,3 @@ theorem unit_comp_modulePushforward_map_moduleBaseChangeMap (comm : i ≫ f = f'
     (modulePushforwardSquareComparison B S hS i f' f g comm) K
 
 end AlgebraicGeometry.Space
-
-end

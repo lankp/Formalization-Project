@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteType/NoetherianSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,31 +12,10 @@ public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A scheme of finite type over a Noetherian scheme is Noetherian
+# Schemes finite over a locally Noetherian scheme
 
-If `f : X ⟶ S` is locally of finite type and `S` is locally Noetherian, then `X` is locally
-Noetherian; if moreover `f` is quasi-compact and `S` is Noetherian, then `X` is Noetherian.
-
-## Main results
-
-* `AlgebraicGeometry.isLocallyNoetherian_of_isFinite` and
-  `AlgebraicGeometry.isNoetherian_of_isFinite` — the two cases for a finite morphism.
-
-## Implementation notes
-
-The locally Noetherian case is Mathlib's
-`AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian`; it is restated below as
-`isLocallyNoetherian_of_locallyOfFiniteType` so that the Stacks attribute sits on a declaration
-of this library. Compactness of the source is the only thing the
-Noetherian case adds: `IsNoetherian` is `IsLocallyNoetherian` together with `CompactSpace`, and the
-latter comes from quasi-compactness of `f` over a compact target, by Mathlib's
-`AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace`. The Noetherian case, with `f`
-quasi-compact and locally of finite type (that is, of finite type) and `S` Noetherian, is
-`AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType`, stated and tagged in
-`library/SchemeTheory/MorphismsOfSchemes/SchemeTheoreticImage/Basic.lean`; it is not restated here.
-
-A finite morphism is locally of finite type (`AlgebraicGeometry.IsFinite`'s instance of
-`LocallyOfFiniteType`) and quasi-compact, so both cases apply to it with no further argument.
+* `AlgebraicGeometry.isLocallyNoetherian_of_isFinite`: the source of a finite morphism to a locally
+  Noetherian scheme is locally Noetherian.
 
 ## References
 

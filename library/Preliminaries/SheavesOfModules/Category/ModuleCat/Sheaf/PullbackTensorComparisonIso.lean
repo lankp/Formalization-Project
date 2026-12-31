@@ -2,121 +2,86 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackTensorComparisonIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import Mathlib.Topology.Sheaves.Skyscraper
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
 
 /-!
-# Stacks 01CD: the pullback comparison for tensor products is an isomorphism
+# The inverse image commutes with the tensor product
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces and `A`, `B` sheaves of
-`𝒪_Y`-modules.  `Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison`
-constructs the canonical comparison morphism
+## Main definitions
 
-`DCAG.RingedSpace.comparison f A B : f^*(A ⊗_{𝒪_Y} B) ⟶ f^*A ⊗_{𝒪_X} f^*B`,
-
-shows it is natural in both arguments, and reduces Stacks 01CD to invertibility of its
-components.  This file supplies that invertibility, so Stacks 01CD is unconditional.
+* `DCAG.RingedSpace.pullbackStalkEquiv`: the isomorphism `(f^* A)_x ≅ 𝒪_{X, x} ⊗ A_{f x}`.
+* `DCAG.RingedSpace.stalkComparisonEquiv`: the isomorphism `(f^*(A ⊗ B))_x ≅ (f^* A)_x ⊗ (f^* B)_x`.
+* `DCAG.RingedSpace.comparisonBifunctorIso`: the isomorphism `f^*(A ⊗ B) ≅ f^* A ⊗ f^* B`, natural
+  in `A` and `B`.
 
 ## Main results
 
-* `DCAG.RingedSpace.comparison_isIso`: the comparison morphism is an isomorphism.
-* `DCAG.RingedSpace.comparisonNatTrans_app_isIso`: the same as an instance for the
-  components of `DCAG.RingedSpace.comparisonNatTrans`, which is the hypothesis
-  `DCAG.RingedSpace.comparisonIso` and the Stacks 079U file were stated under.
-* `DCAG.RingedSpace.comparisonBifunctorIso`: `f^*(- ⊗ -) ≅ f^*(-) ⊗ f^*(-)` as an
-  isomorphism of bifunctors, with no hypotheses.
-
-## The argument
-
-Invertibility is checked on stalks.  Writing `R = 𝒪_{Y, f x}` and `S = 𝒪_{X, x}`, the two
-stalks are computed by results already in the tree:
-
-* `RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv` (Stacks 0098) gives
-  `(f^*A)_x ≃ S ⊗_R A_{f x}`, **together with its value on germs**: the germ of the
-  pullback-unit image of a section `s` goes to `1 ⊗ (germ of s)`.  That characterisation is
-  the whole reason the argument can be run: the pullback is an abstract left adjoint and
-  nothing else about its sections is available.
-* `DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` (Stacks 01CB) gives `(A ⊗ B)_y ≃
-  A_y ⊗_R B_y`, characterised
-  on germs of pure tensors.
-
-Composing those with `TensorProduct.AlgebraTensorModule.distribBaseChange` produces an
-`S`-linear equivalence `stalkComparisonEquiv` between the two stalks, and
-`comparison_stalkMapL_eq` identifies it with the stalk map of the comparison.  Both sides are
-`S`-linear maps out of a base change `S ⊗_R (A ⊗ B)_y`, so they agree as soon as they agree on
-the elements `1 ⊗ z`; and `(A ⊗ B)_y` is generated, as an abelian group, by the germs of pure
-tensors, so they agree as soon as they agree on `1 ⊗ (germ of a pure tensor)`.  There the
-comparison's own characterisation `comparison_homEquiv_unit_tmul` computes both.
-
-Finally `ExtensionByZeroModules.isIso_of_stalk_isIso` turns a stalkwise isomorphism of sheaves
-of modules into an isomorphism.
-
-## Implementation notes
-
-Every statement about stalks is written at the `DCAG.SheafOfModules.TensorStalkRingedSpace`
-  spelling of the structure
-sheaf, `structureSheafRing`, because that is where
-`DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule` — the `𝒪_{X,x}`-module structure on a
-  stalk that
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` is stated over — is found by instance
-  search.  With a
-sheaf of modules typed over `DCAG.RingedSpace.structureRingSheaf`, the goal
-`Module ↑(ringStalk X x) ↑(grpStalk X A.val x)` does **not** synthesize, because
-`(structureRingSheaf X).obj` reaches `DCAG.SheafOfModules.TensorStalkRingedSpace.O X` only
-  through `RingedSpace.sheaf`,
-which is not reducible, and instance search works at `instances` transparency.  The two
-spellings are `rfl`-equal (`structureSheafRing X =
-  structureRingSheaf X`), and
-`pullbackSheaf` and `comparisonAt` are reducible retypings across that equality, so the
-instances are found at the retyped spelling without any transparency option.
-
-Two structures must still be seated by hand, each by a `letI` naming the canonical term, never
-by a new instance:
-
-* the `Algebra` instance on the stalk rings, `(f.hom.stalkMap x).hom.toAlgebra`, which is not
-  an instance anywhere in the tree;
-* `DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule` on the stalk of a
-  `DCAG.SheafOfModules.Tensor.sheafTensor` value.  That value is typed over
-  `(DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, _⟩).obj` rather than over
-  `structureSheafRing X`, and `DCAG.SheafOfModules.Tensor.ringSheaf` is a plain `def`, so —
-  unlike `structureSheafRing`, which carries `@[instance_reducible]` — the two spellings are
-  not defeq at `instances` transparency and the `stalkModule` candidate is rejected during
-  unification.  `tensorStalkIso` and `tensorStalkIso_natural` carry the same `letI` in their
-  own statements for the same reason.  Since the bound value is term-identical to theirs, no
-  second module structure is created and the `letI` zeta-reduces, so the statements it appears
-  in are unchanged.
-
-For the same reason, `rw` cannot instantiate `pullbackStalkEquiv_germ` and
-`pullbackStalkEquiv_symm_one_tmul` at a `sheafTensor` value by matching: their sheaf argument
-is typed over `structureSheafRing`, which `rw`'s keyed matching cannot see through.  Those two
-rewrites are therefore given their arguments explicitly, which elaborates the retyping at
-default transparency and leaves a closed pattern to match.
-
-The tensor product is the native `DCAG.SheafOfModules.Tensor.sheafTensor`, and its map
-from the presheaf tensor is the unit of its sealed sheafification adjunction
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction`. The local-section construction
-`DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection` evaluates
-that unit, so no bridge between tensor constructions is needed.
-
-The module structures on the two stalks that
-`exists_modulePullbackStalkLinearEquiv` is stated over are Mathlib's, not Tag 01CB's.  They
-are equal (`DCAG.SheafOfModules.stalkModule_eq`) but not syntactically so, and
-`transportBaseChangeEquiv` carries the equivalence and its germ formula across that equality
-by `cases` on the equality of instances.  This is why `pullbackStalkEquiv` is defined rather
-than used directly.
+* `DCAG.RingedSpace.comparison_isIso`: the morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is an isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
 -/
 
 @[expose] public section
@@ -138,20 +103,18 @@ section Transport
 variable {R S T N : Type u} [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup T]
   [AddCommGroup N]
 
-/-- The type of a base-change linear equivalence `T ≃ₗ[S] S ⊗[R] N`, read as a function of the
-two module structures it mentions. -/
+/-- The type of the isomorphisms `T ≅ S ⊗ N` for two given structures of module. -/
 abbrev BaseChangeEquiv (iT : Module S T) (iN : Module R N) : Type u :=
   letI : Module S T := iT
   letI : Module R N := iN
   T ≃ₗ[S] S ⊗[R] N
 
-/-- Transport a base-change linear equivalence along equalities of the two module structures
-it is stated over. -/
+/-- An isomorphism `T ≅ S ⊗ N` along equalities of the structures of module. -/
 noncomputable def transportBaseChangeEquiv {iT jT : Module S T} {iN jN : Module R N}
     (hT : iT = jT) (hN : iN = jN) (e : BaseChangeEquiv iT iN) : BaseChangeEquiv jT jN := by
   cases hT; cases hN; exact e
 
-/-- The transported equivalence takes the same values `1 ⊗ n` as the original. -/
+/-- The isomorphism `transportBaseChangeEquiv` has the value `1 ⊗ n` where the given one has it. -/
 lemma transportBaseChangeEquiv_eq_one_tmul {iT jT : Module S T} {iN jN : Module R N}
     (hT : iT = jT) (hN : iN = jN) (e : BaseChangeEquiv iT iN) (t : T) (n : N)
     (h : e t = (letI := iN; (1 : S) ⊗ₜ[R] n)) :
@@ -168,11 +131,7 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 variable (A B : SheafOfModules.{u} (structureRingSheaf Y))
 
-/-- **The comparison morphism on sections.**  It carries the pullback-unit image of the
-sheafification-unit image of a pure tensor to the sheafification-unit image on `X` of the
-tensor of the two pullback-unit images.  This is the untransposed form of
-`DCAG.RingedSpace.comparison_homEquiv_unit_tmul`, and it is the only thing used about the
-comparison below. -/
+/-- The morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` sends `f^*(m ⊗ n)` to `f^* m ⊗ f^* n`. -/
 lemma comparison_pullbackUnit_unit_tmul (U : (Opens Y.carrier)ᵒᵖ) (a : A.val.obj U)
     (b : B.val.obj U) :
     Hom.app (comparison f A B).val ((opensMap f).op.obj U)
@@ -197,25 +156,14 @@ section PullbackStalk
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The pullback `f^*A`, retyped over
-  `structureSheafRing`.  This is a reducible
-retyping across the `rfl`-equality `structureSheafRing
-  X = structureRingSheaf X`,
-and its only purpose is that instance search then finds
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule` on its
-stalks. -/
+/-- The inverse image `f^* A`. -/
 noncomputable abbrev pullbackSheaf (A : SheafOfModules.{u} (structureSheafRing Y)) :
     SheafOfModules.{u} (structureSheafRing X) :=
   (pullbackFunctor f).obj A
 
 variable (A : SheafOfModules.{u} (structureSheafRing Y)) (x : X.carrier)
 
-/-- **Stacks 0098 at the Tag 01CB module structure.** The stalk of `f^*A` at `x` is the base
-change along the germ map of the stalk of `A` at `f x`.  This is
-`RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv`, transported from
-Mathlib's module structure on a stalk to
-`DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule`.
--/
+/-- The isomorphism `(f^* A)_x ≅ 𝒪_{X, x} ⊗ A_{f x}`. -/
 noncomputable def pullbackStalkEquiv :
     letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
       (f.hom.stalkMap x).hom.toAlgebra
@@ -228,8 +176,7 @@ noncomputable def pullbackStalkEquiv :
     (DCAG.SheafOfModules.stalkModule_eq Y A.val (f.hom.base x)).symm
     (RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv f A x).choose
 
-/-- **The characterisation of `pullbackStalkEquiv`:** the germ of the pullback-unit image of a
-section `s` of `A` over `V` goes to `1 ⊗ (germ of s)`. -/
+/-- The isomorphism `pullbackStalkEquiv` sends the germ of `f^* s` to `1 ⊗ s_{f x}`. -/
 lemma pullbackStalkEquiv_germ (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
     (s : A.val.obj (op V)) :
     letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
@@ -245,7 +192,7 @@ lemma pullbackStalkEquiv_germ (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
     ((RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv f A x).choose_spec
       V hx s)
 
-/-- The inverse form of `pullbackStalkEquiv_germ`. -/
+/-- The inverse of `pullbackStalkEquiv` sends `1 ⊗ s_{f x}` to the germ of `f^* s`. -/
 lemma pullbackStalkEquiv_symm_one_tmul (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
     (s : A.val.obj (op V)) :
     letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
@@ -268,14 +215,7 @@ section StalkComparison
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   (A B : SheafOfModules.{u} (structureSheafRing Y)) (x : X.carrier)
 
-/-- **The stalkwise comparison equivalence.** Writing `R = 𝒪_{Y, f x}` and `S = 𝒪_{X, x}`, the
-two stalks of the comparison morphism are identified by
-
-`(f^*(A ⊗ B))_x ≃ S ⊗_R (A ⊗ B)_{f x} ≃ S ⊗_R (A_{f x} ⊗_R B_{f x})`
-`≃ (S ⊗_R A_{f x}) ⊗_S (S ⊗_R B_{f x}) ≃ (f^*A)_x ⊗_S (f^*B)_x ≃ (f^*A ⊗ f^*B)_x`,
-
-using Stacks 0098 twice, Stacks 01CB twice, and base change of a tensor product in the middle.
-`comparison_stalkMapL_eq` below says this is the stalk map of the comparison. -/
+/-- The isomorphism `(f^*(A ⊗ B))_x ≅ (f^* A)_x ⊗ (f^* B)_x`. -/
 noncomputable def stalkComparisonEquiv :
     letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
       (f.hom.stalkMap x).hom.toAlgebra
@@ -303,7 +243,7 @@ noncomputable def stalkComparisonEquiv :
             (pullbackStalkEquiv f B x).symm).trans
         (tensorStalkIso X x (pullbackSheaf f A) (pullbackSheaf f B)).symm))
 
-/-- `stalkComparisonEquiv` spelled out as the composite it is. -/
+/-- The isomorphism `stalkComparisonEquiv` as a composition. -/
 lemma stalkComparisonEquiv_apply
     (t : ↑(grpStalk X (pullbackSheaf f ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B)))).val x)) :
@@ -327,10 +267,8 @@ lemma stalkComparisonEquiv_apply
                 x t)))) :=
   rfl
 
-/-- **The characterisation of `stalkComparisonEquiv`:** on the germ of the pullback-unit image
-of the sheafification-unit image of a pure tensor `m ⊗ n`, it is the germ of the
-sheafification-unit image on `X` of the tensor of the two pullback-unit images — which is
-exactly what the comparison morphism does, by `comparison_pullbackUnit_unit_tmul`. -/
+/-- The isomorphism `stalkComparisonEquiv` sends the germ of `f^*(m ⊗ n)` to `f^* m ⊗ f^* n` on
+germs. -/
 lemma stalkComparisonEquiv_germ (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
     (m : A.val.obj (op V)) (n : B.val.obj (op V)) :
     stalkComparisonEquiv f A B x
@@ -362,10 +300,7 @@ lemma stalkComparisonEquiv_germ (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
     (tensorStalkIso_germ X x (pullbackSheaf f A) (pullbackSheaf f B) ((opensMap f).obj V) hx
       (pullbackUnit f A (op V) m) (pullbackUnit f B (op V) n)).symm
 
-/-- The Stacks 01CD comparison morphism, retyped over
-  `structureSheafRing` so
-that the stalk machinery of Tag 01CB applies to it.  A reducible retyping across the
-`rfl`-equality of the two spellings of the structure sheaf. -/
+/-- The morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B`. -/
 noncomputable abbrev comparisonAt :
     pullbackSheaf f ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B))) ⟶
@@ -374,7 +309,7 @@ noncomputable abbrev comparisonAt :
         f B))) :=
   comparison f A B
 
-/-- The stalk map of the comparison morphism, as an `𝒪_{X,x}`-linear map. -/
+/-- The homomorphism of stalks of `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B`. -/
 noncomputable abbrev comparisonStalkMap :
     letI := stalkModule X ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.presheaf, X.IsSheaf⟩).obj ((pullbackSheaf f A))).obj ((pullbackSheaf f B)))).val x
@@ -389,9 +324,7 @@ noncomputable abbrev comparisonStalkMap :
       B)))).val
     (comparisonAt f A B).val x
 
-/-- The stalk map of the comparison morphism on the germ of the pullback-unit image of the
-sheafification-unit image of a pure tensor.  This is
-`DCAG.SheafOfModules.stalkMapL_germ` fed by `comparison_pullbackUnit_unit_tmul`. -/
+/-- The homomorphism `comparisonStalkMap` on the germ of `f^*(m ⊗ n)`. -/
 lemma comparisonStalkMap_germ (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
     (m : A.val.obj (op V)) (n : B.val.obj (op V)) :
     comparisonStalkMap f A B x
@@ -407,7 +340,8 @@ lemma comparisonStalkMap_germ (V : Opens Y.carrier) (hx : f.hom.base x ∈ V)
         (toTensorSheafSection X (pullbackSheaf f A) (pullbackSheaf f B)
           (op ((opensMap f).obj V))
           (pullbackUnit f A (op V) m ⊗ₜ pullbackUnit f B (op V) n)) :=
-  (DCAG.SheafOfModules.stalkMapL_germ X (comparisonAt f A B).val x ((opensMap f).obj V) hx
+  (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL_germ X
+      (comparisonAt f A B).val x ((opensMap f).obj V) hx
       _).trans
     (congrArg
       (fun t ↦ grpGerm X ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -421,67 +355,15 @@ end StalkComparison
 
 section Ext
 
-/-- **Two `S`-linear maps out of a base change agree as soon as they agree on `1 ⊗ m`.**  The
-elements `1 ⊗ m` generate `S ⊗[R] M` as an `S`-module, since `a ⊗ m = a • (1 ⊗ m)`. -/
+/-- Two linear maps out of an extension of scalars are equal if they agree on the elements `1 ⊗ m`.
+-/
 lemma linearMap_ext_of_baseChange_generators {R S M N P : Type u} [CommRing R] [CommRing S]
     [Algebra R S] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module S N]
     [AddCommGroup P] [Module S P] (e : N ≃ₗ[S] S ⊗[R] M) (l r : N →ₗ[S] P)
     (h : ∀ m : M, l (e.symm ((1 : S) ⊗ₜ[R] m)) = r (e.symm ((1 : S) ⊗ₜ[R] m))) : l = r := by
-  refine LinearMap.ext fun z ↦ ?_
-  obtain ⟨t, rfl⟩ : ∃ t, e.symm t = z := ⟨e z, e.symm_apply_apply z⟩
-  induction t using TensorProduct.inductionOn with
-  | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
-  | tmul a m =>
-      have ht : (a ⊗ₜ[R] m : S ⊗[R] M) = a • ((1 : S) ⊗ₜ[R] m) := by
-        simpa only [smul_eq_mul, mul_one] using (TensorProduct.smul_tmul' a (1 : S) m).symm
-      simp only [ht, map_smul, h]
-
-/-- **Two additive maps out of the stalk of a tensor product agree as soon as they agree on the
-germs of pure tensors.**  By Stacks 01CB the stalk is `A_z ⊗ B_z`, which is generated by pure
-tensors of germs, and two germs can always be represented on a common open. -/
-lemma addHom_ext_of_tensor_germ {Z : RingedSpace.{u, u}}
-    (A B : SheafOfModules.{u} (structureSheafRing Z)) (z : Z.carrier) {P : Type u}
-    [AddCommGroup P]
-    (l r : ↑(grpStalk Z ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Z.presheaf, Z.IsSheaf⟩).obj (A)).obj (B))).val z) →+ P)
-    (h : ∀ (U : Opens Z.carrier) (hz : z ∈ U) (m : A.val.obj (op U)) (n : B.val.obj (op U)),
-      l (grpGerm Z ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Z.presheaf, Z.IsSheaf⟩).obj (A)).obj (B))).val z U hz
-          (toTensorSheafSection Z A B (op U) (m ⊗ₜ n))) =
-        r (grpGerm Z ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Z.presheaf, Z.IsSheaf⟩).obj (A)).obj (B))).val z U hz
-          (toTensorSheafSection Z A B (op U) (m ⊗ₜ n)))) : l = r := by
-  refine AddMonoidHom.ext fun t ↦ ?_
-  obtain ⟨w, rfl⟩ : ∃ w, (tensorStalkIso Z z A B).symm w = t :=
-    ⟨tensorStalkIso Z z A B t, (tensorStalkIso Z z A B).symm_apply_apply t⟩
-  induction w using TensorProduct.inductionOn with
-  | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
-  | tmul p q =>
-      obtain ⟨Up, hUp, sp, hsp⟩ := DCAG.SheafOfModules.exists_grpGerm_eq Z A.val z p
-      obtain ⟨Uq, hUq, sq, hsq⟩ := DCAG.SheafOfModules.exists_grpGerm_eq Z B.val z q
-      have hz : z ∈ Up ⊓ Uq := ⟨hUp, hUq⟩
-      have hgm : grpGerm Z A.val z (Up ⊓ Uq) hz
-          (A.val.map (homOfLE (inf_le_left : Up ⊓ Uq ≤ Up)).op sp) = p :=
-        (TopCat.Presheaf.germ_res_apply A.val.presheaf
-          (homOfLE (inf_le_left : Up ⊓ Uq ≤ Up)) z hz sp).trans hsp
-      have hgn : grpGerm Z B.val z (Up ⊓ Uq) hz
-          (B.val.map (homOfLE (inf_le_right : Up ⊓ Uq ≤ Uq)).op sq) = q :=
-        (TopCat.Presheaf.germ_res_apply B.val.presheaf
-          (homOfLE (inf_le_right : Up ⊓ Uq ≤ Uq)) z hz sq).trans hsq
-      have hsym : (tensorStalkIso Z z A B).symm
-            (grpGerm Z A.val z (Up ⊓ Uq) hz
-                (A.val.map (homOfLE (inf_le_left : Up ⊓ Uq ≤ Up)).op sp) ⊗ₜ
-              grpGerm Z B.val z (Up ⊓ Uq) hz
-                (B.val.map (homOfLE (inf_le_right : Up ⊓ Uq ≤ Uq)).op sq)) =
-          grpGerm Z ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Z.presheaf, Z.IsSheaf⟩).obj (A)).obj (B))).val z (Up ⊓ Uq)
-            hz
-            (toTensorSheafSection Z A B (op (Up ⊓ Uq))
-              (A.val.map (homOfLE (inf_le_left : Up ⊓ Uq ≤ Up)).op sp ⊗ₜ
-                B.val.map (homOfLE (inf_le_right : Up ⊓ Uq ≤ Uq)).op sq)) :=
-        (LinearEquiv.symm_apply_eq _).2 (tensorStalkIso_germ Z z A B (Up ⊓ Uq) hz _ _).symm
-      rw [← hgm, ← hgn, hsym]
-      exact h (Up ⊓ Uq) hz _ _
+  have hc := (TensorProduct.isBaseChange R M S).algHom_ext (l ∘ₗ e.symm.toLinearMap)
+    (r ∘ₗ e.symm.toLinearMap) h
+  exact LinearMap.ext fun z ↦ by simpa using LinearMap.congr_fun hc (e z)
 
 end Ext
 
@@ -492,11 +374,21 @@ section Main
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   (A B : SheafOfModules.{u} (structureSheafRing Y))
 
-/-- **The stalk map of the comparison morphism is the stalkwise comparison equivalence.**  Both
-sides are `𝒪_{X,x}`-linear maps out of `(f^*(A ⊗ B))_x ≃ 𝒪_{X,x} ⊗ (A ⊗ B)_{f x}`, so they
-agree as soon as they agree on the elements `1 ⊗ w`; and `(A ⊗ B)_{f x}` is generated as an
-abelian group by germs of pure tensors, where both sides are computed —
-`comparisonStalkMap_germ` and `stalkComparisonEquiv_germ`. -/
+/-- The map `(A ⊗ B)_{f x} ⟶ (f^*(A ⊗ B))_x`. -/
+private noncomputable def tensorStalkToPullback (x : X.carrier) :
+    ↑(grpStalk Y (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B).val (f.hom.base x)) →+
+      ↑(grpStalk X (pullbackSheaf f (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B)).val x) :=
+  letI : Algebra ↑(ringStalk Y (f.hom.base x)) ↑(ringStalk X x) :=
+    (f.hom.stalkMap x).hom.toAlgebra
+  { toFun := fun w ↦ (pullbackStalkEquiv f (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u,
+        u, u} ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B) x).symm
+          ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))] w)
+    map_zero' := by simp
+    map_add' := fun a b ↦ by simp only [TensorProduct.tmul_add, map_add] }
+
+/-- The homomorphism of stalks of `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is `stalkComparisonEquiv`. -/
 lemma comparisonStalkMap_eq (x : X.carrier) :
     letI := stalkModule X ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.presheaf, X.IsSheaf⟩).obj ((pullbackSheaf f A))).obj ((pullbackSheaf f B)))).val x
@@ -505,20 +397,11 @@ lemma comparisonStalkMap_eq (x : X.carrier) :
     (f.hom.stalkMap x).hom.toAlgebra
   let := stalkModule X ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨X.presheaf, X.IsSheaf⟩).obj ((pullbackSheaf f A))).obj ((pullbackSheaf f B)))).val x
-  let g : ↑(grpStalk Y ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B))).val
-    (f.hom.base x)) →+
-      ↑(grpStalk X (pullbackSheaf f ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B)))).val x) :=
-    { toFun := fun w ↦ (pullbackStalkEquiv f ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u,
-          u, u} ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B))) x).symm
-          ((1 : ↑(ringStalk X x)) ⊗ₜ[↑(ringStalk Y (f.hom.base x))] w)
-      map_zero' := by simp
-      map_add' := fun a b ↦ by simp only [TensorProduct.tmul_add, map_add] }
+  let g := tensorStalkToPullback f A B x
   let l := (comparisonStalkMap f A B x).toAddMonoidHom.comp g
   let r := (stalkComparisonEquiv f A B x).toLinearMap.toAddMonoidHom.comp g
   have hlr : l = r := by
-    refine addHom_ext_of_tensor_germ A B (f.hom.base x) l r fun U hz m n ↦ ?_
+    refine addHom_ext_of_tensor_germ _ A B (f.hom.base x) l r fun U hz m n ↦ ?_
     have key := pullbackStalkEquiv_symm_one_tmul f
       ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B))) x U hz
@@ -532,10 +415,7 @@ lemma comparisonStalkMap_eq (x : X.carrier) :
       ⟨Y.presheaf, Y.IsSheaf⟩).obj (A)).obj (B))) x) _ _
     fun w ↦ DFunLike.congr_fun hlr w
 
-/-- **Stacks 01CD, the invertibility.**  The canonical comparison morphism
-`f^*(A ⊗_{𝒪_Y} B) ⟶ f^*A ⊗_{𝒪_X} f^*B` is an isomorphism: it is one on every stalk by
-`comparisonStalkMap_eq`, and a morphism of sheaves of modules that is an isomorphism on every
-stalk is an isomorphism. -/
+/-- The morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is an isomorphism. -/
 theorem comparison_isIso : IsIso (comparison f A B) := by
   refine ExtensionByZeroModules.isIso_of_stalk_isIso (structureRingSheaf X)
     (comparison f A B) fun x ↦ ?_
@@ -552,24 +432,19 @@ section Consequences
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The components of `DCAG.RingedSpace.comparisonNatTrans` are isomorphisms.  This is the
-hypothesis that `DCAG.RingedSpace.comparisonIso` and the Stacks 079U file are stated under,
-so declaring it as an instance discharges them. -/
+/-- The components of `DCAG.RingedSpace.comparisonNatTrans` are isomorphisms. -/
 instance comparisonNatTrans_app_isIso
     (P : SheafOfModules.{u} (structureRingSheaf Y) ×
       SheafOfModules.{u} (structureRingSheaf Y)) :
     IsIso ((comparisonNatTrans f).app P) :=
   comparison_isIso f P.1 P.2
 
-/-- The comparison is an isomorphism of bifunctors. -/
+/-- The natural transformation `DCAG.RingedSpace.comparisonNatTrans` is an isomorphism. -/
 instance comparisonNatTrans_isIso : IsIso (comparisonNatTrans f) :=
   @NatIso.isIso_of_isIso_app _ _ _ _ _ _ (comparisonNatTrans f)
-    (fun pair => comparison_isIso f pair.1 pair.2)
+    (fun pair ↦ comparison_isIso f pair.1 pair.2)
 
-/-- **Stacks 01CD**, unconditionally: pulling back the tensor product of two sheaves of modules
-on a ringed space is the tensor product of their pullbacks, naturally in both arguments.  This
-is `DCAG.RingedSpace.comparisonIso` with its hypothesis discharged, so by
-`DCAG.RingedSpace.comparison_unique` it is the only candidate. -/
+/-- The isomorphism `f^*(A ⊗ B) ≅ f^* A ⊗ f^* B`, natural in `A` and `B`. -/
 @[stacks 01CD]
 noncomputable def comparisonBifunctorIso :
     Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}

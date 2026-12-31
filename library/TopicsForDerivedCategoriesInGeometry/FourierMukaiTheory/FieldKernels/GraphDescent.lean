@@ -70,7 +70,7 @@ theorem exists_iso_pushforward_graph_of_baseChange (a : Z ⟶ Spec (.of k)) (b :
     (g' : pullback a (fieldExtensionMap k k') ⟶ pullback b (fieldExtensionMap k k'))
     (w' : g' ≫ pullback.snd b (fieldExtensionMap k k') = pullback.snd a (fieldExtensionMap k k'))
     (L' : (pullback a (fieldExtensionMap k k')).Modules)
-    (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible
+    (hL' : DCAG.SheafOfModules.IsInvertible
       (pullback a (fieldExtensionMap k k')).presheaf
       (pullback a (fieldExtensionMap k k')).ringCatSheaf.property L') (m : ℤ)
     (e : Nonempty ((derivedPullbackModules (productBaseChangeProj k' a b)).obj E ≅
@@ -78,7 +78,7 @@ theorem exists_iso_pushforward_graph_of_baseChange (a : Z ⟶ Spec (.of k)) (b :
         ((inDegreeZero L')⟦m⟧))) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules),
       ((fieldExtension k').map (Over.homMk g w : Over.mk a ⟶ Over.mk b)).left = g' ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       Nonempty (E ≅ (derivedPushforwardModules
         (pullback.lift (f := a) (g := b) (𝟙 Z) g (by rw [Category.id_comp, w]))).obj
           ((inDegreeZero L)⟦m⟧)) := by

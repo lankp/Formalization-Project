@@ -393,6 +393,11 @@ def mapBarUnit (n : ℕ) :
     V.obj (H.obj (barObj F U X n)) ⟶ V.obj (H.obj (barObj F U X (n + 1))) :=
   e.hom.app _ ≫ G.map (adj.barUnit X n) ≫ e.inv.app _
 
+/-- `mapBarUnit` is the image of the unit under `G`, carried over by `e`. -/
+lemma mapBarUnit_eq (n : ℕ) :
+    adj.mapBarUnit e X n = e.hom.app _ ≫ G.map (adj.barUnit X n) ≫ e.inv.app _ :=
+  rfl
+
 variable [Preadditive 𝔅]
 
 /-- Let `H` be a functor with `H ⋙ V ≅ U ⋙ G`. The morphism `V (H B₀) ⟶ V (H B₁)` given by the unit

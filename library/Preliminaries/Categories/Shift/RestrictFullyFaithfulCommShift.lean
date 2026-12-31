@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/RestrictFullyFaithfulCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,19 +11,11 @@ public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Preliminaries.Categories.Shift.DetectingCommShift
 
 /-!
-# Restricting an adjunction compatible with the shift
+# Restricting an adjunction that is compatible with the shift
 
-Let `L' ⊣ R'` be an adjunction between categories with a shift, compatible with the shift, and
-let `L ⊣ R` be its restriction along fully faithful functors `iC`, `iD` commuting with the shift
-(`CategoryTheory.Adjunction.restrictFullyFaithful`). If the two comparison isomorphisms
-`iC ⋙ L' ≅ L ⋙ iD` and `iD ⋙ R' ≅ R ⋙ iC` commute with the shift, so does the restricted
-adjunction: its unit, after the faithful functor `iC`, is the unit of `L' ⊣ R'` conjugated by
-the two comparisons.
-
-## Main results
-
-* `CategoryTheory.Adjunction.commShift_restrictFullyFaithful_of_adjunction`.
--/
+Let `L ⊣ R` be the restriction of `L' ⊣ R'` along fully faithful functors `iC` and `iD`
+(`CategoryTheory.Adjunction.restrictFullyFaithful`). If `L' ⊣ R'`, `iC`, `iD` and the isomorphisms
+`iC ⋙ L' ≅ L ⋙ iD` and `iD ⋙ R' ≅ R ⋙ iC` are compatible with a shift, so is `L ⊣ R`. -/
 
 @[expose] public section
 
@@ -45,8 +37,8 @@ theorem whiskerRight_restrictFullyFaithful_unit :
   ext X
   simp [map_restrictFullyFaithful_unit_app]
 
-/-- **The restriction of an adjunction compatible with the shift is compatible with the
-shift**, when the two comparison isomorphisms are. -/
+/-- The restriction of an adjunction compatible with the shift is compatible with it if the two
+comparison isomorphisms are. -/
 theorem commShift_restrictFullyFaithful_of_adjunction (A : Type*) [AddMonoid A]
     [HasShift C A] [HasShift D A] [HasShift C' A] [HasShift D' A]
     [hiCs : iC.CommShift A] [hiDs : iD.CommShift A]
@@ -56,7 +48,7 @@ theorem commShift_restrictFullyFaithful_of_adjunction (A : Type*) [AddMonoid A]
     (adj.restrictFullyFaithful hiC hiD comm1 comm2).CommShift A := by
   have := hiC.faithful
   refine Adjunction.CommShift.mk' _ _ ?_
-  refine NatTrans.commShift_of_whiskerRight _ iC ?_
+  refine NatTrans.CommShift.of_comp_faithful (G := iC) ?_
   rw [whiskerRight_restrictFullyFaithful_unit]
   infer_instance
 

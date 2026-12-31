@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/KrullDimension/Module.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -55,8 +55,6 @@ public import Mathlib.Topology.Sheaves.Init
 
 @[expose] public section
 
-@[expose] public section
-
 namespace DCAG.KrullDimension.SupportDimension
 
 open Order
@@ -66,8 +64,7 @@ private lemma krullDim_le_of_subset {α : Type*} [Preorder α] {s t : Set α} (h
     krullDim s ≤ krullDim t :=
   krullDim_le_of_strictMono (Set.inclusion h) fun _ _ hab ↦ hab
 
-/-- A chain in a union of upper sets has all of its members in a single member of the family:
-its smallest member `l 0` lies in some `s i`, and every `l j` is above `l 0`, hence in `s i`. -/
+/-- A chain in a union of upper sets has all of its members in a single member of the family. -/
 private lemma exists_forall_mem_of_isUpperSet {α ι : Type*} [Preorder α] {s : ι → Set α}
     (hs : ∀ i, IsUpperSet (s i)) (l : LTSeries (⋃ i, s i : Set α)) :
     ∃ i, ∀ j, (l j : α) ∈ s i :=
@@ -100,15 +97,11 @@ private lemma isUpperSet_support (R : Type*) [CommRing R] (M : Type*) [AddCommGr
     [Module R M] : IsUpperSet (Module.support R M) :=
   fun _ _ hpq hp ↦ Module.mem_support_mono hpq hp
 
-/-- **Stacks 0B51**.
-Let `R` be a commutative ring and let `0 → M → N → P → 0` be a short exact sequence of
-`R`-modules, given by `f : M →ₗ[R] N` injective, `g : N →ₗ[R] P` surjective and
-`Function.Exact f g`. Then `dim Supp(N) = max (dim Supp(M)) (dim Supp(P))`.
-
-The source assumes `R` Noetherian and the three modules finite; neither hypothesis is needed
-for this formulation of the dimension of the support. -/
+/-- **Stacks 0B51.** Let `R` be a commutative ring and let `0 → M → N → P → 0` be a short exact
+sequence of `R`-modules, given by `f : M →ₗ[R] N` injective, `g : N →ₗ[R] P` surjective and
+`Function.Exact f g`. Then `dim Supp(N) = max (dim Supp(M)) (dim Supp(P))`. -/
 @[stacks 0B51]
-public theorem _root_.Module.supportDim_of_exact {R M N P : Type*} [CommRing R] [AddCommGroup M]
+theorem _root_.Module.supportDim_of_exact {R M N P : Type*} [CommRing R] [AddCommGroup M]
     [Module R M]
     [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P] {f : M →ₗ[R] N} {g : N →ₗ[R] P}
     (h : Function.Exact f g) (hf : Function.Injective f) (hg : Function.Surjective g) :
@@ -118,7 +111,3 @@ public theorem _root_.Module.supportDim_of_exact {R M N P : Type*} [CommRing R] 
   exact krullDim_union_of_isUpperSet (isUpperSet_support R M) (isUpperSet_support R P)
 
 end DCAG.KrullDimension.SupportDimension
-
-namespace Module
-
-end Module

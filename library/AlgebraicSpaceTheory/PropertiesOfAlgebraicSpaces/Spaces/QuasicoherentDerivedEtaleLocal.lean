@@ -2,55 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedEtaleLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
-public import Mathlib.Data.List.TFAE
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 
 /-!
-# Quasi-coherent cohomology of a complex is étale-local on an algebraic space
+# Quasi-coherent cohomology and étale morphisms
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B` and let `E` be
-an object of `D(𝒪_X)`.  Then `E` has quasi-coherent cohomology if and only if it has so after
-pullback to one, or to every, étale chart of `X`, or after pullback along one surjective étale
-morphism of algebraic spaces.
+## Main definitions
+
+* `AlgebraicGeometry.Space.DerivedQuasicoherentPullback`: the restriction of `E` along an étale
+  morphism `Y ⟶ X` lies in `D_QCoh(𝒪_Y)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback`: quasi-coherence of an
-  `𝒪_X`-module is inherited by every étale pullback.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_forall_affine_chart`: an `𝒪_X`-module whose
-  pullback to every affine étale chart is quasi-coherent is quasi-coherent.
-
-## Implementation notes
-
-`D_QCoh(𝒪_X)` is `AlgebraicGeometry.Space.QuasicoherentDerivedCategory` of Stacks 071X, the full
-subcategory of `D(𝒪_X)` cut out by `DerivedCategoryB.derivedCategoryB` for quasi-coherence, so
-membership in it is that object property and no new predicate is introduced.
-
-A scheme chart `φ : U → X` is read as the morphism of algebraic spaces
-`AlgebraicGeometry.Space.chartToSpace`, and `Lφ^*` is
-`AlgebraicGeometry.Space.etaleModulePullback` on derived categories.  That is legitimate because
-an étale pullback of modules is restriction of sections along
-`AlgebraicGeometry.Space.smallEtalePostcomp` and so is exact — the content of
-`AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback` and
-`AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback` — hence its induced
-functor on derived categories is already the total left derived functor.  No separate
-`Lf^*` is constructed, and the comparison `Hⁿ(Lf^*E) ≅ f^*(HⁿE)` is
-`CategoryTheory.Functor.mapDerivedCategoryHomologyIso`.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback`: the restriction of a
+  quasi-coherent module along an étale morphism is quasi-coherent.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_forall_affine_chart`: a module is quasi-coherent
+  if its restrictions to the affine étale charts are.
+* `AlgebraicGeometry.Space.derivedQuasicoherentPullback_iff`: the restriction of `E` lies in
+  `D_QCoh(𝒪_Y)` if and only if those of its cohomology sheaves are quasi-coherent.
 
 ## References
 
-* [Stacks Project, Tag 08F2](https://stacks.math.columbia.edu/tag/08F2)
 * [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
 * [Stacks Project, Tag 071X](https://stacks.math.columbia.edu/tag/071X)
 -/
@@ -71,18 +55,11 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-! ### Quasi-coherence and étale pullback of modules -/
 
-/-- **Quasi-coherence is inherited by every étale pullback.**  If an `𝒪_X`-module `M` is
-quasi-coherent and `f : Y ⟶ X` is étale, then `f^*M` is quasi-coherent.
-
-This is the half of `AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback_iff` which
-needs no surjectivity: a covering of the composite chart of `X` lifts to a covering of the chart
-of `Y` by `AlgebraicGeometry.Space.SmallEtale.smallEtalePostcomp_cover_lift`, and global
-presentations transfer by
-`AlgebraicGeometry.Space.hasGlobalPresentation_over_postcomp_iff`. -/
+/-- The restriction of a quasi-coherent module along an étale morphism is quasi-coherent. -/
 theorem isQuasicoherentOnSite_etaleModulePullback (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
     ((etaleModulePullback B S hS f hf).obj M).IsQuasicoherentOnSite := by
-  refine ⟨fun V => ?_⟩
+  refine ⟨fun V ↦ ?_⟩
   obtain ⟨I, Z, h, hcov, hpres⟩ :=
     hM.locally_hasGlobalPresentation ((ringedSitePostcomp B S hS f hf).obj V)
   have hlift : (Sieve.ofArrows Z h).functorPullback (ringedSitePostcomp B S hS f hf) ∈
@@ -90,7 +67,7 @@ theorem isQuasicoherentOnSite_etaleModulePullback (f : Y ⟶ X) (hf : IsEtale B 
     SmallEtale.smallEtalePostcomp_cover_lift B S hS f hf V _ hcov
   let Ar := {A : Over V //
     ((Sieve.ofArrows Z h).functorPullback (ringedSitePostcomp B S hS f hf)).arrows A.hom}
-  have hEq : Sieve.ofArrows (fun A : Ar => A.1.left) (fun A : Ar => A.1.hom) =
+  have hEq : Sieve.ofArrows (fun A : Ar ↦ A.1.left) (fun A : Ar ↦ A.1.hom) =
       (Sieve.ofArrows Z h).functorPullback (ringedSitePostcomp B S hS f hf) := by
     refine le_antisymm ?_ ?_
     · intro T g hg
@@ -99,24 +76,14 @@ theorem isQuasicoherentOnSite_etaleModulePullback (f : Y ⟶ X) (hf : IsEtale B 
         (ringedSitePostcomp B S hS f hf)).downward_closed A.2 b
     · intro T g hg
       exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Over.mk g, hg⟩, 𝟙 T, by simp⟩
-  refine ⟨Ar, fun A => A.1.left, fun A => A.1.hom, ?_, fun A => ?_⟩
+  refine ⟨Ar, fun A ↦ A.1.left, fun A ↦ A.1.hom, ?_, fun A ↦ ?_⟩
   · rw [hEq]
     exact hlift
   · obtain ⟨j, b, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp A.2
     rw [hasGlobalPresentation_over_postcomp_iff B S hS f hf M A.1.left]
     exact DCAG.SheafOfModules.hasGlobalPresentation_overMap M b (hpres j)
 
-/-- **Quasi-coherence is detected on the affine étale charts.**  An `𝒪_X`-module whose pullback
-along the structure morphism of every étale scheme chart with affine underlying scheme is
-quasi-coherent is itself quasi-coherent.
-
-This is condition (4) of Stacks 03M0 read through the pullback `φ^*` of Stacks 03LU rather than
-through restriction to a slice.  The affine charts cover the final object of the small étale site
-(`AlgebraicGeometry.Space.SmallEtale.coversTop_affineCharts`); over an affine chart `A` the
-hypothesis produces, on each étale chart of `A`, a covering on whose members the pullback has a
-global presentation, and
-`AlgebraicGeometry.Space.hasGlobalPresentation_over_postcomp_iff` turns those into global
-presentations of `M` itself over the composite charts of `X`. -/
+/-- A module is quasi-coherent if its restrictions to the affine étale charts are. -/
 theorem isQuasicoherentOnSite_of_forall_affine_chart (M : Modules.{u, u} B S hS X.1 X.2)
     (h : ∀ A : SmallEtale B S hS X.1,
         IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) →
@@ -125,7 +92,7 @@ theorem isQuasicoherentOnSite_of_forall_affine_chart (M : Modules.{u, u} B S hS 
     M.IsQuasicoherentOnSite := by
   refine (DCAG.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation
     M).2 ⟨{Z : (smallEtaleRingedSite B S hS X.1 X.2).C // (M.over Z).HasGlobalPresentation},
-      fun z => z.1, fun W => ?_, fun z => z.2⟩
+      fun z ↦ z.1, fun W ↦ ?_, fun z ↦ z.2⟩
   refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive
     (SmallEtale.coversTop_affineCharts B S hS X.1 W) _ ?_
   intro W' p hp
@@ -148,20 +115,14 @@ theorem isQuasicoherentOnSite_of_forall_affine_chart (M : Modules.{u, u} B S hS 
   have hα := (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable
     ((Over.forget A.1).mapIso
       ((SmallEtale.chartLocalizationCounitIso B S hS X.1 A.1).app (Over.mk a))).inv hobj
-  exact (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering (fun _ _ hb => hb) hα
+  exact (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering (fun _ _ hb ↦ hb) hα
 
 /-! ### The derived category -/
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-/-- For an étale morphism `f : Y ⟶ X` of algebraic spaces, the condition that `Lf^*E` lie in
-`D_QCoh(𝒪_Y)`.
-
-An étale pullback of modules is exact, so the functor it induces on derived categories is
-already its total left derived functor; `Lf^*` is therefore
-`CategoryTheory.Functor.mapDerivedCategory` of
-`AlgebraicGeometry.Space.etaleModulePullback`. -/
+/-- The restriction of `E` along an étale morphism `Y ⟶ X` lies in `D_QCoh(𝒪_Y)`. -/
 def DerivedQuasicoherentPullback (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
   DerivedCategoryB.derivedCategoryB
@@ -169,20 +130,17 @@ def DerivedQuasicoherentPullback (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
     ((etaleModulePullback B S hS f hf).mapDerivedCategory.obj E)
 
-/-- `Lf^*E` lies in `D_QCoh(𝒪_Y)` exactly when every étale pullback `f^*(HⁿE)` of a cohomology
-sheaf of `E` is quasi-coherent.
-
-An étale pullback is exact, so it commutes with the cohomology of the derived category by
-`CategoryTheory.Functor.mapDerivedCategoryHomologyIso`: `Hⁿ(Lf^*E) ≅ f^*(HⁿE)`. -/
+/-- The restriction of `E` lies in `D_QCoh(𝒪_Y)` if and only if those of its cohomology sheaves are
+quasi-coherent. -/
 theorem derivedQuasicoherentPullback_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     DerivedQuasicoherentPullback B S hS f hf E ↔
       ∀ n : ℤ, ((etaleModulePullback B S hS f hf).obj
         ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj
           E)).IsQuasicoherentOnSite :=
-  ⟨fun h n => SheafOfModules.IsQuasicoherentOnSite.of_iso
+  ⟨fun h n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((Functor.mapDerivedCategoryHomologyIso (etaleModulePullback B S hS f hf) n).app E) (h n),
-    fun h n => SheafOfModules.IsQuasicoherentOnSite.of_iso
+    fun h n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((Functor.mapDerivedCategoryHomologyIso (etaleModulePullback B S hS f hf) n).app E).symm
       (h n)⟩
 

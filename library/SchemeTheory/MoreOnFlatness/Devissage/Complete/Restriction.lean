@@ -2,55 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/Restriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
-public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 
 /-!
-# Restricting a one-step dévissage to standard opens
+# Fibres and supports on open subschemes
 
-Given a one-step dévissage of `F/X/S` at `x` and standard opens of the four schemes which
-contain the four distinguished points, are compatible with the three morphisms, and whose
-smooth part surjects onto the base part, the canonical restrictions of all the data form
-again a one-step dévissage at `x`: a standard shrinking in the sense of Stacks 05H9. Such
-opens exist with a prescribed standard open of the smooth scheme, provided one is allowed to
-shrink the base, and then the closed part can be taken cartesian over the smooth and the
-source parts.
+Let $f : X → S$ be a morphism, let $V ⊆ S$ and $U ⊆ f^{-1}(V)$ be open and let $F$ be a module of
+finite type on $X$. The fibres of the restriction $U → V$ and the supports of $F$ on them are open
+subspaces of those of $f$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.OneStepDevissageAt.standardShrinkingOfOpens`: the standard shrinking
-  attached to a compatible choice of standard opens.
+* `AlgebraicGeometry.restrictedFiberHomeo`: a fibre of the restriction as a subspace of the fibre of
+  $f$
 
 ## Main results
 
-* `AlgebraicGeometry.OneStepDevissageAt.exists_standardShrinking_cartesian_of_basicOpen`: a
-  prescribed standard open of the smooth scheme is realized, after shrinking the base, by a
-  standard shrinking whose closed part is cartesian over both the smooth and the source part.
-
-## Implementation notes
-
-The base open is shrunk to a basic open inside the image of the prescribed open of the smooth
-scheme, which is open because a smooth morphism is open; that is what makes the restricted
-structure morphism surjective, hence its fibres nonempty, hence of the same dimension as the
-fibres of the original one by Stacks 0A21.
-
-The dimension conditions are checked through explicit homeomorphisms: the support of the
-module on a fibre is homeomorphic to the set of points of the source lying over the base
-point and in the support, and restricting to an open subscheme intersects that set with the
-open. The local dimension at a point is unchanged by an open embedding, and the total
-dimension is unchanged because the point realizing the maximum is in the open.
-
-## References
-
-* [Stacks Project, Tag 05H9](https://stacks.math.columbia.edu/tag/05H9)
-* [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
-* [Stacks Project, Tag 030E](https://stacks.math.columbia.edu/tag/030E)
+* `AlgebraicGeometry.geometricallyIrreducible_resLE`: a surjective restriction of a geometrically
+  irreducible morphism is geometrically irreducible
+* `AlgebraicGeometry.supp_restrict`: the support of the restriction of a module
+* `AlgebraicGeometry.exists_isOpenEmbedding_fiber`,
+  `AlgebraicGeometry.exists_isOpenEmbedding_supp_fiber`: a fibre of the restriction and the support
+  on it are open in the fibre of $f$ and in the support on it
 -/
 
 @[expose] public noncomputable section
@@ -62,14 +40,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Restriction of morphisms and modules to opens -/
-
 section ResLE
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- A surjective restriction of a morphism with geometrically irreducible fibres again has
-geometrically irreducible fibres. -/
+/-- A surjective restriction of a geometrically irreducible morphism to open subschemes is
+geometrically irreducible. -/
 lemma geometricallyIrreducible_resLE [GeometricallyIrreducible f] (V : S.Opens) (U : X.Opens)
     (hUV : U ≤ f ⁻¹ᵁ V) [Surjective (f.resLE V U hUV)] :
     GeometricallyIrreducible (f.resLE V U hUV) := by
@@ -86,8 +62,8 @@ section Restrict
 
 variable {X : Scheme.{u}} (F : X.Modules) (U : X.Opens)
 
-/-- The support of the restriction of a module of finite type to an open is the part of its
-support lying in that open. -/
+/-- The support of the restriction of a module of finite type to an open subscheme is the inverse
+image of the support. -/
 lemma supp_restrict [F.IsFiniteType] :
     SheafOfModules.supp (F.restrict U.ι) = U.ι ⁻¹' SheafOfModules.supp F := by
   ext p
@@ -96,42 +72,8 @@ lemma supp_restrict [F.IsFiniteType] :
 
 end Restrict
 
-/-! ### Fibres, supports and dimension under restriction -/
-
-/-- The support of the module on a fibre is the set of points of the source lying over the
-base point and in the support of the module. -/
-def fiberSupportHomeo {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) [F.IsFiniteType]
-    (s : S) :
-    SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F) ≃ₜ
-      {p : X // f p = s ∧ p ∈ SheafOfModules.supp F} where
-  toFun p := ⟨f.fiberι s p, (f.fiberHomeo s p).property, by
-    simpa only [DCAG.Modules.supp_pullback, Set.mem_preimage] using p.property⟩
-  invFun p := ⟨(f.fiberHomeo s).symm ⟨p, p.property.1⟩, by
-    rw [DCAG.Modules.supp_pullback]
-    simpa using p.property.2⟩
-  left_inv p := Subtype.ext ((f.fiberHomeo s).symm_apply_apply p.val)
-  right_inv p := Subtype.ext (f.fiberι_fiberHomeo_symm s _)
-  continuous_toFun := ((f.fiberι s).continuous.comp continuous_subtype_val).subtype_mk _
-  continuous_invFun :=
-    ((f.fiberHomeo s).symm.continuous.comp (continuous_subtype_val.subtype_mk _)).subtype_mk _
-
-/-- The two descriptions of the points of a restricted fibre lying in the support agree. -/
-def restrictedSupportHomeo {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) [F.IsFiniteType]
-    (V : S.Opens) (U : X.Opens) (hUV : U ≤ f ⁻¹ᵁ V) [(F.restrict U.ι).IsFiniteType] (s : V) :
-    {p : U.toScheme // f.resLE V U hUV p = s ∧
-        p ∈ SheafOfModules.supp (F.restrict U.ι)} ≃ₜ
-      {p : U.toScheme // f p.val = s.val ∧ p.val ∈ SheafOfModules.supp F} :=
-  Homeomorph.setCongr (by
-    ext p
-    change ((f.resLE V U hUV) p = s ∧ p ∈ SheafOfModules.supp (F.restrict U.ι)) ↔
-      (f p.val = s.val ∧ p.val ∈ SheafOfModules.supp F)
-    rw [supp_restrict F U]
-    exact ⟨fun h ↦
-        ⟨(Scheme.Hom.coe_resLE_apply f hUV p).symm.trans (congrArg Subtype.val h.1), h.2⟩,
-      fun h ↦ ⟨Subtype.ext ((Scheme.Hom.coe_resLE_apply f hUV p).trans h.1), h.2⟩⟩)
-
-/-- The points of a restricted fibre are the points of the original fibre lying in the open
-subscheme. -/
+/-- The fibre over `s` of the restriction `U ⟶ V` of `f` is the space of the points of `U` in the
+fibre of `f`. -/
 def restrictedFiberHomeo {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.Opens)
     (hUV : U ≤ f ⁻¹ᵁ V) (s : V.toScheme) :
     (f.resLE V U hUV).fiber s ≃ₜ {p : f.fiber s.val // f.fiberι s.val p ∈ U} where
@@ -149,8 +91,8 @@ def restrictedFiberHomeo {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.O
         Set.mem_singleton_iff] using (f.fiberHomeo s.val p).property⟩
   left_inv p := by
     apply ((f.resLE V U hUV).fiberι s).isEmbedding.injective
-    simp only [Scheme.Hom.fiberι_fiberHomeo_symm]
-    rfl
+    exact (Scheme.Hom.fiberι_fiberHomeo_symm _ _ _).trans
+      (Subtype.ext (Scheme.Hom.fiberι_fiberHomeo_symm _ _ _))
   right_inv p := by
     apply Subtype.ext
     apply (f.fiberι s.val).isEmbedding.injective
@@ -159,6 +101,36 @@ def restrictedFiberHomeo {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.O
     ((continuous_subtype_val.comp ((f.resLE V U hUV).fiberι s).continuous).subtype_mk _)) _
   continuous_invFun := ((f.resLE V U hUV).fiberHomeo s).symm.continuous.comp
     ((((f.fiberι s.val).continuous.comp continuous_subtype_val).subtype_mk _).subtype_mk _)
+
+/-- The fibre of the restriction `U ⟶ V` of `f` is an open subspace of the fibre of `f`, compatibly
+with the maps to `X`. -/
+lemma exists_isOpenEmbedding_fiber {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.Opens)
+    (hUV : U ≤ f ⁻¹ᵁ V) (t : V.toScheme) {s : S} (hs : V.ι t = s) :
+    ∃ k : (f.resLE V U hUV).fiber t → f.fiber s, Topology.IsOpenEmbedding k ∧
+      ∀ p, f.fiberι s (k p) = U.ι ((f.resLE V U hUV).fiberι t p) := by
+  subst hs
+  let e := restrictedFiberHomeo f V U hUV t
+  exact ⟨fun p ↦ (e p).1,
+    (U.isOpen.preimage (f.fiberι (V.ι t)).continuous).isOpenEmbedding_subtypeVal.comp
+    e.isOpenEmbedding,
+    fun p ↦ Scheme.Hom.fiberι_fiberHomeo_symm f _ _⟩
+
+/-- The support on the fibre of `U ⟶ V` of the inverse image of `F` on `U` is an open subspace of
+the support of `F` on the fibre of `f`, compatibly with the maps to `X`. -/
+lemma exists_isOpenEmbedding_supp_fiber {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
+    [F.IsFiniteType] (V : S.Opens) (U : X.Opens) (hUV : U ≤ f ⁻¹ᵁ V) {F' : U.toScheme.Modules}
+    [F'.IsFiniteType] (e : F' ≅ (Scheme.Modules.pullback U.ι).obj F) (t : V.toScheme) {s : S}
+    (hs : V.ι t = s) :
+    ∃ j : SheafOfModules.supp ((Scheme.Modules.pullback ((f.resLE V U hUV).fiberι t)).obj F') →
+        SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F),
+      Topology.IsOpenEmbedding j ∧
+        ∀ p, f.fiberι s (j p).1 = U.ι ((f.resLE V U hUV).fiberι t p.1) := by
+  obtain ⟨k, hk, hkι⟩ := exists_isOpenEmbedding_fiber f V U hUV t hs
+  have h : SheafOfModules.supp ((Scheme.Modules.pullback ((f.resLE V U hUV).fiberι t)).obj F') =
+      k ⁻¹' SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F) := by
+    ext p
+    simp only [DCAG.Modules.supp_pullback, SheafOfModules.supp_eq_of_iso e, Set.mem_preimage, hkι]
+  exact ⟨_, (hk.restrictPreimage _).comp (Homeomorph.setCongr h).isOpenEmbedding, fun p ↦ hkι p.1⟩
 
 end AlgebraicGeometry
 

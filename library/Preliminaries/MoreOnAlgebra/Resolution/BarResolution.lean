@@ -148,6 +148,22 @@ def barProjectiveResolution
   projective := projective_barResolution_X f M
   π := barResolutionAugmentation f M
 
+/-- The complex of `barProjectiveResolution` is the bar resolution. -/
+@[simp]
+lemma barProjectiveResolution_complex
+    [Projective ((restrictScalars.{u, u, u} f).obj (ModuleCat.of S S))] (M : ModuleCat.{u} S)
+    [Projective ((restrictScalars.{u, u, u} f).obj M)] :
+    (barProjectiveResolution f M).complex = barResolution f M :=
+  rfl
+
+/-- The augmentation of `barProjectiveResolution` is that of the bar resolution. -/
+@[simp]
+lemma barProjectiveResolution_π
+    [Projective ((restrictScalars.{u, u, u} f).obj (ModuleCat.of S S))] (M : ModuleCat.{u} S)
+    [Projective ((restrictScalars.{u, u, u} f).obj M)] :
+    (barProjectiveResolution f M).π = barResolutionAugmentation f M :=
+  rfl
+
 end Projective
 
 section Free

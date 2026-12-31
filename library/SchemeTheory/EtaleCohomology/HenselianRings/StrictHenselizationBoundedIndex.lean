@@ -2,55 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/HenselianRings/StrictHenselizationBoundedIndex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.CommAlgCat.FiniteType
 public import Mathlib.Algebra.MvPolynomial.Cardinal
-public import Mathlib.CategoryTheory.InducedCategory
-public import Preliminaries.SetTheory.Cutoff
 public import Preliminaries.SetTheory.FlatSurjective
 public import SchemeTheory.EtaleCohomology.HenselianRings.StrictHenselizationLimit
 
 /-!
-# A bounded cofinal family of affine étale neighbourhoods of a geometric point
+# The strict henselization as a limit of a family of bounded size
 
-Let `s` be a geometric point of a scheme `S`, and let `ι₀ : Spec R ⟶ S` be an affine open
-through which `s` factors. This file produces a small cofiltered category `I` and an initial
-functor from it to the étale neighbourhoods of `s` all of whose stages are affine, together with
-two explicit cardinal bounds: the stages have size at most `size S`, and the objects of `I` are
-at most `2 ^ max ℵ₀ #R * #k ^ max ℵ₀ #R` in number, `k` being the field of `s`.
-
-Restricting the strict henselization cone along it, `Spec 𝒪_{S, s}^{sh}` is the limit of this
-bounded system (`AlgebraicGeometry.strictHenselizationBoundedConeIsLimit`).
+Let `Spec R` be an affine open of `S` through which a geometric point factors. The strict
+henselization at the point is the limit of étale neighbourhoods `Spec A`, for algebras `A` given by
+presentations over `R`. The cardinality of this family has a bound in terms of `R` and the field of
+the point.
 
 ## Main definitions
 
-* `AlgebraicGeometry.EtaleNeighborhoodBoundedIndex`: presentations of a finitely generated
-  `R`-algebra `A`, with a lift of `s` to `Spec A`, such that `Spec A ⟶ Spec R ⟶ S` is étale.
-* `AlgebraicGeometry.etaleNeighborhoodBoundedFunctor`: the functor to the étale neighbourhoods,
-  fully faithful on the category induced on the index.
+* `AlgebraicGeometry.EtaleNeighborhoodBoundedIndex`: the index set of the family.
+* `AlgebraicGeometry.strictHenselizationBoundedConeIsLimit`: the strict henselization is the limit.
 
 ## Main results
 
-* `AlgebraicGeometry.etaleNeighborhoodBoundedIndex_weaklyInitial`: every étale neighbourhood of
-  `s` is refined by a member of the family.
-* `AlgebraicGeometry.mk_etaleNeighborhoodBoundedIndex_le` and
-  `AlgebraicGeometry.size_etaleNeighborhoodBoundedStage_le`: the two cardinal bounds.
-* `AlgebraicGeometry.strictHenselizationBoundedConeIsLimit`: the strict henselization is the
-  limit of the bounded family.
-
-## Implementation notes
-
-The family `AlgebraicGeometry.etaleNeighborhoodAffineIndex` already presents the strict
-henselization over a small index, but it is extracted from essential smallness of the category
-of neighbourhoods and so carries no cardinality information. The bounds here are what a
-cofinality-free limit argument inside a size-bounded site consumes: a uniform bound on the
-stages and a bound on the number of them, each below the cutoff. This is the scheme-level analogue
-of `StacksFrontier/AlgebraicGeometry/Spaces/Decent/BoundedElementaryEtaleNeighborhoodModel.lean`,
-for étale rather than elementary étale neighbourhoods and for a geometric rather than an
-ordinary point.
+* `AlgebraicGeometry.mk_etaleNeighborhoodBoundedIndex_le`: the bound of the cardinality.
+* `AlgebraicGeometry.initial_etaleNeighborhoodBoundedFunctor`: the family is initial among all étale
+  neighbourhoods.
 
 ## References
 
@@ -69,26 +47,24 @@ namespace AlgebraicGeometry
 variable (E : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : E.Contains S) (s : GeometricPoint S)
   {R : CommRingCat.{u}}
 
-/-! ### Presented algebras over the affine base -/
-
-/-- The ring presented by a presentation datum over `R`. -/
+/-- The `R`-algebra of a presentation by generators and relations. -/
 abbrev boundedPresRing (T : FGAlgCatSkeleton (R : Type u)) : CommRingCat.{u} :=
   CommRingCat.of (T.eval.obj : Type u)
 
 variable {S} (ι₀ : Spec R ⟶ S) [IsOpenImmersion ι₀]
 
-/-- The morphism `Spec A ⟶ Spec R ⟶ S` from the spectrum of a presented algebra. -/
+/-- The morphism `Spec A ⟶ Spec R ⟶ S` for the algebra `A` of a presentation. -/
 def boundedPresMap (T : FGAlgCatSkeleton (R : Type u)) : Spec (boundedPresRing T) ⟶ S :=
   Spec.map (CommRingCat.ofHom (algebraMap (R : Type u) (T.eval.obj : Type u))) ≫ ι₀
 
-/-- The cardinality of a presented algebra is at most `max ℵ₀ #R`. -/
+/-- The algebra of a presentation has at most `max ℵ₀ #R` elements. -/
 theorem mk_boundedPresRing_le (T : FGAlgCatSkeleton (R : Type u)) :
     #(boundedPresRing T) ≤ max ℵ₀ #R :=
   (Cardinal.mk_le_of_surjective (f := Ideal.Quotient.mk T.I)
-    Ideal.Quotient.mk_surjective).trans (Cardinal.mk_mvPolynomial_fin_le R T.n)
+    Ideal.Quotient.mk_surjective).trans (Cardinal.mk_le_of_algebra_finiteType R _)
 
 include ι₀ in
-/-- The spectrum of a presented algebra is no larger than `S`. -/
+/-- The size of the spectrum of the algebra of a presentation is at most that of `S`. -/
 theorem size_spec_boundedPresRing_le (T : FGAlgCatSkeleton (R : Type u)) :
     (Spec (boundedPresRing T)).size ≤ S.size := by
   refine le_trans ?_ (Scheme.size_le_of_isOpenImmersion ι₀)
@@ -102,7 +78,7 @@ theorem mk_fgAlgCatSkeleton_le' (R : CommRingCat.{u}) :
   have hpow : ℵ₀ ≤ (2 : Cardinal.{u}) ^ max ℵ₀ #R :=
     (le_max_left _ _).trans (Cardinal.cantor _).le
   have hinj : Function.Injective
-      (fun A : FGAlgCatSkeleton (R : Type u) => (⟨ULift.up A.n, A.I⟩ :
+      (fun A : FGAlgCatSkeleton (R : Type u) ↦ (⟨ULift.up A.n, A.I⟩ :
         Σ m : ULift.{u} ℕ, Ideal (MvPolynomial (Fin m.down) R))) := by
     rintro ⟨n, I⟩ ⟨n', I'⟩ h
     simp only [Sigma.mk.injEq, ULift.up.injEq] at h
@@ -111,17 +87,17 @@ theorem mk_fgAlgCatSkeleton_le' (R : CommRingCat.{u}) :
   calc #(FGAlgCatSkeleton (R : Type u))
       ≤ #(Σ m : ULift.{u} ℕ, Ideal (MvPolynomial (Fin m.down) R)) :=
         Cardinal.mk_le_of_injective hinj
-    _ = Cardinal.sum (fun m : ULift.{u} ℕ => #(Ideal (MvPolynomial (Fin m.down) R))) :=
+    _ = Cardinal.sum (fun m : ULift.{u} ℕ ↦ #(Ideal (MvPolynomial (Fin m.down) R))) :=
         Cardinal.mk_sigma _
-    _ ≤ Cardinal.sum (fun _ : ULift.{u} ℕ => (2 : Cardinal.{u}) ^ max ℵ₀ #R) := by
-        refine Cardinal.sum_le_sum _ _ (fun m => ?_)
+    _ ≤ Cardinal.sum (fun _ : ULift.{u} ℕ ↦ (2 : Cardinal.{u}) ^ max ℵ₀ #R) := by
+        refine Cardinal.sum_le_sum _ _ (fun m ↦ ?_)
         calc #(Ideal (MvPolynomial (Fin m.down) R))
             ≤ #(Set (MvPolynomial (Fin m.down) R)) :=
               Cardinal.mk_le_of_injective SetLike.coe_injective
           _ = 2 ^ #(MvPolynomial (Fin m.down) R) := Cardinal.mk_set
           _ ≤ 2 ^ max ℵ₀ #R :=
               Cardinal.power_le_power_left two_ne_zero
-                (Cardinal.mk_mvPolynomial_fin_le R m.down)
+                (Cardinal.mk_le_of_algebra_finiteType R _)
     _ = #(ULift.{u} ℕ) * (2 : Cardinal.{u}) ^ max ℵ₀ #R := Cardinal.sum_const' _ _
     _ ≤ 2 ^ max ℵ₀ #R := by
         rw [Cardinal.mk_uLift, Cardinal.mk_nat, Cardinal.lift_aleph0]
@@ -129,21 +105,17 @@ theorem mk_fgAlgCatSkeleton_le' (R : CommRingCat.{u}) :
 
 /-- There are at most `#B ^ #A` ring homomorphisms from `A` to `B`. -/
 private theorem mk_commRingCat_hom_le (A B : CommRingCat.{u}) : #(A ⟶ B) ≤ #B ^ #A :=
-  (Cardinal.mk_le_of_injective (f := fun φ x => φ.hom x)
-    (fun _ _ h => CommRingCat.hom_ext (RingHom.ext (congrFun h)))).trans_eq
+  (Cardinal.mk_le_of_injective (f := fun φ x ↦ φ.hom x)
+    (fun _ _ h ↦ CommRingCat.hom_ext (RingHom.ext (congrFun h)))).trans_eq
     (Cardinal.power_def _ _).symm
 
-/-! ### The bounded index -/
-
-/-- **The bounded index.** A presentation of a finitely generated `R`-algebra `A` and a lift of
-the geometric point to `Spec A`, such that `Spec A ⟶ Spec R ⟶ S` is étale and carries the lift
-to the geometric point. -/
+/-- The presentations of `R`-algebras `A` with a lift of the geometric point to `Spec A` such that
+`Spec A ⟶ Spec R ⟶ S` is étale. -/
 def EtaleNeighborhoodBoundedIndex : Type u :=
   {d : Σ T : FGAlgCatSkeleton (R : Type u), (s.source ⟶ Spec (boundedPresRing T)) //
     Etale (boundedPresMap ι₀ d.1) ∧ d.2 ≫ boundedPresMap ι₀ d.1 = s.hom}
 
-/-- The étale neighbourhood of the geometric point presented by a member of the bounded
-index. -/
+/-- The étale neighbourhood `Spec A` of an element of the index set. -/
 def etaleNeighborhoodBoundedStage (d : EtaleNeighborhoodBoundedIndex s ι₀) :
     (geometricPointFiber E S hS s).Elements :=
   have hc : E.Contains (Spec (boundedPresRing d.1.1)) :=
@@ -154,27 +126,26 @@ def etaleNeighborhoodBoundedStage (d : EtaleNeighborhoodBoundedIndex s ι₀) :
       E.obj (Spec (boundedPresRing d.1.1)) hc ⟶ E.obj S hS),
     (inferInstanceAs (Etale (boundedPresMap ι₀ d.1.1)))⟩ ⟨d.1.2, d.2.2⟩
 
-/-- The stages of the bounded family are affine. -/
+/-- The étale neighbourhoods of the family are affine. -/
 instance isAffine_etaleNeighborhoodBoundedStage (d : EtaleNeighborhoodBoundedIndex s ι₀) :
     IsAffine ((etaleNeighborhoodDiagram E S hS s).obj
       (etaleNeighborhoodBoundedStage E hS s ι₀ d)) :=
   inferInstanceAs (IsAffine (Spec (boundedPresRing d.1.1)))
 
 omit [IsOpenImmersion ι₀] in
-/-- **The bounded index has at most `2 ^ max ℵ₀ #R * #k ^ max ℵ₀ #R` members**, `k` being the
-field of the geometric point: there are at most `2 ^ max ℵ₀ #R` presentations, and a lift of the
-geometric point to `Spec A` is a ring homomorphism `A ⟶ k`. -/
+/-- The index set has at most `2 ^ max ℵ₀ #R * #k ^ max ℵ₀ #R` elements, where `k` is the field of
+the geometric point. -/
 theorem mk_etaleNeighborhoodBoundedIndex_le :
     #(EtaleNeighborhoodBoundedIndex s ι₀) ≤
       2 ^ max ℵ₀ #R * #s.residueField ^ max ℵ₀ #R := by
   calc #(EtaleNeighborhoodBoundedIndex s ι₀)
       ≤ #(Σ T : FGAlgCatSkeleton (R : Type u), (s.source ⟶ Spec (boundedPresRing T))) :=
         Cardinal.mk_subtype_le _
-    _ = Cardinal.sum (fun T : FGAlgCatSkeleton (R : Type u) =>
+    _ = Cardinal.sum (fun T : FGAlgCatSkeleton (R : Type u) ↦
           #(s.source ⟶ Spec (boundedPresRing T))) := Cardinal.mk_sigma _
-    _ ≤ Cardinal.sum (fun _ : FGAlgCatSkeleton (R : Type u) =>
+    _ ≤ Cardinal.sum (fun _ : FGAlgCatSkeleton (R : Type u) ↦
           #s.residueField ^ max ℵ₀ #R) := by
-        refine Cardinal.sum_le_sum _ _ (fun T => ?_)
+        refine Cardinal.sum_le_sum _ _ (fun T ↦ ?_)
         calc #(s.source ⟶ Spec (boundedPresRing T))
             = #(boundedPresRing T ⟶ CommRingCat.of s.residueField) :=
               Cardinal.mk_congr Spec.homEquiv
@@ -186,84 +157,44 @@ theorem mk_etaleNeighborhoodBoundedIndex_le :
     _ ≤ 2 ^ max ℵ₀ #R * #s.residueField ^ max ℵ₀ #R :=
         mul_le_mul' (mk_fgAlgCatSkeleton_le' R) le_rfl
 
-/-- **Every étale neighbourhood of the geometric point is refined by a member of the bounded
-family.** Choose an affine open of the neighbourhood through which the point factors and which
-maps into `Spec R`. The morphism from it to `Spec R` is étale, hence of finite type on rings, and
-a presentation of its ring identifies it with a stage of the family. -/
+/-- Every étale neighbourhood of the geometric point has a refinement in the family. -/
 theorem etaleNeighborhoodBoundedIndex_weaklyInitial (s₀ : s.source ⟶ Spec R)
     (hs₀ : s₀ ≫ ι₀ = s.hom) (U : (geometricPointFiber E S hS s).Elements) :
     ∃ d : EtaleNeighborhoodBoundedIndex s ι₀,
       Nonempty (etaleNeighborhoodBoundedStage E hS s ι₀ d ⟶ U) := by
-  classical
   let f : (SmallEtale.toScheme E S hS).obj U.1 ⟶ S := E.inclusion.map U.1.obj.hom
-  let p : s.source ⟶ (SmallEtale.toScheme E S hS).obj U.1 := U.2.1
-  have hp : p ≫ f = s.hom := U.2.2
-  -- an affine open of the neighbourhood through which the point factors, inside `f⁻¹(Spec R)`
-  have hmem : p (default : s.source) ∈ f ⁻¹ᵁ ι₀.opensRange := by
-    change f (p default) ∈ Set.range ι₀
-    refine ⟨s₀ default, ?_⟩
-    rw [← Scheme.Hom.comp_apply, hs₀, ← hp, Scheme.Hom.comp_apply]
-  obtain ⟨R', j, hj, hjmem, hjsub⟩ := Scheme.exists_affine_mem_range_and_range_subset hmem
-  have hpj : Set.range p ⊆ Set.range j := by
-    rintro _ ⟨a, rfl⟩
-    rwa [Subsingleton.elim a default]
-  let p' : s.source ⟶ Spec R' := IsOpenImmersion.lift j p hpj
-  have hp' : p' ≫ j = p := IsOpenImmersion.lift_fac j p hpj
-  have hgsub : Set.range (j ≫ f) ⊆ Set.range ι₀ := by
-    rintro _ ⟨a, rfl⟩
-    rw [Scheme.Hom.comp_apply]
-    exact hjsub ⟨a, rfl⟩
-  let g : Spec R' ⟶ Spec R := IsOpenImmersion.lift ι₀ (j ≫ f) hgsub
-  have hg : g ≫ ι₀ = j ≫ f := IsOpenImmersion.lift_fac ι₀ (j ≫ f) hgsub
-  have hjfEt : Etale (j ≫ f) := inferInstance
-  have hgEt : Etale (g ≫ ι₀) := by rw [hg]; exact hjfEt
-  have hgEt' : Etale g := Etale.of_comp g ι₀
-  -- a presentation of the ring of the affine open over `R`
-  let φ : R ⟶ R' := Spec.preimage g
-  have hφ : Spec.map φ = g := Spec.map_preimage g
-  have hft : φ.hom.FiniteType := by
-    have : LocallyOfFiniteType (Spec.map φ) := by rw [hφ]; infer_instance
-    exact (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).1 this
-  obtain ⟨T, e, hcompat⟩ := hft.exists_smallRepr
-  -- the identification of the presented spectrum with the affine open, over `Spec R`
-  let α : Spec (boundedPresRing T) ⟶ Spec R' := Spec.map (CommRingCat.ofHom e.symm.toRingHom)
-  have hαiso : IsIso α :=
-    (Scheme.Spec.mapIso (RingEquiv.toCommRingCatIso e.symm).op).isIso_hom
-  have hring : φ ≫ CommRingCat.ofHom e.symm.toRingHom =
-      CommRingCat.ofHom (algebraMap (R : Type u) (T.eval.obj : Type u)) := by
-    ext z
-    change e.symm (φ.hom z) = _
-    rw [hcompat]
-    exact e.symm_apply_apply _
-  have hαg : α ≫ g = Spec.map (CommRingCat.ofHom (algebraMap (R : Type u)
-      (T.eval.obj : Type u))) := by
-    rw [← hφ, ← Spec.map_comp, hring]
-  have hmap : α ≫ j ≫ f = boundedPresMap ι₀ T := by
-    rw [← hg, ← Category.assoc, hαg]
-    rfl
-  let q : s.source ⟶ Spec (boundedPresRing T) := p' ≫ inv α
-  have hq : q ≫ α ≫ j = p := by
-    simp only [q, Category.assoc, IsIso.inv_hom_id_assoc, hp']
-  have hEt : Etale (boundedPresMap ι₀ T) := by
-    rw [← hmap]
-    infer_instance
-  have hqS : q ≫ boundedPresMap ι₀ T = s.hom := by
-    rw [← hmap, ← Category.assoc, ← Category.assoc, Category.assoc q, hq, hp]
-  refine ⟨⟨⟨T, q⟩, hEt, hqS⟩, ⟨⟨ObjectProperty.homMk
-    (Over.homMk (ObjectProperty.homMk (α ≫ j)) ?_), ?_⟩⟩⟩
-  · apply ObjectProperty.hom_ext
-    exact (Category.assoc _ _ _).trans hmap
-  · apply Subtype.ext
-    exact hq
+  have : Etale f := U.1.property
+  obtain ⟨C, j, _, g, q, hg, hq, hqg⟩ :=
+    Scheme.exists_affine_factorization ι₀ f U.2.1 s₀ (hs₀.trans U.2.2.symm)
+  have : Etale (g ≫ ι₀) := hg ▸ inferInstance
+  have : Etale g := Etale.of_comp g ι₀
+  have hft : (Spec.preimage g).hom.FiniteType :=
+    (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).1
+      ((Spec.map_preimage g).symm ▸ inferInstance)
+  obtain ⟨T, e, he⟩ := hft.exists_smallRepr
+  let α : Spec (boundedPresRing T) ≅ Spec C :=
+    Scheme.Spec.mapIso (RingEquiv.toCommRingCatIso e.symm).op
+  have hα : α.hom ≫ g = Spec.map (CommRingCat.ofHom (algebraMap R (T.eval.obj : Type u))) := by
+    refine (congrArg (α.hom ≫ ·) (Spec.map_preimage g).symm).trans ((Spec.map_comp _ _).symm.trans
+      (congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext fun z ↦ ?_))))
+    exact (congrArg e.symm (RingHom.congr_fun he z)).trans (e.symm_apply_apply _)
+  have hmap : (α.hom ≫ j) ≫ f = boundedPresMap ι₀ T := by
+    rw [Category.assoc, ← hg, ← Category.assoc, hα]
+    exact rfl
+  have hp : (q ≫ α.inv) ≫ α.hom ≫ j = U.2.1 := by
+    rw [Category.assoc, Iso.inv_hom_id_assoc, hq]
+  have hEt : Etale (boundedPresMap ι₀ T) := hmap ▸ inferInstance
+  have hqS : (q ≫ α.inv) ≫ boundedPresMap ι₀ T = s.hom := by
+    rw [← hmap, ← Category.assoc, hp]
+    exact U.2.2
+  exact ⟨⟨⟨T, q ≫ α.inv⟩, hEt, hqS⟩, ⟨etaleNeighborhoodHom E S hS s _ U (α.hom ≫ j) hmap hp⟩⟩
 
-/-! ### The bounded family as an index category -/
-
-/-- The category induced on the bounded index by the étale neighbourhoods. -/
+/-- The index set with the morphisms of étale neighbourhoods. -/
 abbrev EtaleNeighborhoodBounded : Type u :=
   InducedCategory (geometricPointFiber E S hS s).Elements
     (etaleNeighborhoodBoundedStage E hS s ι₀)
 
-/-- The inclusion of the bounded family into the étale neighbourhoods. -/
+/-- The functor from the index category to étale neighbourhoods. -/
 abbrev etaleNeighborhoodBoundedFunctor :
     EtaleNeighborhoodBounded E hS s ι₀ ⥤ (geometricPointFiber E S hS s).Elements :=
   inducedFunctor (etaleNeighborhoodBoundedStage E hS s ι₀)
@@ -271,7 +202,7 @@ abbrev etaleNeighborhoodBoundedFunctor :
 variable {s ι₀} (s₀ : s.source ⟶ Spec R) (hs₀ : s₀ ≫ ι₀ = s.hom)
 
 include hs₀ in
-/-- The bounded family is cofiltered. -/
+/-- The index category is cofiltered. -/
 theorem isCofiltered_etaleNeighborhoodBounded :
     IsCofiltered (EtaleNeighborhoodBounded E hS s ι₀) :=
   IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful
@@ -279,7 +210,7 @@ theorem isCofiltered_etaleNeighborhoodBounded :
     (etaleNeighborhoodBoundedIndex_weaklyInitial E hS s ι₀ s₀ hs₀)
 
 include hs₀ in
-/-- The inclusion of the bounded family into the étale neighbourhoods is initial. -/
+/-- The functor from the index category to étale neighbourhoods is initial. -/
 theorem initial_etaleNeighborhoodBoundedFunctor :
     (etaleNeighborhoodBoundedFunctor E hS s ι₀).Initial :=
   Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful
@@ -287,13 +218,12 @@ theorem initial_etaleNeighborhoodBoundedFunctor :
     (etaleNeighborhoodBoundedIndex_weaklyInitial E hS s ι₀ s₀ hs₀)
 
 variable (s ι₀) in
-/-- The restriction of the strict henselization cone to the bounded family. -/
+/-- The strict henselization as a cone over the family. -/
 def strictHenselizationBoundedCone :
     Cone (etaleNeighborhoodBoundedFunctor E hS s ι₀ ⋙ etaleNeighborhoodDiagram E S hS s) :=
   (strictHenselizationCone E S hS s).whisker (etaleNeighborhoodBoundedFunctor E hS s ι₀)
 
-/-- **The strict henselization is the limit of the bounded family of affine étale
-neighbourhoods.** -/
+/-- The strict henselization is the limit of the family. -/
 def strictHenselizationBoundedConeIsLimit :
     IsLimit (strictHenselizationBoundedCone E hS s ι₀) :=
   have := isCofiltered_etaleNeighborhoodBounded E hS s₀ hs₀
@@ -302,5 +232,3 @@ def strictHenselizationBoundedConeIsLimit :
     (strictHenselizationCone E S hS s)).symm (strictHenselizationConeIsLimit E S hS s)
 
 end AlgebraicGeometry
-
-end

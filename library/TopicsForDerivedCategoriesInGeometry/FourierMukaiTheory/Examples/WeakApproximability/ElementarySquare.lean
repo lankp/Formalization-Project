@@ -3,6 +3,30 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Basic
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.StandardWA
 
@@ -42,8 +66,6 @@ open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.WeakApproximability
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -67,7 +89,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
         (⊤ : Subfunctor X.1) (⊤ : Subfunctor X.1).ι),
       IsQuasiCompactSpace B S hS X.1 ∧ IsQuasiSeparatedSpace X ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (⊤ : Subfunctor X.1).toFunctor ∧
+      IsAbsolutelyQuasiSeparated B S hS (⊤ : Subfunctor X.1).toFunctor ∧
       SatisfiesWA (edsOpen B S hS hsq) ∧ SatisfiesWA (edsEtale B S hS hsq) := by
   let X := emptySpace X₀
   have hXe := isEmpty_points_emptySpace X₀
@@ -80,7 +102,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
       rw [hr]
       exact isCompact_empty)
   have hXqs : IsQuasiSeparatedSpace X :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hX₀qs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS X.2 hX₀qs
       (isQuasiSeparated_of_mono B S hS (emptySubspace X₀).1.ι inferInstance)
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
     (isOpenSubspace_top X.2)
@@ -88,7 +110,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
   have hTe : IsEmpty (points B S hS (⊤ : Subfunctor X.1).toFunctor) :=
     (pointsMap B S hS _ (⊤ : Subfunctor X.1).ι).isEmpty
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hsq.isAlgebraicSpace
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hsq.isAlgebraicSpace
       hXqs
       (isQuasiSeparated_of_mono B S hS (⊤ : Subfunctor X.1).ι inferInstance),
     satisfiesWA_of_isEmpty _ hTe, satisfiesWA_of_isEmpty _ hTe⟩
@@ -102,8 +124,6 @@ open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DCAG.WeakApproximability
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -125,7 +145,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
         (⊤ : Subfunctor X.1) (⊤ : Subfunctor X.1).ι),
       IsQuasiCompactSpace B S hS X.1 ∧ IsQuasiSeparatedSpace X ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (⊤ : Subfunctor X.1).toFunctor ∧
+      IsAbsolutelyQuasiSeparated B S hS (⊤ : Subfunctor X.1).toFunctor ∧
       SatisfiesStandardWA (edsOpen B S hS hsq) ∧ SatisfiesStandardWA (edsEtale B S hS hsq) := by
   let X := emptySpace X₀
   have hXe := isEmpty_points_emptySpace X₀
@@ -138,7 +158,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
       rw [hr]
       exact isCompact_empty)
   have hXqs : IsQuasiSeparatedSpace X :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2 hX₀qs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS X.2 hX₀qs
       (isQuasiSeparated_of_mono B S hS (emptySubspace X₀).1.ι inferInstance)
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
     (isOpenSubspace_top X.2)
@@ -146,7 +166,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
   have hTe : IsEmpty (points B S hS (⊤ : Subfunctor X.1).toFunctor) :=
     (pointsMap B S hS _ (⊤ : Subfunctor X.1).ι).isEmpty
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hsq.isAlgebraicSpace
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hsq.isAlgebraicSpace
       hXqs
       (isQuasiSeparated_of_mono B S hS (⊤ : Subfunctor X.1).ι inferInstance),
     satisfiesStandardWA_of_isEmpty _ hTe, satisfiesStandardWA_of_isEmpty _ hTe⟩

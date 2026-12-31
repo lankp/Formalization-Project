@@ -2,58 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/DerivedMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorReseat
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalMonoidalStructure
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 
 /-!
 # The symmetric monoidal derived category of a scheme
 
-For a scheme `X` the derived category `D(𝒪_X)` of sheaves of `𝒪_X`-modules is symmetric monoidal
-under the derived tensor product. This is the scheme-level reading of the ringed-site statement
-of [Stacks, Tag 0FPT] in `Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory`
-and `Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorReseat`.
-
-A scheme is a ringed site — the site of its open sets with the open-cover topology and its own
-structure sheaf — and `Mod(𝒪_X)` in that reading *is* Mathlib's
-`AlgebraicGeometry.Scheme.Modules`, by `rfl` (`AlgebraicGeometry.Scheme.Modules.mod_sheaf_eq`).
-The three structures below are the ringed-site ones, applied at `X.sheaf`.
+The structures of [Stacks, Tag 0FPT] on the derived category of a ringed site, for the site of opens
+of a scheme.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.derivedMonoidal` — the monoidal structure on `D(𝒪_X)` given
-  by the derived tensor product.
-* `AlgebraicGeometry.Scheme.Modules.derivedSymmetric` — its commutativity constraint, the one
-  induced by the Koszul symmetry of complexes.
-* `AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal` — the same structure re-seated so
-  that its tensor product *is* the derived tensor product of [Stacks, Tag 06YU] and its unit
-  *is* `𝒪_X[0]`, both as equalities and not merely up to isomorphism.
+* `AlgebraicGeometry.Scheme.Modules.derivedMonoidal`: the derived tensor product on `D(𝒪_X)`
+* `AlgebraicGeometry.Scheme.Modules.derivedSymmetric`: its symmetry
+* `AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal`: the same structure with tensor
+  product equal to that of [Stacks, Tag 06YU] and unit equal to `𝒪_X[0]`
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.curriedTensor_canonicalDerivedMonoidal`,
-  `AlgebraicGeometry.Scheme.Modules.tensorUnit_canonicalDerivedMonoidal` — the two on-the-nose
-  identifications carried by `canonicalDerivedMonoidal`.
+* `AlgebraicGeometry.Scheme.Modules.curriedTensor_canonicalDerivedMonoidal`
+* `AlgebraicGeometry.Scheme.Modules.tensorUnit_canonicalDerivedMonoidal`
 
 ## Implementation notes
 
-None of the three is an `instance`, matching the ringed-site originals: a second ambient monoidal
-structure on a derived category breaks instance search, so one is introduced where it is needed.
-They are `@[instance_reducible]` for the same reason the originals are.
-
-`D(𝒪_X)` is an instance *argument*, so a consumer reads these at whatever model it already works
-in — in particular at the locally small model of
-`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`. The imported definition `X.Modules`
-is exposed locally so that the given derived-category model is used directly in the native
-ringed-site constructions, without introducing another model or a representation bridge.
-
-Which universes this pins is inherited, not chosen here: the ringed-site construction assembles
-K-flat resolutions from free modules on the representable presheaves, which ties the ring
-universe to the site's hom universe, and a scheme `X : Scheme.{u}` meets that at `u` because
-`Opens X` is a `u`-small category whose homs live in `Type u`.
+The structures are not global instances, so that a derived category has only one where it is used.
+The model of the derived category is an argument.  `X.Modules` is unfolded in this file, since the
+constructions are stated for `SheafOfModules`.
 
 ## References
 
@@ -83,44 +67,41 @@ variable (X : Scheme.{u})
 
 variable [derivedModel : HasDerivedCategory.{w} X.Modules]
 
-/-- **The derived category of a scheme is monoidal**, under the derived tensor product. This is
-the ringed-site structure of [Stacks, Tag 0FPT] read at `X.sheaf`. -/
+/-- The monoidal structure on the derived category of a scheme given by the derived tensor product
+([Stacks, Tag 0FPT]). -/
 @[instance_reducible]
-public def derivedMonoidal : MonoidalCategory (DerivedCategory X.Modules) :=
+def derivedMonoidal : MonoidalCategory (DerivedCategory X.Modules) :=
   @DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal _ _ _ X.sheaf _ _ derivedModel
 
-/-- **The derived category of a scheme is symmetric monoidal**, the commutativity constraint
-being the one induced by the Koszul symmetry of complexes. -/
+/-- The symmetry of the derived tensor product on a scheme, induced by that of complexes. -/
 @[instance_reducible]
-public def derivedSymmetric :
+def derivedSymmetric :
     @SymmetricCategory (DerivedCategory X.Modules) _ (derivedMonoidal X) :=
   @DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric _ _ _ X.sheaf _ _ derivedModel
 
-/-- **The derived category of a scheme is monoidal with the derived tensor product of
-[Stacks, Tag 06YU] as its tensor product and `𝒪_X[0]` as its unit**, both on the nose. This is
-`AlgebraicGeometry.Scheme.Modules.derivedMonoidal` re-seated along those two identifications. -/
+/-- The monoidal structure on the derived category of a scheme whose tensor product is that of
+[Stacks, Tag 06YU] and whose unit is `𝒪_X[0]`, both as equalities. -/
 @[instance_reducible]
-public def canonicalDerivedMonoidal : MonoidalCategory (DerivedCategory X.Modules) :=
+def canonicalDerivedMonoidal : MonoidalCategory (DerivedCategory X.Modules) :=
   @DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal _ _ _ X.sheaf _ _ derivedModel
 
-/-- The tensor product of `AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal` is the
-derived tensor product of [Stacks, Tag 06YU]. -/
-public theorem curriedTensor_canonicalDerivedMonoidal :
+/-- The tensor product of `canonicalDerivedMonoidal` is the derived tensor product of [Stacks, Tag
+06YU]. -/
+theorem curriedTensor_canonicalDerivedMonoidal :
     @curriedTensor (DerivedCategory X.Modules) _ (canonicalDerivedMonoidal X) =
       @DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
         _ _ _ X.sheaf _ _ derivedModel
         (DCAG.SheafOfModules.Tensor.sheafTensor_additive X.sheaf)
-        (fun moduleSheaf =>
+        (fun moduleSheaf ↦
           DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive X.sheaf moduleSheaf)
-        (fun leftComplex rightComplex =>
+        (fun leftComplex rightComplex ↦
           DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor X.sheaf
             leftComplex rightComplex) :=
   @DCAG.SheafOfModules.DerivedMonoidal.curriedTensor_canonicalDerivedMonoidal
     _ _ _ X.sheaf _ _ derivedModel
 
-/-- The unit of `AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal` is the structure
-sheaf in degree zero. -/
-public theorem tensorUnit_canonicalDerivedMonoidal :
+/-- The unit of `canonicalDerivedMonoidal` is the structure sheaf in degree zero. -/
+theorem tensorUnit_canonicalDerivedMonoidal :
     @tensorUnit (DerivedCategory X.Modules) _
         (canonicalDerivedMonoidal X).toMonoidalCategoryStruct =
       (DerivedCategory.singleFunctor X.Modules 0).obj (SheafOfModules.unit X.ringCatSheaf) :=
@@ -128,5 +109,3 @@ public theorem tensorUnit_canonicalDerivedMonoidal :
     _ _ _ X.sheaf _ _ derivedModel
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

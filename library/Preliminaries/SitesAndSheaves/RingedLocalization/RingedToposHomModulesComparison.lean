@@ -2,33 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/RingedLocalization/RingedToposHomModulesComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedTopoi
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Mathlib.CategoryTheory.Subterminal
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
-public import Preliminaries.ModulesOnSites.Sites.RingedLocalization.FlatPullbackExact
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.RingedLocalization.RingedToposHomModules
 
 /-!
-# The two module data of a morphism of ringed topoi agree
+# The two morphisms of ringed topoi of modules agree
 
-A morphism of ringed topoi `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` in the sense of
-Stacks 01D3 is passed to the pullback of sheaves of modules through one of two four-field data:
-`AlgebraicGeometry.RingedToposHom.toModulesHom` takes the inverse-image form `f⁻¹O_D ⟶ O_C` of
-the structure map through the adjunction `f⁻¹ ⊣ f_*` for sheaves of rings, and
-`AlgebraicGeometry.RingedToposHom.toRingedToposModulesHom` takes it through the adjunction for
-sheaves of commutative rings and then forgets commutativity. Both are the adjunct of the same
-`f♯`, and the adjunction for commutative rings is the restriction of the one for rings along
-the fully faithful inclusion, so the two data are equal.
+`AlgebraicGeometry.RingedToposHom.toModulesHom` and
+`AlgebraicGeometry.RingedToposHom.toRingedToposModulesHom` give the datum for the inverse and
+direct images of sheaves of modules along a morphism of ringed topoi (Stacks 01D3). The first uses
+the adjunction `f⁻¹ ⊣ f_*` for sheaves of rings, the second the one for sheaves of commutative
+rings. They are equal.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedToposHom.fSharpInverseImageRing_eq_ringFsharpInverseImage`: the two
-  inverse-image forms of the structure map agree.
-* `AlgebraicGeometry.RingedToposHom.toModulesHom_eq_toRingedToposModulesHom`: the two
-  four-field data agree.
+* `AlgebraicGeometry.RingedToposHom.toModulesHom_eq_toRingedToposModulesHom`: the two data are
+  equal.
+* `AlgebraicGeometry.RingedToposHom.pullbackModules_eq_pullbackModules_toRingedToposModulesHom`:
+  so are the inverse images of sheaves of modules.
 
 ## References
 
@@ -45,9 +47,8 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v u w v' u' w'
 
-/-- The adjunction bijection of an adjunction restricted along fully faithful functors, read
-after the inclusion: it is the adjunction bijection of the ambient adjunction, conjugated by the
-two comparison isomorphisms. -/
+/-- The bijection of an adjunction that is restricted along fully faithful functors is that of the
+original adjunction, up to the two comparison isomorphisms. -/
 theorem _root_.CategoryTheory.Adjunction.map_restrictFullyFaithful_homEquiv
     {C D C' D' : Type*} [Category* C] [Category* D] [Category* C'] [Category* D']
     {iC : C ⥤ C'} {iD : D ⥤ D'} {L' : C' ⥤ D'} {R' : D' ⥤ C'} (adj : L' ⊣ R')
@@ -68,9 +69,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   (f : RingedToposHom X Y)
 
-/-- The two inverse-image forms `f⁻¹O_D ⟶ O_C` of the structure map of a morphism of ringed
-topoi agree: the adjunct of `f♯` for sheaves of rings is the adjunct of `f♯` for sheaves of
-commutative rings, with commutativity forgotten. -/
+/-- The two morphisms `f⁻¹ O_D ⟶ O_C` of sheaves of rings are equal. -/
 theorem fSharpInverseImageRing_eq_ringFsharpInverseImage :
     f.fSharpInverseImageRing = f.ringFsharpInverseImage := by
   have key : ∀ g : (inverseImageCommRingFunctor f.toToposHom).obj Y.O ⟶ X.O,
@@ -90,18 +89,16 @@ theorem fSharpInverseImageRing_eq_ringFsharpInverseImage :
     f.fSharp from ((commRingImageAdjunction f.toToposHom).homEquiv Y.O X.O).apply_symm_apply
       f.fSharp] at h
   unfold fSharpInverseImageRing
-  rw [show f.fSharpRing = (DCAG.forgetCommRingSheaf Y.J).map f.fSharp from rfl, h]
+  rw [show f.structureRingMap = (DCAG.forgetCommRingSheaf Y.J).map f.fSharp from rfl, h]
   exact Equiv.symm_apply_apply _ _
 
-/-- The direct-image forms of the structure map agree as well. -/
-theorem fSharpRing_eq_ringFsharp : f.fSharpRing = f.ringFsharp := by
+/-- The two morphisms `O_D ⟶ f_* O_C` of sheaves of rings are equal. -/
+theorem fSharpRing_eq_ringFsharp : f.structureRingMap = f.ringFsharp := by
   unfold ringFsharp
   rw [← fSharpInverseImageRing_eq_ringFsharpInverseImage, fSharpInverseImageRing]
   exact (Equiv.apply_symm_apply _ _).symm
 
-/-- The four-field datum `toModulesHom`, built over the adjunction for sheaves of rings, is the
-four-field datum `toRingedToposModulesHom`, built over the adjunction for sheaves of
-commutative rings. -/
+/-- The data `f.toModulesHom` and `f.toRingedToposModulesHom` are equal. -/
 theorem toModulesHom_eq_toRingedToposModulesHom :
     f.toModulesHom = f.toRingedToposModulesHom := by
   unfold toModulesHom toRingedToposModulesHom
@@ -109,8 +106,15 @@ theorem toModulesHom_eq_toRingedToposModulesHom :
   · exact f.fSharpRing_eq_ringFsharp
   · exact f.fSharpInverseImageRing_eq_ringFsharpInverseImage
 
+/-- The inverse image of sheaves of modules along `f.toModulesHom` is the one along
+`f.toRingedToposModulesHom`. -/
+theorem pullbackModules_eq_pullbackModules_toRingedToposModulesHom
+    [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
+    f.toModulesHom.pullbackModules =
+      DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules f.toRingedToposModulesHom :=
+  congrArg (fun g ↦ DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules g)
+    (toModulesHom_eq_toRingedToposModulesHom f)
+
 end Comparison
 
 end AlgebraicGeometry.RingedToposHom
-
-end

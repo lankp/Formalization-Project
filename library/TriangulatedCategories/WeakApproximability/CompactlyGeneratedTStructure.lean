@@ -217,7 +217,8 @@ theorem nonempty_killStep {A E : C} (a : A ⟶ E) : Nonempty (KillStep G a) := b
   obtain ⟨A', s, d, hT⟩ := distinguished_cocone_triangle κ
   obtain ⟨a', ha'⟩ := Triangle.yoneda_exact₂ _ hT a hκ
   have hK : Coprod.{v} (shiftTail G (-1)) (∐ X) :=
-    Coprod.of_sigma X fun x ↦ Coprod.of_mem _ ⟨x.1.1, x.1.2, ⟨Iso.refl _⟩⟩
+    Coprod.of_sigma X fun x ↦
+      Coprod.of_mem _ (shiftTail_iff.mpr ⟨x.1.1, x.1.2, ⟨Iso.refl _⟩⟩)
   refine ⟨{ obj := A', s := s, a' := a', fac := ha'.symm, kill := ?_, mem := ?_ }⟩
   · intro m hm u hu
     have hu' : u = Sigma.ι X ⟨⟨m, hm⟩, ⟨u, hu⟩⟩ ≫ κ := by simp [κ]
@@ -256,7 +257,8 @@ extensions of the `G⟦k⟧` with `k ≥ 0`. -/
 lemma killSeq_mem (E : C) (k : ℕ) : Coprod.{v} (shiftTail G 0) (killSeq G E k).1 := by
   induction k with
   | zero =>
-    exact Coprod.of_sigma _ fun x ↦ Coprod.of_mem _ ⟨x.1.1, x.1.2, ⟨Iso.refl _⟩⟩
+    exact Coprod.of_sigma _ fun x ↦
+      Coprod.of_mem _ (shiftTail_iff.mpr ⟨x.1.1, x.1.2, ⟨Iso.refl _⟩⟩)
   | succ k ih => exact (killStep G (killSeq G E k).2).mem ih
 
 /-- The Milnor colimit `X` of the sequence `killSeq G E`: it is the third object of a distinguished
@@ -372,16 +374,17 @@ def compactTStructure (G : C) (hG : IsCompactAb.{v} G) : TStructure C where
     intro k hk
     have h' : homZeroLeft Y (G⟦k⟧⟦-a⟧) :=
       (homZeroLeft Y).prop_of_iso ((shiftFunctorAdd' C k (-a) (k - a) (by lia)).app G)
-        (hY (k - a) (by lia))
+        (homZeroLeft_iff.mpr (hY (k - a) (by lia)))
     have h := (homZeroLeft_shift_iff _ _ _).1 h'
     rw [neg_neg] at h
-    exact h
-  zero' X Y f hX hY :=
-    coprod_shiftTail_le_homZeroLeft G (fun k hk ↦ hY k (by lia)) X hX f
+    exact homZeroLeft_iff.mp h
+  zero' X Y f hX hY := homZeroLeft_iff.mp
+    (coprod_shiftTail_le_homZeroLeft G (fun k hk ↦ homZeroLeft_iff.mpr (hY k (by lia))) X hX) f
   le_zero_le := by
     apply Coprod.monotone
-    rintro X ⟨k, hk, e⟩
-    exact ⟨k, by lia, e⟩
+    intro X hX
+    obtain ⟨k, hk, e⟩ := shiftTail_iff.mp hX
+    exact shiftTail_iff.mpr ⟨k, by lia, e⟩
   ge_one_le := fun Y hY k hk f ↦ hY k (by lia) f
   exists_triangle_zero_one E := by
     obtain ⟨X, Y, hX, hY, f, g, h, hT⟩ := exists_aisle_triangle G hG E
@@ -414,14 +417,15 @@ theorem ge_one_iff_of_compactlyGenerated (t : TStructure C)
   constructor
   · intro hY n hn f
     have hGn : t.le 0 (G⟦n⟧) := by
-      rw [ht]; exact Coprod.of_mem _ ⟨n, hn, ⟨Iso.refl _⟩⟩
+      rw [ht]; exact Coprod.of_mem _ (shiftTail_iff.mpr ⟨n, hn, ⟨Iso.refl _⟩⟩)
     exact t.zero' f hGn hY
   · intro hY
     rw [TStructure.ge_iff_isGE, t.isGE_iff_orthogonal 0 1 (by lia)]
     intro X g hX'
     have hX : t.le 0 X := t.le_of_isLE X 0
     rw [ht] at hX
-    exact coprod_shiftTail_le_homZeroLeft G hY X hX g
+    exact homZeroLeft_iff.mp (coprod_shiftTail_le_homZeroLeft G
+      (fun k hk ↦ homZeroLeft_iff.mpr (hY k hk)) X hX) g
 
 end Existence
 

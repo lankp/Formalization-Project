@@ -49,6 +49,13 @@ variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Ext
 def kerTensorToRing : (kerShortComplex P).X₁ ⊗ ModuleCat.of P.Ring R ⟶ ModuleCat.of P.Ring R :=
   (kerShortComplex P).f ▷ ModuleCat.of P.Ring R ≫ (λ_ (ModuleCat.of P.Ring R)).hom
 
+/-- The map `I ⊗[A] R → R` is the inclusion `I → A` tensored with `R`, followed by the unit
+isomorphism. -/
+lemma kerTensorToRing_eq :
+    kerTensorToRing P =
+      (kerShortComplex P).f ▷ ModuleCat.of P.Ring R ≫ (λ_ (ModuleCat.of P.Ring R)).hom :=
+  rfl
+
 /-- The `A`-linear map `R → R ⊗[A] R`, `r ↦ 1 ⊗ r`. -/
 def ringToTensorSelf :
     ModuleCat.of P.Ring R ⟶ (kerShortComplex P).X₃ ⊗ ModuleCat.of P.Ring R :=

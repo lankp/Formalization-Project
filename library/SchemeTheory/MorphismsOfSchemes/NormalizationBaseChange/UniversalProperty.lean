@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalizationBaseChange/UniversalProperty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -17,50 +18,22 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 
 /-!
-# The universal property of the normalization of a scheme
+# The normalization of a scheme and of its reduction
 
-Let `X` be a scheme whose quasi-compact opens have finitely many irreducible components. A
-morphism to `X` from a normal scheme each of whose irreducible components dominates an
-irreducible component of `X` factors uniquely through the normalization of `X`.
+Let `X` be a scheme whose quasi-compact opens have finitely many irreducible components.
 
 ## Main results
 
-* `IsNormalRing.liftIntegralClosureFractionRing` is the ring-level core: a ring map `A → B` with
-  `A` reduced carrying non-zerodivisors to non-zerodivisors, with `B` normal, extends to the
-  integral closure of `A` in its total ring of fractions, and
-  `IsNormalRing.liftIntegralClosureFractionRing_unique` says the extension is unique.
-* `mem_nonZeroDivisors_iff_forall_notMem_minimalPrimes`: in a reduced ring the non-zerodivisors
-  are exactly the elements avoiding every minimal prime.
-* `AlgebraicGeometry.Scheme.existsUnique_lift_normalization` is Tag 035Q part (4).
-
-## Implementation notes
-
-The condition that every irreducible component of the source dominates an irreducible component
-of the target is expressed by saying that the generic point of each component of the source maps
-into `genericPoints` of the target.
-
-The proof follows the source. One first reduces to a reduced target: a morphism from a reduced
-scheme factors through the reduction (Tag 0356), the generic points are unchanged because the
-closed immersion of the reduction is a homeomorphism, and the normalization of `X` is canonically
-the normalization of its reduction — that last comparison is
-`AlgebraicGeometry.Scheme.exists_normalizationScheme_iso_reduction` below, built from the
-universal property of relative normalization (Tag 035I) after transporting the generic-point
-residue spectrum along the homeomorphism.
-
-For a reduced target the factorization is constructed affine-locally and glued. Over an affine
-open `U = Spec A` of `X` the normalization is `Spec` of the integral closure `A'` of `A` in its
-total ring of fractions (Tag 035P). An affine open `V = Spec B` of the source mapping into `U`
-has `B` normal, hence reduced and integrally closed in its own total ring of fractions (Tag
-034M); the generic-point hypothesis says every minimal prime of `B` contracts to a minimal prime
-of `A`, so non-zerodivisors of `A` go to non-zerodivisors of `B` and the total rings of fractions
-map. That carries `A'` into `B`. Uniqueness of the local lift is what lets the local pieces be
-glued, and is also what gives global uniqueness.
+* `AlgebraicGeometry.Scheme.exists_normalizationScheme_iso_reduction`: the normalization of `X` is
+  that of its reduction.
+* `AlgebraicGeometry.mem_nonZeroDivisors_iff_forall_notMem_minimalPrimes`: the nonzerodivisors of a
+  reduced ring are the elements outside all minimal primes.
 
 ## References
 
-* [Stacks Project, Tag 035Q](https://stacks.math.columbia.edu/tag/035Q)
 * [Stacks Project, Tag 035O](https://stacks.math.columbia.edu/tag/035O)
-* [Stacks Project, Tag 035P](https://stacks.math.columbia.edu/tag/035P)
+* [Stacks Project, Tag 034M](https://stacks.math.columbia.edu/tag/034M)
+* [Stacks Project, Tag 00EW](https://stacks.math.columbia.edu/tag/00EW)
 -/
 
 @[expose] public noncomputable section
@@ -71,8 +44,7 @@ universe u
 
 /-! ### The ring-level lift into a normal ring -/
 
-/-- A normal ring is integrally closed in its total ring of fractions, in the form used below:
-an integral element of the total ring of fractions comes from the ring.  This is Tag 034M. -/
+/-- A normal ring is integrally closed in its total ring of fractions. -/
 @[ega "IV 6.14.1.1" "(i)"]
 theorem IsNormalRing.exists_algebraMap_eq_of_isIntegral {B : Type u} [CommRing B]
     (hB : IsNormalRing B) {x : FractionRing B} (hx : IsIntegral B x) :
@@ -195,7 +167,7 @@ theorem IsNormalRing.liftIntegralClosureFractionRing_unique {A B : Type u}
 
 /-! ### Non-zerodivisors in a reduced ring -/
 
-/-- In a reduced ring the non-zerodivisors are exactly the elements lying in no minimal prime. -/
+/-- An element of a reduced ring is a nonzerodivisor if and only if it lies in no minimal prime. -/
 theorem mem_nonZeroDivisors_iff_forall_notMem_minimalPrimes
     {B : Type u} [CommRing B] [IsReduced B] (b : B) :
     b ∈ nonZeroDivisors B ↔ ∀ p ∈ minimalPrimes B, b ∉ p := by
@@ -622,104 +594,52 @@ private theorem existsUnique_lift_normalization_of_isReduced {X Z : Scheme.{u}} 
 
 /-! ### Normalization of the reduction -/
 
-/-- A morphism whose underlying map is a homeomorphism with isomorphisms on all residue fields
-induces an isomorphism of generic-point residue spectra over it. -/
+/-- A homeomorphism `X' ⟶ X` that induces isomorphisms of residue fields induces an isomorphism of
+the disjoint unions of the spectra of the residue fields at the generic points. -/
 private theorem exists_genericPointResidueSpectrum_iso {X X' : Scheme.{u}} (α : X' ⟶ X)
     (e : X' ≃ₜ X) (he : ∀ x, α x = e x) (hres : ∀ x, IsIso (α.residueFieldMap x)) :
     ∃ E : Scheme.genericPointResidueSpectrum X' ≅ Scheme.genericPointResidueSpectrum X,
       E.hom ≫ Scheme.fromGenericPointResidueFields X =
         Scheme.fromGenericPointResidueFields X' ≫ α := by
-  classical
-  let pointMap : genericPoints X' → genericPoints X := fun ξ =>
-    ⟨e ξ.1, mem_genericPoints_of_generalizingMap e.isOpenEmbedding.generalizingMap ξ.2⟩
-  have pointMap_bijective : Function.Bijective pointMap := by
-    constructor
-    · intro ξ ζ h
-      exact Subtype.ext (e.injective (congrArg Subtype.val h))
-    · intro η
-      refine ⟨⟨e.symm η.1,
-        mem_genericPoints_of_generalizingMap e.symm.isOpenEmbedding.generalizingMap η.2⟩, ?_⟩
-      exact Subtype.ext (e.apply_symm_apply η.1)
-  let pointsEquiv : genericPoints X' ≃ genericPoints X :=
-    Equiv.ofBijective pointMap pointMap_bijective
-  let sourceFamily := fun ξ : genericPoints X' => Spec (.of (X'.residueField ξ.1))
-  let targetFamily := fun η : genericPoints X => Spec (.of (X.residueField η.1))
-  let reindex : Discrete (genericPoints X') ⥤ Discrete (genericPoints X) :=
-    (Discrete.equivalence pointsEquiv).functor
-  let reindexPointVal (ξ : genericPoints X') : genericPoints X :=
-    (reindex.obj (Discrete.mk ξ)).as
-  have pointMap_reindex (ξ : genericPoints X') : α ξ.1 = (reindexPointVal ξ).1 := he ξ.1
+  let points : genericPoints X' ≃ genericPoints X := e.toEquiv.subtypeEquiv fun x =>
+    ⟨mem_genericPoints_of_generalizingMap e.isOpenEmbedding.generalizingMap, fun hx => by
+      simpa using mem_genericPoints_of_generalizingMap e.symm.isOpenEmbedding.generalizingMap hx⟩
   let residueIso (ξ : genericPoints X') :
-      X.residueField (reindexPointVal ξ).1 ≅ X'.residueField ξ.1 := by
-    letI : IsIso (α.residueFieldMap ξ.1) := hres ξ.1
-    exact (X.residueFieldCongr (pointMap_reindex ξ)).symm ≪≫ asIso (α.residueFieldMap ξ.1)
-  let targetReindexed := fun ξ : genericPoints X' => targetFamily (reindexPointVal ξ)
-  let targetDiagram := Discrete.functor targetFamily
-  let targetReindexedDiagram := Discrete.functor targetReindexed
-  let reindexNatIso : targetReindexedDiagram ≅ reindex ⋙ targetDiagram :=
-    NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
-  let componentIso (ξ : genericPoints X') : sourceFamily ξ ≅ targetReindexed ξ :=
-    Scheme.Spec.mapIso (residueIso ξ).op
-  let eComponents := Limits.Sigma.mapIso componentIso
-  let eReindexCoproduct := Limits.HasColimit.isoOfNatIso reindexNatIso
-  let eReindex := Functor.Final.colimitIso reindex targetDiagram
-  let E : Scheme.genericPointResidueSpectrum X' ≅ Scheme.genericPointResidueSpectrum X := by
-    change (∐ sourceFamily) ≅ (∐ targetFamily)
-    exact eComponents ≪≫ eReindexCoproduct ≪≫ eReindex
-  have residueIso_fromSpec (ξ : genericPoints X') :
-      Spec.map (residueIso ξ).hom ≫ X.fromSpecResidueField (reindexPointVal ξ).1 =
-      Spec.map (α.residueFieldMap ξ.1) ≫ X.fromSpecResidueField (α ξ.1) := by
+      X.residueField (e ξ.1) ≅ X'.residueField ξ.1 :=
+    have := hres ξ.1
+    (X.residueFieldCongr (he ξ.1)).symm ≪≫ asIso (α.residueFieldMap ξ.1)
+  have hresidueIso (ξ : genericPoints X') :
+      Spec.map (residueIso ξ).hom ≫ X.fromSpecResidueField (e ξ.1) =
+        X'.fromSpecResidueField ξ.1 ≫ α := by
     dsimp [residueIso]
-    rw [Spec.map_comp, Category.assoc,
-      Scheme.residueFieldCongr_fromSpecResidueField (pointMap_reindex ξ).symm]
-  have hcomm : E.hom ≫ Scheme.fromGenericPointResidueFields X =
-      Scheme.fromGenericPointResidueFields X' ≫ α := by
-    let cover : (∐ sourceFamily).OpenCover :=
-      Scheme.Cover.copy
-        (Scheme.IsLocallyDirected.openCover (Discrete.functor sourceFamily))
-        (genericPoints X') sourceFamily (Limits.Sigma.ι sourceFamily)
-        discreteEquiv.symm (fun _ => Iso.refl _) (by intro ξ; rfl)
-    apply Scheme.Cover.hom_ext cover
-    intro ξ
-    dsimp only [cover] at ξ
-    change genericPoints X' at ξ
-    change Limits.Sigma.ι sourceFamily ξ ≫ E.hom ≫
-        Scheme.fromGenericPointResidueFields X =
-      Limits.Sigma.ι sourceFamily ξ ≫ Scheme.fromGenericPointResidueFields X' ≫ α
-    dsimp [E, eComponents, Scheme.genericPointResidueSpectrum,
-      Scheme.fromGenericPointResidueFields]
-    simp only [Category.assoc]
-    rw [Limits.Sigma.ι_mapIso_hom_assoc componentIso ξ
-      (eReindexCoproduct.hom ≫ eReindex.hom ≫
-        Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.1))]
-    rw [Limits.HasColimit.ι_isoOfNatIso_hom_assoc reindexNatIso (Discrete.mk ξ)
-      (eReindex.hom ≫
-        Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.1))]
-    rw [Functor.Final.ι_colimitIso_hom_assoc reindex targetDiagram (Discrete.mk ξ)
-      (Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.1))]
-    have hreindex : reindexNatIso.hom.app (Discrete.mk ξ) = 𝟙 _ := by
-      dsimp [reindexNatIso]
-      rfl
-    rw [hreindex, Category.id_comp, Limits.Sigma.ι_comp_desc_assoc]
-    simp only [componentIso, Functor.mapIso_hom, Scheme.Spec_map, Iso.op_hom, Opposite.unop_op]
-    dsimp [targetDiagram]
-    rw [Limits.Sigma.ι_comp_desc, residueIso_fromSpec]
+    rw [Spec.map_comp, Category.assoc, Scheme.residueFieldCongr_fromSpecResidueField (he ξ.1).symm]
     exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField α ξ.1
-  exact ⟨E, hcomm⟩
-
-/-- The closed immersion of the reduction of a scheme is a homeomorphism. -/
-private theorem exists_homeomorph_nilradical_subschemeι (X : Scheme.{u}) :
-    ∃ e : X.nilradical.subscheme ≃ₜ X, ∀ x, X.nilradical.subschemeι x = e x :=
-  have hsurj : Function.Surjective X.nilradical.subschemeι := fun x ↦
-    Set.mem_range.mp (by rw [X.nilradical.range_subschemeι, Scheme.support_nilradical]; trivial)
-  ⟨X.nilradical.subschemeι.isClosedEmbedding.isEmbedding.toHomeomorphOfSurjective hsurj,
-    fun _ ↦ rfl⟩
+  refine ⟨Limits.Sigma.whiskerEquiv
+    (g := fun η : genericPoints X => Spec (.of (X.residueField η.1))) points
+    fun ξ => (Scheme.Spec.mapIso (residueIso ξ).op).symm, Limits.Sigma.hom_ext _ _ fun ξ => ?_⟩
+  refine (Limits.Sigma.ι_comp_map'_assoc _ _ _ _).trans <| (congrArg (_ ≫ ·)
+    (Scheme.genericPointResidueSpectrum_ι_fromGenericPointResidueFields X (points ξ))).trans ?_
+  exact (hresidueIso ξ).trans
+    (Scheme.genericPointResidueSpectrum_ι_fromGenericPointResidueFields_assoc X' ξ α).symm
 
 namespace Scheme
 
-/-- **Stacks Project, Tag 035O.** The normalization of `X` is canonically the normalization of
-the reduction of `X`: there is an isomorphism of normalizations over `X`. -/
-@[stacks 0BXR "normalization of reduction"]
+/-- The universal property of the relative normalization of `f : W ⟶ X` over an integral `X`-scheme
+`X'`, for a source `W'` isomorphic to `W`. -/
+private theorem Hom.normalizationDesc_universalProperty_of_iso {W W' X X' : Scheme.{u}} (E : W' ≅ W)
+    (f : W ⟶ X) [QuasiCompact f] [QuasiSeparated f] (f' : W' ⟶ X') (α : X' ⟶ X) [IsIntegralHom α]
+    (h : f = (E.inv ≫ f') ≫ α) (T : Scheme.{u}) (j : W' ⟶ T) (q : T ⟶ X') (hq : IsIntegralHom q)
+    (hj : j ≫ q = f') :
+    ∃! k : f.normalization ⟶ T, (E.hom ≫ f.toNormalization) ≫ k = j ∧
+      k ≫ q = f.normalizationDesc (E.inv ≫ f') α h := by
+  simpa only [Category.assoc, ← Iso.eq_inv_comp] using
+    f.normalizationDesc_universalProperty (E.inv ≫ f') α h T (E.inv ≫ j) q hq
+      (by rw [Category.assoc, hj])
+
+/-- **Stacks 035O.** The normalization of `X` is isomorphic over `X` to the normalization of its
+reduction. -/
+@[stacks 035O,
+  stacks 0BXR "normalization of reduction"]
 theorem exists_normalizationScheme_iso_reduction (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
     ∃ e : X.normalizationScheme hX ≅
@@ -730,10 +650,10 @@ theorem exists_normalizationScheme_iso_reduction (X : Scheme.{u})
   classical
   let I := X.nilradical
   let α := I.subschemeι
-  obtain ⟨eX, heX⟩ := exists_homeomorph_nilradical_subschemeι X
   have hres (x : I.subscheme) : IsIso (α.residueFieldMap x) :=
     isIso_residueFieldMap_of_stalkMap_surjective α x (α.stalkMap_surjective x)
-  obtain ⟨E, hE⟩ := exists_genericPointResidueSpectrum_iso α eX heX hres
+  obtain ⟨E, hE⟩ := exists_genericPointResidueSpectrum_iso α
+    X.homeomorphNilradicalSubscheme (fun _ ↦ rfl) hres
   let hred := X.finite_irreducibleComponents_reduction hX
   let f := Scheme.fromGenericPointResidueFields X
   let f' := Scheme.fromGenericPointResidueFields I.subscheme
@@ -742,54 +662,18 @@ theorem exists_normalizationScheme_iso_reduction (X : Scheme.{u})
   have : QuasiCompact f' :=
     Scheme.quasiCompactFromGenericPointResidueFields I.subscheme hred
   have : QuasiSeparated f' := Scheme.quasiSeparatedFromGenericPointResidueFields I.subscheme
-  let g₀ : Scheme.genericPointResidueSpectrum X ⟶ I.subscheme := E.inv ≫ f'
-  have hfactor : f = g₀ ≫ α := by
-    calc
-      f = E.inv ≫ (E.hom ≫ f) := by simp
-      _ = E.inv ≫ (f' ≫ α) := by rw [hE]
-      _ = g₀ ≫ α := by simp [g₀, Category.assoc]
-  let g := f.normalizationDesc g₀ α hfactor
-  have hgComp : g ≫ α = f.fromNormalization := f.normalizationDesc_comp g₀ α hfactor
-  have hi : E.hom ≫ f.toNormalization ≫ g = f' := by
-    rw [f.toNormalization_normalizationDesc g₀ α hfactor]
-    dsimp [g₀]
-    simp
-  have hUP : ∀ (T : Scheme.{u}) (j : Scheme.genericPointResidueSpectrum I.subscheme ⟶ T)
-      (q : T ⟶ I.subscheme), IsIntegralHom q → j ≫ q = f' →
-        ∃! k : X.normalizationScheme hX ⟶ T,
-          (E.hom ≫ f.toNormalization) ≫ k = j ∧ k ≫ q = g := by
-    intro T j q hq hj
-    let j₀ : Scheme.genericPointResidueSpectrum X ⟶ T := E.inv ≫ j
-    have hj₀ : j₀ ≫ q = g₀ := by
-      dsimp [j₀, g₀]
-      rw [Category.assoc, hj]
-    obtain ⟨k, hk, hku⟩ :=
-      Scheme.Hom.normalizationDesc_universalProperty f g₀ α hfactor T j₀ q hq hj₀
-    refine ⟨k, ⟨?_, hk.2⟩, ?_⟩
-    · dsimp [j₀] at hk
-      calc
-        (E.hom ≫ f.toNormalization) ≫ k = E.hom ≫ j₀ := by
-          calc
-            (E.hom ≫ f.toNormalization) ≫ k =
-                E.hom ≫ (f.toNormalization ≫ k) := by simp [Category.assoc]
-            _ = E.hom ≫ j₀ := congrArg (fun t => E.hom ≫ t) hk.1
-        _ = j := by simpa only [j₀] using Iso.hom_inv_id_assoc E j
-    · intro k' hk'
-      apply hku k'
-      constructor
-      · calc
-          f.toNormalization ≫ k' = E.inv ≫ ((E.hom ≫ f.toNormalization) ≫ k') := by
-            simp [Category.assoc]
-          _ = E.inv ≫ j := congrArg (fun t => E.inv ≫ t) hk'.1
-          _ = j₀ := rfl
-      · exact hk'.2
-  obtain ⟨e, he, -⟩ :=
-    (Scheme.Hom.normalization_universalProperty_iff_existsUnique_iso f'
-      (E.hom ≫ f.toNormalization) g hi).1 hUP
+  have hfactor : f = (E.inv ≫ f') ≫ α := by rw [Category.assoc, ← hE, E.inv_hom_id_assoc]
+  let g := f.normalizationDesc (E.inv ≫ f') α hfactor
+  have hi : (E.hom ≫ f.toNormalization) ≫ g = f' := by
+    rw [Category.assoc, f.toNormalization_normalizationDesc (E.inv ≫ f') α hfactor,
+      E.hom_inv_id_assoc]
+  obtain ⟨e, he, -⟩ := (Scheme.Hom.normalization_universalProperty_iff_existsUnique_iso f'
+    (E.hom ≫ f.toNormalization) g hi).1
+      (Scheme.Hom.normalizationDesc_universalProperty_of_iso E f f' α hfactor)
   refine ⟨e, ?_⟩
   change (e.hom ≫ f'.fromNormalization) ≫ α = f.fromNormalization
   rw [he.2]
-  exact hgComp
+  exact f.normalizationDesc_comp (E.inv ≫ f') α hfactor
 
 /-- **Stacks Project, Tag 035Q part (4).** A morphism to `X` from a normal scheme each of whose
 irreducible components dominates an irreducible component of `X` factors uniquely through the
@@ -803,7 +687,8 @@ theorem existsUnique_lift_normalization {X Z : Scheme.{u}}
     (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X) :
     ∃! g : Z ⟶ X.normalizationScheme hX, g ≫ X.normalization hX = f := by
   let α := X.nilradical.subschemeι
-  obtain ⟨eX, heX⟩ := exists_homeomorph_nilradical_subschemeι X
+  let eX := X.homeomorphNilradicalSubscheme
+  have heX (x : X.nilradical.subscheme) : α x = eX x := rfl
   obtain ⟨f', hf', -⟩ := Scheme.existsUnique_lift_nilradical_subschemeι f
   have hf'generic :
       ∀ η : genericPoints Z, f' η.1 ∈ genericPoints X.nilradical.subscheme := by

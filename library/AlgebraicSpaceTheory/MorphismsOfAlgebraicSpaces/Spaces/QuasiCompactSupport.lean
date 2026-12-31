@@ -2,58 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuasiSeparatedAtlas
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRepresentable
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 
 /-!
-# Quasi-compactness of an open subspace of a quasi-compact quasi-separated space
+# Quasi-compact open subspaces and quasi-compact inclusions
 
-For an open subspace `U` of a quasi-compact and quasi-separated algebraic space `X`, the
-inclusion `U ⟶ X` is quasi-compact exactly when `U` is quasi-compact. The nontrivial direction
-is an instance of a general fact: a morphism from a quasi-compact algebraic space into a
-quasi-separated one is quasi-compact.
+An open subspace of a quasi-compact and quasi-separated algebraic space is quasi-compact if and only
+if its inclusion is.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiCompact_iff_isQuasiCompactSpace_openSubspace`: the inclusion
-  of an open subspace of a quasi-compact and quasi-separated algebraic space is quasi-compact
-  if and only if the open subspace is quasi-compact.
-* `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`: a morphism from a
-  quasi-compact algebraic space into a quasi-separated one is quasi-compact.
-* `AlgebraicGeometry.Space.compactSpace_of_isAbsolutelyQuasiSeparated`: for a quasi-separated
-  presheaf, the represented fibre product of two charts with quasi-compact schemes has a
-  quasi-compact scheme.
-
-## Implementation notes
-
-Quasi-separatedness enters in the absolute form, over the terminal scheme `Spec ℤ`: the fibre
-product `h_W ×_X h_P` of two charts is a base change of the diagonal of `X` along
-`h_W ⨯ h_P ⟶ X ⨯ X`, and the product `h_W ⨯ h_P` is quasi-compact only because it is taken
-over an affine base — a fibre product of two quasi-compact schemes over a general base scheme
-`S` need not be quasi-compact. The passage to the big fppf site of the terminal scheme is
-`CategoryTheory.OverShriek.relocalizePresheafFunctor`, which preserves fibre products and
-carries representables to representables with the same underlying scheme
-(`CategoryTheory.OverShriek.relocalizeYonedaIso`).
-
-The third condition of Tag 0855, that the complement of `U` is the zero locus of a finite type
-quasi-coherent ideal, is compared with quasi-compactness of `U` by
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_hasFiniteTypeQuasicoherentIdealZeroLocus` and
-`AlgebraicGeometry.Space.hasFiniteTypeQuasicoherentIdealZeroLocus_of_isQuasiCompactSpace`, and
-the three conditions are assembled in `AlgebraicGeometry.Space.tfae_isQuasiCompact_openSubspace`.
+* `AlgebraicGeometry.Space.compactSpace_of_isAbsolutelyQuasiSeparated`: the fibre product of two
+  quasi-compact schemes over a quasi-separated algebraic space is quasi-compact.
+* `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`: **Stacks 073B, (1)**, a morphism
+  from a quasi-compact to a quasi-separated algebraic space is quasi-compact.
+* `AlgebraicGeometry.Space.isQuasiCompact_iff_isQuasiCompactSpace_openSubspace`: **Stacks 0855, (1)
+  ⟺ (2)**.
 
 ## References
 
-* [Stacks Project, Tag 0855](https://stacks.math.columbia.edu/tag/0855)
 * [Stacks Project, Tag 073B](https://stacks.math.columbia.edu/tag/073B)
+* [Stacks Project, Tag 0855](https://stacks.math.columbia.edu/tag/0855)
 -/
 
 @[expose] public section
@@ -64,8 +42,8 @@ universe v u
 
 namespace DCAG.Spaces
 
-/-- If `p₁, p₂` exhibit `P` as the fibre product of `a : A ⟶ F` and `a' : A' ⟶ F`, then `P` is
-the fibre product of the diagonal of `F` with `prod.map a a'`. -/
+/-- If `P` is the fibre product of `a` and `a'` over `F`, then it is the fibre product of the
+diagonal of `F` with `prod.map a a'`. -/
 theorem isPullback_diag_prodMap {C : Type u} [Category.{v} C] {F A A' : C} {a : A ⟶ F} {a' : A' ⟶ F}
     [HasBinaryProduct F F] [HasBinaryProduct A A'] {P : C} {p₁ : P ⟶ A} {p₂ : P ⟶ A'}
     (h : IsPullback p₁ p₂ a a') :
@@ -79,7 +57,7 @@ theorem isPullback_diag_prodMap {C : Type u} [Category.{v} C] {F A A' : C} {a : 
     intro s
     simpa using s.condition =≫ prod.snd
   refine ⟨⟨comm⟩, ⟨PullbackCone.IsLimit.mk comm
-    (fun s => h.lift (s.snd ≫ prod.fst) (s.snd ≫ prod.snd) ((h1 s).symm.trans (h2 s))) ?_ ?_ ?_⟩⟩
+    (fun s ↦ h.lift (s.snd ≫ prod.fst) (s.snd ≫ prod.snd) ((h1 s).symm.trans (h2 s))) ?_ ?_ ?_⟩⟩
   · intro s
     rw [← Category.assoc, h.lift_fst, h1]
   · intro s
@@ -89,7 +67,7 @@ theorem isPullback_diag_prodMap {C : Type u} [Category.{v} C] {F A A' : C} {a : 
     · rw [h.lift_fst, ← hm₂]; simp
     · rw [h.lift_snd, ← hm₂]; simp
 
-/-- Compactness of the underlying space transfers along an isomorphism of schemes. -/
+/-- Quasi-compactness of schemes is invariant under isomorphisms. -/
 theorem compactSpace_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) (h : CompactSpace X) :
     CompactSpace Y :=
   @Homeomorph.compactSpace _ _ _ _ h (TopCat.homeoOfIso (asIso e.hom.base))
@@ -101,120 +79,112 @@ namespace AlgebraicGeometry.Space
 open DCAG.Spaces
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- The structure morphism of an object of the big fppf site over the terminal scheme is
-quasi-compact as soon as its source is a quasi-compact scheme. -/
-theorem quasiCompact_hom_of_compactSpace (A : BigFppfOver B (⊤_ Scheme.{u}) hZ)
-    (hA : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj A)) :
+/-- The structure morphism of a quasi-compact object of the site over the terminal scheme is
+quasi-compact. -/
+private theorem quasiCompact_hom_of_compactSpace
+    (A : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)
+    (hA : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj A)) :
     QuasiCompact (B.inclusion.map A.hom) := by
   have h : B.inclusion.map A.hom =
-      (terminal.from ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj A) :
+      (terminal.from ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj A) :
         _ ⟶ ⊤_ Scheme.{u}) := terminal.hom_ext _ _
   rw [h]
   exact (compactSpace_iff_quasiCompact _).mp hA
 
-/-- A fibre product over the terminal scheme of two quasi-compact objects of the big fppf
-site is quasi-compact. -/
-theorem compactSpace_of_isPullback_hom {A A' P : BigFppfOver B (⊤_ Scheme.{u}) hZ}
+/-- A fibre product of two quasi-compact schemes over the terminal scheme is quasi-compact. -/
+theorem compactSpace_of_isPullback_hom {A A' P : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
     {p₁ : P ⟶ A} {p₂ : P ⟶ A'} (hpb : IsPullback p₁.left p₂.left A.hom A'.hom)
-    (hA : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj A))
-    (hA' : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj A')) :
-    CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj P) := by
-  have hq : QuasiCompact (B.inclusion.map A.hom) := quasiCompact_hom_of_compactSpace B hZ A hA
+    (hA : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj A))
+    (hA' : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj A')) :
+    CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj P) := by
+  have hq : QuasiCompact (B.inclusion.map A.hom) := quasiCompact_hom_of_compactSpace B A hA
   refine compactSpace_of_iso (hpb.map B.inclusion).isoPullback.symm ?_
   exact @QuasiCompact.compactSpace_of_compactSpace _ _
     (Limits.pullback.snd (B.inclusion.map A.hom) (B.inclusion.map A'.hom)) _ hA'
 
-/-- For a quasi-separated presheaf `X` on the big fppf site of `S`,
-the represented fibre product of two charts whose schemes are quasi-compact is again
+/-- Let `X` be a presheaf over the terminal scheme with quasi-compact diagonal. The fibre product
+over `X` of two quasi-compact schemes is quasi-compact. -/
+private theorem compactSpace_of_isQuasiSeparatedOver
+    {X : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
+    (hX : IsQuasiSeparatedOver B (⊤_ Scheme.{u}) B.contains_terminal X)
+    {A W Q : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal} {c : yoneda.obj A ⟶ X}
+    {g : yoneda.obj W ⟶ X}
+    {q₁ : Q ⟶ A} {q₂ : Q ⟶ W} (sq : IsPullback (yoneda.map q₁) (yoneda.map q₂) c g)
+    (hA : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj A))
+    (hW : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj W)) :
+    CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).obj Q) := by
+  have : HasBinaryProducts (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal) :=
+    CategoryTheory.Over.ConstructProducts.over_binaryProduct_of_pullback
+  let i := prodComparison (yoneda : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal ⥤ _) A W
+  have : IsIso i := inferInstanceAs (IsIso (prodComparison _ A W))
+  have hlift : yoneda.map (prod.lift q₁ q₂) ≫ i = prod.lift (yoneda.map q₁) (yoneda.map q₂) := by
+    refine prod.hom_ext ?_ ?_ <;> simp [i, ← yoneda.map_comp]
+  have hqc := hX.property _ _ _ (CategoryTheory.IsPullback.of_snd_comp_isIso (i := i)
+    (by rw [hlift]; exact isPullback_diag_prodMap sq))
+  exact @QuasiCompact.compactSpace_of_compactSpace _ _
+    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (prod.lift q₁ q₂)) hqc
+    (compactSpace_of_isPullback_hom B
+      (CategoryTheory.Over.isPullback_of_binaryFan_isLimit (BinaryFan.mk prod.fst prod.snd)
+        (prodIsProd _ _)) hA hW)
+
+/-- The fibre product of two quasi-compact schemes over a quasi-separated algebraic space is
 quasi-compact. -/
 theorem compactSpace_of_isAbsolutelyQuasiSeparated
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X)
     {A W Q : BigFppfOver B S hS} {c : yoneda.obj A ⟶ X} {g : yoneda.obj W ⟶ X}
     {q₁ : Q ⟶ A} {q₂ : Q ⟶ W}
     (hsq : IsPullback (yoneda.map q₁) (yoneda.map q₂) c g)
     (hA : CompactSpace ((BigFppfOver.toScheme B S hS).obj A))
     (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W)) :
     CompactSpace ((BigFppfOver.toScheme B S hS).obj Q) := by
-  set f : B.obj hS ⟶ B.obj hZ := ⟨terminal.from S⟩
-  set L := OverShriek.relocalizePresheafFunctor f
-  have hiso := OverShriek.relocalizeYonedaIso f
-  have key : IsPullback (yoneda.map ((Over.map f).map q₁)) (yoneda.map ((Over.map f).map q₂))
-      ((hiso.app A).inv ≫ L.map c) ((hiso.app W).inv ≫ L.map g) := by
-    refine (hsq.map L).of_iso (hiso.app Q) (hiso.app A) (hiso.app W) (Iso.refl _) ?_ ?_ ?_ ?_
-    · exact hiso.hom.naturality q₁
-    · exact hiso.hom.naturality q₂
+  let f : B.obj hS ⟶ B.obj B.contains_terminal := ⟨terminal.from S⟩
+  let L := OverShriek.relocalizePresheafFunctor f
+  have e := OverShriek.relocalizeYonedaIso f
+  have sq : IsPullback (yoneda.map ((Over.map f).map q₁)) (yoneda.map ((Over.map f).map q₂))
+      ((e.app A).inv ≫ L.map c) ((e.app W).inv ≫ L.map g) := by
+    refine (hsq.map L).of_iso (e.app Q) (e.app A) (e.app W) (Iso.refl _) ?_ ?_ ?_ ?_
+    · exact e.hom.naturality q₁
+    · exact e.hom.naturality q₂
     · simp
     · simp
-  have : HasBinaryProducts (BigFppfOver B (⊤_ Scheme.{u}) hZ) :=
-    CategoryTheory.Over.ConstructProducts.over_binaryProduct_of_pullback
-  have hdiag := isPullback_diag_prodMap key
-  set i := prodComparison (yoneda : BigFppfOver B (⊤_ Scheme.{u}) hZ ⥤ _)
-    ((Over.map f).obj A) ((Over.map f).obj W) with hi
-  have : IsIso i := by rw [hi]; infer_instance
-  have hlift : yoneda.map (prod.lift ((Over.map f).map q₁) ((Over.map f).map q₂)) ≫ i =
-      prod.lift (yoneda.map ((Over.map f).map q₁)) (yoneda.map ((Over.map f).map q₂)) := by
-    refine prod.hom_ext ?_ ?_ <;> simp [hi, ← yoneda.map_comp]
-  have hfinal : IsPullback (yoneda.map ((Over.map f).map q₁) ≫ ((hiso.app A).inv ≫ L.map c))
-      (yoneda.map (prod.lift ((Over.map f).map q₁) ((Over.map f).map q₂))) (diag (L.obj X))
-      (i ≫ prod.map ((hiso.app A).inv ≫ L.map c) ((hiso.app W).inv ≫ L.map g)) :=
-    isPullback_of_iso_right (by rw [hlift]; exact hdiag)
-  have hqc := hXqs.property _ _ _ hfinal
-  have hprod : CompactSpace ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).obj
-      ((Over.map f).obj A ⨯ (Over.map f).obj W)) :=
-    compactSpace_of_isPullback_hom B hZ
-      (CategoryTheory.Over.isPullback_of_binaryFan_isLimit (BinaryFan.mk prod.fst prod.snd)
-        (prodIsProd _ _)) hA hW
-  exact @QuasiCompact.compactSpace_of_compactSpace _ _
-    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map
-      (prod.lift ((Over.map f).map q₁) ((Over.map f).map q₂))) hqc hprod
+  exact compactSpace_of_isQuasiSeparatedOver B hXqs sq hA hW
 
-/-- A morphism from a quasi-compact algebraic space into a quasi-separated algebraic space is
-quasi-compact. -/
+/-- **Stacks 073B, (1).** A morphism from a quasi-compact algebraic space to a quasi-separated
+algebraic space is quasi-compact. -/
 @[stacks 073B "part (1)", sga "4 VI 1.14" "(i), algebraic spaces"]
 theorem isQuasiCompact_of_isQuasiCompactSpace
     {X U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X)
     (hUqc : IsQuasiCompactSpace B S hS U) (ι : U ⟶ X) :
     IsQuasiCompact B S hS ι := by
-  intro Z _ hZqc g
-  obtain ⟨W, a, hWc, hasurj, haet⟩ := hZqc
-  obtain ⟨P, b, hPc, hbsurj, hbet⟩ := hUqc
-  have haet' := presheaf_etale_of_isEtale B S hS haet
-  have hbet' := presheaf_etale_of_isEtale B S hS hbet
-  have sqA : IsPullback (pullback.fst (a ≫ g) ι) _ a (pullback.fst g ι) :=
-    IsPullback.of_bot' (IsPullback.of_hasPullback (a ≫ g) ι)
-      (IsPullback.of_hasPullback g ι)
+  refine isQuasiCompact_of_forall_yoneda B S hS fun W g hW ↦ ?_
+  obtain ⟨P, b, hP, hs, he⟩ := hUqc
+  have sq : IsPullback (pullback.snd g (b ≫ ι)) _ b (pullback.snd g ι) :=
+    IsPullback.of_bot' (IsPullback.of_hasPullback g (b ≫ ι)).flip
+      (IsPullback.of_hasPullback g ι).flip
   refine IsQuasiCompactSpace.of_surjective_etale B S hS
-    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sqA hasurj)
-    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sqA haet') ?_
-  have sqB : IsPullback (pullback.snd (a ≫ g) (b ≫ ι)) _ b (pullback.snd (a ≫ g) ι) :=
-    IsPullback.of_bot' (IsPullback.of_hasPullback (a ≫ g) (b ≫ ι)).flip
-      (IsPullback.of_hasPullback (a ≫ g) ι).flip
-  refine IsQuasiCompactSpace.of_surjective_etale B S hS
-    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sqB hbsurj)
-    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sqB hbet') ?_
+    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sq hs)
+    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sq
+      (presheaf_etale_of_isEtale B S hS he)) ?_
   have : HasBinaryProducts (BigFppfOver B S hS) :=
     CategoryTheory.Over.ConstructProducts.over_binaryProduct_of_pullback
-  have hrep := hX.diagonal_representable.of_diag (b ≫ ι)
-  have hpb := hrep.isPullback' (a ≫ g)
+  have hpb := (hX.diagonal_representable.of_diag (b ≫ ι)).isPullback' g
   exact (isQuasiCompactSpace_yoneda_obj B S hS
-    (compactSpace_of_isAbsolutelyQuasiSeparated B S hS hZ hXqs hpb hPc hWc)).of_iso B S hS
+    (compactSpace_of_isAbsolutelyQuasiSeparated B S hS hXqs hpb hP hW)).of_iso B S hS
       hpb.flip.isoPullback
 
-/-- For an open subspace of a quasi-compact and
-quasi-separated algebraic space, quasi-compactness of the inclusion is equivalent to
-quasi-compactness of its source. -/
+/-- **Stacks 0855, (1) ⟺ (2).** The inclusion of an open subspace `U` of a quasi-compact and
+quasi-separated algebraic space is quasi-compact if and only if `U` is. -/
 @[stacks 0855 "parts (1) and (2)"]
 theorem isQuasiCompact_iff_isQuasiCompactSpace_openSubspace
     (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (U : {U : Subfunctor X.1 // IsOpenSubspace B S hS U}) :
     IsQuasiCompact B S hS U.1.ι ↔ IsQuasiCompactSpace B S hS U.1.toFunctor := by
-  refine ⟨fun h => ?_, fun h => isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs h _⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs h _⟩
   exact (h X.1 X.2 hXqc (𝟙 X.1)).of_iso B S hS
     (IsPullback.of_vert_isIso (f := 𝟙 X.1) (fst := U.1.ι) (snd := 𝟙 U.1.toFunctor)
       ⟨by simp⟩).isoPullback.symm

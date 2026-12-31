@@ -2,29 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleAbelianExtensionByZeroStalkMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroCounit
-import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroStalk
 
 /-!
-# The stalk of an extension by zero of a map of abelian sheaves
+# The stalks of an extension by zero of a morphism of abelian sheaves
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S` and let `x̄` be a
-geometric point of `Y`.  Equation 08GU identifies the stalk at `x̄` of `f_!G` with the direct sum
-over the lifts `t` of `x̄` of the stalks of `G` at those lifts, naturally in `G`.  So the stalk at
-`x̄` of `f_!ψ`, for a map `ψ` of abelian sheaves on `X`, is the direct sum of the stalks of `ψ` at
-the lifts, and it is invertible as soon as every one of those is.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`, let `ψ` be a morphism of abelian
+sheaves on the small étale site of `X` and let `x̄` be a geometric point of `Y`.  By Stacks 08GU the
+stalk of `f_! ψ` at `x̄` is the direct sum of the stalks of `ψ` at the lifts of `x̄`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.EtaleShriekStalk.isIso_of_sigma_ι_comp`: a map of direct sums which is
-  given on each summand by an invertible map of summands is invertible.
-* `AlgebraicGeometry.Space.EtaleShriekStalk.isIso_sheafFiber_extensionByZero_map`: **the stalk of
-  an extension by zero of a map is invertible as soon as the stalks of that map at all the lifts
-  are.**
+* `AlgebraicGeometry.Space.EtaleShriekStalk.isIso_sheafFiber_extensionByZero_map`: the stalk of
+  `f_! ψ` is an isomorphism if the stalks of `ψ` at the lifts are.
 
 ## References
 
@@ -41,28 +35,12 @@ namespace AlgebraicGeometry.Space
 
 namespace EtaleShriekStalk
 
-/-- **A map of direct sums of abelian groups which acts on each summand by an isomorphism of
-summands is an isomorphism**, with inverse assembled from the inverses on the summands. -/
-def sigmaIso {I : Type u} (K K' : I → AddCommGrpCat.{u}) (m : (∐ K) ⟶ (∐ K'))
-    (φ : ∀ i, K i ≅ K' i)
-    (h : ∀ i, Sigma.ι K i ≫ m = (φ i).hom ≫ Sigma.ι K' i) : (∐ K) ≅ (∐ K') where
-  hom := m
-  inv := Sigma.desc fun i => (φ i).inv ≫ Sigma.ι K i
-  hom_inv_id := by
-    refine Sigma.hom_ext _ _ fun i => ?_
-    rw [← Category.assoc, h i, Category.assoc, Sigma.ι_comp_desc, ← Category.assoc,
-      Iso.hom_inv_id, Category.id_comp, Category.comp_id]
-  inv_hom_id := by
-    refine Sigma.hom_ext _ _ fun i => ?_
-    rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc, h i, ← Category.assoc,
-      Iso.inv_hom_id, Category.id_comp, Category.comp_id]
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
   (x : GeometricPoint B S hS Y.1)
 
-/-- **The stalk of an extension by zero of a map of abelian sheaves is the direct sum of the
-stalks of that map at the lifts**, hence invertible as soon as all of those are. -/
+/-- If the stalks of `ψ` at all lifts of `x̄` are isomorphisms, then so is the stalk of `f_! ψ` at
+`x̄`. -/
 @[stacks 08GU "the stalk of an extension by zero of a map"]
 theorem isIso_sheafFiber_extensionByZero_map
     {G H : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}} (ψ : G ⟶ H)
@@ -70,51 +48,13 @@ theorem isIso_sheafFiber_extensionByZero_map
       IsIso ((liftSitePoint B S hS f t).sheafFiber.map ψ)) :
     IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
       ((abelianEtaleExtensionByZero B S hS f hf).map ψ)) := by
-  have hι : ∀ t : GeometricPointLift B S hS f.hom x,
-      Sigma.ι (fun s : GeometricPointLift B S hS f.hom x =>
-          (liftSitePoint B S hS f s).sheafFiber.obj G) t ≫
-        (stalkFamily B S hS f x ⋙
-          Sigma.functor (GeometricPointLift B S hS f.hom x)).map ψ =
-      (liftSitePoint B S hS f t).sheafFiber.map ψ ≫
-        Sigma.ι (fun s : GeometricPointLift B S hS f.hom x =>
-          (liftSitePoint B S hS f s).sheafFiber.obj H) t := by
-    intro t
-    have h := liftedStalkι_map_assoc B S hS f x ψ t (𝟙 _)
-    rw [Category.comp_id, Category.comp_id] at h
-    exact h
-  have hfac : (stalkExtensionByZeroIso B S hS f hf x G).hom ≫
-        ((stalkFamily B S hS f x ⋙
-            Sigma.functor (GeometricPointLift B S hS f.hom x)).map ψ ≫
-          (stalkExtensionByZeroIso B S hS f hf x H).inv) =
-      (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
-        ((abelianEtaleExtensionByZero B S hS f hf).map ψ) :=
-    calc (stalkExtensionByZeroIso B S hS f hf x G).hom ≫
-          ((stalkFamily B S hS f x ⋙
-              Sigma.functor (GeometricPointLift B S hS f.hom x)).map ψ ≫
-            (stalkExtensionByZeroIso B S hS f hf x H).inv)
-        = ((stalkExtensionByZeroIso B S hS f hf x G).hom ≫
-            (stalkFamily B S hS f x ⋙
-              Sigma.functor (GeometricPointLift B S hS f.hom x)).map ψ) ≫
-          (stalkExtensionByZeroIso B S hS f hf x H).inv := (Category.assoc _ _ _).symm
-      _ = ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
-              ((abelianEtaleExtensionByZero B S hS f hf).map ψ) ≫
-            (stalkExtensionByZeroIso B S hS f hf x H).hom) ≫
-          (stalkExtensionByZeroIso B S hS f hf x H).inv :=
-        ((stalkExtensionByZeroIso_naturality B S hS f hf x ψ) =≫
-          (stalkExtensionByZeroIso B S hS f hf x H).inv).symm
-      _ = (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
-              ((abelianEtaleExtensionByZero B S hS f hf).map ψ) ≫
-          ((stalkExtensionByZeroIso B S hS f hf x H).hom ≫
-            (stalkExtensionByZeroIso B S hS f hf x H).inv) := Category.assoc _ _ _
-      _ = (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
-            ((abelianEtaleExtensionByZero B S hS f hf).map ψ) := by
-        rw [Iso.hom_inv_id, Category.comp_id]
-  rw [← hfac]
-  exact Iso.isIso_hom (stalkExtensionByZeroIso B S hS f hf x G ≪≫
-    sigmaIso _ _ ((stalkFamily B S hS f x ⋙
-        Sigma.functor (GeometricPointLift B S hS f.hom x)).map ψ)
-      (fun t => @asIso _ _ _ _ ((liftSitePoint B S hS f t).sheafFiber.map ψ) (hψ t)) hι ≪≫
-    (stalkExtensionByZeroIso B S hS f hf x H).symm)
+  have : IsIso ((stalkFamily B S hS f x).map ψ) := (isIso_pi_iff _).2 hψ
+  have : IsIso ((stalkFamily B S hS f x ⋙
+      Sigma.functor (GeometricPointLift B S hS f.hom x)).map ψ) :=
+    inferInstanceAs (IsIso ((Sigma.functor (GeometricPointLift B S hS f.hom x)).map
+      ((stalkFamily B S hS f x).map ψ)))
+  rw [(Iso.eq_comp_inv _).2 (stalkExtensionByZeroIso_naturality B S hS f hf x ψ)]
+  exact IsIso.comp_isIso' (IsIso.comp_isIso' inferInstance this) inferInstance
 
 end EtaleShriekStalk
 

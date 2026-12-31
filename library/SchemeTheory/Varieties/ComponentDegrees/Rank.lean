@@ -2,62 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ComponentDegrees/Rank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.Topology.OpensMapFinal
 public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.OpensMapFinal
 
 /-!
-# Pullback preserves finite local freeness of a fixed rank
+# The inverse image of a finite locally free sheaf of modules
 
-Let `f : X ⟶ Y` be a continuous map of topological spaces and `φ` a morphism from a sheaf of
-rings on `Y` to the direct image of a sheaf of rings on `X`. This file shows that the pullback
-along `φ` of a sheaf of modules that is finite locally free of rank `r` is again finite locally
-free of rank `r`, with the *same* index types for the local bases.
-
-This is the pullback-rank input of Stacks Tag 0AYW: restricting a finite locally free sheaf to a
-one-dimensional component must again be finite locally free of the same rank, or else the
-degree on the component cannot even be formed.
+Let `f : X ⟶ Y` be a continuous map and `φ` a morphism from a sheaf of rings on `Y` to the direct
+image of a sheaf of rings on `X`. The inverse image along `φ` of a sheaf of modules that is finite
+locally free of rank `r` is finite locally free of rank `r`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ComponentDegrees.opensMap_final` and `opensOverPost_final`: the
-  functor `Opens.map f` is final, and so is its action on slices. Finality is what makes the
-  pullback of the structure sheaf be the structure sheaf (Mathlib's
-  `SheafOfModules.pullbackObjUnitToUnit`).
-* `DCAG.AlgebraicGeometry.ComponentDegrees.exists_pullbackOver`: over a fixed open `U` of `Y`,
-  there is a colimit-preserving functor from sheaves of modules on the slice site over `U` to
-  sheaves of modules on the slice site over `f ⁻¹ U` which carries the structure sheaf to the
-  structure sheaf and `M.over U` to `((pullback φ).obj M).over (f ⁻¹ U)`.
-* `DCAG.AlgebraicGeometry.ComponentDegrees.rankPullbackData`: the pullback of a finite locally
+* `DCAG.AlgebraicGeometry.ComponentDegrees.opensOverPost_final`: the inverse image functor on opens
+  contained in `U` is final.
+* `DCAG.AlgebraicGeometry.ComponentDegrees.exists_pullbackOver`: over an open `U`, the restriction
+  of the inverse image of `M` is the image of the restriction of `M` under a functor that preserves
+  colimits and the structure sheaf.
+* `DCAG.AlgebraicGeometry.ComponentDegrees.rankPullbackData`: the inverse image of a finite locally
   free sheaf of rank `r` is finite locally free of rank `r`.
-
-## Implementation notes
-
-Mathlib's `SheafOfModules.pullbackObjFreeIso` says that the pullback of a free sheaf is free, but
-`LocalGeneratorsData` records generating sections over the *slice* sites `J.over (X i)`, so the
-global statement does not suffice: the local data must be transported slice by slice. That is
-what `exists_pullbackOver` does, by identifying the pullback along the slice morphism `φU` with
-the restriction of the pullback along `φ` — a conjugate-isomorphism argument from the two
-composite adjunctions.
-
-`exists_pullbackOver` is isolated in its own section so that
-`attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous` can be
-confined to it. The attribute is needed for the compatibility square fed to
-`SheafOfModules.pushforwardCongr₂`: without it the two spellings of the source of
-`R.obj.map prod.snd.op` are not recognised as equal at `implicit` transparency. Keeping it out of
-`rankPullbackData` matters for elaboration cost — with the attribute in scope, the final
-`defeq` check that identifies the transported local data with the original times out.
-
-`(SheafOfModules.pushforward φ).IsRightAdjoint` is taken as an instance hypothesis rather than
-synthesized: synthesis succeeds but only well past the default `synthInstance` budget. It is a
-`Prop`-valued class, so supplying it explicitly at a call site cannot disagree with whatever
-instance Mathlib's `Scheme.Modules.pullback` was defined with.
 
 ## References
 
@@ -73,38 +44,81 @@ namespace DCAG.AlgebraicGeometry.ComponentDegrees
 
 universe u u₁ v
 
-/-- The functor `Opens.map f` between lattices of opens is final: the structured arrow category
-over any open has a terminal object, namely the one given by the whole space. -/
-alias opensMap_final := DCAG.Topology.final_opensMap
-
-/-- The functor induced by `Opens.map f` on slices over an open `U` is final. -/
+/-- The functor induced by `Opens.map f` from the opens contained in `U` to those contained in
+`f⁻¹(U)` is final. -/
 theorem opensOverPost_final {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) :
     (Over.post (Opens.map f) : Over U ⥤ Over ((Opens.map f).obj U)).Final := by
-  let F := Opens.map f
   refine ⟨fun A ↦ ?_⟩
-  let T : Over (F.obj U) := (Over.post F).obj (Over.mk (𝟙 U))
-  let t : StructuredArrow A (Over.post F) :=
-    StructuredArrow.mk (Over.homMk A.hom : A ⟶ T)
-  have : ∀ a : StructuredArrow A (Over.post F), Unique (a ⟶ t) := fun a ↦ {
-    default := StructuredArrow.homMk (Over.mkIdTerminal.from a.right) (by
-      apply (Over.mkIdTerminal (X := F.obj U)).hom_ext)
-    uniq := fun m ↦ StructuredArrow.hom_ext _ _ ((Over.mkIdTerminal (X := U)).hom_ext _ _) }
-  exact CategoryTheory.isConnected_of_isTerminal _ (IsTerminal.ofUnique t)
+  let t : StructuredArrow A (Over.post (X := U) (Opens.map f)) :=
+    StructuredArrow.mk (Y := Over.mk (𝟙 U)) (Over.homMk A.hom)
+  exact isConnected_of_isTerminal _ (IsTerminal.ofUniqueHom (X := t)
+    (fun a ↦ StructuredArrow.homMk (Over.mkIdTerminal.from a.right)
+      ((Over.mkIdTerminal (X := (Opens.map f).obj U)).hom_ext _ _))
+    fun _ _ ↦ StructuredArrow.hom_ext _ _ ((Over.mkIdTerminal (X := U)).hom_ext _ _))
 
 section Transparency
 
 attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
-/-- Over a fixed open `U`, the pullback along the slice morphism `φU` is a colimit-preserving
-functor carrying the structure sheaf to the structure sheaf and the restriction `M.over U` to the
-restriction of `(pullback φ).obj M` to `f ⁻¹ U`. This is what transports local generating
-sections through a pullback. -/
-theorem exists_pullbackOver {X Y : TopCat.{u}} (f : X ⟶ Y)
-    {S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
-    {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
-    (φ : S ⟶ ((Opens.map f).sheafPushforwardContinuous RingCat _ _).obj R)
-    [(SheafOfModules.pushforward φ).IsRightAdjoint]
-    (M : SheafOfModules.{u} S) (U : Opens Y) :
+attribute [local instance] DCAG.Topology.final_opensMap opensOverPost_final
+
+variable {X Y : TopCat.{u}} (f : X ⟶ Y)
+
+/-- The inverse image functor on opens preserves finite limits. -/
+private local instance : PreservesFiniteLimits (Opens.map f) := preservesFiniteLimits_of_flat _
+
+/-- The inverse image functor on opens preserves coverings. -/
+private local instance : (Opens.map f).PreservesOneHypercovers.{u}
+    (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) :=
+  Functor.PreservesOneHypercovers.of_coverPreserving (coverPreserving_opens_map f)
+
+variable {S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
+  {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
+  (φ : S ⟶ ((Opens.map f).sheafPushforwardContinuous RingCat _ _).obj R)
+
+/-- The restriction of a morphism of sheaves of rings `S ⟶ f_* R` to the opens contained in `U`. -/
+private noncomputable abbrev overHom (U : Opens Y) :
+    S.over U ⟶ ((Over.post (Opens.map f)).sheafPushforwardContinuous RingCat
+      ((Opens.grothendieckTopology Y).over U)
+      ((Opens.grothendieckTopology X).over ((Opens.map f).obj U))).obj
+        (R.over ((Opens.map f).obj U)) :=
+  ((Over.forget U).sheafPushforwardContinuous RingCat _ _).map φ
+
+/-- The inverse image of the intersection with `U` is the intersection of the inverse images. -/
+private noncomputable def starPostIso (U : Opens Y) :
+    Over.star U ⋙ Over.post (Opens.map f) ≅ Opens.map f ⋙ Over.star ((Opens.map f).obj U) :=
+  NatIso.ofComponents fun V ↦ Over.isoMk (Limits.PreservesLimitPair.iso (Opens.map f) U V)
+
+/-- The direct image of the extension from `f⁻¹(U)` is the extension from `U` of the direct
+image. -/
+private noncomputable def pushforwardOverIso (U : Opens Y) :
+    SheafOfModules.pushforward (SheafOfModules.pushforwardOver (R := R) ((Opens.map f).obj U)) ⋙
+        SheafOfModules.pushforward φ ≅
+      SheafOfModules.pushforward (overHom f φ U) ⋙
+        SheafOfModules.pushforward (SheafOfModules.pushforwardOver (R := S) U) :=
+  have : (Over.star U ⋙ Over.post (Opens.map f)).IsContinuous (Opens.grothendieckTopology Y)
+      ((Opens.grothendieckTopology X).over ((Opens.map f).obj U)) :=
+    Functor.isContinuous_comp _ _ _ ((Opens.grothendieckTopology Y).over U) _
+  have : (Opens.map f ⋙ Over.star ((Opens.map f).obj U)).IsContinuous
+      (Opens.grothendieckTopology Y)
+      ((Opens.grothendieckTopology X).over ((Opens.map f).obj U)) :=
+    Functor.isContinuous_comp _ _ _ (Opens.grothendieckTopology X) _
+  SheafOfModules.pushforwardComp _ _ ≪≫
+    SheafOfModules.pushforwardCongr₂ _ (starPostIso f U) (by
+      ext : 2
+      funext V
+      change φ.hom.app V ≫ R.obj.map prod.snd.op ≫
+        R.obj.map (prodComparison (Opens.map f) U V.unop).op =
+          S.obj.map prod.snd.op ≫ φ.hom.app _
+      rw [← R.obj.map_comp, ← op_comp, prodComparison_snd]
+      exact (φ.hom.naturality prod.snd.op).symm) ≪≫
+    (SheafOfModules.pushforwardComp _ _).symm
+
+/-- For every open `U` of `Y` there is a functor from modules on `U` to modules on `f⁻¹(U)` that
+preserves colimits and the structure sheaf and maps the restriction of `M` to the restriction of the
+inverse image of `M`. -/
+theorem exists_pullbackOver
+    [(SheafOfModules.pushforward φ).IsRightAdjoint] (M : SheafOfModules.{u} S) (U : Opens Y) :
     ∃ (G : SheafOfModules.{u} (S.over U) ⥤
         SheafOfModules.{u} (R.over ((Opens.map f).obj U)))
       (_ : PreservesColimitsOfSize.{u, u} G),
@@ -112,55 +126,21 @@ theorem exists_pullbackOver {X Y : TopCat.{u}} (f : X ⟶ Y)
         G.obj (SheafOfModules.unit (S.over U))) ∧
       Nonempty (G.obj (M.over U) ≅
         ((SheafOfModules.pullback φ).obj M).over ((Opens.map f).obj U)) := by
-  let F := Opens.map f
-  have : F.Final := opensMap_final f
-  have : PreservesFiniteLimits F := preservesFiniteLimits_of_flat F
-  have : F.PreservesOneHypercovers.{u}
-      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X) :=
-    Functor.PreservesOneHypercovers.of_coverPreserving (coverPreserving_opens_map f)
-  let φU : S.over U ⟶
-      ((Over.post F).sheafPushforwardContinuous RingCat
-        ((Opens.grothendieckTopology Y).over U)
-        ((Opens.grothendieckTopology X).over (F.obj U))).obj (R.over (F.obj U)) :=
-    ((Over.forget U).sheafPushforwardContinuous RingCat _ _).map φ
-  have : (Over.post F : Over U ⥤ Over (F.obj U)).Final := opensOverPost_final f U
-  have : (SheafOfModules.pushforward φU).IsRightAdjoint :=
-    (SheafOfModules.pullbackPushforwardAdjunction φU).isRightAdjoint
-  let e : Over.star U ⋙ Over.post F ≅ F ⋙ Over.star (F.obj U) :=
-    NatIso.ofComponents (fun V ↦ Over.isoMk (Limits.PreservesLimitPair.iso F U V))
-  have : (Over.star U ⋙ Over.post F).IsContinuous (Opens.grothendieckTopology Y)
-      ((Opens.grothendieckTopology X).over (F.obj U)) :=
-    Functor.isContinuous_comp _ _ _ ((Opens.grothendieckTopology Y).over U) _
-  have : (F ⋙ Over.star (F.obj U)).IsContinuous (Opens.grothendieckTopology Y)
-      ((Opens.grothendieckTopology X).over (F.obj U)) :=
-    Functor.isContinuous_comp _ _ _ (Opens.grothendieckTopology X) _
-  let eR :
-      SheafOfModules.pushforward (SheafOfModules.pushforwardOver (R := R) (F.obj U)) ⋙
-        SheafOfModules.pushforward φ ≅
-      SheafOfModules.pushforward φU ⋙
-        SheafOfModules.pushforward (SheafOfModules.pushforwardOver (R := S) U) :=
-    SheafOfModules.pushforwardComp _ _ ≪≫
-      SheafOfModules.pushforwardCongr₂ _ e (by
-        ext : 2
-        funext V
-        change φ.hom.app V ≫ R.obj.map prod.snd.op ≫
-          R.obj.map (prodComparison F U V.unop).op =
-            S.obj.map prod.snd.op ≫ φ.hom.app _
-        rw [← R.obj.map_comp, ← op_comp, prodComparison_snd]
-        exact (φ.hom.naturality prod.snd.op).symm) ≪≫
-      (SheafOfModules.pushforwardComp _ _).symm
-  let eL := ((conjugateIsoEquiv
+  have : (SheafOfModules.pushforward (overHom f φ U)).IsRightAdjoint :=
+    (SheafOfModules.pullbackPushforwardAdjunction (overHom f φ U)).isRightAdjoint
+  let e := (conjugateIsoEquiv
     ((SheafOfModules.pullbackPushforwardAdjunction φ).comp
-      (SheafOfModules.overPushforwardOverAdj (R := R) (F.obj U)))
+      (SheafOfModules.overPushforwardOverAdj (R := R) ((Opens.map f).obj U)))
     ((SheafOfModules.overPushforwardOverAdj (R := S) U).comp
-      (SheafOfModules.pullbackPushforwardAdjunction φU))).symm eR)
-  exact ⟨SheafOfModules.pullback φU, inferInstance,
-    ⟨(asIso (SheafOfModules.pullbackObjUnitToUnit φU)).symm⟩, ⟨eL.app M⟩⟩
+      (SheafOfModules.pullbackPushforwardAdjunction (overHom f φ U)))).symm
+        (pushforwardOverIso f φ U)
+  exact ⟨SheafOfModules.pullback (overHom f φ U), inferInstance,
+    ⟨(asIso (SheafOfModules.pullbackObjUnitToUnit (overHom f φ U))).symm⟩, ⟨e.app M⟩⟩
 
 end Transparency
 
-/-- The pullback of a sheaf of modules that is finite locally free of rank `r` is finite locally
-free of rank `r`: the transported local data has the same index types for its bases. -/
+/-- The inverse image along `φ` of a sheaf of modules that is finite locally free of rank `r` is
+finite locally free of rank `r`. -/
 theorem rankPullbackData {X Y : TopCat.{u}} (f : X ⟶ Y)
     {S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
     {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}

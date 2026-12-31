@@ -7,29 +7,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChart
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.GrothendieckModelTargetIso
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingBaseChange.FibreDualizing
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexAffineCover
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexCoverCriterion
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafCharts
 public import SchemeTheory.MoreOnMorphisms.GenericFibre.FibreOfOpenRestriction
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentStandardModel
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransport
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
 import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.FiniteInjectiveDimension
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.Homothety
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.EndomorphismUnit
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
 
 /-!
 # The fibres of `f^!𝒪_Y` are dualizing
@@ -71,7 +53,8 @@ universe u
 private theorem preservesFiniteLimits_extendScalars_of_ringEquiv {A B : Type u} [CommRing A]
     [CommRing B] (e : A ≃+* B) :
     PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (e : A →+* B)) :=
-  extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ (RingHom.Flat.of_bijective e.bijective)
+  ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _
+    (RingHom.Flat.of_bijective e.bijective)
 
 /-! ### A dualizing model on the image of an open immersion from a spectrum -/
 
@@ -122,16 +105,17 @@ theorem hasDualizingModelOn_opensRange {Z : Scheme.{u}} [IsLocallyNoetherian Z]
     (Scheme.Modules.restrictFunctorComp hW.isoSpec.inv W.ι).symm ≪≫
       Scheme.Modules.restrictFunctorCongr hfac ≪≫
       Scheme.Modules.restrictFunctorComp (Spec.map ψ) i
-  let i₁ := ((Functor.mapDerivedCategoryCompIsoOfCompIso hW.restrictIsoSpecInvCompIso ≪≫
-    Functor.mapDerivedCategoryId _).app
+  let i₁ := ((Dualizing.mapDerivedCategoryCompNatIso _ _ _ hW.restrictIsoSpecInvCompIso ≪≫
+    DCAG.Homology.mapDerivedCategoryIdIso).app
       ((Scheme.Modules.restrictFunctor W.ι).mapDerivedCategory.obj L)).symm
-  let i₂ := (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
-    Functor.mapDerivedCategoryCongr Φ ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _)).symm).app L
-  let i₄ := (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
-    Functor.mapDerivedCategoryCongr (DCAG.AffineTilde.tildeRestrictIso ψ) ≪≫
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _)).symm).app ω
-  let i₅ := (Functor.mapDerivedCategoryCompIsoOfCompIso
+  let i₂ := (Dualizing.mapDerivedCategoryCompNatIso _ _ _ (Iso.refl _) ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ Φ ≪≫
+    (Dualizing.mapDerivedCategoryCompNatIso _ _ _ (Iso.refl _)).symm).app L
+  let i₄ := (Dualizing.mapDerivedCategoryCompNatIso _ _ _ (Iso.refl _) ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+      (DCAG.AffineTilde.tildeRestrictIso ψ) ≪≫
+    (Dualizing.mapDerivedCategoryCompNatIso _ _ _ (Iso.refl _)).symm).app ω
+  let i₅ := (Dualizing.mapDerivedCategoryCompNatIso _ _ _
     (Iso.refl (tilde.functor Γ(Z, W) ⋙ Scheme.Modules.restrictFunctor hW.isoSpec.hom))).app ω''
   refine ⟨ω'', hω'', ⟨DCAG.Injectives.isoOfTargetModelIso W.toScheme.Modules
     (Scheme.Modules.restrictFunctor W.ι)

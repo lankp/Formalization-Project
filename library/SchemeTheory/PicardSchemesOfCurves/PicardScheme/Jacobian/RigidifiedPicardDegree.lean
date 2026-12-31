@@ -2,47 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/RigidifiedPicardDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.PicardSchemesOfCurves.Degree.Curve
+public import SchemeTheory.PicardSchemesOfCurves.Degree.Relative
 public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.Jacobian.RigidifiedPicardFunctor
-public import SchemeTheory.PicardSchemesOfCurves.RelativeCurveDegreeBaseChange
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+public import SchemeTheory.Varieties.Curve.DegreeFieldExtension
+import SchemeTheory.AlgebraicCurves.GenusCurve.BaseChange
 
 /-!
-# The degree-zero part of the rigidified Picard functor of a proper relative curve
+# The rigidified Picard functor in degree zero
 
-Let `f : X ⟶ S` be proper and locally of finite type with fibres of dimension at most one, and
-let `σ` be a section of `f`. For an `S`-scheme `T` the base change `X_T ⟶ T` is again such a
-morphism, so a Picard class of `X_T` has a degree on every fibre
-(`AlgebraicGeometry.relativeInvertibleDegreeHom`). The rigidified classes of degree zero on every
-fibre form a subfunctor `Pic⁰_{X/S,σ}` of the rigidified Picard functor
-`DCAG.RigidifiedPicard.functor`, and it is again a Zariski sheaf: the degree is natural in `T`
-and a point of `T` lies in some member of any Zariski covering.
-
-This is the functor whose representability [Stacks, Tag 0BA0] (3) expresses as the
-degree-zero subgroup scheme `Pic⁰_{X/k}`, and to which the group-scheme criterion
-`AlgebraicGeometry.exists_grp_iso_of_representable_openSubfunctor` ([Stacks, Tag 0B9Q]) is
-applied.
+Let $f \colon X \to S$ be a proper morphism whose fibres have dimension at most one, with a section
+$\sigma$. For an $S$-scheme $T$ a Picard class of $X_T = X \times_S T$ has a degree on every fibre
+over $T$. The rigidified classes of degree zero on all fibres form a subfunctor
+$\operatorname{Pic}^0_{X/S,\sigma}$ of the rigidified Picard functor, which is a Zariski sheaf if
+the latter is.
 
 ## Main definitions
 
-* `DCAG.RigidifiedPicard.degree` — the degree of a small Picard class of `X_T`, a function on
-  `T`.
-* `DCAG.RigidifiedPicard.groupZero` — the rigidified classes of degree zero on every fibre.
-* `DCAG.RigidifiedPicard.functorZero` — `Pic⁰_{X/S,σ}`, as a functor to groups.
+* `DCAG.RigidifiedPicard.degree`: the degree of a Picard class of $X_T$ as a function on $T$.
+* `DCAG.RigidifiedPicard.groupZero`: the rigidified classes of degree zero on every fibre.
+* `DCAG.RigidifiedPicard.functorZero`: the functor $\operatorname{Pic}^0_{X/S,\sigma}$.
 
 ## Main results
 
-* `DCAG.RigidifiedPicard.topologicalKrullDim_fiber_bcProj_le` — the fibres of `X_T ⟶ T` have
-  dimension at most one.
-* `DCAG.RigidifiedPicard.degree_smallSchemePullbackClassHom_bcMap` — naturality of the degree.
-* `DCAG.RigidifiedPicard.isSheaf_functorZero` — the Zariski sheaf property.
+* `DCAG.RigidifiedPicard.degree_smallSchemePullbackClassHom_bcMap`: the degree is compatible with
+  base change.
+* `DCAG.RigidifiedPicard.isSheaf_functorZero`: the functor is a Zariski sheaf.
 
 ## References
 
 * [Stacks Project, Tag 0BA0](https://stacks.math.columbia.edu/tag/0BA0)
-* [Stacks Project, Tag 0B9Q](https://stacks.math.columbia.edu/tag/0B9Q)
 -/
 
 @[expose] public noncomputable section
@@ -55,41 +50,37 @@ namespace DCAG.RigidifiedPicard
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- **The fibres of a base change of a relative curve are curves.** -/
+/-- If the fibres of `f` have dimension at most one, so do those of `X_T ⟶ T`. -/
 theorem topologicalKrullDim_fiber_bcProj_le [LocallyOfFiniteType f]
     (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1) (T : Over S) (t : T.left) :
     topologicalKrullDim ↥((bcProj f T).fiber t) ≤ 1 := by
   let : Algebra (S.residueField (T.hom t)) (T.left.residueField t) :=
     (T.hom.residueFieldMap t).hom.toAlgebra
   have h := isPullback_fiberToSpecResidueField_of_isPullback (IsPullback.of_hasPullback f T.hom) t
-  have hlft : LocallyOfFiniteType (f.fiberToSpecResidueField (T.hom t)) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @LocallyOfFiniteType)
-      (IsPullback.of_hasPullback f (S.fromSpecResidueField (T.hom t))) inferInstance
+  have hf : LocallyOfFiniteType (f.fiberToSpecResidueField (T.hom t)) :=
+    inferInstanceAs (LocallyOfFiniteType (pullback.snd _ _))
   exact (@topologicalKrullDim_baseChange (S.residueField (T.hom t)) (T.left.residueField t)
-    _ _ _ _ _ _ _ _ h hlft).trans_le (hdim _)
+    _ _ _ _ _ _ _ _ h hf).trans_le (hdim _)
 
-variable [IsProper f] [LocallyOfFiniteType f] (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1)
+variable [IsProper f] (hdim : ∀ s : S, topologicalKrullDim ↥(f.fiber s) ≤ 1)
 
 /-- The base change `X_T ⟶ T` of a proper morphism is proper. -/
 instance isProper_bcProj (T : Over S) : IsProper (bcProj f T) :=
-  MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @IsProper)
-    (IsPullback.of_hasPullback f T.hom) inferInstance
+  inferInstanceAs (IsProper (pullback.snd _ _))
 
-/-- **The degree of a small Picard class of `X_T`**, as the function on `T` recording its degree
-on each fibre of `X_T ⟶ T`. -/
+/-- The degree of a Picard class of `X_T` on the fibres of `X_T ⟶ T`, as a function on `T`. -/
 def degree (T : Over S) : DCAG.Picard.smallOfScheme (bc f T) →+ (T.left → ℤ) :=
   (relativeInvertibleDegreeHom (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T)).comp
     (smallEquiv (bc f T)).toAddMonoidHom
 
-/-- The value of `degree` at a point `t` of `T` is the degree of the class on the fibre over
-`t`. -/
+/-- The value of `degree` at `t` is the degree of the class on the fibre over `t`. -/
 theorem degree_apply (T : Over S) (x : DCAG.Picard.smallOfScheme (bc f T)) (t : T.left) :
     degree f hdim T x t =
       relativeInvertibleDegreeHomAt (bcProj f T) (topologicalKrullDim_fiber_bcProj_le f hdim T) t
         (smallEquiv (bc f T) x) :=
   rfl
 
-/-- **The degree is natural in the base.** -/
+/-- **The degree on the fibres is compatible with base change.** -/
 theorem degree_smallSchemePullbackClassHom_bcMap {T U : Over S} (g : T ⟶ U)
     (x : DCAG.Picard.smallOfScheme (bc f U)) :
     degree f hdim T (DCAG.Picard.smallSchemePullbackClassHom (bcMap f g) x) =
@@ -101,18 +92,18 @@ theorem degree_smallSchemePullbackClassHom_bcMap {T U : Over S} (g : T ⟶ U)
 
 variable (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
 
-/-- **`Pic⁰_{X/S,σ}(T)`**: the rigidified classes of degree zero on every fibre of `X_T ⟶ T`. -/
+/-- The group `Pic⁰_{X/S,σ}(T)` of the rigidified classes of degree zero on every fibre of
+`X_T ⟶ T`. -/
 def groupZero (T : Over S) : AddSubgroup (group f σ hσ T) :=
   ((degree f hdim T).comp (group f σ hσ T).subtype).ker
 
-/-- A rigidified class lies in `groupZero` if and only if its degree vanishes at every point of
+/-- A rigidified class lies in `Pic⁰_{X/S,σ}(T)` if and only if its degree is zero at every point of
 `T`. -/
 theorem mem_groupZero_iff (T : Over S) (x : group f σ hσ T) :
     x ∈ groupZero f hdim σ hσ T ↔ ∀ t : T.left, degree f hdim T x t = 0 := by
-  rw [groupZero, AddMonoidHom.mem_ker, funext_iff]
-  rfl
+  exact AddMonoidHom.mem_ker.trans funext_iff
 
-/-- Pullback along a morphism of `S`-schemes preserves rigidified classes of degree zero. -/
+/-- The pullback along a morphism of `S`-schemes preserves the rigidified classes of degree zero. -/
 theorem groupMap_mem_groupZero {T U : Over S} (g : T ⟶ U) (x : group f σ hσ U)
     (hx : x ∈ groupZero f hdim σ hσ U) : groupMap f σ hσ g x ∈ groupZero f hdim σ hσ T := by
   rw [mem_groupZero_iff] at hx ⊢
@@ -120,16 +111,16 @@ theorem groupMap_mem_groupZero {T U : Over S} (g : T ⟶ U) (x : group f σ hσ 
   rw [coe_groupMap, degree_smallSchemePullbackClassHom_bcMap]
   exact hx _
 
-/-- **The degree-zero rigidified Picard functor `Pic⁰_{X/S,σ}`**, on all `S`-schemes, valued in
-groups. -/
+/-- The *rigidified Picard functor in degree zero* `Pic⁰_{X/S,σ}` on the category of `S`-schemes,
+with values in groups. It is an abbreviation, so that the results on `subfunctor` apply. -/
 abbrev functorZero : (Over S)ᵒᵖ ⥤ GrpCat.{u} :=
-  subfunctor f σ hσ (groupZero f hdim σ hσ) fun g x hx => groupMap_mem_groupZero f hdim σ hσ g x hx
+  subfunctor f σ hσ (groupZero f hdim σ hσ) fun g x hx ↦ groupMap_mem_groupZero f hdim σ hσ g x hx
 
-/-- **`Pic⁰_{X/S,σ}` is a Zariski sheaf**, as soon as the structure sheaf of every `S`-scheme
-is the direct image of the structure sheaf of its base change. -/
+/-- **The functor `Pic⁰_{X/S,σ}` is a Zariski sheaf** if `𝒪_T ⟶ π_* 𝒪_{X_T}` is an isomorphism for
+all `T`, where `π : X_T ⟶ T` is the projection. -/
 theorem isSheaf_functorZero (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c) :
     Presheaf.IsSheaf (Scheme.zariskiTopology.over S) (functorZero f hdim σ hσ ⋙ forget GrpCat) := by
-  refine isSheaf_subfunctor f σ hσ hOiso _ _ fun {T ι U} g hg x hx => ?_
+  refine isSheaf_subfunctor f σ hσ hOiso _ _ fun {T ι U} g hg x hx ↦ ?_
   rw [Scheme.ofArrows_mem_precoverage_iff] at hg
   rw [mem_groupZero_iff]
   intro t

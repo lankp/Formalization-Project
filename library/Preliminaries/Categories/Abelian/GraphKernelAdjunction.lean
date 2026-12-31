@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Abelian/GraphKernelAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -18,49 +18,17 @@ public import Mathlib.CategoryTheory.Preadditive.Biproducts
 /-!
 # The graph kernel of a morphism along an adjunction
 
-Let `adj : L ⊣ R` be an adjunction between abelian categories, with `L : A ⥤ B` thought of as a
-restriction (inverse image) functor and `R : B ⥤ A` as the corresponding direct image. Given
-`F : A` and a morphism `φ : G ⟶ L.obj F` with `G : B`, the *graph kernel* of `φ` is the kernel of
-the difference of the adjunction unit `F ⟶ R.obj (L.obj F)` and `R.map φ`, taken on the direct
-sum `F ⊞ R.obj G`. It is an object of `A` whose image under `L` is `G` and whose projection to
-`F` is carried to `φ` by that identification, and it is a subobject of `F` whenever `φ` is a
-monomorphism.
-
-The name comes from the special case `R = 𝟭`: the kernel of `(𝟙, -f) : X ⊞ Y ⟶ X` is the graph
-of `f : Y ⟶ X` inside `X ⊞ Y`, so the general construction glues `F` and `R.obj G` along the
-graph of `R.map φ` twisted by the unit.
-
-## Main definitions
-
-* `DCAG.GraphKernel.standardGraphKernelIso`: the kernel of `(𝟙, -f) : X ⊞ Y ⟶ X` is `Y`,
-  embedded as the graph of `f`.
-* `DCAG.GraphKernel.graphKernelMap`: the unit of the adjunction at `F` minus `R.map φ`, out of
-  the direct sum `F ⊞ R.obj G`.
-* `DCAG.GraphKernel.graphKernel`: the kernel of that morphism, and
-  `DCAG.GraphKernel.graphKernelProjection` its first projection to `F`.
+Let `L ⊣ R` be an adjunction between abelian categories and `φ : G ⟶ L F`. The graph kernel of `φ`
+is the kernel of the difference `F ⊞ R G ⟶ R L F` of the unit at `F` and `R φ`. If `R` is fully
+faithful and `L` is left exact, `L` of the graph kernel is `G`, and its projection to `F` becomes
+`φ`.
 
 ## Main results
 
-* `DCAG.GraphKernel.graphKernelPullbackIso` identifies `L.obj (graphKernel adj F φ)` with `G`,
-  with `DCAG.GraphKernel.graphKernelPullbackIso_hom` describing the identification as the
-  second projection followed by the adjunction counit.
-* `DCAG.GraphKernel.graphKernelPullbackIso_hom_comp`: under that identification the image of
-  the projection to `F` is `φ`.
-* `DCAG.GraphKernel.graphKernelProjection_mono`: the projection is a monomorphism as soon as
-  `φ` is.
-
-## Implementation notes
-
-The identification `L.obj (graphKernel adj F φ) ≅ G` needs `L` to preserve the kernel and the
-binary biproduct defining the graph kernel, and needs the counit of the adjunction to be an
-isomorphism. The first is the hypothesis `PreservesFiniteLimits L`; the second is automatic,
-since a left adjoint preserves colimits, hence binary coproducts, hence — being additive —
-binary biproducts; the third follows from `R` being fully faithful.
-
-`graphKernelProjection_mono` needs `R.map φ` to be a monomorphism, which is derived here rather
-than assumed: `R` is a right adjoint, so it preserves limits, in particular pullbacks, and a
-functor preserving pullbacks preserves monomorphisms.
--/
+* `DCAG.GraphKernel.graphKernelPullbackIso`: `L` of the graph kernel of `φ` is `G`.
+* `DCAG.GraphKernel.graphKernelPullbackIso_hom_comp`: under this isomorphism `L` of the projection
+  to `F` is `φ`.
+* `DCAG.GraphKernel.graphKernelProjection_mono`: the projection is a monomorphism if `φ` is. -/
 
 @[expose] public noncomputable section
 
@@ -78,25 +46,17 @@ variable [Abelian B]
 
 /-- The kernel of `(𝟙, -f) : X ⊞ Y ⟶ X` is `Y`, embedded in `X ⊞ Y` as the graph `(f, 𝟙)` of
 `f : Y ⟶ X`. -/
-def standardGraphKernelIso {X Y : B} (f : Y ⟶ X) : kernel (biprod.desc (𝟙 X) (-f)) ≅ Y := by
-  let d : X ⊞ Y ⟶ X := biprod.desc (𝟙 X) (-f)
-  let s : Y ⟶ X ⊞ Y := biprod.lift f (𝟙 Y)
-  have hs : s ≫ d = 0 := by
-    simp [d, s, biprod.lift_desc]
-  refine
-    { hom := kernel.ι d ≫ biprod.snd
-      inv := kernel.lift d s hs
-      hom_inv_id := ?_
-      inv_hom_id := ?_ }
-  · apply (cancel_mono (kernel.ι d)).1
-    simp only [Category.assoc, kernel.lift_ι]
-    apply biprod.hom_ext
-    · simp only [s, biprod.lift_fst, Category.assoc, Category.id_comp]
-      have h : kernel.ι d ≫ biprod.fst + -(kernel.ι d ≫ biprod.snd ≫ f) = 0 := by
-        simpa [d, biprod.desc_eq, Category.assoc] using kernel.condition d
-      exact (add_neg_eq_zero.mp h).symm
-    · simp [s, Category.assoc]
-  · simp [s]
+def standardGraphKernelIso {X Y : B} (f : Y ⟶ X) : kernel (biprod.desc (𝟙 X) (-f)) ≅ Y where
+  hom := kernel.ι _ ≫ biprod.snd
+  inv := kernel.lift _ (biprod.lift f (𝟙 Y)) (by simp [biprod.lift_desc])
+  hom_inv_id := by
+    have h : kernel.ι (biprod.desc (𝟙 X) (-f)) ≫ biprod.fst +
+        -(kernel.ι (biprod.desc (𝟙 X) (-f)) ≫ biprod.snd ≫ f) = 0 := by
+      simpa [biprod.desc_eq] using kernel.condition (biprod.desc (𝟙 X) (-f))
+    refine (cancel_mono (kernel.ι _)).1 (biprod.hom_ext _ _ ?_ ?_)
+    · simp [add_neg_eq_zero.mp h]
+    · simp
+  inv_hom_id := by simp
 
 end Standard
 
@@ -128,69 +88,56 @@ private theorem graphKernel_ι_comp_unit {C : Type u₂} [Category.{v₂} C] {L'
 
 section Pullback
 
-variable [L.Additive] [R.Full] [R.Faithful] [PreservesFiniteLimits L]
+variable [L.Additive] [R.Full] [R.Faithful]
+
+/-- `L (F ⊞ R G)` is `L F ⊞ G`, by the counit at `G`. -/
+def pullbackSourceIso [PreservesBinaryBiproducts L] :
+    L.obj (F ⊞ R.obj G) ≅ L.obj F ⊞ G :=
+  L.mapBiprod F (R.obj G) ≪≫ biprod.mapIso (Iso.refl _) (asIso (adj.counit.app G))
+
+/-- The second component of `pullbackSourceIso` is `L` of the projection, followed by the counit. -/
+@[reassoc (attr := simp)]
+theorem pullbackSourceIso_hom_snd [PreservesBinaryBiproducts L] :
+    (pullbackSourceIso (G := G) adj F).hom ≫ biprod.snd = L.map biprod.snd ≫ adj.counit.app G := by
+  rw [pullbackSourceIso, Iso.trans_hom, Functor.mapBiprod_hom, biprod.mapIso_hom, Category.assoc,
+    biprod.map_snd, biprod.lift_snd_assoc, asIso_hom]
+
+/-- `L` of the difference of the unit and `R φ` is `(𝟙, -φ)`, by the counits. -/
+theorem map_graphKernelMap_comp_counit [PreservesBinaryBiproducts L] :
+    L.map (graphKernelMap adj F φ) ≫ (asIso (adj.counit.app (L.obj F))).hom =
+      (pullbackSourceIso adj F).hom ≫ biprod.desc (𝟙 (L.obj F)) (-φ) := by
+  have h₁ : biprod.inl ≫ (pullbackSourceIso (G := G) adj F).inv = L.map biprod.inl := by
+    dsimp [pullbackSourceIso, Functor.mapBiprod_inv]
+    simp [biprod.inl_desc]
+  have h₂ : biprod.inr ≫ (pullbackSourceIso (G := G) adj F).inv =
+      inv (adj.counit.app G) ≫ L.map biprod.inr := by
+    dsimp [pullbackSourceIso, Functor.mapBiprod_inv]
+    simp [biprod.inr_desc]
+  rw [← Iso.inv_comp_eq]
+  refine biprod.hom_ext' _ _ ?_ ?_
+  · rw [reassoc_of% h₁, ← L.map_comp_assoc]
+    simp [graphKernelMap]
+  · rw [reassoc_of% h₂, ← L.map_comp_assoc]
+    simp [graphKernelMap, Functor.map_neg]
+
+variable [PreservesFiniteLimits L]
 
 /-- The image under `L` of the graph kernel of `φ : G ⟶ L.obj F` is `G`. -/
-def graphKernelPullbackIso : L.obj (graphKernel adj F φ) ≅ G := by
-  let eG : L.obj (R.obj G) ≅ G := asIso (adj.counit.app G)
-  let eF : L.obj (R.obj (L.obj F)) ≅ L.obj F := asIso (adj.counit.app (L.obj F))
-  let : PreservesColimitsOfShape (Discrete WalkingPair) L :=
-    (adj.leftAdjoint_preservesColimits).preservesColimitsOfShape
-  let : PreservesBinaryBiproducts L :=
-    preservesBinaryBiproducts_of_preservesBinaryCoproducts L
-  let sourceIso : L.obj (F ⊞ R.obj G) ≅ L.obj F ⊞ G :=
-    L.mapBiprod F (R.obj G) ≪≫ biprod.mapIso (Iso.refl _) eG
-  let f' : L.obj F ⊞ G ⟶ L.obj F := biprod.desc (𝟙 (L.obj F)) (-φ)
-  have sourceIso_inl : biprod.inl ≫ sourceIso.inv = L.map biprod.inl := by
-    dsimp [sourceIso, Iso.trans_inv, biprod.mapIso_inv, Functor.mapBiprod_inv]
-    simp [biprod.inl_desc]
-  have sourceIso_inr : biprod.inr ≫ sourceIso.inv = eG.inv ≫ L.map biprod.inr := by
-    dsimp [sourceIso, Iso.trans_inv, biprod.mapIso_inv, Functor.mapBiprod_inv]
-    simp [biprod.inr_desc]
-  have h' : sourceIso.inv ≫ L.map (graphKernelMap adj F φ) ≫ eF.hom = f' := by
-    apply biprod.hom_ext'
-    · rw [← Category.assoc, sourceIso_inl]
-      calc
-        L.map biprod.inl ≫ L.map (graphKernelMap adj F φ) ≫ eF.hom =
-            L.map (biprod.inl ≫ graphKernelMap adj F φ) ≫ eF.hom := by
-              rw [← Category.assoc, ← Functor.map_comp]
-        _ = L.map (adj.unit.app F) ≫ eF.hom := by
-              rw [graphKernelMap, biprod.inl_desc]
-        _ = 𝟙 (L.obj F) := Adjunction.left_triangle_components adj F
-        _ = biprod.inl ≫ f' := by simp [f']
-    · rw [← Category.assoc, sourceIso_inr]
-      calc
-        (eG.inv ≫ L.map biprod.inr) ≫ L.map (graphKernelMap adj F φ) ≫ eF.hom =
-            eG.inv ≫ L.map (biprod.inr ≫ graphKernelMap adj F φ) ≫ eF.hom := by
-              simp only [Functor.map_comp, Category.assoc]
-        _ = eG.inv ≫ L.map (-R.map φ) ≫ eF.hom := by
-              rw [graphKernelMap, biprod.inr_desc]
-        _ = -φ := by
-              simp [eG, eF, Functor.map_neg, Adjunction.counit_naturality,
-                Preadditive.comp_neg]
-        _ = biprod.inr ≫ f' := by simp [f']
-  have h : L.map (graphKernelMap adj F φ) ≫ eF.hom = sourceIso.hom ≫ f' := by
-    calc
-      L.map (graphKernelMap adj F φ) ≫ eF.hom =
-          sourceIso.hom ≫ (sourceIso.inv ≫ L.map (graphKernelMap adj F φ) ≫ eF.hom) := by
-            simp
-      _ = sourceIso.hom ≫ f' := by rw [h']
-  exact PreservesKernel.iso L (graphKernelMap adj F φ) ≪≫
-    kernel.mapIso (L.map (graphKernelMap adj F φ)) f' sourceIso eF h ≪≫
-      standardGraphKernelIso φ
+def graphKernelPullbackIso : L.obj (graphKernel adj F φ) ≅ G :=
+  have : PreservesColimitsOfShape (Discrete WalkingPair) L :=
+    adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
+  have : PreservesBinaryBiproducts L := preservesBinaryBiproducts_of_preservesBinaryCoproducts L
+  PreservesKernel.iso L (graphKernelMap adj F φ) ≪≫
+    kernel.mapIso _ _ (pullbackSourceIso adj F) (asIso (adj.counit.app (L.obj F)))
+      (map_graphKernelMap_comp_counit adj F φ) ≪≫ standardGraphKernelIso φ
 
 /-- The identification of `L.obj (graphKernel adj F φ)` with `G` is induced by the second
 projection of the direct sum followed by the counit of the adjunction. -/
 theorem graphKernelPullbackIso_hom :
     (graphKernelPullbackIso adj F φ).hom =
       L.map (kernel.ι (graphKernelMap adj F φ) ≫ biprod.snd) ≫ adj.counit.app G := by
-  simp only [graphKernelPullbackIso, graphKernel, Iso.trans_hom, standardGraphKernelIso,
-    kernel.mapIso_hom, kernel.map]
-  simp only [← Category.assoc, kernel.lift_ι]
-  rw [PreservesKernel.iso_hom, kernelComparison_comp_ι]
-  simp only [Functor.map_comp, Functor.mapBiprod_hom, biprod.mapIso_hom, Category.assoc,
-    biprod.map_snd]
-  simp only [← Category.assoc, biprod.lift_snd, asIso_hom]
+  simp [graphKernelPullbackIso, standardGraphKernelIso, graphKernel,
+    kernelComparison_comp_ι_assoc]
 
 /-- Under the identification of `L.obj (graphKernel adj F φ)` with `G`, the image of the
 projection to `F` is `φ`. -/
@@ -212,7 +159,7 @@ theorem graphKernelProjection_mono [Mono φ] : Mono (graphKernelProjection adj F
   have : R.PreservesMonomorphisms := preservesMonomorphisms_of_preservesLimitsOfShape R
   have hk := graphKernel_ι_comp_unit adj F φ
   change Mono (kernel.ι (graphKernelMap adj F φ) ≫ biprod.fst)
-  refine ⟨fun {Z} a b hab => ?_⟩
+  refine ⟨fun {Z} a b hab ↦ ?_⟩
   refine (cancel_mono (kernel.ι (graphKernelMap adj F φ))).1
     (biprod.hom_ext _ _ (by simpa only [Category.assoc] using hab) ?_)
   rw [← cancel_mono (R.map φ)]

@@ -2,10 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/ConstantGenericStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Sites.ConstantSheaf
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Skyscraper
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.Topology.Sheaves.Sheafify
@@ -14,46 +48,26 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Associated
 public import Preliminaries.SheavesOnSpaces.Sheaf.Constant
 
 /-!
-# The constant sheaf of modules on the stalk at the generic point
+# Constant sheaves on the stalk at the generic point
 
-Let `X` be an integral scheme and `F` a sheaf of `𝒪_X`-modules. The function field `R(X)` is
-the stalk of `𝒪_X` at the generic point, and the stalk `F_η` is a module over it. This file
-builds the constant sheaf of `R(X)`-modules with value `F_η` — a sheaf of modules over the
-constant sheaf of rings on `R(X)`, which by Tag 01X5 part (1) is the sheaf of meromorphic
-functions — and shows that its global sections are exactly the constant ones.
-
-That last statement is the input the order of vanishing of a meromorphic section needs: a
-meromorphic section of `F` on an integral scheme is one element of `F_η`, determined uniquely.
+Let `F` be a sheaf of modules on an integral scheme with generic point `η`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.constantGenericStalkModuleSheaf`: the constant sheaf of modules on the
-  stalk of `F` at the generic point, over the constant sheaf of rings on the function field.
-* `AlgebraicGeometry.constantGenericStalkModuleSection`: the constant section of that sheaf
-  determined by an element of the stalk at the generic point.
+* `AlgebraicGeometry.constantGenericStalkModuleSheaf`: the constant sheaf with value `F_η`, a sheaf
+  of modules over the constant sheaf of rings on the function field.
+* `AlgebraicGeometry.constantGenericStalkModuleSection`: the constant section given by an element
+  of `F_η`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_eq_constantSheafOnSpace_section`: on an integral scheme a section
-  of a constant sheaf of commutative rings over a nonempty open is constant.
-* `AlgebraicGeometry.constantSheafOnSpaceSectionRingEquiv`: therefore the sections of that
-  sheaf over a nonempty open are the value ring itself.
+* `AlgebraicGeometry.exists_eq_constantSheafOnSpace_section`: each section over a nonempty open is
+  constant.
 
-## Implementation notes
+## Main definitions
 
-The constant sheaf of modules is built as in Tag 01X5: the constant presheaf of modules on
-`F_η` over the constant presheaf of rings on `R(X)` is pushed along the sheafification unit of
-that presheaf of rings by extension of scalars, and then sheafified. Its sections over `U` thus
-receive `𝒪(U) ⊗_{R(X)} F_η` where `𝒪` is the constant *sheaf* on `R(X)`; the constant section
-is the image of `1 ⊗ m`.
-
-Everything is read off from two facts about sheafification: the unit is an isomorphism on every
-stalk, and on an integral scheme the generic point lies in every nonempty open, so that a
-germ at the generic point already determines a section. The first gives, locally around each
-point, a representative of the shape `1 ⊗ m`; the second, applied at the generic point, shows
-that the element `m` is the same for all of them. Injectivity of `m ↦ 1 ⊗ m` comes from the
-evaluation `𝒪(U) ⊗_{R(X)} F_η → F_η` obtained from the ring isomorphism
-`R(X) ≃+* 𝒪(U)`.
+* `AlgebraicGeometry.constantSheafOnSpaceSectionRingEquiv`: the sections of the constant sheaf of
+  rings over a nonempty open are its value.
 
 ## References
 
@@ -89,12 +103,12 @@ private theorem exists_eq_of_germ_eq_generic {X : Scheme.{u}} [IsIntegral X]
     (hloc : ∀ (x : X) (hx : x ∈ U), ∃ (V : X.Opens) (_ : V ≤ U) (hV : x ∈ V) (a : ι),
       S.germ U x hx s = S.germ V x hV (c V a)) :
     ∃ a : ι, s = c U a := by
-  have hmem : ∀ (V : X.Opens) {x : X}, x ∈ V → genericPoint X ∈ V := fun V x hx =>
+  have hmem : ∀ (V : X.Opens) {x : X}, x ∈ V → genericPoint X ∈ V := fun V x hx ↦
     ((genericPoint_spec X).mem_open_set_iff V.isOpen).2 ⟨x, ⟨Set.mem_univ _, hx⟩⟩
   obtain ⟨x₀, hx₀⟩ := hU
   have hηU := hmem U hx₀
   obtain ⟨Vη, -, hVηgen, aη, hgeneric⟩ := hloc _ hηU
-  refine ⟨aη, hS.section_ext fun x hx => ?_⟩
+  refine ⟨aη, hS.section_ext fun x hx ↦ ?_⟩
   obtain ⟨V, hVU, hV, a, ha⟩ := hloc x hx
   have hVη := hmem V hV
   have hspec := congrArg (ConcreteCategory.hom (S.stalkSpecializes
@@ -170,12 +184,12 @@ theorem exists_eq_constantSheafOnSpace_section
     ∃ a : A, s = ((toSheafify (Opens.grothendieckTopology X)
       ((Functor.const (Opens X)ᵒᵖ).obj A)).app (op U)).hom a := by
   exact exists_eq_of_germ_eq_generic (constantSheafOnSpace X CommRingCat.{u} A).property
-    (fun V a => ((toSheafify (Opens.grothendieckTopology X)
+    (fun V a ↦ ((toSheafify (Opens.grothendieckTopology X)
       ((Functor.const (Opens X)ᵒᵖ).obj A)).app (op V)).hom a)
-    (fun h a => ((toSheafify (Opens.grothendieckTopology X)
+    (fun h a ↦ ((toSheafify (Opens.grothendieckTopology X)
       ((Functor.const (Opens X)ᵒᵖ).obj A)).naturality_apply (homOfLE h).op a).symm)
-    (fun hV hW a b hab => constantSheafOnSpace_germ_injective X A hV hW hab) hU s
-    (fun _ hx => exists_germ_eq_constantSheafOnSpace_section X A U s hx)
+    (fun hV hW a b hab ↦ constantSheafOnSpace_germ_injective X A hV hW hab) hU s
+    (fun _ hx ↦ exists_germ_eq_constantSheafOnSpace_section X A U s hx)
 
 /-- On an integral scheme the sections of the constant sheaf with value `A` over a nonempty
 open set are the ring `A` itself, through the constant-section map. -/
@@ -189,8 +203,8 @@ def constantSheafOnSpaceSectionRingEquiv (U : X.Opens) (hU : Nonempty U) :
   have hηU : η ∈ U := by
     rcases hU with ⟨x, hx⟩
     exact ((genericPoint_spec X).mem_open_set_iff U.isOpen).2 ⟨x, ⟨Set.mem_univ _, hx⟩⟩
-  have hsurj : Function.Surjective ((α.app (op U)).hom) := fun s =>
-    (exists_eq_constantSheafOnSpace_section X A U hU s).imp fun _ ha => ha.symm
+  have hsurj : Function.Surjective ((α.app (op U)).hom) := fun s ↦
+    (exists_eq_constantSheafOnSpace_section X A U hU s).imp fun _ ha ↦ ha.symm
   have hinj : Function.Injective ((α.app (op U)).hom) := by
     intro a b hab
     have hstalk :
@@ -200,7 +214,7 @@ def constantSheafOnSpaceSectionRingEquiv (U : X.Opens) (hU : Nonempty U) :
             (TopCat.Presheaf.germ P U η hηU b) := by
       rw [TopCat.Presheaf.stalkFunctor_map_germ_apply,
         TopCat.Presheaf.stalkFunctor_map_germ_apply]
-      exact congrArg (fun s => TopCat.Presheaf.germ
+      exact congrArg (fun s ↦ TopCat.Presheaf.germ
         (constantSheafOnSpace X CommRingCat.{u} A).obj U η hηU s) hab
     have hαη : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} η).map α) := by
       dsimp [α, P]

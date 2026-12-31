@@ -2,41 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechOfSheavesOfModules/SliceScalarAction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.ModuleValuedAlternatingComplex
 
 /-!
-# The slice-site scalar action on sections is restriction of scalars along an inclusion
+# The action of $R(V)$ on the sections over a smaller open set
 
-Let `X` be a topological space carrying a sheaf of rings `R`, let `V` be an open subset and let
-`I` be a sheaf of `R`-modules. For `W ≤ V`, `DCAG.Cohomology.CechSheaf.sectionsModuleOfLE`
-makes the sections of `I` over `W` a module over `R(V)` by taking the module structure that the
-presheaf of modules on the slice site over `V` carries at the object `Over.mk (homOfLE h)`. That
-structure is a restriction of scalars along the ring map `R(V) ⟶ R(W)` induced by the *unique*
-morphism out of the terminal slice object, and this map is the restriction map
-`R.obj.map (homOfLE h).op` of the structure sheaf. Consequently the `R(V)`-action on sections over
-`W` is the `R(W)`-action with the scalar restricted from `V` to `W`.
+Let $R$ be a sheaf of rings on a topological space, $I$ a sheaf of $R$-modules and $W \subseteq V$
+open sets.  `DCAG.Cohomology.CechSheaf.sectionsModuleOfLE` makes $I(W)$ a module over $R(V)$ by the
+restriction of $I$ to the site of open subsets of $V$.  This is the action of $R(W)$ through the
+restriction map $R(V) \to R(W)$.
 
 ## Main definitions
 
-* `DCAG.Cohomology.CechSheaf.topSliceHom`: the unique morphism of the opposite slice category
-  from the terminal object `Over.mk (𝟙 V)` to `Over.mk (homOfLE h)`.
+* `DCAG.Cohomology.CechSheaf.topSliceHom`: the morphism from $V$ to $W$ in the opposite of the
+  category of open subsets of $V$.
 
 ## Main results
 
-* `DCAG.Cohomology.CechSheaf.hom_map_topSliceHom`: the ring map along which the slice site
-  restricts scalars from `V` to `W` is the restriction map of the structure sheaf.
-* `DCAG.Cohomology.CechSheaf.hom_map_topSliceHom_self`: at `W ≤ W` that ring map is the
-  identity.
-* `DCAG.Cohomology.CechSheaf.smul_sectionsModuleOfLE_val` and
-  `DCAG.Cohomology.CechSheaf.smul_sectionsModuleOfLE`: the `R(V)`-action of
-  `sectionsModuleOfLE` on the sections over `W` is the action of the restricted scalar, stated
-  against the `ModuleCat` action of `R(W)` and against `sectionsModuleOfLE` at `W ≤ W`.
-* `DCAG.Cohomology.CechSheaf.smul_restrictScalars_of_hom_eq`: restricting scalars along a ring
-  map rewrites the action along any ring map provably equal to it.
+* `DCAG.Cohomology.CechSheaf.hom_map_topSliceHom`: it induces the restriction map $R(V) \to R(W)$.
+* `DCAG.Cohomology.CechSheaf.smul_sectionsModuleOfLE`: $a \in R(V)$ acts on $I(W)$ as $a|_W$.
 -/
 
 @[expose] public section
@@ -47,8 +36,8 @@ universe uX uR uM v
 
 namespace DCAG.Cohomology.CechSheaf
 
-/-- The action obtained by restricting scalars along `f` is the action of `g r` whenever `g` is
-equal to `f`. -/
+/-- If $f = g : S \to T$, then $r \in S$ acts on the restriction of scalars of a $T$-module along
+$f$ as $g(r)$. -/
 theorem smul_restrictScalars_of_hom_eq {S T : Type*} [Ring S] [Ring T] {f g : S →+* T}
     (hfg : f = g) (M : ModuleCat.{v} T) (r : S) (m : ToType M) :
     letI : Module S (ToType M) := ((ModuleCat.restrictScalars f).obj M).isModule
@@ -62,14 +51,13 @@ variable {X : Type uX} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{uR}}
   (V : Opens X) (I : SheafOfModules.{uM} R) {W : Opens X} (h : W ≤ V)
 
-/-- The unique morphism of the opposite slice category over `V` from the terminal object
-`Over.mk (𝟙 V)` to an open `W` contained in `V`. -/
+/-- The morphism from $V$ to $W \subseteq V$ in the opposite of the category of open subsets of $V$.
+It is an abbreviation, so that its uniqueness applies. -/
 abbrev topSliceHom (h : W ≤ V) :
     op (Over.mk (𝟙 V)) ⟶ op (Over.mk (homOfLE h)) :=
   (Over.mkIdTerminal (X := V)).op.to (op (Over.mk (homOfLE h)))
 
-/-- The ring map `R(V) ⟶ R(W)` induced by the unique morphism out of the terminal slice object is
-the restriction map of `R` along the inclusion `W ≤ V`. -/
+/-- The morphism `topSliceHom V h` induces the restriction map $R(V) \to R(W)$. -/
 theorem hom_map_topSliceHom :
     ((R.over V).obj.map (topSliceHom V h)).hom = (R.obj.map (homOfLE h).op).hom := by
   rw [(Over.mkIdTerminal (X := V)).op.hom_ext (topSliceHom V h)
@@ -77,17 +65,13 @@ theorem hom_map_topSliceHom :
       (Over.mk (homOfLE h) : Over V) ⟶ Over.mk (𝟙 V)).op]
   rfl
 
-/-- The ring map `R(W) ⟶ R(W)` induced by the unique morphism out of the terminal slice object
-over `W` is the identity. -/
+/-- For $W = V$ the morphism `topSliceHom` induces the identity of $R(W)$. -/
 theorem hom_map_topSliceHom_self (W : Opens X) :
     ((R.over W).obj.map (topSliceHom W (le_refl W))).hom = RingHom.id (SectionRing R W) := by
   rw [hom_map_topSliceHom W (le_refl W)]
-  simp [homOfLE_refl]
-  rfl
+  exact congrArg RingCat.Hom.hom (R.obj.map_id (op W))
 
-/-- The `R(V)`-action on sections over `W` is the `R(W)`-action on the restricted scalar, with both
-actions taken from the slice site: the action of `a : R(V)` is the action of the restriction of
-`a` to `W` for the module structure the slice site over `W` carries. -/
+/-- An element $a \in R(V)$ acts on $I(W)$ as $a|_W \in R(W)$. -/
 theorem smul_sectionsModuleOfLE (a : SectionRing R V)
     (x : ToType ((abSections I).obj (op W))) :
     letI := sectionsModuleOfLE V I h

@@ -2,10 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Immersion/Monomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Morphisms.FlatMono
 public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
@@ -15,25 +50,16 @@ public import SchemeTheory.ConstructionsOfSchemes.SigmaPoints
 /-!
 # Monomorphisms into disjoint unions of spectra of fields
 
-A monomorphism of schemes into a disjoint union `∐ᵢ Spec kᵢ` of spectra of fields is the
-inclusion of a subfamily of the components: there is a subset `J` of the index set and an
-isomorphism of the source with `∐_{j ∈ J} Spec kⱼ` compatible with the two maps into the
-disjoint union.
+A monomorphism of schemes into a disjoint union of spectra of fields is the inclusion of some of the
+components.
 
 ## Main results
 
-* `AlgebraicGeometry.epi_appTop_of_mono`: a monomorphism of affine schemes induces an
-  epimorphism on global sections.
+* `AlgebraicGeometry.epi_appTop_of_mono`: a monomorphism of affine schemes is an epimorphism on
+  global sections.
 * `AlgebraicGeometry.isIso_of_mono_to_spec_field`: a monomorphism from a nonempty scheme into the
   spectrum of a field is an isomorphism.
-* `AlgebraicGeometry.exists_iso_coproduct_spec_of_mono`: a monomorphism into a disjoint union of
-  spectra of fields is the inclusion of a subset of its components.
-
-## Implementation notes
-
-The identification is stated as an isomorphism whose composite with the canonical inclusion of
-the selected components is the given monomorphism, so it is an isomorphism *over* the original
-coproduct and not merely an abstract isomorphism of schemes.
+* `AlgebraicGeometry.exists_iso_coproduct_spec_of_mono`: the statement above.
 
 ## References
 
@@ -49,7 +75,7 @@ namespace AlgebraicGeometry
 universe u v
 
 /-- A monomorphism of affine schemes induces an epimorphism on global sections. -/
-public theorem epi_appTop_of_mono {S T : Scheme.{u}} (g : S ⟶ T)
+theorem epi_appTop_of_mono {S T : Scheme.{u}} (g : S ⟶ T)
     [IsAffine S] [IsAffine T] [Mono g] :
     Epi (CommRingCat.ofHom g.appTop.hom) := by
   have hmono : Mono (Spec.map g.appTop) := by
@@ -61,7 +87,7 @@ public theorem epi_appTop_of_mono {S T : Scheme.{u}} (g : S ⟶ T)
   simpa using CategoryTheory.unop_epi_of_mono g.appTop.op
 
 /-- A monomorphism from a nonempty scheme into the spectrum of a field is an isomorphism. -/
-public theorem isIso_of_mono_to_spec_field {K : Type u} [Field K]
+theorem isIso_of_mono_to_spec_field {K : Type u} [Field K]
     {X : Scheme.{u}} (g : X ⟶ Spec (.of K)) [Mono g] [Nonempty X] : IsIso g := by
   let : Subsingleton X := g.injective.subsingleton
   let : IsAffine X := inferInstance
@@ -105,10 +131,19 @@ private theorem isOpenImmersion_to_coproduct_spec_of_mono
         IsIso.of_isIso_comp_right g' (Sigma.ι (fun i ↦ Spec (.of (K i))) i).isoOpensRange.inv
       exact IsOpenImmersion.of_isIso g'
 
+/-- The inclusion of some of the spectra of a disjoint union is an open immersion. -/
+private theorem isOpenImmersion_sigmaDesc_subtype {ι : Type v} [Small.{u} ι] (k : ι → Type u)
+    [∀ i, Field (k i)] (J : Set ι) :
+    IsOpenImmersion (Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.1)) := by
+  apply isOpenImmersion_sigmaDesc
+  intro i j hij
+  simpa [Function.onFun_apply, disjoint_iff, TopologicalSpace.Opens.ext_iff] using
+    disjoint_opensRange_sigmaι (fun i ↦ Spec (.of (k i))) i.1 j.1 (fun h ↦ hij (Subtype.ext h))
+
 /-- A monomorphism into a disjoint union of spectra of fields is, over that disjoint union, the
-inclusion of precisely a subset of its components. -/
+inclusion of a subset of its components. -/
 @[stacks 03DP]
-public theorem exists_iso_coproduct_spec_of_mono {ι : Type v} [Small.{u} ι] (k : ι → Type u)
+theorem exists_iso_coproduct_spec_of_mono {ι : Type v} [Small.{u} ι] (k : ι → Type u)
     [∀ i, Field (k i)] {Y : Scheme.{u}}
     (f : Y ⟶ ∐ fun i ↦ Spec (.of (k i))) [Mono f] :
     ∃ J : Set ι, ∃ e : Y ≅ ∐ fun j : J ↦ Spec (.of (k j.1)),
@@ -118,27 +153,20 @@ public theorem exists_iso_coproduct_spec_of_mono {ι : Type v} [Small.{u} ι] (k
   let g : (∐ fun j : J ↦ Spec (.of (k j.1))) ⟶ ∐ fun i ↦ Spec (.of (k i)) :=
     Sigma.desc (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.1)
   have : IsOpenImmersion f := isOpenImmersion_to_coproduct_spec_of_mono k f
-  have : IsOpenImmersion g := by
-    dsimp [g]
-    apply isOpenImmersion_sigmaDesc
-    intro i j hij
-    simpa [Function.onFun_apply, disjoint_iff, TopologicalSpace.Opens.ext_iff] using
-      disjoint_opensRange_sigmaι (fun i ↦ Spec (.of (k i))) i.1 j.1
-        (fun h ↦ hij (Subtype.ext h))
+  have : IsOpenImmersion g := isOpenImmersion_sigmaDesc_subtype k J
   have hrange : Set.range f = Set.range g := by
     ext z
     constructor
     · rintro ⟨y, rfl⟩
-      obtain ⟨i, x, hx'⟩ := exists_sigmaι_eq (fun i ↦ Spec (.of (k i))) (f y)
-      have hi : i ∈ J := ⟨y, x, hx'.symm⟩
-      refine ⟨Sigma.ι (fun j : J ↦ Spec (.of (k j.1))) ⟨i, hi⟩ x, ?_⟩
-      dsimp [g]
-      rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]; exact hx'
+      obtain ⟨i, x, hx⟩ := exists_sigmaι_eq (fun i ↦ Spec (.of (k i))) (f y)
+      refine ⟨Sigma.ι (fun j : J ↦ Spec (.of (k j.1))) ⟨i, y, x, hx.symm⟩ x, ?_⟩
+      rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
+      exact hx
     · rintro ⟨z, rfl⟩
-      obtain ⟨j, x, hx⟩ := exists_sigmaι_eq (fun j : J ↦ Spec (.of (k j.1))) z
+      obtain ⟨j, x, rfl⟩ := exists_sigmaι_eq (fun j : J ↦ Spec (.of (k j.1))) z
       obtain ⟨y, x', hy⟩ := j.2
       refine ⟨y, ?_⟩
-      rw [← hx, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
+      rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
       simpa only [Subsingleton.elim x x'] using hy
   exact ⟨J, IsOpenImmersion.isoOfRangeEq f g hrange,
     IsOpenImmersion.isoOfRangeEq_hom_fac f g hrange⟩

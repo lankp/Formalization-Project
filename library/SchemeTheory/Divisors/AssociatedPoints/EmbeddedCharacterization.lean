@@ -2,42 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/EmbeddedCharacterization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.Divisors.AssociatedPoints.Basic
-public import SchemeTheory.Divisors.AssociatedPoints.Embedded
-public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
 public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
 
 /-!
-# Embedded associated points and the generic points of the support
+# Embedded points and generic points of the support
 
-For a coherent module on a locally Noetherian scheme, the generic points of the irreducible
-components of its support are associated to it, and an associated point is embedded precisely
-when it is not one of those generic points. The same description specializes to the embedded
-points of a scheme.
+Let `F` be a coherent module on a locally Noetherian scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp`: the
-  generic points of the irreducible components of the support are associated.
-* `AlgebraicGeometry.isEmbeddedAssociatedPoint_iff_not_genericPoint`: the embedded associated
-  points are exactly the non-generic associated points.
-* `AlgebraicGeometry.isEmbeddedPoint_iff_not_genericPoint`: the corresponding characterization
-  for the embedded points of a scheme.
-
-## Implementation notes
-
-An irreducible component of the support is a component of `SheafOfModules.supp F` with its
-subspace topology; its image in `X` is used to express the generic-point condition in the
-ambient scheme. The support of a coherent module is closed by `SheafOfModules.isClosed_supp`,
-so that subspace is quasi-sober and its components do have generic points.
-
-The last result is stated as an equivalence, so that it also characterizes the schemes without
-embedded points.
+* `AlgebraicGeometry.mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp`: the generic
+  points of the irreducible components of the support are associated.
+* `AlgebraicGeometry.isEmbeddedAssociatedPoint_iff_not_genericPoint`: the other associated points
+  are the embedded ones.
+* `AlgebraicGeometry.isEmbeddedPoint_iff_not_genericPoint`: the same for the points of a scheme.
 
 ## References
 
@@ -77,14 +67,14 @@ private theorem generic_support_component_minimal (X : Scheme.{u}) (F : X.Module
     (hxgen : IsGenericPoint x (Subtype.val '' Z)) {y : X}
     (hymem : y ∈ SheafOfModules.supp F) (hspec : y ⤳ x) : y = x := by
   let yY : ↥(SheafOfModules.supp F) := ⟨y, hymem⟩
-  have hsub : Z ⊆ closure ({yY} : Set ↥(SheafOfModules.supp F)) := fun z hz =>
+  have hsub : Z ⊆ closure ({yY} : Set ↥(SheafOfModules.supp F)) := fun z hz ↦
     specializes_iff_mem_closure.mp <| Topology.IsInducing.subtypeVal.specializes_iff.mp <|
       hspec.trans (hxgen.specializes ⟨z, hz, rfl⟩)
   have hyZ : yY ∈ Z := hZ.2 isIrreducible_singleton.closure hsub (subset_closure rfl)
   exact ((hxgen.specializes ⟨yY, hyZ, rfl⟩).antisymm hspec).eq.symm
 
-/-- **Stacks 05AL, part (1).** The generic point of an irreducible component of the support of a
-coherent sheaf is associated to that sheaf. -/
+/-- The generic point of an irreducible component of the support of a coherent sheaf is associated
+to that sheaf. -/
 @[stacks 05AL "part (1)", ega "IV 3.1.3" "special case"]
 theorem mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp (X : Scheme.{u})
     [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent]
@@ -96,10 +86,10 @@ theorem mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp (X : Sc
   have : F.IsQuasicoherent :=
     (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F).1
   exact mem_associatedPoints_of_mem_supp_of_specialization X F _ z.2
-    fun y hym hspec => generic_support_component_minimal X F hZ hx hym hspec
+    fun y hym hspec ↦ generic_support_component_minimal X F hZ hx hym hspec
 
-/-- **Stacks 05AL, part (2).** An associated point of a coherent sheaf is embedded exactly when
-it is not generic in any irreducible component of its support. -/
+/-- An associated point of a coherent sheaf is embedded exactly when it is not generic in any
+irreducible component of its support. -/
 @[stacks 05AL "part (2)"]
 theorem isEmbeddedAssociatedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent] (x : X) :
@@ -109,7 +99,7 @@ theorem isEmbeddedAssociatedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocal
           IsGenericPoint x (Subtype.val '' Z) := by
   constructor
   · rintro ⟨hxass, y, hyass, hspec, hne⟩
-    exact ⟨hxass, fun ⟨Z, hZ, hxgen⟩ => hne (generic_support_component_minimal X F hZ hxgen
+    exact ⟨hxass, fun ⟨Z, hZ, hxgen⟩ ↦ hne (generic_support_component_minimal X F hZ hxgen
       (associatedPoints_subset_support F hyass) hspec)⟩
   · rintro ⟨hxass, hngen⟩
     have hxmem : x ∈ SheafOfModules.supp F := associatedPoints_subset_support F hxass
@@ -123,10 +113,10 @@ theorem isEmbeddedAssociatedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocal
         (hemb.closure_image_eq ({y} : Set ↥(SheafOfModules.supp F)))
     exact ⟨hxass, y,
       mem_associatedPoints_of_isGenericPoint_irreducibleComponent_supp X F hZ hygen',
-      hspec.map continuous_subtype_val, fun hyx => hngen ⟨Z, hZ, hyx ▸ hygen'⟩⟩
+      hspec.map continuous_subtype_val, fun hyx ↦ hngen ⟨Z, hZ, hyx ▸ hygen'⟩⟩
 
-/-- **Stacks 05AL, concluding assertion.** The embedded points of a locally Noetherian scheme
-are precisely its non-generic associated points. -/
+/-- The embedded points of a locally Noetherian scheme are precisely its non-generic associated
+points. -/
 @[stacks 05AL "embedded points of the scheme"]
 theorem isEmbeddedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocallyNoetherian X] (x : X) :
     IsEmbeddedPoint X x ↔
@@ -134,13 +124,13 @@ theorem isEmbeddedPoint_iff_not_genericPoint (X : Scheme.{u}) [IsLocallyNoetheri
         ¬ ∃ Z ∈ irreducibleComponents X, IsGenericPoint x Z := by
   constructor
   · rintro ⟨hxass, y, hyass, hspec, hne⟩
-    exact ⟨hxass, fun ⟨Z, hZ, hxgen⟩ =>
+    exact ⟨hxass, fun ⟨Z, hZ, hxgen⟩ ↦
       hne (Topology.eq_of_specializes_isGenericPoint hZ hxgen hspec)⟩
   · rintro ⟨hxass, hngen⟩
     obtain ⟨Z, hZ, y, hygen, hspec⟩ := exists_generic_component_specializes x
     exact ⟨hxass, y,
       (DCAG.Divisors.mem_schemeAssociatedPoints_iff X y).mp
         (mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent X hZ hygen),
-      hspec, fun hyx => hngen ⟨Z, hZ, hyx ▸ hygen⟩⟩
+      hspec, fun hyx ↦ hngen ⟨Z, hZ, hyx ▸ hygen⟩⟩
 
 end AlgebraicGeometry

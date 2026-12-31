@@ -2,47 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/QuasiCoherent/PullbackSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The pullback-sections presheaf of a quasi-coherent module
+# The presheaf of sections of the pullbacks of a module
 
-For a quasi-coherent module `F` on a scheme `S`, pulling `F` back to every
-scheme over `S` and taking global sections defines an abelian-group-valued
-presheaf on the category of schemes over `S`.
+For a module `F` on a scheme `S`, the global sections of the pullbacks of `F` form a presheaf of
+abelian groups on the category of schemes over `S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.PullbackSectionsPresheaf` records the functor together with its
-  prescribed values on objects and morphisms.
-* `AlgebraicGeometry.pullbackSectionsMap` is the canonical pullback map on global
-  sections.
-* `AlgebraicGeometry.quasiCoherentPresheaf` constructs this functor for a
-  quasi-coherent module.
-* `AlgebraicGeometry.quasiCoherentPresheafFunctor` is its underlying functor.
+* `AlgebraicGeometry.pullbackSectionsMap`: the pullback of global sections.
+* `AlgebraicGeometry.PullbackSectionsPresheaf`: a presheaf with these values and restriction maps.
+* `AlgebraicGeometry.quasiCoherentPresheaf`, `AlgebraicGeometry.quasiCoherentPresheafFunctor`: the
+  presheaf of a quasi-coherent module.
 
 ## Main results
 
-* `AlgebraicGeometry.pullbackId_unit` and `AlgebraicGeometry.pullbackComp_unit` compute the
-  unit of the pullback-pushforward adjunction at an identity and at a composite.
-
-## Implementation notes
-
-The displayed equality in the source is represented by the isomorphisms in
-`PullbackSectionsPresheaf.objIso`.  The field `map_objIso` requires its maps to
-be the canonical maps induced by the pullback--pushforward adjunction and the
-composition isomorphism for pullbacks; thus the construction is not merely an
-objectwise assignment.
-
-The functor laws are discharged in `quasiCoherentPresheafConstruction`, separately from
-`quasiCoherentPresheaf`, so that the proof terms they generate do not enter the
-elaboration of `quasiCoherentPresheafFunctor`.
+* `AlgebraicGeometry.pullbackId_unit`, `AlgebraicGeometry.pullbackComp_unit`: the unit of the
+  adjunction of pullback and pushforward at an identity and at a composition.
 
 ## References
 
@@ -67,9 +51,8 @@ attribute [local simp] Scheme.Modules.pseudofunctor_associativity
   CategoryTheory.Bicategory.Adjunction.ofCat_comp
   Scheme.Modules.conjugateEquiv_pullbackComp_inv
 
-/-- **The right unitality of the inverse-image pseudofunctor, componentwise.** Identifying the
-inverse image along `𝟙 X ≫ f` with the iterated one and then rewriting the composite is the
-identification of the inverse image along the identity. -/
+/-- The isomorphism `(𝟙 X)^* f^* M ≅ (𝟙 X ≫ f)^* M ≅ f^* M` is that of the pullback along the
+identity. -/
 @[simp] lemma pullbackComp_hom_app_comp_pullbackCongr_hom_app {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Y.Modules) (h : 𝟙 X ≫ f = f) :
     (Scheme.Modules.pullbackComp (𝟙 X) f).hom.app M ≫
@@ -86,8 +69,8 @@ identification of the inverse image along the identity. -/
       CategoryTheory.Functor.rightUnitor_hom_app,
       Scheme.Modules.pullbackCongr] <;> simp
 
-/-- The unit of the pullback-pushforward adjunction at an identity morphism is the inverse of
-the pushforward unitor, transported along `Scheme.Modules.pullbackId`. -/
+/-- The unit `M ⟶ (𝟙 X)_* (𝟙 X)^* M` is the canonical isomorphism, after identifying `(𝟙 X)^* M`
+with `M`. -/
 lemma pullbackId_unit {X : Scheme.{u}} (M : X.Modules) :
     (Scheme.Modules.pullbackPushforwardAdjunction (𝟙 X)).unit.app M ≫
       (Scheme.Modules.pushforward (𝟙 X)).map
@@ -98,8 +81,8 @@ lemma pullbackId_unit {X : Scheme.{u}} (M : X.Modules) :
     (Scheme.Modules.pullbackId X).hom M
   simpa [Scheme.Modules.conjugateEquiv_pullbackId_hom] using h.symm
 
-/-- The unit of the pullback-pushforward adjunction is compatible with composition, transported
-along `Scheme.Modules.pullbackComp`. -/
+/-- The unit `M ⟶ (f ≫ g)_* (f ≫ g)^* M` is the composition of the units of `g` and `f`, after
+identifying `(f ≫ g)^* M` with `f^* g^* M`. -/
 lemma pullbackComp_unit {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) (M : Z.Modules) :
     (Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g)).unit.app M ≫
@@ -215,10 +198,8 @@ private lemma topMap_comp {X Y Z : Scheme.{u}}
     Scheme.Modules.pushforwardComp_hom_app_app]
   rfl
 
-/-- The canonical map on global sections induced by a morphism of schemes over
-`S`.  It is obtained from the unit of pullback--pushforward adjunction, followed
-by the canonical identifications of iterated pullback with pullback along the
-composite. -/
+/-- The map `Γ(Y, Y.hom^* F) ⟶ Γ(X, X.hom^* F)` on global sections induced by a morphism `X ⟶ Y`
+of schemes over `S`. -/
 noncomputable def pullbackSectionsMap {S : Scheme.{u}}
     (F : S.Modules) {X Y : Over S} (g : X ⟶ Y) :
     Γ((Scheme.Modules.pullback Y.hom).obj F, ⊤) ⟶
@@ -265,24 +246,25 @@ private lemma pullbackSectionsMap_comp {S : Scheme.{u}}
     ((Scheme.Modules.pullback X.hom).obj F)
     (sectionMorphism F g) (sectionMorphism F f)
 
-/-- An abelian presheaf on schemes over `S` whose value on `T ⟶ S` is the
-group of global sections of the pullback of `F` to `T`. -/
+/-- A presheaf of abelian groups on the schemes over `S` whose value on `T ⟶ S` is the group of
+global sections of the pullback of `F` to `T`, with the pullback of sections as restriction maps. -/
 structure PullbackSectionsPresheaf (S : Scheme.{u})
     (F : S.Modules) where
   /-- The underlying abelian presheaf. -/
   functor : CategoryTheory.Functor (Over S)ᵒᵖ AddCommGrpCat.{u}
-  /-- Its value on a scheme `T ⟶ S` is `Γ(T, T.hom⁺ F)`. -/
+  /-- Its value on a scheme `T ⟶ S` is `Γ(T, T.hom^* F)`. -/
   objIso (T : (Over S)ᵒᵖ) :
     functor.obj T ≅ Γ((Scheme.Modules.pullback T.unop.hom).obj F, ⊤)
-  /-- Under the objectwise identifications, the presheaf map is the canonical
-  pullback map on global sections. -/
+  /-- Its restriction maps are the pullback of global sections. -/
   map_objIso {T U : (Over S)ᵒᵖ} (g : T ⟶ U) :
     (objIso T).inv ≫ functor.map g ≫ (objIso U).hom =
       pullbackSectionsMap F g.unop
 
-/-- The pullback-sections presheaf of an arbitrary module. -/
-noncomputable def quasiCoherentPresheafConstruction (S : Scheme.{u})
-    (F : S.Modules) : PullbackSectionsPresheaf S F := by
+/-- The presheaf on the schemes over `S` that sends `f : T ⟶ S` to `Γ(T, f^* F)`, for a module `F`
+on `S`. -/
+@[stacks 03DS]
+noncomputable def quasiCoherentPresheaf (S : Scheme.{u}) (F : S.Modules) :
+    PullbackSectionsPresheaf S F := by
   let obj (T : (Over S)ᵒᵖ) : AddCommGrpCat.{u} :=
     AddCommGrpCat.of (Γ((Scheme.Modules.pullback T.unop.hom).obj F, ⊤))
   let map {T U : (Over S)ᵒᵖ} (g : T ⟶ U) : obj T ⟶ obj U :=
@@ -293,22 +275,13 @@ noncomputable def quasiCoherentPresheafConstruction (S : Scheme.{u})
       map_id := by intro T; exact pullbackSectionsMap_id F T.unop
       map_comp := by intro T U V f g; exact pullbackSectionsMap_comp F g.unop f.unop
     }
-  refine { functor := functor, objIso := fun T => Iso.refl _, map_objIso := ?_ }
+  refine { functor := functor, objIso := fun T ↦ Iso.refl _, map_objIso := ?_ }
   intro T U g
   change (𝟙 _) ≫ pullbackSectionsMap F g.unop ≫ (𝟙 _) = _
   simp
 
-/-- The contravariant functor on schemes over `S` which sends `f : T ⟶ S` to
-`Γ(T, f⁺ F)`. -/
-@[stacks 03DS]
-noncomputable def quasiCoherentPresheaf (S : Scheme.{u})
-    (F : S.Modules) [F.IsQuasicoherent] : PullbackSectionsPresheaf S F :=
-  quasiCoherentPresheafConstruction S F
-
-/-- The functor `(Sch/S)ᵒᵖ ⟶ Ab` underlying the pullback-sections
-presheaf. -/
-noncomputable abbrev quasiCoherentPresheafFunctor
-    (S : Scheme.{u}) (F : S.Modules) [F.IsQuasicoherent] :
+/-- The functor `(Sch/S)ᵒᵖ ⥤ Ab` underlying the presheaf of a module. -/
+noncomputable abbrev quasiCoherentPresheafFunctor (S : Scheme.{u}) (F : S.Modules) :
     CategoryTheory.Functor (Over S)ᵒᵖ AddCommGrpCat.{u} :=
   (quasiCoherentPresheaf S F).functor
 

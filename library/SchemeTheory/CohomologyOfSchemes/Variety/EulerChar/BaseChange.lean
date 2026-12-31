@@ -2,42 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/EulerChar/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The base-change diagram
-
-This file packages a cartesian square of schemes together with a quasi-coherent module on its
-upper-right corner.  The module on the upper-left corner is its inverse image, and the two lower
-objects associated to the diagram are the corresponding total derived direct images.
+# Base change diagrams
 
 ## Main definitions
 
-* `AlgebraicGeometry.BaseChangeDiagram` is the cartesian square and quasi-coherent module
-  occurring in the base-change diagram.
-* `AlgebraicGeometry.BaseChangeDiagram.pulledBack` is the module denoted by `𝓕'` in the diagram.
-* `AlgebraicGeometry.BaseChangeDiagram.derivedPushforward` and
-  `AlgebraicGeometry.BaseChangeDiagram.derivedPushforward'` are the objects denoted by `Rf_*𝓕`
-  and `Rf'_*𝓕'`.
-
-## Main results
-
-The structure, together with its canonical constructions, records the entire diagram.
-
-## Implementation notes
-
-The equality `𝓕' = (g')^*𝓕` is made definitional rather than replacing it by a noncanonical
-choice of an isomorphic module.  Total derived direct images are formed in the bounded-below
-derived categories, after placing a module in degree zero.
+* `AlgebraicGeometry.BaseChangeDiagram`: a cartesian square of schemes with a quasi-coherent module
+  `𝓕` on `X`.
+* `AlgebraicGeometry.BaseChangeDiagram.pulledBack`: the pullback of `𝓕`.
 
 ## References
 
@@ -54,25 +36,36 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- **Stacks Project, Tag 02KF.** The base-change diagram: a cartesian square of schemes,
-together with the quasi-coherent module `𝓕` on `X`. -/
+/-- A cartesian square `f' : X' ⟶ S'`, `f : X ⟶ S`, `g' : X' ⟶ X`, `g : S' ⟶ S` of schemes with a
+quasi-coherent module `𝓕` on `X`. -/
 @[stacks 02KF "the cartesian square and quasi-coherent module"]
 structure BaseChangeDiagram where
+  /-- The fibre product `X ×_S S'`. -/
   X' : Scheme.{u}
+  /-- The source of `f`. -/
   X : Scheme.{u}
+  /-- The source of the base change. -/
   S' : Scheme.{u}
+  /-- The base. -/
   S : Scheme.{u}
+  /-- The projection to `X`. -/
   g' : X' ⟶ X
+  /-- The base change of `f`. -/
   f' : X' ⟶ S'
+  /-- The morphism which is changed. -/
   f : X ⟶ S
+  /-- The base change. -/
   g : S' ⟶ S
+  /-- The square is cartesian. -/
   isPullback : IsPullback g' f' f g
+  /-- The module on `X`. -/
   F : X.Modules
+  /-- The module is quasi-coherent. -/
   [isQuasicoherent : F.IsQuasicoherent]
 
 namespace BaseChangeDiagram
 
-/-- The module `𝓕' = (g')^*𝓕` in the base-change diagram. -/
+/-- The module `𝓕' = (g')^* 𝓕` on `X'`. -/
 @[stacks 02KF "the pulled-back module"]
 noncomputable abbrev pulledBack (d : BaseChangeDiagram) : d.X'.Modules :=
   (Scheme.Modules.pullback d.g').obj d.F

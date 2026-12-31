@@ -2,103 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/KFlat/StalkDerivedTensorTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
 public import Preliminaries.CohomologyOfSheaves.KFlat.StalkCriterion
-public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatInBothVariables
-public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
-public import Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.MoreOnAlgebra.KFlat.AcyclicModule
+public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorTransport
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonLeft
-public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.SheavesOfModules.StalkTotalComplex
+import Preliminaries.MoreOnAlgebra.Tor.ModuleKFlatResolutions
 
 /-!
-# The derived tensor product commutes with the stalk functor, on arbitrary objects
+# The derived tensor product commutes with the stalk functor
 
-Let `(X, 𝒪)` be a ringed site of the opens of a topological space and `x : X`. The stalk
-functor `(-)_x : Mod(𝒪) ⥤ Mod(𝒪_x)` is exact, strong monoidal (Stacks 01CB) and preserves
-K-flatness (Stacks 06YB), so
+Let `(X, 𝒪)` be a ringed space and `x : X`. The stalk functor `Mod(𝒪) ⥤ Mod(𝒪_x)` is exact, commutes
+with tensor products ([Stacks, Tag 01CB]) and preserves K-flatness ([Stacks, Tag 06YB]). Therefore
 
 `(K ⊗^𝐋_𝒪 L)_x ≅ K_x ⊗^𝐋_{𝒪_x} L_x`
 
-as an isomorphism of **bifunctors on the unbounded derived categories**: on arbitrary objects
-`K`, `L` of `D(𝒪)`, and natural in both of them. That statement is
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkNatIso` below, and it is this
-file's only piece of mathematics in the sense of a new theorem: everything is an instance of
-the bifunctor transport engine `CochainComplex.KFlatBifunctor.derivedTransportIso`, whose
-descent off the K-flat representatives is already proved there.
-
-What this file supplies is the engine's hypotheses at the stalk functor, which is entirely a
-matter of putting four existing statements at one and the same spelling of the stalk
-ring.
+naturally in the objects `K` and `L` of `D(𝒪)`. This is
+`CochainComplex.KFlatBifunctor.derivedTransportIso` for the stalk functor.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkNatIso`: the comparison as an
-  isomorphism of bifunctors on `D(𝒪)`.
-* `DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkObjIso`: its value at a pair of
-  objects, `(K ⊗^𝐋 L)_x ≅ K_x ⊗^𝐋 L_x`.
+* `DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkNatIso`: the isomorphism of bifunctors.
+* `DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkObjIso`: its value at a pair of objects.
 
 ## Main results
 
-* `DCAG.DerivedTensor.RingedSite.kFlat_of_kFlatLeft`: the converse of
-  `DCAG.DerivedTensor.RingedSite.kFlatLeft_of_kFlat` — left K-flatness for `⊗_𝒪` implies
-  K-flatness, again by the symmetry of `⊗_𝒪`.
-* `DCAG.SheafOfModules.DerivedTensorStalk.kFlat_stalkComplex` and `kFlatLeft_stalkComplex`:
-  **Stacks 06YB in the form the engine consumes** — the stalk complex of a (left) K-flat
-  complex is (left) K-flat for the tensor product of `𝒪_x`-modules.
-* `DCAG.SheafOfModules.DerivedTensorStalk.stalkKFlatQ_isLocalization` and
-  `stalkKFlatQLeft_isLocalization`: `D(𝒪_x)` is the localization of the (left) K-flat
-  complexes of `𝒪_x`-modules.
-
-## Implementation notes
-
-**The one obstruction, and how it is cleared.** `ModuleCat` takes a `Ring` instance as a
-*parameter of its type*, and for the stalk ring instance search returns `RingCat`'s, whereas
-the K-flat resolutions
-`CochainComplex.DerivedTensor.OneSided.moduleKFlatLocalizer_hasLeftResolutions` and
-`moduleKFlatLocalizerLeft_hasLeftResolutions` and Mathlib's monoidal structure on `ModuleCat`
-are keyed on the `Ring` derived from a `CommRing`. The two instances are definitionally equal —
-`DCAG.StalkTensor.commRing_stalk_ringSheaf` is built from the `RingCat` one by adding
-`mul_comm`, so `CommRing.toRing` of it reduces back to it by structure eta — but they are not
-syntactically equal, so instance search does not cross.
-`DCAG.SheafOfModules.KFlatStalkCriterion.monoidalStalkModuleCat` already declares the
-monoidal structure at the `RingCat` spelling. The two resolution statements are transported
-inside the proofs of `stalkKFlatQ_isLocalization` and `stalkKFlatQLeft_isLocalization`. Each
-proof states the resolutions at the `RingCat` spelling and proves them by the
-`CommRing`-spelling instance, leaving the crossing to the *conversion check*; then
-`CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions` or its left mirror
-gives the localization. The resolutions do not involve the derived category, so its
-`HasDerivedCategory` instance is the one at the `RingCat` spelling throughout.
-
-**Both variables of K-flatness.** The engine asks for transport of left K-flatness as well as
-of K-flatness, and the stalk criterion Stacks 06YB is stated for the right variable only. The
-left statement is obtained by passing through the symmetry of the tensor product twice: at
-`⊗_𝒪` by `DCAG.DerivedTensor.RingedSite.kFlat_of_kFlatLeft`, and back at `⊗_{𝒪_x}` by
-`CochainComplex.KFlat.kFlatLeft_of_kFlat`. No braiding of total complexes is needed; both
-steps are `CochainComplex.KFlatBifunctor.kFlatLeft_iff_kFlat_flip` composed with an
-isomorphism of bifunctors.
-
-**The exactness and colimit-preservation hypotheses.** `PreservesFiniteLimits` is
-`AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits` and is found by
-synthesis. `PreservesFiniteColimits` and the antidiagonal coproducts are not: the stalk functor
-preserves all colimits, but `AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits` is
-a lemma, and the shrinking step `preservesColimitsOfSize_shrink` is a lemma too, so neither form
-is reachable by search. They are `letI`-ed from
-`AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesAntidiagonalCoproducts`, which is
-seated for exactly this purpose.
+* `DCAG.DerivedTensor.RingedSite.kFlat_of_kFlatLeft`: K-flatness in the left variable of `⊗_𝒪`
+  implies K-flatness.
+* `DCAG.SheafOfModules.DerivedTensorStalk.kFlat_stalkComplex`,
+  `DCAG.SheafOfModules.DerivedTensorStalk.kFlatLeft_stalkComplex`: the stalk complex of a complex
+  that is K-flat in one variable is K-flat in that variable.
+* `DCAG.SheafOfModules.DerivedTensorStalk.stalkKFlatQ_isLocalization`,
+  `DCAG.SheafOfModules.DerivedTensorStalk.stalkKFlatQLeft_isLocalization`: `D(𝒪_x)` is the
+  localization of the complexes of `𝒪_x`-modules that are K-flat in one variable.
 
 ## References
 
-* [Stacks Project, Lemma 17.16.1 (Tag 01CB)](https://stacks.math.columbia.edu/tag/01CB)
+* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
 * [Stacks Project, Tag 06YB](https://stacks.math.columbia.edu/tag/06YB)
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Lemma 20.26.4 (Tag 079U)](https://stacks.math.columbia.edu/tag/079U)
+* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
 
 @[expose] public noncomputable section
@@ -122,14 +72,8 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor R)
       (ComplexShape.up ℤ)]
 
-/-- **A complex of `𝒪`-modules which is K-flat in the left variable of `⊗_𝒪` is K-flat.**
-
-This is the converse of `DCAG.DerivedTensor.RingedSite.kFlatLeft_of_kFlat` and has the same
-proof read backwards: left K-flatness for `⊗_𝒪` is K-flatness for `(⊗_𝒪)ᶠˡᶦᵖ`, and K-flatness
-is invariant under the isomorphism of bifunctors
-`DCAG.SheafOfModules.Tensor.sheafTensorFlipNatIso`. It is what lets the stalk criterion for
-K-flatness, which constrains the right variable, be applied to the engine's left-variable
-hypothesis. -/
+/-- A complex of `𝒪`-modules that is K-flat in the left variable of `⊗_𝒪` is K-flat, by the symmetry
+of the tensor product. -/
 theorem kFlat_of_kFlatLeft
     {K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ}
     (hK : CochainComplex.KFlatBifunctor.KFlatLeft
@@ -147,8 +91,7 @@ variable {X : TopCat.{u}}
   (R : CategoryTheory.Sheaf.{u, u, u, u + 1} (Opens.grothendieckTopology X) CommRingCat.{u})
   (x : X)
 
-/-- The stalk ring at `x`, as the `RingCat`-valued stalk of the sheaf of rings — the ring
-`AlgebraicGeometry.SheafOfModules.stalkFunctor` takes its modules over. -/
+/-- The stalk ring at `x`, as the `RingCat`-valued stalk of the sheaf of rings. -/
 abbrev stalkRing : RingCat.{u} :=
   TopCat.Presheaf.stalk (C := RingCat.{u})
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x
@@ -158,15 +101,8 @@ attribute [local instance] DCAG.SheafOfModules.KFlatStalkCriterion.monoidalStalk
 
 /-! ### The two K-flat localizations over the stalk ring -/
 
-/-- **`D(𝒪_x)` is the localization of the K-flat complexes of `𝒪_x`-modules at the
-quasi-isomorphisms**, at the `RingCat`-valued spelling of the stalk ring.
-
-The K-flat resolutions are the instance
-`CochainComplex.DerivedTensor.OneSided.moduleKFlatLocalizer_hasLeftResolutions`, stated at the
-`CommRing`-derived `Ring` instance. That instance and the `RingCat` one are definitionally but
-not syntactically equal, so the proof restates the resolutions at the `RingCat` spelling, leaves
-the crossing to the conversion check, and applies
-`CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions`. -/
+/-- `D(𝒪_x)` is the localization of the K-flat complexes of `𝒪_x`-modules at the
+quasi-isomorphisms. -/
 theorem stalkKFlatQ_isLocalization
     [HasDerivedCategory.{u + 1} (ModuleCat.{u} (stalkRing R x))] :
     (CochainComplex.KFlatBifunctor.kFlatQ
@@ -179,9 +115,8 @@ theorem stalkKFlatQ_isLocalization
       (stalkRing R x : Type u)
   CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions _
 
-/-- **`D(𝒪_x)` is the localization of the complexes of `𝒪_x`-modules which are K-flat in the
-first variable of the tensor product**, at the `RingCat`-valued spelling of the stalk ring.
-See `DCAG.SheafOfModules.DerivedTensorStalk.stalkKFlatQ_isLocalization`. -/
+/-- `D(𝒪_x)` is the localization of the complexes of `𝒪_x`-modules that are K-flat in the first
+variable of the tensor product. -/
 theorem stalkKFlatQLeft_isLocalization
     [HasDerivedCategory.{u + 1} (ModuleCat.{u} (stalkRing R x))] :
     (CochainComplex.KFlatBifunctor.kFlatQLeft
@@ -194,9 +129,8 @@ theorem stalkKFlatQLeft_isLocalization
       (stalkRing R x : Type u)
   CochainComplex.KFlatBifunctor.kFlatQLeft_isLocalization_of_hasLeftResolutions _
 
-/-- The stalk functor preserves finite colimits. It preserves all of them
-(`AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits`, Stacks 01AH), but that is
-a lemma and not an instance, so the finite form is named here for consumers to `letI`. -/
+/-- The stalk functor preserves finite colimits. It preserves all of them by
+`AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits`, which is not an instance. -/
 theorem stalkFunctor_preservesFiniteColimits :
     PreservesFiniteColimits
       (stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x) :=
@@ -204,7 +138,7 @@ theorem stalkFunctor_preservesFiniteColimits :
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
   inferInstance
 
-/-! ### Stacks 06YB in the two forms the transport engine consumes -/
+/-! ### Stalk complexes of K-flat complexes -/
 
 section
 
@@ -216,10 +150,7 @@ variable [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor R)
       (ComplexShape.up ℤ)]
 
-/-- **The stalk complex of a K-flat complex is K-flat**, in the bifunctor-relative form at the
-curried tensor product of `𝒪_x`-modules. This is
-`DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise` — Stacks 06YB — read at one
-point, together with `CochainComplex.kFlat_iff_kFlatBifunctor`. -/
+/-- The stalk complex of a K-flat complex is K-flat ([Stacks, Tag 06YB]). -/
 theorem kFlat_stalkComplex
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ)
     (hK : CochainComplex.KFlatBifunctor.KFlat (DCAG.SheafOfModules.Tensor.sheafTensor R) K) :
@@ -231,11 +162,8 @@ theorem kFlat_stalkComplex
         x).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
   (DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise R K).1 hK x
 
-/-- **The stalk complex of a left K-flat complex is left K-flat.** The stalk criterion
-Stacks 06YB constrains the right variable of the tensor product, so the statement is obtained
-by passing through the symmetry of the tensor product on each side:
-`DCAG.DerivedTensor.RingedSite.kFlat_of_kFlatLeft` upstairs and
-`CochainComplex.KFlat.kFlatLeft_of_kFlat` over the stalk ring. -/
+/-- The stalk complex of a complex that is K-flat in the left variable is K-flat in the left
+variable. -/
 theorem kFlatLeft_stalkComplex
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ)
     (hK : CochainComplex.KFlatBifunctor.KFlatLeft
@@ -269,19 +197,8 @@ variable [HasDerivedCategory.{u + 1}
 
 attribute [local instance] stalkKFlatQ_isLocalization stalkKFlatQLeft_isLocalization
 
-/-- **The derived tensor product commutes with the stalk functor, on arbitrary objects of
-`D(𝒪)` and naturally in both variables:**
-
-`(K ⊗^𝐋_𝒪 L)_x ≅ K_x ⊗^𝐋_{𝒪_x} L_x`.
-
-This is the statement that
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIso` does not supply — there the
-isomorphism is produced at chosen K-flat representatives, with no naturality and no coherence —
-and it is an instance of `CochainComplex.KFlatBifunctor.derivedTransportIso` at the stalk
-functor, whose hypotheses are: exactness and colimit preservation of `(-)_x`, the underived
-comparison `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso` of Stacks 01CB with its
-two naturality squares, the two K-flat localizations, and transport of K-flatness in both
-variables by Stacks 06YB. -/
+/-- The derived tensor product commutes with the stalk functor:
+`(K ⊗^𝐋_𝒪 L)_x ≅ K_x ⊗^𝐋_{𝒪_x} L_x`, naturally in the objects `K` and `L` of `D(𝒪)`. -/
 def derivedTensorStalkNatIso :
     letI : (stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).Additive :=
       AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
@@ -310,7 +227,7 @@ def derivedTensorStalkNatIso :
   let : PreservesFiniteColimits
       (stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x) :=
     stalkFunctor_preservesFiniteColimits R x
-  let := fun n : ℤ => stalkFunctor_preservesAntidiagonalCoproducts
+  let := fun n : ℤ ↦ stalkFunctor_preservesAntidiagonalCoproducts
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x n
   CochainComplex.KFlatBifunctor.derivedTransportIso
     (DCAG.SheafOfModules.Tensor.sheafTensor R)
@@ -319,17 +236,15 @@ def derivedTensorStalkNatIso :
     (stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x)
     (stalkFunctor (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x)
     (DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso (ringedSpaceOfSheaf R) x)
-    (fun f N => DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso_naturality_left
+    (fun f N ↦ DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso_naturality_left
       (ringedSpaceOfSheaf R) x f N)
-    (fun M {_ _} g => DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso_naturality_right
+    (fun M {_ _} g ↦ DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso_naturality_right
       (ringedSpaceOfSheaf R) x M g)
-    (fun K hK => kFlatLeft_stalkComplex R x K hK)
-    (fun L hL => kFlat_stalkComplex R x L hL)
+    (fun K hK ↦ kFlatLeft_stalkComplex R x K hK)
+    (fun L hL ↦ kFlat_stalkComplex R x L hL)
 
-/-- **`(K ⊗^𝐋_𝒪 L)_x ≅ K_x ⊗^𝐋_{𝒪_x} L_x`** at a pair of objects of `D(𝒪)`, read off
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkNatIso`. Unlike
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIso` this is the value of a natural
-isomorphism, so it commutes with morphisms in each variable. -/
+/-- The isomorphism `(K ⊗^𝐋_𝒪 L)_x ≅ K_x ⊗^𝐋_{𝒪_x} L_x`, as the value of `derivedTensorStalkNatIso`.
+-/
 def derivedTensorStalkObjIso
     (K L : DerivedCategory
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))) :

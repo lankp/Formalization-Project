@@ -2,92 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/Open.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
-public import Mathlib.Data.List.TFAE
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.AlgebraicGeometry.AffineSpace
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Mathlib.RingTheory.TensorProduct.MvPolynomial
-public import Preliminaries.SetTheory.Cutoff
 public import SchemeTheory.TopologiesOnSchemes.Size.UniversallyClosedCutoff
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointTopologyEtaleOpen
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiCoverAffineAtlas
 
 /-!
 # Open and universally open morphisms of algebraic spaces
 
-A morphism of algebraic spaces over a scheme `S` is *open* when the map it induces on points
-is an open map, and *universally open* when its base change along every morphism from an
-algebraic space is open. Universal openness implies openness, is stable under base change and
-composition, and is local on the target; a morphism to the spectrum of a field is universally
-open; and a representable morphism is universally open exactly when its represented base
-changes are universally open morphisms of schemes.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsOpenMorphism`: a morphism of algebraic spaces whose map on points
-  is open.
-* `AlgebraicGeometry.Space.UniversallyOpen`: a morphism of algebraic spaces whose base change
-  along every morphism from an algebraic space is open.
+* `AlgebraicGeometry.Space.IsOpenMorphism`: a morphism which is open on points.
+* `AlgebraicGeometry.Space.UniversallyOpen`: a morphism all of whose base changes are open.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenMap_pointsMap_of_comp_isIso`: a morphism which becomes one
-  with open map on points after precomposition with an isomorphism has open map on points.
-* `AlgebraicGeometry.Space.isOpenMap_pointsMap_pullback_fst_pullback_fst` and
-  `AlgebraicGeometry.Space.isOpenMap_pointsMap_pullback_fst_comp`: the base change of
-  `f : X ⟶ Y` along `w ≫ g` has open map on points exactly when the base change along `w` of
-  the base change along `g` does.
-* `AlgebraicGeometry.Space.universallyOpen_pullback`: a base change of a universally open
-  morphism is universally open.
-* `AlgebraicGeometry.Space.universallyOpen_tfae`: five equivalent criteria for universal
-  openness, with the implications
-  `AlgebraicGeometry.Space.universallyOpen_of_isOpenMorphism_affine`,
-  `AlgebraicGeometry.Space.universallyOpen_of_universallyOpen_etaleChart` and
-  `AlgebraicGeometry.Space.universallyOpen_of_zariskiCover`.
-
-## Implementation notes
-
-The point set is `AlgebraicGeometry.Space.points` of Stacks 03BU and the induced map is
-`AlgebraicGeometry.Space.pointsMap`. The topology is `AlgebraicGeometry.Space.pointTopology`,
-the topology detected by scheme-valued points, which is the topology every family satisfying
-the three clauses of Stacks 03BX assigns to an algebraic space
-(`AlgebraicGeometry.Space.PointTopologyFamily.topology_eq`).
-
-The predicates are stated for arbitrary morphisms of presheaves on the big fppf site of `S`,
-algebraicity of the source and target being imposed by hypotheses, and they are abbreviations,
-so that the `IsOpenMap` API applies to them directly. Algebraicity of the covering object `Z`
-is a hypothesis of the quantifier defining universal openness.
-
-`AlgebraicGeometry.Space.pointTopology` is a `def`, not an instance. The definitions supply
-it with `letI`; the results install it as a local instance, so that `IsOpenMap` and
-`Continuous` elaborate without explicit topology arguments.
-
-The schemes occurring in the criteria of Stacks 03Z5 are the objects of the big fppf site over
-`S`. Universal openness in the sense of `AlgebraicGeometry.UniversallyOpen` quantifies over all
-schemes; base changes inside the site suffice by the affine-space criterion
-`AlgebraicGeometry.universallyOpen_iff_forall_isOpenMap_affineSpaceMap` of Stacks 0F31, since
-affine `n`-space over a scheme in the site is again in the site.
+* `AlgebraicGeometry.Space.universallyOpen_pullback`: a base change of a universally open morphism
+  is universally open.
+* `AlgebraicGeometry.Space.universallyOpen_tfae`: five equivalent conditions for universal openness.
 
 ## References
 
-* [Stacks Project, Tag 03Z1](https://stacks.math.columbia.edu/tag/03Z1)
 * [Stacks Project, Tag 03Z2](https://stacks.math.columbia.edu/tag/03Z2)
 * [Stacks Project, Tag 03Z3](https://stacks.math.columbia.edu/tag/03Z3)
-* [Stacks Project, Tag 03Z4](https://stacks.math.columbia.edu/tag/03Z4)
 * [Stacks Project, Tag 03Z5](https://stacks.math.columbia.edu/tag/03Z5)
-* [Stacks Project, Tag 06DN](https://stacks.math.columbia.edu/tag/06DN)
-* [Stacks Project, Tag 0F31](https://stacks.math.columbia.edu/tag/0F31)
 -/
 
 @[expose] public section
@@ -105,16 +50,16 @@ section Defs
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A morphism of algebraic spaces over `S` is *open* when the map it induces on points is an
-open map for the topology detected by scheme-valued points. -/
+/-- **Stacks 03Z2, (1).** A morphism of algebraic spaces over `S` is *open* when it is an open map
+on points. -/
 @[stacks 03Z2 "part (1): open"]
 abbrev IsOpenMorphism (f : F ⟶ G) : Prop :=
   letI := pointTopology B S hS F
   letI := pointTopology B S hS G
   IsOpenMap (pointsMap B S hS F f)
 
-/-- A morphism of algebraic spaces over `S` is *universally open* when its base change along
-every morphism to its target from an algebraic space over `S` is open. -/
+/-- **Stacks 03Z2, (2).** A morphism of algebraic spaces over `S` is *universally open* when its
+base change along every morphism from an algebraic space over `S` is open. -/
 @[stacks 03Z2 "part (2): universally open"]
 abbrev UniversallyOpen (f : F ⟶ G) : Prop :=
   ∀ (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u), IsAlgebraicSpace B S hS Z →
@@ -130,9 +75,7 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- If a morphism of presheaves on the big fppf site of `S` becomes, after precomposition
-with an isomorphism, a morphism whose map on points is open, then its own map on points is
-open. -/
+/-- A composite of an isomorphism and a morphism which is open on points is open on points. -/
 theorem isOpenMap_pointsMap_of_comp_isIso {F F' G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (e : F ⟶ F') [IsIso e] {g : F' ⟶ G} {f : F ⟶ G} (hfg : e ≫ g = f)
     (hg : IsOpenMap (pointsMap B S hS F' g)) :
@@ -141,8 +84,8 @@ theorem isOpenMap_pointsMap_of_comp_isIso {F F' G : (BigFppfOver B S hS)ᵒᵖ �
   rw [pointsMap_comp]
   exact hg.comp (pointsHomeomorphOfIso B S hS (asIso e)).isOpenMap
 
-/-- If the base change of `f : X ⟶ Y` along a composite `w ≫ g` has open map on points, then so
-does the base change along `w` of the base change along `g`. -/
+/-- If the base change of `f : X ⟶ Y` along `w ≫ g` is open on points, so is the base change along
+`w` of the base change along `g`. -/
 theorem isOpenMap_pointsMap_pullback_fst_pullback_fst
     {X Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (g : Z ⟶ Y) (w : W ⟶ Z)
     (h : IsOpenMap (pointsMap B S hS (pullback (w ≫ g) f) (pullback.fst (w ≫ g) f))) :
@@ -151,8 +94,8 @@ theorem isOpenMap_pointsMap_pullback_fst_pullback_fst
   isOpenMap_pointsMap_of_comp_isIso B S hS (pullbackRightPullbackFstIso g f w).hom
     (pullbackRightPullbackFstIso_hom_fst g f w) h
 
-/-- If the base change along `w` of the base change of `f : X ⟶ Y` along `g` has open map on
-points, then so does the base change of `f` along the composite `w ≫ g`. -/
+/-- If the base change along `w` of the base change of `f : X ⟶ Y` along `g` is open on points, so
+is the base change of `f` along `w ≫ g`. -/
 theorem isOpenMap_pointsMap_pullback_fst_comp
     {X Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (g : Z ⟶ Y) (w : W ⟶ Z)
     (h : IsOpenMap (pointsMap B S hS (pullback w (pullback.fst g f))
@@ -173,8 +116,8 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A base change of a universally open morphism of algebraic spaces over `S` is universally
-open. -/
+/-- **Stacks 03Z3.** A base change of a universally open morphism of algebraic spaces over `S` is
+universally open. -/
 @[stacks 03Z3]
 theorem universallyOpen_pullback {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (_hX : IsAlgebraicSpace B S hS X) (_hY : IsAlgebraicSpace B S hS Y)
@@ -194,8 +137,8 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Let `m i : α i → β` be continuous maps whose ranges cover `β`. If each composite
-`q ∘ m i` is an open map, then so is `q`. -/
+/-- Let `m i : α i → β` be continuous maps whose ranges cover `β`. If every `q ∘ m i` is open, so is
+`q`. -/
 theorem isOpenMap_of_iUnion_range {ι : Type*} {α : ι → Type*} {β γ : Type*}
     [∀ i, TopologicalSpace (α i)] [TopologicalSpace β] [TopologicalSpace γ]
     (m : ∀ i, α i → β) (q : β → γ)
@@ -210,15 +153,15 @@ theorem isOpenMap_of_iUnion_range {ι : Type*} {α : ι → Type*} {β γ : Type
   simp_rw [Set.image_iUnion, ← Set.image_comp]
   exact isOpen_iUnion fun i ↦ hopen i _ ((hcont i).isOpen_preimage W hW)
 
-/-- Openness on points of the base change of `f` along `g` transports along an equality
-`g = g'`. -/
+/-- Openness on points of the base change of `f` along `g` depends only on `g`. -/
 private theorem isOpenMap_pointsMap_pullback_fst_of_eq
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) {g g' : Z ⟶ Y} (hgg : g = g')
     (h : IsOpenMap (pointsMap B S hS (pullback g' f) (pullback.fst g' f))) :
     IsOpenMap (pointsMap B S hS (pullback g f) (pullback.fst g f)) := by
   subst hgg; exact h
 
-/-- The base change of a presheaf-étale morphism along any morphism is presheaf-étale. -/
+/-- A base change of a morphism which is étale after every representable base change has the same
+property. -/
 private theorem presheaf_etale_pullback_fst {Z V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (g : Z ⟶ Y) (v : V ⟶ Y)
     (hv : (MorphismProperty.inverseImage
@@ -235,8 +178,8 @@ private theorem presheaf_etale_pullback_fst {Z V : (BigFppfOver B S hS)ᵒᵖ �
     MorphismProperty.relative_isStableUnderBaseChange _
   exact MorphismProperty.pullback_fst g v hv
 
-/-- If the base change of `f` along `v` becomes open on points after pulling back along `snd g v`,
-then the base change of `f` along `fst g v ≫ g` is open on points. -/
+/-- If the base change of `f` along `v` is open on points after base change along `snd g v`, then
+the base change of `f` along `fst g v ≫ g` is open on points. -/
 private theorem isOpenMap_pointsMap_pullback_fst_fst_comp {Z V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : X ⟶ Y) (g : Z ⟶ Y) (v : V ⟶ Y)
     (h : IsOpenMap (pointsMap B S hS (pullback (pullback.snd g v) (pullback.fst v f))
@@ -272,8 +215,8 @@ private theorem isOpenMap_pointsMap_pullback_fst_of_cover {Z : (BigFppfOver B S 
     rw [← pointsMap_comp, ← pullback.condition, pointsMap_comp]
     exact (hw i).comp (hfst i)
 
-/-- If every base change of `f : X ⟶ Y` along a morphism from an affine scheme in the site is
-open on points, then `f` is universally open. -/
+/-- **Stacks 03Z5, (3) ⟹ (1).** If every base change of `f` along a morphism from an affine scheme
+of the site is open on points, then `f` is universally open. -/
 theorem universallyOpen_of_isOpenMorphism_affine (f : X ⟶ Y)
     (h : ∀ (V : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj V) →
       ∀ g : yoneda.obj V ⟶ Y, IsOpenMorphism B S hS (pullback.fst g f)) :
@@ -291,7 +234,7 @@ theorem universallyOpen_of_isOpenMorphism_affine (f : X ⟶ Y)
         (isOpenMap_pointsMap_of_presheafEtale B S hS (a i) (haEtale i))
   have haPointsSurj : ∀ i, Function.Surjective
       (pointsMap B S hS (yoneda.obj (V i)) (a i)) := fun i ↦
-    (surjective_iff_surjective_pointsMap B S hS (U i).toFunctor (hcov.1 i).1 (V i)
+    (presheafSurjective_iff_isSurjective_yoneda B S hS (U i).toFunctor (hcov.1 i).1 (V i)
       (a i)).mp (haSurj i)
   have hwRange : ∀ i, Set.range (pointsMap B S hS (yoneda.obj (V i)) (w i)) =
       Set.range (pointsMap B S hS (U i).toFunctor (U i).ι) := by
@@ -306,8 +249,8 @@ theorem universallyOpen_of_isOpenMorphism_affine (f : X ⟶ Y)
       (h (V i) (hVaff i) (w i ≫ g))
   exact isOpenMap_pointsMap_pullback_fst_of_cover B S hS f g w hwOpen hwCover hfstOpen
 
-/-- If `f : X ⟶ Y` becomes universally open after base change along one surjective étale
-morphism to `Y` from a scheme in the site, then `f` is universally open. -/
+/-- **Stacks 03Z5, (4) ⟹ (1).** If the base change of `f` along a surjective étale morphism from a
+scheme of the site is universally open, so is `f`. -/
 theorem universallyOpen_of_universallyOpen_etaleChart
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
     {V : BigFppfOver B S hS} (v : yoneda.obj V ⟶ Y) (hvSurj : IsSurjective B S hS v)
@@ -327,8 +270,8 @@ theorem universallyOpen_of_universallyOpen_etaleChart
   exact isOpenMap_pointsMap_pullback_fst_fst_comp B S hS f g v
     (hv (pullback g v) hR (pullback.snd g v))
 
-/-- If `f : X ⟶ Y` becomes universally open after base change along each member of a Zariski
-covering of `Y`, then `f` is universally open. -/
+/-- **Stacks 03Z5, (5) ⟹ (1).** If `f` is universally open over every member of a Zariski covering
+of `Y`, it is universally open. -/
 theorem universallyOpen_of_zariskiCover (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
     {I : Type u} {U : I → Subfunctor Y} (hcov : IsZariskiCover B S hS I U)
     (hlocal : ∀ i, UniversallyOpen B S hS (pullback.fst (U i).ι f)) :
@@ -361,16 +304,13 @@ theorem universallyOpen_of_zariskiCover (hY : IsAlgebraicSpace B S hS Y) (f : X 
   exact isOpenMap_pointsMap_pullback_fst_of_cover B S hS f g (fun i ↦ pullback.fst g (U i).ι)
     hrOpen hrCover hfstOpen
 
-/-- For a morphism `f : X ⟶ Y` of algebraic spaces over `S` the following are equivalent:
+/-- **Stacks 03Z5.** For a morphism `f : X ⟶ Y` of algebraic spaces over `S` the following are
+equivalent:
 
-1. `f` is universally open;
-2. for every scheme `Z` in the site and every `Z ⟶ Y` the projection `|Z ×_Y X| → |Z|` is
-   open;
-3. the same for every affine scheme `Z` in the site;
-4. there is a scheme `V` in the site and a surjective étale `V ⟶ Y` with `V ×_Y X ⟶ V`
-   universally open;
-5. there is a Zariski covering of `Y` by open subspaces `Y_i` with each
-   `f⁻¹(Y_i) ⟶ Y_i` universally open. -/
+(1) `f` is universally open; (2) the base change of `f` along every morphism from a scheme of the
+site is open; (3) the same for affine schemes; (4) the base change of `f` along some surjective
+étale morphism from a scheme of the site is universally open; (5) `f` is universally open over the
+members of some Zariski covering of `Y`. -/
 @[stacks 03Z5]
 theorem universallyOpen_tfae (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
@@ -392,24 +332,17 @@ theorem universallyOpen_tfae (hX : IsAlgebraicSpace B S hS X)
   have h14 : UniversallyOpen B S hS f →
       ∃ (V : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y),
         IsSurjective B S hS v ∧ IsEtale B S hS v ∧
-          UniversallyOpen B S hS (pullback.fst v f) := by
-    intro h
-    obtain ⟨V, v, hvSurj, hvEtale⟩ := hY.exists_atlas
-    exact ⟨V, v, (surjective_iff_surjective_pointsMap B S hS Y hY V v).mp hvSurj,
+          UniversallyOpen B S hS (pullback.fst v f) := fun h ↦
+    have ⟨V, v, hvSurj, hvEtale⟩ := hY.exists_atlas
+    ⟨V, v, (presheafSurjective_iff_isSurjective_yoneda B S hS Y hY V v).mp hvSurj,
       isEtale_of_presheaf_etale B S hS hvEtale,
       universallyOpen_pullback B S hS hX hY (isAlgebraicSpace_yoneda B S hS V) f v h⟩
   have h15 : UniversallyOpen B S hS f →
       ∃ (I : Type u) (U : I → Subfunctor Y), IsZariskiCover B S hS I U ∧
-        ∀ i, UniversallyOpen B S hS (pullback.fst (U i).ι f) := by
-    intro h
-    set U : Subfunctor Y := openSubspaceOfPoints B S hS Y Set.univ with hU
-    have hUopen : IsOpenSubspace B S hS U :=
-      isOpenSubspace_openSubspaceOfPoints B S hS hY Set.univ isOpen_univ
-    refine ⟨PUnit.{u + 1}, fun _ ↦ U, ⟨fun _ ↦ hUopen, ?_⟩, fun _ ↦
-      universallyOpen_pullback B S hS hX hY hUopen.1 f U.ι h⟩
-    refine ((isZariskiCover_iff_iUnion_points B S hS Y hY PUnit.{u + 1} (fun _ ↦ U)
-      (fun _ ↦ hUopen)).mpr ?_).2
-    rw [Set.iUnion_const, hU, range_pointsMap_ι_openSubspaceOfPoints]
+        ∀ i, UniversallyOpen B S hS (pullback.fst (U i).ι f) := fun h ↦
+    have hc := isZariskiCover_top hY
+    ⟨PUnit.{u + 1}, fun _ ↦ ⊤, hc, fun i ↦
+      universallyOpen_pullback B S hS hX hY (hc.1 i).1 f _ h⟩
   refine List.tfae_of_forall (b := UniversallyOpen B S hS f) ?_
   intro P hP
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hP

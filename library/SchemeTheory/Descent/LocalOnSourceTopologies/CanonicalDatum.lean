@@ -2,54 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalOnSourceTopologies/CanonicalDatum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.Scheme.DescentData
 
 /-!
-# The canonical descent datum of a scheme over the base, and effective descent data
+# The canonical descent datum of a scheme over the base for a family
 
-Let `f i : X i ⟶ S` be a family of morphisms of schemes with common target. Every scheme `U`
-over `S` carries a canonical descent datum relative to that family: its component at `i` is the
-fibre product `X i ×[S] U`, and its gluing isomorphisms are the ones that preserve the
-projection to `U`. The assignment is functorial in `U`. A descent datum is *effective* when it
-is isomorphic to the canonical descent datum of some scheme over `S`.
+Let `f i : X i ⟶ S` be a family of morphisms of schemes. A scheme `U` over `S` has a canonical
+descent datum for this family: the schemes `X i ×[S] U` with the gluing isomorphisms that commute
+with the projections to `U`. A descent datum is effective if it is isomorphic to a canonical one.
 
 ## Main definitions
 
-* `AlgebraicGeometry.CanonicalDescentFunctor` bundles the canonical-datum functor with the
-  identifications of its components, its action on morphisms, and the characterization of its
-  gluing isomorphisms.
-* `AlgebraicGeometry.canonicalFamilyDescentFunctor` is the canonical-datum functor itself.
-* `AlgebraicGeometry.DescentData.IsFamilyEffective` is effectivity of a descent datum relative
-  to a family.
+* `AlgebraicGeometry.CanonicalDescentFunctor`: a functor from schemes over `S` to descent data with
+  the values of the canonical one.
+* `AlgebraicGeometry.canonicalFamilyDescentFunctor`: the canonical descent datum as such a functor.
+* `AlgebraicGeometry.DescentData.IsFamilyEffective`: effective descent data.
 
-## Implementation notes
-
-The index type lives in a universe independent of the universe of schemes.
-
-The components of the canonical datum are the pullbacks `(Over.pullback (f i)).obj U`, whose
-underlying schemes are `U ×[S] X i`, with the factors in the opposite order to the source's
-`X i ×_S U`. The gluing specification says that the transition map preserves the projection to
-the original `S`-scheme; together with the compatibility over the pairwise base that every
-descent datum carries, this characterizes the canonical transition map. The morphism
-specification says the functor acts by componentwise base change, so its component
-identifications are natural in `U`.
-
-Bundling the functor with these three specifications lets a client use the component, morphism
-and gluing API without unfolding the construction. Effectivity is an abbreviation for
-membership in the essential image, so its existing API supplies both a scheme over `S` and an
-isomorphism of descent data.
-
-The names carry `Family` because the single-morphism case is already in the library under the
-unqualified names: `AlgebraicGeometry.DescentData.canonicalFunctor` and
-`AlgebraicGeometry.DescentData.IsEffective` are Tag 023Z, stated for a `Unit`-indexed descent
-datum relative to one morphism `X ⟶ S`, and `AlgebraicGeometry.canonicalDescentFunctor` is
-Tag 023D, the canonical descent datum of a quasi-coherent module. The declarations here are the
-arbitrary-family generalization of the first pair.
+`AlgebraicGeometry.DescentData.canonicalFunctor` and `AlgebraicGeometry.DescentData.IsEffective` are
+the case of one morphism.
 
 ## References
 
@@ -66,8 +40,9 @@ namespace AlgebraicGeometry
 
 open CategoryTheory CategoryTheory.Limits
 
-/-- A functorial choice of the canonical descent datum of an `S`-scheme for a family
-`f i : X i ⟶ S`. Its gluing maps preserve the projection to the original `S`-scheme. -/
+/-- A functor from schemes over `S` to descent data for a family `f i : X i ⟶ S` that sends `U` to
+its base changes to the `X i`, with gluing isomorphisms that commute with the projections to
+`U`. -/
 structure CanonicalDescentFunctor {I : Type v} {S : Scheme.{u}}
     {X : I → Scheme.{u}} (f : ∀ i, X i ⟶ S) where
   /-- The functor assigning the canonical descent datum. -/
@@ -230,7 +205,7 @@ def functor {I : Type v} {S : Scheme.{u}}
 
 /-- The gluing isomorphism of the canonical descent datum preserves the projection to the
 original scheme over `S`. -/
-public lemma datum_gluing_proj {I : Type v} {S : Scheme.{u}} {X : I → Scheme.{u}}
+lemma datum_gluing_proj {I : Type v} {S : Scheme.{u}} {X : I → Scheme.{u}}
     (f : ∀ i, X i ⟶ S) (U : Over S) (i j : I) :
     ((datum f U).gluingPullbackIso i j).hom ≫
         pullback.snd (f i) (pullback.snd U.hom (f j) ≫ f j) ≫
@@ -255,9 +230,8 @@ end CanonicalDatum
 
 open CanonicalDatum in
 /-- The canonical descent datum functor for an arbitrarily indexed family of schemes over `S`:
-it sends a scheme `U` over `S` to the descent datum whose components are the fibre products of
-`U` with the members of the family, with the gluing isomorphisms that preserve the projection to
-`U`. -/
+it sends a scheme `U` over `S` to its base changes to the members of the family, with the gluing
+isomorphisms that commute with the projections to `U`. -/
 @[stacks 02VU "part (1)", implicit_reducible]
 def canonicalFamilyDescentFunctor {I : Type v} {S : Scheme.{u}}
     {X : I → Scheme.{u}} (f : ∀ i, X i ⟶ S) :
@@ -273,20 +247,7 @@ def canonicalFamilyDescentFunctor {I : Type v} {S : Scheme.{u}}
         (𝟙 _) ≫ pullback.fst U.hom (f j) =
       pullback.fst (pullback.snd U.hom (f i) ≫ f i) (f j) ≫
         (𝟙 _) ≫ pullback.fst U.hom (f i)
-    simp only [Category.id_comp, DescentData.gluingPullbackIso, Iso.trans_hom,
-      Iso.symm_hom, Functor.mapIso_hom, Over.forget_map, Category.assoc]
-    dsimp only [datum]
-    change _ ≫ _ ≫ (Over.prodLeftIsoPullback (Over.mk (f i)) (component U (f j))).hom ≫
-      pullback.snd (Over.mk (f i)).hom (component U (f j)).hom ≫ _ = _
-    rw [Over.prodLeftIsoPullback_hom_snd_assoc]
-    have h := congrArg Over.Hom.left (transition_original U (f i) (f j))
-    simp only [Over.comp_left] at h
-    change _ ≫ (transition U (f i) (f j)).left ≫
-      (prod.snd : Over.mk (f i) ⨯ component U (f j) ⟶ _).left ≫
-      (originalProjection U (f j)).left = _
-    rw [h]
-    exact Over.prodLeftIsoPullback_inv_fst_assoc _ _ _
-
+    simpa only [Category.id_comp] using datum_gluing_proj f U i j
 
 namespace DescentData
 
@@ -301,7 +262,3 @@ abbrev IsFamilyEffective (D : DescentData f) : Prop :=
 end DescentData
 
 end AlgebraicGeometry
-
-end
-
-end

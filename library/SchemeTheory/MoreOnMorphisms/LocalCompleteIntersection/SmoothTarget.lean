@@ -2,10 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/LocalCompleteIntersection/SmoothTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
+public import Preliminaries.CommutativeAlgebra.ExteriorPower.Koszul
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.HomologicalAlgebra.Subobject.Basic
+public import Preliminaries.Injectives.KInjective.Enlargement
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalk
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
+public import Preliminaries.SheavesOfModules.Differential
+public import Preliminaries.SheavesOfModules.FreeBasis
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.SheavesOfModules.StalkAcyclic
+public import Preliminaries.SheavesOfModules.Support
+public import Preliminaries.SheavesOfModules.SupportedSectionsSheaf
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.RegularToQuasiRegular
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
+public import SchemeTheory.Schemes.Immersion.ClosedSubspaceScheme
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import SchemeTheory.Divisors.SmoothPermanence
 public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Defs
 import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.ImmersionIntoSmooth
@@ -13,32 +66,17 @@ import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.ImmersionIntoSmoot
 /-!
 # Local complete intersection morphisms into a smooth target
 
-In a commutative triangle `X ⟶ Y ⟶ S` of schemes with `Y ⟶ S` smooth, if the structure morphism
-`X ⟶ S` is a local complete intersection morphism then so is `X ⟶ Y`.
+Let `X ⟶ Y ⟶ S` be morphisms of schemes with `Y ⟶ S` smooth. If `X ⟶ S` is a local complete
+intersection morphism, then so is `X ⟶ Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_of_comp_of_smooth`: Stacks 069M.
-
-## Implementation notes
-
-The commutative triangle is recorded by writing the structure morphism of `X` as the composite
-`f ≫ g`.
-
-A factorization of `f ≫ g` near a point through a Koszul-regular immersion `i : U ⟶ P` and a
-smooth `π : P ⟶ S` is turned into a factorization of `f` by base change: the smooth morphism is
-`P ×_S Y ⟶ Y`, a base change of `π`, and the immersion is the morphism `U ⟶ P ×_S Y` induced by
-`i` and `U ⟶ X ⟶ Y`.  That morphism is Koszul-regular by Stacks 067S, applied over the projection
-`P ×_S Y ⟶ P`, which is a base change of `g` and hence smooth.
-
-Finite type at the point is read off the same factorization: the restriction of `f` to `U`
-factors through an immersion followed by a smooth morphism, so it is locally of finite type, and
-finite type at a point only needs that on an affine neighbourhood.
+* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_of_comp_of_smooth` (Tag 069M)
 
 ## References
 
-* [The Stacks Project, Lemma 37.62.9 (069M)](https://stacks.math.columbia.edu/tag/069M)
-* [The Stacks Project, Lemma 31.22.6 (067S)](https://stacks.math.columbia.edu/tag/067S)
+* [Stacks Project, Lemma 37.62.10 (Tag 069M)](https://stacks.math.columbia.edu/tag/069M)
+* [Stacks Project, Lemma 31.23.9 (Tag 067S)](https://stacks.math.columbia.edu/tag/067S)
 -/
 
 @[expose] public section
@@ -50,8 +88,8 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- A morphism whose restriction to an open neighbourhood of a point is locally of finite type is
-of finite type at that point. -/
+/-- A morphism whose restriction to an open neighbourhood of a point is locally of finite type is of
+finite type at that point. -/
 private lemma finiteTypeAt_of_locallyOfFiniteType_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) {x : X}
     {U : X.Opens} (hxU : x ∈ U) (hf : LocallyOfFiniteType (U.ι ≫ f)) : finiteTypeAt f x := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hfxW, -⟩ :=
@@ -75,8 +113,8 @@ private lemma finiteTypeAt_of_locallyOfFiniteType_restrict {X Y : Scheme.{u}} (f
     RingHom.finiteType_respectsIso.cancel_right_isIso] at ht
   exact ht
 
-/-- **Stacks 069M.**  In a commutative triangle of morphisms of schemes with `g : Y ⟶ S` smooth,
-if the composite `f ≫ g` is a local complete intersection morphism then so is `f : X ⟶ Y`. -/
+/-- In a commutative triangle of morphisms of schemes with `g : Y ⟶ S` smooth, if the composite `f ≫
+g` is a local complete intersection morphism then so is `f : X ⟶ Y`. -/
 @[stacks 069M]
 theorem isLocalCompleteIntersectionMorphism_of_comp_of_smooth {X Y S : Scheme.{u}} (f : X ⟶ Y)
     (g : Y ⟶ S) [Smooth g] (h : IsLocalCompleteIntersectionMorphism (f ≫ g)) :
@@ -102,5 +140,3 @@ theorem isLocalCompleteIntersectionMorphism_of_comp_of_smooth {X Y S : Scheme.{u
     inferInstance, hsnd.symm⟩
 
 end AlgebraicGeometry
-
-end

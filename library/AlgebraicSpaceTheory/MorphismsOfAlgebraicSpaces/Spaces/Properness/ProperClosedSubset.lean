@@ -2,102 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Properness/ProperClosedSubset.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomEffectiveDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.ReducedClosedSubspace
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Perfect.ProperClosedSubset
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.RelativeDiagonalMonomorphism
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedFactorThroughClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.SelfProduct
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.ModulesOnSites.IdealSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.IdealSheafAffine
+public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Properness over a base of a closed subset of an algebraic space
+# Closed subsets that are proper over the base
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
-type, and let `T` be a closed subset of the points of `X`. Properness over `Y` of a closed
-subspace of `X` supported on `T` does not depend on which closed subspace it is: the reduced
-induced one is proper over `Y` exactly when some closed subspace with that support is, exactly
-when every closed subspace with that support is. So
-`AlgebraicGeometry.Space.IsProperOver`, which is defined through the reduced induced subspace,
-may be tested on any closed subspace cut out on `T`; and conversely it transfers properness to
-all of them.
-
-The argument is a single reduction, isolated here as
-`AlgebraicGeometry.Space.isProper_ι_comp_of_isProper_ι_comp`: both closed subspaces receive the
-reduced induced one, by the factorization criterion of Stacks 03JJ, and both receiving morphisms
-are proper and surjective enough that properness passes from the reduced induced subspace to each
-of them by Stacks 08AJ.
-
-Stacks 0CZE -- a closed subset of a closed subset proper over the base is itself proper over
-the base -- follows by the same reduction and is proved in
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_ι_reducedClosedSubspace`,
-  `AlgebraicGeometry.Space.universallyClosed_ι_reducedClosedSubspace` and
-  `AlgebraicGeometry.Space.isProper_ι_reducedClosedSubspace`: the inclusion of the reduced
-  closed subspace is locally of finite type, universally closed, and proper.
-* `AlgebraicGeometry.Space.isProper_of_comp_eq_ι_reducedClosedSubspace`: a factorization of that
-  inclusion through a monomorphism is proper.
-* `AlgebraicGeometry.Space.isProperOver_of_isProper_ι_comp`: a closed set of points through
-  which the reduced induced subspace factors into a subspace proper over the base is itself
-  proper over the base.
-* `AlgebraicGeometry.Space.isProper_reducedClosedSubspace_iff_exists`: **Stacks 0CZC**,
-  conditions (1) and (2).
-* `AlgebraicGeometry.Space.exists_isProper_closedSubspace_iff_forall`: **Stacks 0CZC**,
-  conditions (2) and (3).
-
-## Implementation notes
-
-That the reduced induced subspace on a closed set of points is a *closed* subspace — that its
-inclusion is representable by closed immersions — is the effective descent of a closed subscheme
-along an étale chart, namely Stacks 02W8 at the closed immersions; it is
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent`
-applied to
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`.
-Only the two statements of Stacks 0CZC need it; the properness statements that precede them do
-not, and are proved without any descent. Properness of a morphism is not a
-representability condition: `AlgebraicGeometry.Space.IsSeparated` asks that the relative
-diagonal be a closed immersion, and the relative diagonal of a monomorphism is an isomorphism;
-`AlgebraicGeometry.Space.IsLocallyOfFiniteType` is a condition on commuting squares of étale
-charts, which Stacks 03MJ lets one check on a single surjective one; and
-`AlgebraicGeometry.Space.UniversallyClosed` is a condition on the point sets of presheaf fibre
-products, which Stacks 03IT lets one check after base change along a single surjective étale
-chart. Over the chart `φ` of `X` the base change of the inclusion is the reduced induced closed
-subscheme of the chart, a closed immersion of schemes, and that is all three clauses. The same
-observation makes the inclusion of the reduction universally open, in
-`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/Reduction.lean`.
-
-The two statements of Stacks 0CZC are the exception. Both of them *assert the existence* of a
-closed subspace with point set `T` — condition (2) of the source — and no amount of properness
-produces one: existence is exactly the clause of Stacks 03IQ that needs the descent. Each
-therefore opens by discharging that clause from
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`, so neither
-carries a hypothesis the source does not have.
-
-The factorization of the reduced induced subspace through an arbitrary closed subspace with the
-same point set is `AlgebraicGeometry.Space.exists_lift_closedSubspace_iff_pointsMap_range_subset`,
-Stacks 03JJ; for a target which is itself a reduced induced subspace the unconditional form
-`AlgebraicGeometry.Space.exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset` is used
-instead.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces that is locally of finite type, and let `T` be a
+closed subset of `|X|`. The following are equivalent: the reduced closed subspace on `T` is proper
+over `Y`; some closed subspace with support `T` is; every closed subspace with support `T` is.
 
 ## References
 
@@ -120,7 +74,7 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The inclusion of a reduced closed subspace, computed on a chart -/
+/-! ### The reduced closed subspace on a chart -/
 
 section Chart
 
@@ -134,13 +88,8 @@ variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : BigFppfOver B S hS}
       (BigFppfOver.toScheme B S hS))) φ)
 
 include hs he in
-/-- **The reduced closed subspace computed from a chart has a surjective étale chart presented
-by a closed immersion into the chart, cartesian over it.**
-
-This is `AlgebraicGeometry.Space.exists_reducedChart` together with the two facts about the
-presenting morphism of the site that the properness statements of this file use: that its
-underlying morphism of schemes is a closed immersion, the reduced induced closed subscheme of
-the chart being one, and that the square it sits in is cartesian. -/
+/-- Let `U ⟶ X` be a surjective étale chart and let `Z` be the reduced closed subspace on `T`. Then
+`Z ×_X U` is a scheme, and its morphism to `U` is a closed immersion. -/
 theorem exists_isPullback_closedImmersion_reducedChart (T : Set (points B S hS X))
     (hT : IsClosed T) :
     ∃ (V : BigFppfOver B S hS) (i : V ⟶ U)
@@ -163,13 +112,7 @@ theorem exists_isPullback_closedImmersion_reducedChart (T : Set (points B S hS X
     (isClosedImmersion_arrow_atlasReducedSubscheme B S hS φ T hT)
 
 include hs he in
-/-- **The inclusion of the reduced closed subspace computed from a chart is locally of finite
-type**, with no descent hypothesis.
-
-Being locally of finite type is a condition on commuting squares of étale charts, and by
-Stacks 03MJ it suffices to exhibit one such square whose chart of the source is surjective. The
-chart of `AlgebraicGeometry.Space.exists_isPullback_closedImmersion_reducedChart` is one, and the
-morphism of the site it sits over is a closed immersion of schemes. -/
+/-- The inclusion of the reduced closed subspace defined by a chart is locally of finite type. -/
 theorem isLocallyOfFiniteType_ι_reducedClosedSubspaceOfChart (hX : IsAlgebraicSpace B S hS X)
     (T : Set (points B S hS X)) (hT : IsClosed T) :
     IsLocallyOfFiniteType B S hS (reducedClosedSubspaceOfChart B S hS φ T hT).ι := by
@@ -194,12 +137,7 @@ theorem isLocallyOfFiniteType_ι_reducedClosedSubspaceOfChart (hX : IsAlgebraicS
   exact inferInstance
 
 include hs he in
-/-- **The inclusion of the reduced closed subspace computed from a chart is universally
-closed**, with no descent hypothesis.
-
-Universal closedness is a condition on the point sets of presheaf fibre products, so by
-Stacks 03IT it may be checked after base change along the chart; there the inclusion becomes
-the reduced induced closed subscheme of the chart, a closed immersion of schemes. -/
+/-- The inclusion of the reduced closed subspace defined by a chart is universally closed. -/
 theorem universallyClosed_ι_reducedClosedSubspaceOfChart (hX : IsAlgebraicSpace B S hS X)
     (T : Set (points B S hS X)) (hT : IsClosed T) :
     UniversallyClosed B S hS (reducedClosedSubspaceOfChart B S hS φ T hT).ι := by
@@ -235,8 +173,7 @@ section Inclusion
 
 variable {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **The inclusion of the reduced closed subspace on a closed set of points is locally of
-finite type**, with no descent hypothesis. -/
+/-- The inclusion of the reduced closed subspace on a closed subset is locally of finite type. -/
 theorem isLocallyOfFiniteType_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     IsLocallyOfFiniteType B S hS (reducedClosedSubspace B S hS X hX T hT).ι :=
@@ -244,8 +181,7 @@ theorem isLocallyOfFiniteType_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2 hX T hT
 
-/-- **The inclusion of the reduced closed subspace on a closed set of points is universally
-closed**, with no descent hypothesis. -/
+/-- The inclusion of the reduced closed subspace on a closed subset is universally closed. -/
 theorem universallyClosed_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     UniversallyClosed B S hS (reducedClosedSubspace B S hS X hX T hT).ι :=
@@ -253,13 +189,8 @@ theorem universallyClosed_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒ�
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2 hX T hT
 
-/-- **A factorization of the inclusion of a reduced closed subspace through a monomorphism is
-proper**, with no descent hypothesis.
-
-The factoring morphism is a monomorphism, hence separated by Stacks 042N; it is universally
-closed by Stacks 04NX, because the inclusion is universally closed and the monomorphism it is
-factored through is separated; it is locally of finite type by Stacks 0462, because the
-inclusion is; and it is quasi-compact by Stacks 04XW, being universally closed. -/
+/-- Let `Z` be the reduced closed subspace of `X` on a closed subset, and let its inclusion factor
+through a monomorphism `W ⟶ X`. Then `Z ⟶ W` is proper. -/
 theorem isProper_of_comp_eq_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (hW : IsAlgebraicSpace B S hS W)
     (T : Set (points B S hS X)) (hT : IsClosed T) (n : W ⟶ X) (hn : Mono n)
@@ -278,8 +209,7 @@ theorem isProper_of_comp_eq_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)�
       (by rw [hv]; exact isLocallyOfFiniteType_ι_reducedClosedSubspace B S hS X hX T hT),
       isQuasiCompact_of_universallyClosed B S hS hRalg hW v hUC⟩, hUC⟩
 
-/-- **The inclusion of the reduced closed subspace on a closed set of points is proper**, with
-no descent hypothesis. -/
+/-- The inclusion of the reduced closed subspace on a closed subset is proper. -/
 theorem isProper_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     IsProper B S hS (reducedClosedSubspace B S hS X hX T hT).ι :=
@@ -288,20 +218,14 @@ theorem isProper_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
 
 end Inclusion
 
-/-! ### Comparing two closed subspaces with the same point set -/
+/-! ### Closed subspaces with the same support -/
 
 section Support
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **A closed set of points is proper over the base as soon as it is cut out inside a subspace
-proper over the base.** More precisely: if the reduced induced subspace on `T` factors through a
-subfunctor `W` of `X` which is an algebraic space and is proper over `Y`, then `T` is proper
-over `Y`. The factoring morphism is proper by
-`AlgebraicGeometry.Space.isProper_of_comp_eq_ι_reducedClosedSubspace`, so the composite is.
-
-The subfunctor `W` is not required to be a *closed* subspace, which is what makes this usable
-on an inverse image of a reduced induced subspace. -/
+/-- Let `W` be a subspace of `X` that is proper over `Y` and contains the reduced closed subspace on
+`T`. Then `T` is proper over `Y`. -/
 theorem isProperOver_of_isProper_ι_comp (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
     (T : Set (points B S hS X)) (hT : IsClosed T) (W : Subfunctor X)
@@ -315,9 +239,7 @@ theorem isProperOver_of_isProper_ι_comp (hX : IsAlgebraicSpace B S hS X)
     hWproper
   rwa [← Category.assoc, hv] at h
 
-/-- The reduced induced closed subspace on a closed set of points factors through every closed
-subspace with that same set of points, by Stacks 03JJ: its own set of points is that set, and it
-is étale-locally reduced. -/
+/-- The reduced closed subspace on `T` is contained in every closed subspace with support `T`. -/
 theorem exists_lift_reducedClosedSubspace_of_range_pointsMap_eq (hX : IsAlgebraicSpace B S hS X)
     (T : Set (points B S hS X)) (hT : IsClosed T) (Z : Subfunctor X)
     (hZ : IsClosedSubspace B S hS Z)
@@ -329,18 +251,15 @@ theorem exists_lift_reducedClosedSubspace_of_range_pointsMap_eq (hX : IsAlgebrai
     (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X hX T hT) _).2 ?_
   rw [range_pointsMap_ι_reducedClosedSubspace, hZT]
 
-/-- **Properness over the base of a closed subspace depends only on its set of points.** If one
-closed subspace of `X` with set of points `T` is proper over `Y`, then so is any other.
+/-- A morphism `Z ⟶ W` of subsheaves of `X` is surjective if every point of `W` is one of `Z`. -/
+private theorem isSurjective_of_comp_ι_eq {Z W : Subfunctor X} (g : Z.toFunctor ⟶ W.toFunctor)
+    (hg : g ≫ W.ι = Z.ι) (h : Set.range (pointsMap B S hS _ W.ι) ⊆
+      Set.range (pointsMap B S hS _ Z.ι)) : IsSurjective B S hS g := by
+  intro p
+  obtain ⟨r, hr⟩ := h ⟨p, rfl⟩
+  exact ⟨r, pointsMap_injective_of_mono B S hS W.ι (by rw [← pointsMap_comp_apply, hg, hr])⟩
 
-Both subspaces receive the reduced induced subspace on `T` by
-`AlgebraicGeometry.Space.exists_lift_reducedClosedSubspace_of_range_pointsMap_eq`, and both
-receiving morphisms are proper by
-`AlgebraicGeometry.Space.isProper_of_comp_eq_ι_reducedClosedSubspace`. So the reduced induced
-subspace is proper over `Y` through the first subspace, and the morphism to the second subspace
-is surjective on points — the point sets of all three agree and the inclusion of the second is
-injective on points by Stacks 06RV. Separatedness and quasi-compactness of the second subspace
-over `Y` then follow from Stacks 05Z2 and Stacks 040W, local finite type from Stacks 03XG, and
-universal closedness together with those from Stacks 08AJ. -/
+/-- If one closed subspace with support `T` is proper over `Y`, then so is every other. -/
 theorem isProper_ι_comp_of_isProper_ι_comp (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
     (T : Set (points B S hS X)) (hT : IsClosed T)
@@ -360,15 +279,8 @@ theorem isProper_ι_comp_of_isProper_ι_comp (hX : IsAlgebraicSpace B S hS X)
   have hRproper : IsProper B S hS (R.ι ≫ f) :=
     isProperOver_of_isProper_ι_comp B S hS hX hY f hf T hT Z hZ.1 hZproper gZ hgZ
   have hcomp : gW ≫ (W.ι ≫ f) = R.ι ≫ f := by rw [← Category.assoc, hgW]
-  have hsurj : IsSurjective B S hS gW := by
-    intro p
-    obtain ⟨r, hr⟩ : pointsMap B S hS W.toFunctor W.ι p ∈
-        Set.range (pointsMap B S hS R.toFunctor R.ι) := by
-      rw [hRdef, range_pointsMap_ι_reducedClosedSubspace, ← hWT]
-      exact ⟨p, rfl⟩
-    refine ⟨r, pointsMap_injective_of_mono B S hS W.ι ?_⟩
-    rw [← pointsMap_comp_apply B S hS gW W.ι r, hgW]
-    exact hr
+  have hsurj : IsSurjective B S hS gW := isSurjective_of_comp_ι_eq B S hS gW hgW
+    (by rw [hWT, range_pointsMap_ι_reducedClosedSubspace])
   have hgWproper : IsProper B S hS gW :=
     isProper_of_comp_eq_ι_reducedClosedSubspace B S hS X hX hW.1 T hT W.ι inferInstance gW hgW
   have hsep : IsSeparated B S hS (W.ι ≫ f) :=
@@ -380,29 +292,19 @@ theorem isProper_ι_comp_of_isProper_ι_comp (hX : IsAlgebraicSpace B S hS X)
   have hqc : IsQuasiCompact B S hS (W.ι ≫ f) :=
     isQuasiCompact_of_comp_surjective B S hS hRalg hW.1 hY gW (R.ι ≫ f) (W.ι ≫ f)
       hcomp.symm hsurj hRproper.2.1.2
-  exact isProper_of_isSurjective_comp B S hS hRalg hW.1 hY gW (W.ι ≫ f)
+  exact isProper_of_isSurjective_comp B S hS gW (W.ι ≫ f)
     (by rw [hcomp]; exact hRproper.2.2) hsurj hsep ⟨hloc, hqc⟩
 
 end Support
 
-/-! ### Stacks 0CZC -/
+/-! ### The equivalences -/
 
 section Equivalences
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **Stacks 0CZC, conditions (1) and (2).** For a morphism of algebraic spaces over `S` locally
-of finite type and a closed set `T` of points of the source, the reduced induced closed subspace
-on `T` is proper over the target exactly when some closed subspace with set of points `T` is
-proper over the target.
-
-The forward implication must exhibit a closed subspace with set of points `T`, which is the
-existence clause of Stacks 03IQ. That clause is now available unconditionally: the reduced
-induced subspace *is* a closed subspace by
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent`
-applied to
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`, which is
-Stacks 02W8 at the closed immersions. -/
+/-- Let `f : X ⟶ Y` be locally of finite type and let `T` be a closed subset of `|X|`. Then `T` is
+proper over `Y` if and only if some closed subspace with support `T` is proper over `Y`. -/
 @[stacks 0CZC "conditions (1) and (2)", ega "II 5.4.10" "indep. of subscheme"]
 theorem isProper_reducedClosedSubspace_iff_exists (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
@@ -418,16 +320,8 @@ theorem isProper_reducedClosedSubspace_iff_exists (hX : IsAlgebraicSpace B S hS 
         (reducedClosedSubspace B S hS X hX T hT) hclT
         (range_pointsMap_ι_reducedClosedSubspace B S hS X hX T hT)⟩
 
-/-- **Stacks 0CZC, conditions (2) and (3).** If one closed subspace with a given closed set of
-points is proper over the target, then every closed subspace with that set of points is.
-
-The implication from (3) to (2) must exhibit a closed subspace with set of points `T`, which is
-the existence clause of Stacks 03IQ. That clause is now available unconditionally: the reduced
-induced subspace *is* a closed subspace by
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent`
-applied to
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`, which is
-Stacks 02W8 at the closed immersions. -/
+/-- Let `f : X ⟶ Y` be locally of finite type and let `T` be a closed subset of `|X|`. Some closed
+subspace with support `T` is proper over `Y` if and only if every one is. -/
 @[stacks 0CZC "conditions (2) and (3)", ega "II 5.4.10" "indep. of subscheme"]
 theorem exists_isProper_closedSubspace_iff_forall (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)

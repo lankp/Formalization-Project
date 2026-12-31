@@ -2,39 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/TwoTermComplex/Model.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TwoTermComplex.Noetherian
 public import Preliminaries.MoreOnAlgebra.TwoTermComplex.FibreRanks
-public import Mathlib.RingTheory.TensorProduct.Finite
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.TwoTermComplex.Noetherian
 
 /-!
 # Two-term complexes with a finite projective model
 
-A map `d : C₀ ⟶ C₁` of `R`-modules *has a finite projective model* when there is a comparison
-square (`DCAG.TwoTermComplex.IsComparisonSquare`) into it from a map `δ : K₀ ⟶ K₁` of finite
-projective modules. Then `d` and `δ` have the same kernel and cokernel, and when `C₁` is flat the
-same holds after every base change; so every statement about the fibres of `δ` is a statement
-about the fibres of `d`.
-
-Over a Noetherian ring a map of flat modules with finite kernel and cokernel has a finite
-projective model (`DCAG.TwoTermComplex.exists_finsuppModel`), and the property is stable under
-base change.
+A map `d : C₀ ⟶ C₁` of `R`-modules has a finite projective model if there is a comparison square to
+it from a map `δ : K₀ ⟶ K₁` of finite projective modules. If `C₁` is flat, the kernels and cokernels
+of `d` and `δ` agree after every base change, so what holds for the fibres of `δ` holds for those of
+`d`. A map of flat modules over a Noetherian ring with finite kernel and cokernel has such a model.
 
 ## Main definitions
 
-* `DCAG.TwoTermComplex.HasFiniteProjectiveModel`.
+* `DCAG.TwoTermComplex.HasFiniteProjectiveModel`: the existence of a finite projective model.
 
 ## Main results
 
-* `DCAG.TwoTermComplex.HasFiniteProjectiveModel.of_isNoetherianRing`.
-* `DCAG.TwoTermComplex.HasFiniteProjectiveModel.baseChange` and `.of_linearEquiv`.
-* `DCAG.TwoTermComplex.HasFiniteProjectiveModel.isOpen_setOf_surjective_fibre`,
-  `.isOpen_setOf_surjective_fibre_and_finrank_ker_eq`, `.isLocallyConstant_fibreEuler`,
-  `.surjective_of_forall`.
+* `DCAG.TwoTermComplex.HasFiniteProjectiveModel.of_isNoetherianRing`: the case of a Noetherian ring.
+* `DCAG.TwoTermComplex.HasFiniteProjectiveModel.isLocallyConstant_fibreEuler`: the number
+  `dim ker d(p) - dim coker d(p)` is locally constant.
+* `DCAG.TwoTermComplex.HasFiniteProjectiveModel.isOpen_setOf_surjective_fibre_and_finrank_ker_eq`:
+  the set of the `p` at which `d(p)` is surjective with a kernel of dimension `r` is open.
+* `DCAG.TwoTermComplex.baseChangeKerEquiv`: the kernel of a surjection to a flat module commutes
+  with base change.
+
+## References
+
+* D. Mumford, *Abelian varieties*, §5
+* [EGA, III 7.9.3]
 -/
 
 @[expose] public noncomputable section
@@ -48,8 +49,8 @@ namespace DCAG.TwoTermComplex
 variable {R : Type u} [CommRing R] {C₀ C₁ : Type u} [AddCommGroup C₀] [AddCommGroup C₁]
   [Module R C₀] [Module R C₁]
 
-/-- `d` has a finite projective model: a comparison square into it from a map of finite projective
-modules. -/
+/-- The map `d` has a finite projective model: there is a comparison square to it from a map of
+finite projective modules. -/
 def HasFiniteProjectiveModel (d : C₀ →ₗ[R] C₁) : Prop :=
   ∃ (K₀ K₁ : Type u) (_ : AddCommGroup K₀) (_ : AddCommGroup K₁) (_ : Module R K₀)
     (_ : Module R K₁) (_ : Module.Finite R K₀) (_ : Module.Projective R K₀)
@@ -61,7 +62,8 @@ namespace IsComparisonSquare
 variable {K₀ K₁ : Type u} [AddCommGroup K₀] [AddCommGroup K₁] [Module R K₀] [Module R K₁]
   {δ : K₀ →ₗ[R] K₁} {d : C₀ →ₗ[R] C₁} {φ₀ : K₀ →ₗ[R] C₀} {φ₁ : K₁ →ₗ[R] C₁}
 
-/-- A comparison square can be transported along isomorphisms of its target complex. -/
+/-- A comparison square to `d`, composed with an isomorphism from `d` to `d'`, is a comparison
+square to `d'`. -/
 theorem of_linearEquiv (h : IsComparisonSquare δ d φ₀ φ₁) {D₀ D₁ : Type u} [AddCommGroup D₀]
     [AddCommGroup D₁] [Module R D₀] [Module R D₁] (e₀ : C₀ ≃ₗ[R] D₀) (e₁ : C₁ ≃ₗ[R] D₁)
     (d' : D₀ →ₗ[R] D₁) (hd : e₁.toLinearMap ∘ₗ d = d' ∘ₗ e₀.toLinearMap) :
@@ -97,8 +99,8 @@ namespace HasFiniteProjectiveModel
 
 variable {d : C₀ →ₗ[R] C₁}
 
-/-- **Over a Noetherian ring a map of flat modules with finite kernel and cokernel has a finite
-projective model.** -/
+/-- A map of flat modules over a Noetherian ring with finite kernel and cokernel has a finite
+projective model. -/
 theorem of_isNoetherianRing [IsNoetherianRing R] [Module.Flat R C₀] [Module.Flat R C₁]
     (hker : Module.Finite R (LinearMap.ker d))
     (hcoker : Module.Finite R (C₁ ⧸ LinearMap.range d)) : HasFiniteProjectiveModel d := by
@@ -108,7 +110,7 @@ theorem of_isNoetherianRing [IsNoetherianRing R] [Module.Flat R C₀] [Module.Fl
   exact ⟨_, _, _, _, _, _, inferInstance, inferInstance, inferInstance, inferInstance, _, _, _,
     FinsuppModel.isComparisonSquare d c hc⟩
 
-/-- A finite projective model transports along isomorphisms of the complex. -/
+/-- If `d` has a finite projective model, then so has every map isomorphic to `d`. -/
 theorem of_linearEquiv (h : HasFiniteProjectiveModel d) {D₀ D₁ : Type u} [AddCommGroup D₀]
     [AddCommGroup D₁] [Module R D₀] [Module R D₁] (e₀ : C₀ ≃ₗ[R] D₀) (e₁ : C₁ ≃ₗ[R] D₁)
     (d' : D₀ →ₗ[R] D₁) (hd : e₁.toLinearMap ∘ₗ d = d' ∘ₗ e₀.toLinearMap) :
@@ -116,7 +118,7 @@ theorem of_linearEquiv (h : HasFiniteProjectiveModel d) {D₀ D₁ : Type u} [Ad
   obtain ⟨K₀, K₁, _, _, _, _, _, _, _, _, δ, φ₀, φ₁, hsq⟩ := h
   exact ⟨K₀, K₁, _, _, _, _, ‹_›, ‹_›, ‹_›, ‹_›, δ, _, _, hsq.of_linearEquiv e₀ e₁ d' hd⟩
 
-/-- **A finite projective model of a complex with flat second term base changes.** -/
+/-- If `C₁` is flat and `d` has a finite projective model, then so has every base change of `d`. -/
 theorem baseChange (h : HasFiniteProjectiveModel d) [Module.Flat R C₁] (B : Type u) [CommRing B]
     [Algebra R B] : HasFiniteProjectiveModel (d.baseChange B) := by
   obtain ⟨K₀, K₁, _, _, _, _, _, _, _, _, δ, φ₀, φ₁, hsq⟩ := h
@@ -132,7 +134,7 @@ namespace IsComparisonSquare
 variable {K₀ K₁ : Type u} [AddCommGroup K₀] [AddCommGroup K₁] [Module R K₀] [Module R K₁]
   {δ : K₀ →ₗ[R] K₁} {d : C₀ →ₗ[R] C₁} {φ₀ : K₀ →ₗ[R] C₀} {φ₁ : K₁ →ₗ[R] C₁}
 
-/-- In a comparison square, `δ` is surjective if and only if `d` is surjective. -/
+/-- In a comparison square, `δ` is surjective if and only if `d` is. -/
 theorem surjective_iff (h : IsComparisonSquare δ d φ₀ φ₁) :
     Function.Surjective δ ↔ Function.Surjective d := by
   rw [← LinearMap.range_eq_top, ← LinearMap.range_eq_top, ← Submodule.Quotient.subsingleton_iff,
@@ -145,7 +147,8 @@ namespace HasFiniteProjectiveModel
 
 variable {d : C₀ →ₗ[R] C₁} [Module.Flat R C₁]
 
-/-- **The locus where the fibre of `d` is onto with kernel of dimension `r` is open.** -/
+/-- The set of the points at which the fibre of `d` is surjective with a kernel of dimension `r` is
+open. -/
 theorem isOpen_setOf_surjective_fibre_and_finrank_ker_eq (h : HasFiniteProjectiveModel d)
     (r : ℕ) :
     IsOpen {p : PrimeSpectrum R | Function.Surjective (d.baseChange p.asIdeal.ResidueField) ∧
@@ -156,17 +159,17 @@ theorem isOpen_setOf_surjective_fibre_and_finrank_ker_eq (h : HasFiniteProjectiv
   have hp := hsq.baseChange p.asIdeal.ResidueField
   rw [← hp.surjective_iff, ← hp.kerEquiv.finrank_eq]
 
-/-- The cokernel of a fibre of `d` is finite dimensional. -/
+/-- The cokernels of the fibres of `d` are finite-dimensional. -/
 theorem finiteDimensional_coker_fibre (h : HasFiniteProjectiveModel d) (p : PrimeSpectrum R) :
     FiniteDimensional p.asIdeal.ResidueField
       (p.asIdeal.ResidueField ⊗[R] C₁ ⧸ LinearMap.range (d.baseChange p.asIdeal.ResidueField)) := by
   obtain ⟨K₀, K₁, _, _, _, _, _, _, _, _, δ, φ₀, φ₁, hsq⟩ := h
   exact Module.Finite.equiv (hsq.baseChange p.asIdeal.ResidueField).cokerEquiv
 
-/-- **The fibre Euler characteristic of `d` is locally constant.** -/
-@[ega "III 7.9.3" "special case"]
+/-- The number `dim ker d(p) - dim coker d(p)` is a locally constant function of `p`. See also [EGA,
+III 7.9.3]. -/
 theorem isLocallyConstant_fibreEuler (h : HasFiniteProjectiveModel d) :
-    IsLocallyConstant fun p : PrimeSpectrum R =>
+    IsLocallyConstant fun p : PrimeSpectrum R ↦
       (Module.finrank p.asIdeal.ResidueField
           (LinearMap.ker (d.baseChange p.asIdeal.ResidueField)) : ℤ) -
         Module.finrank p.asIdeal.ResidueField
@@ -177,43 +180,39 @@ theorem isLocallyConstant_fibreEuler (h : HasFiniteProjectiveModel d) :
   have hp := hsq.baseChange p.asIdeal.ResidueField
   rw [← hp.kerEquiv.finrank_eq, ← hp.cokerEquiv.finrank_eq]
 
-/-- **If every fibre of `d` is onto, `d` is onto.** -/
+/-- If all fibres of `d` are surjective, then so is `d`. -/
 theorem surjective_of_forall (h : HasFiniteProjectiveModel d)
     (hp : ∀ p : PrimeSpectrum R, Function.Surjective (d.baseChange p.asIdeal.ResidueField)) :
     Function.Surjective d := by
   obtain ⟨K₀, K₁, _, _, _, _, _, _, _, _, δ, φ₀, φ₁, hsq⟩ := h
-  exact hsq.surjective_iff.mp (surjective_of_forall_surjective_fibreMap δ fun p =>
+  exact hsq.surjective_iff.mp (surjective_of_forall_surjective_fibreMap δ fun p ↦
     (hsq.baseChange p.asIdeal.ResidueField).surjective_iff.mpr (hp p))
 
 omit [Module.Flat R C₁] in
-/-- **If `d` is onto, its kernel is finite projective.** -/
+/-- If `d` is surjective, its kernel is finite projective. -/
 theorem projective_ker (h : HasFiniteProjectiveModel d) (hd : Function.Surjective d) :
     Module.Finite R (LinearMap.ker d) ∧ Module.Projective R (LinearMap.ker d) := by
   obtain ⟨K₀, K₁, _, _, _, _, _, _, _, _, δ, φ₀, φ₁, hsq⟩ := h
   obtain ⟨s, hs⟩ := Module.projective_lifting_property δ LinearMap.id (hsq.surjective_iff.mpr hd)
   have hs' (y : K₁) : δ (s y) = y := LinearMap.congr_fun hs y
-  let r : K₀ →ₗ[R] LinearMap.ker δ := (LinearMap.id - s ∘ₗ δ).codRestrict _ fun x => by
+  let r : K₀ →ₗ[R] LinearMap.ker δ := (LinearMap.id - s ∘ₗ δ).codRestrict _ fun x ↦ by
     simp [hs']
   have hK : Module.Projective R (LinearMap.ker δ) := by
     refine Module.Projective.of_split (LinearMap.ker δ).subtype r ?_
     ext ⟨x, hx⟩
     simp [r, LinearMap.mem_ker.mp hx]
   have hKf : Module.Finite R (LinearMap.ker δ) :=
-    Module.Finite.of_surjective r fun ⟨x, hx⟩ => ⟨x, by ext; simp [r, LinearMap.mem_ker.mp hx]⟩
+    Module.Finite.of_surjective r fun ⟨x, hx⟩ ↦ ⟨x, by ext; simp [r, LinearMap.mem_ker.mp hx]⟩
   exact ⟨Module.Finite.equiv hsq.kerEquiv, Module.Projective.of_equiv hsq.kerEquiv⟩
 
 end HasFiniteProjectiveModel
 
-end DCAG.TwoTermComplex
+/-! ### Base change of the kernel -/
 
-namespace DCAG.TwoTermComplex
-
-variable {R : Type u} [CommRing R] {C₀ C₁ : Type u} [AddCommGroup C₀] [AddCommGroup C₁]
-  [Module R C₀] [Module R C₁]
-
-/-- **The kernel of a surjection onto a flat module commutes with base change**, as an
-equivalence of `B`-modules `B ⊗ ker d ≃ ker (B ⊗ d)`. -/
-noncomputable def baseChangeKerEquiv [Module.Flat R C₁] (d : C₀ →ₗ[R] C₁)
+/-- The kernel of a surjection to a flat module commutes with base change:
+`B ⊗ ker d ≃ ker (B ⊗ d)`. It is `LinearMap.kerLTensorEquivOfSurjective` of Mathlib, linear over
+`B`. -/
+def baseChangeKerEquiv [Module.Flat R C₁] (d : C₀ →ₗ[R] C₁)
     (hd : Function.Surjective d) (B : Type u) [CommRing B] [Algebra R B] :
     B ⊗[R] LinearMap.ker d ≃ₗ[B] LinearMap.ker (d.baseChange B) := by
   have hinj : Function.Injective ((LinearMap.ker d).subtype.baseChange B) := by
@@ -227,7 +226,7 @@ noncomputable def baseChangeKerEquiv [Module.Flat R C₁] (d : C₀ →ₗ[R] C�
     rwa [← LinearMap.baseChange_eq_lTensor, ← LinearMap.baseChange_eq_lTensor] at h
   exact (LinearEquiv.ofInjective _ hinj).trans (LinearEquiv.ofEq _ _ hrange)
 
-/-- `baseChangeKerEquiv` sends `b ⊗ₜ x` to the element `b ⊗ₜ x` of `B ⊗[R] C₀`. -/
+/-- The isomorphism `B ⊗ ker d ≃ ker (B ⊗ d)` sends `b ⊗ x` to `b ⊗ x`. -/
 theorem baseChangeKerEquiv_tmul [Module.Flat R C₁] (d : C₀ →ₗ[R] C₁)
     (hd : Function.Surjective d) (B : Type u) [CommRing B] [Algebra R B] (b : B)
     (x : LinearMap.ker d) :

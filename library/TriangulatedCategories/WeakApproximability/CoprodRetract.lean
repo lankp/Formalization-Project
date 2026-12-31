@@ -70,10 +70,12 @@ theorem coprod_shiftTail_biprod_eq_of_mem {G H : C}
       (binaryBiproductTriangle_distinguished G H) hGself hH
   apply le_antisymm
   · apply Coprod.le
-    rintro X ⟨n, hn, ⟨e⟩⟩
+    intro X hX
+    obtain ⟨n, hn, ⟨e⟩⟩ := shiftTail_iff.mp hX
     exact (Coprod.{w} (shiftTail G 0)).prop_of_iso e.symm (coprod_shiftTail_shift hn hGH)
   · apply Coprod.le
-    rintro X ⟨n, hn, ⟨e⟩⟩
+    intro X hX
+    obtain ⟨n, hn, ⟨e⟩⟩ := shiftTail_iff.mp hX
     exact (Coprod.{w} (shiftTail (G ⊞ H) 0)).prop_of_iso e.symm
       (coprod_shiftTail_shift hn hG)
 

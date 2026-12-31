@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/AcyclicPreservesHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -17,23 +17,18 @@ public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFuncto
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
 
 /-!
-# A functor acyclic on a complex preserves its homology
+# A left exact functor commutes with the homology of a complex of acyclic objects with acyclic
+homology
 
-Let `G : 𝒞 ⥤ 𝒟` be a left exact additive functor between abelian categories, with `𝒞` having
-enough injectives, and let `K` be a cochain complex of `𝒞` indexed by `ℕ`. If every term and
-every homology object of `K` is right acyclic for `G` — [Stacks, Tag 0157] — then `G` preserves
-the homology of `K` in every degree, and the cycles of `K` are right acyclic too.
+Let `G` be a left exact additive functor between abelian categories, the first with enough
+injectives.
 
 ## Main results
 
-* `CategoryTheory.Functor.rightAcyclic_cycles_and_preservesLeftHomologyOf`: for a short complex
-  `S` and a kernel `A` of `S.toCycles`, if `A`, `S.X₁` and `S.homology` are right acyclic for
-  `G`, then so is `S.cycles`, and `G` preserves the left homology of `S`.
-* `CategoryTheory.Functor.rightAcyclic_cycles_and_preservesLeftHomologyOf_sc`: if the terms and
-  the homology of `K` are right acyclic for `G`, then so are its cycles, and `G` preserves the
-  left homology of every short complex `K.sc n`.
-* `CategoryTheory.Functor.isZero_rightDerivedPlus_of_neg`: the right derived functors of `G` vanish
-  in negative degrees.
+* `CategoryTheory.Functor.rightAcyclic_cycles_and_preservesLeftHomologyOf_sc`: if the terms and the
+  homology of a complex `K` in degrees `≥ 0` are right acyclic for `G`, then so are its cycles, and
+  `G` preserves the homology of `K`.
+* `CategoryTheory.Functor.isZero_rightDerivedPlus_of_neg`: `Rⁿ G = 0` for `n < 0`.
 
 ## References
 
@@ -54,9 +49,9 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
   (G : C ⥤ D) [G.Additive] [PreservesFiniteLimits G]
 
-/-- Let `S` be a short complex and let `k : A ⟶ S.X₁` be a kernel of `S.toCycles`. If `A`,
-`S.X₁` and `S.homology` are right acyclic for `G`, then so is `S.cycles`, and `G` preserves the
-left homology of `S`. -/
+/-- Let `S` be a short complex and `A` the kernel of `S.X₁ ⟶ S.cycles`. If `A`, `S.X₁` and
+`S.homology` are right acyclic for `G`, then so is `S.cycles`, and `G` preserves the homology of
+`S`. -/
 theorem rightAcyclic_cycles_and_preservesLeftHomologyOf (S : ShortComplex C) {A : C}
     (k : A ⟶ S.X₁) (w : k ≫ S.toCycles = 0) (hk : IsLimit (KernelFork.ofι k w))
     (hA : G.rightAcyclic A) (hX : G.rightAcyclic S.X₁) (hH : G.rightAcyclic S.homology) :
@@ -86,9 +81,8 @@ theorem rightAcyclic_cycles_and_preservesLeftHomologyOf (S : ShortComplex C) {A 
         ((isColimitMapCoconeCoforkEquiv' G S.toCycles_comp_homologyπ).symm hπ) }
   exact Functor.PreservesLeftHomologyOf.mk' G S.leftHomologyData
 
-/-- If every `K.X n` and every `K.homology n` is right acyclic for `G`, then every `K.cycles n`
-is too, and `G` preserves the left homology of the degree-`n` short complex of `K` in every
-degree. -/
+/-- If the terms and the homology of a complex `K` in degrees `≥ 0` are right acyclic for `G`, then
+so are its cycles, and `G` preserves the homology of `K` in every degree. -/
 theorem rightAcyclic_cycles_and_preservesLeftHomologyOf_sc (K : CochainComplex C ℕ)
     (hX : ∀ n, G.rightAcyclic (K.X n)) (hH : ∀ n, G.rightAcyclic (K.homology n)) (n : ℕ) :
     G.rightAcyclic (K.cycles n) ∧ G.PreservesLeftHomologyOf (K.sc n) := by
@@ -119,8 +113,8 @@ theorem rightAcyclic_cycles_and_preservesLeftHomologyOf_sc (K : CochainComplex C
       (hH (n + 1))
     simpa [HomologicalComplex.sc, hp] using hX n
 
-/-- For `G : C ⥤ D` additive between abelian categories with enough injectives in `C`, the
-right derived functor `R^qG` is zero on every object for `q < 0`. -/
+/-- For an additive functor `G` on an abelian category with enough injectives, `R^q G = 0` for `q <
+0`. -/
 theorem isZero_rightDerivedPlus_of_neg {C D : Type*} [Category* C] [Category* D]
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
     (G : C ⥤ D) [G.Additive] (A : C) (q : ℤ) (hq : q < 0) :

@@ -2,32 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Koszul/Semilinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
 public import Preliminaries.CommutativeAlgebra.TensorAlgebra.SemilinearMap
 public import Preliminaries.MoreOnAlgebra.DifferentialGradedAlgebra
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Contraction of the exterior algebra under a semilinear base change
 
-Let `σ : R →+* S` be a ring homomorphism, `M` an `R`-module, `N` an `S`-module and
-`g : M →ₛₗ[σ] N` a `σ`-semilinear map. Then `ExteriorAlgebra.mapₛₗ σ g` is a ring homomorphism
-`⋀(M) ⟶ ⋀(N)`, and this file proves that it intertwines the two contraction operators of
-`Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs` as soon as the two functionals are compatible:
-`σ (φ m) = ψ (g m)`.
-
-This is the identity a *sheaf* of Koszul complexes needs. The restriction maps of the presheaf of
-sectionwise exterior powers `PresheafOfModules.extPow` are exactly the maps
-`ExteriorAlgebra.mapₛₗ` of the restriction maps of the underlying presheaf of modules
-(`PresheafOfModules.extPowSections_map`), so the naturality of a sectionwise Koszul differential
-in the object of the site *is* this lemma.
+Let `σ : R →+* S` be a ring homomorphism, `g : M →ₛₗ[σ] N` a `σ`-semilinear map, and `φ`, `ψ`
+functionals on `M`, `N` with `σ (φ m) = ψ (g m)`.  Then `ExteriorAlgebra.mapₛₗ σ g : ⋀(M) ⟶ ⋀(N)`
+commutes with the contractions by `φ` and `ψ`.
 
 ## Main results
 
-* `Koszul.mapₛₗ_contraction`: **contraction commutes with a semilinear base change** of the
+* `Koszul.mapₛₗ_contraction`: contraction commutes with a semilinear base change of the
   exterior algebra, for compatible functionals.
 * `Koszul.contraction_mul_of_mem`: the graded Leibniz rule
   `d (x * y) = d x * y + (-1)ⁿ • (x * d y)` for a left factor `x` of exterior degree `n`, written
@@ -35,15 +29,6 @@ in the object of the site *is* this lemma.
   `Koszul.HomologicalDifferentialGradedExteriorAlgebra.differential_mul_of_mem` at
   `Koszul.differentialGradedAlgebra`.
 * `Koszul.contraction_eq_zero_of_mem_zero`: contraction annihilates exterior degree zero.
-
-## Implementation notes
-
-The induction is `CliffordAlgebra.left_induction`, the same one
-`Koszul.HomologicalDifferentialGradedExteriorAlgebra.differential_unique` uses: the three cases
-`algebraMap`, `add` and `ι_mul` are precisely the three clauses that pin a left contraction down,
-so no spanning argument over `ExteriorAlgebra.ιMulti` and no grading is needed. The base change
-enters only through its two defining equations, `ExteriorAlgebra.mapₛₗ_algebraMap` and
-`mapₛₗ_ι`, and through the fact that it is a ring homomorphism; its semilinearity is not used.
 
 ## References
 
@@ -60,7 +45,7 @@ namespace Koszul
 variable {R : Type*} [CommRing R] {S : Type*} [CommRing S]
   {M : Type*} [AddCommGroup M] [Module R M] {N : Type*} [AddCommGroup N] [Module S N]
 
-/-- **Contraction commutes with a semilinear base change of the exterior algebra.** If the
+/-- Contraction commutes with a semilinear base change of the exterior algebra. If the
 functional `ψ` on `N` pulls back along `g` to the functional `φ` on `M`, in the sense that
 `σ (φ m) = ψ (g m)`, then `ExteriorAlgebra.mapₛₗ σ g` intertwines contraction by `φ` with
 contraction by `ψ`. -/
@@ -82,17 +67,17 @@ theorem mapₛₗ_contraction (σ : R →+* S) (g : M →ₛₗ[σ] N)
       map_mul, ExteriorAlgebra.mapₛₗ_ι, hg, hx, map_mul, ExteriorAlgebra.mapₛₗ_ι,
       contraction, CliffordAlgebra.contractLeft_ι_mul]
 
-/-- **The graded Leibniz rule for contraction**, for a left factor of exterior degree `n`. This
+/-- The graded Leibniz rule for contraction, for a left factor of exterior degree `n`. This
 is `Koszul.HomologicalDifferentialGradedExteriorAlgebra.differential_mul_of_mem` read at
-`Koszul.differentialGradedAlgebra`, where the differential is `Koszul.contraction`. -/
-@[ega "III 1.1.1" "i_f is an antiderivation"]
+`Koszul.differentialGradedAlgebra`, where the differential is `Koszul.contraction`. See also
+[EGA, III 1.1.1]. -/
 theorem contraction_mul_of_mem (φ : Module.Dual R M) (n : ℕ) {x : ExteriorAlgebra R M}
     (hx : x ∈ ⋀[R]^n M) (y : ExteriorAlgebra R M) :
     contraction φ (x * y) =
       contraction φ x * y + ((-1 : R) ^ n) • (x * contraction φ y) :=
   (differentialGradedAlgebra φ).differential_mul_of_mem n hx y
 
-/-- **Contraction annihilates exterior degree zero**: the degree-zero part of the exterior
+/-- Contraction annihilates exterior degree zero: the degree-zero part of the exterior
 algebra is the image of the structure map, which contraction kills. -/
 theorem contraction_eq_zero_of_mem_zero (φ : Module.Dual R M) {x : ExteriorAlgebra R M}
     (hx : x ∈ ⋀[R]^0 M) : contraction φ x = 0 := by
@@ -101,5 +86,3 @@ theorem contraction_eq_zero_of_mem_zero (φ : Module.Dual R M) {x : ExteriorAlge
   exact CliffordAlgebra.contractLeft_algebraMap _ φ r
 
 end Koszul
-
-end

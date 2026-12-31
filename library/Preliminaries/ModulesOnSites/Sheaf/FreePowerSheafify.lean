@@ -2,87 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreePowerSheafify.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.SymmetricPower.MonomialBasis
 public import Preliminaries.ModulesOnSites.Sheaf.FreePowerFree
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AlgebraBundleStalk
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
 
 /-!
-# The symmetric and exterior powers of a finite free sheaf of modules are free
+# Symmetric and exterior powers of a finite free sheaf of modules
 
-Let `(C, J)` be a site, `O♯` a sheaf of commutative rings on it and `ι` a finite type.
-`Preliminaries.ModulesOnSites.Sheaf.FreePowerFree` settles the *sectionwise*
-half of the
-free case of Stacks Tag 00DN: over each object `V` separately, the sections
-`Symⁿ_{O♯(V)}((free ι)(V))` and `⋀ⁿ_{O♯(V)}((free ι)(V))` are free `O♯(V)`-modules of finite rank,
-on the degree-`n` multidegrees `{d : ι →₀ ℕ | d.degree = n}` and on the `n`-element subsets
-`Set.powersetCard ι n` respectively. The *sheaf-level* assertion
-`Symⁿ (free ι) ≅ free {d | d.degree = n}` needs those isomorphisms to be **natural in `V`**.
-
-This file proves the naturality and draws the sheaf-level conclusion. The free case of Stacks Tag
-01CK clause (6) — the symmetric and exterior powers of a free sheaf of modules of finite rank are
-free of finite rank — is `DCAG.SheafOfModules.symmetricPowerFreeIso` and
-`exteriorPowerFreeIso`, with `symmetricPowerFreeIsoOfIso` and `exteriorPowerFreeIsoOfIso` for a
-sheaf of modules merely isomorphic to a finite free one and
-`exists_finite_nonempty_iso_free_symmetricPower`, `exists_finite_nonempty_iso_free_exteriorPower`
-asserting the existence of such an isomorphism.
+Let `ι` be a finite type and `O` a sheaf of commutative rings on a site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.symPowFreeEquiv` and `extPowFreeEquiv`: the sections of the sectionwise
-  symmetric (respectively exterior) power of `free ι` over an object, identified with the sections
-  of the free sheaf of modules on the monomial index, by matching the two bases.
-* `DCAG.SheafOfModules.symPowFreeIso` and `extPowFreeIso`: **those identifications as
-  isomorphisms of presheaves of modules**.
-* `DCAG.SheafOfModules.symmetricPowerFreeIso` and `exteriorPowerFreeIso`: **the sheaf-level
-  isomorphisms** `Symⁿ (free ι) ≅ free {d | d.degree = n}` and
-  `⋀ⁿ (free ι) ≅ free (Set.powersetCard ι n)`, for an arbitrary package of algebras in the sense
-  of Section 17.21 over `free ι`.
-* `DCAG.SheafOfModules.symmetricPowerFreeIsoOfIso` and `exteriorPowerFreeIsoOfIso`: the same
-  for a package over a sheaf of modules isomorphic to `free ι`.
-
-## Main results
-
-* `Finsupp.exists_prod_fin_eq_prod`: **a multidegree of total degree `n` can be enumerated by
-  `Fin n` once and for all**, before any family of factors is given.
-* `SymPow.exists_prod_ι_eq_coe_basisSymmetricPower_uniform`: the monomial formula for
-  `SymPow.basisSymmetricPower` with the enumeration chosen before the module, so that one tuple of
-  indices computes the basis vector over two different rings.
-* `DCAG.SheafOfModules.freeCoordBasis_map`: the basis of the sections of a finite free sheaf of
-  modules is natural.
-* `DCAG.SheafOfModules.basisSymPowSections_map` and `basisExtPowSections_map`: **the monomial
-  bases of the sectionwise symmetric and exterior powers of a finite free sheaf of modules are
-  natural.**
-* `DCAG.SheafOfModules.exists_finite_nonempty_iso_free_symmetricPower` and
-  `exists_finite_nonempty_iso_free_exteriorPower`: every symmetric or exterior power of a sheaf of
-  modules isomorphic to a finite free one is free of finite rank.
-
-## Implementation notes
-
-**`SheafOfModules.valPresheaf J G` is interchangeable with `G.val`.** The sheaf-level
-isomorphisms compose `SheafOfModules.symmetricPowerSheafifyIso` with the sheafification of
-`symPowFreeIso` and with `SheafOfModules.sheafifyValIso`, and the first two are stated at
-`PresheafOfModules.symPow n (valPresheaf J G)` while the middle one is stated at
-`PresheafOfModules.symPow n G.val`. Those agree at default transparency —
-`PresheafOfModules.restrictScalars` along an identity changes only the spelling of the scalar
-action — which is the same fact that lets `SheafOfModules.symPowCmp` be passed to
-`PresheafOfModules.sheafificationHomEquiv`. No bridge isomorphism is needed and none is built.
-
-**The index type is `Type u`, the module universe.** `SheafOfModules.free` is only defined for an
-index in the module universe, and
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FreePowerSheaf` records the same
-constraint: the
-coproduct `∐ (fun _ : ι => unit O)` lands in `SheafOfModules.{max w u}` for `ι : Type w`, and the
-free form is ill-typed rather than merely hard. Nothing here is narrowed relative to
-`FreePowerFree`, whose site universes `u₁`, `v` are independent of the ring-and-module universe.
-
-**The index is finite.** The whole argument runs through `DCAG.SheafOfModules.freeCoordBasis`,
-which exists only for a finite index because `(free ι)(V)` is computed by `freeCoord_bijective`
-from the coproduct being a product.
+* `DCAG.SheafOfModules.symPowFreeIso`: the presheaf of `n`-th symmetric powers of the free sheaf of
+  modules on `ι` is free on the monomials of degree `n`.
+* `DCAG.SheafOfModules.extPowFreeIso`: the presheaf of `n`-th exterior powers is free on the subsets
+  with `n` elements.
+* `DCAG.SheafOfModules.exteriorPowerFreeIso`: the `n`-th exterior power of the free sheaf of modules
+  on `ι` is free on the subsets with `n` elements.
 
 ## References
 
@@ -106,10 +47,8 @@ instance instFiniteDegreeEq {κ : Type*} [Finite κ] (n : ℕ) :
     Finite {d : κ →₀ ℕ | d.degree = n} :=
   (Finsupp.finite_of_degree_eq n).to_subtype
 
-/-- **A multidegree of total degree `n` can be enumerated by `Fin n`, independently of what is
-being multiplied.** The enumeration is the list underlying `Finsupp.toMultiset d`, in which each
-index occurs with its multiplicity; because the tuple `σ` is produced before any family `v` is
-given, the same tuple computes the monomial `∏ i, v i ^ d i` for every `v` at once. -/
+/-- A multidegree of total degree `n` can be enumerated by `Fin n`, independently of what is being
+multiplied. -/
 theorem exists_prod_fin_eq_prod {κ : Type*} (n : ℕ) (d : {d : κ →₀ ℕ | d.degree = n}) :
     ∃ σ : Fin n → κ, ∀ {A : Type w'} [CommMonoid A] (v : κ → A),
       ∏ i : Fin n, v (σ i) = (d : κ →₀ ℕ).prod fun i e => v i ^ e := by
@@ -128,9 +67,8 @@ end Finsupp
 
 namespace SymPow
 
-/-- **The monomial formula for the basis of a symmetric power, with the enumeration of the
-multidegree chosen before the module.** One tuple of indices `σ` computes the basis vector at `d`
-for every ring, module and basis. -/
+/-- The monomial formula for the basis of a symmetric power, with the enumeration of the multidegree
+chosen before the module. -/
 theorem exists_prod_ι_eq_coe_basisSymmetricPower_uniform {κ : Type*} (n : ℕ)
     (d : {d : κ →₀ ℕ | d.degree = n}) :
     ∃ σ : Fin n → κ, ∀ {R : Type w'} [CommRing R] {M : Type w'} [AddCommGroup M] [Module R M]
@@ -139,8 +77,7 @@ theorem exists_prod_ι_eq_coe_basisSymmetricPower_uniform {κ : Type*} (n : ℕ)
   obtain ⟨σ, hσ⟩ := Finsupp.exists_prod_fin_eq_prod n d
   refine ⟨σ, ?_⟩
   intro R _ M _ _ b
-  rw [hσ fun k => SymmetricAlgebra.ι R M (b k), coe_basisSymmetricPower_apply]
-  rfl
+  exact (hσ fun k => SymmetricAlgebra.ι R M (b k)).trans (coe_basisSymmetricPower_apply ..).symm
 
 end SymPow
 
@@ -160,8 +97,8 @@ theorem freeCoord_freeCoordBasis {ι : Type u} [DecidableEq ι] [Finite ι] (V :
   rw [freeCoordBasis, Module.Basis.map_apply, ← freeCoordLinearEquiv_apply hO V,
     LinearEquiv.apply_symm_apply, Pi.basisFun_apply]
 
-/-- **The basis of the sections of a finite free sheaf of modules is natural.** The restriction
-map carries the `i`-th basis vector over `V` to the `i`-th basis vector over `W`. -/
+/-- The basis of the sections of a finite free sheaf of modules is natural. The restriction map
+carries the `i`-th basis vector over `V` to the `i`-th basis vector over `W`. -/
 theorem freeCoordBasis_map {ι : Type u} [DecidableEq ι] [Finite ι] {V W : Cᵒᵖ} (m : V ⟶ W)
     (i : ι) :
     (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) ι).val.map m
@@ -175,9 +112,8 @@ theorem freeCoordBasis_map {ι : Type u} [DecidableEq ι] [Finite ι] {V W : C�
     rw [Pi.single_eq_same, Pi.single_eq_same, map_one]
   · rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne h, map_zero]
 
-/-- **The monomial basis of the sectionwise symmetric power of a finite free sheaf of modules is
-natural.** The restriction map carries the monomial basis vector at a multidegree `d` over `V` to
-the one over `W`. -/
+/-- The monomial basis of the sectionwise symmetric power of a finite free sheaf of modules is
+natural. -/
 theorem basisSymPowSections_map {ι : Type u} [DecidableEq ι] [Finite ι] (n : ℕ) {V W : Cᵒᵖ}
     (m : V ⟶ W) (d : {d : ι →₀ ℕ | d.degree = n}) :
     (PresheafOfModules.symPow n
@@ -197,8 +133,8 @@ theorem basisSymPowSections_map {ι : Type u} [DecidableEq ι] [Finite ι] (n : 
     (hb V), hb W]
   exact Finset.prod_congr rfl fun i _ => by rw [freeCoordBasis_map]
 
-/-- **The basis of the sectionwise exterior power of a finite free sheaf of modules is natural.**
-The exterior analogue of `DCAG.SheafOfModules.basisSymPowSections_map`. -/
+/-- The basis of the sectionwise exterior power of a finite free sheaf of modules is natural. The
+exterior analogue of `DCAG.SheafOfModules.basisSymPowSections_map`. -/
 theorem basisExtPowSections_map {ι : Type u} [LinearOrder ι] [Finite ι] (n : ℕ) {V W : Cᵒᵖ}
     (m : V ⟶ W) (s : Set.powersetCard ι n) :
     (PresheafOfModules.extPow n
@@ -213,8 +149,8 @@ theorem basisExtPowSections_map {ι : Type u} [LinearOrder ι] [Finite ι] (n : 
         fun i => freeCoordBasis hO X (Set.powersetCard.ofFinEmbEquiv.symm s i) := by
     intro X
     rw [basisExtPowSections, Module.Basis.map_apply, LinearEquiv.apply_symm_apply,
-      exteriorPower.basis_apply, exteriorPower.ιMulti_family, exteriorPower.ιMulti_apply_coe]
-    rfl
+      exteriorPower.basis_apply, exteriorPower.ιMulti_family]
+    exact (exteriorPower.ιMulti_apply_coe ..)
   refine (PresheafOfModules.extPowSections n _ W).injective (Subtype.ext ?_)
   rw [PresheafOfModules.extPowSections_map, hb V, ExteriorAlgebra.mapₛₗ_ιMulti, hb W]
   exact congrArg (fun g : Fin n → ToType ((_root_.SheafOfModules.free
@@ -223,9 +159,8 @@ theorem basisExtPowSections_map {ι : Type u} [LinearOrder ι] [Finite ι] (n : 
 
 /-! ### The presheaf-level isomorphisms -/
 
-/-- The sections of the sectionwise symmetric power of a finite free sheaf of modules over an
-object, identified with the sections of the free sheaf of modules on the degree-`n` multidegrees,
-by matching the two bases. -/
+/-- The symmetric power of the sections of a finite free sheaf of modules over an object is the
+module of sections of the free sheaf of modules on the monomials of degree `n`. -/
 noncomputable def symPowFreeEquiv {ι : Type u} [DecidableEq ι] [Finite ι] (n : ℕ) (V : Cᵒᵖ) :
     ToType ((PresheafOfModules.symPow n
         (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) ι).val).obj V) ≃ₗ[
@@ -234,9 +169,8 @@ noncomputable def symPowFreeEquiv {ι : Type u} [DecidableEq ι] [Finite ι] (n 
         {d : ι →₀ ℕ | d.degree = n}).val.obj V) :=
   (basisSymPowSections hO n V).equiv (freeCoordBasis hO V) (Equiv.refl _)
 
-/-- **The presheaf of sectionwise symmetric powers of a finite free sheaf of modules is the free
-presheaf of modules on the degree-`n` multidegrees.** This is
-`DCAG.SheafOfModules.symPowFreeEquiv` promoted to an isomorphism of presheaves of modules. -/
+/-- The presheaf of sectionwise symmetric powers of a finite free sheaf of modules is the free
+presheaf of modules on the degree-`n` multidegrees. -/
 noncomputable def symPowFreeIso {ι : Type u} [DecidableEq ι] [Finite ι] (n : ℕ) :
     PresheafOfModules.symPow n (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) ι).val ≅
       (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO)
@@ -252,9 +186,8 @@ noncomputable def symPowFreeIso {ι : Type u} [DecidableEq ι] [Finite ι] (n : 
       rw [basisSymPowSections_map, symPowFreeEquiv, symPowFreeEquiv, Module.Basis.equiv_apply,
         Module.Basis.equiv_apply, freeCoordBasis_map])
 
-/-- The sections of the sectionwise exterior power of a finite free sheaf of modules over an
-object, identified with the sections of the free sheaf of modules on the `n`-element subsets of
-the index type, by matching the two bases. -/
+/-- The exterior power of the sections of a finite free sheaf of modules over an object is the
+module of sections of the free sheaf of modules on the subsets with `n` elements. -/
 noncomputable def extPowFreeEquiv {ι : Type u} [LinearOrder ι] [Finite ι] (n : ℕ) (V : Cᵒᵖ) :
     ToType ((PresheafOfModules.extPow n
         (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) ι).val).obj V) ≃ₗ[
@@ -263,9 +196,8 @@ noncomputable def extPowFreeEquiv {ι : Type u} [LinearOrder ι] [Finite ι] (n 
         (Set.powersetCard ι n)).val.obj V) :=
   (basisExtPowSections hO n V).equiv (freeCoordBasis hO V) (Equiv.refl _)
 
-/-- **The presheaf of sectionwise exterior powers of a finite free sheaf of modules is the free
-presheaf of modules on the `n`-element subsets of the index type.** The exterior counterpart of
-`DCAG.SheafOfModules.symPowFreeIso`. -/
+/-- The presheaf of sectionwise exterior powers of a finite free sheaf of modules is the free
+presheaf of modules on the `n`-element subsets of the index type. -/
 noncomputable def extPowFreeIso {ι : Type u} [LinearOrder ι] [Finite ι] (n : ℕ) :
     PresheafOfModules.extPow n (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) ι).val ≅
       (_root_.SheafOfModules.free (R := ringSheafOfIsSheaf hO) (Set.powersetCard ι n)).val :=
@@ -291,8 +223,8 @@ variable {C : Type u₁} [Category.{v} C] (J : GrothendieckTopology C)
   {Osharp : Sheaf J CommRingCat.{u}}
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
 
-/-- **The degree-`n` exterior power of a finite free sheaf of modules is free on the `n`-element
-subsets of the index type.** -/
+/-- The degree-`n` exterior power of a finite free sheaf of modules is free on the `n`-element
+subsets of the index type. -/
 noncomputable def exteriorPowerFreeIso {ι : Type u} [LinearOrder ι] [Finite ι] (n : ℕ)
     (A : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras J
       (_root_.SheafOfModules.free (R := CategoryTheory.Sheaf.toRingCat J Osharp) ι)) :
@@ -314,8 +246,8 @@ noncomputable def exteriorPowerFreeIsoOfIso {ι : Type u} [LinearOrder ι] [Fini
       (R := CategoryTheory.Sheaf.toRingCat J Osharp) (Set.powersetCard ι n) :=
   exteriorPowerFreeIso J n (_root_.SheafOfModules.TensorExteriorSymmetricAlgebras.ofIso J e A)
 
-/-- **Every exterior power of a sheaf of modules isomorphic to a finite free one is free of
-finite rank.** -/
+/-- Every exterior power of a sheaf of modules isomorphic to a finite free one is free of finite
+rank. -/
 theorem exists_finite_nonempty_iso_free_exteriorPower (n : ℕ)
     (A : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras J F) (ι : Type u) [Finite ι]
     (e : F ≅ _root_.SheafOfModules.free (R := CategoryTheory.Sheaf.toRingCat J Osharp) ι) :

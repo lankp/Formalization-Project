@@ -2,39 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Properness/ProperMorphismSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Deformations.DerivedExistenceHypotheses
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ClosedSubsetsOfProperSpaces
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Perfect.ProperModuleSupport
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
+public import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 
 /-!
 # Supports along a proper morphism of algebraic spaces
 
-Let `f : X ⟶ Y` be a proper morphism of algebraic spaces over a scheme `S`. Every closed
-subspace `Z ⊆ X` is then proper over `Y`, and every closed subset of `|X|` is proper over `Y` in
-the sense of Stacks 0CZD. Hence every finite type `𝒪_X`-module has support proper over `Y`, and
-the scheme-theoretic support of a finite type quasi-coherent `𝒪_X`-module (Stacks 07U0, 07U1) is
-proper over `Y`.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.hasProperSupport_of_isProper`: an abelian sheaf on the small étale
-  site of `X` with closed support has support proper over `Y` when `f` is proper.
-* `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`: a finite type `𝒪_X`-module
-  has support proper over `Y` when `f` is proper.
+* `AlgebraicGeometry.Space.hasProperSupport_of_isProper`: for `f : X ⟶ Y` proper, an abelian sheaf
+  on `X` with closed support has support proper over `Y`.
+* `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`: this holds for a module of finite
+  type.
 
 ## References
 
-* [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
-* [Stacks Project, Tag 07U0](https://stacks.math.columbia.edu/tag/07U0)
 * [Stacks Project, Tag 0CZD](https://stacks.math.columbia.edu/tag/0CZD)
 * [Stacks Project, Tag 0CZI](https://stacks.math.columbia.edu/tag/0CZI)
-* [Stacks Project, Tag 04XZ](https://stacks.math.columbia.edu/tag/04XZ)
-* [Stacks Project, Tag 04XY](https://stacks.math.columbia.edu/tag/04XY)
+* [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
 
 @[expose] public noncomputable section
@@ -53,8 +58,8 @@ section Presheaves
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- If `f : X ⟶ Y` is proper, then an abelian sheaf on the small étale site of `X` with closed
-support has support proper over `Y`. -/
+/-- Let `f : X ⟶ Y` be proper. An abelian sheaf on the small étale site of `X` with closed support
+has support proper over `Y`. -/
 theorem hasProperSupport_of_isProper (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
     (hproper : IsProper B S hS f)
@@ -63,7 +68,7 @@ theorem hasProperSupport_of_isProper (hX : IsAlgebraicSpace B S hS X)
     HasProperSupport B S hS hX hY f hf F :=
   ⟨hF, isProperOver_of_isProper B S hS hX hY f hf hproper _ hF⟩
 
-/-- If `f : X ⟶ Y` is proper, then a finite type `𝒪_X`-module has support proper over `Y`. -/
+/-- Let `f : X ⟶ Y` be proper. A module of finite type on `X` has support proper over `Y`. -/
 theorem hasProperSupport_toSheaf_of_isProper (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
     (hproper : IsProper B S hS f) (F : Modules.{u, m} B S hS X hX)

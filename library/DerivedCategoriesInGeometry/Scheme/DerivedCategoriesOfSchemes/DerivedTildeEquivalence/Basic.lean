@@ -2,65 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedTildeEquivalence/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde
-import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.Exactness
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
 public import Preliminaries.DerivedCategories.DerivedGlobalSections
+public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
+import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.Exactness
+import Preliminaries.ModulesOnSites.Sheaf.Abelian
+import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 
 /-!
 # Derived global sections of complexes with quasi-coherent cohomology
 
-Let `R` be a commutative ring. This file assembles the two functors between `D(R)` and
-`D_QCoh(𝒪_{Spec R})` whose adjunction is the content of Stacks 06Z0: derived sheafification
-`AlgebraicGeometry.derivedTilde`, which is already available, and the restriction of `A`-linear
-unbounded derived global sections `RΓ(Spec R, -)` to the complexes with quasi-coherent
-cohomology, which is defined here. The latter is exact, being the composition of the inclusion
-of a triangulated subcategory with a right derived functor along the quasi-isomorphisms.
-
-Also recorded here are the degreewise comparison maps that normalize the derived adjunction: the
-canonical map from the complex of global sections of a complex of `𝒪_X`-modules to the derived
-global sections of its image in `D(𝒪_X)`, and the degreewise sheafification–sections unit.
+Let `X` be a scheme over a commutative ring `A`. The functor `RΓ(X, -) : D(𝒪_X) ⥤ D(A)` is
+triangulated, and so is its restriction to `D_QCoh(𝒪_X)` for `X = Spec A`. The complex of global
+sections of a complex maps to its derived global sections.
 
 ## Main definitions
 
-* `AlgebraicGeometry.derivedGlobalSectionsQuasicoherent` — `RΓ(Spec R, -)` restricted to
-  `D_QCoh(𝒪_{Spec R})`.
-* `AlgebraicGeometry.globalSectionsComplexComparison` and
-  `AlgebraicGeometry.globalSectionsComplexComparisonNatTrans` — the canonical comparison
-  `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))`, objectwise and as a natural transformation.
-* `AlgebraicGeometry.tildeGlobalSectionsComplexUnit` — the degreewise
-  sheafification–sections unit.
+* `AlgebraicGeometry.derivedGlobalSectionsQuasicoherent`: `RΓ(Spec R, -)` on `D_QCoh(𝒪_{Spec R})`.
+* `AlgebraicGeometry.globalSectionsComplexComparison`,
+  `AlgebraicGeometry.globalSectionsComplexComparisonNatTrans`: the comparison
+  `Q(Γ(X, K)) ⟶ RΓ(X, Q(K))`, for one complex and as a natural transformation.
+* `AlgebraicGeometry.tildeGlobalSectionsComplexUnit`: the unit `M ⟶ Γ(Spec R, M̃)` for complexes.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedGlobalSectionsOver_isTriangulated` — `RΓ(X, -)` is exact.
-* `AlgebraicGeometry.derivedGlobalSectionsQuasicoherent_isTriangulated` — **Stacks 06Z0**:
-  derived global sections is exact on complexes with quasi-coherent cohomology.
-
-## Implementation notes
-
-The two derived categories are taken at free `[HasDerivedCategory.{w₁} (Spec R).Modules]` and
-`[HasDerivedCategory.{w₂} (ModuleCat.{u} R)]` binders, with independent morphism universes, so
-that a consumer may instantiate them at whichever model it must meet; see the implementation
-notes of `library/Preliminaries/DerivedCategories/DerivedGlobalSections.lean`. The default, supplied
-by
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` and `ModuleCat.hasDerivedCategory`, is the
-locally small one.
-
-`AlgebraicGeometry.globalSectionsOver (𝟙 (Spec R))` and `AlgebraicGeometry.moduleSpecΓFunctor`
-are not merely isomorphic but *equal*: the structure morphism of the identity of `Spec R`
-restricts scalars along `(Scheme.ΓSpecIso R).inv` composed with an identity, which is the ring
-map `moduleSpecΓFunctor` uses. So `moduleSpecΓIsoGlobalSectionsOver` is the identity
-isomorphism, and the degreewise unit below is the degreewise
-`AlgebraicGeometry.tilde.adjunction` unit.
+* `AlgebraicGeometry.derivedGlobalSectionsOver_isTriangulated`: `RΓ(X, -)` is triangulated.
+* `AlgebraicGeometry.derivedGlobalSectionsQuasicoherent_isTriangulated`: so is its restriction to
+  `D_QCoh(𝒪_{Spec R})`.
 
 ## References
 
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
 -/
 
 @[expose] public noncomputable section
@@ -78,16 +57,14 @@ section Triangulated
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
   [HasDerivedCategory.{w₁} X.Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} A)]
 
-/-- The canonical shift structure on `A`-linear unbounded derived global sections, the one
-carried by every right derived functor along the quasi-isomorphisms. -/
+/-- Derived global sections `RΓ(X, -) : D(𝒪_X) ⥤ D(A)` commute with the shift, by the structure of a
+right derived functor. -/
 instance derivedGlobalSectionsOver_commShift : (derivedGlobalSectionsOver f).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift (derivedGlobalSectionsOver f)
     (derivedGlobalSectionsOverUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) ℤ
 
-/-- `A`-linear unbounded derived global sections `RΓ(X, -) : D(𝒪_X) ⥤ D(A)` is an exact functor
-of triangulated categories: it is a right derived functor along the quasi-isomorphisms out of a
-category with enough K-injective complexes. -/
+/-- Derived global sections `RΓ(X, -) : D(𝒪_X) ⥤ D(A)` are a triangulated functor. -/
 instance derivedGlobalSectionsOver_isTriangulated :
     (derivedGlobalSectionsOver f).IsTriangulated :=
   DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor
@@ -95,8 +72,8 @@ instance derivedGlobalSectionsOver_isTriangulated :
 
 /-! ### The degreewise comparison maps -/
 
-/-- The canonical comparison from the complex of `A`-linear global sections of a complex of
-`𝒪_X`-modules to the derived global sections of the complex it represents in `D(𝒪_X)`. -/
+/-- The canonical map from the complex of global sections of a complex of `𝒪_X`-modules to its
+derived global sections. -/
 def globalSectionsComplexComparison (K : CochainComplex X.Modules ℤ) :
     DerivedCategory.Q.obj
         (((globalSectionsOver f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ⟶
@@ -109,8 +86,7 @@ def globalSectionsComplexComparison (K : CochainComplex X.Modules ℤ) :
     (derivedGlobalSectionsOver f).map
       ((DerivedCategory.quotientCompQhIso X.Modules).hom.app K)
 
-/-- `globalSectionsComplexComparison` as a natural transformation
-`Γ(X, -) ⋙ Q ⟶ Q ⋙ RΓ(X, -)`. -/
+/-- `globalSectionsComplexComparison` as a natural transformation `Γ(X, -) ⋙ Q ⟶ Q ⋙ RΓ(X, -)`. -/
 def globalSectionsComplexComparisonNatTrans :
     (globalSectionsOver f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ⟶
       DerivedCategory.Q ⋙ derivedGlobalSectionsOver f :=
@@ -126,7 +102,7 @@ def globalSectionsComplexComparisonNatTrans :
     Functor.whiskerRight (DerivedCategory.quotientCompQhIso X.Modules).hom
       (derivedGlobalSectionsOver f)
 
-/-- The component of `globalSectionsComplexComparisonNatTrans` at a complex `K` is
+/-- The component of `globalSectionsComplexComparisonNatTrans` at `K` is
 `globalSectionsComplexComparison f K`. -/
 @[simp]
 lemma globalSectionsComplexComparisonNatTrans_app (K : CochainComplex X.Modules ℤ) :
@@ -138,14 +114,14 @@ end Triangulated
 variable (R : CommRingCat.{u}) [HasDerivedCategory.{w₁} (Spec R).Modules]
   [HasDerivedCategory.{w₂} (ModuleCat.{u} R)]
 
-/-- Global sections of `𝒪_{Spec R}`-modules read as an `R`-module through the identity of
-`Spec R` is global sections of `𝒪_{Spec R}`-modules: the two functors are equal. -/
+/-- Mathlib's functor of global sections `moduleSpecΓFunctor` is `globalSectionsOver` for the
+identity of `Spec R`. -/
 def moduleSpecΓIsoGlobalSectionsOver :
     moduleSpecΓFunctor (R := R) ≅ globalSectionsOver (𝟙 (Spec R)) :=
   Iso.refl _
 
-/-- The sheafification–sections unit of `AlgebraicGeometry.tilde.adjunction`, applied degreewise
-to cochain complexes of `R`-modules. -/
+/-- The unit `M ⟶ Γ(Spec R, M̃)` of `AlgebraicGeometry.tilde.adjunction` on cochain complexes of
+`R`-modules. -/
 def tildeGlobalSectionsComplexUnit :
     𝟭 (CochainComplex (ModuleCat.{u} R) ℤ) ⟶
       (tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -158,8 +134,7 @@ def tildeGlobalSectionsComplexUnit :
     (Functor.mapHomologicalComplexCompIso
       (Iso.refl (tilde.functor R ⋙ globalSectionsOver (𝟙 (Spec R)))) (ComplexShape.up ℤ)).inv
 
-/-- The degreewise sheafification–sections unit is an isomorphism: `Γ(Spec R, M̃) = M` already
-for a single module, and the statement is degreewise. -/
+/-- The unit `M ⟶ Γ(Spec R, M̃)` is an isomorphism for every cochain complex `M`. -/
 instance tildeGlobalSectionsComplexUnit_isIso : IsIso (tildeGlobalSectionsComplexUnit R) := by
   have h : IsIso ((tilde.adjunction (R := R)).unit ≫
       Functor.whiskerLeft (tilde.functor R) (moduleSpecΓIsoGlobalSectionsOver R).hom) :=
@@ -173,17 +148,7 @@ instance tildeGlobalSectionsComplexUnit_isIso : IsIso (tildeGlobalSectionsComple
   dsimp only [tildeGlobalSectionsComplexUnit]
   infer_instance
 
-/-- **Stacks 06Z0.** Derived global sections on an affine scheme, restricted to the complexes
-with quasi-coherent cohomology: `D_QCoh(𝒪_{Spec R}) ⥤ D(R)`. -/
--- NO `@[stacks 06Z0]` ATTRIBUTE HERE, DELIBERATELY -- but not because the tag is open: it is
--- proved. That this functor is an equivalence, which is what the tag asserts, is
--- `AlgebraicGeometry.derivedGlobalSectionsQuasicoherent_isEquivalence` of
--- `Scheme/DerivedCategoriesOfSchemes/AffineDerivedEquivalence.lean`, and the full
--- covering set of the tag is listed in the implementation notes of
--- `library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/DerivedTilde.lean`. The
--- functor itself is the OBJECT the tag
--- speaks about, not a clause of its statement, so an attribute here would report 06Z0 a second
--- time, on the strength of a definition.
+/-- Derived global sections `D_QCoh(𝒪_{Spec R}) ⥤ D(R)` on an affine scheme [Stacks, Tag 06Z0]. -/
 def derivedGlobalSectionsQuasicoherent :
     (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
       (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory ⥤
@@ -192,17 +157,14 @@ def derivedGlobalSectionsQuasicoherent :
     (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι ⋙
       derivedGlobalSectionsOver (𝟙 (Spec R))
 
-/-- **Stacks 06Z0.** Derived global sections commutes with the shift on complexes with
-quasi-coherent cohomology, for the canonical shift structure on a right derived functor. -/
+/-- Derived global sections on `D_QCoh(𝒪_{Spec R})` commute with the shift. -/
 instance derivedGlobalSectionsQuasicoherent_commShift :
     (derivedGlobalSectionsQuasicoherent R).CommShift ℤ :=
   inferInstanceAs (((DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
     (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι ⋙
       derivedGlobalSectionsOver (𝟙 (Spec R))).CommShift ℤ)
 
-/-- **Stacks 06Z0.** Derived global sections is exact on complexes with quasi-coherent
-cohomology: it is the inclusion of a triangulated subcategory followed by the exact functor
-`RΓ(Spec R, -)`. -/
+/-- Derived global sections on `D_QCoh(𝒪_{Spec R})` are a triangulated functor. -/
 instance derivedGlobalSectionsQuasicoherent_isTriangulated :
     (derivedGlobalSectionsQuasicoherent R).IsTriangulated :=
   inferInstanceAs (((DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)

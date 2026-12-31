@@ -2,34 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/FlatAtPointCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Flat.Localization
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
-# Flatness over a base ring is inherited by localizations of the module
+# Localizations of a module that is flat over a base ring
 
-Let `R → A` be a ring map and let `M` be an `A`-module which is flat over `R`. This file shows
-that every localization of `M` at a multiplicative subset of `A` is again flat over `R`.
+Let `A` be an `R`-algebra and let `M` be an `A`-module that is flat over `R`.
 
 ## Main results
 
-* `Module.Flat.of_isLocalizedModule_of_tower`: if `M` is an `A`-module flat over a base ring `R`
-  and `g : M → M'` exhibits `M'` as the localization of `M` at a multiplicative subset of `A`,
-  then `M'` is flat over `R`.
-* `Module.Flat.localizedModule_of_tower`: the same for `LocalizedModule S M`, as an instance.
-* `Module.Flat.localizedModule_atPrime_of_tower`: the same at a prime of `A`.
-
-## Implementation notes
-
-Mathlib's `Module.Flat.of_isLocalizedModule` is a different statement: there the multiplicative
-subset lives in the base ring and the conclusion is flatness over the localized base ring, whereas
-here the base ring is untouched and the multiplicative subset lives in `A`.
-
-The restriction of scalars along `R → A` is expressed by `[Module R M] [IsScalarTower R A M]`.
+* `Module.Flat.of_isLocalizedModule_of_tower`: the localization of `M` at a submonoid of `A` is flat
+  over `R`.
+* `Module.Flat.localizedModule_of_tower`, `Module.Flat.localizedModule_atPrime_of_tower`: the same
+  for `LocalizedModule`, and at a prime of `A`.
 
 ## References
 
@@ -74,5 +64,3 @@ instance localizedModule_atPrime_of_tower (q : Ideal A) [q.IsPrime] [Module.Flat
   localizedModule_of_tower q.primeCompl
 
 end Module.Flat
-
-end

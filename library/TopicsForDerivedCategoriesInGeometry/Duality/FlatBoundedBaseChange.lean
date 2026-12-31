@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.Duality.Characterizations
 public import TopicsForDerivedCategoriesInGeometry.Duality.FlatPerfectBaseChange
@@ -63,7 +66,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -123,7 +125,7 @@ theorem upperTimesBaseChange_paste_app (E : (AlgebraicSpace.Dqc Z).FullSubcatego
               ((quasicoherentDerivedModulePullbackCompIso t v).hom.app E) := by
   have hf := isQcqsHom_of_isPullback sq hg hYqc hYqs
   simp only [upperTimesBaseChange_eq]
-  exact quasicoherentDerivedRightAdjointBaseChangeMap_horizontal B.contains_terminal sq sqt hg.srcQc
+  exact quasicoherentDerivedRightAdjointBaseChangeMap_horizontal sq sqt hg.srcQc
     hg.srcQs
     hg.tgtQs hf.srcQc hf.srcQs hYqc hYqs hY'qc hY'qs (torIndependent_of_isFlat g hv)
     (torIndependent_of_isFlat f ht) E
@@ -175,8 +177,8 @@ quasi-affine and surjective and `E ∈ D^+_qc(Z)`, if the base change map of the
 `v ∘ t` is invertible at `E`, so is that of the square over `v`.  The map of the square over `t` is
 invertible at `Lv^*E` by the étale case (`isIso_upperTimesBaseChange_app_of_isEtale`). -/
 theorem isIso_upperTimesBaseChange_app_of_isEtale_of_comp (hgp : IsProper B S hS g.hom)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hY'N :
-      IsNoetherian B S hS B.contains_terminal Y'.1)
+    (hYN : IsNoetherian B S hS Y.1) (hY'N :
+      IsNoetherian B S hS Y'.1)
     (htét : IsEtale B S hS t.hom) (htqa : AlgebraicSpace.IsQuasiAffineHom t)
     (hts : IsSurjective B S hS t.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hE : DplusQc Z E.obj)
@@ -212,8 +214,8 @@ over `t` at `Lv^*E ∈ D^+_qc(Y)` by the étale case, and the map for `v` descen
 `t' : W ×_Y Y' ⟶ W`. -/
 theorem isIso_upperTimesBaseChange_app_of_isFlat_of_isAffine (sq : IsPullback u f g v)
     (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom)
-    (hZN : IsNoetherian B S hS B.contains_terminal (yoneda.obj U))
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1)
+    (hZN : IsNoetherian B S hS (yoneda.obj U))
+    (hYN : IsNoetherian B S hS Y.1)
     (hvf : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc _).FullSubcategory)
     (hE : DplusQc _ E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
@@ -247,10 +249,10 @@ theorem isIso_upperTimesBaseChange_app_comp_of_isEtale {X Y₁ W₁ Z : Algebrai
     {g : X ⟶ Z} {s : ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ ⟶ Z}
     {v₁ : Y₁ ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩} {w : W₁ ⟶ X} {f₁ : W₁ ⟶ Y₁}
     (big : IsPullback w f₁ g (v₁ ≫ s)) (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hZN :
-      IsNoetherian B S hS B.contains_terminal Z.1)
-    (hUN : IsNoetherian B S hS B.contains_terminal (yoneda.obj U))
-    (hY₁N : IsNoetherian B S hS B.contains_terminal Y₁.1)
+    (hXN : IsNoetherian B S hS X.1) (hZN :
+      IsNoetherian B S hS Z.1)
+    (hUN : IsNoetherian B S hS (yoneda.obj U))
+    (hY₁N : IsNoetherian B S hS Y₁.1)
     (hs : IsEtale B S hS s.hom) (hsqa : AlgebraicSpace.IsQuasiAffineHom s)
     (hv₁ : IsFlat B S hS v₁.hom) (hsv₁ : IsFlat B S hS (v₁ ≫ s).hom)
     (E : (AlgebraicSpace.Dqc Z).FullSubcategory) (hE : DplusQc Z E.obj) :
@@ -280,9 +282,9 @@ and `v : Y ⟶ Z` flat, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E
 every `E ∈ D^+_qc(Z)`. -/
 @[paper GL26 "lem:neeman188" "second part, (2)"]
 theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg : IsQcqsHom g)
-    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
+    (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS X.1)
+    (hZN : IsNoetherian B S hS Z.1) (hYN :
+      IsNoetherian B S hS Y.1)
     (hvf : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hE : DplusQc Z E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
@@ -325,8 +327,8 @@ section Shriek
 
 variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : Y' ⟶ Y}
   {f' : Y' ⟶ X'} (sq : IsPullback u f' f v) (c : Compactification f)
-  (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hX'N :
-    IsNoetherian B S hS B.contains_terminal X'.1)
+  (hXN : IsNoetherian B S hS X.1) (hX'N :
+    IsNoetherian B S hS X'.1)
   (hvf : IsFlat B S hS v.hom)
 
 /-- **GL26 Lemma 2.23, first part, case (2)** (`lem:neeman188`; Stacks 0E9U for algebraic

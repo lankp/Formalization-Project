@@ -2,62 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/DiagonalComplementObj.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.FibrePowerSite
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.RepresentableFibreProduct
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.SelfProdQuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceOfRepresentable
 
 /-!
-# The complement of the diagonals as an object of the big fppf site
+# The complement of the diagonals of a chart as a scheme
 
-Let `X` be an algebraic space over `S` and `U` an object of the spaces-étale site of `X` whose
-underlying algebraic space is representable. A nonempty finite self-product `U ×_X ⋯ ×_X U`, and
-the complement `AlgebraicGeometry.Space.SpacesEtale.diagonalComplement` of all its diagonals,
-are then representable. For an étale chart `W ⟶ X` from a representable presheaf, this makes the
-complement `V` of the diagonals in `W ×_X ⋯ ×_X W` an object of `AlgebraicGeometry.BigFppfOver`,
-with projections `V ⟶ W` and a morphism into a finite fibre power over the base.
+Let `c : W ⟶ X` be a separated étale chart of an algebraic space.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SpacesEtale.underlyingSelfProdOneIso`: the one-fold self-product is
-  the chart.
-* `AlgebraicGeometry.Space.SpacesEtale.chartObj`: an étale morphism from a representable
-  presheaf, read as an object of the spaces-étale site of `X`.
-* `AlgebraicGeometry.Space.SpacesEtale.diagonalComplementProj`: the `i`-th projection `V ⟶ W`
-  of the complement of the diagonals, as a morphism of the big fppf category over `S`, given a
-  site object `V` and an identification of the presheaf it represents with the complement of the
-  diagonals.
-* `AlgebraicGeometry.Space.SpacesEtale.diagonalComplementToOverProdObj`: the morphism
-  `V ⟶ Y ×_S ⋯ ×_S Y` into the finite fibre power over the base, given a family of morphisms
-  from the chart into the factors.
+* `AlgebraicGeometry.Space.SpacesEtale.diagonalComplementProj`: the projections `V ⟶ W` of a scheme
+  `V` that is the complement of the diagonals in a fibre product of `W` over `X`.
+* `AlgebraicGeometry.Space.SpacesEtale.diagonalComplementToOverProdObj`: its morphism to a fibre
+  product over `S` of schemes that `W` maps to.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SpacesEtale.isRepresentable_underlying_selfProd_succ`: a nonempty
-  finite self-product of a representable object of the spaces-étale site of `X` is
-  representable.
-* `AlgebraicGeometry.Space.SpacesEtale.isRepresentable_underlying_diagonalComplement`: so is
-  the complement of its diagonals.
 * `AlgebraicGeometry.Space.SpacesEtale.exists_siteObj_iso_underlying_diagonalComplement`: the
-  complement of the diagonals is an object of the big fppf category over `S`.
-* `AlgebraicGeometry.Space.SpacesEtale.yoneda_map_diagonalComplementProj_comp_chart`: all the
-  projections of the complement of the diagonals agree after composition with the chart.
-* `AlgebraicGeometry.Space.SpacesEtale.isOpenImmersion_diagonalComplementObjι`: the inclusion
-  of the complement of the diagonals into the self-product is an open immersion out of the
-  presheaf represented by `V`.
-* `AlgebraicGeometry.Space.SpacesEtale.compactSpace_of_iso_underlying_diagonalComplement`: the
-  underlying scheme of `V` is quasi-compact.
+  complement of the diagonals in the `n`-fold fibre product of `W` over `X` is a scheme `V`, for `n
+  ≥ 1`.
 
 ## References
 
-* [Stacks Project, Tag 0726](https://stacks.math.columbia.edu/tag/0726)
-* [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
-* [Stacks Project, Tag 03HE](https://stacks.math.columbia.edu/tag/03HE)
 * [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
@@ -72,31 +48,31 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### Representability of the self-product and of the complement of its diagonals -/
+/-! ### Representability -/
 
-/-- The one-fold self-product of an object of the spaces-étale site of `X` is that object. -/
+/-- The first power of `U` over `X` is `U`. -/
 def underlyingSelfProdOneIso (U : SpacesEtale B S hS X) :
     underlying B S hS X (selfProd B S hS X U 1) ≅ underlying B S hS X U :=
-  (toSpaces B S hS X).mapIso (productUniqueIso fun _ : Fin 1 => U)
+  (toSpaces B S hS X).mapIso (productUniqueIso fun _ : Fin 1 ↦ U)
 
-/-- A nonempty finite self-product of a representable object of the spaces-étale site of `X`
-is representable. -/
+/-- The powers `Uⁿ⁺¹` over `X` of a scheme `U` are schemes. -/
 theorem isRepresentable_underlying_selfProd_succ (U : SpacesEtale B S hS X)
     (hU : (underlying B S hS X U).obj.IsRepresentable) :
     ∀ n : ℕ, (underlying B S hS X (selfProd B S hS X U (n + 1))).obj.IsRepresentable
   | 0 =>
-      isRepresentable_of_iso B S hS hU
+      isRepresentable_of_natIso (underlying B S hS X U).obj
         ((ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
           (underlyingSelfProdOneIso B S hS X U).symm)
   | n + 1 =>
-      isRepresentable_of_iso B S hS
-        (isRepresentable_pullback_algebraicSpaces B S hS hU
-          (isRepresentable_underlying_selfProd_succ U hU n) _ _)
+      have := isRepresentable_pullback_algebraicSpaces B S hS hU
+        (isRepresentable_underlying_selfProd_succ U hU n) ((inclusion B S hS X).obj U).hom
+          ((inclusion B S hS X).obj (selfProd B S hS X U (n + 1))).hom
+      isRepresentable_of_natIso (pullback ((inclusion B S hS X).obj U).hom
+          ((inclusion B S hS X).obj (selfProd B S hS X U (n + 1))).hom).obj
         ((ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
           (underlyingSelfProdSuccIso B S hS X U (n + 1))).symm
 
-/-- The complement of the diagonals in a nonempty finite self-product of a representable
-object of the spaces-étale site of `X` is representable. -/
+/-- The complement of the diagonals in the power `Uⁿ⁺¹` of a scheme `U` is a scheme. -/
 theorem isRepresentable_underlying_diagonalComplement (U : SpacesEtale B S hS X)
     (hU : (underlying B S hS X U).obj.IsRepresentable) (n : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom) :
@@ -106,9 +82,8 @@ theorem isRepresentable_underlying_diagonalComplement (U : SpacesEtale B S hS X)
     (diagonalComplementSubspace B S hS X U (n + 1) hsep).1
     (diagonalComplementSubspace B S hS X U (n + 1) hsep).2
 
-/-- The complement of the diagonals in a nonempty finite self-product of a representable
-object of the spaces-étale site of `X` is represented by an object of the big fppf category
-over `S`. -/
+/-- The complement of the diagonals in the power `Uⁿ⁺¹` of a scheme `U` is represented by an object
+of the site. -/
 theorem exists_siteObj_iso_underlying_diagonalComplement (U : SpacesEtale B S hS X)
     (hU : (underlying B S hS X U).obj.IsRepresentable) (n : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom) :
@@ -118,17 +93,24 @@ theorem exists_siteObj_iso_underlying_diagonalComplement (U : SpacesEtale B S hS
     (isRepresentable_underlying_diagonalComplement B S hS X U hU n hsep).has_representation
   exact ⟨V, ⟨r.toIso⟩⟩
 
-/-! ### The projections of the complement of the diagonals -/
+/-! ### The projections -/
 
-/-- The composite `U^n ∖ (diagonals) ⟶ U^n ⟶ U` picking out the factor of index `i`, as a
-morphism of the spaces-étale site of `X`. -/
+/-- The projection of the complement of the diagonals to the factor `i`. -/
 def diagonalComplementπ (U : SpacesEtale B S hS X) (n : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom) (i : Fin n) :
     diagonalComplement B S hS X U n hsep ⟶ U :=
-  diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n => U) i
+  diagonalComplementι B S hS X U n hsep ≫ Pi.π (fun _ : Fin n ↦ U) i
 
-/-- Each projection of the complement of the diagonals is a morphism over `X`: its composite
-with the structure morphism of `U` is the structure morphism of the complement. -/
+/-- The projection of the complement of the diagonals to the factor `i` is its inclusion in `Uⁿ`
+followed by the projection of `Uⁿ`. -/
+theorem hom_toSpaces_map_diagonalComplementπ (U : SpacesEtale B S hS X) (n : ℕ)
+    (hsep : IsSeparated B S hS U.obj.hom.hom) (i : Fin n) :
+    ((toSpaces B S hS X).map (diagonalComplementπ B S hS X U n hsep i)).hom =
+      ((toSpaces B S hS X).map (diagonalComplementι B S hS X U n hsep)).hom ≫
+        ((toSpaces B S hS X).map (Pi.π (fun _ : Fin n ↦ U) i)).hom :=
+  hom_toSpaces_map_comp B S hS X _ _
+
+/-- The projections of the complement of the diagonals are morphisms over `X`. -/
 theorem hom_toSpaces_map_diagonalComplementπ_comp (U : SpacesEtale B S hS X) (n : ℕ)
     (hsep : IsSeparated B S hS U.obj.hom.hom) (i : Fin n) :
     ((toSpaces B S hS X).map (diagonalComplementπ B S hS X U n hsep i)).hom ≫
@@ -136,10 +118,9 @@ theorem hom_toSpaces_map_diagonalComplementπ_comp (U : SpacesEtale B S hS X) (n
       (diagonalComplement B S hS X U n hsep).obj.hom.hom :=
   hom_toSpaces_map_comp_structure B S hS X (diagonalComplementπ B S hS X U n hsep i)
 
-/-! ### The chart as an object of the spaces-étale site -/
+/-! ### The case of a chart -/
 
-/-- An étale morphism from a representable presheaf, read as an object of the spaces-étale
-site of `X`. -/
+/-- An étale chart of `X`, as an object of the site of étale algebraic spaces over `X`. -/
 def chartObj (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c) :
     SpacesEtale B S hS X :=
   ⟨Over.mk (ObjectProperty.homMk (P := algebraicSpaceProperty B S hS)
@@ -153,18 +134,14 @@ variable (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S
     (e : yoneda.obj V ≅ (underlying B S hS X
       (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).obj)
 
-/-- The `i`-th projection `V ⟶ W` of the complement of the diagonals, as a morphism of the big
-fppf category over `S`. Here `V` is an object of the site presented with an identification `e`
-of the presheaf it represents with the complement of the diagonals in the `n`-fold self-product
-of the chart over `X`; the morphism is the `i`-th projection of that self-product, read through
-`e` and the full faithfulness of the Yoneda embedding. -/
+/-- The projection `V ⟶ W` to the factor `i`, for a scheme `V` that represents the complement of the
+diagonals. -/
 def diagonalComplementProj (i : Fin n) : V ⟶ W :=
   yoneda.preimage ((e.hom ≫ ((toSpaces B S hS X).map
       (diagonalComplementπ B S hS X (chartObj B S hS X W c hc) n hsep i)).hom :
     yoneda.obj V ⟶ yoneda.obj W))
 
-/-- The presheaf morphism underlying the `i`-th projection is the `i`-th projection of the
-self-product read through `e`. -/
+/-- The projection `V ⟶ W` is the projection of the complement of the diagonals. -/
 theorem yoneda_map_diagonalComplementProj (i : Fin n) :
     yoneda.map (diagonalComplementProj B S hS X W c hc hsep n V e i) =
       ((e.hom ≫ ((toSpaces B S hS X).map
@@ -172,32 +149,30 @@ theorem yoneda_map_diagonalComplementProj (i : Fin n) :
         yoneda.obj V ⟶ yoneda.obj W)) :=
   yoneda.map_preimage _
 
-/-- The composite of each projection of the complement of the diagonals with the chart is `e`
-followed by the structure morphism of the complement of the diagonals. -/
+/-- The projections followed by the chart are the morphism `V ⟶ X`. -/
 theorem yoneda_map_diagonalComplementProj_comp_chart (i : Fin n) :
     yoneda.map (diagonalComplementProj B S hS X W c hc hsep n V e i) ≫ c =
       e.hom ≫ (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep).obj.hom.hom := by
   rw [yoneda_map_diagonalComplementProj]
-  exact (Category.assoc _ _ _).trans (congrArg (fun k => e.hom ≫ k)
+  exact (Category.assoc _ _ _).trans (congrArg (fun k ↦ e.hom ≫ k)
     (hom_toSpaces_map_diagonalComplementπ_comp B S hS X
       (chartObj B S hS X W c hc) n hsep i))
 
-/-- The `n` projections of the complement of the diagonals agree over `X`. -/
+/-- The projections `V ⟶ W` agree over `X`. -/
 theorem yoneda_map_diagonalComplementProj_comp_chart_eq (i i' : Fin n) :
     yoneda.map (diagonalComplementProj B S hS X W c hc hsep n V e i) ≫ c =
       yoneda.map (diagonalComplementProj B S hS X W c hc hsep n V e i') ≫ c := by
   rw [yoneda_map_diagonalComplementProj_comp_chart,
     yoneda_map_diagonalComplementProj_comp_chart]
 
-/-- The morphism from `V` into the finite fibre power `AlgebraicGeometry.Space.overProdObj`
-over the base whose `i`-th component is the `i`-th projection followed by `j i`, given a family
-of morphisms `j` of the site from the chart into the factors. -/
+/-- The morphism from `V` to the fibre product of the `Y i` over `S` with the projections followed
+by `j i : W ⟶ Y i` as components. -/
 def diagonalComplementToOverProdObj (Y : Fin n → BigFppfOver B S hS) (j : ∀ i, W ⟶ Y i) :
     V ⟶ overProdObj B S hS Y :=
   overProdObjLift B S hS Y V
-    fun i => diagonalComplementProj B S hS X W c hc hsep n V e i ≫ j i
+    fun i ↦ diagonalComplementProj B S hS X W c hc hsep n V e i ≫ j i
 
-/-- The `i`-th component of the morphism into the finite fibre power over the base. -/
+/-- The components of `diagonalComplementToOverProdObj`. -/
 theorem diagonalComplementToOverProdObj_comp_π (Y : Fin n → BigFppfOver B S hS)
     (j : ∀ i, W ⟶ Y i) (i : Fin n) :
     diagonalComplementToOverProdObj B S hS X W c hc hsep n V e Y j ≫
@@ -205,8 +180,7 @@ theorem diagonalComplementToOverProdObj_comp_π (Y : Fin n → BigFppfOver B S h
       diagonalComplementProj B S hS X W c hc hsep n V e i ≫ j i :=
   overProdObjLift_comp_π B S hS Y V _ i
 
-/-- The inclusion of the complement of the diagonals into the self-product, precomposed with
-`e`, is an open immersion out of the presheaf represented by `V`. -/
+/-- The scheme `V` is open in the `n`-fold fibre product of `W` over `X`. -/
 theorem isOpenImmersion_diagonalComplementObjι :
     IsOpenImmersion B S hS (e.hom ≫ ((toSpaces B S hS X).map
       (diagonalComplementι B S hS X (chartObj B S hS X W c hc) n hsep)).hom) :=
@@ -214,8 +188,7 @@ theorem isOpenImmersion_diagonalComplementObjι :
     (isOpenImmersion_diagonalComplementι B S hS X (chartObj B S hS X W c hc) n hsep)
 
 include e in
-/-- If `X` is quasi-compact and the chart is a quasi-compact morphism, the underlying scheme of
-`V` is quasi-compact. -/
+/-- If `X` and the morphism `W ⟶ X` are quasi-compact, then `V` is quasi-compact. -/
 theorem compactSpace_of_iso_underlying_diagonalComplement
     (hXqc : IsQuasiCompactSpace B S hS X.obj) (hcqc : IsQuasiCompact B S hS c) :
     CompactSpace ((BigFppfOver.toScheme B S hS).obj V) :=

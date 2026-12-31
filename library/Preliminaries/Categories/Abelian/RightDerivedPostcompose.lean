@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Abelian/RightDerivedPostcompose.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,53 +14,8 @@ public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 /-!
 # Postcomposing a right derived functor with an exact functor
 
-Let `F : A ⥤ B` be an additive functor out of an abelian category with injective resolutions
-and let `E : B ⥤ B'` be an additive functor which preserves homology (for instance an exact
-functor).  This file constructs the natural isomorphism
-
-`(F ⋙ E).rightDerived n ≅ F.rightDerived n ⋙ E`
-
-of functors `A ⥤ B'`, together with the two intermediate comparisons it is built from.
-
-The objectwise form of this statement is folklore and appears in the Stacks formalization as
-`rightDerived_comp_iso_of_preservesHomology`; what is supplied here is the *natural* version,
-which is what is needed whenever the comparison has to be transported along a cocone — for
-instance when checking that a right derived functor commutes with a colimit.
-
-## Main definitions
-
-* `CategoryTheory.Functor.mapHomologicalComplexHomologyIso`: `E` commutes with the homology
-  functors on homological complexes.
-* `CategoryTheory.Functor.mapHomotopyCategoryHomologyIso`: the same on homotopy categories,
-  obtained by lifting the previous isomorphism through the quotient functor.
-* `CategoryTheory.Functor.rightDerivedCompIso`: the natural isomorphism
-  `(F ⋙ E).rightDerived n ≅ F.rightDerived n ⋙ E`.
-* `CategoryTheory.Functor.rightDerivedIsoOfNatIso`: a natural isomorphism of additive functors
-  induces one of their right derived functors.
-* `CategoryTheory.Functor.rightDerivedCompIsoOfPreservesLeftHomology`: the same comparison
-  under the weaker hypothesis that `E` preserve the left homology of the degree-`n` short
-  complexes of the chosen resolutions, which only holds on part of the source and is therefore
-  stated after restricting along a functor `P` onto the objects where it does.
-
-## Implementation notes
-
-`HomotopyCategory.homologyFunctor` and `HomotopyCategory.homologyFunctorFactors` are
-`irreducible` in Mathlib, so the homotopy-category comparison is assembled from
-`HomotopyCategory.homologyFunctorFactors` and `Functor.mapHomotopyCategoryFactors` rather
-than by unfolding; the lift through the quotient is `CategoryTheory.Quotient.natIsoLift`.
-
-At the level of homological complexes no work is needed beyond `ShortComplex`: the functors
-`E.mapHomologicalComplex c ⋙ HomologicalComplex.shortComplexFunctor B' c i` and
-`HomologicalComplex.shortComplexFunctor B c i ⋙ E.mapShortComplex` are definitionally equal,
-and `HomologicalComplex.homologyFunctorIso` is `Iso.refl`, so the whole comparison is
-`ShortComplex.homologyFunctorIso` whiskered on the left.
-
-`rightDerivedCompIsoOfPreservesLeftHomology` cannot be assembled that way: with homology
-preserved only at the short complexes of the chosen resolutions there is no comparison of the
-homology functors to whisker, so it is built component by component out of
-`ShortComplex.mapHomologyIso`, with `ShortComplex.mapHomologyIso_inv_naturality` for the
-naturality square. The two right derived functors are unfolded to the homology of the image of
-the chosen resolution, which is where those components live.
+For additive functors `F : A ⥤ B` and `E : B ⥤ B'` such that `E` preserves homology,
+`(F ⋙ E).rightDerived n ≅ F.rightDerived n ⋙ E` naturally.
 -/
 
 @[expose] public noncomputable section
@@ -71,12 +27,7 @@ namespace CategoryTheory.Functor
 variable {A : Type*} [Category* A] [Abelian A] [HasInjectiveResolutions A]
   {B : Type*} [Category* B] [Abelian B] {B' : Type*} [Category* B'] [Abelian B']
 
-/-- A functor preserving homology commutes with the homology functors on homological
-complexes: `E.mapHomologicalComplex c ⋙ homologyFunctor B' c i ≅ homologyFunctor B c i ⋙ E`.
-
-Both sides are, definitionally, `HomologicalComplex.shortComplexFunctor` followed by a
-comparison of short-complex homology, so this is `ShortComplex.homologyFunctorIso E`
-whiskered on the left. -/
+/-- A functor preserving homology commutes with the homology functors on homological complexes. -/
 def mapHomologicalComplexHomologyIso (E : B ⥤ B') [E.Additive] [E.PreservesHomology]
     {ι : Type*} (c : ComplexShape ι) (i : ι) :
     E.mapHomologicalComplex c ⋙ HomologicalComplex.homologyFunctor B' c i ≅
@@ -84,9 +35,7 @@ def mapHomologicalComplexHomologyIso (E : B ⥤ B') [E.Additive] [E.PreservesHom
   Functor.isoWhiskerLeft (HomologicalComplex.shortComplexFunctor B c i)
     (ShortComplex.homologyFunctorIso E)
 
-/-- A functor preserving homology commutes with the homology functors on homotopy
-categories.  The isomorphism is lifted through the quotient functor from
-`mapHomologicalComplexHomologyIso`. -/
+/-- A functor preserving homology commutes with the homology functors on homotopy categories. -/
 def mapHomotopyCategoryHomologyIso (E : B ⥤ B') [E.Additive] [E.PreservesHomology]
     {ι : Type*} (c : ComplexShape ι) (i : ι) :
     E.mapHomotopyCategory c ⋙ HomotopyCategory.homologyFunctor B' c i ≅
@@ -99,13 +48,8 @@ def mapHomotopyCategoryHomologyIso (E : B ⥤ B') [E.Additive] [E.PreservesHomol
       mapHomologicalComplexHomologyIso E c i ≪≫
       (Functor.isoWhiskerRight (HomotopyCategory.homologyFunctorFactors B c i) E).symm)
 
-/-- **An exact functor may be pulled out of a right derived functor.**  If `E` is additive and
-preserves homology then `(F ⋙ E).rightDerived n ≅ F.rightDerived n ⋙ E`, naturally in the
-object of `A`.
-
-Both right derived functors are the chosen injective resolution followed by a functor on
-homotopy categories and then homology; the comparison is `Functor.mapHomotopyCategoryCompIso`
-followed by `mapHomotopyCategoryHomologyIso`. -/
+/-- If `E` is additive and preserves homology, then `(F ⋙ E).rightDerived n ≅ F.rightDerived n ⋙ E`.
+-/
 def rightDerivedCompIso (F : A ⥤ B) [F.Additive] (E : B ⥤ B') [E.Additive]
     [E.PreservesHomology] (n : ℕ) :
     (F ⋙ E).rightDerived n ≅ F.rightDerived n ⋙ E :=
@@ -122,16 +66,9 @@ def rightDerivedIsoOfNatIso {F G : A ⥤ B} [F.Additive] [G.Additive] (e : F ≅
   hom_inv_id := by rw [← NatTrans.rightDerived_comp, e.hom_inv_id, NatTrans.rightDerived_id]
   inv_hom_id := by rw [← NatTrans.rightDerived_comp, e.inv_hom_id, NatTrans.rightDerived_id]
 
-/-- **An exact functor may be pulled out of a right derived functor wherever it is exact on
-the resolution used.**  For `P : D ⥤ A` and additive `F : A ⥤ B`, `E : B ⥤ B'`, if `E`
-preserves the left homology of the degree-`n` short complex of `F` applied to the chosen
-injective resolution of `P.obj X` for every `X : D`, then
-`P ⋙ F.rightDerived n ⋙ E ≅ P ⋙ (F ⋙ E).rightDerived n`.
-
-This is the form of `rightDerivedCompIso` available when `E` is exact only on the objects
-reached by `P`; the degree-`n` right derived functor of `F` at `P.obj X` is the degree-`n`
-homology of `F` applied to that resolution, so preserving its left homology is all that the
-comparison uses. -/
+/-- For `P : D ⥤ A` and additive `F : A ⥤ B`, `E : B ⥤ B'`, if `E` preserves the left homology of
+the degree-`n` short complex of `F` applied to the chosen injective resolution of `P.obj X` for
+every `X : D`, then `P ⋙ F.rightDerived n ⋙ E ≅ P ⋙ (F ⋙ E).rightDerived n`. -/
 def rightDerivedCompIsoOfPreservesLeftHomology {D : Type*} [Category* D] (P : D ⥤ A)
     (F : A ⥤ B) [F.Additive] (E : B ⥤ B') [E.Additive] (n : ℕ)
     (hE : ∀ X : D, E.PreservesLeftHomologyOf

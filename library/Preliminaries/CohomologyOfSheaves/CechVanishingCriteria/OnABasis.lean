@@ -2,92 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechVanishingCriteria/OnABasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
-public import Mathlib.Topology.Sheaves.Flasque
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.SitesAndSheaves.CechComplex
-public import Preliminaries.CohomologyOfSheaves.CechVanishingCriteria.OnABasisDegreeOne
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueCechVanishing
+public import Preliminaries.CohomologyOfSheaves.Locality.CohomologyVanishesLocally
+public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Vanishing of cohomology from Čech vanishing on a basis
 
-Let `B` be a basis of open subsets of a space.  Stacks Tag 01EW asserts that if a cofinal
-collection of covers by members of `B`, whose finite intersections also belong to `B`, has
-vanishing positive-degree Čech cohomology, then higher sheaf cohomology vanishes on every member
-of `B`.  `DCAG.Ch20.Sec11.Tag01EW` proves this modulo one hypothesis, the degree-one Čech
-vanishing for the objects of cocycles `Zᵐ = ker(Iᵐ → Iᵐ⁺¹)` of an injective resolution of the
-coefficients; this file discharges that hypothesis and proves the tag.
+[Stacks, Tag 01EW]: if a cofinal collection of covers by members of a basis `B`, with finite
+intersections in `B`, has vanishing positive Čech cohomology, then the higher cohomology vanishes on
+every member of `B`.  The coefficients are an abelian category with enough injectives and an exact
+functor `T` to the abelian sheaves on `X` which takes injective objects to Čech acyclic sheaves.
 
-The hypothesis is *not* provable on its own: for `Zᵐ` with `m > 0` it needs the vanishing of
-`Hᵐ` on the members of `B`, which is the conclusion of the tag in degree `m`.  The two are
-therefore proved together, by induction on the degree: `isZero_Hobj_of_le` proves the tag up to
-degree `n`, and its inductive step feeds the vanishing in degrees `≤ n` to the staircase
-`cechSurjKer_of_le`, which produces the degree-one Čech vanishing for `Zⁿ`.
-
-As in `DCAG.Ch20.Sec11.Tag01EW` the coefficients are generic: an abelian category `𝒜`
-with enough injectives together with an exact functor `T` to the abelian sheaves on `X`.  Only
-one further property of `T` is needed, `CechAcyclicInjectives T`: the sheaf underlying an
-injective coefficient object has vanishing positive-degree Čech cohomology.  For sheaves of
-modules this holds by Stacks 01EA followed by Stacks 09SZ, which is
-`cechAcyclicInjectives_toSheaf`, and the resulting module-valued tag is
-`isZero_hgroup_of_cech_isZero_on_basis`.  For abelian sheaves `T = 𝟭` and the acyclicity is
-Stacks 09SZ directly; see `DCAG.Ch20.Sec11.Tag01EWAbelian`.
+The proof is by induction on the degree: the vanishing in degrees `≤ n` gives the vanishing of the
+first Čech cohomology of the `n`-cocycles of an injective resolution, and this gives degree `n + 1`.
 
 ## Main definitions
 
-* `Cochain Y P q` is a degree-`q` Čech cochain of the presheaf `P` of abelian groups for the
-  family `Y` of open subsets; `comp` takes its components, `mk` builds a cochain from prescribed
-  components and `dd` is the Čech differential.  `CechSurj Y P q` says that every Čech cocycle of
-  degree `q + 1` is a Čech coboundary, the element form of the vanishing of Čech cohomology.
-* `uliftFamily Y` is the family `Y` reindexed by a universe-lifted copy of its index type, and
-  `cochainDown`, `cochainUp` are the induced identifications of cochains.
-* `CechAcyclicInjectives T` is the one property of the coefficients used here beyond the
-  exactness of `T`: injective objects have Čech-acyclic underlying sheaves.
-* `secCochain T Y g` applies a morphism of coefficients to each component of a cochain.
-* `CechSurjKer T Y dA q` is `CechSurj` for the kernel of `dA`, phrased for cochains with values
-  in the source of `dA` all of whose components are killed by `dA`.
+* `Cochain Y P q`, `comp`, `mk`, `dd`: Čech cochains of the presheaf `P` for the family `Y`, their
+  components and their differential.
+* `CechSurj Y P q`: every Čech cocycle of degree `q + 1` is a coboundary.
+* `uliftFamily Y`: the family `Y` indexed by a type in a larger universe, with `cochainDown` and
+  `cochainUp` on cochains.
+* `CechAcyclicInjectives T`: the sheaves underlying injective objects are Čech acyclic.
+* `secCochain T Y g`: the map on cochains given by a morphism of coefficients.
+* `CechSurjKer T Y dA q`: `CechSurj` for the kernel of `dA`.
 
 ## Main results
 
-* `cechSurj_of_injective` is the Čech acyclicity of an injective sheaf of modules: it is flasque
-  by Tag 01EA, so Tag 09SZ applies to it; `cechAcyclicInjectives_toSheaf` packages it.
-* `cechSurjKer_of_cechSurj` and `cechSurj_of_cechSurjKer` identify `CechSurj` for a kernel with
-  `CechSurjKer`, in both directions.
-* `exists_sec_eq_d_of_isZero` is the local lifting through the resolution: where `Hᵐ⁺¹(V, F)`
-  vanishes, a section of `Iᵐ⁺¹` over `V` killed by the differential is a differential.
-* `cechSurjKer_succ` is the staircase step and `cechSurjKer_of_le` the staircase.
-* `isZero_Hobj_of_cech_isZero_on_basis` is Stacks Tag 01EW for an arbitrary category of
-  coefficients, and `isZero_hgroup_of_cech_isZero_on_basis` is its case of sheaves of modules,
-  which carries the tag.
-
-## Implementation notes
-
-Two universe constraints shape the file.  Tag 09SZ is stated for a family whose index type lives
-in the universe of the coefficients, while the covers here are indexed by a type in the universe
-of the space; the Čech cochain calculus is therefore set up for an index type in an arbitrary
-universe — which `DCAG.Cohomology.Basis.cechMk` is not — and the family is reindexed along
-`ULift` before Tag 09SZ is applied, which changes nothing because the intersection selected by a
-tuple of lifted indices is literally the intersection selected by the underlying tuple.
-
-The degree-`q` term of the Čech complex depends on the instance witnessing that the category of
-abelian groups has products indexed by the index type of the family.  The family and the
-coefficients are therefore explicit arguments of every operation on cochains: left implicit, that
-instance gets resolved from an expected type before the index universe is known, which resolves
-it at the wrong universe and leaves two definitionally equal types that no reasonable amount of
-unfolding will identify.
-
-Cochains with values in the object of `m`-cocycles are handled as cochains with values in `Iᵐ`
-all of whose components are killed by the differential, rather than as cochains with values in
-`HomologicalComplex.cycles`; the two are identified once, at the end, by
-`cechSurj_of_cechSurjKer`.  This keeps the staircase free of the comparison maps between the
-cocycle objects and makes the lifting step the plain exactness of the complex of sections.
+* `cechAcyclicInjectives_toSheaf`: injective sheaves of modules are Čech acyclic.
+* `exists_sec_eq_d_of_isZero`: where `Hᵐ⁺¹(V, F)` vanishes, a section of `Iᵐ⁺¹` over `V` killed by
+  the differential is a differential.
+* `cechSurjKer_succ`, `cechSurjKer_of_le`: Čech vanishing for the cocycles, by induction.
+* `isZero_Hobj_of_cech_isZero_on_basis`: Tag 01EW for these coefficients;
+  `isZero_hgroup_of_cech_isZero_on_basis`: for sheaves of modules.
 
 ## References
 
@@ -100,42 +55,15 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open DCAG.CategoryTheory.CechComplex
 open DCAG.Cohomology.Basis
 
--- `res_add` is simp from here, exactly as it was when this file declared it: the lemma itself now
--- lives in `OnABasisDegreeOne` alongside `res_id`/`res_sub`, but marking it simp there would widen
--- the attribute from this file's importers to all 3089 importers of that module.
-attribute [simp] DCAG.Cohomology.Basis.res_add
-
 universe u₂ v₂ t w v u
 
 namespace DCAG.Cohomology.BasisCycles
 
 noncomputable section
 
--- Mathlib v4.35.0: instance search for `HasProducts.{u} AddCommGrpCat.{max u w}` times out in
--- this file's environment; supply it directly from `AddCommGrpCat.hasLimitsOfShape`.
-local instance hasProductsAddCommGrpCat : HasProducts.{u} AddCommGrpCat.{max u w} :=
-  fun _ => AddCommGrpCat.hasLimitsOfShape
+attribute [local instance] hasProductsAddCommGrpCat
 
-/-! ### Restriction of sections
-
-The additivity of restriction, in the forms needed below;
-`DCAG.Ch20.Sec11.Tag01EW` has the others. -/
-
-/-! ### Čech cochains, componentwise
-
-The componentwise calculus of Čech cochains, in the form used throughout this file: the index
-type of the family is allowed to live in a universe unrelated to that of the space and to that
-of the coefficients, which `DCAG.Cohomology.Basis.cechMk` does not allow and which the
-reindexing along `ULift` below needs. -/
-
-/-- Vanishing of a homology group of a complex of abelian groups, in element form. -/
-private theorem isZero_homology_succ_iff {C : CochainComplex AddCommGrpCat.{v} ℕ} (m : ℕ) :
-    IsZero (C.homology (m + 1)) ↔ ∀ z : ToType (C.X (m + 1)), C.d (m + 1) (m + 2) z = 0 →
-      ∃ y : ToType (C.X m), C.d m (m + 1) y = z := by
-  rw [← HomologicalComplex.exactAt_iff_isZero_homology,
-    HomologicalComplex.exactAt_iff' _ m (m + 1) (m + 2) (by simp)
-      (by simp [CochainComplex.next]), ShortComplex.ab_exact_iff]
-  rfl
+/-! ### Čech cochains, componentwise -/
 
 section Cochains
 
@@ -145,12 +73,6 @@ variable {X : Type u} [TopologicalSpace X] {κ : Type t} (Y : κ → Opens X)
 /-- A degree-`q` Čech cochain of the presheaf `P` for the family `Y`. -/
 abbrev Cochain (q : ℕ) : Type v := ToType (((cechComplexFunctor Y).obj P).X q)
 
-omit [HasProducts.{t} AddCommGrpCat.{v}] in
-/-- Reindexing a tuple enlarges the intersection it selects. -/
-theorem inter_le_inter {m m' : ℕ} (x : Fin m → κ) (h : Fin m' → Fin m) :
-    inter Y x ≤ inter Y (x ∘ h) :=
-  leOfHom (interMap Y x h)
-
 /-- The component of a Čech cochain at a tuple: a section of `P` over the intersection the
 tuple selects. -/
 def comp {q : ℕ} (s : Cochain Y P q) (y : Fin (q + 1) → κ) :
@@ -159,7 +81,7 @@ def comp {q : ℕ} (s : Cochain Y P q) (y : Fin (q + 1) → κ) :
 
 /-- The Čech cochain with prescribed components. -/
 def mk {q : ℕ} (f : ∀ y : Fin (q + 1) → κ, ToType (P.obj (op (inter Y y)))) : Cochain Y P q :=
-  ConcreteCategory.hom (lift Y P fun y => ofElt (f y)) (ULift.up 1)
+  ConcreteCategory.hom (lift Y P fun y ↦ ofElt (f y)) (ULift.up 1)
 
 /-- The components of `mk` are the prescribed sections. -/
 @[simp]
@@ -177,7 +99,7 @@ theorem res_comp_congr {q : ℕ} (s : Cochain Y P q) {y y' : Fin (q + 1) → κ}
 /-- A Čech cochain is determined by its components. -/
 theorem cochain_ext {q : ℕ} (s t : Cochain Y P q) (h : ∀ y, comp Y P s y = comp Y P t y) :
     s = t :=
-  eq_of_ofElt (DCAG.CategoryTheory.CechComplex.hom_ext Y P fun y => by
+  eq_of_ofElt (DCAG.CategoryTheory.CechComplex.hom_ext Y P fun y ↦ by
     rw [ofElt_comp, ofElt_comp]
     exact congrArg ofElt (h y))
 
@@ -199,9 +121,9 @@ def dd {q : ℕ} (s : Cochain Y P q) : Cochain Y P (q + 1) :=
 the components along the face maps of the tuple. -/
 theorem comp_dd {q : ℕ} (s : Cochain Y P q) (x : Fin (q + 2) → κ) :
     comp Y P (dd Y P s) x = ∑ a : Fin (q + 2), (-1 : ℤ) ^ (a : ℕ) •
-      res P (inter_le_inter Y x a.succAbove) (comp Y P s (x ∘ a.succAbove)) := by
+      res P (FlasqueCech.inter_le_inter Y x a.succAbove) (comp Y P s (x ∘ a.succAbove)) := by
   rw [dd, comp, ← ConcreteCategory.comp_apply, d_comp_π, hom_sum_apply]
-  exact Finset.sum_congr rfl fun a _ => rfl
+  exact Finset.sum_congr rfl fun a _ ↦ rfl
 
 /-- The Čech differential commutes with subtraction. -/
 @[simp]
@@ -211,7 +133,7 @@ theorem dd_sub {q : ℕ} (s t : Cochain Y P q) : dd Y P (s - t) = dd Y P s - dd 
 /-- The Čech differential squares to zero. -/
 theorem dd_dd {q : ℕ} (s : Cochain Y P q) : dd Y P (dd Y P s) = 0 := by
   rw [dd, dd, ← ConcreteCategory.comp_apply, HomologicalComplex.d_comp_d]
-  rfl
+  exact AddMonoidHom.zero_apply _
 
 /-- `CechSurj Y P q` says that every Čech cocycle of degree `q + 1` is a Čech coboundary; it is
 the element form of the vanishing of the degree-`q + 1` Čech cohomology, see
@@ -224,16 +146,11 @@ every Čech cocycle of degree `q + 1` is a Čech coboundary. -/
 theorem cechSurj_iff_isZero_homology (q : ℕ) :
     CechSurj Y P q ↔ IsZero (((cechComplexFunctor Y).obj P).homology (q + 1)) := by
   rw [isZero_homology_succ_iff]
-  rfl
+  exact Iff.rfl
 
 end Cochains
 
-/-! ### Reindexing the family along `ULift`
-
-Tag 09SZ is stated for a family whose index type lives in the universe of the coefficients.
-The families of interest here are indexed by a type in the universe of the space, so they must
-first be reindexed along `ULift`; this changes nothing, because the intersection selected by a
-tuple of lifted indices is *literally* the intersection selected by the underlying tuple. -/
+/-! ### Reindexing the family along `ULift` -/
 
 section ULiftFamily
 
@@ -241,32 +158,32 @@ variable {X : Type u} [TopologicalSpace X] {κ : Type u} (Y : κ → Opens X)
   (P : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{max u w})
 
 /-- The family `Y` reindexed by a universe-lifted copy of its index type. -/
-def uliftFamily : ULift.{w} κ → Opens X := fun i => Y i.down
+def uliftFamily : ULift.{w} κ → Opens X := fun i ↦ Y i.down
 
 /-- The intersection selected by a tuple is contained in the one selected by the tuple of
 lifted indices; in fact the two are equal. -/
 theorem inter_le_uliftFamily {m : ℕ} (y : Fin m → κ) :
-    inter Y y ≤ inter (uliftFamily Y : ULift.{w} κ → Opens X) fun a => ULift.up (y a) :=
-  leOfHom (interLift (uliftFamily Y : ULift.{w} κ → Opens X) fun a => interπ Y y a)
+    inter Y y ≤ inter (uliftFamily Y : ULift.{w} κ → Opens X) fun a ↦ ULift.up (y a) :=
+  leOfHom (interLift (uliftFamily Y : ULift.{w} κ → Opens X) fun a ↦ interπ Y y a)
 
 /-- The intersection selected by a tuple of lifted indices is contained in the one selected by
 the underlying tuple; in fact the two are equal. -/
 theorem uliftFamily_inter_le {m : ℕ} (x : Fin m → ULift.{w} κ) :
-    inter (uliftFamily Y : ULift.{w} κ → Opens X) x ≤ inter Y fun a => (x a).down :=
-  leOfHom (interLift Y fun a => interπ (uliftFamily Y : ULift.{w} κ → Opens X) x a)
+    inter (uliftFamily Y : ULift.{w} κ → Opens X) x ≤ inter Y fun a ↦ (x a).down :=
+  leOfHom (interLift Y fun a ↦ interπ (uliftFamily Y : ULift.{w} κ → Opens X) x a)
 
 /-- The components of a Čech cochain, read as components of a cochain for the reindexed
 family. -/
 def cochainDownComp {q : ℕ} (s : Cochain Y P q) (x : Fin (q + 1) → ULift.{w} κ) :
     ToType (P.obj (op (inter (uliftFamily Y : ULift.{w} κ → Opens X) x))) :=
-  res P (uliftFamily_inter_le Y x) (comp Y P s fun a => (x a).down)
+  res P (uliftFamily_inter_le Y x) (comp Y P s fun a ↦ (x a).down)
 
 /-- The components of a Čech cochain for the reindexed family, read as components of a cochain
 for the family. -/
 def cochainUpComp {q : ℕ} (s : Cochain (uliftFamily Y : ULift.{w} κ → Opens X) P q)
     (y : Fin (q + 1) → κ) : ToType (P.obj (op (inter Y y))) :=
   res P (inter_le_uliftFamily Y y)
-    (comp (uliftFamily Y : ULift.{w} κ → Opens X) P s fun a => ULift.up (y a))
+    (comp (uliftFamily Y : ULift.{w} κ → Opens X) P s fun a ↦ ULift.up (y a))
 
 /-- A Čech cochain for the family, read as a Čech cochain for the reindexed family. -/
 def cochainDown {q : ℕ} (s : Cochain Y P q) :
@@ -282,7 +199,7 @@ def cochainUp {q : ℕ} (s : Cochain (uliftFamily Y : ULift.{w} κ → Opens X) 
 @[simp]
 theorem comp_cochainDown {q : ℕ} (s : Cochain Y P q) (x : Fin (q + 1) → ULift.{w} κ) :
     comp (uliftFamily Y : ULift.{w} κ → Opens X) P (cochainDown Y P s) x
-      = res P (uliftFamily_inter_le Y x) (comp Y P s fun a => (x a).down) :=
+      = res P (uliftFamily_inter_le Y x) (comp Y P s fun a ↦ (x a).down) :=
   comp_mk (uliftFamily Y : ULift.{w} κ → Opens X) P (cochainDownComp Y P s) x
 
 /-- The components of the cochain reindexed back. -/
@@ -290,21 +207,21 @@ theorem comp_cochainDown {q : ℕ} (s : Cochain Y P q) (x : Fin (q + 1) → ULif
 theorem comp_cochainUp {q : ℕ} (s : Cochain (uliftFamily Y : ULift.{w} κ → Opens X) P q)
     (y : Fin (q + 1) → κ) :
     comp Y P (cochainUp Y P s) y = res P (inter_le_uliftFamily Y y)
-      (comp (uliftFamily Y : ULift.{w} κ → Opens X) P s fun a => ULift.up (y a)) :=
+      (comp (uliftFamily Y : ULift.{w} κ → Opens X) P s fun a ↦ ULift.up (y a)) :=
   comp_mk Y P (cochainUpComp Y P s) y
 
 /-- Reindexing kills the zero cochain. -/
 theorem cochainDown_zero {q : ℕ} : cochainDown Y P (0 : Cochain Y P q) = 0 := by
-  refine cochain_ext (uliftFamily Y : ULift.{w} κ → Opens X) P _ _ fun x => ?_
+  refine cochain_ext (uliftFamily Y : ULift.{w} κ → Opens X) P _ _ fun x ↦ ?_
   rw [comp_cochainDown, comp_zero, comp_zero, res_zero]
 
 /-- Reindexing commutes with the Čech differential. -/
 theorem dd_cochainDown {q : ℕ} (s : Cochain Y P q) :
     dd (uliftFamily Y : ULift.{w} κ → Opens X) P (cochainDown Y P s)
       = cochainDown Y P (dd Y P s) := by
-  refine cochain_ext (uliftFamily Y : ULift.{w} κ → Opens X) P _ _ fun x => ?_
+  refine cochain_ext (uliftFamily Y : ULift.{w} κ → Opens X) P _ _ fun x ↦ ?_
   rw [comp_dd, comp_cochainDown, comp_dd, res_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [comp_cochainDown, res_res, res_zsmul, res_res]
   exact congrArg _ (res_comp_congr Y P s rfl _ _)
 
@@ -312,9 +229,9 @@ theorem dd_cochainDown {q : ℕ} (s : Cochain Y P q) :
 theorem dd_cochainUp {q : ℕ} (s : Cochain (uliftFamily Y : ULift.{w} κ → Opens X) P q) :
     dd Y P (cochainUp Y P s)
       = cochainUp Y P (dd (uliftFamily Y : ULift.{w} κ → Opens X) P s) := by
-  refine cochain_ext Y P _ _ fun y => ?_
+  refine cochain_ext Y P _ _ fun y ↦ ?_
   rw [comp_dd, comp_cochainUp, comp_dd, res_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [comp_cochainUp, res_res, res_zsmul, res_res]
   exact congrArg _ (res_comp_congr (uliftFamily Y : ULift.{w} κ → Opens X) P s rfl _ _)
 
@@ -322,7 +239,7 @@ theorem dd_cochainUp {q : ℕ} (s : Cochain (uliftFamily Y : ULift.{w} κ → Op
 theorem cochainUp_cochainDown {q : ℕ} (s : Cochain Y P q) :
     cochainUp Y P (cochainDown Y P s : Cochain (uliftFamily Y : ULift.{w} κ → Opens X) P q)
       = s := by
-  refine cochain_ext Y P _ _ fun y => ?_
+  refine cochain_ext Y P _ _ fun y ↦ ?_
   rw [comp_cochainUp, comp_cochainDown, res_res,
     res_comp_congr Y P s rfl _ (le_refl (inter Y y)), res_id]
 
@@ -335,14 +252,7 @@ theorem cechSurj_of_uliftFamily (q : ℕ)
 
 end ULiftFamily
 
-/-! ### Čech acyclicity of the injective objects
-
-Beyond the exactness of the coefficient functor `T` (see `DCAG.Ch20.Sec11.Tag01EW`) the
-proof of Tag 01EW uses exactly one property of the coefficients: the abelian sheaf underlying an
-injective coefficient object has vanishing positive-degree Čech cohomology, for every family of
-open subsets.  For sheaves of modules that is Stacks 01EA followed by Stacks 09SZ, proved here;
-for abelian sheaves it is
-`DCAG.Cohomology.AbelianVanishing.isZero_cechComplex_homology_of_injective`. -/
+/-! ### Čech acyclicity of the injective objects -/
 
 section Flasque
 
@@ -359,7 +269,7 @@ def CechAcyclicInjectives {𝒜 : Type u₂} [Category.{v₂} 𝒜]
 variable (R : Sheaf (Opens.grothendieckTopology X) RingCat.{v})
 
 /-- The sheaf of abelian groups underlying a sheaf of modules, read as a sheaf on the bundled
-topological space, which is the form Tag 09SZ is stated for. -/
+topological space. -/
 def topSheaf (A : SheafOfModules.{max u w} R) :
     TopCat.Sheaf AddCommGrpCat.{max u w} (TopCat.of X) :=
   (SheafOfModules.toSheaf R).obj A
@@ -388,7 +298,7 @@ theorem cechSurj_of_injective {κ : Type u} (Y : κ → Opens X) (A : SheafOfMod
 /-- **Sheaves of modules are admissible coefficients for Tag 01EW**: the sheaf of abelian groups
 underlying an injective sheaf of modules is Čech-acyclic in positive degrees. -/
 theorem cechAcyclicInjectives_toSheaf :
-    CechAcyclicInjectives (SheafOfModules.toSheaf.{max u w} R) := fun A hA _ Y q =>
+    CechAcyclicInjectives (SheafOfModules.toSheaf.{max u w} R) := fun A hA _ Y q ↦
   have := hA
   cechSurj_of_injective R Y A q
 
@@ -411,7 +321,7 @@ variable {κ : Type u} (Y : κ → Opens X) {A A' : 𝒜} (g : A ⟶ A')
 
 /-- The Čech cochain obtained by applying a morphism of coefficients to each component. -/
 def secCochain {q : ℕ} (s : Cochain Y (abPresheaf T A) q) : Cochain Y (abPresheaf T A') q :=
-  mk Y (abPresheaf T A') fun y => sec T g (inter Y y) (comp Y (abPresheaf T A) s y)
+  mk Y (abPresheaf T A') fun y ↦ sec T g (inter Y y) (comp Y (abPresheaf T A) s y)
 
 /-- The components of `secCochain`. -/
 @[simp]
@@ -424,15 +334,15 @@ theorem comp_secCochain {q : ℕ} (s : Cochain Y (abPresheaf T A) q) (y : Fin (q
 theorem dd_secCochain {q : ℕ} (s : Cochain Y (abPresheaf T A) q) :
     dd Y (abPresheaf T A') (secCochain T Y g s)
       = secCochain T Y g (dd Y (abPresheaf T A) s) := by
-  refine cochain_ext Y (abPresheaf T A') _ _ fun x => ?_
+  refine cochain_ext Y (abPresheaf T A') _ _ fun x ↦ ?_
   rw [comp_dd, comp_secCochain, comp_dd, sec_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [comp_secCochain, res_sec, sec_zsmul]
 
 /-- Applying a morphism of coefficients kills the zero cochain. -/
 @[simp]
 theorem secCochain_zero {q : ℕ} : secCochain T Y g (0 : Cochain Y (abPresheaf T A) q) = 0 := by
-  refine cochain_ext Y (abPresheaf T A') _ _ fun y => ?_
+  refine cochain_ext Y (abPresheaf T A') _ _ fun y ↦ ?_
   rw [comp_secCochain, comp_zero, comp_zero, sec_zero]
 
 /-- A cochain all of whose components are killed by a morphism of coefficients is killed
@@ -440,26 +350,18 @@ by it. -/
 theorem secCochain_eq_zero {q : ℕ} (s : Cochain Y (abPresheaf T A) q)
     (hs : ∀ y, sec T g (inter Y y) (comp Y (abPresheaf T A) s y) = 0) :
     secCochain T Y g s = 0 := by
-  refine cochain_ext Y (abPresheaf T A') _ _ fun y => ?_
+  refine cochain_ext Y (abPresheaf T A') _ _ fun y ↦ ?_
   rw [comp_secCochain, comp_zero, hs]
 
 /-- Applying a morphism of coefficients commutes with subtraction. -/
 theorem secCochain_sub {q : ℕ} (s t : Cochain Y (abPresheaf T A) q) :
     secCochain T Y g (s - t) = secCochain T Y g s - secCochain T Y g t := by
-  refine cochain_ext Y (abPresheaf T A') _ _ fun y => ?_
+  refine cochain_ext Y (abPresheaf T A') _ _ fun y ↦ ?_
   rw [comp_secCochain, comp_sub, comp_sub, comp_secCochain, comp_secCochain, sec_sub]
 
 end SecCochain
 
-/-! ### The staircase
-
-The classical dimension-shifting argument for Tag 01EW.  Fix an injective resolution `I` of `F`
-and write `Zᵐ = ker(Iᵐ → Iᵐ⁺¹)` for its objects of cocycles.  A Čech cochain with values in
-`Zᵐ` is handled as a Čech cochain with values in `Iᵐ` all of whose components are killed by the
-differential; `CechSurjKer` is the vanishing statement in that form.  The step from `Zᵐ` to
-`Zᵐ⁺¹` lifts a cocycle with values in `Zᵐ⁺¹` through `Iᵐ`, which is possible over the
-intersections occurring in the Čech complex because `Hᵐ⁺¹` vanishes there, corrects the lift by
-a cochain with values in `Zᵐ`, and descends using the Čech acyclicity of `Iᵐ`. -/
+/-! ### Čech cochains with values in the cocycles of an injective resolution -/
 
 section Staircase
 
@@ -497,7 +399,7 @@ include hzero hker in
 /-- A cochain with values in a kernel is determined by its image. -/
 theorem secCochain_injective {q : ℕ} (s t : Cochain Y (abPresheaf T G) q)
     (h : secCochain T Y ιG s = secCochain T Y ιG t) : s = t := by
-  refine cochain_ext Y (abPresheaf T G) _ _ fun y => ?_
+  refine cochain_ext Y (abPresheaf T G) _ _ fun y ↦ ?_
   refine injective_sec_of_isLimit T ιG hzero hker (inter Y y) ?_
   rw [← comp_secCochain T Y ιG s y, ← comp_secCochain T Y ιG t y, h]
 
@@ -507,9 +409,9 @@ kernel. -/
 theorem exists_secCochain_eq {q : ℕ} (s : Cochain Y (abPresheaf T A) q)
     (hs : ∀ y, sec T dA (inter Y y) (comp Y (abPresheaf T A) s y) = 0) :
     ∃ c : Cochain Y (abPresheaf T G) q, secCochain T Y ιG c = s := by
-  choose c hc using fun y : Fin (q + 1) → κ =>
+  choose c hc using fun y : Fin (q + 1) → κ ↦
     exists_sec_eq_of_isLimit T ιG hzero hker (inter Y y) _ (hs y)
-  refine ⟨mk Y (abPresheaf T G) c, cochain_ext Y (abPresheaf T A) _ _ fun y => ?_⟩
+  refine ⟨mk Y (abPresheaf T G) c, cochain_ext Y (abPresheaf T A) _ _ fun y ↦ ?_⟩
   rw [comp_secCochain, comp_mk, hc]
 
 include ιG hzero hker in
@@ -545,9 +447,7 @@ omit [PreservesFiniteLimits T] [PreservesFiniteColimits T]
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u w}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u w}] in
 /-- **Lifting through the resolution.** If `Hᵐ⁺¹(V, F)` vanishes, then a section of `Iᵐ⁺¹` over
-`V` killed by the next differential is the image under the differential of a section of `Iᵐ`:
-the complex of sections of the resolution over `V` computes `H⁎(V, F)`, so it is exact in
-degree `m + 1`. -/
+`V` killed by the next differential is the image under the differential of a section of `Iᵐ`. -/
 theorem exists_sec_eq_d_of_isZero {F : 𝒜} (I : InjectiveResolution F)
     (V : Opens X) (m : ℕ) (hV : IsZero (Hobj T V (m + 1) F))
     (z : ToType ((abPresheaf T (I.cocomplex.X (m + 1))).obj (op V)))
@@ -561,24 +461,22 @@ theorem exists_sec_eq_d_of_isZero {F : 𝒜} (I : InjectiveResolution F)
 omit [PreservesFiniteLimits T] [PreservesFiniteColimits T]
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u w}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u w}] in
-/-- **The staircase step.** Assume that `Hᵐ⁺¹(V, F)` vanishes over every intersection `V` of
-members of the family, and that every Čech cocycle of degree `q + 2` with values in the object of
-`m`-cocycles of `I` is a coboundary there.  Then every Čech cocycle of degree `q + 1` with values
-in the `m + 1`-cocycles is a coboundary: lift it componentwise through `Iᵐ`, correct the
-lift by a cochain with values in the `m`-cocycles so that it becomes a Čech cocycle, and write
-that cocycle as a coboundary using the Čech acyclicity of the injective object `Iᵐ`. -/
+/-- **The inductive step.** Assume that `Hᵐ⁺¹(V, F)` vanishes over every intersection `V` of members
+of the family, and that every Čech cocycle of degree `q + 2` with values in the `m`-cocycles of `I`
+is a coboundary there.  Then every Čech cocycle of degree `q + 1` with values in the `m +
+1`-cocycles is a coboundary. -/
 theorem cechSurjKer_succ (hacyc : CechAcyclicInjectives T) {F : 𝒜}
     (I : InjectiveResolution F) (m q : ℕ)
     (hH : ∀ (k : ℕ) (y : Fin (k + 1) → κ), IsZero (Hobj T (inter Y y) (m + 1) F))
     (ih : CechSurjKer T Y (I.cocomplex.d m (m + 1)) (q + 1)) :
     CechSurjKer T Y (I.cocomplex.d (m + 1) (m + 2)) q := by
   intro c hcker hcdd
-  choose b hb using fun x : Fin (q + 2) → κ =>
+  choose b hb using fun x : Fin (q + 2) → κ ↦
     exists_sec_eq_d_of_isZero T I (inter Y x) m (hH _ x)
       (comp Y (abPresheaf T (I.cocomplex.X (m + 1))) c x) (hcker x)
   have hBc : secCochain T Y (I.cocomplex.d m (m + 1))
       (mk Y (abPresheaf T (I.cocomplex.X m)) b) = c := by
-    refine cochain_ext Y (abPresheaf T (I.cocomplex.X (m + 1))) _ _ fun x => ?_
+    refine cochain_ext Y (abPresheaf T (I.cocomplex.X (m + 1))) _ _ fun x ↦ ?_
     rw [comp_secCochain, comp_mk, hb]
   set B := mk Y (abPresheaf T (I.cocomplex.X m)) b
   have hEker : ∀ y, sec T (I.cocomplex.d m (m + 1)) (inter Y y)
@@ -594,7 +492,7 @@ theorem cechSurjKer_succ (hacyc : CechAcyclicInjectives T) {F : 𝒜}
   obtain ⟨h, hhker, hh⟩ := ih _ hEker (dd_dd Y (abPresheaf T (I.cocomplex.X m)) B)
   obtain ⟨a, ha⟩ := hacyc (I.cocomplex.X m) (I.injective m) Y q (B - h) (by
     rw [dd_sub, hh, sub_self])
-  refine ⟨secCochain T Y (I.cocomplex.d m (m + 1)) a, fun y => ?_, ?_⟩
+  refine ⟨secCochain T Y (I.cocomplex.d m (m + 1)) a, fun y ↦ ?_, ?_⟩
   · rw [comp_secCochain, sec_sec, I.cocomplex.d_comp_d, sec_of_zero]
   · rw [dd_secCochain, ha, secCochain_sub, hBc,
       secCochain_eq_zero T Y (I.cocomplex.d m (m + 1)) h hhker, sub_zero]
@@ -602,11 +500,9 @@ theorem cechSurjKer_succ (hacyc : CechAcyclicInjectives T) {F : 𝒜}
 omit [PreservesFiniteColimits T]
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u w}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u w}] in
-/-- **The staircase.** Let `n` be a degree such that `Hʲ(V, F)` vanishes for `0 < j ≤ n` over
-every intersection of members of the family, and assume the positive-degree Čech cohomology of
-`F` vanishes for the family.  Then, for every `m ≤ n`, every Čech cocycle with values in the
-object of `m`-cocycles of `I` is a coboundary.  The recursion on `m` starts at `m = 0`, where the
-object of `0`-cocycles is `F` itself. -/
+/-- **Čech vanishing for the cocycles.** Let `Hʲ(V, F)` vanish for `0 < j ≤ n` over every
+intersection of members of the family, and let the positive Čech cohomology of `F` vanish.  Then,
+for `m ≤ n`, every Čech cocycle with values in the `m`-cocycles of `I` is a coboundary. -/
 theorem cechSurjKer_of_le (hacyc : CechAcyclicInjectives T) {F : 𝒜}
     (I : InjectiveResolution F) (n : ℕ)
     (hCech : ∀ q, CechSurj Y (abPresheaf T F) q)
@@ -637,14 +533,7 @@ variable {X : Type u} [TopologicalSpace X] {𝒜 : Type u₂} [Category.{v₂} �
   [EnoughInjectives 𝒜]
 
 /-- **Tag 01EW up to a given degree.** Under the hypotheses of Tag 01EW, the cohomology
-`Hʲ(V, F)` vanishes over every member `V` of the basis, for every `j` with `0 < j ≤ n`.
-
-The proof is by induction on `n`.  At the inductive step the degree `n + 1` is reduced, by
-`DCAG.Cohomology.Basis.isZero_Hobj_succ_of_cech_isZero`, to the degree-one Čech vanishing
-for the object of `n`-cocycles of an injective resolution, which the staircase
-`cechSurjKer_of_le` provides from the inductive hypothesis: the latter applies because the
-intersections occurring in the Čech complex of a cover in `Cov` belong to `B`, which is what
-`hCovBasis` asks. -/
+`Hʲ(V, F)` vanishes over every member `V` of the basis, for every `j` with `0 < j ≤ n`. -/
 theorem isZero_Hobj_of_le (hacyc : CechAcyclicInjectives T) (F : 𝒜) (B : Set (Opens X))
     (Cov : Set (OpenCover X))
     (hCovBasis : ∀ U ∈ Cov, U.carrier ∈ B ∧ (∀ i, U.obj i ∈ B) ∧
@@ -656,7 +545,7 @@ theorem isZero_Hobj_of_le (hacyc : CechAcyclicInjectives T) (F : 𝒜) (B : Set 
     (I : InjectiveResolution F) (n : ℕ) :
     ∀ V ∈ B, ∀ j, 0 < j → j ≤ n → IsZero (Hobj T V j F) := by
   induction n with
-  | zero => exact fun V _ j hj hjn => absurd (hj.trans_le hjn) (lt_irrefl 0)
+  | zero => exact fun V _ j hj hjn ↦ absurd (hj.trans_le hjn) (lt_irrefl 0)
   | succ n ihn =>
     intro V hV j hj hjn
     rcases Nat.lt_or_ge j (n + 1) with hlt | hge
@@ -670,7 +559,7 @@ theorem isZero_Hobj_of_le (hacyc : CechAcyclicInjectives T) (F : 𝒜) (B : Set 
         refine cechSurj_of_cechSurjKer T W.obj (I.cocomplex.iCycles n)
           (I.cocomplex.iCycles_d n (n + 1))
           (I.cocomplex.cyclesIsKernel n (n + 1) (by simp)) 0 ?_
-        refine cechSurjKer_of_le T W.obj hacyc I n (fun q => ?_) (fun j hj hjn k y => ?_)
+        refine cechSurjKer_of_le T W.obj hacyc I n (fun q ↦ ?_) (fun j hj hjn k y ↦ ?_)
           n le_rfl 0
         · exact (cechSurj_iff_isZero_homology W.obj (abPresheaf T F) q).2
             (hCech W hW (q + 1) (Nat.succ_pos q))
@@ -687,14 +576,7 @@ intersections also lie in `B`.  If every open cover of a member of `B` is refine
 `Cov` covering it, and the positive-degree Čech cohomology of `F` vanishes for every cover in
 `Cov`, then the higher cohomology of `F` vanishes over every member of `B`.
 
-The coefficients are any abelian category with enough injectives carrying an exact functor `T` to
-the abelian sheaves on `X` whose injective objects become Čech-acyclic, `hacyc`.  Sheaves of
-modules are the case `T = SheafOfModules.toSheaf R`, which is
-`isZero_hgroup_of_cech_isZero_on_basis` below; abelian sheaves are the case `T = 𝟭`.
-
-The hypothesis that `B` is a basis is not needed: the cofinality hypothesis `hCovCofinal` already
-provides all the covers the proof uses.  It is kept because it is part of the statement of the
-tag. -/
+The hypothesis that `B` is a basis is not used. -/
 theorem isZero_Hobj_of_cech_isZero_on_basis (hacyc : CechAcyclicInjectives T) (F : 𝒜)
     (B : Set (Opens X)) (_hB : Opens.IsBasis B) (Cov : Set (OpenCover X))
     (hCovBasis : ∀ U ∈ Cov, U.carrier ∈ B ∧ (∀ i, U.obj i ∈ B) ∧
@@ -726,13 +608,7 @@ open cover of a member of `B` is refined by a member of `Cov` covering it, and t
 Čech cohomology of `F` vanishes for every cover in `Cov`, then the higher cohomology of `F`
 vanishes over every member of `B`.
 
-This is the case `T = SheafOfModules.toSheaf R` of `isZero_Hobj_of_cech_isZero_on_basis`: the
-Čech acyclicity of the injective objects is `cechAcyclicInjectives_toSheaf`, Stacks 01EA followed
-by Stacks 09SZ.
-
-The hypothesis that `B` is a basis is not needed: the cofinality hypothesis `hCovCofinal` already
-provides all the covers the proof uses.  It is kept because it is part of the statement of the
-tag. -/
+The hypothesis that `B` is a basis is not used. -/
 @[stacks 01EW]
 theorem isZero_hgroup_of_cech_isZero_on_basis (F : SheafOfModules.{max u w} R)
     (B : Set (Opens X)) (_hB : Opens.IsBasis B) (Cov : Set (OpenCover X))

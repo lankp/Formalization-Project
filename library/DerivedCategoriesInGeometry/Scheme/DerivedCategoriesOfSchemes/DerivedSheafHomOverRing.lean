@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOfSheaves.GlobalDerivedHomLinear
 public import SchemeTheory.ConstructionsOfSchemes.DerivedGlobalSectionsLinear
 
@@ -180,12 +181,6 @@ theorem terminalSectionRingHom_map_smul_eq_smul (a : A)
 
 variable [HasSheafify Y.J AddCommGrpCat.{u}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-      (ComplexShape.up ℤ)]
 
 /-- **The cohomology of the derived sheaf hom computes morphisms in the derived category.**  For a
 right derived functor $R\Gamma$ of the sections over a terminal object $T$ as $A$-modules and

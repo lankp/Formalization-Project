@@ -5,8 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPointIso
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.OpenLocus
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleCharts
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.VanishingResults.DualizingComplexBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.VanishingResults.DualizingComplexOverFieldClauses
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.Locality
@@ -211,7 +213,7 @@ theorem isEllipticFibration_schemeSpaceMap (p : Y ⟶ AlgebraicSpace.fieldObject
     fibreIsScheme_iff_exists_isPullback.2 ⟨Y, p, 𝟙 _, ?_, hp⟩⟩
   have sq {Z : AlgebraicSpaces B S hS} (q : schemeSpace Y ⟶ Z) (x : Z ⟶ Z) (h : x = 𝟙 Z) :
       IsPullback (𝟙 _) q q x := h ▸ .id_horiz q
-  exact sq (schemeSpaceMap p) _ (hom_ofHom (𝟙 (AlgebraicSpace.fieldSpace hS hk σ)))
+  exact sq (schemeSpaceMap p) _ hom_tautological
 
 /-- **Example 11.3** (`ex:elliptic_fibrations`), over a field: let `p : Y ⟶ Spec k` be a proper
 geometrically integral curve of genus one over a field `k` with trivial dualizing sheaf.  Then

@@ -2,15 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/QuotientSheaf/GroupoidRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
-public import SchemeTheory.GroupoidSchemes.QuotientSheaf.Functoriality
 public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheafRestriction
 public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
+public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionRelation
 
 /-!
 # Quotient sheaves of restricted groupoid schemes
@@ -27,47 +26,18 @@ induces a surjection of sheaves.
 * `AlgebraicGeometry.GroupoidScheme.restrictionQuotientMap` is the induced map `U'/R' ⟶ U/R`.
 * `AlgebraicGeometry.GroupoidScheme.restrictionReachMap` is the map
   `U' ×_{g, U, t} R ⟶ U` sending an arrow whose target lifts along `g` to its source.
-* `AlgebraicGeometry.GroupoidScheme.restrictionQuotientIso` identifies the quotient sheaf of a
-  restricted groupoid scheme with the quotient sheaf of the restriction of the underlying
-  pre-relation.
+* `AlgebraicGeometry.groupoidRestrictionQuotientIso` identifies the quotient sheaf of a restricted
+  groupoid scheme with that of the restricted pre-relation.
 
 ## Main results
 
-* `AlgebraicGeometry.GroupoidScheme.restrictionQuotientMap_eq` reads the induced map as the
-  one induced by the restriction of the underlying pre-relation.
+* `AlgebraicGeometry.restrictionQuotientMap_factor` reads the induced map as the one of the
+  restricted pre-relation.
 * `AlgebraicGeometry.GroupoidScheme.mono_restrictionQuotientMap` is injectivity.
-* `AlgebraicGeometry.GroupoidScheme.isIso_restrictionQuotientMap_of_reach` is bijectivity
-  under local surjectivity of the reach map, and
-  `AlgebraicGeometry.GroupoidScheme.isIso_restrictionQuotientMap_of_objects` is the special
-  case where `g` itself is locally surjective.
-* `AlgebraicGeometry.GroupoidScheme.isIso_restrictionQuotientMap_of_reach_cover` and
-  `AlgebraicGeometry.GroupoidScheme.isIso_restrictionQuotientMap_of_objects_cover` are the two
-  criteria phrased by a singleton covering of the site.
-
-## Implementation notes
-
-The site is presented by an arbitrary functor `F : C ⥤ Over S` into `S`-schemes, which covers
-the big and small Zariski, étale, fppf, smooth and syntomic sites at once. A surjection of
-sheaves is expressed as local surjectivity of the corresponding map of sheafified functors of
-points.
-
-Injectivity is not proved again: the arrow scheme of the restricted groupoid is identified
-with the restriction of the pre-relation `(t, s) : R ⟶ U ×_S U` along `g`, so that the
-induced map of quotient sheaves is the one of
-`DCAG.Groupoids.restrictQuotientSheafMap` up to an isomorphism of quotient sheaves, and
-`DCAG.Groupoids.restrictQuotientSheafMap_mono` applies because the pre-relation underlying a
-groupoid scheme is a pre-equivalence relation. The identification is needed because a
-restriction is given abstractly, by its structure maps together with equalities identifying
-them with the displayed fibre products.
-
-Surjectivity is proved directly rather than deduced from
-`DCAG.Groupoids.restrictQuotientSheafMap_isIso`, whose hypothesis is local surjectivity of
-`g`: the reach map is weaker, and the point of the proof is that the two composites
-`U' ×_{g, U, t} R ⟶ U ⟶ U/R` through the source and through the target agree, the target one
-factoring through `U'/R'`.
-
-For the two singleton-covering criteria, fullness of the site functor is what lifts a morphism
-of schemes between objects of the site to a morphism of the site.
+* `AlgebraicGeometry.GroupoidScheme.isIso_restrictionQuotientMap_of_reach` is bijectivity under
+  local surjectivity of the reach map, and
+  `AlgebraicGeometry.GroupoidScheme.isIso_restrictionQuotientMap_of_reach_cover` is the same for a
+  covering of the site.
 
 ## References
 
@@ -94,39 +64,18 @@ private theorem isLocallySurjective_sheafifyMap_yonedaMap_of_singleton_cover
     (hcover : Sieve.generate (Presieve.singleton a) ∈ J Y) :
     Sheaf.IsLocallySurjective
       ((presheafToSheaf J (Type u)).map (F.op.whiskerLeft (yoneda.map f))) := by
-  let _ : F.Full := hF
-  have _ : Presheaf.IsLocallySurjective J (F.op.whiskerLeft (yoneda.map f)) := by
-    refine ⟨?_⟩
-    intro Z s
-    let b := F.preimage (s ≫ eB.inv)
-    have hb : F.map b = s ≫ eB.inv := by simp [b]
-    refine J.superset_covering ?_ (J.pullback_stable b hcover)
-    intro W c hc
-    change Sieve.generate (Presieve.singleton a) (c ≫ b) at hc
-    obtain ⟨X', d, k, hk, hdk⟩ := hc
-    obtain ⟨rfl⟩ := hk
+  let : F.Full := hF
+  have : Presheaf.IsLocallySurjective J (F.op.whiskerLeft (yoneda.map f)) := by
+    refine ⟨fun {Z} s ↦ J.superset_covering ?_
+      (J.pullback_stable (F.preimage (s ≫ eB.inv : F.obj Z ⟶ F.obj Y)) hcover)⟩
+    rintro W c ⟨X', d, k, ⟨rfl⟩, hdk⟩
     refine ⟨F.map d ≫ eA.hom, ?_⟩
     change (F.map d ≫ eA.hom) ≫ f = F.map c ≫ s
-    calc
-      (F.map d ≫ eA.hom) ≫ f = F.map d ≫ F.map a ≫ eB.hom := by rw [Category.assoc, ← ha]
-      _ = F.map (d ≫ a) ≫ eB.hom := by rw [← Category.assoc, ← Functor.map_comp]
-      _ = F.map (c ≫ b) ≫ eB.hom := by rw [hdk]
-      _ = (F.map c ≫ F.map b) ≫ eB.hom := by rw [← Functor.map_comp]
-      _ = (F.map c ≫ s ≫ eB.inv) ≫ eB.hom := by rw [hb]
-      _ = F.map c ≫ s := by simp [Category.assoc]
-  let φ := F.op.whiskerLeft (yoneda.map f)
-  have _ : Presheaf.IsLocallySurjective J (toSheafify J (F.op ⋙ yoneda.obj A)) :=
-    DCAG.Sheafification.isLocallySurjective_toSheafify_type J _
-  have _ : Presheaf.IsLocallySurjective J (toSheafify J (F.op ⋙ yoneda.obj B)) :=
-    DCAG.Sheafification.isLocallySurjective_toSheafify_type J _
-  have _ : Presheaf.IsLocallySurjective J
-      (toSheafify J (F.op ⋙ yoneda.obj A) ≫
-        ((presheafToSheaf J (Type u)).map φ).hom) := by
-    rw [show toSheafify J (F.op ⋙ yoneda.obj A) ≫ ((presheafToSheaf J (Type u)).map φ).hom =
-      φ ≫ toSheafify J (F.op ⋙ yoneda.obj B) from (toSheafify_naturality J φ).symm]
-    infer_instance
-  exact Presheaf.isLocallySurjective_of_isLocallySurjective J
-    (toSheafify J (F.op ⋙ yoneda.obj A)) ((presheafToSheaf J (Type u)).map φ).hom
+    rw [Category.assoc, ← ha, ← F.map_comp_assoc, hdk, F.map_comp_assoc, F.map_preimage,
+      Category.assoc, eB.inv_hom_id, Category.comp_id]
+  have := DCAG.Sheafification.isLocallySurjective_toSheafify_type J (F.op ⋙ yoneda.obj B)
+  exact Presheaf.isLocallySurjective_of_isLocallySurjective_fac J
+    (toSheafify_naturality J (F.op.whiskerLeft (yoneda.map f))).symm
 
 namespace GroupoidScheme
 
@@ -148,186 +97,65 @@ noncomputable abbrev restrictionReachMap (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) : pullback g G.target ⟶ G.objects :=
   pullback.snd g G.target ≫ G.source
 
-/-- The comparison from the arrow scheme of a restricted groupoid to the restriction of the
-underlying pre-relation. -/
-private noncomputable def restrictionArrowsToRestriction (G : GroupoidScheme S) {U' : Over S}
-    (g : U' ⟶ G.objects) :
-    restrictionArrows G g ⟶
-      AlgebraicGeometry.PreRelation.restriction (groupoidPreRelation G) g :=
-  pullback.lift (prod.lift (restrictionTarget G g) (restrictionSource G g))
-    (restrictionArrowsToArrows G g) (by
-      simp only [groupoidPreRelation, prod.lift_map, prod.comp_lift,
-        ← restriction_condition' G g, restriction_condition G g])
-
-/-- The comparison from the restriction of the pre-relation underlying a groupoid scheme to the
-arrow scheme of the restricted groupoid. -/
-private noncomputable def restrictionToRestrictionArrows (G : GroupoidScheme S) {U' : Over S}
-    (g : U' ⟶ G.objects) :
-    AlgebraicGeometry.PreRelation.restriction (groupoidPreRelation G) g ⟶
-      restrictionArrows G g :=
-  pullback.lift
-    (pullback.lift (pullback.fst (prod.map g g) (groupoidPreRelation G) ≫ prod.fst)
-      (pullback.snd (prod.map g g) (groupoidPreRelation G))
-      (by
-        simpa only [groupoidPreRelation, Category.assoc, prod.map_fst, prod.lift_fst] using
-          pullback.condition_assoc (f := prod.map g g) (g := groupoidPreRelation G) prod.fst))
-    (pullback.lift (pullback.snd (prod.map g g) (groupoidPreRelation G))
-      (pullback.fst (prod.map g g) (groupoidPreRelation G) ≫ prod.snd)
-      (by
-        simpa only [groupoidPreRelation, Category.assoc, prod.map_snd, prod.lift_snd] using
-          (pullback.condition_assoc (f := prod.map g g)
-            (g := groupoidPreRelation G) prod.snd).symm))
-    (by simp only [pullback.lift_snd, pullback.lift_fst])
-
-/-- The arrow scheme of the restriction of a groupoid scheme along `g` is the restriction along
-`g` of the pre-relation underlying that groupoid scheme. -/
-private noncomputable def restrictionArrowsIso (G : GroupoidScheme S) {U' : Over S}
-    (g : U' ⟶ G.objects) :
-    restrictionArrows G g ≅
-      AlgebraicGeometry.PreRelation.restriction (groupoidPreRelation G) g := by
-  refine ⟨restrictionArrowsToRestriction G g, restrictionToRestrictionArrows G g, ?_, ?_⟩
-  all_goals repeat' (first | apply pullback.hom_ext | apply prod.hom_ext)
-  all_goals simp only [restrictionArrows, AlgebraicGeometry.PreRelation.restriction,
-    Category.assoc, restrictionToRestrictionArrows, pullback.lift_fst, pullback.lift_snd,
-    pullback.lift_fst_assoc, pullback.lift_snd_assoc, restrictionArrowsToRestriction,
-    prod.lift_fst, prod.lift_snd, prod.comp_lift, groupoidPreRelation, restrictionTarget,
-    restrictionSource, restrictionArrowsToArrows, pullback.condition, Category.id_comp]
-
-/-- Under the identification of arrow schemes, the restricted pre-relation is the pair of the
-target and the source of the restricted groupoid. -/
-private theorem restrictionArrowsIso_hom_comp_restrict (G : GroupoidScheme S) {U' : Over S}
-    (g : U' ⟶ G.objects) :
-    (restrictionArrowsIso G g).hom ≫
-        AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g =
-      prod.lift (restrictionTarget G g) (restrictionSource G g) := by
-  change restrictionArrowsToRestriction G g ≫ _ = _
-  exact pullback.lift_fst _ _ _
-
-/-- A structure map of the restricted groupoid, read through the identification of arrow
-schemes, is the corresponding projection of the restricted pre-relation. -/
-private theorem arrowsEq_comp_restrict_comp (G : GroupoidScheme S) {U' : Over S}
-    (g : U' ⟶ G.objects) (H : Restriction G g) (π : U' ⨯ U' ⟶ U') (k : restrictionArrows G g ⟶ U')
-    (hk : prod.lift (restrictionTarget G g) (restrictionSource G g) ≫ π = k)
-    (m : H.groupoid.arrows ⟶ H.groupoid.objects)
-    (hm : m = eqToHom H.arrows_eq ≫ k ≫ eqToHom H.objects_eq.symm) :
-    (eqToHom H.arrows_eq ≫ (restrictionArrowsIso G g).hom) ≫
-        (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g ≫ π) =
-      m ≫ eqToHom H.objects_eq := by
-  rw [Category.assoc, ← Category.assoc (restrictionArrowsIso G g).hom,
-    restrictionArrowsIso_hom_comp_restrict, hk, hm]
+/-- The comparison of the restricted groupoid with the restricted pre-relation is compatible with
+the targets. -/
+private theorem restrictionIso_target (G : GroupoidScheme S) {U' : Over S}
+    (g : U' ⟶ G.objects) (H : Restriction G g) :
+    (eqToHom H.arrows_eq ≫ (restrictionIso G g).hom) ≫
+        PreRelation.target (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g) =
+      PreRelation.target (groupoidPreRelation H.groupoid) ≫ eqToHom H.objects_eq := by
+  rw [PreRelation.target, PreRelation.target, ← Category.assoc, Category.assoc (eqToHom _),
+    restrictionIso_relation, Category.assoc, prod.lift_fst, prod.lift_fst, H.target_eq]
   simp
 
-private theorem restriction_arrowsEq_comp_restrict_target (G : GroupoidScheme S) {U' : Over S}
+/-- The comparison of the restricted groupoid with the restricted pre-relation is compatible with
+the sources. -/
+private theorem restrictionIso_source (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) (H : Restriction G g) :
-    (eqToHom H.arrows_eq ≫ (restrictionArrowsIso G g).hom) ≫
-        (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g).target =
-      (groupoidPreRelation H.groupoid).target ≫ eqToHom H.objects_eq :=
-  arrowsEq_comp_restrict_comp G g H prod.fst _ (prod.lift_fst _ _) _
-    (by simpa [groupoidPreRelation, PreRelation.target] using H.target_eq)
+    (eqToHom H.arrows_eq ≫ (restrictionIso G g).hom) ≫
+        PreRelation.source (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g) =
+      PreRelation.source (groupoidPreRelation H.groupoid) ≫ eqToHom H.objects_eq := by
+  rw [PreRelation.source, PreRelation.source, ← Category.assoc, Category.assoc (eqToHom _),
+    restrictionIso_relation, Category.assoc, prod.lift_snd, prod.lift_snd, H.source_eq]
+  simp
 
-private theorem restriction_arrowsEq_comp_restrict_source (G : GroupoidScheme S) {U' : Over S}
-    (g : U' ⟶ G.objects) (H : Restriction G g) :
-    (eqToHom H.arrows_eq ≫ (restrictionArrowsIso G g).hom) ≫
-        (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g).source =
-      (groupoidPreRelation H.groupoid).source ≫ eqToHom H.objects_eq :=
-  arrowsEq_comp_restrict_comp G g H prod.snd _ (prod.lift_snd _ _) _
-    (by simpa [groupoidPreRelation, PreRelation.source] using H.source_eq)
+end GroupoidScheme
+
+/-- A map between the relations of two isomorphic pre-relations which is compatible with `a` is,
+read backwards, compatible with the inverse. -/
+private theorem inv_comp_eq_of_comp_eq {D : Type*} [Category D] {R R' U U' : D} (r : R ≅ R')
+    (f : U ≅ U') {a : R ⟶ U} {b : R' ⟶ U'} (h : r.hom ≫ b = a ≫ f.hom) :
+    r.inv ≫ a = b ≫ f.inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, h, Category.assoc, f.hom_inv_id, Category.comp_id]
 
 /-- The quotient sheaf of a restricted groupoid scheme agrees with the quotient sheaf of the
-restriction of the pre-relation underlying the original groupoid scheme. -/
-@[no_expose]
-noncomputable def restrictionQuotientIso (J : GrothendieckTopology C)
+restricted pre-relation. -/
+noncomputable def groupoidRestrictionQuotientIso (J : GrothendieckTopology C)
     [HasSheafify J (Type u)] (F : C ⥤ Over S) (G : GroupoidScheme S)
-    {U' : Over S} (g : U' ⟶ G.objects) (H : Restriction G g) :
+    {U' : Over S} (g : U' ⟶ G.objects) (H : GroupoidScheme.Restriction G g) :
     quotientSheaf J F (groupoidPreRelation H.groupoid) ≅
-      quotientSheaf J F (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g) := by
-  let r := eqToHom H.arrows_eq ≫ (restrictionArrowsIso G g).hom
-  let f := eqToHom H.objects_eq
-  let rInv := (restrictionArrowsIso G g).inv ≫ eqToHom H.arrows_eq.symm
-  let fInv := eqToHom H.objects_eq.symm
-  have hr : r ≫ (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g).target =
-      (groupoidPreRelation H.groupoid).target ≫ f :=
-    restriction_arrowsEq_comp_restrict_target G g H
-  have hs : r ≫ (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g).source =
-      (groupoidPreRelation H.groupoid).source ≫ f :=
-    restriction_arrowsEq_comp_restrict_source G g H
-  have hrInv : rInv ≫ (groupoidPreRelation H.groupoid).target =
-      (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g).target ≫ fInv := by
-    calc
-      rInv ≫ (groupoidPreRelation H.groupoid).target =
-          rInv ≫ ((groupoidPreRelation H.groupoid).target ≫ f) ≫ fInv := by
-        simp [f, fInv, Category.assoc]
-      _ = rInv ≫ (r ≫ (AlgebraicGeometry.PreRelation.restrict
-          (groupoidPreRelation G) g).target) ≫ fInv := by rw [← hr]
-      _ = _ := by
-        simp [r, rInv, fInv, groupoidPreRelation, PreRelation.target]
-  have hsInv : rInv ≫ (groupoidPreRelation H.groupoid).source =
-      (AlgebraicGeometry.PreRelation.restrict (groupoidPreRelation G) g).source ≫ fInv := by
-    calc
-      rInv ≫ (groupoidPreRelation H.groupoid).source =
-          rInv ≫ ((groupoidPreRelation H.groupoid).source ≫ f) ≫ fInv := by
-        simp [f, fInv, Category.assoc]
-      _ = rInv ≫ (r ≫ (AlgebraicGeometry.PreRelation.restrict
-          (groupoidPreRelation G) g).source) ≫ fInv := by rw [← hs]
-      _ = _ := by
-        simp [r, rInv, fInv, groupoidPreRelation, PreRelation.source]
-  exact quotientSheafMapIso J F _ _ r f rInv fInv hs hr hsInv hrInv (by simp [f, fInv])
-    (by simp [f, fInv])
+      quotientSheaf J F (PreRelation.restrict (groupoidPreRelation G) g) :=
+  let r := eqToIso H.arrows_eq ≪≫ restrictionIso G g
+  let f := eqToIso H.objects_eq
+  quotientSheafMapIso J F _ _ r.hom f.hom r.inv f.inv
+    (by exact GroupoidScheme.restrictionIso_source G g H)
+    (by exact GroupoidScheme.restrictionIso_target G g H)
+    (by exact inv_comp_eq_of_comp_eq r f (GroupoidScheme.restrictionIso_source G g H))
+    (by exact inv_comp_eq_of_comp_eq r f (GroupoidScheme.restrictionIso_target G g H))
+    f.hom_inv_id f.inv_hom_id
 
-/-- The map of quotient sheaves induced by a restriction of groupoid schemes is the map induced
-by the restriction of the underlying pre-relation, read through the identification of quotient
-sheaves. -/
-theorem restrictionQuotientMap_eq (J : GrothendieckTopology C)
+/-- The restriction map of quotient sheaves of a groupoid scheme is the comparison with the
+restricted relation followed by the restriction map of the relation's quotient sheaves. -/
+theorem restrictionQuotientMap_factor (J : GrothendieckTopology C)
     [HasSheafify J (Type u)] (F : C ⥤ Over S) (G : GroupoidScheme S)
-    {U' : Over S} (g : U' ⟶ G.objects) (H : Restriction G g) :
-    restrictionQuotientMap J F G g H =
-      (restrictionQuotientIso J F G g H).hom ≫
-        restrictQuotientSheafMap J F (groupoidPreRelation G) g := by
-  let jH := groupoidPreRelation H.groupoid
-  let jG := groupoidPreRelation G
-  let jR := AlgebraicGeometry.PreRelation.restrict jG g
-  let r := eqToHom H.arrows_eq ≫ (restrictionArrowsIso G g).hom
-  let f := eqToHom H.objects_eq
-  have hsrc : r ≫ jR.source = jH.source ≫ f := restriction_arrowsEq_comp_restrict_source G g H
-  have htar : r ≫ jR.target = jH.target ≫ f := restriction_arrowsEq_comp_restrict_target G g H
-  have hφ : (restrictionQuotientIso J F G g H).hom =
-      quotientSheafMap J F jH jR r f hsrc htar := rfl
-  have hsr : pullback.snd (prod.map g g) jG ≫ jG.source = jR.source ≫ g := by
-    change pullback.snd (prod.map g g) jG ≫ jG ≫ prod.snd =
-      (pullback.fst (prod.map g g) jG ≫ prod.snd) ≫ g
-    rw [← Category.assoc, ← pullback.condition, Category.assoc, Category.assoc, prod.map_snd]
-  have htr : pullback.snd (prod.map g g) jG ≫ jG.target = jR.target ≫ g := by
-    change pullback.snd (prod.map g g) jG ≫ jG ≫ prod.fst =
-      (pullback.fst (prod.map g g) jG ≫ prod.fst) ≫ g
-    rw [← Category.assoc, ← pullback.condition, Category.assoc, Category.assoc, prod.map_fst]
-  have hfs : (r ≫ pullback.snd (prod.map g g) jG) ≫ jG.source = jH.source ≫ f ≫ g := by
-    rw [Category.assoc, hsr, ← Category.assoc, hsrc, Category.assoc]
-  have hft : (r ≫ pullback.snd (prod.map g g) jG) ≫ jG.target = jH.target ≫ f ≫ g := by
-    rw [Category.assoc, htr, ← Category.assoc, htar, Category.assoc]
-  change quotientSheafMap J F jH jG H.hom.mapArrows H.hom.mapObjects _ _ = _
-  rw [hφ, restrictQuotientSheafMap,
-    quotientSheafMap_comp J F jH jR jG r f hsrc htar
-      (pullback.snd (prod.map g g) jG) g hsr htr]
-  exact quotientSheafMap_eq_of_obj_eq J F jH jG H.hom.mapArrows
-    (r ≫ pullback.snd (prod.map g g) jG) H.hom.mapObjects (f ≫ g) _ _ hfs hft H.mapObjects_eq
+    {U' : Over S} (g : U' ⟶ G.objects) (H : GroupoidScheme.Restriction G g) :
+    GroupoidScheme.restrictionQuotientMap J F G g H =
+      (groupoidRestrictionQuotientIso J F G g H).hom ≫
+        restrictQuotientSheafMap J F (groupoidPreRelation G) g :=
+  (quotientSheafMap_eq_of_obj_eq J F _ _ H.hom.mapArrows _ H.hom.mapObjects _ _ _ _ _
+    H.mapObjects_eq).trans (quotientSheafMap_comp J F _ _ _ _ _ _ _ _ _ _ _).symm
 
-private theorem whiskerLeft_restrictionReachMap_comp_toQuotientSheaf
-    (J : GrothendieckTopology C) [HasSheafify J (Type u)] (F : C ⥤ Over S)
-    (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects) :
-    F.op.whiskerLeft (yoneda.map (restrictionReachMap G g)) ≫
-        toQuotientSheaf J F (groupoidPreRelation G) =
-      F.op.whiskerLeft (yoneda.map (pullback.fst g G.target ≫ g)) ≫
-        toQuotientSheaf J F (groupoidPreRelation G) := by
-  have h := congrArg (fun q => F.op.whiskerLeft (yoneda.map (pullback.snd g G.target)) ≫ q)
-    (sourceMap_toQuotientSheaf J F (groupoidPreRelation G))
-  simp only [sourceMap, targetMap, groupoidPreRelation, PreRelation.source,
-    PreRelation.target, prod.lift_snd, prod.lift_fst] at h
-  change (F.op.whiskerLeft (yoneda.map (pullback.snd g G.target)) ≫
-      F.op.whiskerLeft (yoneda.map G.source)) ≫ toQuotientSheaf J F (groupoidPreRelation G) =
-    (F.op.whiskerLeft (yoneda.map (pullback.snd g G.target)) ≫
-      F.op.whiskerLeft (yoneda.map G.target)) ≫ toQuotientSheaf J F (groupoidPreRelation G) at h
-  rw [← Functor.whiskerLeft_comp, ← Functor.map_comp] at h
-  simpa [restrictionReachMap, Category.assoc, pullback.condition] using h
+namespace GroupoidScheme
 
 /-- If the reach map is locally surjective after sheafification, then the map of quotient
 sheaves induced by the restriction is an epimorphism. -/
@@ -337,55 +165,33 @@ private theorem epi_restrictionQuotientMap_of_reach (J : GrothendieckTopology C)
     (hreach : Sheaf.IsLocallySurjective ((presheafToSheaf J (Type u)).map
       (F.op.whiskerLeft (yoneda.map (restrictionReachMap G g))))) :
     Epi (restrictionQuotientMap J F G g H) := by
-  let V := pullback g G.target
-  let t := pullback.fst g G.target
-  let s := restrictionReachMap G g
-  let tH := t ≫ eqToHom H.objects_eq.symm
-  let jG := groupoidPreRelation G
-  let jH := groupoidPreRelation H.groupoid
-  let mapS := (presheafToSheaf J (Type u)).map (F.op.whiskerLeft (yoneda.map s))
-  let mapT := (presheafToSheaf J (Type u)).map (F.op.whiskerLeft (yoneda.map tH))
-  let qG := (presheafToSheaf J (Type u)).map (toQuotientPresheaf F jG)
-  let qH := (presheafToSheaf J (Type u)).map (toQuotientPresheaf F jH)
-  have hqfac : toQuotientSheaf J F jH ≫ (restrictionQuotientMap J F G g H).hom =
-      F.op.whiskerLeft (yoneda.map H.hom.mapObjects) ≫ toQuotientSheaf J F jG :=
-    toQuotientSheaf_comp_quotientSheafMap J F jH jG _ _ _ _
-  have hleft : toSheafify J (points F V) ≫ mapS.hom ≫ qG.hom =
-      F.op.whiskerLeft (yoneda.map s) ≫ toQuotientSheaf J F jG := by
-    change (toSheafify J (points F V) ≫
-      sheafifyMap J (F.op.whiskerLeft (yoneda.map s))) ≫ qG.hom = _
-    rw [← toSheafify_naturality, Category.assoc,
-      toSheafify_comp_sheafifyMap_toQuotientPresheaf]
-  have hright : toSheafify J (points F V) ≫
-        mapT.hom ≫ qH.hom ≫ (restrictionQuotientMap J F G g H).hom =
-      F.op.whiskerLeft (yoneda.map (t ≫ g)) ≫ toQuotientSheaf J F jG := by
-    change (toSheafify J (points F V) ≫
-      sheafifyMap J (F.op.whiskerLeft (yoneda.map tH))) ≫ qH.hom ≫
-        (restrictionQuotientMap J F G g H).hom = _
-    rw [← toSheafify_naturality]
-    change (F.op.whiskerLeft (yoneda.map tH) ≫
-      (toSheafify J (points F H.groupoid.objects) ≫ qH.hom)) ≫
-        (restrictionQuotientMap J F G g H).hom = _
-    rw [toSheafify_comp_sheafifyMap_toQuotientPresheaf J F jH]
-    change F.op.whiskerLeft (yoneda.map tH) ≫
-      (toQuotientSheaf J F jH ≫ (restrictionQuotientMap J F G g H).hom) = _
-    rw [hqfac, ← Category.assoc, ← Functor.whiskerLeft_comp, ← Functor.map_comp]
-    simp [tH, H.mapObjects_eq, Category.assoc]
-  have hfac : mapS ≫ qG = mapT ≫ qH ≫ restrictionQuotientMap J F G g H := by
-    apply Sheaf.hom_ext
-    apply sheafify_hom_ext (hQ := (quotientSheaf J F jG).property)
-    change toSheafify J (points F V) ≫ mapS.hom ≫ qG.hom =
-      toSheafify J (points F V) ≫
-        mapT.hom ≫ qH.hom ≫ (restrictionQuotientMap J F G g H).hom
-    exact hleft.trans
-      ((whiskerLeft_restrictionReachMap_comp_toQuotientSheaf J F G g).trans hright.symm)
-  have _ : Epi mapS := (Sheaf.isLocallySurjective_iff_epi mapS).mp hreach
-  have _ : Epi qG := (Sheaf.isLocallySurjective_iff_epi qG).mp
-    (isLocallySurjective_sheafifyMap_toQuotientPresheaf J F jG)
-  have _ : Epi qH := (Sheaf.isLocallySurjective_iff_epi qH).mp
-    (isLocallySurjective_sheafifyMap_toQuotientPresheaf J F jH)
-  have _ : Epi (qH ≫ restrictionQuotientMap J F G g H) := epi_of_epi_fac (h := mapS ≫ qG) hfac.symm
-  exact (epi_comp_iff_of_epi qH (restrictionQuotientMap J F G g H)).mp inferInstance
+  let p : pullback g G.target ⟶ H.groupoid.objects :=
+    pullback.fst g G.target ≫ eqToHom H.objects_eq.symm
+  have hp : p ≫ H.hom.mapObjects = pullback.snd g G.target ≫ G.target := by
+    rw [H.mapObjects_eq, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      pullback.condition]
+  have hs : H.hom.mapArrows ≫ (groupoidPreRelation G).source =
+      (groupoidPreRelation H.groupoid).source ≫ H.hom.mapObjects := by
+    rw [groupoidPreRelation_source, groupoidPreRelation_source, H.hom.map_source]
+  have ht : H.hom.mapArrows ≫ (groupoidPreRelation G).target =
+      (groupoidPreRelation H.groupoid).target ≫ H.hom.mapObjects := by
+    rw [groupoidPreRelation_target, groupoidPreRelation_target, H.hom.map_target]
+  have hfac : F.op.whiskerLeft (yoneda.map (restrictionReachMap G g)) ≫
+      toQuotientPresheaf F (groupoidPreRelation G) =
+        (F.op.whiskerLeft (yoneda.map p) ≫ toQuotientPresheaf F _) ≫
+          quotientPresheafMap F (groupoidPreRelation H.groupoid) (groupoidPreRelation G)
+            H.hom.mapArrows H.hom.mapObjects hs ht := by
+    rw [Category.assoc, toQuotientPresheaf_comp_quotientPresheafMap, ← Category.assoc,
+      ← Functor.whiskerLeft_comp, ← yoneda.map_comp, hp]
+    ext X x
+    have h := congrArg (fun k ↦ k.app X (x ≫ pullback.snd g G.target))
+      (coequalizer.condition (sourceMap F (groupoidPreRelation G))
+        (targetMap F (groupoidPreRelation G)))
+    simpa [groupoidPreRelation, PreRelation.source, PreRelation.target] using h
+  have := (Sheaf.isLocallySurjective_iff_epi _).1 hreach
+  exact epi_of_epi_fac (((presheafToSheaf J (Type u)).map_comp _ _).symm.trans
+    ((congrArg (presheafToSheaf J (Type u)).map hfac.symm).trans
+      ((presheafToSheaf J (Type u)).map_comp _ _)))
 
 /-- **Stacks 02VH.** The map from the quotient sheaf of a restricted groupoid scheme to the
 quotient sheaf of the original one is injective. -/
@@ -394,8 +200,8 @@ theorem mono_restrictionQuotientMap (J : GrothendieckTopology C)
     [HasSheafify J (Type u)] (F : C ⥤ Over S) (G : GroupoidScheme S)
     {U' : Over S} (g : U' ⟶ G.objects) (H : Restriction G g) :
     Mono (restrictionQuotientMap J F G g H) := by
-  rw [restrictionQuotientMap_eq]
-  have _ := restrictQuotientSheafMap_mono J F (groupoidPreRelation G) g
+  rw [restrictionQuotientMap_factor]
+  have := restrictQuotientSheafMap_mono J F (groupoidPreRelation G) g
     (groupoidPreRelation_isPreEquivalenceRelation G)
   infer_instance
 
@@ -408,9 +214,9 @@ theorem isIso_restrictionQuotientMap_of_reach (J : GrothendieckTopology C)
     (hreach : Sheaf.IsLocallySurjective ((presheafToSheaf J (Type u)).map
       (F.op.whiskerLeft (yoneda.map (restrictionReachMap G g))))) :
     IsIso (restrictionQuotientMap J F G g H) := by
-  have _ : Epi (restrictionQuotientMap J F G g H) :=
+  have : Epi (restrictionQuotientMap J F G g H) :=
     epi_restrictionQuotientMap_of_reach J F G g H hreach
-  have _ : Mono (restrictionQuotientMap J F G g H) := mono_restrictionQuotientMap J F G g H
+  have : Mono (restrictionQuotientMap J F G g H) := mono_restrictionQuotientMap J F G g H
   exact isIso_of_mono_of_epi (restrictionQuotientMap J F G g H)
 
 /-- **Stacks 02VH.** If the reach map is, up to isomorphisms identifying its source and its

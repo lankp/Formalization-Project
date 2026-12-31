@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MayerVietorisHgroup/RestrictCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,53 +11,20 @@ public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.AmbientOpen
 public import Preliminaries.DerivedCategories.DerivedDeltaOfShortComplexHom
 
 /-!
-# Restricting a Mayer--Vietoris cover to a smaller ambient open
+# Restriction of Mayer-Vietoris sequences
 
-Let `X` be a topological space, `O` a sheaf of rings on `X`, and let `U ⊔ V = W` and
-`U' ⊔ V' = W'` be two pairs of opens covering their ambient open, the second contained in the
-first: `W' ≤ W`, `U' ≤ U` and `V' ≤ V`. The Mayer--Vietoris sequence of
-`library/Preliminaries/CohomologyOfSheaves/MayerVietorisHgroup/AmbientOpen.lean` exists for both,
-and the
-restriction maps relate them. This file proves that the restriction maps commute with the
-**connecting** morphisms:
-
-`Hⁿ(U ⊓ V,F) ⟶ Hⁿ(U' ⊓ V',F) ⟶ Hⁿ⁺¹(W',F)  =  Hⁿ(U ⊓ V,F) ⟶ Hⁿ⁺¹(W,F) ⟶ Hⁿ⁺¹(W',F)`.
-
-For the two non-connecting maps the corresponding statement is immediate, since those maps are
-themselves restriction maps (`DCAG.Cohomology.AmbientMayerVietoris.ambientFirst_eq` and
-`DCAG.Cohomology.AbsoluteMayerVietoris.mvSecond_eq`) and restriction is transitive. The
-connecting morphisms of the two sequences are built from two *different* short complexes of
-sections functors, and the module docstring of `AmbientOpen.lean` records that nothing there
-compares them; this file supplies the comparison.
-
-## Main definitions
-
-* `DCAG.Cohomology.AmbientMayerVietoris.restrictCoverMiddle`: the middle component of the
-  morphism of short complexes, the pair of the restrictions `Γ(U,-) ⟶ Γ(U',-)` and
-  `Γ(V,-) ⟶ Γ(V',-)`.
+Let `W = U ∪ V` and `W' = U' ∪ V'` be opens of a ringed space with `W' ⊆ W`, `U' ⊆ U` and `V' ⊆ V`.
+The restrictions commute with the connecting homomorphisms `Hⁿ(U ∩ V, F) ⟶ Hⁿ⁺¹(W, F)` and
+`Hⁿ(U' ∩ V', F) ⟶ Hⁿ⁺¹(W', F)`.
 
 ## Main results
 
-* `DCAG.Cohomology.AmbientMayerVietoris.ambientDelta_restrict` and
-  `DCAG.Cohomology.AmbientMayerVietoris.ambientDelta_restrict_apply`: **the connecting morphism
-  commutes with restriction of the cover**, as natural transformations and on classes.
-
-## Implementation notes
-
-The whole content is that the three restriction maps form a morphism of the two Mayer--Vietoris
-short complexes of sections functors, after which
-`CategoryTheory.rightDerivedDelta_comp_of_hom` applies. Both squares of that morphism reduce to
-transitivity of restriction, `DCAG.Cohomology.AmbientMayerVietoris.secRestrict_comp`: the two
-composites it produces are restrictions along two proofs of one and the same inequality of opens,
-hence the same term.
-
-The derived map of a restriction natural transformation **is** `Hrestrict` by definition, so no
-identification of the outer maps is needed.
+* `hrestrictNT_comp`: the restrictions on cohomology compose.
+* `ambientDelta_restrict`: the restrictions commute with the connecting homomorphisms.
 
 ## References
 
-* [Stacks Project, Tag 01EB](https://stacks.math.columbia.edu/tag/01EB)
-* [Stacks Project, Tag 09MR](https://stacks.math.columbia.edu/tag/09MR)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01EB
 -/
 
 @[expose] public noncomputable section
@@ -79,14 +47,13 @@ section ShortComplexHom
 variable (W U V W' U' V' : Opens X) (hU : U ≤ W) (hV : V ≤ W) (hU' : U' ≤ W') (hV' : V' ≤ W')
   (hWW' : W' ≤ W) (hUU' : U' ≤ U) (hVV' : V' ≤ V)
 
-/-- **The middle component of the morphism of Mayer--Vietoris short complexes**, the pair of the
-restrictions of the two members of the cover. -/
+/-- The pair of the restrictions from `U` to `U'` and from `V` to `V'`. -/
 def restrictCoverMiddle :
     secF O U ⊞ secF O V ⟶ secF O U' ⊞ secF O V' :=
   biprod.map (secRestrict O hUU') (secRestrict O hVV')
 
 include hUU' hVV' in
-/-- **The square of the morphism of short complexes at the first map**: restricting from `W` to
+/-- The square of the morphism of short complexes at the first map: restricting from `W` to
 the cover and then to the smaller cover is restricting from `W` to `W'` and then to the smaller
 cover. -/
 theorem ambientToCover_comp_restrictCoverMiddle :
@@ -98,7 +65,7 @@ theorem ambientToCover_comp_restrictCoverMiddle :
       biprod.lift_snd, secRestrict_comp]
 
 include hUU' hVV' in
-/-- **The square of the morphism of short complexes at the second map**: the difference of the
+/-- The square of the morphism of short complexes at the second map: the difference of the
 two restrictions to the intersection is compatible with restricting the cover. -/
 theorem restrictCoverMiddle_comp_ambientToIntersection
     (hI : U' ⊓ V' ≤ U ⊓ V) :
@@ -118,30 +85,28 @@ variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [EnoughInjectives (SheafOfModules.{u} O)]
 
-/-- **Restriction on cohomology is transitive**, as a natural transformation: it is the right
-derivation of the transitivity of restriction on sections. -/
+/-- The restrictions on cohomology compose, as natural transformations. -/
 theorem hrestrictNT_comp {T U W : Opens X} (h₁ : U ≤ W) (h₂ : T ≤ U) (n : ℕ) :
     HrestrictNT O h₁ n ≫ HrestrictNT O h₂ n = HrestrictNT O (h₂.trans h₁) n := by
   unfold HrestrictNT
   rw [← NatTrans.rightDerived_comp, secRestrict_comp]
 
-/-- **Restriction on cohomology is transitive**, on the group of a single sheaf. -/
+/-- The restrictions on the cohomology of a module compose. -/
 theorem hrestrict_comp {T U W : Opens X} (h₁ : U ≤ W) (h₂ : T ≤ U) (n : ℕ)
     (F : SheafOfModules.{u} O) :
     Hrestrict O h₁ n F ≫ Hrestrict O h₂ n F = Hrestrict O (h₂.trans h₁) n F := by
   unfold Hrestrict
   rw [← NatTrans.comp_app, hrestrictNT_comp]
 
-/-- **Restriction on cohomology is transitive**, read on a class.  The composite inequality is an
-explicit argument: restriction depends only on the two opens, so any proof of it will do. -/
+/-- The restriction of a class to `T` is the restriction to `T` of its restriction to `U`. -/
 theorem hrestrict_comp_apply {T U W : Opens X} (h₁ : U ≤ W) (h₂ : T ≤ U) (h : T ≤ W) (n : ℕ)
     (F : SheafOfModules.{u} O) (x : (Hgroup O W n F : Type u)) :
     Hrestrict O h₂ n F (Hrestrict O h₁ n F x) = Hrestrict O h n F x := by
-  have h' := congrArg (fun m : Hgroup O W n F ⟶ Hgroup O T n F => m x)
+  have h' := congrArg (fun m : Hgroup O W n F ⟶ Hgroup O T n F ↦ m x)
     (hrestrict_comp O h₁ h₂ n F)
   simpa [AddCommGrpCat.comp_apply] using h'
 
-/-- **A class vanishing on an open vanishes on every smaller open.** -/
+/-- A class that is zero on an open is zero on every smaller open. -/
 theorem hrestrict_eq_zero_of_restrict_eq_zero {T U W : Opens X} (h₁ : U ≤ W) (h₂ : T ≤ U)
     (h : T ≤ W) (n : ℕ) (F : SheafOfModules.{u} O) {x : (Hgroup O W n F : Type u)}
     (hx : Hrestrict O h₁ n F x = 0) : Hrestrict O h n F x = 0 := by
@@ -152,43 +117,32 @@ variable (W U V W' U' V' : Opens X) (hU : U ≤ W) (hV : V ≤ W) (hU' : U' ≤ 
   (hWW' : W' ≤ W) (hUU' : U' ≤ U) (hVV' : V' ≤ V)
 
 include hU hV hU' hV' hUV hU'V' hUU' hVV' in
-/-- **The Mayer--Vietoris connecting morphism commutes with restriction of the cover.** For two
-covers `U ⊔ V = W` and `U' ⊔ V' = W'` with `W' ≤ W`, `U' ≤ U` and `V' ≤ V`, the square
-
-`Hⁿ(U ⊓ V,-) ⟶ Hⁿ(U' ⊓ V',-) ⟶ Hⁿ⁺¹(W',-)`,  `Hⁿ(U ⊓ V,-) ⟶ Hⁿ⁺¹(W,-) ⟶ Hⁿ⁺¹(W',-)`
-
-commutes.  Together with
-`DCAG.Cohomology.AmbientMayerVietoris.ambientFirst_eq` and
-`DCAG.Cohomology.AbsoluteMayerVietoris.mvSecond_eq`, which exhibit the other two maps of the
-sequence as restriction maps, this makes the restriction maps a morphism of the two
-Mayer--Vietoris long exact sequences. -/
+/-- The restrictions commute with the connecting homomorphisms of the Mayer-Vietoris sequences. -/
 theorem ambientDelta_restrict (hI : U' ⊓ V' ≤ U ⊓ V) (n : ℕ) :
     HrestrictNT O hI n ≫ ambientDelta O W' U' V' hU' hV' hU'V' n =
       ambientDelta O W U V hU hV hUV n ≫ HrestrictNT O hWW' (n + 1) :=
   CategoryTheory.rightDerivedDelta_comp_of_hom
     (ambientToCover O W U V hU hV) (ambientToIntersection O U V)
     (ambientToCover_comp_ambientToIntersection O W U V hU hV)
-    (fun M hM => ambientShortExact_on_injectives O W U V hU hV hUV M hM)
+    (fun M hM ↦ ambientShortExact_on_injectives O W U V hU hV hUV M hM)
     (ambientToCover O W' U' V' hU' hV') (ambientToIntersection O U' V')
     (ambientToCover_comp_ambientToIntersection O W' U' V' hU' hV')
-    (fun M hM => ambientShortExact_on_injectives O W' U' V' hU' hV' hU'V' M hM)
+    (fun M hM ↦ ambientShortExact_on_injectives O W' U' V' hU' hV' hU'V' M hM)
     (secRestrict O hWW') (restrictCoverMiddle O U V U' V' hUU' hVV') (secRestrict O hI)
     (ambientToCover_comp_restrictCoverMiddle O W U V W' U' V' hU hV hU' hV' hWW' hUU' hVV')
     (restrictCoverMiddle_comp_ambientToIntersection O U V U' V' hUU' hVV' hI) n
 
 include hU hV hU' hV' hUV hU'V' hUU' hVV' in
-/-- **The Mayer--Vietoris connecting morphism commutes with restriction of the cover**, read on a
+/-- The Mayer--Vietoris connecting morphism commutes with restriction of the cover, read on a
 class. -/
 theorem ambientDelta_restrict_apply (hI : U' ⊓ V' ≤ U ⊓ V) (n : ℕ) (G : SheafOfModules.{u} O)
     (θ : (Hgroup O (U ⊓ V) n G : Type u)) :
     (ambientDelta O W' U' V' hU' hV' hU'V' n).app G (Hrestrict O hI n G θ) =
       Hrestrict O hWW' (n + 1) G ((ambientDelta O W U V hU hV hUV n).app G θ) := by
-  have h := congrArg (fun t : Hfunctor O (U ⊓ V) n ⟶ Hfunctor O W' (n + 1) => t.app G θ)
+  have h := congrArg (fun t : Hfunctor O (U ⊓ V) n ⟶ Hfunctor O W' (n + 1) ↦ t.app G θ)
     (ambientDelta_restrict O W U V W' U' V' hU hV hU' hV' hUV hU'V' hWW' hUU' hVV' hI n)
   simpa [Hrestrict, AddCommGrpCat.comp_apply] using h
 
 end Hgroup
 
 end DCAG.Cohomology.AmbientMayerVietoris
-
-end

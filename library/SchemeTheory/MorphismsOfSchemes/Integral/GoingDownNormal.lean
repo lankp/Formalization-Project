@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Integral/GoingDownNormal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.Integral
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.RingTheory.IntegralClosure.GoingDown
@@ -15,49 +17,16 @@ public import SchemeTheory.PropertiesOfSchemes.Dimension
 public import SchemeTheory.PropertiesOfSchemes.NormalCoproduct
 
 /-!
-# An integral morphism between normal schemes lifts generalizations
-
-Let `f : X ⟶ Y` be an integral morphism of locally Noetherian **normal** schemes which carries
-generic points to generic points.  Then the underlying map of `f` lifts generalizations:
-`GeneralizingMap f.base`.
-
-This is going down.  On an integral affine chart it is Mathlib's instance
-`Algebra.HasGoingDown` for an integral extension of a domain whose base is integrally closed,
-turned into a topological statement by
-`Algebra.HasGoingDown.iff_generalizingMap_primeSpectrumComap`; the global statement follows
-because `GeneralizingMap` is Zariski-local on source and target, after reducing to integral
-charts.  A normal locally Noetherian scheme is a disjoint union of normal *integral* schemes
-(`AlgebraicGeometry.isNormal_iff_exists_iso_coproduct_integral_normal`), so such charts exist
-around any point, and the component of the base change through a given point of `X` is integral
-and dominates its chart downstairs exactly because `f` carries generic points to generic points.
-
-Normality of the target is essential, and finiteness of `f` is no substitute: a finite morphism
-does not preserve codimension — the closed immersion of a closed point into a curve takes
-coheight `0` to coheight `1` — and a point of `X` can fail to be a generic point of its own
-fibre over a non-normal `Y`.
+# Going down for integral morphisms of normal schemes
 
 ## Main results
 
 * `AlgebraicGeometry.generalizingMap_base_of_isIntegralHom_of_isNormal`: an integral morphism of
-  locally Noetherian normal schemes carrying generic points to generic points lifts
+  locally Noetherian normal schemes that takes generic points to generic points lifts
   generalizations.
-* `AlgebraicGeometry.isClosedImmersion_sigma_ι`: the inclusion of a summand of a coproduct of
-  schemes is a closed immersion.
-
-## Implementation notes
-
-The reduction to charts is not a bare open cover: `GeneralizingMap` is checked at a single
-generalization `y ⤳ f x`, and the chart downstairs has to contain `f x` while the chart upstairs
-has to contain `x` *and* map into it.  The second is arranged by base change: `X ×_Y V` is an
-open subscheme of `X` containing `x`, and the component of it through `x` — picked out by the
-coproduct decomposition of the normal scheme `X ×_Y V` — is integral, affine (being integral over
-the affine `V`) and closed in `X ×_Y V`, hence integral over `V`.  Dominance of that component
-over `V` is where the hypothesis on generic points is used.
 
 ## References
 
-* [Stacks Project, Tag 09IL](https://stacks.math.columbia.edu/tag/09IL)
-* [Stacks Project, Tag 0GLQ](https://stacks.math.columbia.edu/tag/0GLQ)
 * [Stacks Project, Tag 037F](https://stacks.math.columbia.edu/tag/037F)
 -/
 
@@ -69,10 +38,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Going down on integral affine charts.** A dominant integral morphism of integral affine
-schemes with normal target lifts generalizations: on sections it is an injective integral ring
-map out of an integrally closed domain, so Mathlib's going-down instance applies, and going down
-for a ring map is exactly the lifting of generalizations on spectra. -/
+/-- A dominant integral morphism of integral affine schemes with normal target lifts
+generalizations. -/
 private lemma generalizingMap_base_of_isIntegralHom_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsAffine X] [IsAffine Y] [IsIntegral X] [IsIntegral Y] [IsNormal Y] [IsIntegralHom f]
     [IsDominant f] : GeneralizingMap f.base := by
@@ -99,18 +66,16 @@ private lemma generalizingMap_base_of_isIntegralHom_affine {X Y : Scheme.{u}} (f
   exact (HasRingHomProperty.iff_of_isAffine (P := topologically GeneralizingMap)).mpr
     (Algebra.HasGoingDown.iff_generalizingMap_primeSpectrumComap.mp inferInstance)
 
-/-- The inclusion of a summand of a coproduct of schemes is a closed immersion. -/
+/-- The inclusion of a summand in a coproduct of schemes is a closed immersion. -/
 lemma isClosedImmersion_sigma_ι {ι : Type u} (X : ι → Scheme.{u}) (i : ι) :
     IsClosedImmersion (Sigma.ι X i) := by
   refine IsClosedImmersion.of_isPreimmersion (Sigma.ι X i) ?_
   have h : (⇑(Sigma.ι X i) : X i → (∐ X : Scheme.{u})) = sigmaMk X ∘ Sigma.mk i :=
-    funext fun x => (sigmaMk_mk X i x).symm
+    funext fun x ↦ (sigmaMk_mk X i x).symm
   rw [h]
   exact ((sigmaMk X).isClosedEmbedding.comp Topology.IsClosedEmbedding.sigmaMk).isClosed_range
 
-/-- **Generic points pull back along an injective morphism.** If the image of `x` is a generic
-point of the target then `x` is a generic point of the source: a proper generalization of `x`
-would map to one of `j x`. -/
+/-- A point that an injective morphism takes to a generic point is generic. -/
 private lemma mem_genericPoints_of_injective {X Y : Scheme.{u}} (j : X ⟶ Y)
     (hinj : Function.Injective j.base) {x : X} (hx : j.base x ∈ genericPoints Y) :
     x ∈ genericPoints X := by
@@ -120,8 +85,8 @@ private lemma mem_genericPoints_of_injective {X Y : Scheme.{u}} (j : X ⟶ Y)
   exact le_of_eq (hinj (hspec.antisymm
     (Scheme.le_iff_specializes.mp (hx (Scheme.le_iff_specializes.mpr hspec)))).eq)
 
-/-- Every point of a normal locally Noetherian scheme lies in a component: an integral normal
-scheme with a clopen immersion into it, obtained from the coproduct decomposition. -/
+/-- Every point of a locally Noetherian normal scheme lies in an open and closed integral normal
+subscheme. -/
 private lemma exists_isIntegral_isNormal_isClosedImmersion (Y : Scheme.{u})
     [IsLocallyNoetherian Y] [IsNormal Y] (y : Y) :
     ∃ (Z : Scheme.{u}) (_ : IsIntegral Z) (_ : IsNormal Z) (k : Z ⟶ Y) (_ : IsOpenImmersion k)
@@ -133,12 +98,10 @@ private lemma exists_isIntegral_isNormal_isClosedImmersion (Y : Scheme.{u})
   refine ⟨Z i, hZ i, hN i, Sigma.ι Z i ≫ e.inv, inferInstance, inferInstance, z, ?_⟩
   change e.inv.base (Sigma.ι Z i |>.base z) = y
   rw [← sigmaMk_mk, hz]
-  change (e.hom ≫ e.inv).base y = y
-  rw [e.hom_inv_id]
-  rfl
+  exact congr($(e.hom_inv_id).base y)
 
-/-- An integral normal affine neighbourhood of a point of a normal locally Noetherian scheme:
-an affine open of a component through the point is again integral and normal. -/
+/-- Every point of a locally Noetherian normal scheme has an integral normal affine neighbourhood.
+-/
 private lemma exists_isIntegral_isNormal_affine_nhd (Y : Scheme.{u}) [IsLocallyNoetherian Y]
     [IsNormal Y] (y : Y) :
     ∃ (V : Scheme.{u}) (_ : IsAffine V) (_ : IsIntegral V) (_ : IsNormal V) (j : V ⟶ Y)
@@ -153,24 +116,24 @@ private lemma exists_isIntegral_isNormal_affine_nhd (Y : Scheme.{u}) [IsLocallyN
   exact ⟨V.toScheme, inferInstance, inferInstance, inferInstance, V.ι ≫ k, inferInstance,
     ⟨z, hzU⟩, hz⟩
 
-/-- **Going down for an integral morphism of normal schemes.** Let `f : X ⟶ Y` be integral with
-`X` and `Y` normal and locally Noetherian, and suppose `f` carries every generic point of `X` to
-a generic point of `Y`.  Then `f` lifts generalizations.
+/-- Let `d : Z ⟶ V` be a morphism of integral schemes and `j : V ⟶ Y` injective. If `d ≫ j` takes
+the generic point of `Z` to a generic point of `Y`, then `d` is dominant. -/
+private lemma isDominant_of_comp_injective {Z V Y : Scheme.{u}} [IsIntegral Z] [IsIntegral V]
+    (d : Z ⟶ V) (j : V ⟶ Y) (hj : Function.Injective j.base)
+    (h : (d ≫ j).base (genericPoint Z) ∈ genericPoints Y) : IsDominant d :=
+  ((tfae_isDominant_of_isIntegral d).out 2 1).mp (by
+    simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using
+      mem_genericPoints_of_injective j hj (Scheme.Hom.comp_apply d j _ ▸ h))
 
-Pick an integral normal affine open `V ⊆ Y` through `f x`; the base change `X ×_Y V` is a normal
-locally Noetherian open subscheme of `X` containing a preimage of `x`, so the component of it
-through that preimage is an integral scheme, open and closed in `X ×_Y V`, hence integral and
-affine over `V`.  It dominates `V` because `f` carries generic points to generic points, so
-`AlgebraicGeometry.generalizingMap_base_of_isIntegralHom_affine` lifts the given generalization
-of `f x` through it, and the projection to `X` carries the lift back. -/
+/-- Let `f : X ⟶ Y` be an integral morphism of locally Noetherian normal schemes that takes generic
+points to generic points. Then `f` lifts generalizations. -/
 theorem generalizingMap_base_of_isIntegralHom_of_isNormal {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsIntegralHom f] [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [IsNormal X] [IsNormal Y]
     (hgen : ∀ x : X, x ∈ genericPoints X → f.base x ∈ genericPoints Y) :
     GeneralizingMap f.base := by
   intro x y hy
   obtain ⟨V, _, _, _, j, _, v, hv⟩ := exists_isIntegral_isNormal_affine_nhd Y (f.base x)
-  have hyv : y ⤳ j.base v := by rw [hv]; exact hy
-  obtain ⟨w, hwv, hw⟩ := j.isOpenEmbedding.generalizingMap hyv
+  obtain ⟨w, hwv, hw⟩ := j.isOpenEmbedding.generalizingMap (show y ⤳ j.base v from hv ▸ hy)
   obtain ⟨xV, hxV, hxVv⟩ :=
     Scheme.Pullback.exists_preimage_pullback (f := f) (g := j) x v hv.symm
   have _ : IsNormal (pullback f j) := isNormal_of_isOpenImmersion (pullback.fst f j)
@@ -181,29 +144,23 @@ theorem generalizingMap_base_of_isIntegralHom_of_isNormal {X Y : Scheme.{u}} (f 
   set d : Z ⟶ V := k ≫ pullback.snd f j with hd
   have _ : IsIntegralHom d := inferInstance
   have _ : IsAffine (Z) := isAffine_of_isAffineHom d
-  have hdgen : d.base (genericPoint (Z)) ∈ genericPoints V := by
-    refine mem_genericPoints_of_injective j j.isOpenEmbedding.injective ?_
-    have hc : d ≫ j = (k ≫ pullback.fst f j) ≫ f := by
-      simp only [hd, Category.assoc, pullback.condition]
-    rw [← Scheme.Hom.comp_apply, hc, Scheme.Hom.comp_apply]
+  have hc : d ≫ j = (k ≫ pullback.fst f j) ≫ f := by
+    simp only [hd, Category.assoc, pullback.condition]
+  have _ : IsDominant d := isDominant_of_comp_injective d j j.isOpenEmbedding.injective (by
+    rw [hc, Scheme.Hom.comp_apply]
     refine hgen _ (mem_genericPoints_of_generalizingMap
       (k ≫ pullback.fst f j).isOpenEmbedding.generalizingMap ?_)
-    simp [genericPoints_eq_singleton]
-  have _ : IsDominant d :=
-    ((tfae_isDominant_of_isIntegral d).out 2 1).mp
-      (by simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using hdgen)
-  have hdz : d.base z = v := by rw [hd]; change (pullback.snd f j).base (k.base z) = v
-                                rw [hkz]; exact hxVv
+    simp [genericPoints_eq_singleton])
+  have hdz : d.base z = v := by
+    rw [hd, Scheme.Hom.comp_apply, hkz]
+    exact hxVv
   obtain ⟨z', hz'z, hdz'⟩ := generalizingMap_base_of_isIntegralHom_affine d
     (show w ⤳ d.base z by rw [hdz]; exact hwv)
   refine ⟨(pullback.fst f j).base (k.base z'), ?_, ?_⟩
   · have h := hz'z.map (k ≫ pullback.fst f j).continuous
     change (pullback.fst f j).base (k.base z') ⤳ (pullback.fst f j).base (k.base z) at h
     rwa [hkz, hxV] at h
-  · have hc := congrArg (fun a : (pullback f j : Scheme.{u}) ⟶ Y => a.base (k.base z'))
-      (pullback.condition (f := f) (g := j))
-    change f.base ((pullback.fst f j).base (k.base z')) = j.base (d.base z') at hc
-    rw [hc, hdz', hw]
+  · exact (congr($(hc).base z')).symm.trans ((congrArg j.base hdz').trans hw)
 
 end AlgebraicGeometry
 

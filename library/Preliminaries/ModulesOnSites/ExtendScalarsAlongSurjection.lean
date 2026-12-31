@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/ExtendScalarsAlongSurjection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,46 +11,18 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.RingTheory.Ideal.Maps
 
 /-!
-# Extension of scalars along a surjection, on modules killed by the kernel
+# Extension of scalars along a surjection
 
-Let `f : R →+* S` be a surjective homomorphism of commutative rings and let `M` be an `R`-module
-annihilated by `RingHom.ker f`. Such an `M` is really a module over `S`, and extension of scalars
-does nothing to it: the map `m ↦ 1 ⊗ m` from `M` to `S ⊗_R M` is bijective. Surjectivity is the
-computation `s ⊗ m = f a ⊗ m = 1 ⊗ a • m` for any `a : R` above `s`, and injectivity comes from
-the left inverse `s ⊗ m ↦ a • m`, which is well defined precisely because two elements of `R` with
-the same image under `f` differ by an element of `RingHom.ker f` and therefore act equally on `M`.
-
-Categorically this says that the unit of the adjunction
-`ModuleCat.extendScalars f ⊣ ModuleCat.restrictScalars f` is an isomorphism at every such `M`, and
-hence — by the naturality square of that unit — that extension of scalars along `f` reflects
-isomorphisms between modules annihilated by `RingHom.ker f`.
+Let `f : R →+* S` be a surjective homomorphism of commutative rings and `M` an `R`-module
+annihilated by the kernel of `f`. Then `M ⟶ S ⊗_R M`, `m ↦ 1 ⊗ m`, is bijective.
 
 ## Main results
 
-* `DCAG.ModuleCat.smul_eq_smul_of_apply_eq`: on a module annihilated by `RingHom.ker f`, two
-  elements of `R` with the same image under `f` act by the same map.
-* `DCAG.ModuleCat.bijective_one_tmul`: **for `f` surjective and `M` annihilated by
-  `RingHom.ker f`, the map `m ↦ 1 ⊗ m` from `M` to `S ⊗_R M` is bijective.**
-* `DCAG.ModuleCat.bijective_unit_app`: that map is the unit of
-  `ModuleCat.extendRestrictScalarsAdj f` at `M`.
-* `DCAG.ModuleCat.isIso_extendRestrictScalarsAdj_unit_app`: so the unit is an isomorphism at
-  such an `M`.
-* `DCAG.ModuleCat.isIso_of_isIso_extendScalars_map`: **extension of scalars along a surjection
-  reflects isomorphisms between modules annihilated by its kernel.**
-
-## Implementation notes
-
-The `Module R S` used by `ModuleCat.extendScalars` is `Module.compHom S f`, which is not an
-instance; it is supplied by the scoped `⊗ₜ[R,f]` notation inside the statements, and introduced as
-a local instance by a `let` inside the proofs. The left inverse of `m ↦ 1 ⊗ m` is built as a
-`TensorProduct.lift` of the `R`-bilinear map `(s, m) ↦ g s • m` for an arbitrary set-theoretic
-section `g` of `f`; no linearity of `g` is needed, because `smul_eq_smul_of_apply_eq` makes the
-action of `g s` on `M` independent of the choice of `g`.
-
-**The counit.** Restriction of scalars along `f` lands in modules annihilated by `RingHom.ker f`,
-so the unit of the adjunction is an isomorphism at `(ModuleCat.restrictScalars f).obj N` for every
-`S`-module `N`. The triangle identity then makes `(ModuleCat.restrictScalars f).map` of the counit
-at `N` an isomorphism, and restriction of scalars reflects isomorphisms.
+* `DCAG.ModuleCat.bijective_one_tmul`: the map `m ↦ 1 ⊗ m` is bijective.
+* `DCAG.ModuleCat.isIso_extendRestrictScalarsAdj_unit_app`: the unit of extension and restriction of
+  scalars is an isomorphism at `M`.
+* `DCAG.ModuleCat.isIso_of_isIso_extendScalars_map`: extension of scalars along `f` reflects
+  isomorphisms between modules annihilated by the kernel of `f`.
 -/
 
 @[expose] public section
@@ -64,16 +37,15 @@ namespace DCAG.ModuleCat
 variable {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
 variable {M : Type v} [AddCommGroup M] [Module R M]
 
-/-- If `RingHom.ker f` annihilates `M`, then any two elements of `R` with the same image under
-`f` act on `M` by the same map: their difference lies in `RingHom.ker f`. -/
+/-- If the kernel of `f` annihilates `M`, then two elements of `R` with the same image under `f` act
+on `M` in the same way. -/
 theorem smul_eq_smul_of_apply_eq (hM : ∀ a ∈ RingHom.ker f, ∀ m : M, a • m = 0)
     {a b : R} (hab : f a = f b) (m : M) : a • m = b • m := by
   have h : (a - b) • m = 0 := hM _ (by simp [RingHom.mem_ker, hab]) m
   rwa [sub_smul, sub_eq_zero] at h
 
-/-- **Extension of scalars along a surjection does nothing to a module killed by the kernel:**
-if `f : R →+* S` is surjective and `RingHom.ker f` annihilates the `R`-module `M`, then
-`m ↦ 1 ⊗ m` is a bijection from `M` onto `S ⊗_R M`. -/
+/-- If `f : R →+* S` is surjective and its kernel annihilates `M`, then `m ↦ 1 ⊗ m` is a bijection
+from `M` to `S ⊗_R M`. -/
 theorem bijective_one_tmul (hf : Function.Surjective f)
     (hM : ∀ a ∈ RingHom.ker f, ∀ m : M, a • m = 0) :
     Function.Bijective (fun m : M => (1 : S) ⊗ₜ[R,f] m) := by
@@ -99,34 +71,30 @@ theorem bijective_one_tmul (hf : Function.Surjective f)
   refine ⟨Function.LeftInverse.injective hb, fun x => ?_⟩
   induction x using TensorProduct.inductionOn with
   | tmul s m =>
-      refine ⟨g s • m, ?_⟩
-      change (1 : S) ⊗ₜ[R,f] (g s • m) = s ⊗ₜ[R,f] m
-      rw [← TensorProduct.smul_tmul]
-      congr 1
-      rw [hsmul, mul_one, hfg]
+      exact ⟨g s • m, (TensorProduct.smul_tmul (g s) (1 : S) m).symm.trans
+        (congrArg (· ⊗ₜ[R,f] m) (by rw [hsmul, mul_one, hfg]))⟩
   | add x y hx hy =>
       obtain ⟨mx, rfl⟩ := hx
       obtain ⟨my, rfl⟩ := hy
       exact ⟨mx + my, TensorProduct.tmul_add _ _ _⟩
 
-/-- The unit of `ModuleCat.extendScalars f ⊣ ModuleCat.restrictScalars f` at `M` is the map
-`m ↦ 1 ⊗ m`, so it is bijective when `f` is surjective and `RingHom.ker f` annihilates `M`. -/
+/-- If `f` is surjective and its kernel annihilates `M`, then the unit of extension and restriction
+of scalars is bijective at `M`. -/
 theorem bijective_unit_app (hf : Function.Surjective f) (M : ModuleCat.{u} R)
     (hM : ∀ a ∈ RingHom.ker f, ∀ m : M, a • m = 0) :
     Function.Bijective ((ModuleCat.extendRestrictScalarsAdj f).unit.app M) :=
   bijective_one_tmul f hf hM
 
-/-- The unit of `ModuleCat.extendScalars f ⊣ ModuleCat.restrictScalars f` is an isomorphism at an
-`R`-module annihilated by `RingHom.ker f`, when `f` is surjective. -/
+/-- If `f` is surjective and its kernel annihilates `M`, then the unit of extension and restriction
+of scalars is an isomorphism at `M`. -/
 theorem isIso_extendRestrictScalarsAdj_unit_app (hf : Function.Surjective f)
     (M : ModuleCat.{u} R) (hM : ∀ a ∈ RingHom.ker f, ∀ m : M, a • m = 0) :
     IsIso ((ModuleCat.extendRestrictScalarsAdj f).unit.app M) := by
   rw [ConcreteCategory.isIso_iff_bijective]
   exact bijective_unit_app f hf M hM
 
-/-- **Extension of scalars along a surjection reflects isomorphisms between modules annihilated
-by its kernel.** The unit of the adjunction is an isomorphism at both ends, and its naturality
-square factors `g` through the base change of `g`. -/
+/-- Extension of scalars along a surjection reflects isomorphisms between modules annihilated by its
+kernel. -/
 theorem isIso_of_isIso_extendScalars_map (hf : Function.Surjective f)
     {M N : ModuleCat.{u} R} (g : M ⟶ N)
     (hM : ∀ a ∈ RingHom.ker f, ∀ m : M, a • m = 0)

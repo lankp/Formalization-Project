@@ -2,26 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModelLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
+public import Preliminaries.DifferentialGradedAlgebra.DifferentialGraded.HomRepresentation
 public import Preliminaries.ModulesOnSites.GlobalSmulFunctoriality
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.DerivedCategories.StrictlyPerfectApproximationLocal
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Linear structures across the equi-universe model of the small étale site
 
 Let `X` be an algebraic space and `Y` the equi-universe model of its small étale ringed site
 (`AlgebraicGeometry.Space.smallEtaleModelRingedSite`), with the equivalence
-`e : Mod(𝒪_X) ≌ Mod(𝒪_Y)` (`AlgebraicGeometry.Space.modulesEquivModelModules`).  A ring map
-`θ : A →+* Γ(X, 𝒪_X)` induces one into `Γ(Y, 𝒪_Y)` (restriction of compatible families along the
-model equivalence), hence `A`-linear structures on both module categories; this file shows that
-`e` is `A`-linear and carries the structure sheaf to the structure sheaf, and records the
-additivity and total-complex instances of the tensor product on `Y`.
+`e : Mod(𝒪_X) ≌ Mod(𝒪_Y)` (`AlgebraicGeometry.Space.modulesEquivModelModules`).
 -/
 
 @[expose] public noncomputable section
@@ -30,8 +37,6 @@ open CategoryTheory CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
 open scoped IsMulCommutative
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace DCAG.SheafOfModules
 
@@ -60,13 +65,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 instance (X : (smallEtaleRingedSite B S hS F hF).Cᵒᵖ) :
     IsMulCommutative ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS F hF).O).obj.obj X) :=
-  ⟨⟨fun a b => mul_comm (G := (smallEtaleRingedSite B S hS F hF).O.obj.obj X) a b⟩⟩
+  ⟨⟨fun a b ↦ mul_comm (G := (smallEtaleRingedSite B S hS F hF).O.obj.obj X) a b⟩⟩
 
 /-- The sections of the structure sheaf of the equi-universe model are commutative. -/
 instance (X : (smallEtaleModelRingedSite B S hS F hF).Cᵒᵖ) :
     IsMulCommutative ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleModelRingedSite B S hS F hF).O).obj.obj X) :=
-  ⟨⟨fun a b => mul_comm (G := (smallEtaleModelRingedSite B S hS F hF).O.obj.obj X) a b⟩⟩
+  ⟨⟨fun a b ↦ mul_comm (G := (smallEtaleModelRingedSite B S hS F hF).O.obj.obj X) a b⟩⟩
 
 variable {A : Type*} [CommRing A]
   (θ : A →+* GlobalSectionRing
@@ -104,10 +109,8 @@ instance modelHasMapBifunctor (K₁ K₂ : HomologicalComplex (SheafOfModules.{u
       (ComplexShape.up ℤ)) :
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor
       (smallEtaleModelRingedSite B S hS F hF).O) (ComplexShape.up ℤ) :=
-  fun _ => @HasColimitsOfShape.has_colimit _ _ _ _
+  fun _ ↦ @HasColimitsOfShape.has_colimit _ _ _ _
     (@HasColimitsOfSize.has_colimits_of_shape _ _
       (modelModules_hasColimitsOfSize B S hS F hF) _ _) _
 
 end AlgebraicGeometry.Space
-
-end

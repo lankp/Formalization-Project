@@ -7,6 +7,7 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSupport
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.ThickeningQuasicoherent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardTExactness
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedDirectSums
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.IdentityKernelStepThree
@@ -201,9 +202,10 @@ theorem exists_pushforward_annihilatorIdeal_cohomologySum_iso (i : ℤ) :
         (DerivedCategory.homologyFunctor X.Modules i).obj E) := by
   classical
   have := isCoherent_cohomologySum a b hE
-  have := isQuasicoherent_of_isCoherent (cohomologySum E a b)
+  have := SheafOfModules.isQuasicoherent_of_isCoherent (cohomologySum E a b)
   have := hE i
-  have := isQuasicoherent_of_isCoherent ((DerivedCategory.homologyFunctor X.Modules i).obj E)
+  have := SheafOfModules.isQuasicoherent_of_isCoherent
+    ((DerivedCategory.homologyFunctor X.Modules i).obj E)
   have := (isCoherent_cohomologySum a b hE).isFiniteType
   by_cases hi : i ∈ Set.Icc a b
   · let H (i : ULift.{u} (Set.Icc a b)) := (DerivedCategory.homologyFunctor X.Modules i.down).obj E

@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedDegreeColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 public import Mathlib.CategoryTheory.Preadditive.LeftExact
@@ -13,77 +14,31 @@ public import Preliminaries.ModulesOnSites.Sheaf.Algebras
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Homogeneous components of graded modules, and colimits
+# Graded modules over a sheaf of graded algebras
 
-Let `R` be a sheaf of rings on a site and let `A` be a sheaf of `ℤ`-graded `R`-algebras,
-i.e. a family `A.piece : ℤ → SheafOfModules R` with an `R`-bilinear, restriction-compatible
-multiplication `A.piece i × A.piece j → A.piece (i + j)` and a global unit in degree `0`.
-A right graded `A`-module is a family `M.piece : ℤ → SheafOfModules R` with a compatible
-right action, and taking the component in a fixed degree `n` is a functor
-`pieceFunctor A n : GradedModule A ⥤ SheafOfModules R`.
-
-This file provides the graded-module category, its preadditive structure, the functor
-`pieceFunctor`, and the reduction of "`pieceFunctor` preserves all colimits" to the two
-degreewise statements it is assembled from: that direct sums of graded modules are formed
-degreewise, and that cokernels of graded modules are formed degreewise.
+Let `R` be a sheaf of rings on a site. A sheaf of `ℤ`-graded `R`-algebras is a family `A` of sheaves
+of `R`-modules indexed by `ℤ` with an associative and unital `R`-bilinear multiplication
+`A i × A j → A (i + j)`, and a right graded `A`-module is a family of sheaves of `R`-modules with a
+compatible right action. The functor `M ↦ Mⁿ` commutes with colimits if it commutes with direct sums
+and cokernels.
 
 ## Main definitions
 
-* `SheafOfModules.BilinearMap` is an `R`-bilinear map of sheaves of modules, presented on
-  sections and compatible with restriction. It is an abbreviation for `DCAG.BilinearMap`
-  applied to the underlying presheaves of modules, not a second notion.
-* `SheafOfModules.GradedAlgebra` is a sheaf of `ℤ`-graded algebras over a sheaf of rings.
-* `SheafOfModules.GradedModule` is a right graded module over such an algebra, and
-  `SheafOfModules.GradedModule.Hom` is a homomorphism of such; these form a category.
-* `SheafOfModules.GradedModule.pieceFunctor A n` takes a graded module to its degree-`n`
-  component.
+* `SheafOfModules.BilinearMap`: `R`-bilinear maps of sheaves of modules
+* `SheafOfModules.GradedAlgebra`: sheaves of `ℤ`-graded algebras
+* `SheafOfModules.GradedModule`: right graded modules, which form a preadditive category
+* `SheafOfModules.GradedModule.pieceFunctor`: the functor `M ↦ Mⁿ`
 
 ## Main results
 
-* `SheafOfModules.GradedModule.pieceFunctor_preservesColimitsOfSize`: if graded modules have
-  coproducts and cokernels, and `pieceFunctor A n` preserves coproducts and cokernels, then
-  `pieceFunctor A n` preserves all colimits of the corresponding size. This is the reduction
-  of Tag 0FR0's statement that `M ↦ Mⁿ` commutes with colimits to the two degreewise facts
-  that the tag's own proof uses.
-* `SheafOfModules.GradedModule.pieceFunctor_preservesCoequalizers` is its coequalizer half,
-  and `SheafOfModules.GradedModule.hasBinaryCoproducts` shrinks direct sums indexed by any
-  one universe to binary ones.
-
-## Implementation notes
-
-The base is an arbitrary sheaf of rings `R` on an arbitrary site rather than the structure
-sheaf of a ringed site, and the universes of the site, the ring, the algebra components and
-the module components are independent.
-
-The site and universe generality is genuine. The `RingCat` generality is **not**, and should
-not be described as "the ringed-site case with commutativity forgotten". A ringed site carries
-a structure sheaf of *commutative* rings — Tag 0FQW's `O` is a `Sheaf J CommRingCat` — and
-dropping commutativity here buys nothing, because `BilinearMap`'s two separate scalar laws
-already force the image of `app` to be annihilated by every commutator of `R`: computing
-`app U (r • x) (s • y)` in the two orders yields both `(r * s) • app U x y` and
-`(s * r) • app U x y`. So the notion below is the standard commutative one, stated over an `R`
-whose commutators are additionally required to act trivially on the targets; it is faithful
-exactly in the commutative case, which is the only case used. See the `Implementation notes`
-of `library/Preliminaries/ModulesOnSites/Sheaf/Algebras.lean` for the full argument.
-
-The action on a graded module is specified on sections, as an additive map in each variable
-together with `R`-linearity in each variable and compatibility with restriction, because the
-target `M.piece (n + m)` varies with the degrees. For the same reason associativity and the
-unit law are stated with `HEq`: the indices of their two sides, `(n + i) + j` and `n + (i + j)`,
-are propositionally but not definitionally equal.
-
-`pieceFunctor_preservesColimitsOfSize` is stated with the degreewise coproduct and cokernel
-facts as hypotheses, and with a free size universe. It is **not** tagged `@[stacks 0FR0]`:
-the tag's own claim is unconditional, and discharging the cokernel hypothesis is a separate
-piece of work — it needs the degreewise cokernel of a graded module to carry a graded-module
-structure, which in a sheaf setting is not a sectionwise quotient. The coproduct hypothesis
-is the content of the direct-sums part of the same tag.
+* `SheafOfModules.GradedModule.pieceFunctor_preservesColimitsOfSize`: `M ↦ Mⁿ` commutes with
+  colimits if it commutes with direct sums and cokernels
 
 ## References
 
-* [Stacks Project, Tag 0FR0](https://stacks.math.columbia.edu/tag/0FR0)
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
 * [Stacks Project, Tag 0FQZ](https://stacks.math.columbia.edu/tag/0FQZ)
+* [Stacks Project, Tag 0FR0](https://stacks.math.columbia.edu/tag/0FR0)
 -/
 
 @[expose] public section
@@ -96,22 +51,12 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{t}}
 
-/-- An `R`-bilinear map of sheaves of modules, presented on sections.
-
-This is not a separate notion: it is `DCAG.BilinearMap` applied to the underlying presheaves
-of modules. Bilinearity of a map of sheaves constrains only sections and restriction maps, so
-the sheaf conditions on `M`, `N` and `P` play no part in it and the presheaf structure is
-field-for-field the right one. The abbreviation is kept because the graded-algebra and
-graded-module structures below are indexed by sheaves of modules, and writing `.val` at every
-use would be noise. -/
+/-- An `R`-bilinear map of sheaves of modules, presented on sections. -/
 abbrev BilinearMap (M : SheafOfModules.{m} R) (N : SheafOfModules.{a} R)
     (P : SheafOfModules.{p} R) :=
   DCAG.BilinearMap M.val N.val P.val
 
-/-- The zero bilinear map of sheaves of modules: the zero map on sections over every object of
-the site. It is the multiplication a graded algebra carries in a degree where one of the two
-factors is a zero object, so it is stated here, at an arbitrary sheaf of rings on an arbitrary
-site, rather than at any one of its uses. -/
+/-- The zero bilinear map of sheaves of modules. -/
 def zeroBilinear (M : SheafOfModules.{m} R) (N : SheafOfModules.{a} R)
     (P : SheafOfModules.{p} R) : BilinearMap M N P where
   app _ := 0
@@ -208,8 +153,8 @@ def Hom.comp {M N P : GradedModule.{t, a, m} A} (f : Hom M N) (g : Hom N P) : Ho
   app n := f.app n ≫ g.app n
   map_smul n i U x y := by
     change (g.app (n + i)).val.app U ((f.app (n + i)).val.app U (M.smul n i U x y)) = _
-    rw [f.map_smul, g.map_smul]
-    rfl
+    rw [f.map_smul]
+    exact g.map_smul ..
 
 /-- Each component of the identity homomorphism is the identity. -/
 @[simp]
@@ -234,7 +179,7 @@ section Preadditive
 
 /-- The zero homomorphism of graded modules, zero in every degree. -/
 instance homZero (M N : GradedModule.{t, a, m} A) : Zero (Hom M N) :=
-  ⟨{ app := fun _ => 0
+  ⟨{ app := fun _ ↦ 0
      map_smul := by
        intro n i U x y
        change 0 = (N.smul n i U 0) y
@@ -242,28 +187,28 @@ instance homZero (M N : GradedModule.{t, a, m} A) : Zero (Hom M N) :=
 
 /-- The sum of two graded-module homomorphisms, taken degreewise. -/
 instance homAdd (M N : GradedModule.{t, a, m} A) : Add (Hom M N) :=
-  ⟨fun f g =>
-    { app := fun n => f.app n + g.app n
+  ⟨fun f g ↦
+    { app := fun n ↦ f.app n + g.app n
       map_smul := by
         intro n i U x y
         change ((f.app (n + i)).val.app U (M.smul n i U x y) +
           (g.app (n + i)).val.app U (M.smul n i U x y)) = _
         rw [f.map_smul, g.map_smul]
         change _ = (N.smul n i U) ((f.app n).val.app U x + (g.app n).val.app U x) y
-        exact (congrArg (fun q : _ →+ _ => q y)
+        exact (congrArg (fun q : _ →+ _ ↦ q y)
           ((N.smul n i U).map_add ((f.app n).val.app U x) ((g.app n).val.app U x))).symm }⟩
 
 /-- The negation of a graded-module homomorphism, taken degreewise. -/
 instance homNeg (M N : GradedModule.{t, a, m} A) : Neg (Hom M N) :=
-  ⟨fun f =>
-    { app := fun n => -f.app n
+  ⟨fun f ↦
+    { app := fun n ↦ -f.app n
       map_smul := by
         intro n i U x y
         change -((f.app (n + i)).val.app U (M.smul n i U x y)) = _
         rw [f.map_smul]
         change -((N.smul n i U) ((f.app n).val.app U x) y) =
           (N.smul n i U) (-((f.app n).val.app U x)) y
-        exact (congrArg (fun q : _ →+ _ => q y)
+        exact (congrArg (fun q : _ →+ _ ↦ q y)
           ((N.smul n i U).map_neg ((f.app n).val.app U x))).symm }⟩
 
 /-- Homomorphisms between two graded modules form an abelian group under degreewise addition. -/
@@ -274,18 +219,18 @@ instance homAddCommGroup (M N : GradedModule.{t, a, m} A) : AddCommGroup (Hom M 
   sub f g := f + -g
   nsmul := nsmulRec
   zsmul := zsmulRec
-  add_assoc f g h := Hom.ext fun _ => add_assoc _ _ _
-  zero_add f := Hom.ext fun _ => zero_add _
-  add_zero f := Hom.ext fun _ => add_zero _
-  add_comm f g := Hom.ext fun _ => add_comm _ _
-  neg_add_cancel f := Hom.ext fun _ => neg_add_cancel _
+  add_assoc f g h := Hom.ext fun _ ↦ add_assoc _ _ _
+  zero_add f := Hom.ext fun _ ↦ zero_add _
+  add_zero f := Hom.ext fun _ ↦ add_zero _
+  add_comm f g := Hom.ext fun _ ↦ add_comm _ _
+  neg_add_cancel f := Hom.ext fun _ ↦ neg_add_cancel _
   sub_eq_add_neg f g := rfl
 
 /-- The category of right graded modules is preadditive. -/
 instance : Preadditive (GradedModule.{t, a, m} A) where
   homGroup M N := homAddCommGroup M N
-  add_comp _ _ _ _ _ _ := Hom.ext fun _ => Preadditive.add_comp _ _ _ _ _ _
-  comp_add _ _ _ _ _ _ := Hom.ext fun _ => Preadditive.comp_add _ _ _ _ _ _
+  add_comp _ _ _ _ _ _ := Hom.ext fun _ ↦ Preadditive.add_comp _ _ _ _ _ _
+  comp_add _ _ _ _ _ _ := Hom.ext fun _ ↦ Preadditive.comp_add _ _ _ _ _ _
 
 end Preadditive
 
@@ -317,8 +262,8 @@ instance pieceFunctor_preservesZeroMorphisms (A : GradedAlgebra.{t, a} R) (n : �
     ext x
     rfl
 
-/-- Graded modules have binary coproducts as soon as they have coproducts indexed by any one
-universe, since `WalkingPair` is small. -/
+/-- The category of graded modules has binary coproducts if it has coproducts indexed by the types
+of one universe. -/
 theorem hasBinaryCoproducts (A : GradedAlgebra.{t, a} R)
     [HasCoproducts.{w} (GradedModule.{t, a, m} A)] :
     HasBinaryCoproducts (GradedModule.{t, a, m} A) :=
@@ -337,12 +282,8 @@ theorem pieceFunctor_preservesCoequalizers (A : GradedAlgebra.{t, a} R) (n : ℤ
     HasBinaryBiproducts.of_hasBinaryCoproducts
   exact (pieceFunctor.{t, a, m} A n).preservesCoequalizers_of_preservesCokernels
 
-/-- Taking a fixed homogeneous component commutes with all colimits, given the two degreewise
-facts Tag 0FR0's own proof is assembled from: that graded modules have direct sums and
-cokernels, and that taking the component preserves both.
-
-This is the reduction of the tag's claim that `M ↦ Mⁿ` commutes with colimits. It is stated
-with those facts as hypotheses, so it is not the tag's unconditional claim. -/
+/-- If the category of graded modules has direct sums and cokernels and the functor `M ↦ Mⁿ`
+preserves them, then `M ↦ Mⁿ` preserves all colimits. -/
 theorem pieceFunctor_preservesColimitsOfSize (A : GradedAlgebra.{t, a} R) (n : ℤ)
     [HasCoproducts.{w} (GradedModule.{t, a, m} A)] [HasCokernels (GradedModule.{t, a, m} A)]
     [∀ ι : Type w, PreservesColimitsOfShape (Discrete ι) (pieceFunctor.{t, a, m} A n)]

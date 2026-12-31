@@ -2,43 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedThickeningLift/Kernel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.TwistedThickeningLift.LaurentChart
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushPullUnital
-public import SchemeTheory.CohomologyOfSchemes.AmpleThickeningDevissage.GradedUnitUngraded
-public import SchemeTheory.CohomologyOfSchemes.MoreMorphisms.ThickeningMorphism.QuasiAffineAscent
 public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackUnitSection
+public import SchemeTheory.CohomologyOfSchemes.AmpleThickeningDevissage.GradedUnit
+public import SchemeTheory.CohomologyOfSchemes.MoreMorphisms.ThickeningMorphism.QuasiAffineAscent
+public import SchemeTheory.ConstructionsOfSchemes.TwistedThickeningLift.LaurentChart
 
 /-!
-# Sections of tensor powers dying on a closed subscheme
+# Sections of powers that vanish on a closed subscheme
 
-Let `i : Z ⟶ X` be a closed immersion and `L` an invertible module on `X`. A homogeneous local
-section `y` of `L^{⊗ k}` over an open `W` of `X` **dies on `Z`** when its image under the unit
-`L^{⊗ k} ⟶ i_* i^* L^{⊗ k}` vanishes. Such sections satisfy the following.
-
-* They are stable under differences and restriction, and under multiplication by any homogeneous
-  section, the unit being a homomorphism of sheaves of graded algebras.
-* In degree zero, a function dying on `Z` vanishes on `Z`.
-
-The file also proves the ring identity `corrected_pow_eq`: in a ring with a square-zero ideal,
-suitably corrected powers of two elements congruent modulo the ideal agree.
+Let `i : Z ⟶ X` be a morphism and `L` an invertible module on `X`.  A section of `L^{⊗ k}` over an
+open `W` *dies on `Z`* if its image under the unit `L^{⊗ k} ⟶ i_* i^* L^{⊗ k}` is zero.
 
 ## Main definitions
 
-* `DCAG.TwistedThickeningLift.Dies`: a homogeneous local section dies on `Z`.
+* `DCAG.TwistedThickeningLift.up`: the image of a section under the unit.
+* `DCAG.TwistedThickeningLift.Dies`: the sections with image zero.
 
 ## Main results
 
-* `DCAG.TwistedThickeningLift.app_eq_zero_of_dies`: in degree zero, dying on `Z` is vanishing
-  on `Z`.
-* `DCAG.TwistedThickeningLift.corrected_pow_eq`: the corrected powers of two lifts agree.
+* `DCAG.TwistedThickeningLift.Dies.mul_right`: products with a section that dies on `Z` die on `Z`.
+* `DCAG.TwistedThickeningLift.app_eq_zero_of_dies`: a function that dies on `Z` vanishes on `Z`.
+* `DCAG.TwistedThickeningLift.corrected_pow_eq`: an identity for elements of a ring that are
+  congruent modulo an ideal of square zero.
 
 ## References
 
-* [Stacks Project, Tag 09MS](https://stacks.math.columbia.edu/tag/09MS)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09MS
 -/
 
 @[expose] public noncomputable section
@@ -52,8 +47,7 @@ namespace DCAG.TwistedThickeningLift
 
 /-! ### A ring identity -/
 
-/-- **The corrected powers of two lifts agree.** In a commutative ring with a square-zero ideal
-`I`, let `x` and `y` be congruent modulo `I` and let `gy ∈ I`. If `x ^ K` kills
+/-- Let `I` be an ideal of square zero, `x ≡ y` modulo `I`, and `gy ∈ I`.  If `x ^ K` annihilates
 `x ^ m (x - y) - (gx - gy)`, then `x ^ N - N x ^ K gx = y ^ N - N y ^ K gy` for `N = K + m + 1`. -/
 theorem corrected_pow_eq {R : Type*} [CommRing R] {I : Ideal R}
     (hI : ∀ x ∈ I, ∀ y ∈ I, x * y = 0) {x y gx gy : R} (K m : ℕ) (hxy : x - y ∈ I)
@@ -84,60 +78,57 @@ theorem corrected_pow_eq {R : Type*} [CommRing R] {I : Ideal R}
 variable {X Z : Scheme.{u}} {L : X.Modules} [IsInvertibleModule X L] (i : Z ⟶ X)
 
 variable (L) in
-/-- The unit `A ⟶ i_* i^* A` of the Laurent algebra `A` of `L`, as a unital homomorphism of
-sheaves of graded algebras. -/
+/-- The unit `A ⟶ i_* i^* A` for the Laurent algebra `A` of `L`. -/
 abbrev unitHom :=
   DCAG.PushforwardGradedAlgebra.gradedUnitUnitalHom i.toLRSHom.toShHom
     (situation L).laurentAlgebra
 
 variable (L) in
-/-- The Laurent algebra of `L` pushed forward from its pullback to `Z`: `i_* i^* A`. -/
+/-- The graded algebra `i_* i^* A` for the Laurent algebra `A` of `L`. -/
 abbrev pushPull : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf :=
   DCAG.AmpleThickeningDevissage.pushforwardPullbackGradedAlgebra i (situation L).laurentAlgebra
 
 variable (L) in
-/-- The degree-`k` piece `i_* i^* L^{⊗ k}` of `i_* i^* A`, as an `𝒪_X`-module. -/
+/-- The module `i_* i^* L^{⊗ k}`, as the piece of degree `k` of `i_* i^* A`. -/
 def ppiece (k : ℤ) : X.Modules := (pushPull L i).piece k
 
 variable (L) in
-/-- The degree-`k` component of the unit, `L^{⊗ k} ⟶ i_* i^* L^{⊗ k}`. -/
+/-- The unit `L^{⊗ k} ⟶ i_* i^* L^{⊗ k}`. -/
 def unitApp (k : ℤ) : pow L k ⟶ ppiece L i k := (unitHom L i).app k
 
-/-- The image of a homogeneous local section of `L^{⊗ k}` over `W` in `i_* i^* L^{⊗ k}`, i.e. its
-pullback to `i^{-1} W`. -/
+/-- The image of a section of `L^{⊗ k}` over `W` in `i_* i^* L^{⊗ k}`: its pullback to `i⁻¹ W`. -/
 def up {W : X.Opens} {k : ℤ} (y : Γ(pow L k, W)) : Γ(ppiece L i k, W) :=
   (Scheme.Modules.Hom.app (unitApp L i k) W).hom y
 
-/-- `up i y` is the value at `W` of the degree-`k` component of the unit `unitHom L i`. -/
+/-- The map `up i` is given by the unit of graded algebras. -/
 theorem up_def {W : X.Opens} {k : ℤ} (y : Γ(pow L k, W)) :
     up i y = PresheafOfModules.Hom.app ((unitHom L i).app k).val (op W) y := rfl
 
-/-- The image in `i_* i^* L^{⊗ k}` of a difference is the difference of the images. -/
+/-- The map `up i` commutes with differences. -/
 theorem up_sub {W : X.Opens} {k : ℤ} (x y : Γ(pow L k, W)) : up i (x - y) = up i x - up i y :=
   map_sub _ x y
 
-/-- The image in `i_* i^* L^{⊗ k}` is the pullback of the section along the unit of
-`i^* ⊣ i_*`. -/
+/-- The map `up i` is the pullback of sections along the unit of `i^* ⊣ i_*`. -/
 theorem up_eq {W : X.Opens} {k : ℤ} (y : Γ(pow L k, W)) :
     (up i y : Γ(ppiece L i k, W)) =
       DCAG.RingedSpace.pullbackUnit i.toLRSHom.toShHom (pow L k) (op W) y := by
   have h := DCAG.PushforwardGradedAlgebra.pullbackPushforwardGradedAlgebraAdjunction_unit_app_app
     i.toLRSHom.toShHom (situation L).laurentAlgebra k
-  exact congrArg (fun φ => PresheafOfModules.Hom.app (SheafOfModules.Hom.val φ) (op W) y) h
+  exact congrArg (fun φ ↦ PresheafOfModules.Hom.app (SheafOfModules.Hom.val φ) (op W) y) h
 
 variable (L) in
-/-- **A homogeneous local section dies on `Z`** when its image in `i_* i^* L^{⊗ k}` is zero. -/
+/-- A section of `L^{⊗ k}` over `W` dies on `Z` if its image in `i_* i^* L^{⊗ k}` is zero. -/
 def Dies {W : X.Opens} {k : ℤ} (y : Γ(pow L k, W)) : Prop := up i y = 0
 
 variable {i}
 
-/-- The image in `i_* i^* L^{⊗ k}` of a product is the product of the images. -/
+/-- The map `up i` commutes with products. -/
 private theorem up_mul {W : X.Opens} {a b : ℤ} (x : Γ(pow L a, W)) (y : Γ(pow L b, W)) :
     up i (((situation L).laurentAlgebra.mul a b).app (op W) x y : Γ(pow L (a + b), W)) =
       ((pushPull L i).mul a b).app (op W) (up i x) (up i y) :=
   (up_def i _).trans ((unitHom L i).map_mul a b (op W) x y)
 
-/-- The product of a section dying on `Z` with any homogeneous section dies on `Z`. -/
+/-- The product of a section that dies on `Z` with any section dies on `Z`. -/
 theorem Dies.mul_right {W : X.Opens} {a b : ℤ} {x : Γ(pow L a, W)} (hx : Dies L i x)
     (y : Γ(pow L b, W)) :
     Dies L i (((situation L).laurentAlgebra.mul a b).app (op W) x y : Γ(pow L (a + b), W)) := by
@@ -145,19 +136,19 @@ theorem Dies.mul_right {W : X.Opens} {a b : ℤ} {x : Γ(pow L a, W)} (hx : Dies
   rw [up_mul, hx]
   exact AddMonoidHom.map_one₂ (((pushPull L i).mul a b).app (op W)) (up i y)
 
-/-- Two sections with the same image in `i_* i^* L^{⊗ k}` differ by a section dying on `Z`. -/
+/-- Sections with the same image in `i_* i^* L^{⊗ k}` differ by a section that dies on `Z`. -/
 theorem dies_sub_of_up_eq {W : X.Opens} {k : ℤ} {x y : Γ(pow L k, W)} (h : up i x = up i y) :
     Dies L i (x - y) := by
   unfold Dies
   rw [up_sub, h, sub_self]
 
-/-- Taking the image in `i_* i^* L^{⊗ k}` commutes with restriction to a smaller open. -/
+/-- The map `up i` commutes with restriction. -/
 theorem up_pres {W W' : X.Opens} (h : W' ≤ W) {k : ℤ} (y : Γ(pow L k, W)) :
     up i (pres h y) =
       ((Scheme.Modules.presheaf (ppiece L i k)).map (homOfLE h).op).hom (up i y) :=
   PresheafOfModules.naturality_apply ((unitHom L i).app k).val (homOfLE h).op y
 
-/-- Dying on `Z` transports along an equality of the images in the Laurent ring. -/
+/-- To die on `Z` depends only on the image in the Laurent ring. -/
 theorem dies_of_incl_eq {W : X.Opens} {k k' : ℤ} (hk : k = k') {y : Γ(pow L k, W)}
     {z : Γ(pow L k', W)} (he : incl k y = incl k' z) (hz : Dies L i z) : Dies L i y := by
   subst hk
@@ -166,9 +157,7 @@ theorem dies_of_incl_eq {W : X.Opens} {k k' : ℤ} (hk : k = k') {y : Γ(pow L k
 
 /-! ### Degree zero -/
 
-/-- **In degree zero, a function dying on `Z` vanishes on `Z`.** The identification
-`i^* 𝒪_X ⟶ 𝒪_Z` carries the pullback of a function to its image under `i^♯`
-(`RingedSpaceModuleAdjunction.pullbackObjUnitToUnit_val_app_unit`). -/
+/-- A function that dies on `Z` vanishes on `Z`. -/
 theorem app_eq_zero_of_dies {W : X.Opens} (f : Γ(X, W))
     (hf : Dies L i (show Γ(pow L 0, W) from f)) : (i.app W).hom f = 0 := by
   have h := RingedSpaceModuleAdjunction.pullbackObjUnitToUnit_val_app_unit i.toLRSHom.toShHom W f
@@ -185,5 +174,3 @@ theorem app_eq_zero_of_dies {W : X.Opens} (f : Γ(X, W))
   exact h.symm.trans (map_zero _)
 
 end DCAG.TwistedThickeningLift
-
-end

@@ -2,57 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcQuasiFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import Preliminaries.CommutativeAlgebra.QuasiFinite.Descent
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.FpqcLocalAtTarget
 
 /-!
 # Quasi-finiteness is fpqc local on the base
 
-A morphism of schemes is *locally quasi-finite* in the sense of the Stacks Project when it is
-locally of finite type and has isolated points in its fibres; it is *quasi-finite* when it is
-moreover quasi-compact. This file shows that both properties are local on the base for the fpqc
-topology.
+In [Stacks], a locally quasi-finite morphism is in addition locally of finite type, and a
+quasi-finite morphism is also quasi-compact. Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` has no
+condition of finite type.
 
 ## Main results
 
-* `DCAG.Descent.locallyQuasiFinite_descendsAlong_surjective_inf_flat_inf_quasiCompact`:
-  `AlgebraicGeometry.LocallyQuasiFinite` satisfies fpqc descent.
-* `DCAG.Descent.locallyQuasiFinite_isLocalAtTarget_fpqc`:
-  `AlgebraicGeometry.LocallyQuasiFinite` is fpqc local on the base.
-* `DCAG.Descent.locallyOfFiniteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc`: being locally
-  quasi-finite in the sense of the Stacks Project is fpqc local on the base.
-* `DCAG.Descent.finiteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc`: being quasi-finite is
+* `DCAG.Descent.locallyQuasiFinite_isLocalAtTarget_fpqc`: `AlgebraicGeometry.LocallyQuasiFinite` is
   fpqc local on the base.
-
-## Implementation notes
-
-Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` is the affine-local property attached to
-`RingHom.QuasiFinite`, which — unlike the Stacks Project's Tag 00PL — does not include a
-finite-type hypothesis. The Stacks notions are therefore the infima
-`@LocallyOfFiniteType ⊓ @LocallyQuasiFinite` and
-`(@LocallyOfFiniteType ⊓ @QuasiCompact) ⊓ @LocallyQuasiFinite`, and the Stacks proof's appeal to
-Tags 02KX and 02KQ is exactly `CategoryTheory.MorphismProperty.IsLocalAtTarget.inf` applied to
-those, the finite-type and quasi-compact factors being supplied by
-`library/SchemeTheory/Descent/FpqcLocalAtTarget.lean`.
-
-The remaining factor, `@LocallyQuasiFinite` itself, is handled by the fpqc criterion
-`DCAG.Descent.isLocalAtTarget_fpqcPrecoverage`: it is Zariski local on the target and stable
-under base change by Mathlib -- hence, a fortiori, under the flat base change the criterion asks
-for, by `DCAG.Descent.isStableUnderFlatBaseChange_of_isStableUnderBaseChange` -- and it descends
-along surjective flat quasi-compact morphisms because `RingHom.QuasiFinite` codescends along
-faithfully flat ring maps (`RingHom.QuasiFinite.codescendsAlong_faithfullyFlat`).
-
-Following `FpqcLocalAtTarget.lean`, the Zariski locality of `@LocallyQuasiFinite` is packaged as a
-`private` lemma rather than left to instance synthesis, which cannot solve for the
-ring-homomorphism parameter of `AlgebraicGeometry.HasRingHomProperty` without reducibility
-settings that this development does not use.
+* `DCAG.Descent.locallyOfFiniteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc`: so is being
+  locally of finite type and locally quasi-finite.
+* `DCAG.Descent.finiteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc`: so is being quasi-finite.
 
 ## References
 
@@ -67,19 +38,19 @@ universe u
 
 namespace DCAG.Descent
 
-/-- Being locally quasi-finite is Zariski local on the target. -/
+/-- Being locally quasi-finite is Zariski local on the base. -/
 private lemma locallyQuasiFinite_isZariskiLocalAtTarget :
     IsZariskiLocalAtTarget (@LocallyQuasiFinite : MorphismProperty Scheme.{u}) :=
   HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := RingHom.QuasiFinite)
 
-/-- Locally quasi-finite morphisms satisfy fpqc descent: if the base change of `g` along a
-surjective flat quasi-compact morphism is locally quasi-finite, then so is `g`. -/
+/-- A morphism whose base change along a surjective flat quasi-compact morphism is locally
+quasi-finite is locally quasi-finite. -/
 instance locallyQuasiFinite_descendsAlong_surjective_inf_flat_inf_quasiCompact :
     MorphismProperty.DescendsAlong (@LocallyQuasiFinite : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) :=
   HasRingHomProperty.descendsAlong_flat RingHom.QuasiFinite.codescendsAlong_faithfullyFlat
 
-/-- Mathlib's `AlgebraicGeometry.LocallyQuasiFinite` is fpqc local on the base. -/
+/-- `AlgebraicGeometry.LocallyQuasiFinite` is fpqc local on the base. -/
 instance locallyQuasiFinite_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@LocallyQuasiFinite : MorphismProperty Scheme.{u})
       Scheme.fpqcPrecoverage :=
@@ -88,21 +59,17 @@ instance locallyQuasiFinite_isLocalAtTarget_fpqc :
     (@LocallyQuasiFinite : MorphismProperty Scheme.{u})
   isLocalAtTarget_fpqcPrecoverage _
 
-/-- **Stacks Project, Tag 02VI.** Local quasi-finiteness of a scheme morphism is fpqc local on the
-base. -/
-@[stacks 02VI "locally quasi-finite case", sga "1 VIII 3.5" "special case"]
+/-- Being locally of finite type and locally quasi-finite is fpqc local on the base. See also
+[SGA, 1 VIII 3.5]. -/
+@[stacks 02VI "locally quasi-finite case"]
 instance locallyOfFiniteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget
       ((@LocallyOfFiniteType : MorphismProperty Scheme.{u}) ⊓ @LocallyQuasiFinite)
       Scheme.fpqcPrecoverage :=
   .inf _ _
 
-/-- **Stacks Project, Tag 02VI.** Quasi-finiteness of a scheme morphism is fpqc local on the
-base. -/
-@[stacks 02VI "quasi-finite case",
-  sga "1 VIII 3.5" "more general",
-  sga "3 VIB 2.1.2" "partial",
-  sga "4 IV 8.5.5"]
+/-- Being quasi-finite is fpqc local on the base. See also [SGA, 1 VIII 3.5], [SGA, 3 VIB 2.1.2]. -/
+@[stacks 02VI "quasi-finite case", sga "4 IV 8.5.5"]
 instance finiteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget
       (((@LocallyOfFiniteType : MorphismProperty Scheme.{u}) ⊓ @QuasiCompact) ⊓
@@ -110,5 +77,3 @@ instance finiteType_inf_locallyQuasiFinite_isLocalAtTarget_fpqc :
   .inf _ _
 
 end DCAG.Descent
-
-end

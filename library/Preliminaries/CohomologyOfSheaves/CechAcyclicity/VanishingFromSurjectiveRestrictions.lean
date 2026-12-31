@@ -2,13 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechAcyclicity/VanishingFromSurjectiveRestrictions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
-public import Mathlib.Topology.Sheaves.AddCommGrpCat
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueCechVanishing
 public import Preliminaries.Tags.StacksAttribute
 
@@ -77,11 +75,11 @@ theorem exists_interF_eq_inter {m : ℕ} (y : Fin (m + 1) → ι) :
   classical
   refine ⟨Finset.image y Finset.univ, ⟨y 0, Finset.mem_image.2 ⟨0, Finset.mem_univ 0, rfl⟩⟩, ?_⟩
   rw [interF, inter_eq_iInf]
-  refine le_antisymm (le_iInf fun a => iInf_le
-      (fun i : (Finset.image y Finset.univ : Finset ι) => U i)
-      ⟨y a, Finset.mem_image.2 ⟨a, Finset.mem_univ a, rfl⟩⟩) (le_iInf fun i => ?_)
+  refine le_antisymm (le_iInf fun a ↦ iInf_le
+      (fun i : (Finset.image y Finset.univ : Finset ι) ↦ U i)
+      ⟨y a, Finset.mem_image.2 ⟨a, Finset.mem_univ a, rfl⟩⟩) (le_iInf fun i ↦ ?_)
   obtain ⟨a, _, ha⟩ := Finset.mem_image.1 i.2
-  exact ha ▸ iInf_le (fun a => U (y a)) a
+  exact ha ▸ iInf_le (fun a ↦ U (y a)) a
 
 /-- An open is a *union of finite intersections* for the family `U` if it is a union of
 intersections of nonempty finite subfamilies of `U`. -/
@@ -95,13 +93,12 @@ theorem isUnionInter_exists_subtype {V : Opens X} (h : IsUnionInter U V) :
       V = ⨆ s : S, ⨅ i : (s : Finset ι), U i := by
   obtain ⟨S, hS, hV⟩ := h
   refine ⟨S, hS, ?_⟩
-  rw [hV, iSup_subtype]
-  rfl
+  exact hV.trans (iSup_subtype' (f := fun s _ ↦ interF U s))
 
 /-- The intersection indexed by a nonempty finite set is a union of finite intersections. -/
 theorem isUnionInter_interF {s : Finset ι} (hs : s.Nonempty) : IsUnionInter U (interF U s) :=
-  ⟨{s}, fun _t ht => ht ▸ hs,
-    le_antisymm (le_iSup₂_of_le s rfl le_rfl) (iSup₂_le fun _t ht => ht ▸ le_rfl)⟩
+  ⟨{s}, fun _t ht ↦ ht ▸ hs,
+    le_antisymm (le_iSup₂_of_le s rfl le_rfl) (iSup₂_le fun _t ht ↦ ht ▸ le_rfl)⟩
 
 /-- The intersection selected by a nonempty tuple is a union of finite intersections. -/
 theorem isUnionInter_inter {m : ℕ} (y : Fin (m + 1) → ι) : IsUnionInter U (inter U y) := by
@@ -114,8 +111,8 @@ theorem isUnionInter_single (a : ι) : IsUnionInter U (U a) :=
 
 /-- The union of the members indexed by `A` is a union of finite intersections. -/
 private theorem isUnionInter_biSup (A : Set ι) : IsUnionInter U (⨆ i ∈ A, U i) := by
-  refine ⟨{s : Finset ι | ∃ i ∈ A, s = {i}}, ?_, le_antisymm (iSup₂_le fun i hi => ?_)
-    (iSup₂_le fun s hs => ?_)⟩
+  refine ⟨{s : Finset ι | ∃ i ∈ A, s = {i}}, ?_, le_antisymm (iSup₂_le fun i hi ↦ ?_)
+    (iSup₂_le fun s hs ↦ ?_)⟩
   · rintro s ⟨i, -, rfl⟩
     exact ⟨i, Finset.mem_singleton_self i⟩
   · exact le_iSup₂_of_le ({i} : Finset ι) ⟨i, hi, rfl⟩ (le_of_eq (interF_singleton U i).symm)
@@ -137,13 +134,13 @@ theorem isUnionInter_inf {V W : Opens X} (hV : IsUnionInter U V) (hW : IsUnionIn
   obtain ⟨S, hS, rfl⟩ := hV
   obtain ⟨T, hT, rfl⟩ := hW
   refine ⟨{r : Finset ι | ∃ s ∈ S, ∃ t ∈ T, r = s ∪ t}, ?_,
-    le_antisymm ?_ (iSup₂_le fun r hr => ?_)⟩
+    le_antisymm ?_ (iSup₂_le fun r hr ↦ ?_)⟩
   · rintro r ⟨s, hs, t, -, rfl⟩
     obtain ⟨i, hi⟩ := hS s hs
     exact ⟨i, Finset.mem_union_left _ hi⟩
-  · rw [iSup_subtype' (p := fun s => s ∈ S) (f := fun s _ => interF U s),
-      iSup_subtype' (p := fun t => t ∈ T) (f := fun t _ => interF U t), iSup_inf_iSup]
-    refine iSup_le fun p => le_iSup₂_of_le ((p.1 : Finset ι) ∪ (p.2 : Finset ι))
+  · rw [iSup_subtype' (p := fun s ↦ s ∈ S) (f := fun s _ ↦ interF U s),
+      iSup_subtype' (p := fun t ↦ t ∈ T) (f := fun t _ ↦ interF U t), iSup_inf_iSup]
+    refine iSup_le fun p ↦ le_iSup₂_of_le ((p.1 : Finset ι) ∪ (p.2 : Finset ι))
       ⟨p.1, p.1.2, p.2, p.2.2, rfl⟩ ?_
     rw [interF_union]
   · obtain ⟨s, hs, t, ht, rfl⟩ := hr
@@ -170,7 +167,7 @@ theorem inter_inf_inf_iSup {m : ℕ} (y : Fin (m + 1) → ι) (Z : Opens X) :
 theorem iSup_inter_single_inf (Z : Opens X) :
     (⨆ i, inter U (single i) ⊓ Z) = (⨆ i, U i) ⊓ Z := by
   rw [iSup_inf_eq]
-  exact iSup_congr fun i => by rw [inter_eq_single, single_apply]
+  exact iSup_congr fun i ↦ by rw [inter_eq_single, single_apply]
 
 end
 
@@ -211,15 +208,15 @@ lemma isZero_cechCohomology_of_surjective_restrictions
   subst hcover
   have hinf : ∀ {Z : Opens X}, IsUnionInter U (Z ⊓ ⨆ i, U i) → ∀ α : ι,
       IsUnionInter U (Z ⊓ U α ⊓ ⨆ i, U i) :=
-    fun hZ α => isUnionInter_inf_right U hZ (isUnionInter_single U α)
+    fun hZ α ↦ isUnionInter_inf_right U hZ (isUnionInter_single U α)
   have hpart : ∀ {Z : Opens X}, IsUnionInter U (Z ⊓ ⨆ i, U i) → ∀ A : Set ι,
       IsUnionInter U (Z ⊓ part U A ⊓ ⨆ i, U i) :=
-    fun hZ A => isUnionInter_inf_right U hZ (isUnionInter_part U A)
-  have hE : Extends U F (fun Z => IsUnionInter U (Z ⊓ ⨆ i, U i)) :=
-    ⟨fun _ Z' _ hZ' {_} y h s => exists_res_eq_of_surjective U F hres
+    fun hZ A ↦ isUnionInter_inf_right U hZ (isUnionInter_part U A)
+  have hE : Extends U F (fun Z ↦ IsUnionInter U (Z ⊓ ⨆ i, U i)) :=
+    ⟨fun _ Z' _ hZ' {_} y h s ↦ exists_res_eq_of_surjective U F hres
         (inf_le_left.trans (inter_le_iSup U y)) h
         (inter_inf_inf_iSup U y Z' ▸ isUnionInter_inf U (isUnionInter_inter U y) hZ') s,
-      fun _ Z' _ hZ' h s => exists_res_eq_of_surjective U F hres inf_le_left h
+      fun _ Z' _ hZ' h s ↦ exists_res_eq_of_surjective U F hres inf_le_left h
         (by rwa [iSup_inter_single_inf, inf_comm]) s⟩
   have hcls : IsUnionInter U ((⊤ : Opens X) ⊓ ⨆ i, U i) :=
     (top_inf_eq (⨆ i, U i)).symm ▸ isUnionInter_iSup U
@@ -230,7 +227,7 @@ lemma isZero_cechCohomology_of_surjective_restrictions
       ShortComplex.ab_exact_iff]
     intro s hs
     obtain ⟨b, hb⟩ := FlasqueCech.vanishing U F
-      (Cls := fun Z => IsUnionInter U (Z ⊓ ⨆ i, U i)) hinf hpart hE n ⊤ hcls s hs
+      (Cls := fun Z ↦ IsUnionInter U (Z ⊓ ⨆ i, U i)) hinf hpart hE n ⊤ hcls s hs
     exact ⟨b, hb⟩
   exact key.of_iso <| (HomologicalComplex.homologyFunctor AddCommGrpCat.{v} (ComplexShape.up ℕ)
     (n + 1)).mapIso ((cechComplexFunctor U).mapIso (shrinkTopIso (P := F.obj)).symm)

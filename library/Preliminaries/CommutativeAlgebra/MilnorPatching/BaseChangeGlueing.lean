@@ -2,108 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/MilnorPatching/BaseChangeGlueing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Basic
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.LinearAlgebra.TensorProduct.Prod
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.Flat.Stability
-public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.Tor1Vanishing
-public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.NilpotentIdeal
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.Algebra.Homology.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.RingTheory.Ideal.Maps
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-public import Mathlib.CategoryTheory.Abelian.LeftDerived
-public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.RingTheory.LocalRing.Pullback
-public import Preliminaries.MoreOnAlgebra.FibreProduct
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Localization.Glueing.CategoricalPullback
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
-public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.Logic.Equiv.PartialEquiv
 public import Mathlib.RingTheory.IsTensorProduct
-public import Mathlib.RingTheory.RingHom.Flat
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Gluing modules along a ring fibre square
+# Gluing modules along a fibre product of rings
 
-For a ring map `φ : R →+* S`, a `φ`-semilinear map `f : M → N` exhibits `N` as the base change
-of `M` along `φ` when the induced `S`-linear map `S ⊗_R M ⟶ N` is bijective. Let
-`B' = B ×_A A'` be a ring fibre product with `A' ⟶ A` surjective, and let `M = N ×_K N'` be the
-fibre product of a `B`-module `N` and an `A'`-module `N'` whose base changes to `A` are both `K`.
-Then `N` and `N'` are the base changes of `M`, and `M` is flat over `B'` when `N` and `N'` are
-flat. A flat `B'`-module embeds into its two base changes, and a `B'`-module whose base changes
-generate `N` and `N'` maps onto `M`. The same statements hold for a relative Milnor square, the
-base change of the fibre square along a ring map `B' ⟶ D'`.
+Let `B' = B ×_A A'` with `A' → A` surjective, and `M = N ×_K N'` the fibre product of a `B`-module
+and an `A'`-module with the same base change `K` to `A`. Then `N` and `N'` are the base changes of
+`M`, and `M` is flat if `N` and `N'` are. The same holds after a base change `B' → D'`.
 
 ## Main definitions
 
-* `MilnorPatching.liftAlong`: the `S`-linear map `S ⊗_R M ⟶ N`, `s ⊗ m ↦ s • f m`, of a
-  `φ`-semilinear map `f`.
-* `MilnorPatching.IsBaseChangeAlong`: `f` exhibits `N` as the base change of `M` along `φ`.
+* `MilnorPatching.liftAlong`: the map `S ⊗_R M → N`, `s ⊗ m ↦ s • f m`, of a semilinear map `f`.
+* `MilnorPatching.IsBaseChangeAlong`: this map is bijective.
 
 ## References
 
@@ -118,8 +36,7 @@ base change of the fibre square along a ring map `B' ⟶ D'`.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits
-open scoped TensorProduct ChangeOfRings
+open scoped TensorProduct
 
 universe u
 
@@ -139,7 +56,7 @@ def semilinearToLinear (f : M →ₛₗ[φ] N) :
   letI : Module R N := Module.compHom N φ
   { toFun := f
     map_add' := f.map_add
-    map_smul' := fun r m => f.map_smulₛₗ r m }
+    map_smul' := fun r m ↦ f.map_smulₛₗ r m }
 
 /-- The `S`-linear map `S ⊗_R M ⟶ N`, `s ⊗ m ↦ s • f m`, of a `φ`-semilinear map. -/
 def liftAlong (f : M →ₛₗ[φ] N) :
@@ -147,7 +64,7 @@ def liftAlong (f : M →ₛₗ[φ] N) :
     S ⊗[R] M →ₗ[S] N :=
   letI := φ.toAlgebra
   letI : Module R N := Module.compHom N φ
-  haveI : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  haveI : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   (semilinearToLinear φ f).liftBaseChange S
 
 /-- `liftAlong φ f` sends `s ⊗ m` to `s • f m`. -/
@@ -162,8 +79,8 @@ theorem liftAlong_one_tmul (f : M →ₛₗ[φ] N) (m : M) :
   let := φ.toAlgebra
   exact (liftAlong_tmul φ f 1 m).trans (one_smul S (f m))
 
-/-- **`f` exhibits `N` as the base change of `M` along `φ`**: the `S`-linear map
-`S ⊗_R M ⟶ N`, `s ⊗ m ↦ s • f m`, is bijective. -/
+/-- `f` exhibits `N` as the base change of `M` along `φ`: the `S`-linear map `S ⊗_R M ⟶ N`,
+`s ⊗ m ↦ s • f m`, is bijective. -/
 abbrev IsBaseChangeAlong (f : M →ₛₗ[φ] N) : Prop :=
   Function.Bijective (liftAlong φ f)
 
@@ -174,16 +91,15 @@ theorem isBaseChangeAlong_iff_isBaseChange (f : M →ₛₗ[φ] N) :
     IsBaseChangeAlong φ f ↔
       letI := φ.toAlgebra
       letI : Module R N := Module.compHom N φ
-      haveI : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+      haveI : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
       IsBaseChange S (semilinearToLinear φ f) := by
   let := φ.toAlgebra
   let : Module R N := Module.compHom N φ
-  have : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  refine ⟨fun h => IsBaseChange.of_equiv (LinearEquiv.ofBijective _ h)
-    fun m => liftAlong_one_tmul φ f m, fun h => ?_⟩
+  have : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  refine ⟨fun h ↦ IsBaseChange.of_equiv (LinearEquiv.ofBijective _ h)
+    fun m ↦ liftAlong_one_tmul φ f m, fun h ↦ ?_⟩
   have e : liftAlong φ f = h.equiv.toLinearMap := by
-    refine TensorProduct.AlgebraTensorModule.ext fun s m => ?_
-    rw [liftAlong_tmul, LinearEquiv.coe_coe, IsBaseChange.equiv_tmul]
+    refine TensorProduct.AlgebraTensorModule.ext fun s m ↦ ?_
     rfl
   change Function.Bijective (liftAlong φ f)
   rw [e]
@@ -196,7 +112,7 @@ private theorem comp_liftAlong_eq {f : M →ₛₗ[φ] N} {N' : Type u} [AddComm
     letI := φ.toAlgebra
     ⇑g ∘ liftAlong φ f = liftAlong φ f' := by
   let := φ.toAlgebra
-  refine funext fun t => ?_
+  refine funext fun t ↦ ?_
   induction t using TensorProduct.inductionOn with
   | tmul s m =>
     change g (s • f m) = s • f' m

@@ -2,51 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedComplete/AdicKoszulPowerDefs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+public import Mathlib.Algebra.Homology.ConcreteCategory
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Preliminaries.DerivedCategories.DerivedCategory.Products
-public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
-public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Mathlib.CategoryTheory.Functor.OfSequence
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Ideal.Defs
-public import Mathlib.RingTheory.Nilpotent.Basic
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import Preliminaries.Categories.Shift.CommShiftTwoOfIso
+public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CommutativeAlgebra.Homology.Resolution.Existence
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
 public import Preliminaries.DerivedCategories.HomotopyLimit
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.MoreOnAlgebra.Homotopy
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.Functoriality
+public import Preliminaries.HomologicalAlgebra.HomologicalFiltration
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
 public import Preliminaries.MoreOnAlgebra.DerivedComplete.CompleteKoszulPowers
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.Homotopy
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedCommShift
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedComparison
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
 
 /-!
-# The canonical tensor--Koszul tower and Koszul derived completions
+# The inverse system of Koszul complexes on powers
 
-The canonical tensor--Koszul tower and its functorial derived-limit data are shared by the
-characterisation of derived completeness through Koszul complexes (Stacks 091Z) and by the
-auxiliary constructions used in its proof.
+Let `f` be a finite sequence in a commutative ring `A`. The Koszul complexes on the powers
+`f₁ⁿ, …, f_rⁿ` form an inverse system, with compatible maps from `A` in degree zero.
+
+## Main definitions
+
+* `AdicKoszul.koszulPowerTransition`: the transition maps.
+* `AdicKoszul.koszulPowerUnitChain`, `AdicKoszul.koszulPowerUnit`: the maps from `A`, for chain and
+  for cochain complexes.
 
 ## Implementation notes
 
-A functor, a natural unit, and natural projections are supplied together, for all complexes.
-The projections exhibit the defining Milnor triangle. Ring and module universes are independent:
-`ULift` is used only inside the tensor calculation, while the completion stays in the original
-derived category. The ring-only Koszul system has the ring's universe; arbitrary coefficient
-complexes enter through `AdicKoszul.tensorKoszulPowerSystem`. The chain-complex convention places
-the Koszul complexes in nonnegative homological degrees; extending along `j ↦ -j` places them in
-the source's nonpositive cohomological degrees.
+The index `n` stands for the power `n + 1`.
 
 ## References
 
-* [The Stacks Project, Tag 091Z](https://stacks.math.columbia.edu/tag/091Z)
+* [Stacks Project, Tag 0BKC](https://stacks.math.columbia.edu/tag/0BKC)
+* [Stacks Project, Tag 091Z](https://stacks.math.columbia.edu/tag/091Z)
 * [Bhatt--Scholze, *Projectivity of the Witt vector affine Grassmannian*][BS]
 -/
 
@@ -62,26 +66,25 @@ variable {A : Type u} [CommRing A]
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The canonical transition map between Koszul complexes on two positive powers of a finite
-sequence, selected from the inverse system of Stacks 0BKC. -/
+/-- The transition map from the Koszul complex on the powers `m + 1` to that on the powers `n + 1`,
+for `n ≤ m`. -/
 @[ega "III 1.1.6"]
-public noncomputable def koszulPowerTransition {r : ℕ} (f : Fin r → A) :
+def koszulPowerTransition {r : ℕ} (f : Fin r → A) :
     ∀ (m n : ℕ), n ≤ m →
       (Koszul.seqComplex (fun i ↦ f i ^ (m + 1)) ⟶
         Koszul.seqComplex (fun i ↦ f i ^ (n + 1))) :=
   Classical.choose (_root_.koszulPowerComplexes_form_inverseSystem f)
 
-/-- The canonical map from the ring in degree zero to a Koszul complex on a positive power of a
-finite sequence, selected compatibly with `AdicKoszul.koszulPowerTransition` from Stacks 0BKC. -/
-public noncomputable def koszulPowerUnitChain {r : ℕ} (f : Fin r → A) : ∀ n : ℕ,
+/-- The map from `A` in degree zero to the Koszul complex on the powers `n + 1`, compatible with the
+transition maps. -/
+def koszulPowerUnitChain {r : ℕ} (f : Fin r → A) : ∀ n : ℕ,
     (ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A) ⟶
       Koszul.seqComplex (fun i ↦ f i ^ (n + 1)) :=
   Classical.choose (Classical.choose_spec (Classical.choose_spec
     (Classical.choose_spec (_root_.koszulPowerComplexes_form_inverseSystem f))))
 
-/-- The canonical map from `A[0]` to the cohomologically indexed Koszul complex on the
-`(n + 1)`-st powers of `f`. -/
-public noncomputable def koszulPowerUnit {r : ℕ} (f : Fin r → A) (n : ℕ) :
+/-- The map `koszulPowerUnitChain` for cochain complexes. -/
+def koszulPowerUnit {r : ℕ} (f : Fin r → A) (n : ℕ) :
     ((CochainComplex.singleFunctors (ModuleCat.{u} A)).functor 0).obj (ModuleCat.of A A) ⟶
       (ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} A)).obj
         (Koszul.seqComplex (fun i ↦ f i ^ (n + 1))) :=
@@ -97,13 +100,11 @@ public noncomputable def koszulPowerUnit {r : ℕ} (f : Fin r → A) (n : ℕ) :
         ComplexShape.embeddingDownNat 1 ?_).eq_of_tgt
       intro j
       change -(j : ℤ) ≠ 1
-      omega)
+      lia)
 
-/-- The derived category of `R`-modules has countable products, in every module universe. -/
+/-- The derived category of `R`-modules has countable products. -/
 local instance derivedCountableProducts (R : Type u) [CommRing R] :
     HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{v} R)) :=
-  DCAG.DerivedProducts.hasProductsOfShape_derivedCategory
+  DerivedCategory.hasProductsOfShape
 
 end AdicKoszul
-
-end

@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClopenLiftOverHenselianPair
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperYoneda
 public import Mathlib.NumberTheory.PrimeCounting
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.PrimeSkyscraperSum

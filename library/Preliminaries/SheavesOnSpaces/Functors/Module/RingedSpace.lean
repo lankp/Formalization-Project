@@ -2,11 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Functors/Module/RingedSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.CategoryTheory.Adjunction.Additive
@@ -16,40 +16,18 @@ public import Mathlib.Geometry.RingedSpace.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Pullback and pushforward of sheaves of modules on ringed spaces
+# Pushforward and pullback of sheaves of modules on ringed spaces
 
-Let `(f, f^♯) : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces, that is, a continuous
-map `f : X ⟶ Y` together with a map of sheaves of rings `f^♯ : 𝒪_Y ⟶ f_* 𝒪_X` on `Y`.
-Pushing a sheaf of `𝒪_X`-modules `F` forward along `f` produces the sheaf of `𝒪_Y`-modules
-`V ↦ F(f⁻¹ V)`, and pulling a sheaf of `𝒪_Y`-modules `G` back produces
-`f^* G = f^{-1} G ⊗_{f^{-1} 𝒪_Y} 𝒪_X`. The pullback `f^*` is left adjoint to `f_*`, that is,
-there is a bijection `Hom_{𝒪_X}(f^* G, F) ≃ Hom_{𝒪_Y}(G, f_* F)` natural in both variables.
-Both functors are additive. The ringed spaces and the sheaves of modules all live in one
-universe `u`.
+Let `f : X ⟶ Y` be a morphism of ringed spaces.
 
 ## Main definitions
 
-* `structureSheafRing`: the structure sheaf of a ringed space, as a sheaf of rings on its opens.
-* `RingedSpaceModuleAdjunction.ModuleSheaves`: the category of sheaves of modules over the
-  structure sheaf of a ringed space.
-* `RingedSpaceModuleAdjunction.structureSheafHom`: the map `f^♯`, as a morphism from
-  `structureSheafRing Y` to the pushforward of `structureSheafRing X`.
-* `RingedSpaceModuleAdjunction.modulePushforward`: the pushforward functor `f_*`.
-* `RingedSpaceModuleAdjunction.modulePullback`: the pullback functor `f^*`.
-* `RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction`: the adjunction
-  `f^* ⊣ f_*`.
-* `RingedSpaceModuleAdjunction.homEquiv`: the bijection
-  `Hom_{𝒪_X}(f^* G, F) ≃ Hom_{𝒪_Y}(G, f_* F)`.
-* `RingedSpaceModuleAdjunction.modulePullbackObjUnitIso`: the isomorphism `f^* 𝒪_Y ≅ 𝒪_X`.
-* `RingedSpaceModuleAdjunction.modulePullbackObjFreeIso`: the isomorphism
-  `f^* (𝒪_Y^{(I)}) ≅ 𝒪_X^{(I)}`.
-
-## Main results
-
-* `RingedSpaceModuleAdjunction.pushforward_structureSheafHom_isRightAdjoint`: the pushforward
-  along a morphism of ringed spaces admits a left adjoint.
-* `RingedSpaceModuleAdjunction.modulePushforward_additive` and
-  `RingedSpaceModuleAdjunction.modulePullback_additive`: `f_*` and `f^*` are additive.
+* `structureSheafRing`: the structure sheaf of `X`, as a sheaf of rings.
+* `RingedSpaceModuleAdjunction.structureSheafHom`: the morphism `𝒪_Y ⟶ f_* 𝒪_X`.
+* `RingedSpaceModuleAdjunction.modulePushforward`, `RingedSpaceModuleAdjunction.modulePullback`:
+  the functors `f_*` and `f^*` on sheaves of modules.
+* `RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction`: `f^*` is left adjoint to `f_*`.
+* `RingedSpaceModuleAdjunction.modulePullbackObjUnitIso`: `f^* 𝒪_Y ≅ 𝒪_X`.
 
 ## References
 
@@ -62,9 +40,9 @@ open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace Functor
 
 universe u
 
-/-- The structure sheaf `𝒪_X` of a ringed space, postcomposed with `forget₂ CommRingCat RingCat`:
-a sheaf of rings for the open-cover topology on `Opens X`. -/
-@[ega "0 4.1.1", instance_reducible]
+/-- The structure sheaf of a ringed space, as a sheaf of rings. -/
+@[instance_reducible,
+  ega "0 4.1.1"]
 noncomputable def structureSheafRing (X : RingedSpace.{u, u}) :
     Sheaf (Opens.grothendieckTopology X.carrier) RingCat.{u} :=
   ⟨(⟨X.presheaf, X.IsSheaf⟩ :
@@ -74,39 +52,35 @@ noncomputable def structureSheafRing (X : RingedSpace.{u, u}) :
 
 namespace RingedSpaceModuleAdjunction
 
-/-- The category of sheaves of modules over the structure sheaf of a ringed space. -/
+/-- The category of sheaves of modules on a ringed space. It is an abbreviation, so that it has the
+instances of `SheafOfModules`. -/
 noncomputable abbrev ModuleSheaves (X : RingedSpace.{u, u}) :=
   SheafOfModules.{u} (structureSheafRing X)
 
 section
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The inverse-image functor on opens induced by the underlying continuous map of a
-morphism of ringed spaces: `Opens Y ⥤ Opens X`. -/
+/-- The functor `V ↦ f⁻¹(V)` on open subsets. It is an abbreviation, so that it has the instances of
+`Opens.map`. -/
 @[sga "4 III 1.9.1" "special case"]
 noncomputable abbrev opensMap : Opens Y.carrier ⥤ Opens X.carrier :=
   Opens.map f.hom.base
 
-/-- Continuity of `opensMap f` between the Grothendieck topologies on `Opens Y` and
-`Opens X`. -/
+/-- The functor `V ↦ f⁻¹(V)` is continuous. -/
 @[sga "4 III 1.9.1" "continuity of f^{-1}", sga "4 IV 4.1.1" "partial"]
 instance opensMap_isContinuous :
     (opensMap f).IsContinuous (Opens.grothendieckTopology Y.carrier)
       (Opens.grothendieckTopology X.carrier) :=
   instIsContinuousOpensCarrierMapGrothendieckTopology _
 
-/-- The component `f^♯ : 𝒪_Y ⟶ f_* 𝒪_X` of a morphism of ringed spaces, read as a morphism
-of sheaves of `RingCat`-valued rings on `Y` whose target is the pushforward of
-`structureSheafRing X` along the continuous functor `opensMap f`. -/
+/-- The morphism `𝒪_Y ⟶ f_* 𝒪_X` of sheaves of rings given by `f`. -/
 noncomputable def structureSheafHom : structureSheafRing Y ⟶
     ((opensMap f).sheafPushforwardContinuous RingCat.{u}
         (Opens.grothendieckTopology Y.carrier)
         (Opens.grothendieckTopology X.carrier)).obj (structureSheafRing X) :=
   ObjectProperty.homMk (whiskerRight f.hom.c (forget₂ CommRingCat RingCat))
 
-/-- Pushforward of sheaves of modules along a morphism of ringed spaces,
-`f_* : Mod(𝒪_X) ⥤ Mod(𝒪_Y)`, given on sections by `(f_* F)(V) = F(f⁻¹ V)`, with the
-`𝒪_Y`-module structure restricted along `f^♯`. -/
+/-- The pushforward `f_*` of sheaves of modules, with `(f_* F)(V) = F(f⁻¹(V))`. -/
 @[stacks 0095 "(1)",
   stacks 0096,
   ega "0 4.2.1" "Ψ_* functor",
@@ -121,13 +95,12 @@ noncomputable def modulePushforward :
 
 end
 
-/-- Pushforward of sheaves of modules along a morphism of ringed spaces is additive. -/
+/-- The functor `f_*` is additive. -/
 instance modulePushforward_additive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (modulePushforward f).Additive where
   map_add := rfl
 
-/-- The pushforward functor `f_* : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` along a morphism `f` of ringed
-spaces, in the form `SheafOfModules.pushforward (structureSheafHom f)`, admits a left adjoint. -/
+/-- The functor `f_*` has a left adjoint. -/
 @[ega "0 4.4.3" "partial", sga "4 Vbis 1.3.6" "partial", sga "6 VI 2.3.1" "partial"]
 instance pushforward_structureSheafHom_isRightAdjoint {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (SheafOfModules.pushforward.{u} (structureSheafHom f)).IsRightAdjoint :=
@@ -135,15 +108,13 @@ instance pushforward_structureSheafHom_isRightAdjoint {X Y : RingedSpace.{u, u}}
     PresheafOfModules.instIsRightAdjointPushforward _
   SheafOfModules.instIsRightAdjointPushforward (structureSheafHom f)
 
-/-- The pushforward functor `f_* : Mod(𝒪_X) ⥤ Mod(𝒪_Y)` along a morphism `f` of ringed
-spaces admits a left adjoint, stated for `modulePushforward f`. -/
+/-- The functor `f_*` has a left adjoint. -/
 @[ega "0 4.2.1" "more general", sga "4 Vbis 1.3.6" "partial", sga "6 VI 2.3.1" "partial"]
 theorem modulePushforward_isRightAdjoint {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (modulePushforward f).IsRightAdjoint :=
   pushforward_structureSheafHom_isRightAdjoint f
 
-/-- Pullback of sheaves of modules along a morphism of ringed spaces,
-`f^* : Mod(𝒪_Y) ⥤ Mod(𝒪_X)`: the left adjoint of `f_*`. -/
+/-- The pullback `f^*` of sheaves of modules, the left adjoint of `f_*`. -/
 @[stacks 0096,
   sga "4 IV 13.2.2" "ringed space, comm O",
   sga "4 IV 13.2" "u^* for ringed spaces",
@@ -159,8 +130,7 @@ noncomputable def modulePullback {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     modulePushforward_isRightAdjoint f
   SheafOfModules.pullback (structureSheafHom f)
 
-/-- The adjunction `f^* ⊣ f_*` between the categories of sheaves of modules on the ringed
-spaces `Y` and `X`. -/
+/-- The adjunction between `f^*` and `f_*`. -/
 @[stacks 0096,
   sga "4 IV 13.4" "a), ringed spaces",
   sga "4 Vbis 1.3.6" "ringed spaces",
@@ -175,13 +145,12 @@ noncomputable def modulePullbackPushforwardAdjunction {X Y : RingedSpace.{u, u}}
     modulePushforward_isRightAdjoint f
   SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)
 
-/-- Pullback of sheaves of modules along a morphism of ringed spaces is additive. -/
+/-- The functor `f^*` is additive. -/
 noncomputable instance modulePullback_additive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (modulePullback f).Additive :=
   (modulePullbackPushforwardAdjunction f).left_adjoint_additive
 
-/-- The bijection of hom-sets `Hom_{𝒪_X}(f^* G, F) ≃ Hom_{𝒪_Y}(G, f_* F)` given by the
-adjunction `f^* ⊣ f_*`, natural in both `F` and `G`. -/
+/-- The bijection `Hom(f^* G, F) ≃ Hom(G, f_* F)`. -/
 @[stacks 0096,
   sga "4 IV 13.4" "a), ringed spaces",
   sga "4 Vbis 1.3.6" "ringed spaces",
@@ -196,8 +165,7 @@ noncomputable def homEquiv {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     ((modulePullback f).obj G ⟶ F) ≃ (G ⟶ (modulePushforward f).obj F) :=
   (modulePullbackPushforwardAdjunction f).homEquiv G F
 
-/-- The pullback of the structure sheaf is the structure sheaf, `f^* 𝒪_Y ≅ 𝒪_X`, by the
-morphism `SheafOfModules.pullbackObjUnitToUnit` adjoint to `f^♯ : 𝒪_Y ⟶ f_* 𝒪_X`. -/
+/-- The isomorphism `f^* 𝒪_Y ≅ 𝒪_X`. -/
 noncomputable def modulePullbackObjUnitIso {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (modulePullback f).obj (SheafOfModules.unit (structureSheafRing Y)) ≅
       SheafOfModules.unit (structureSheafRing X) :=
@@ -207,8 +175,7 @@ noncomputable def modulePullbackObjUnitIso {X Y : RingedSpace.{u, u}} (f : X ⟶
       (SheafOfModules.unit (structureSheafRing Y)) ≅
       SheafOfModules.unit (structureSheafRing X))
 
-/-- The pullback of a free sheaf of modules is free on the same index type,
-`f^* (𝒪_Y^{(I)}) ≅ 𝒪_X^{(I)}`. -/
+/-- The isomorphism `f^* (𝒪_Y^{(I)}) ≅ 𝒪_X^{(I)}`. -/
 noncomputable def modulePullbackObjFreeIso {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (I : Type u) :
     (modulePullback f).obj (SheafOfModules.free I) ≅ SheafOfModules.free I :=
@@ -217,15 +184,15 @@ noncomputable def modulePullbackObjFreeIso {X Y : RingedSpace.{u, u}} (f : X ⟶
     (SheafOfModules.pullback (structureSheafHom f)).obj (SheafOfModules.free I) ≅
       SheafOfModules.free I)
 
-/-- The preimages of a cover of the target by open sets form a cover of the source. -/
+/-- If open subsets `V i` cover `Y`, then the `f⁻¹(V i)` cover `X`. -/
 lemma coversTop_preimage {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) {I : Type u}
     (V : I → Opens (Y : TopCat)) (hV : (Opens.grothendieckTopology (Y : TopCat)).CoversTop V) :
     (Opens.grothendieckTopology (X : TopCat)).CoversTop
-      (fun i : ULift I => (Opens.map f.hom.base).obj (V i.down)) := by
-  apply (Opens.coversTop_iff (X : Type u) (fun i : ULift I =>
+      (fun i : ULift I ↦ (Opens.map f.hom.base).obj (V i.down)) := by
+  apply (Opens.coversTop_iff (X : Type u) (fun i : ULift I ↦
     (Opens.map f.hom.base).obj (V i.down))).2
   have hcover : TopologicalSpace.IsOpenCover V := (Opens.coversTop_iff (Y : Type u) V).1 hV
-  change iSup (fun i : ULift I => (Opens.map f.hom.base).obj (V i.down)) = ⊤
+  change iSup (fun i : ULift I ↦ (Opens.map f.hom.base).obj (V i.down)) = ⊤
   ext x
   simp only [Opens.coe_iSup, Set.mem_iUnion, Opens.coe_top, Set.mem_univ, iff_true]
   obtain ⟨i, hi⟩ := hcover.exists_mem (f.hom.base x)

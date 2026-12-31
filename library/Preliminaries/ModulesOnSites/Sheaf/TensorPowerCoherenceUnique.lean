@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerCoherenceUnique.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -10,36 +10,11 @@ public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerIntegerCoherence
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCommutativity
 
 /-!
-# The coherent multiplication of the integral tensor powers is unique
-
-Let `O` be a sheaf of commutative rings on a site and `L` an invertible sheaf of `O`-modules.
-`DCAG.SheafOfModules.TensorPower.TensorPowerCoherence` is the structure bundling the
-multiplication isomorphisms `L^{⊗ n} ⊗_O L^{⊗ m} ≅ L^{⊗ (n + m)}` of Tag 01CU with their unit,
-associativity and commutativity normalisations. This file proves that its multiplication is
-**unique**: any two coherence data on the same `L` have the same `mulIso` in every pair of degrees,
-and in particular the same as `DCAG.SheafOfModules.TensorPower.coherentMulIso`.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorPower.TensorPowerCoherence.mulIso_eq`: two coherence data have the
-  same multiplication, in every pair of degrees.
-* `DCAG.SheafOfModules.TensorPower.coherentMulIso_eq`: the multiplication of any coherence datum
-  is `DCAG.SheafOfModules.TensorPower.coherentMulIso`.
-* `DCAG.SheafOfModules.TensorPower.tensorSheafMapIso_refl_right_eq_map`: the tensor product sheaf
-  of an isomorphism with an identity is the image of the isomorphism under the right-tensor
-  functor.
-
-## Implementation notes
-
-The proof is an induction on the right exponent, in both directions from `0`, using only the right
-unit laws in degrees `0` and `1` and associativity. The descending step cancels a tensor product
-with the identity of `L^{⊗ 1}`, which uses that the right-tensor functor by the invertible sheaf
-`L^{⊗ 1}` is faithful.
+# The multiplication of tensor powers is unique
 
 ## References
 
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
-* [Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS)
 -/
 
 @[expose] public section
@@ -56,28 +31,21 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-! ### Cancellation of isomorphisms -/
-
 section Cancel
 
 variable {D : Type u} [Category.{v} D] {A B E : D}
 
-/-- An isomorphism composed on the left may be cancelled. -/
+/-- An isomorphism on the left may be cancelled. -/
 theorem iso_cancel_left (a : A ≅ B) {u v : B ≅ E} (h : a ≪≫ u = a ≪≫ v) : u = v :=
   Iso.ext ((cancel_epi a.hom).mp (congrArg Iso.hom h))
 
-/-- An isomorphism composed on the right may be cancelled. -/
+/-- An isomorphism on the right may be cancelled. -/
 theorem iso_cancel_right (r : B ≅ E) {u v : A ≅ B} (h : u ≪≫ r = v ≪≫ r) : u = v :=
   Iso.ext ((cancel_mono r.hom).mp (congrArg Iso.hom h))
 
 end Cancel
 
-/-! ### The tensor product sheaf of an isomorphism with an identity -/
-
-/-- **The tensor product sheaf of an isomorphism with an identity is the image of the isomorphism
-under the right-tensor functor.** For `i : M ≅ M'`, the tensor product sheaf of `i` with
-`Iso.refl N` is the image of `i` under the functor
-`(DCAG.SheafOfModules.Tensor.sheafTensor _).flip.obj N`. -/
+/-- The isomorphism `i ⊗ N` is the image of `i` under `- ⊗ N`. -/
 theorem tensorSheafMapIso_refl_right_eq_map
     {M M' : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)} (i : M ≅ M')
     (N : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
@@ -89,9 +57,7 @@ theorem tensorSheafMapIso_refl_right_eq_map
   simp only [tensorSheafMapIso]
   congr 1
 
-/-- **An isomorphism is determined by its tensor product with an identity.** If the right-tensor
-functor by `N` is an equivalence, then two isomorphisms `i i' : M ≅ M'` whose tensor products with
-`Iso.refl N` agree are equal. -/
+/-- If `- ⊗ N` is an equivalence and `i ⊗ N = j ⊗ N`, then `i = j`. -/
 theorem iso_eq_of_tensorSheafMapIso_refl_right
     {M M' N : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)}
     [((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
@@ -106,23 +72,20 @@ theorem iso_eq_of_tensorSheafMapIso_refl_right
         N).map_injective
     (congrArg Iso.hom h))
 
-/-! ### Uniqueness of the coherent multiplication -/
-
 namespace TensorPowerCoherence
 
 variable (L : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
   [IsInvertible O hO L] (c c' : TensorPowerCoherence O hO L)
 
-/-- Two coherence data have the same multiplication in degree `(n, 0)`. -/
+/-- Two coherent multiplications agree for `(n, 0)`. -/
 theorem mulIso_zero_right_eq (n : ℤ) : c.mulIso n 0 = c'.mulIso n 0 :=
   iso_cancel_right _ ((c.mul_zero_right n).trans (c'.mul_zero_right n).symm)
 
-/-- Two coherence data have the same multiplication in degree `(n, 1)`. -/
+/-- Two coherent multiplications agree for `(n, 1)`. -/
 theorem mulIso_one_right_eq (n : ℤ) : c.mulIso n 1 = c'.mulIso n 1 :=
   (c.mul_one_right n).trans (c'.mul_one_right n).symm
 
-/-- If two coherence data have the same multiplication in every degree `(k, m)`, then they have the
-same multiplication in every degree `(n, m + 1)`. -/
+/-- If two coherent multiplications agree for all `(k, m)`, then so for all `(n, m + 1)`. -/
 theorem mulIso_succ_right_eq (m : ℤ) (ih : ∀ k : ℤ, c.mulIso k m = c'.mulIso k m) (n : ℤ) :
     c.mulIso n (m + 1) = c'.mulIso n (m + 1) := by
   have h := c.mul_assoc n m 1
@@ -130,8 +93,7 @@ theorem mulIso_succ_right_eq (m : ℤ) (ih : ∀ k : ℤ, c.mulIso k m = c'.mulI
   exact iso_cancel_right _ (iso_cancel_left _ (iso_cancel_left _ (h.symm.trans
     (c'.mul_assoc n m 1))))
 
-/-- If two coherence data on an invertible sheaf have the same multiplication in every degree
-`(k, m + 1)`, then they have the same multiplication in every degree `(n, m)`. -/
+/-- If two coherent multiplications agree for all `(k, m + 1)`, then so for all `(n, m)`. -/
 theorem mulIso_pred_right_eq (m : ℤ) (ih : ∀ k : ℤ, c.mulIso k (m + 1) = c'.mulIso k (m + 1))
     (n : ℤ) : c.mulIso n m = c'.mulIso n m := by
   have := isInvertible_tensorPower O hO L 1
@@ -141,9 +103,7 @@ theorem mulIso_pred_right_eq (m : ℤ) (ih : ∀ k : ℤ, c.mulIso k (m + 1) = c
   rw [mulIso_one_right_eq O hO L c c' (n + m)] at key
   exact iso_eq_of_tensorSheafMapIso_refl_right O hO (iso_cancel_right _ key)
 
-/-- **The multiplication of a coherence datum on the integral tensor powers of an invertible sheaf
-of modules is unique.** Any two coherence data have the same multiplication isomorphism in every
-pair of degrees. -/
+/-- Two coherent multiplications of tensor powers agree. -/
 theorem mulIso_eq (n m : ℤ) : c.mulIso n m = c'.mulIso n m := by
   suffices h : ∀ m : ℤ, ∀ n : ℤ, c.mulIso n m = c'.mulIso n m from h m n
   intro m
@@ -157,14 +117,10 @@ theorem mulIso_eq (n m : ℤ) : c.mulIso n m = c'.mulIso n m := by
 
 end TensorPowerCoherence
 
-/-- **The multiplication of any coherence datum is the coherent multiplication.** For every
-coherence datum `c` on `L`, `c.mulIso n m` is
-`DCAG.SheafOfModules.TensorPower.coherentMulIso O hO L n m`. -/
+/-- Each coherent multiplication of tensor powers is `coherentMulIso`. -/
 theorem coherentMulIso_eq
     (L : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) [IsInvertible O hO L]
     (c : TensorPowerCoherence O hO L) (n m : ℤ) : c.mulIso n m = coherentMulIso O hO L n m :=
   TensorPowerCoherence.mulIso_eq O hO L c (tensorPowerCoherence O hO L) n m
 
 end DCAG.SheafOfModules.TensorPower
-
-end

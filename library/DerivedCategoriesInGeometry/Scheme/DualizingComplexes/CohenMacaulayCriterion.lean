@@ -2,56 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/CohenMacaulayCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import Mathlib.Data.List.TFAE
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.Dimension
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
-public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtCompletionComparison
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtSupportBound
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Normalized
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
 
 /-!
-# Cohen--Macaulay modules detected by a dualizing complex
+# Cohen–Macaulay modules and Ext into a dualizing complex
 
-Let `A` be a Noetherian local ring with a normalized dualizing complex `ω_A`, and let `M` be a
-nonzero finite `A`-module. Then `M` is Cohen--Macaulay exactly when `Ext^i_A(M, ω_A)` is nonzero
-for at most one `i`, and in that case the unique such `i` is the negative of the dimension of the
-support of `M`.
-
-The forward implication is the degree bound of [stacks 0A7U]: depth is the least `i` with
-`Ext^{-i}_A(M, ω_A) ≠ 0`, every nonvanishing degree lies in `[-dim Supp M, 0]`, and
-Cohen--Macaulayness makes the two ends coincide. The converse runs through duality: if `Ext` is
-concentrated in a single degree `-d`, then `RHom_A(M, ω_A)` is a module `E` placed in degree `-d`,
-biduality recovers `M` as an `Ext` group of `E`, so `dim Supp M ≤ d = depth M` by the support bound
-of [stacks 0A7U], and `depth M ≤ dim Supp M` always.
+Let `A` be a Noetherian local ring with normalized dualizing complex `ω`.  A nonzero finite
+`A`-module `M` is Cohen–Macaulay if and only if `Ext^i_A(M, ω)` is nonzero for at most one `i`; this
+`i` is then `-dim Supp M`.
 
 ## Main results
 
-* `Dualizing.isCohenMacaulay_iff_ext_concentrated` — the three equivalent conditions.
+* `Dualizing.isCohenMacaulay_iff_ext_concentrated`: [Stacks, Tag 0B5A].
 
 ## Implementation notes
 
-Normalization is expressed by `Dualizing.IsNormalizedDualizingComplex`, which records the source's
-isomorphism `RHom_A(κ, ω_A) ≅ κ[0]`. In condition (3), equality between the integer `i` and the
-extended-natural-valued dimension of the support is written as the conjunction that `i` is
-nonnegative and that its natural value equals `Module.supportDim A M`; thus negative integers are,
-as in the source, different from the dimension. Vanishing of an `Ext` group is expressed by
-`Subsingleton` and nonvanishing by `Nontrivial`.
-
-The identification of `Ext^i_A(K, ω)` with `H^i(RHom_A(K, ω))` is
-`Dualizing.extDerivedHomLinearEquiv`, which holds for an arbitrary object `K` of the derived
-category and needs no hypothesis on `ω`.
+The equality of an integer `i` with the dimension of the support is the conjunction of `0 ≤ i` and
+`Module.supportDim A M = i.toNat`.
 
 ## References
 
@@ -68,73 +43,29 @@ universe u v
 
 namespace Dualizing
 
-/-- Abbreviation for `Ext^i_A(M, K)` with `M` a module placed in degree zero. -/
+/-- `Ext^i_A(M, K)` for a module `M`. -/
 private abbrev extAt {A : Type u} [CommRing A] {M : Type (max v u)}
     [AddCommGroup M] [Module A M] (K : DerivedCategory (ModuleCat.{max v u} A))
     (i : ℤ) :=
   DerivedCategory.Ext
     ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)) K i
 
-/-- Morphisms from a module placed in degree `-d` are `Ext^{-d}` out of the same module placed in
-degree zero, by the adjunction between the shifts. -/
-private noncomputable def singleShiftExtLinearEquiv
-    {A : Type u} [CommRing A]
+/-- `Ext^0` of a module in degree `-d` is `Ext^{-d}` of the module. -/
+private noncomputable def singleShiftExtLinearEquiv {A : Type u} [CommRing A]
     (E : Type (max v u)) [AddCommGroup E] [Module A E]
     (K : DerivedCategory (ModuleCat.{max v u} A)) (d : ℕ) :
-    DerivedCategory.Ext
-        (DerivedCategory.Q.obj
-          ((CochainComplex.singleFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj
-            (ModuleCat.of A E))) K 0 ≃ₗ[A]
-      DerivedCategory.Ext
-        ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A E))
-        K (-(d : ℤ)) := by
-  let eSrc := (DerivedCategory.singleFunctors (ModuleCat.{max v u} A)).shiftIso
-      (d : ℤ) (-(d : ℤ)) 0 (by simp)
-  let X0 := (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
-    (ModuleCat.of A E)
-  let Xd := DerivedCategory.Q.obj
-    ((CochainComplex.singleFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj
-      (ModuleCat.of A E))
-  have hsource : Xd = (DerivedCategory.singleFunctor
-      (ModuleCat.{max v u} A) (-(d : ℤ))).obj (ModuleCat.of A E) := rfl
-  let e0 : DerivedCategory.Ext Xd K 0 ≃ (Xd ⟶ K) :=
-    (ShiftedHom.homEquiv (C := DerivedCategory (ModuleCat.{max v u} A))
-      (X := Xd) (Y := K) (0 : ℤ) rfl).symm
-  let e0Lin : DerivedCategory.Ext Xd K 0 ≃ₗ[A] (Xd ⟶ K) :=
-    e0.toLinearEquiv ⟨by
-      intro x y
-      simp [e0, ShiftedHom.homEquiv, ShiftedHom.mk₀], by
-      intro a x
-      simp [e0, ShiftedHom.homEquiv, ShiftedHom.mk₀]⟩
-  let e1Lin : (Xd ⟶ K) ≃ₗ[A] (X0⟦(d : ℤ)⟧ ⟶ K) :=
-    CategoryTheory.Linear.homCongr A
-      ((eqToIso hsource) ≪≫ (eSrc.app (ModuleCat.of A E)).symm) (Iso.refl K)
-  let adjEquiv := shiftEquiv (DerivedCategory (ModuleCat.{max v u} A)) (d : ℤ)
-  letI : adjEquiv.functor.Additive := by
-    change (shiftFunctor (DerivedCategory (ModuleCat.{max v u} A)) (d : ℤ)).Additive
-    infer_instance
-  let adj := adjEquiv.toAdjunction
-  letI : adjEquiv.inverse.Linear A := by
-    change (shiftFunctor (DerivedCategory (ModuleCat.{max v u} A))
-      (-(d : ℤ))).Linear A
-    infer_instance
-  let e2 : (((shiftFunctor (DerivedCategory (ModuleCat.{max v u} A))
-      (d : ℤ)).obj X0) ⟶ K) ≃+ (X0 ⟶ K⟦-(d : ℤ)⟧) :=
-    CategoryTheory.Adjunction.homAddEquiv (adj := adj) X0 K
-  let e2Lin : (((shiftFunctor (DerivedCategory (ModuleCat.{max v u} A))
-      (d : ℤ)).obj X0) ⟶ K) ≃ₗ[A] (X0 ⟶ K⟦-(d : ℤ)⟧) :=
-    e2.toLinearEquiv (by
-      intro a f
-      let f' : adjEquiv.functor.obj X0 ⟶ K := f
-      change adj.homAddEquiv X0 K (a • f') = a • adj.homAddEquiv X0 K f'
-      change adj.homEquiv X0 K (a • f') = a • adj.homEquiv X0 K f'
-      rw [CategoryTheory.Adjunction.homEquiv_apply,
-        CategoryTheory.Adjunction.homEquiv_apply]
-      simp only [Functor.map_smul, Linear.comp_smul])
-  exact e0Lin.trans (e1Lin.trans e2Lin)
+    DerivedCategory.Ext ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj
+        (ModuleCat.of A E)) K 0 ≃ₗ[A] extAt (M := E) K (-(d : ℤ)) :=
+  let T := shiftFunctor (DerivedCategory (ModuleCat.{max v u} A)) (d : ℤ)
+  let e₁ : extAt (M := E) K (-(d : ℤ)) ≃ₗ[A] _ :=
+    LinearEquiv.ofBijective (T.mapLinearMap A) ⟨T.map_injective, T.map_surjective⟩
+  let e₂ := CategoryTheory.Linear.homCongr A
+    (((DerivedCategory.singleFunctors (ModuleCat.{max v u} A)).shiftIso
+      (d : ℤ) (-(d : ℤ)) 0 (by simp)).app (ModuleCat.of A E))
+    (((shiftFunctorAdd' _ (-(d : ℤ)) (d : ℤ) 0 (by simp)).app K).symm)
+  (e₁.trans e₂).symm
 
-/-- A Cohen--Macaulay module has its `Ext` into a normalized dualizing complex concentrated in
-degree minus the dimension of its support. -/
+/-- If `M` is Cohen–Macaulay, `Ext^{-i}(M, K)` vanishes for `i ≠ dim Supp M`. -/
 private theorem cm_imp_ext_concentrated
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
@@ -152,18 +83,17 @@ private theorem cm_imp_ext_concentrated
     exact hcm.symm
   intro i hi
   classical
-  refine not_nontrivial_iff_subsingleton.mp fun _ => ?_
+  refine not_nontrivial_iff_subsingleton.mp fun _ ↦ ?_
   have hb' : -(d : ℤ) ≤ -i ∧ -i ≤ 0 := by
     simpa using ext_degree_mem_Icc_of_nontrivial (M := M) K hK d hdim (-i) inferInstance
-  have hipos : 0 ≤ i := by omega
+  have hipos : 0 ≤ i := by lia
   have hinat : (i.toNat : ℤ) = i := Int.toNat_of_nonneg hipos
   have hleast : d ≤ i.toNat := by
     apply hd.2
     simpa [extAt, hinat]
-  exact hi ⟨hipos, by rw [show i.toNat = d by omega, hdim]⟩
+  exact hi ⟨hipos, by rw [show i.toNat = d by lia, hdim]⟩
 
-/-- `Ext` concentrated in degree minus the dimension of the support is in particular nonzero in at
-most one degree. -/
+/-- If `Ext^{-i}(M, K)` vanishes for `i ≠ dim Supp M`, it is nonzero in at most one degree. -/
 private theorem ext_concentrated_imp_unique
     {A : Type u} [CommRing A] {M : Type (max v u)} [AddCommGroup M] [Module A M]
     (K : DerivedCategory (ModuleCat.{max v u} A))
@@ -183,10 +113,53 @@ private theorem ext_concentrated_imp_unique
   obtain ⟨hi₀, hi₁⟩ := cond i hi
   obtain ⟨hj₀, hj₁⟩ := cond j hj
   have : (-i).toNat = (-j).toNat := by exact_mod_cast hi₁.symm.trans hj₁
-  omega
+  lia
+
+/-- If `RHom(M, K)` is a module `E` in degree `-d`, then `M` is `Ext^{-d}(E, K)`. -/
+private theorem nonempty_linearEquiv_ext_of_iso_single
+    {A : Type u} [CommRing A] [IsNoetherianRing A]
+    {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
+    (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsDualizingComplex K)
+    (E : ModuleCat.{max v u} A) (d : ℕ)
+    (e : (dualizingDerivedHomFunctor A K).obj
+        (.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M))) ≅
+      (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj E) :
+    Nonempty (M ≃ₗ[A] extAt (M := E) K (-(d : ℤ))) := by
+  let X := (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)
+  let m : CoherentDerivedCategory A := ⟨X, moduleFinite_homology_singleFunctor M⟩
+  let eM : X ≅ (dualizingDerivedHomFunctor A K).obj
+      (.op ((dualizingDerivedHomFunctor A K).obj (.op X))) :=
+    (ObjectProperty.ι _).mapIso ((coherentDerivedBidualityIso A K hK).app m)
+  let eMod := (DerivedCategory.singleFunctorCompHomologyFunctorIso
+      (ModuleCat.{max v u} A) 0).symm.app (ModuleCat.of A M) ≪≫
+    (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) 0).mapIso
+      (eM ≪≫ ((dualizingDerivedHomFunctor A K).mapIso e.op).symm)
+  exact ⟨(eMod.toLinearEquiv.trans (extDerivedHomLinearEquiv A K 0 _).symm).trans
+    (singleShiftExtLinearEquiv E K d)⟩
+
+/-- If `Ext(M, K)` is nonzero in degree `-d` only, the support of `M` has dimension at most `d`. -/
+private theorem supportDim_le_of_ext_concentrated
+    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
+    {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
+    (K : DerivedCategory (ModuleCat.{max v u} A)) (hK : IsNormalizedDualizingComplex K) (d : ℕ)
+    (hd : Nontrivial (extAt (M := M) K (-(d : ℤ))))
+    (h : ∀ j : ℤ, j ≠ -(d : ℤ) → Subsingleton (extAt (M := M) K j)) :
+    Module.supportDim A M ≤ ((d : ℕ∞) : WithBot ℕ∞) := by
+  let X := (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)
+  let D := (dualizingDerivedHomFunctor A K).obj (.op X)
+  let E := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj D
+  obtain ⟨eD⟩ := DerivedCategory.nonempty_iso_singleFunctor_homologyFunctor_of_isZero D (-(d : ℤ))
+    fun j hj ↦ ModuleCat.isZero_iff_subsingleton.mpr
+      (have := h j hj; (extDerivedHomLinearEquiv A K j X).symm.toEquiv.subsingleton)
+  have : Module.Finite A E := dualizingDerivedHom_finiteCohomology A K hK.1 X
+    (moduleFinite_homology_singleFunctor M) (-(d : ℤ))
+  have : Nontrivial E := (extDerivedHomLinearEquiv A K (-(d : ℤ)) X).symm.toEquiv.nontrivial
+  obtain ⟨e⟩ := nonempty_linearEquiv_ext_of_iso_single K hK.1 E d eD
+  rw [Module.supportDim_eq_of_equiv e]
+  simpa using supportDim_ext_le_neg_degree K E hK (-(d : ℤ))
 
 /-- A module whose `Ext` into a normalized dualizing complex is nonzero in at most one degree is
-Cohen--Macaulay. -/
+Cohen–Macaulay. -/
 private theorem ext_unique_imp_cm
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
@@ -196,104 +169,21 @@ private theorem ext_unique_imp_cm
       Nontrivial (extAt (M := M) K i) →
       Nontrivial (extAt (M := M) K j) → i = j) :
     Module.IsCohenMacaulayAtMaximalIdeal A M := by
-  classical
   obtain ⟨d, hd, hdepth⟩ :=
     depth_eq_least_nonzero_negative_ext (M := M) K hK inferInstance
-  have hExtd : Nontrivial (extAt (M := M) K (-(d : ℤ))) := hd.1
-  let L := (CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).obj
-    (ModuleCat.of A M)
-  let X := DerivedCategory.Q.obj L
-  let D := (dualizingDerivedHomFunctor A K).obj (.op X)
-  have hExtSub : ∀ j : ℤ, j ≠ -(d : ℤ) →
-      Subsingleton (extAt (M := M) K j) := by
-    intro j hj
-    refine not_nontrivial_iff_subsingleton.mp fun _ => ?_
-    exact hj (hunique j (-(d : ℤ)) inferInstance hExtd)
-  have hDSub : ∀ j : ℤ, j ≠ -(d : ℤ) →
-      Subsingleton (((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj D)) := by
-    intro j hj
-    let : Subsingleton (DerivedCategory.Ext (DerivedCategory.Q.obj L) K j) := hExtSub j hj
-    exact Equiv.subsingleton.symm (extDerivedHomLinearEquiv A K j X).toEquiv
-  let : D.IsGE (-(d : ℤ)) := (DerivedCategory.isGE_iff D _).2 fun j hj => by
-    exact ModuleCat.isZero_iff_subsingleton.mpr (hDSub j (ne_of_lt hj))
-  let : D.IsLE (-(d : ℤ)) := (DerivedCategory.isLE_iff D _).2 fun j hj => by
-    exact ModuleCat.isZero_iff_subsingleton.mpr (hDSub j (ne_of_gt hj))
-  let E := (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj D
-  obtain ⟨E', ⟨eD'⟩⟩ :=
-    DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE D (-(d : ℤ))
-  let eE' : E' ≅ E :=
-    (((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).mapIso eD') ≪≫
-      (DerivedCategory.singleFunctorCompHomologyFunctorIso
-        (ModuleCat.{max v u} A) (-(d : ℤ))).app E').symm
-  let eD : D ≅ (DerivedCategory.singleFunctor (ModuleCat.{max v u} A)
-      (-(d : ℤ))).obj E :=
-    eD' ≪≫ (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).mapIso eE'
-  have hXfinite : ∀ j : ℤ,
-      Module.Finite A ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj X) := by
-    intro j
-    let e := (DerivedCategory.homologyFunctorFactors (ModuleCat.{max v u} A) j).app L
-    have hLj : Module.Finite A (L.homology j) := by
-      by_cases hj : j = 0
-      · subst j
-        let e := (HomologicalComplex.homologyFunctorSingleIso
-          (ModuleCat.{max v u} A) (ComplexShape.up ℤ) 0).app (ModuleCat.of A M)
-        let : Module.Finite A
-            ((𝟭 (ModuleCat.{max v u} A)).obj (ModuleCat.of A M)) := ‹Module.Finite A M›
-        exact Module.Finite.equiv e.toLinearEquiv.symm
-      · have : Subsingleton (L.homology j) :=
-          ModuleCat.isZero_iff_subsingleton.mp
-            (HomologicalComplex.isZero_single_obj_homology
-              (ComplexShape.up ℤ) 0 (ModuleCat.of A M) j hj)
-        infer_instance
-    let : Module.Finite A
-        ↑((HomologicalComplex.homologyFunctor (ModuleCat.{max v u} A)
-          (ComplexShape.up ℤ) j).obj L) := hLj
-    exact Module.Finite.equiv e.toLinearEquiv.symm
-  have hDfinite := dualizingDerivedHom_finiteCohomology A K hK.1 X hXfinite
-  have hEfinite : Module.Finite A E := hDfinite (-(d : ℤ))
-  have hEne : Nontrivial E := by
-    let : Nontrivial (DerivedCategory.Ext (DerivedCategory.Q.obj L) K (-(d : ℤ))) := hExtd
-    exact (extDerivedHomLinearEquiv A K (-(d : ℤ)) X).toEquiv.symm.nontrivial
-  let Lᵢ := (CochainComplex.singleFunctor (ModuleCat.{max v u} A) (-(d : ℤ))).obj E
-  let eM₂ : X ≅ (dualizingDerivedHomFunctor A K).obj
-      (.op ((dualizingDerivedHomFunctor A K).obj (.op X))) := by
-    let m : CoherentDerivedCategory A := ⟨X, hXfinite⟩
-    let e := (ObjectProperty.ι _).mapIso ((coherentDerivedBidualityIso A K hK.1).app m)
-    change X ≅ (dualizingDerivedHomFunctor A K).obj
-      (.op ((dualizingDerivedHomFunctor A K).obj (.op X))) at e
-    exact e
-  let eDual := (dualizingDerivedHomFunctor A K).mapIso eD.op
-  have eDMod : ModuleCat.of A M ≅
-      (DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) 0).obj
-        ((dualizingDerivedHomFunctor A K).obj
-          (.op ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A)
-            (-(d : ℤ))).obj (ModuleCat.of A E)))) :=
-    ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) 0).mapIso
-      (eDual ≪≫ eM₂.symm) ≪≫ (DerivedCategory.singleFunctorCompHomologyFunctorIso
-        (ModuleCat.{max v u} A) 0).app (ModuleCat.of A M)).symm
-  have eMExt : M ≃ₗ[A] extAt (M := E) K (-(d : ℤ)) :=
-    (eDMod.toLinearEquiv.trans
-      (extDerivedHomLinearEquiv A K 0 (DerivedCategory.Q.obj Lᵢ)).symm).trans
-      (singleShiftExtLinearEquiv (A := A) E K d)
-  have hdimle : Module.supportDim A M ≤ ((d : ℕ∞) : WithBot ℕ∞) := by
-    rw [Module.supportDim_eq_of_equiv eMExt]
-    simpa using supportDim_ext_le_neg_degree K E hK (-(d : ℤ))
-  have hMproper : IsLocalRing.maximalIdeal A • (⊤ : Submodule A M) ≠ ⊤ :=
-    .symm <| Submodule.top_ne_ideal_smul_of_le_jacobson_annihilator <| by
-      rw [IsLocalRing.jacobson_eq_maximalIdeal _
-        (mt Module.annihilator_eq_top_iff.mp (not_subsingleton M))]
+  have hdimle := supportDim_le_of_ext_concentrated K hK d hd.1 fun j hj ↦
+    not_nontrivial_iff_subsingleton.mp fun h ↦ hj (hunique j _ h hd.1)
   change ((Module.depth A (IsLocalRing.maximalIdeal A) M : ℕ∞) : WithBot ℕ∞) =
     Module.supportDim A M
-  refine le_antisymm
-    (mod_cast Module.depth_le_supportDim A (IsLocalRing.maximalIdeal A) M hMproper) ?_
+  refine le_antisymm (mod_cast Module.depth_le_supportDim A (IsLocalRing.maximalIdeal A) M
+    (Module.maximalIdeal_smul_top_ne_top M)) ?_
   rwa [hdepth]
 
-/-- **Stacks Project, Tag 0B5A.** For a nonzero finite module over a Noetherian local ring with
-normalized dualizing complex, Cohen--Macaulayness is equivalent to `Ext` into the dualizing
-complex being nonzero in at most one degree, and also to its being concentrated in degree minus
-the dimension of the support. -/
+/-- **Stacks Project, Tag 0B5A.** Let `M` be a nonzero finite module over a Noetherian local ring
+with normalized dualizing complex `K`.  Equivalent are: `M` is Cohen–Macaulay; `Ext^i(M, K)` is
+nonzero for at most one `i`; `Ext^{-i}(M, K)` vanishes for `i ≠ dim Supp M`. -/
 @[stacks 0B5A "cm_criterion"]
-public theorem isCohenMacaulay_iff_ext_concentrated
+theorem isCohenMacaulay_iff_ext_concentrated
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M] [Nontrivial M]
     (K : DerivedCategory (ModuleCat.{max v u} A))

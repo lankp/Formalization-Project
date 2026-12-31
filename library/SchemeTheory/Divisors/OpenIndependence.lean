@@ -2,42 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularImmersion/OpenIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
+public import Preliminaries.CommutativeAlgebra.Sequence.Regular.Basic
+public import Preliminaries.CommutativeAlgebra.Flat.RegularSequenceOverBase
+public import Mathlib.RingTheory.Smooth.Fiber
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import SchemeTheory.Divisors.QuasiRegular
-public import SchemeTheory.Divisors.AlgebraicGeometry.RegularImmersion.Basic
 public import Preliminaries.MoreOnAlgebra.FlatQuotient
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Abelian
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.Divisors.Immersion
+public import SchemeTheory.Divisors.QuasiRegular
 public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionTFAE.Basic
-public import Preliminaries.SheavesOfModules.SupportSection
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Quasi-regularity of an immersion does not depend on the chosen open
-
-An immersion `i : Z ⟶ X` factors as a closed immersion into the open subscheme `i.coborderRange`
-of `X`, and
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.IsQuasiRegularImmersion` is quasi-regularity of the
-defining ideal of that *canonical* closed factor.  Any other open in which the immersion is closed
-gives the same answer, so quasi-regularity of a base-changed immersion may be tested on the
-preimage of `i.coborderRange`.
+# Quasi-regular immersions and the choice of the open
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_iff_of_open`: for any open `U` of `X` with a
-  closed immersion `j : Z ⟶ U` such that `j ≫ U.ι = i`, the immersion `i` is quasi-regular if and
-  only if the defining ideal of `j` is a quasi-regular ideal sheaf on `U`.
-* `DCAG.AlgebraicGeometry.baseChangeLiftCoborder`: for a base change `i'` of `i` along
-  `p : X' ⟶ X`, the closed immersion `Z' ⟶ p ⁻¹ᵁ i.coborderRange` factoring `i'`.
-* `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_baseChange_iff`: quasi-regularity of `i'`
-  read on `p ⁻¹ᵁ i.coborderRange`.
+* `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_iff_of_open`: an immersion that factors through a
+  closed immersion `j` into an open is quasi-regular if and only if the defining ideal of `j` is.
+
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.baseChangeLiftCoborder`: the base change `i'` of an immersion `i` along
+  `p`, as a closed immersion into `p⁻¹(i.coborderRange)`.
+
+## Main results
+
+* `DCAG.AlgebraicGeometry.isQuasiRegularImmersion_baseChange_iff`: `i'` is quasi-regular if and
+  only if the defining ideal of this closed immersion is.
 
 ## References
 
@@ -61,21 +59,18 @@ universe u
 
 section Factorization
 
-/-- An open subscheme in which an immersion is closed is contained in `i.coborderRange`. -/
-private alias open_le_coborderRange :=
-  DCAG.AlgebraicGeometry.RegularIdealSheaf.le_coborderRange_of_isClosedImmersion
-
 /-- The closed factor through an arbitrary open in which the immersion is closed, followed by
 the inclusion of that open into `i.coborderRange`, is the canonical closed factor. -/
-private lemma closedFactor_eq_liftCoborder {Z X : Scheme.{u}} (i : Z ⟶ X)
+theorem closedFactor_comp_resLE_eq_liftCoborder {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsImmersion i] (U : X.Opens) (j : Z ⟶ U.toScheme) [IsClosedImmersion j]
     (hij : j ≫ U.ι = i) :
     j ≫ Scheme.Hom.resLE (𝟙 X) i.coborderRange U
-      (open_le_coborderRange i U j hij) = i.liftCoborder := by
+      (RegularIdealSheaf.le_coborderRange_of_isClosedImmersion i U j hij) = i.liftCoborder := by
   apply (cancel_mono i.coborderRange.ι).1
   calc
     (j ≫ Scheme.Hom.resLE (𝟙 X) i.coborderRange U
-      (open_le_coborderRange i U j hij)) ≫ i.coborderRange.ι = j ≫ U.ι := by simp
+      (RegularIdealSheaf.le_coborderRange_of_isClosedImmersion i U j hij)) ≫
+        i.coborderRange.ι = j ≫ U.ι := by simp
     _ = i := hij
     _ = i.liftCoborder ≫ i.coborderRange.ι := i.liftCoborder_ι.symm
 
@@ -91,9 +86,7 @@ private lemma moduleSheaf_supp_iff_nontrivial_stalk {X : Scheme.{u}}
       Nontrivial ((TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
         ((Scheme.Modules.toPresheaf X).obj M)) x) := by
   let F : RingedSpace.ModuleSheaf.{u} X.toRingedSpace := ⟨M.val, M.isSheaf⟩
-  change (∃ a : F.abPresheaf.stalk x, a ≠ 0) ↔ _
-  rw [(nontrivial_iff_exists_ne (0 : F.abPresheaf.stalk x)).symm]
-  rfl
+  exact (nontrivial_iff_exists_ne (0 : F.abPresheaf.stalk x)).symm
 
 /-- Isomorphic sheaves of modules have the same support. -/
 private lemma moduleSheaf_supp_iso {X : Scheme.{u}} (M N : X.Modules) (e : M ≅ N) :
@@ -171,41 +164,41 @@ section Kernel
 
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
 
+/-- The composite of the inclusion of the embedded kernel with the morphism is zero. -/
+private lemma kernelSubmodule_ι_comp {M N : SheafOfModules.{u} R} (f : M ⟶ N) :
+    (kernelSubmodule f).ι ≫ f = (kernelSubmodule f).ι ≫ 0 := by
+  apply SheafOfModules.hom_ext
+  apply PresheafOfModules.Hom.ext
+  ext U s
+  change (f.val.app U) (((kernelSubmodule f).ι.val.app U) s) = 0
+  exact s.property
+
+/-- A morphism whose composite with `f` is zero, as a morphism into the embedded kernel. -/
+private def kernelSubmoduleLift {M N T : SheafOfModules.{u} R} (f : M ⟶ N) (g : T ⟶ M)
+    (h : g ≫ f = g ≫ 0) : T ⟶ (kernelSubmodule f).toSheafOfModules :=
+  let φ : T.val.presheaf ⟶ (kernelSubmodule f).toSubmodule.toPresheafOfModules.presheaf :=
+    { app := fun U ↦ AddCommGrpCat.ofHom {
+        toFun := fun x ↦ ⟨g.val.app U x, by
+          have hzero := congrArg (fun g ↦ g.val.app U x) h
+          change (f.val.app U) ((g.val.app U) x) = 0 at hzero
+          exact hzero⟩
+        map_zero' := by apply Subtype.ext; exact (g.val.app U).hom.map_zero
+        map_add' := by intro x y; apply Subtype.ext; exact (g.val.app U).hom.map_add x y }
+      naturality := by
+        intro U V i
+        ext x
+        apply Subtype.ext
+        exact congrArg (fun q ↦ q x) (g.val.naturality i) }
+  ⟨PresheafOfModules.homMk φ (by
+    intro U r x
+    apply Subtype.ext
+    exact (g.val.app U).hom.map_smul r x)⟩
+
 /-- The embedded kernel of a morphism of sheaves of modules is a kernel in the categorical
 sense. -/
-private def kernelSubmodule_isLimit {M N : SheafOfModules.{u} R} (f : M ⟶ N) :
-    IsLimit (Fork.ofι (kernelSubmodule f).ι
-      (show (kernelSubmodule f).ι ≫ f = (kernelSubmodule f).ι ≫ 0 from by
-        apply SheafOfModules.hom_ext
-        apply PresheafOfModules.Hom.ext
-        ext U s
-        change (f.val.app U) (((kernelSubmodule f).ι.val.app U) s) = 0
-        exact s.property)) := by
-  let K := kernelSubmodule f
-  have hcond : K.ι ≫ f = K.ι ≫ 0 := by
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.Hom.ext
-    ext U s
-    change (f.val.app U) ((K.ι.val.app U) s) = 0
-    exact s.property
-  refine Fork.IsLimit.mk (Fork.ofι K.ι hcond) (fun s ↦ ?_) ?_ ?_
-  · let φ : s.pt.val.presheaf ⟶ K.toSubmodule.toPresheafOfModules.presheaf :=
-      { app := fun U ↦ AddCommGrpCat.ofHom {
-          toFun := fun x ↦ ⟨s.ι.val.app U x, by
-            have hzero := congrArg (fun g => g.val.app U x) s.condition
-            change (f.val.app U) ((s.ι.val.app U) x) = 0 at hzero
-            exact hzero⟩
-          map_zero' := by apply Subtype.ext; exact (s.ι.val.app U).hom.map_zero
-          map_add' := by intro x y; apply Subtype.ext; exact (s.ι.val.app U).hom.map_add x y }
-        naturality := by
-          intro U V g
-          ext x
-          apply Subtype.ext
-          exact congrArg (fun q => q x) (s.ι.val.naturality g) }
-    exact ⟨PresheafOfModules.homMk φ (by
-      intro U r x
-      apply Subtype.ext
-      exact (s.ι.val.app U).hom.map_smul r x)⟩
+private def kernelSubmoduleIsLimit {M N : SheafOfModules.{u} R} (f : M ⟶ N) :
+    IsLimit (Fork.ofι (kernelSubmodule f).ι (kernelSubmodule_ι_comp f)) := by
+  refine Fork.IsLimit.mk _ (fun s ↦ kernelSubmoduleLift f s.ι s.condition) ?_ ?_
   · intro s
     apply SheafOfModules.hom_ext
     apply PresheafOfModules.Hom.ext
@@ -216,14 +209,14 @@ private def kernelSubmodule_isLimit {M N : SheafOfModules.{u} R} (f : M ⟶ N) :
     apply PresheafOfModules.Hom.ext
     ext U x
     apply Subtype.ext
-    exact congrArg (fun q => q.val.app U x) hm
+    exact congrArg (fun q ↦ q.val.app U x) hm
 
 /-- An epimorphism of sheaves of modules presents its target as the quotient by its embedded
 kernel. -/
-private def kernelQuotientIso_of_epi {M N : SheafOfModules.{u} R} (f : M ⟶ N) [Epi f] :
+private def kernelQuotientIsoOfEpi {M N : SheafOfModules.{u} R} (f : M ⟶ N) [Epi f] :
     cokernel (kernelSubmodule f).ι ≅ N :=
   (IsColimit.coconePointUniqueUpToIso
-    (Abelian.epiIsCokernelOfKernel _ (kernelSubmodule_isLimit f))
+    (Abelian.epiIsCokernelOfKernel _ (kernelSubmoduleIsLimit f))
     (cokernelIsCokernel (kernelSubmodule f).ι)).symm
 
 /-- An embedded submodule sheaf is the kernel of the projection onto its quotient. -/
@@ -233,7 +226,7 @@ private lemma kernelSubmodule_cokernel_π_eq {M : SheafOfModules.{u} R} (K : M.S
   have hK : IsLimit (Fork.ofι K.ι (show K.ι ≫ q = K.ι ≫ 0 from by simp [q])) :=
     Abelian.monoIsKernelOfCokernel
       (Cofork.ofπ q (by simp [q])) (CategoryTheory.Limits.cokernelIsCokernel K.ι)
-  let hker := kernelSubmodule_isLimit q
+  let hker := kernelSubmoduleIsLimit q
   let e := IsLimit.conePointUniqueUpToIso hK hker
   have hcomp : e.hom ≫ (kernelSubmodule q).ι = K.ι :=
     IsLimit.conePointUniqueUpToIso_hom_comp hK hker WalkingParallelPair.zero
@@ -247,21 +240,16 @@ private lemma kernelSubmodule_cokernel_π_eq {M : SheafOfModules.{u} R} (K : M.S
   constructor
   · intro hs
     let t := e.inv.val.app V ⟨s, hs⟩
-    have ht : t.val = s := congrArg (fun g => g.val.app V ⟨s, hs⟩) hcompInv
+    have ht : t.val = s := congrArg (fun g ↦ g.val.app V ⟨s, hs⟩) hcompInv
     simpa [ht] using t.property
   · intro hs
     let t := e.hom.val.app V ⟨s, hs⟩
-    have ht : t.val = s := congrArg (fun g => g.val.app V ⟨s, hs⟩) hcomp
+    have ht : t.val = s := congrArg (fun g ↦ g.val.app V ⟨s, hs⟩) hcomp
     simpa [ht] using t.property
 
 end Kernel
 
 section StructureSheafEpi
-
-/-- The structure-sheaf map of a closed immersion of schemes is an epimorphism of sheaves of
-modules. -/
-private alias structureSheafEpi_of_isClosedImmersion :=
-  DCAG.AlgebraicGeometry.ClosedImmersionTFAE.epi_unitToPushforwardObjUnit_of_isClosedImmersion
 
 end StructureSheafEpi
 
@@ -272,8 +260,9 @@ lemma definingIdealQuotient_support_eq_range {Z X : Scheme.{u}}
     (j : Z ⟶ X) [IsClosedImmersion j] :
     idealQuotientSupport X.toRingedSpace (definingIdealOfHom j) = Set.range j.base := by
   have hepi : Epi (SheafOfModules.unitToPushforwardObjUnit
-      (structureSheafHom j.toLRSHom.toShHom)) := structureSheafEpi_of_isClosedImmersion j
-  let e := kernelQuotientIso_of_epi
+      (structureSheafHom j.toLRSHom.toShHom)) :=
+    ClosedImmersionTFAE.epi_unitToPushforwardObjUnit_of_isClosedImmersion j
+  let e := kernelQuotientIsoOfEpi
     (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom j.toLRSHom.toShHom))
   let Q : X.Modules := idealQuotient X.toRingedSpace (definingIdealOfHom j)
   let P : X.Modules := (Scheme.Modules.pushforward j).obj
@@ -338,17 +327,12 @@ private lemma appIso_inv_app_eq {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersio
     (U : Y.Opens) (s : Γ(Y, U)) :
     (f.appIso (f ⁻¹ᵁ U)).inv (f.app U s) =
       Y.presheaf.map (homOfLE (Set.image_preimage_subset f U.1)).op s :=
-  congrArg (fun k => (ConcreteCategory.hom k) s) (f.app_appIso_inv U)
-
-/-- Transporting a section along `f.appIso V` and back is the identity. -/
-private lemma appIso_hom_inv_apply {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
-    (V : X.Opens) (s : Γ(X, V)) : (f.appIso V).hom ((f.appIso V).inv s) = s :=
-  (f.appIso V).commRingCatIsoToRingEquiv.apply_symm_apply s
+  congrArg (fun k ↦ (ConcreteCategory.hom k) s) (f.app_appIso_inv U)
 
 private lemma idealRestriction_mono {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     {J K : (structureSheafModule Y.toRingedSpace).Submodule} (h : J ≤ K) :
     idealRestriction f J ≤ idealRestriction f K := by
-  exact fun V s hs => (mem_idealRestriction f K V.unop s).2
+  exact fun V s hs ↦ (mem_idealRestriction f K V.unop s).2
     (h _ ((mem_idealRestriction f J V.unop s).1 hs))
 
 private lemma idealRestriction_idealExtension {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -361,7 +345,7 @@ private lemma idealRestriction_idealExtension {X Y : Scheme.{u}} (f : X ⟶ Y)
   intro s
   refine (mem_idealRestriction f (idealExtension f J) V s).trans
     ((mem_idealExtension_image f J V ((f.appIso V).inv s)).trans ?_)
-  rw [appIso_hom_inv_apply f V s]
+  rw [(f.appIso V).inv_hom_id_apply s]
   exact Iff.rfl
 
 private lemma le_idealExtension_idealRestriction {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -473,9 +457,9 @@ lemma definingIdealOfHom_comp_open {Z X Y : Scheme.{u}} (j : Z ⟶ X) (f : X ⟶
       (j ≫ f).appLE (f ''ᵁ V) (j ⁻¹ᵁ V) he.le := by
     rw [Scheme.Hom.appIso_hom', j.app_eq_appLE]
     exact Scheme.Hom.appLE_comp_appLE j f _ _ _ _ _
-  have hm := congrArg (fun k => (ConcreteCategory.hom k) ((f.appIso V).inv s)) hmorph
+  have hm := congrArg (fun k ↦ (ConcreteCategory.hom k) ((f.appIso V).inv s)) hmorph
   rw [CommRingCat.comp_apply] at hm
-  rw [appIso_hom_inv_apply f V s] at hm
+  rw [(f.appIso V).inv_hom_id_apply s] at hm
   have hi : Function.Injective (Z.presheaf.map (eqToHom he).op) :=
     (asIso (Z.presheaf.map (eqToHom he).op)).commRingCatIsoToRingEquiv.injective
   rw [← show Z.presheaf.map (eqToHom he).op
@@ -494,34 +478,8 @@ private lemma mem_extension_restriction_of_le {X : Scheme.{u}}
       inf_eq_left.mpr hVU]
   have hm : X.presheaf.map (eqToHom he).op (X.presheaf.map (homOfLE hVU).op s) =
       X.presheaf.map (homOfLE (Set.image_preimage_subset V.ι U.1)).op s := by
-    rw [← CommRingCat.comp_apply, ← Functor.map_comp]
-    rfl
+    exact (ConcreteCategory.congr_hom (X.presheaf.map_comp _ _) s).symm
   rw [← hm, mem_map_eq_iff J he]
-
-/-- A generating family for an ideal subsheaf over an open restricts to one over a smaller
-open. -/
-lemma isGeneratedByOn_mono {X : Scheme.{u}}
-    (J : (structureSheafModule X.toRingedSpace).Submodule)
-    {U V : X.Opens} (hVU : V ≤ U) {r : ℕ} (s : Fin r → Γ(X, U))
-    (h : IsGeneratedByOn X.toRingedSpace J U s) :
-    IsGeneratedByOn X.toRingedSpace J V
-      (fun i ↦ X.presheaf.map (homOfLE hVU).op (s i)) := by
-  let K := generatedIdealOn X.toRingedSpace V (fun i ↦ X.presheaf.map (homOfLE hVU).op (s i))
-  have hsmall : K ≤ generatedIdealOn X.toRingedSpace U s :=
-    generatedIdealOn_le _ _ _ _ (fun i ↦
-      (generatedIdealOn X.toRingedSpace U s).toSubmodule.map _
-        (mem_generatedIdealOn _ _ s i))
-  have hlarge : generatedIdealOn X.toRingedSpace U s ≤
-      idealExtension V.ι (idealRestriction V.ι K) :=
-    generatedIdealOn_le _ _ _ _ (fun i ↦
-      (mem_extension_restriction_of_le K hVU (s i)).2 (mem_generatedIdealOn _ _ _ i))
-  intro W hWV
-  rw [h W (hWV.trans hVU)]
-  apply le_antisymm
-  · intro a ha
-    exact (mem_idealRestriction_preimage V.ι K W (by simpa using hWV) a).1
-      ((mem_idealExtension _ _ _ _).1 (hlarge (op W) ha))
-  · exact hsmall (op W)
 
 end Restriction
 
@@ -547,27 +505,21 @@ private lemma isQuasiRegularIdealSheaf_comp_open_iff {Z X Y : Scheme.{u}} (j : Z
     isQuasiRegularIdealSheaf_iff_exists_affine_generators]
   constructor
   · intro h x hx
-    rw [definingIdealQuotient_support_eq_range] at hx
-    obtain ⟨z, rfl⟩ := hx
-    have hz : f (j z) ∈ idealQuotientSupport Y.toRingedSpace
-        (definingIdealOfHom (j ≫ f)) := by
-      rw [definingIdealQuotient_support_eq_range]
-      exact ⟨z, rfl⟩
+    obtain ⟨z, rfl⟩ := (definingIdealQuotient_support_eq_range j).subset hx
+    have hz : f (j z) ∈ idealQuotientSupport Y.toRingedSpace (definingIdealOfHom (j ≫ f)) :=
+      (definingIdealQuotient_support_eq_range (j ≫ f)).superset ⟨z, rfl⟩
     obtain ⟨U, hxU, r, s, hgen, hs⟩ := h (f (j z)) hz
     obtain ⟨V, hV, hxV, hVU⟩ := exists_isAffineOpen_mem_and_subset
       (show j z ∈ f ⁻¹ᵁ U.1 from hxU)
     refine ⟨⟨V, hV⟩, hxV, r, (fun i ↦ f.appLE U.1 V hVU (s i)), ?_, ?_⟩
-    · have hg := isGeneratedByOn_mono _ hVU _
-        (isGeneratedByOn_restriction f _ U.1 s hgen)
+    · have hg := isGeneratedByOn_of_le _ _ (isGeneratedByOn_restriction f _ U.1 s hgen) V hVU
       rwa [definingIdealOfHom_comp_open] at hg
     · exact isQuasiRegular_ofFn_map_of_flat (f.appLE U.1 V hVU).hom
         (f.flat_appLE U.2 hV hVU) s hs
   · intro h y hy
-    rw [definingIdealQuotient_support_eq_range] at hy
-    obtain ⟨z, rfl⟩ := hy
-    have hz : j z ∈ idealQuotientSupport X.toRingedSpace (definingIdealOfHom j) := by
-      rw [definingIdealQuotient_support_eq_range]
-      exact ⟨z, rfl⟩
+    obtain ⟨z, rfl⟩ := (definingIdealQuotient_support_eq_range (j ≫ f)).subset hy
+    have hz : j z ∈ idealQuotientSupport X.toRingedSpace (definingIdealOfHom j) :=
+      (definingIdealQuotient_support_eq_range j).superset ⟨z, rfl⟩
     obtain ⟨U, hxU, r, s, hgen, hs⟩ := h (j z) hz
     refine ⟨⟨f ''ᵁ U.1, U.2.image_of_isOpenImmersion f⟩,
       ⟨j z, hxU, rfl⟩, r, (fun i ↦ (f.appIso U.1).inv (s i)), ?_, ?_⟩
@@ -591,12 +543,13 @@ theorem isQuasiRegularImmersion_iff_of_open {Z X : Scheme.{u}} (i : Z ⟶ X) [Is
       IsQuasiRegularIdealSheaf U.toScheme.toLocallyRingedSpace.toRingedSpace
         (definingIdealOfHom j) := by
   let f : U.toScheme ⟶ i.coborderRange.toScheme :=
-    Scheme.Hom.resLE (𝟙 X) i.coborderRange U (open_le_coborderRange i U j hij)
+    Scheme.Hom.resLE (𝟙 X) i.coborderRange U
+      (RegularIdealSheaf.le_coborderRange_of_isClosedImmersion i U j hij)
   have hfι : f ≫ i.coborderRange.ι = U.ι := by simp [f]
   have : IsOpenImmersion f := by
     have : IsOpenImmersion (f ≫ i.coborderRange.ι) := hfι ▸ inferInstance
     exact IsOpenImmersion.of_comp f i.coborderRange.ι
-  have hf : j ≫ f = i.liftCoborder := closedFactor_eq_liftCoborder i U j hij
+  have hf : j ≫ f = i.liftCoborder := closedFactor_comp_resLE_eq_liftCoborder i U j hij
   have : IsClosedImmersion (j ≫ f) := hf ▸ inferInstance
   change IsQuasiRegularIdealSheaf _ (definingIdealOfHom i.liftCoborder) ↔ _
   rw [← hf]

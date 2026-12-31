@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexHomInvertible
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingModuleInvertibleTwist
 public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactor
 public import Preliminaries.Tags.Attribute

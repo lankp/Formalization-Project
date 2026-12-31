@@ -2,42 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/SubschemeLimitQcqs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import SchemeTheory.MoreOnFlatness.SubschemeFiltered
 public import SchemeTheory.PropertiesOfSchemes.ExtendIdealSheaf
 
 /-!
-# A closed subscheme of a quasi-compact quasi-separated scheme is the limit of its
-finite-presentation enlargements
+# Ideal sheaves on quasi-compact and quasi-separated schemes
 
-`StacksFrontier/AlgebraicGeometry/Flatness/SubschemeLimit.lean` reduces the limit half of Tag 0EV9
-to the single statement that a quasi-coherent ideal sheaf on a quasi-compact and quasi-separated
-scheme is the supremum of the finitely generated quasi-coherent ideal sheaves below it — the
-ideal-sheaf case of Tag 01PG — and proves the converse, so that statement is *equivalent* to the
-limit half and cannot be weakened. That statement is now available as
-`DCAG.IdealSheaf.le_iSup_fg`, and this file feeds it in.
+On a quasi-compact and quasi-separated scheme, every quasi-coherent ideal sheaf is the supremum of
+the quasi-coherent ideal sheaves contained in it whose closed subschemes are of finite presentation.
 
 ## Main results
 
-* `DCAG.Flatness.le_iSup_finitePresentationSubscheme`: on a quasi-compact and quasi-separated
-  scheme, quasi-coherent ideal sheaf data is the supremum of the ideal sheaves it dominates whose
-  closed immersion is of finite presentation.
-
-## Implementation notes
-
-The two index sets are identified by `DCAG.Flatness.finitePresentation_subschemeι_iff`: a closed
-immersion cut out by ideal sheaf data is of finite presentation exactly when the data is finitely
-generated on every affine open. The condition `J ≤ K` indexing the system is, by Tag 0EV8, the
-condition appearing in Tag 0EV9, as recorded in
-`library/SchemeTheory/MoreOnFlatness/SubschemeFiltered.lean`.
+* `DCAG.Flatness.le_iSup_finitePresentationSubscheme`
 
 ## References
 
-* [Stacks Project, Tag 0EV9](https://stacks.math.columbia.edu/tag/0EV9)
 * [Stacks Project, Tag 01PG](https://stacks.math.columbia.edu/tag/01PG)
+* [Stacks Project, Tag 0EV9](https://stacks.math.columbia.edu/tag/0EV9)
 -/
 
 @[expose] public noncomputable section
@@ -50,8 +37,8 @@ namespace DCAG.Flatness
 
 variable {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] (K : X.IdealSheafData)
 
-/-- On a quasi-compact and quasi-separated scheme, quasi-coherent ideal sheaf data is the supremum
-of the ideal sheaves below it whose closed immersion is of finite presentation. -/
+/-- On a quasi-compact and quasi-separated scheme, a quasi-coherent ideal sheaf is the supremum of
+the ideal sheaves contained in it whose closed subschemes are of finite presentation. -/
 theorem le_iSup_finitePresentationSubscheme :
     K ≤ ⨆ J : FinitePresentationSubscheme K, (J : X.IdealSheafData) :=
   (DCAG.IdealSheaf.le_iSup_fg K).trans

@@ -2,58 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleSectionExtension/Localization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
+
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Sections of a quasi-coherent module over a basic open, elementwise
+# Sections of a quasi-coherent module over a basic open
 
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ` says that for `V`
-an affine open of a scheme, `f : Γ(X, V)` and `F` a quasi-coherent `𝒪_X`-module, the restriction
-map `Γ(F, V) → Γ(F, X.basicOpen f)` exhibits the target as the localization of the source away
-from `f`. That statement is phrased through `IsLocalizedModule.Away` and through the
-`Γ(X, V)`-module structure `moduleOfLE` puts on `Γ(F, X.basicOpen f)`; this file reads off the two
-consequences the gluing argument of Stacks Tag 01PW actually uses, in the *native*
-`Γ(X, X.basicOpen f)`-module structure and with no `letI` in the statement.
-
-They are the module-valued forms of the two `𝒪_X`-valued Mathlib lemmas that the `𝓕 = 𝒪_X` case of
-Tag 01PW runs on:
-
-| `𝓕 = 𝒪_X` (Mathlib) | arbitrary quasi-coherent `𝓕` (here) |
-|---|---|
-| `AlgebraicGeometry.exists_eq_pow_mul_of_isAffineOpen` | `exists_pow_smul_eq_res` |
-| the `isAffineOpen` annihilator lemma (below) | `exists_pow_smul_eq_zero` |
+The sections of a quasi-coherent module over the basic open of a function `f` on an affine open `V`
+are the localization at `f` of those over `V`. The statements for elements, with the module
+structure over the functions on the basic open:
 
 ## Main results
 
-* `DCAG.ModuleSectionExtension.exists_pow_smul_eq_res`: **the local extension.** A section of a
-  quasi-coherent module over `X.basicOpen f`, multiplied by a high enough power of `f`, is the
-  restriction of a section over the ambient affine open.
-* `DCAG.ModuleSectionExtension.exists_pow_smul_eq_zero`: **the annihilator.** A section over an
-  affine open that restricts to zero on `X.basicOpen f` is killed by a power of `f`.
-* `DCAG.ModuleSectionExtension.exists_pow_smul_eq_of_res_eq`: the difference form of the
-  previous one, which is the shape the gluing uses it in.
-
-## Implementation notes
-
-The scalar bookkeeping is the whole content. `moduleOfLE F h` is `Module.compHom` along the
-restriction map of the structure sheaf, so a `Γ(X, V)`-scalar acts on `Γ(F, X.basicOpen f)` as its
-restriction does — by `rfl`, since `Module.compHom` is an `abbrev` over `SMul.comp`. The
-statements below therefore mention only the native action, and each proof is one
-`IsLocalizedModule` call plus `map_pow`.
-
-`AlgebraicGeometry.exists_pow_mul_eq_zero_of_res_basicOpen_eq_zero_of_isAffineOpen` is stated for
-`𝒪_X` with no quasi-coherence hypothesis, because the structure sheaf is quasi-coherent; here
-quasi-coherence of `F` is a hypothesis, as it must be — a non-quasi-coherent module on an affine
-scheme has no relation between its sections over `V` and over `X.basicOpen f` at all.
-
-No `@[stacks]` attribute is attached: nothing here is the statement of a tag. Stacks Tag 01I9 and
-Tag 01IA are the content of the imported file, which already cites them.
+* `DCAG.ModuleSectionExtension.exists_pow_smul_eq_res`: a multiple by a power of `f` of a section
+  over the basic open extends to `V`.
+* `DCAG.ModuleSectionExtension.exists_pow_smul_eq_zero`: a section over `V` that is zero on the
+  basic open is annihilated by a power of `f`.
+* `DCAG.ModuleSectionExtension.exists_pow_smul_eq_of_res_eq`: the same for two sections
 
 ## References
 
@@ -72,31 +44,25 @@ namespace DCAG.ModuleSectionExtension
 
 variable {X : Scheme.{u}}
 
-/-- Restriction of a section of an `𝒪_X`-module along an inclusion of opens, written as a
-function of the inclusion proof. -/
+/-- Restriction of the sections of a module. It is an abbreviation for the map of the presheaf, with
+the inclusion as argument. -/
 abbrev res (M : X.Modules) {V W : X.Opens} (h : W ≤ V) (x : Γ(M, V)) : Γ(M, W) :=
   M.presheaf.map (homOfLE h).op x
 
-/-- Restriction of a function along an inclusion of opens. -/
+/-- Restriction of functions. It is an abbreviation for the map of the presheaf, with the inclusion
+as argument. -/
 abbrev resR {V W : X.Opens} (h : W ≤ V) (x : Γ(X, V)) : Γ(X, W) :=
   X.presheaf.map (homOfLE h).op x
 
-/-- Restriction to `X.basicOpen f` is the localization away from `f`, for the module structure
-`moduleOfLE`. -/
+/-- Restriction to the basic open of `f` is localization at `f`. -/
 private theorem isLocalizedModule_away_restrictₗ (F : X.Modules) [F.IsQuasicoherent]
     {V : X.Opens} (hV : IsAffineOpen V) (f : Γ(X, V)) :
     letI := moduleOfLE F (X.basicOpen_le f)
     IsLocalizedModule.Away f (restrictₗ F (X.basicOpen_le f)) :=
   isLocalizedModule_restrictₗ F hV f rfl (X.basicOpen_le f)
 
-/-- **The local extension, module-valued.** For `V` an affine open of a scheme, `F` a
-quasi-coherent `𝒪_X`-module and `f : Γ(X, V)`, every section `t` of `F` over `X.basicOpen f`
-becomes, after multiplication by a high enough power of `f`, the restriction of a section of `F`
-over `V`.
-
-This is `AlgebraicGeometry.exists_eq_pow_mul_of_isAffineOpen` with the structure sheaf replaced by
-an arbitrary quasi-coherent module, and it is the module-valued form of step 2 of the proof of
-Stacks Tag 01PW. -/
+/-- Let `F` be quasi-coherent, `V` an affine open and `f` a function on `V`. For every section `t`
+over the basic open of `f` some `f ^ e • t` is the restriction of a section over `V`. -/
 @[ega "I 1.4.1" "partial"]
 theorem exists_pow_smul_eq_res (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens}
     (hV : IsAffineOpen V) (f : Γ(X, V)) (t : Γ(F, X.basicOpen f)) :
@@ -109,13 +75,8 @@ theorem exists_pow_smul_eq_res (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens}
   rw [← map_pow]
   exact hc
 
-/-- **The annihilator, module-valued.** For `V` an affine open of a scheme, `F` a quasi-coherent
-`𝒪_X`-module and `f : Γ(X, V)`, a section of `F` over `V` which restricts to zero on
-`X.basicOpen f` is killed by a power of `f`.
-
-This is `AlgebraicGeometry.exists_pow_mul_eq_zero_of_res_basicOpen_eq_zero_of_isAffineOpen` with
-the structure sheaf replaced by an arbitrary quasi-coherent module, and it is the module-valued
-form of the injectivity input to step 4 of the proof of Stacks Tag 01PW. -/
+/-- Let `F` be quasi-coherent, `V` an affine open and `f` a function on `V`. A section over `V` that
+is zero on the basic open of `f` is annihilated by a power of `f`. -/
 @[ega "I 1.4.1" "partial"]
 theorem exists_pow_smul_eq_zero (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens}
     (hV : IsAffineOpen V) (f : Γ(X, V)) (c : Γ(F, V))
@@ -128,9 +89,8 @@ theorem exists_pow_smul_eq_zero (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens
       (restrictₗ F (X.basicOpen_le f))).mp hc
   exact ⟨e, he⟩
 
-/-- **The annihilator in difference form**, which is how the gluing argument of Stacks Tag 01PW
-uses it: two sections of `F` over an affine open agreeing on `X.basicOpen f` agree after
-multiplication by a power of `f`. -/
+/-- Let `F` be quasi-coherent, `V` an affine open and `f` a function on `V`. Two sections over `V`
+that agree on the basic open of `f` agree after multiplication with a power of `f`. -/
 theorem exists_pow_smul_eq_of_res_eq (F : X.Modules) [F.IsQuasicoherent] {V : X.Opens}
     (hV : IsAffineOpen V) (f : Γ(X, V)) (c c' : Γ(F, V))
     (hc : res F (X.basicOpen_le f) c = res F (X.basicOpen_le f) c') :
@@ -139,6 +99,16 @@ theorem exists_pow_smul_eq_of_res_eq (F : X.Modules) [F.IsQuasicoherent] {V : X.
   have := isLocalizedModule_away_restrictₗ F hV f
   exact IsLocalizedModule.Away.exists_of_eq (f := restrictₗ F (X.basicOpen_le f)) f hc
 
-end DCAG.ModuleSectionExtension
+/-- A function `f` acts bijectively on the sections of a module over its basic open. -/
+theorem isUnit_algebraMap_end_basicOpen (M : X.Modules) {V : X.Opens} (f : Γ(X, V)) :
+    letI := moduleOfLE M (X.basicOpen_le f)
+    IsUnit (algebraMap Γ(X, V) (Module.End Γ(X, V) Γ(M, X.basicOpen f)) f) := by
+  let := moduleOfLE M (X.basicOpen_le f)
+  have h : IsUnit (resR (X.basicOpen_le f) f) := X.toRingedSpace.isUnit_res_basicOpen f
+  obtain ⟨v, hv⟩ := h.exists_left_inv
+  refine (Module.End.isUnit_iff _).mpr ⟨fun z₁ z₂ hz ↦ h.smul_left_cancel.mp hz, fun z ↦
+    ⟨v • z, ?_⟩⟩
+  change resR (X.basicOpen_le f) f • v • z = z
+  rw [smul_smul, mul_comm, hv, one_smul]
 
-end
+end DCAG.ModuleSectionExtension

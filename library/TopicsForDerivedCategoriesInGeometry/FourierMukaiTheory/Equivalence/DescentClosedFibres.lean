@@ -68,8 +68,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-! ### Full faithfulness from the unit -/
 
@@ -218,10 +216,8 @@ theorem isIso_pull_map_unit_and_counit_representative (hS' : IsNoetherianSpace S
     hf₁ hfl₁ hf₂ hfl₂ (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x) K hKpc h2 hY₂
     hW hqp
   refine ⟨fun hff A ↦ ?_, fun heq A ↦ ?_⟩
-  · have := hdesc.1 ((hTl.1.out 1 2).2 hff) A
-    exact Functor.map_isIso (Dqc _).ι ((pullQcP (pullback.fst f₁ x.hom)).map (adj.unit.app A))
-  · have := hdesc.2 (hTl.2.1 heq) A
-    exact Functor.map_isIso (Dqc _).ι ((pullQcP (pullback.fst f₂ x.hom)).map (adj.counit.app A))
+  · exact (isIso_pullQcP_map_iff _ _).1 (hdesc.1 ((hTl.1.out 1 2).2 hff) A)
+  · exact (isIso_pullQcP_map_iff _ _).1 (hdesc.2 (hTl.2.1 heq) A)
 
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if the
 fibre transforms at the finite-type representatives of closed points are fully faithful (resp.

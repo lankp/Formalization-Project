@@ -2,35 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/ExtensionByZeroGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.UnitComplexMaps
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
 
 /-!
 # A generator of the extension by zero of the structure sheaf
 
-For an open `V` of a space `T` with a sheaf of rings `O`, the extension by zero `j_{V!} O_V`
-of the structure sheaf of `V` is generated over `V` by a section `extGen O V`: every section over
-an open `Z ⊆ V` is uniquely a multiple of its restriction, and a morphism `j_{V!} O_V ⟶ M` is
-determined by the image of the generator, a section of `M` over `V`.
+Let `V` be an open of a space `T` with a sheaf of rings `O`. The extension by zero `j_{V!} O_V` is
+generated over `V` by one section. Every section over an open `Z ⊆ V` is a unique multiple of its
+restriction, and a morphism `j_{V!} O_V ⟶ M` is determined by the image of the generator.
 
 ## Main definitions
 
-* `extUnit`: The extension by zero `j_{V!} O_V`.
-* `extGen`: The generator of `j_{V!} O_V` over `V`.
-* `homOfSection`: The morphism `j_{V!} O_V ⟶ M` sending the generator to a section of `M`.
+* `DCAG.Cohomology.LeftDualPerfect.extUnit`: the extension by zero `j_{V!} O_V`.
+* `DCAG.Cohomology.LeftDualPerfect.extGen`: the generator of `j_{V!} O_V` over `V`.
+* `DCAG.Cohomology.LeftDualPerfect.homOfSection`: the morphism `j_{V!} O_V ⟶ M` that sends the
+  generator to a section of `M`.
 
 ## Main results
 
-* `homOfSection_extGen`: `homOfSection O V s` sends the generator to `s`.
-* `exists_eq_smul_res_extGen`: Over `Z ⊆ V`, every section is a multiple of the generator.
-* `eq_zero_of_smul_res_extGen`: Over `Z ⊆ V`, a multiple `c` of the generator vanishes only if
-  `c = 0`.
-* `exists_resS_eq_zero_of_not_mem`: A section of `j_{V!} O_V` vanishes near every point outside
-  `V`.
+* `DCAG.Cohomology.LeftDualPerfect.exists_eq_smul_res_extGen`: over `Z ⊆ V`, every section is a
+  multiple of the generator.
+* `DCAG.Cohomology.LeftDualPerfect.eq_zero_of_smul_res_extGen`: over `Z ⊆ V`, only the multiple by
+  `0` of the generator vanishes.
+* `DCAG.Cohomology.LeftDualPerfect.exists_res_eq_zero_of_not_mem`: a section of `j_{V!} O_V`
+  vanishes near every point outside `V`.
 -/
 
 @[expose] public noncomputable section
@@ -43,11 +45,13 @@ namespace DCAG.Cohomology.LeftDualPerfect
 
 variable {T : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology T) RingCat.{u})
 
-/-- The extension by zero `j_{V!} O_V` of the structure sheaf of an open `V`. -/
+/-- The extension by zero `j_{V!} O_V` of the structure sheaf of an open `V`. It is reducible since
+it only abbreviates the value of a functor. -/
 abbrev extUnit (V : Opens T) : SheafOfModules.{u} O :=
   (jShriek V O).obj (SheafOfModules.unit (resRing V O))
 
-/-- The open `V`, as the image of the whole of the open subspace `V`. -/
+/-- The open `V` as the image of the whole of the open subspace `V`. It is reducible since it only
+abbreviates the image. -/
 abbrev imTop (V : Opens T) : Opens T := (TopCat.Presheaf.imF V).obj ⊤
 
 /-- The image of the whole of the open subspace `V` is `V`. -/
@@ -58,7 +62,7 @@ def extGen (V : Opens T) : (extUnit O V).val.obj (op (imTop V)) :=
   ((jShriekAdjunction V O).unit.app (SheafOfModules.unit (resRing V O))).val.app (op ⊤)
     (oneS (resRing V O))
 
-/-- The morphism `j_{V!} O_V ⟶ M` sending the generator to a section of `M` over `V`. -/
+/-- The morphism `j_{V!} O_V ⟶ M` that sends the generator to a given section of `M` over `V`. -/
 def homOfSection {M : SheafOfModules.{u} O} (V : Opens T) (s : M.val.obj (op (imTop V))) :
     extUnit O V ⟶ M :=
   ((jShriekAdjunction V O).homEquiv _ _).symm (unitHomOfTop ((jStar V O).obj M) s)
@@ -71,11 +75,10 @@ theorem homOfSection_extGen {M : SheafOfModules.{u} O} (V : Opens T)
       unitHomOfTop ((jStar V O).obj M) s :=
     ((jShriekAdjunction V O).homEquiv _ _).apply_symm_apply _
   rw [Adjunction.homEquiv_unit] at h
-  exact (congrArg (fun ψ => ψ.val.app (op ⊤) (oneS (resRing V O))) h).trans
+  exact (congrArg (fun ψ ↦ ψ.val.app (op ⊤) (oneS (resRing V O))) h).trans
     (unitHomOfTop_app_top ((jStar V O).obj M) s)
 
-/-- Composing `homOfSection O V s` with `φ : M ⟶ N` gives the morphism attached to the section
-`φ s`. -/
+/-- The composite of `homOfSection O V s` and `φ` is the morphism of the section `φ s`. -/
 theorem homOfSection_comp {M N : SheafOfModules.{u} O} (V : Opens T)
     (s : M.val.obj (op (imTop V))) (φ : M ⟶ N) :
     homOfSection O V s ≫ φ = homOfSection O V (φ.val.app (op (imTop V)) s) := by
@@ -85,7 +88,8 @@ theorem homOfSection_comp {M N : SheafOfModules.{u} O} (V : Opens T)
   have e2 := unitHomOfTop_comp s ((jStar V O).map φ)
   exact e1.trans (congrArg (((jShriekAdjunction V O).homEquiv _ _).symm) e2)
 
-/-- The unit `O_V ⟶ (j_{V!} O_V)|_V` of `j_! ⊣ j^*` at the structure sheaf. -/
+/-- The unit `O_V ⟶ (j_{V!} O_V)|_V` of `j_! ⊣ j^*` at the structure sheaf. It is reducible since it
+only abbreviates a component of the unit. -/
 abbrev extUnitIso (V : Opens T) :=
   (jShriekAdjunction V O).unit.app (SheafOfModules.unit (resRing V O))
 
@@ -112,12 +116,7 @@ theorem extUnitIso_app_eq_smul (V : Opens T) (T' : Opens (DCAG.Topology.openSubs
     (c : O.obj.obj (op ((TopCat.Presheaf.imF V).obj T'))) :
     (extUnitIso O V).val.app (op T') c = c • genAt O V T' := by
   have h := ((extUnitIso O V).val.app (op T')).hom.map_smul c (1 : (resRing V O).obj.obj (op T'))
-  exact (congrArg (fun z => (extUnitIso O V).val.app (op T') z) (mul_one c).symm).trans h
-
-/-- Restriction of a section of a sheaf of modules over a sheaf of rings on a space. -/
-abbrev resS {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
-    {V' V : Opens T} (h : V' ≤ V) (s : M.val.obj (op V)) : M.val.obj (op V') :=
-  M.val.map (homOfLE h).op s
+  exact (congrArg (fun z ↦ (extUnitIso O V).val.app (op T') z) (mul_one c).symm).trans h
 
 /-- The image of an open of `V` is contained in `V`. -/
 theorem imF_le_imTop (V : Opens T) (T' : Opens (DCAG.Topology.openSubspace V)) :
@@ -126,13 +125,13 @@ theorem imF_le_imTop (V : Opens T) (T' : Opens (DCAG.Topology.openSubspace V)) :
 
 /-- The generator `genAt O V T'` is the restriction of `extGen O V` to the image of `T'`. -/
 theorem genAt_eq_res (V : Opens T) (T' : Opens (DCAG.Topology.openSubspace V)) :
-    genAt O V T' = resS (extUnit O V) (imF_le_imTop V T') (extGen O V) := by
+    genAt O V T' = res (extUnit O V) (imF_le_imTop V T') (extGen O V) := by
   have h := PresheafOfModules.naturality_apply (extUnitIso O V).val
     (homOfLE le_top : T' ⟶ ⊤).op (oneS (resRing V O))
   have h1 : (SheafOfModules.unit (resRing V O)).val.map (homOfLE le_top : T' ⟶ ⊤).op
       (oneS (resRing V O)) = (1 : (resRing V O).obj.obj (op T')) :=
     PresheafOfModules.unit_map_one _ _
-  exact (congrArg (fun z => (extUnitIso O V).val.app (op T') z) h1.symm).trans h
+  exact (congrArg (fun z ↦ (extUnitIso O V).val.app (op T') z) h1.symm).trans h
 
 /-- Every section of `j_{V!} O_V` over the image of an open `T'` of `V` is a multiple of
 `genAt O V T'`. -/
@@ -151,39 +150,26 @@ theorem eq_zero_of_smul_genAt (V : Opens T) (T' : Opens (DCAG.Topology.openSubsp
 /-- The morphism `homOfSection O V s` sends the restriction of `extGen O V` to that of `s`. -/
 private theorem homOfSection_res_extGen {M : SheafOfModules.{u} O} (V : Opens T)
     (s : M.val.obj (op (imTop V))) {Z : Opens T} (hZ : Z ≤ imTop V) :
-    (homOfSection O V s).val.app (op Z) (resS (extUnit O V) hZ (extGen O V)) = resS M hZ s := by
-  rw [resS, PresheafOfModules.naturality_apply, homOfSection_extGen]
-
-/-- Restricting twice is restricting once along the composite inclusion. -/
-theorem resS_resS {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
-    {V'' V' V : Opens T} (h₁ : V'' ≤ V') (h₂ : V' ≤ V) (s : M.val.obj (op V)) :
-    resS M h₁ (resS M h₂ s) = resS M (h₁.trans h₂) s := by
-  rw [resS, resS, ← PresheafOfModules.map_comp_apply]
-  rfl
-
-/-- Restriction from an open to itself is the identity. -/
-theorem resS_refl {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
-    {V : Opens T} (h : V ≤ V) (s : M.val.obj (op V)) : resS M h s = s := by
-  rw [resS, show (homOfLE h).op = 𝟙 (op V) from rfl, PresheafOfModules.map_id]
-  rfl
+    (homOfSection O V s).val.app (op Z) (res (extUnit O V) hZ (extGen O V)) = res M hZ s := by
+  rw [res, PresheafOfModules.naturality_apply, homOfSection_extGen]
 
 /-- Restriction is semilinear: `(c • s)|_{V'} = c|_{V'} • s|_{V'}`. -/
-theorem resS_smul {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
+theorem res_smul {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
     {V' V : Opens T} (h : V' ≤ V) (c : S.obj.obj (op V)) (s : M.val.obj (op V)) :
-    resS M h (c • s) = S.obj.map (homOfLE h).op c • resS M h s :=
+    res M h (c • s) = S.obj.map (homOfLE h).op c • res M h s :=
   PresheafOfModules.map_smul _ _ _ _
 
 /-- Restriction sends `0` to `0`. -/
-theorem resS_zero {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
-    {V' V : Opens T} (h : V' ≤ V) : resS M h (0 : M.val.obj (op V)) = 0 :=
+theorem res_zero {S : Sheaf (Opens.grothendieckTopology T) RingCat.{u}} (M : SheafOfModules.{u} S)
+    {V' V : Opens T} (h : V' ≤ V) : res M h (0 : M.val.obj (op V)) = 0 :=
   map_zero _
 
 /-- For an open `Z ⊆ V`, the morphism `homOfSection O V s` sends `c • extGen O V|_Z` to
 `c • s|_Z`. -/
 theorem homOfSection_smul_res_extGen {M : SheafOfModules.{u} O} (V : Opens T)
     (s : M.val.obj (op (imTop V))) {Z : Opens T} (hZ : Z ≤ imTop V) (c : O.obj.obj (op Z)) :
-    (homOfSection O V s).val.app (op Z) (c • resS (extUnit O V) hZ (extGen O V)) =
-      c • resS M hZ s := by
+    (homOfSection O V s).val.app (op Z) (c • res (extUnit O V) hZ (extGen O V)) =
+      c • res M hZ s := by
   rw [map_smul, homOfSection_res_extGen]
 
 /-- An open `Z ⊆ V` is the image of its preimage in the open subspace `V`. -/
@@ -196,33 +182,33 @@ theorem imF_preimage_eq (V : Opens T) {Z : Opens T} (hZ : Z ≤ imTop V) :
 of `extGen O V` to `Z`. -/
 theorem exists_eq_smul_res_extGen (V : Opens T) {Z : Opens T} (hZ : Z ≤ imTop V)
     (σ : (extUnit O V).val.obj (op Z)) :
-    ∃ c : O.obj.obj (op Z), σ = c • resS (extUnit O V) hZ (extGen O V) := by
+    ∃ c : O.obj.obj (op Z), σ = c • res (extUnit O V) hZ (extGen O V) := by
   have e := imF_preimage_eq V hZ
-  obtain ⟨c, hc⟩ := exists_eq_smul_genAt O V _ (resS (extUnit O V) e.le σ)
+  obtain ⟨c, hc⟩ := exists_eq_smul_genAt O V _ (res (extUnit O V) e.le σ)
   refine ⟨O.obj.map (homOfLE e.ge).op c, ?_⟩
-  have h2 := congrArg (resS (extUnit O V) e.ge) hc
-  rwa [resS_resS, resS_refl, resS_smul, genAt_eq_res, resS_resS] at h2
+  have h2 := congrArg (res (extUnit O V) e.ge) hc
+  rwa [res_res, res_refl, res_smul, genAt_eq_res, res_res] at h2
 
 /-- For an open `Z ⊆ V`, a multiple `c • extGen O V|_Z` vanishes only if `c = 0`. -/
 theorem eq_zero_of_smul_res_extGen (V : Opens T) {Z : Opens T} (hZ : Z ≤ imTop V)
-    (c : O.obj.obj (op Z)) (h : c • resS (extUnit O V) hZ (extGen O V) = 0) : c = 0 := by
+    (c : O.obj.obj (op Z)) (h : c • res (extUnit O V) hZ (extGen O V) = 0) : c = 0 := by
   have e := imF_preimage_eq V hZ
-  have h2 := congrArg (resS (extUnit O V) e.le) h
-  rw [resS_smul, resS_resS, ← genAt_eq_res, resS_zero] at h2
+  have h2 := congrArg (res (extUnit O V) e.le) h
+  rw [res_smul, res_res, ← genAt_eq_res, res_zero] at h2
   have h4 := congrArg (O.obj.map (homOfLE e.ge).op) (eq_zero_of_smul_genAt O V _ _ h2)
   simpa [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp] using h4
 
-/-- **A section of `j_{V!} O_V` vanishes near every point outside `V`.** -/
-theorem exists_resS_eq_zero_of_not_mem (V : Opens T) {Z : Opens T}
+/-- A section of `j_{V!} O_V` vanishes near every point outside `V`. -/
+theorem exists_res_eq_zero_of_not_mem (V : Opens T) {Z : Opens T}
     (σ : (extUnit O V).val.obj (op Z)) (y : T) (hy : y ∈ Z) (hyV : y ∉ V) :
-    ∃ (Z' : Opens T) (h : Z' ≤ Z), y ∈ Z' ∧ resS (extUnit O V) h σ = 0 := by
+    ∃ (Z' : Opens T) (h : Z' ≤ Z), y ∈ Z' ∧ res (extUnit O V) h σ = 0 := by
   have hs : Subsingleton (ToType (TopCat.Presheaf.stalk (X := T) (extUnit O V).val.presheaf y)) :=
     AddCommGrpCat.isZero_iff_subsingleton.1
       (isZero_stalk_jShriek V O (SheafOfModules.unit (resRing V O)) y hyV)
   obtain ⟨Z', hyZ', i₁, i₂, e⟩ :=
     TopCat.Presheaf.germ_eq (X := T) (extUnit O V).val.presheaf y hy hy σ 0 (Subsingleton.elim _ _)
   refine ⟨Z', leOfHom i₁, hyZ', ?_⟩
-  have e' : resS (extUnit O V) (leOfHom i₁) σ = resS (extUnit O V) (leOfHom i₂) 0 := e
-  rw [e', resS_zero]
+  have e' : res (extUnit O V) (leOfHom i₁) σ = res (extUnit O V) (leOfHom i₂) 0 := e
+  rw [e', res_zero]
 
 end DCAG.Cohomology.LeftDualPerfect

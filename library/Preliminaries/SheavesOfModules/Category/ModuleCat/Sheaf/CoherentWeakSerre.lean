@@ -2,25 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherentWeakSerre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
-public import Mathlib.CategoryTheory.Comma.Over.Pullback
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
 public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Coherent sheaves of modules form a weak Serre subcategory
 
-On a ringed space, the coherent sheaves of modules form a weak Serre subcategory of the category of
-all sheaves of modules: they contain the zero object, are closed under isomorphisms, and are closed
-under kernels, cokernels and extensions.
+On a ringed space, the coherent sheaves of modules contain the zero object and are closed under
+isomorphisms, kernels, cokernels and extensions.
 
 ## Main definitions
 
@@ -48,29 +49,14 @@ under kernels, cokernels and extensions.
   `DCAG.SheafOfModules.isFiniteType_kernel_over_of_isCoherent`: the kernel of a morphism from a
   sheaf of modules of finite type to a coherent one (respectively to the restriction of a coherent
   one to an open) is of finite type.
-* `DCAG.SheafOfModules.isCoherent_kernel`: the kernel of a morphism of coherent sheaves of
-  modules is coherent.
+* `DCAG.SheafOfModules.isCoherent_kernel`, `DCAG.SheafOfModules.isCoherent_cokernel`: the kernel and
+  the cokernel of a morphism of coherent sheaves of modules are coherent.
 * `DCAG.SheafOfModules.isCoherent_X₃_of_shortExact`: the third term of a short exact sequence
   whose first two terms are coherent is coherent.
 * `DCAG.SheafOfModules.isCoherent_X₂_of_shortExact`: the middle term of a short exact sequence
   whose outer terms are coherent is coherent.
 * `DCAG.SheafOfModules.coherentModules_isWeakSerreClass`: the coherent sheaves of modules form a
   weak Serre subcategory.
-
-## Implementation notes
-
-The space, the sheaf of rings, the sections and the index types of the free modules all live in one
-universe `u`, as in the coherence predicate of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/Coherent.lean`. The results about
-an arbitrary site
-are stated for `C : Type u` with `Category.{u} C`, so that they apply both to `Opens X` and to its
-slice categories `Over U`.
-
-The condition `IsCoherent.kernel_isFiniteType` quantifies over the slice site at an open `U`.
-Sheaves of modules on the slice site of a slice site are compared with sheaves of modules on the
-slice site at `Z.left` through `overOverEquivalence`, which is why the instances
-`HasSheafify (((J.over Y).over Z).over W) AddCommGrpCat.{u}` appear; for the site of opens of a
-space they are available.
 
 ## References
 
@@ -121,7 +107,7 @@ noncomputable def kernelCompIsoOfFactorsThrough {K Y Z : A} (ι : K ⟶ Y) [Mono
   IsLimit.conePointUniqueUpToIso (kernelIsKernel (ι ≫ ψ))
     (KernelFork.IsLimit.ofι' (f := ι ≫ ψ) l
       (by rw [← Category.assoc, hl, kernel.condition])
-      (fun {_} k hk => ⟨kernel.lift ψ (k ≫ ι) (by rw [Category.assoc]; exact hk),
+      (fun {_} k hk ↦ ⟨kernel.lift ψ (k ≫ ι) (by rw [Category.assoc]; exact hk),
         by rw [← cancel_mono ι, Category.assoc, hl, kernel.lift_ι]⟩))
 
 /-- Pulling back a short exact sequence along a morphism into its quotient: if `a` is a kernel of
@@ -131,7 +117,7 @@ noncomputable def isLimitKernelForkPullbackFst {K W Y Z : A} (f : W ⟶ Z) (g : 
     (l : K ⟶ pullback f g) (hl₁ : l ≫ pullback.fst f g = 0)
     (hl₂ : l ≫ pullback.snd f g = a) : IsLimit (KernelFork.ofι l hl₁) :=
   have : Mono l := mono_of_mono_fac hl₂
-  KernelFork.IsLimit.ofι' _ _ fun {_} k hk =>
+  KernelFork.IsLimit.ofι' _ _ fun {_} k hk ↦
     ⟨(KernelFork.IsLimit.lift' hker (k ≫ pullback.snd f g)
         (by rw [Category.assoc, ← pullback.condition, ← Category.assoc, hk, zero_comp])).1, by
       refine pullback.hom_ext ?_ ?_
@@ -145,7 +131,7 @@ noncomputable def isLimitKernelForkPullbackSnd {K W Y Z : A} {f : W ⟶ Z} (g : 
     (j : K ⟶ pullback f g) (hj₁ : j ≫ pullback.fst f g = i)
     (hj₂ : j ≫ pullback.snd f g = 0) : IsLimit (KernelFork.ofι j hj₂) :=
   have : Mono j := mono_of_mono_fac hj₁
-  KernelFork.IsLimit.ofι' _ _ fun {_} k hk =>
+  KernelFork.IsLimit.ofι' _ _ fun {_} k hk ↦
     ⟨(KernelFork.IsLimit.lift' hker (k ≫ pullback.fst f g)
         (by rw [Category.assoc, pullback.condition, ← Category.assoc, hk, zero_comp])).1, by
       refine pullback.hom_ext ?_ ?_
@@ -261,6 +247,38 @@ lemma localGeneratorsDataPushforward_isFiniteType
     exact ⟨by change Finite (P.generators j).I; infer_instance⟩
 
 omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify K AddCommGrpCat.{u}] [K.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [∀ Y, HasSheafify (J.over Y) AddCommGrpCat.{u}]
+  [∀ Y, (J.over Y).WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [∀ Y, HasSheafify (K.over Y) AddCommGrpCat.{u}]
+  [∀ Y, (K.over Y).WEqualsLocallyBijective AddCommGrpCat.{u}] in
+/-- The restriction to a slice along an equivalence of sites preserves colimits. -/
+private theorem preservesColimitsOfSize_pushforward_post [HasPullbacks C] [HasPullbacks D]
+    (G : D ⥤ C) [G.IsContinuous K J] [G.IsCocontinuous K J] [G.IsLeftAdjoint]
+    [∀ Y : D, (Over.post G (X := Y)).IsContinuous (K.over Y) (J.over _)]
+    (φ : S ⟶ (G.sheafPushforwardContinuous RingCat.{u} K J).obj R) [IsIso φ] :
+    ∀ (Y : D) (Z : C) (f : G.obj Y ⟶ Z),
+      PreservesColimitsOfSize.{u, u} <|
+      SheafOfModules.pushforward.{u} (R := R.over Z)
+        (F := Over.post (X := Y) G ⋙ Over.map f)
+        (((Over.forget Y).sheafPushforwardContinuous RingCat.{u} (K.over Y) K).map φ) := by
+  intro Y Z f
+  let G' := Over.post (X := Y) G ⋙ Over.map f
+  have : G'.IsContinuous (K.over Y) (J.over Z) :=
+    Functor.isContinuous_comp _ _ _ (J.over _) _
+  have : G'.IsCocontinuous (K.over Y) (J.over Z) := isCocontinuous_comp _ _ _ (J.over _)
+  let a : S.over Y ⟶
+      (G'.sheafPushforwardContinuous RingCat.{u} (K.over Y) (J.over Z)).obj (R.over Z) :=
+    ((Over.forget Y).sheafPushforwardContinuous RingCat.{u} (K.over Y) K).map φ
+  have : IsIso a := by dsimp only [a]; apply Functor.map_isIso
+  have : (Over.post (X := Y) G).IsLeftAdjoint := inferInstance
+  have : (Over.map f).IsLeftAdjoint := inferInstance
+  have : G'.IsLeftAdjoint := by dsimp [G']; infer_instance
+  have : (SheafOfModules.pushforward a).IsLeftAdjoint :=
+    SheafOfModules.isLeftAdjoint_pushforward_of_isIso a
+  infer_instance
+
+omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify K AddCommGrpCat.{u}] [K.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Being of finite type transports along the restriction of sheaves of modules induced by an
 equivalence of sites. -/
@@ -275,32 +293,13 @@ theorem isFiniteType_pushforward [HasPullbacks C] [HasPullbacks D]
     (Functor.isContinuous_iff_coverPreserving).2
       ((CoverPreserving.of_isContinuous G K J).overPost Y)
   obtain ⟨P, hP⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData M
-  have h : ∀ (Y : D) (Z : C) (f : G.obj Y ⟶ Z),
-      PreservesColimitsOfSize.{u, u} <|
-      SheafOfModules.pushforward.{u} (R := R.over Z)
-        (F := Over.post (X := Y) G ⋙ Over.map f)
-        (((Over.forget Y).sheafPushforwardContinuous RingCat.{u} (K.over Y) K).map φ) := by
-    intro Y Z f
-    let G' := Over.post (X := Y) G ⋙ Over.map f
-    have : G'.IsContinuous (K.over Y) (J.over Z) :=
-      Functor.isContinuous_comp _ _ _ (J.over _) _
-    have : G'.IsCocontinuous (K.over Y) (J.over Z) := isCocontinuous_comp _ _ _ (J.over _)
-    let a : S.over Y ⟶
-        (G'.sheafPushforwardContinuous RingCat.{u} (K.over Y) (J.over Z)).obj (R.over Z) :=
-      ((Over.forget Y).sheafPushforwardContinuous RingCat.{u} (K.over Y) K).map φ
-    have : IsIso a := by dsimp only [a]; apply Functor.map_isIso
-    have : (Over.post (X := Y) G).IsLeftAdjoint := inferInstance
-    have : (Over.map f).IsLeftAdjoint := inferInstance
-    have : G'.IsLeftAdjoint := by dsimp [G']; infer_instance
-    have : (SheafOfModules.pushforward a).IsLeftAdjoint :=
-      SheafOfModules.isLeftAdjoint_pushforward_of_isIso a
-    infer_instance
+  have h := preservesColimitsOfSize_pushforward_post (J := J) (K := K) G φ
   have hQ : (localGeneratorsDataPushforward G φ η h P).IsFiniteType :=
     have : P.IsFiniteType := hP
     localGeneratorsDataPushforward_isFiniteType G φ η h P
   exact SheafOfModules.IsFiniteType.mk.{u, u, u}
     ⟨(localGeneratorsDataPushforward G φ η h P).shrink,
-      ⟨fun i => hQ.isFiniteType i.2.choose⟩⟩
+      ⟨fun i ↦ hQ.isFiniteType i.2.choose⟩⟩
 
 end Transport
 
@@ -336,11 +335,6 @@ variable [HasFiniteWidePullbacks C]
     HasSheafify (((J.over Y).over Z).over W) AddCommGrpCat.{u}]
   [∀ (Y : C) (Z : Over Y) (W : Over Z),
     (((J.over Y).over Z).over W).WEqualsLocallyBijective AddCommGrpCat.{u}]
-
-/-- The inverse of `overOverEquivalence U Z` preserves colimits. -/
-noncomputable instance preservesColimitsOverOverEquivalenceInverse (U : C) (Z : Over U) :
-    PreservesColimitsOfSize.{u, u} (overOverEquivalence U Z (R := R)).inverse :=
-  Adjunction.isEquivalence_preservesColimits _
 
 omit [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ Y : C, HasSheafify (J.over Y) AddCommGrpCat.{u}]
@@ -413,7 +407,7 @@ theorem isFiniteType_over_of_isFiniteType (U : C) {M : SheafOfModules.{u} R} [M.
   exact ⟨⟨{ I := { Z : Over U // ∃ ρ : ((M.over U).over Z).GeneratingSections, Finite ρ.I }
             X := Subtype.val
             coversTop := hcover
-            generators := fun i => i.2.choose }, ⟨fun i => ⟨i.2.choose_spec⟩⟩⟩⟩
+            generators := fun i ↦ i.2.choose }, ⟨fun i ↦ ⟨i.2.choose_spec⟩⟩⟩⟩
 
 omit [HasFiniteWidePullbacks C]
   [∀ (Y : C) (Z : Over Y), HasSheafify ((J.over Y).over Z) AddCommGrpCat.{u}]
@@ -461,7 +455,7 @@ theorem isFiniteType_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)
   have hcover : J.CoversTop (Subtype.val :
       { V : C // ∃ ρ : (S.X₂.over V).GeneratingSections, Finite ρ.I } → C) := by
     intro Y
-    choose T hT hlift using fun k : τ.I =>
+    choose T hT hlift using fun k : τ.I ↦
       FiniteTypeKernel.exists_lift_over_of_epi S.g (ιFree k ≫ τ.π) Y
     refine J.superset_covering ?_ (J.intersection_covering
       (FiniteTypeKernel.iInf_mem J _ hT) (σ.coversTop Y))
@@ -469,7 +463,7 @@ theorem isFiniteType_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)
     obtain ⟨hg₁, hg₂⟩ := hg
     rw [FiniteTypeKernel.iInf_apply] at hg₁
     obtain ⟨i, ⟨h⟩⟩ := (Sieve.mem_ofObjects_iff _ g).1 hg₂
-    choose υ hυ using fun k => hlift k g (hg₁ k)
+    choose υ hυ using fun k ↦ hlift k g (hg₁ k)
     have hfin : Finite (σ.generators i).I := (hσ.isFiniteType i).finite
     exact (Sieve.mem_ofObjects_iff _ g).2
       ⟨⟨V, exists_generatingSections_X₂ hS τ V (restrictFreeHom h (σ.generators i).π) υ hυ⟩,
@@ -477,7 +471,7 @@ theorem isFiniteType_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)
   exact ⟨⟨{ I := { V : C // ∃ ρ : (S.X₂.over V).GeneratingSections, Finite ρ.I }
             X := Subtype.val
             coversTop := hcover
-            generators := fun i => i.2.choose }, ⟨fun i => ⟨i.2.choose_spec⟩⟩⟩⟩
+            generators := fun i ↦ i.2.choose }, ⟨fun i ↦ ⟨i.2.choose_spec⟩⟩⟩⟩
 
 omit [∀ (Y : C) (Z : Over Y), HasSheafify ((J.over Y).over Z) AddCommGrpCat.{u}]
   [∀ (Y : C) (Z : Over Y), ((J.over Y).over Z).WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -529,7 +523,7 @@ is of finite type. -/
 theorem isFiniteType_kernel_of_isCoherent {M N : SheafOfModules.{u} R} [M.IsFiniteType]
     [IsCoherent N] (φ : M ⟶ N) : (kernel φ).IsFiniteType := by
   obtain ⟨σ, hσ⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData M
-  have hloc : ∀ i, ((kernel φ).over (σ.X i)).IsFiniteType := fun i => by
+  have hloc : ∀ i, ((kernel φ).over (σ.X i)).IsFiniteType := fun i ↦ by
     have hfin : Finite (σ.generators i).I := (hσ.isFiniteType i).finite
     have h1 : (kernel ((σ.generators i).π ≫ φ.over (σ.X i))).IsFiniteType :=
       IsCoherent.kernel_isFiniteType (σ.X i) (σ.generators i).I hfin _
@@ -579,24 +573,22 @@ theorem isFiniteType_kernel_over_of_isCoherent {M : SheafOfModules.{u} R} [IsCoh
     (U : Opens X) {K : SheafOfModules.{u} (R.over U)} [K.IsFiniteType] (f : K ⟶ M.over U) :
     (kernel f).IsFiniteType := by
   obtain ⟨σ, hσ⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData K
-  have hloc : ∀ i, ((kernel f).over (σ.X i)).IsFiniteType := fun i =>
+  have hloc : ∀ i, ((kernel f).over (σ.X i)).IsFiniteType := fun i ↦
     have : Finite (σ.generators i).I := (hσ.isFiniteType i).finite
     isFiniteType_kernel_over_aux U f (σ.X i) (σ.generators i)
   have := hloc
   exact isFiniteType_of_coversTop (kernel f) σ.X σ.coversTop
 
 /-- The kernel of a morphism of coherent sheaves of modules is coherent. -/
-@[stacks 01BY "(3), kernels",
-  stacks 01Y0 "kernel"]
-theorem isCoherent_kernel {M N : SheafOfModules.{u} R} [IsCoherent M] [IsCoherent N]
+@[stacks 01BY "(3), kernels", ega "0 5.3.4", stacks 01Y0 "kernel"]
+instance isCoherent_kernel {M N : SheafOfModules.{u} R} [IsCoherent M] [IsCoherent N]
     (φ : M ⟶ N) : IsCoherent (kernel φ) :=
   have : (kernel φ).IsFiniteType := isFiniteType_kernel_of_isCoherent φ
   isCoherent_of_mono (kernel.ι φ)
 
 /-- The middle term of a short exact sequence of sheaves of modules whose outer terms are coherent
 is coherent. -/
-@[stacks 01BY "(4)", ega "0 5.3.3" "Extension clause",
-  stacks 01Y0 "extensions"]
+@[stacks 01BY "(4)", ega "0 5.3.3", stacks 01Y0 "extensions"]
 theorem isCoherent_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)} (hS : S.ShortExact)
     (h₁ : IsCoherent S.X₁) (h₃ : IsCoherent S.X₃) : IsCoherent S.X₂ := by
   have := h₁
@@ -628,7 +620,7 @@ theorem isCoherent_X₂_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)} 
 
 /-- The third term of a short exact sequence of sheaves of modules whose first two terms are
 coherent is coherent. -/
-@[stacks 01BY "(3), cokernels", ega "0 5.3.3" "Quotient clause"]
+@[stacks 01BY "(3), cokernels"]
 theorem isCoherent_X₃_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)} (hS : S.ShortExact)
     (h₁ : IsCoherent S.X₁) (h₂ : IsCoherent S.X₂) : IsCoherent S.X₃ := by
   have := h₁
@@ -652,6 +644,19 @@ theorem isCoherent_X₃_of_shortExact {S : ShortComplex (SheafOfModules.{u} R)} 
       (isLimitKernelForkPullbackSnd (S.g.over U) (hi := kernel.condition ψ) (kernelIsKernel ψ) _
         (pullback.lift_fst _ _ _) hj))
 
+/-- The cokernel of a morphism of coherent sheaves of modules is coherent. -/
+instance isCoherent_cokernel {M N : SheafOfModules.{u} R} [IsCoherent M] [IsCoherent N]
+    (φ : M ⟶ N) : IsCoherent (cokernel φ) := by
+  have : (Abelian.image φ).IsFiniteType :=
+    isFiniteType_of_epi.{u, u, u} (N := Abelian.image φ) (Abelian.factorThruImage φ)
+      IsCoherent.isFiniteType
+  have hse : (ShortComplex.kernelSequence (cokernel.π φ)).ShortExact :=
+    { exact := ShortComplex.kernelSequence_exact _
+      mono_f := inferInstance
+      epi_g := inferInstanceAs (Epi (cokernel.π φ)) }
+  have himg : IsCoherent (Abelian.image φ) := isCoherent_of_mono (Abelian.image.ι φ)
+  exact isCoherent_X₃_of_shortExact hse himg ‹_›
+
 /-- The coherent sheaves of modules are closed under cokernels. -/
 @[stacks 01Y0 "cokernel"]
 instance coherentModules_isClosedUnderCokernels :
@@ -660,17 +665,8 @@ instance coherentModules_isClosedUnderCokernels :
     rintro _ ⟨φ, k, hk, hφ⟩
     have h₁ : IsCoherent _ := hφ.1
     have h₂ : IsCoherent _ := hφ.2
-    have hft : (Abelian.image φ).IsFiniteType :=
-      isFiniteType_of_epi.{u, u, u} (N := Abelian.image φ) (Abelian.factorThruImage φ)
-        IsCoherent.isFiniteType
-    have himg : IsCoherent (Abelian.image φ) := isCoherent_of_mono (Abelian.image.ι φ)
-    have hse : (ShortComplex.kernelSequence (cokernel.π φ)).ShortExact :=
-      { exact := ShortComplex.kernelSequence_exact _
-        mono_f := inferInstance
-        epi_g := inferInstanceAs (Epi (cokernel.π φ)) }
-    refine (coherentModules R).prop_of_iso
-      (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel φ) hk) ?_
-    exact isCoherent_X₃_of_shortExact hse himg h₂
+    exact (coherentModules R).prop_of_iso
+      (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel φ) hk) (isCoherent_cokernel φ)
 
 /-- The coherent sheaves of modules are closed under extensions. -/
 instance coherentModules_isClosedUnderExtensions :
@@ -687,12 +683,11 @@ instance coherentModules_isClosedUnderKernels :
     exact (coherentModules R).prop_of_iso
       (IsLimit.conePointUniqueUpToIso (kernelIsKernel φ) hk) (isCoherent_kernel φ)
 
-/-- On a ringed space, the coherent sheaves of modules form a weak Serre subcategory of the
-category of all sheaves of modules: they contain the zero object, are closed under isomorphisms,
-and are closed under kernels, cokernels and extensions. -/
+/-- On a ringed space, the coherent sheaves of modules form a weak Serre subcategory of the sheaves
+of modules. -/
 @[stacks 01BY "coherent_weak_serre"]
 instance coherentModules_isWeakSerreClass :
-    ObjectProperty.IsWeakSerreClass (fun M : SheafOfModules.{u} R => IsCoherent M) where
+    ObjectProperty.IsWeakSerreClass (fun M : SheafOfModules.{u} R ↦ IsCoherent M) where
 
 end RingedSpace
 

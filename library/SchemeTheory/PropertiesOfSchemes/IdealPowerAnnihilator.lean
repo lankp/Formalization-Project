@@ -2,58 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/IdealPowerAnnihilator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.CategoryTheory.Functor.OfSequence
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Sections annihilated by a power of an ideal sheaf
 
-For an ideal subsheaf `I` of the structure sheaf and a sheaf of modules `F`, we define the
-subsheaf of sections annihilated by the `n`-th power of `I`.
+Let `I` be an ideal sheaf on a scheme, given as a submodule of the structure sheaf, and `F` a
+module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.idealPower`: the sheaf-theoretic powers of an ideal subsheaf, decreasing
-  with the exponent.
-* `AlgebraicGeometry.idealPowerAnnihilatorSubmodule`: the presheaf-level submodule of sections
-  locally annihilated by a power of an ideal sheaf.
-* `AlgebraicGeometry.idealPowerAnnihilator`: the subsheaf of sections locally annihilated by a
-  power of an ideal sheaf.
+* `AlgebraicGeometry.idealPower`: the powers of `I`.
+* `AlgebraicGeometry.idealPowerAnnihilator`: the submodule of the sections of `F` annihilated by a
+  power of `I` ([Stacks, Tag 01PQ]).
 
 ## Main results
 
-* `AlgebraicGeometry.idealPowerAnnihilatorSubmodule_isSheaf`: the defining condition is local,
-  so the presheaf-level submodule is already a subsheaf.
-* `AlgebraicGeometry.mem_idealPowerAnnihilator` exposes the defining membership condition.
-
-## Implementation notes
-
-The condition on a section over `V` quantifies over every restriction to an open subobject of
-`V`.  This expresses that the restricted ideal sheaf, rather than merely its module of sections
-over `V`, annihilates the section.  In particular, the condition is stable under restriction and
-is local for the open-cover topology.
-
-The power `idealPower I n` is the smallest ideal subsheaf containing `I(V)^n` on every
-open `V`; thus it is the sheafification of the sectionwise ideal powers, not the generally
-non-sheaf presheaf `V ↦ I(V)^n`. Its order-homomorphism interface gives the inclusions
-for increasing exponents, and `idealPowerSystem` packages these as functorial sheaf maps.
-The annihilator uses these same powers. Its membership lemma exposes the local annihilation
-condition to simplification. None of these constructions requires quasi-coherence or finite
-type, so those hypotheses are not imposed on the definitions.
-
-The presheaf-level submodule and its sheaf condition are separate declarations rather than
-locals inside `idealPowerAnnihilator`, so that the projection
-`(idealPowerAnnihilator I F n).toSubmodule` reduces and `mem_idealPowerAnnihilator` holds by
-`Iff.rfl`. For the same reason the module-structure obligations are discharged by explicit
-`congrArg`/`smul_add` chains instead of rewriting underneath the scalar action: the scalar ring
-appears as `X.ringCatSheaf.obj.obj W`, whose head is a definition that `rw`'s keyed matching
-will not unfold, so a rewrite under `•` does not fire there.
+* `AlgebraicGeometry.mem_idealPowerAnnihilator`: its sections.
 
 ## References
 
@@ -70,8 +41,8 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- The powers of an ideal subsheaf, as a decreasing family of ideal subsheaves.
-The `n`-th power is the smallest subsheaf containing the sectionwise ideal powers. -/
+/-- The powers of an ideal sheaf `I`, as a decreasing family: the `n`-th one is the smallest
+submodule of the structure sheaf that contains the `n`-th powers of the ideals of sections. -/
 @[implicit_reducible]
 noncomputable def idealPower
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) :
@@ -80,8 +51,8 @@ noncomputable def idealPower
     (show Ideal _ from I.toSubmodule.obj V) ^ (n : ℕ) ≤ J.toSubmodule.obj V }
   monotone' _ _ h := sInf_le_sInf fun _ hJ V ↦ (Ideal.pow_le_pow_right h).trans (hJ V)
 
-/-- The submodule of the underlying presheaf of modules whose sections over an open `V` are
-those annihilated, after every restriction, by the `n`-th power of the ideal subsheaf `I`. -/
+/-- The sections of `F` all of whose restrictions are annihilated by the `n`-th power of `I`, as a
+submodule of the presheaf of modules of `F`. -/
 noncomputable def idealPowerAnnihilatorSubmodule
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) (F : X.Modules) (n : ℕ) :
     F.val.Submodule where
@@ -90,9 +61,9 @@ noncomputable def idealPowerAnnihilatorSubmodule
           (a : (X.ringCatSheaf).obj.obj W),
             a ∈ (idealPower I n).toSubmodule.obj W →
             a • F.val.presheaf.map f s = 0}
-      zero_mem' := fun W f a _ ↦ (congrArg (fun z => a • z)
+      zero_mem' := fun W f a _ ↦ (congrArg (fun z ↦ a • z)
         (map_zero (ConcreteCategory.hom (F.val.presheaf.map f)))).trans (smul_zero a)
-      add_mem' := fun {x y} hx hy W f a ha ↦ ((congrArg (fun z => a • z)
+      add_mem' := fun {x y} hx hy W f a ha ↦ ((congrArg (fun z ↦ a • z)
           (map_add (ConcreteCategory.hom (F.val.presheaf.map f)) x y)).trans
         (smul_add a _ _)).trans
         ((congrArg₂ (· + ·) (hx W f a ha) (hy W f a ha)).trans (add_zero 0))
@@ -111,9 +82,7 @@ noncomputable def idealPowerAnnihilatorSubmodule
     rw [← F.val.map_comp_apply]
     exact hs Y (f ≫ g) a ha
 
-/-- The local annihilation condition is local for the open-cover topology: a section
-annihilated by the ideal power after restriction to each member of a covering sieve is
-annihilated already. -/
+/-- A section of `F` that is locally annihilated by the `n`-th power of `I` is annihilated by it. -/
 lemma idealPowerAnnihilatorSubmodule_isSheaf
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) (F : X.Modules) (n : ℕ) :
     ∀ ⦃V : (TopologicalSpace.Opens X)ᵒᵖ⦄ (s : F.val.obj V),
@@ -136,21 +105,19 @@ lemma idealPowerAnnihilatorSubmodule_isSheaf
   refine (F.val.restrictₛₗ g.op).map_smulₛₗ a _ |>.trans ?_
   let t : F.val.obj (op Y) := F.val.presheaf.map g.op (F.val.presheaf.map f s)
   change (X.ringCatSheaf.obj.map g.op).hom a • t = 0
-  have helem : t = ConcreteCategory.hom (F.val.presheaf.map ((g ≫ f.unop).op)) s := by
-    rw [show ((g ≫ f.unop).op : V ⟶ op Y) = f ≫ g.op by simp, Functor.map_comp]
-    rfl
+  have helem : t = ConcreteCategory.hom (F.val.presheaf.map ((g ≫ f.unop).op)) s :=
+    (F.val.presheaf.map_comp_apply f g.op s).symm
   have hmem : t ∈ N.obj (op Y) := by
     rw [helem]
     exact hg
   have hz := hmem (op Y) (𝟙 _) _ ((idealPower I n).toSubmodule.map g.op ha)
   change (X.ringCatSheaf.obj.map g.op).hom a • F.val.presheaf.map (𝟙 _) t = 0 at hz
-  have hid : ConcreteCategory.hom (F.val.presheaf.map (𝟙 (op Y))) t = t := by
-    rw [CategoryTheory.Functor.map_id]
-    rfl
-  exact (congrArg (fun z => (X.ringCatSheaf.obj.map g.op).hom a • z) hid).symm.trans hz
+  have hid : ConcreteCategory.hom (F.val.presheaf.map (𝟙 (op Y))) t = t :=
+    congr($(F.val.presheaf.map_id (op Y)) t)
+  exact (congrArg (fun z ↦ (X.ringCatSheaf.obj.map g.op).hom a • z) hid).symm.trans hz
 
-/-- The subsheaf of `F` whose local sections are annihilated by the `n`-th power of the
-ideal subsheaf `I`. -/
+/-- The submodule of `F` of the sections annihilated by the `n`-th power of `I` ([Stacks, Tag
+01PQ]). -/
 @[stacks 01PQ "ideal_power_annihilator_subsheaf"]
 noncomputable def idealPowerAnnihilator
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) (F : X.Modules) (n : ℕ) :
@@ -158,8 +125,8 @@ noncomputable def idealPowerAnnihilator
   toSubmodule := idealPowerAnnihilatorSubmodule I F n
   isSheaf := idealPowerAnnihilatorSubmodule_isSheaf I F n
 
-/-- A section lies in the ideal-power annihilator exactly when every restriction of it is
-annihilated by the sections of the ideal power there. -/
+/-- A section lies in `idealPowerAnnihilator I F n` if and only if its restrictions are annihilated
+by the sections of the `n`-th power of `I`. -/
 @[simp]
 lemma mem_idealPowerAnnihilator
     (I : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule) (F : X.Modules) (n : ℕ)

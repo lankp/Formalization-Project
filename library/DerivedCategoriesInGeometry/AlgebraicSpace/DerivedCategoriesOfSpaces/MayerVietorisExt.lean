@@ -2,143 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisExt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.Basic
+public import Preliminaries.SheavesOfModules.Exactness
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietoris
 public import Preliminaries.CohomologyOfSheaves.MayerVietoris.ExtSequence
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Mayer–Vietoris sequence of homomorphisms in the derived category of an algebraic space
+# The Mayer–Vietoris sequence of homomorphisms in the derived category
 
-Let `j_U : U ⟶ X`, `j_V : V ⟶ X` and `j_P : P ⟶ X` be étale morphisms of algebraic spaces over
-a scheme `S`, write `(-)|_Y` for restriction of modules along `j_Y` and `j_{Y!}` for a left
-adjoint of it, extension by zero.  For `E` and `F` in the unbounded derived category `D(𝒪_X)`
-a distinguished triangle
+Let `j_Y : Y ⟶ X`, for `Y = U, V, P`, be étale morphisms of algebraic spaces over a scheme `S`, with
+restriction `(-)|_Y` of modules and extension by zero `j_{Y!}`.  For `E` and `F` in `D(𝒪_X)`, a
+distinguished triangle
 
 `j_{P!}E|_P ⟶ j_{U!}E|_U ⊕ j_{V!}E|_V ⟶ E ⟶ (j_{P!}E|_P)[1]`
 
-gives the Mayer–Vietoris long exact sequence
+gives the long exact sequence
 
-`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`
-
-running in every integer degree, its terms being the groups of homomorphisms in the derived
-categories of `U`, of `V` and of `P`.  For an elementary distinguished square `(U ⊆ X, V ⟶ X)`
-with `P = U ×_X V` such a triangle is supplied by Stacks 08GV, and the sequence is Stacks 08H9.
+`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`.
 
 ## Main definitions
 
-* `CategoryTheory.Adjunction.shiftedHomMapDerivedCategoryEquiv` identifies the morphisms from
-  `j_!A` into a shift of `F` with the morphisms from `A` into the same shift of `F|_Y`, for an
-  adjunction between exact functors of abelian categories.
+* `CategoryTheory.Adjunction.shiftedHomMapDerivedCategoryEquiv`: `Hom(j_!A, F[n]) ≃ Hom(A, j^*F[n])`
 
 ## Main results
 
-* `CategoryTheory.exists_mayerVietoris_shiftedHom_longExactSequence` is the long exact sequence
-  attached to a Mayer–Vietoris triangle of three exact adjunctions, exact at each of its three
-  kinds of spot and in every integer degree.
-* `AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence` is the same for
-  three étale morphisms of algebraic spaces and the restriction of modules along them.
-* `AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence_of_square`: the
-  sequence of Stacks 08H9 for an elementary distinguished square, taking part (1) of Stacks 08GV
-  as an input.  Untagged, as is everything in this file, and for a second reason as well: the
-  three maps of the sequence are quantified over here without being described, which is weaker
-  than the tag.  The tag sits on
-  `AlgebraicGeometry.Space.mayerVietoris_derivedHom_longExactSequence_of_eds_lowerShriek` of
-  `DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExtTag`, whose
-  maps are named; the
-  maps themselves are constructed in
-  `AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExtRestriction`.
-
-## Implementation notes
-
-Restriction of modules along an étale morphism is `AlgebraicGeometry.Space.etaleModulePullback`,
-the reading of Stacks 03LV in which the inverse image is restriction of sections along
-postcomposition of étale charts, as in
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero`.
-Extension by zero is
-not constructed here but enters as data: a functor together with an adjunction exhibiting it as
-a left adjoint of restriction, which pins it up to a unique compatible isomorphism; its
-exactness, Stacks 03DJ, enters through instance arguments on that functor, and it is what makes
-the induced functor on derived categories a derived functor of the degreewise one.  For the
-extension by zero the library constructs those instances are theorems:
-`AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek` of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact` and its
-two companions.
-
-The identification of homomorphism groups is the derived adjunction of Stacks 08FJ, obtained
-from the underived one by localizing the degreewise adjunction of cochain complexes
-(`CategoryTheory.Adjunction.mapDerivedCategory`), followed by the commutation of the derived
-restriction with the shift.  So it is the canonical identification rather than one of several.
-
-The four morphisms into and out of the middle term of the triangle are arbitrary morphisms,
-constrained only by the hypothesis that they assemble into a distinguished triangle; the
-deduction uses nothing else about them.  The three maps of the resulting sequence are *defined*
-in terms of them: the restriction map is composition with the two morphisms to `E`, read through
-the identification above, the difference map is the Mayer–Vietoris combination of the two
-morphisms out of the intersection term, and the connecting map is composition with the third
-morphism of the triangle, which is
-`CategoryTheory.Pretriangulated.biprodTriangleShiftedHomδ`.
-
-At an elementary distinguished square the triangle is supplied by
-`AlgebraicGeometry.Space.mem_distTriang_mayerVietoris`, whose terms are the derived functors of
-the composites `j_{Y!}((-)|_Y)` rather than the composites of the derived functors.  The two
-are identified by `CategoryTheory.Functor.mapDerivedCategoryComp`, and the triangle is carried
-across that identification by `CategoryTheory.Pretriangulated.isomorphic_distinguished`; this
-is all that separates the square's statement from the one taking the triangle as a hypothesis,
-which is kept because it applies to any three étale morphisms and to any triangle of that
-shape, elementary distinguished square or not.
-
-### Where `@[stacks 08H9]` sits
-
-The input of the statements here is **part (1) of Stacks 08GV**: the short exact sequence
-
-`0 ⟶ j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ 0`
-
-of sheaves of `𝒪_X`-modules.  It is the hypothesis `hMV` of
-`AlgebraicGeometry.Space.mem_distTriang_mayerVietoris`, and so it is an input of
-`AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence_of_square` here as
-well, taken for two arbitrary maps `a` and `b` out of the intersection term so that it applies
-to any such pair.  Part (2) of Stacks 08GV — the Mayer–Vietoris distinguished triangle of the
-square — is taken from that theorem, and the passage from the triangle to the long exact
-sequence is complete.
-
-For the two comparisons of the square part (1) is a theorem,
-`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`.  Stacks 08H9 is therefore
-registered, with no hypothesis beyond those of the source, in
-`DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExtTag` — on the
-single carrier
-`AlgebraicGeometry.Space.mayerVietoris_derivedHom_longExactSequence_of_eds_lowerShriek`, whose
-only binder is the square and whose three maps are named rather than quantified over.  The
-statements of *this* file, which quantify over the three maps, are all untagged: so are their
-two discharged forms
-`AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence_of_eds` and
-`AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence_of_eds_lowerShriek`
-in that file.
-
-That hypothesis is proved, not assumed, and the proof is the source's own: part (1) is taken at
-the geometric points, by the criterion
-`AlgebraicGeometry.Space.shortExact_iff_geometricModuleStalk` (Stacks 04K5) that a short
-complex of `Modules.{u, u}` is short exact as soon as its geometric stalks are, together with
-Equation 08GT, `AlgebraicGeometry.Space.modulePullbackStalkIso`, for the stalks of a
-restriction; `AlgebraicGeometry.Space.geometricPointLift_dichotomy`, the count of lifts of a
-geometric point through the two legs of the square; and Equation 08GU, the decomposition of the
-stalk of an extension by zero, in the small-étale form
-`AlgebraicGeometry.Space.isIso_sheafFiber_toSheaf_etaleModuleShriek_map_of_lifts` of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModuleShriekStalkMap.lean`, which is stated for
-`Modules.{u, u}` and for `AlgebraicGeometry.Space.etaleModuleLowerShriek` and so needs no
-comparison with the slice construction on the spaces-étale site at module universe `u + 1`.
-The assembly is `AlgebraicGeometry.Space.mayerVietoris_shortExact_and_mem_distTriang`, the
-registered Stacks 08GV.
-
-The three extension functors `j_{Y!}` nevertheless stay data in the statements of *this* file,
-so that they apply to any choice; their existence is not an obstruction but a theorem,
-`AlgebraicGeometry.Space.isRightAdjoint_etaleModulePullback`, with the chosen functor and
-adjunction `AlgebraicGeometry.Space.etaleModuleLowerShriek` and
-`AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction`.
+* `CategoryTheory.exists_mayerVietoris_shiftedHom_longExactSequence`: for three adjunctions between
+  exact functors of abelian categories
+* `AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence`: for three étale
+  morphisms
+* `AlgebraicGeometry.Space.exists_mayerVietoris_derivedHom_longExactSequence_of_square`: for an
+  elementary distinguished square
 
 ## References
 
@@ -163,9 +62,8 @@ section Transport
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- A distinguished triangle `Y ⟶ A ⊞ B ⟶ Z ⟶ Y⟦1⟧` whose first map is a lift, whose second
-is a description followed by a morphism and whose three outer terms are given up to
-isomorphism stays distinguished when read at the isomorphic terms. -/
+/-- A distinguished triangle `Y_P ⟶ Y_U ⊞ Y_V ⟶ E ⟶ Y_P⟦1⟧` stays distinguished when its first three
+terms are replaced by isomorphic ones. -/
 theorem mem_distTriang_biprod_of_iso {YP YU YV ZP ZU ZV T E : C}
     [HasBinaryBiproduct YU YV] [HasBinaryBiproduct ZU ZV] (iP : YP ≅ ZP) (iU : YU ≅ ZU)
     (iV : YV ≅ ZV) (a : YP ⟶ YU) (b : YP ⟶ YV) (cU : YU ⟶ T) (cV : YV ⟶ T) (g : T ⟶ E)
@@ -198,8 +96,7 @@ variable {AX : Type*} [Category* AX] [Abelian AX] [HasDerivedCategory AX]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 
 /-- For an adjunction `j_! ⊣ j^*` between exact functors of abelian categories, the morphisms
-in the derived category from `j_!A` into the `n`-th shift of `F` are the morphisms from `A`
-into the `n`-th shift of `j^*F`. -/
+`j_!A ⟶ F⟦n⟧` in the derived category are the morphisms `A ⟶ (j^*F)⟦n⟧`. -/
 def Adjunction.shiftedHomMapDerivedCategoryEquiv (adj : shriekU ⊣ rU)
     (A : DerivedCategory AU) (F : DerivedCategory AX) (n : ℤ) :
     (shriekU.mapDerivedCategory.obj A ⟶ F⟦n⟧) ≃+
@@ -207,8 +104,8 @@ def Adjunction.shiftedHomMapDerivedCategoryEquiv (adj : shriekU ⊣ rU)
   (adj.mapDerivedCategory.homAddEquiv A (F⟦n⟧)).trans
     (DCAG.ExtensionByZero.postcompAddEquiv _ ((rU.mapDerivedCategory.commShiftIso n).app F))
 
-/-- The two identifications of `Adjunction.shiftedHomMapDerivedCategoryEquiv` for the first
-and the second adjunction, taken together. -/
+/-- The equivalences `Adjunction.shiftedHomMapDerivedCategoryEquiv` of two adjunctions, taken
+together. -/
 private def shiftedHomMapDerivedCategoryPairEquiv (adjU : shriekU ⊣ rU) (adjV : shriekV ⊣ rV)
     (E F : DerivedCategory AX) (n : ℤ) :
     ((shriekU.mapDerivedCategory.obj (rU.mapDerivedCategory.obj E) ⟶ F⟦n⟧) ×
@@ -218,16 +115,13 @@ private def shiftedHomMapDerivedCategoryPairEquiv (adjU : shriekU ⊣ rU) (adjV 
   (adjU.shiftedHomMapDerivedCategoryEquiv (rU.mapDerivedCategory.obj E) F n).prodCongr
     (adjV.shiftedHomMapDerivedCategoryEquiv (rV.mapDerivedCategory.obj E) F n)
 
-/-- **The Mayer–Vietoris long exact sequence of a triangle of three exact adjunctions.**  Let
-`j_{Y!} ⊣ j_Y^*` be exact adjunctions for `Y = U, V, P` and let
+/-- Let `j_{Y!} ⊣ j_Y^*`, for `Y = U, V, P`, be adjunctions between exact functors, and let
 
 `j_{P!}P^*E ⟶ j_{U!}U^*E ⊕ j_{V!}V^*E ⟶ E ⟶ (j_{P!}P^*E)[1]`
 
-be a distinguished triangle.  Then there are restriction, difference and connecting maps making
+be a distinguished triangle.  Then there is a long exact sequence
 
-`⋯ ⟶ Ext⁻¹(P^*E, P^*F) ⟶ Hom(E, F) ⟶ Hom(U^*E, U^*F) ⊕ Hom(V^*E, V^*F) ⟶ Hom(P^*E, P^*F) ⟶ ⋯`
-
-exact at each of its three kinds of spot and in every integer degree. -/
+`⋯ ⟶ Ext⁻¹(P^*E, P^*F) ⟶ Hom(E, F) ⟶ Hom(U^*E, U^*F) ⊕ Hom(V^*E, V^*F) ⟶ Hom(P^*E, P^*F) ⟶ ⋯`. -/
 theorem exists_mayerVietoris_shiftedHom_longExactSequence (adjU : shriekU ⊣ rU)
     (adjV : shriekV ⊣ rV) (adjP : shriekP ⊣ rP) (E F : DerivedCategory AX)
     (a : shriekP.mapDerivedCategory.obj (rP.mapDerivedCategory.obj E) ⟶
@@ -252,33 +146,33 @@ theorem exists_mayerVietoris_shiftedHom_longExactSequence (adjU : shriekU ⊣ rU
       ∀ n : ℤ, Function.Exact (restriction n) (difference n) ∧
         Function.Exact (difference n) (boundary n) ∧
         Function.Exact (boundary n) (restriction (n + 1)) := by
-  refine ⟨fun n => ((shiftedHomMapDerivedCategoryPairEquiv adjU adjV E F n) : _ →+ _).comp
+  refine ⟨fun n ↦ ((shiftedHomMapDerivedCategoryPairEquiv adjU adjV E F n) : _ →+ _).comp
       (shiftedHomRestriction cU cV F n),
-    fun n => ((adjP.shiftedHomMapDerivedCategoryEquiv
+    fun n ↦ ((adjP.shiftedHomMapDerivedCategoryEquiv
         (rP.mapDerivedCategory.obj E) F n) : _ →+ _).comp
       ((shiftedHomDifference a b F n).comp
         (((shiftedHomMapDerivedCategoryPairEquiv adjU adjV E F n).symm : _ →+ _))),
-    fun n => (biprodTriangleShiftedHomδ a b cU cV d F n (n + 1) rfl).comp
+    fun n ↦ (biprodTriangleShiftedHomδ a b cU cV d F n (n + 1) rfl).comp
       ((adjP.shiftedHomMapDerivedCategoryEquiv
         (rP.mapDerivedCategory.obj E) F n).symm : _ →+ _),
-    fun n => ⟨?_, ?_, ?_⟩⟩
+    fun n ↦ ⟨?_, ?_, ?_⟩⟩
   · refine Function.Exact.of_ladder_addEquiv_of_exact' (AddEquiv.refl _)
       (shiftedHomMapDerivedCategoryPairEquiv adjU adjV E F n).symm
       (adjP.shiftedHomMapDerivedCategoryEquiv (rP.mapDerivedCategory.obj E) F n).symm ?_ ?_
       (exact_shiftedHomRestriction_shiftedHomDifference a b cU cV d hT F n) <;>
-      exact AddMonoidHom.ext fun _ => by simp
+      exact AddMonoidHom.ext fun _ ↦ by simp
   · refine Function.Exact.of_ladder_addEquiv_of_exact'
       (shiftedHomMapDerivedCategoryPairEquiv adjU adjV E F n).symm
       (adjP.shiftedHomMapDerivedCategoryEquiv (rP.mapDerivedCategory.obj E) F n).symm
       (AddEquiv.refl _) ?_ ?_
       (exact_shiftedHomDifference_biprodTriangleShiftedHomδ a b cU cV d hT F n (n + 1) rfl) <;>
-      exact AddMonoidHom.ext fun _ => by simp
+      exact AddMonoidHom.ext fun _ ↦ by simp
   · refine Function.Exact.of_ladder_addEquiv_of_exact'
       (adjP.shiftedHomMapDerivedCategoryEquiv (rP.mapDerivedCategory.obj E) F n).symm
       (AddEquiv.refl _)
       (shiftedHomMapDerivedCategoryPairEquiv adjU adjV E F (n + 1)).symm ?_ ?_
       (exact_biprodTriangleShiftedHomδ_shiftedHomRestriction a b cU cV d hT F n (n + 1) rfl) <;>
-      exact AddMonoidHom.ext fun _ => by simp
+      exact AddMonoidHom.ext fun _ ↦ by simp
 
 end Derived
 
@@ -304,22 +198,14 @@ variable {X U V P : AlgebraicSpaces B S hS}
   [shriekV.Additive] [PreservesFiniteLimits shriekV] [PreservesFiniteColimits shriekV]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 
-/-- The Mayer–Vietoris long exact sequence of three étale morphisms of algebraic spaces,
-deduced from a Mayer–Vietoris distinguished triangle.
-Let `j_U : U ⟶ X`, `j_V : V ⟶ X` and `j_P : P ⟶ X` be étale morphisms of algebraic spaces over
-a scheme `S`, write `(-)|_Y` for restriction of modules along `j_Y` and let `j_{Y!}` be a left
-adjoint of it, extension by zero.  Let `E` and `F` be objects of `D(𝒪_X)` and suppose
+/-- Let `j_Y : Y ⟶ X`, for `Y = U, V, P`, be étale morphisms of algebraic spaces over a scheme `S`,
+and let
 
 `j_{P!}E|_P ⟶ j_{U!}E|_U ⊕ j_{V!}E|_V ⟶ E ⟶ (j_{P!}E|_P)[1]`
 
-is a distinguished triangle, as it is for an elementary distinguished square `(U ⊆ X, V ⟶ X)`
-with `P = U ×_X V`.  Then there are restriction, difference and connecting homomorphisms making
-the Mayer–Vietoris sequence
+be a distinguished triangle in `D(𝒪_X)`.  Then there is a long exact sequence
 
-`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`
-
-exact at each of its three kinds of spot and in every integer degree, the homomorphism groups of
-the restrictions being taken in the derived categories of `U`, of `V` and of `P`. -/
+`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`. -/
 theorem exists_mayerVietoris_derivedHom_longExactSequence
     (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS jU hjU)
     (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS jV hjV)
@@ -388,29 +274,15 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 
 include adjP in
-/-- The Mayer–Vietoris sequence of Stacks 08H9, from part (1) of Stacks 08GV.  Let
-`(U ⊆ X, j_V : V ⟶ X)` be an
-elementary distinguished square of algebraic spaces over a scheme `S`, let `P = U ×_X V`, write
-`(-)|_Y` for restriction of modules along `j_Y : Y ⟶ X` and let `j_{Y!}` be a left adjoint of
-it, extension by zero, with counit `j_{Y!}(F|_Y) ⟶ F`.  Suppose the short exact sequence
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
+`S`, and let `P = U ×_X V`.  Suppose that the sequence
 
 `0 ⟶ j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ 0`
 
-of part (1) of the source holds for every sheaf of `𝒪_X`-modules `F`.  Then for all objects
-`E` and `F` of `D(𝒪_X)` there are restriction, difference and connecting homomorphisms making
-the Mayer–Vietoris sequence
+is short exact for every `𝒪_X`-module `F`.  Then for `E` and `F` in `D(𝒪_X)` there is a long exact
+sequence
 
-`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`
-
-exact at each of its three kinds of spot and in every integer degree, the homomorphism groups
-of the restrictions being taken in the derived categories of `U`, of `V` and of `P`.
-
-Part (2) of Stacks 08GV is taken from
-`AlgebraicGeometry.Space.mem_distTriang_mayerVietoris`, and part (1) is a theorem for the two
-comparisons of the square, so this is not where the tag is registered; and the three maps are
-quantified over here without being described, which is weaker than the tag.  Stacks 08H9 is
-`AlgebraicGeometry.Space.mayerVietoris_derivedHom_longExactSequence_of_eds_lowerShriek` of
-`DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisExtTag`. -/
+`⋯ ⟶ Ext⁻¹(E|_P, F|_P) ⟶ Hom(E, F) ⟶ Hom(E|_U, F|_U) ⊕ Hom(E|_V, F|_V) ⟶ Hom(E|_P, F|_P) ⟶ ⋯`. -/
 theorem exists_mayerVietoris_derivedHom_longExactSequence_of_square
     (a : etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq) ⋙ shriekP ⟶
@@ -474,5 +346,3 @@ theorem exists_mayerVietoris_derivedHom_longExactSequence_of_square
 end Square
 
 end AlgebraicGeometry.Space
-
-end

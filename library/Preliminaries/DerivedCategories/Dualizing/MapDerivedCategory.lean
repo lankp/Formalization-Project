@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/MapDerivedCategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; modules, docstrings.
 -/
 module
 
@@ -10,68 +11,32 @@ public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
 
 /-!
-# Exact functors and the derived categories they induce
-
-An exact functor `F` between abelian categories with derived categories induces
-`F.mapDerivedCategory`, and this file records how that assignment behaves on isomorphisms,
-composites and the identity: isomorphic functors induce isomorphic functors, a composite induces
-the composite, and restriction of scalars along the identity induces the identity.
+# Compositions of exact functors on derived categories
 
 ## Main definitions
 
-* `Dualizing.mapDerivedCategoryNatIso`: an isomorphism `F ≅ G` of exact functors induces
-  `F.mapDerivedCategory ≅ G.mapDerivedCategory`.
-* `Dualizing.mapDerivedCategoryCompNatIso`: an isomorphism `F ⋙ G ≅ H` induces
+* `Dualizing.mapDerivedCategoryCompNatIso`: an isomorphism `F ⋙ G ≅ H` of exact functors induces
   `F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ H.mapDerivedCategory`.
-* `Dualizing.mapDerivedCategoryComp`: the special case `H = F ⋙ G`, in the form
-  `(F ⋙ G).mapDerivedCategory ≅ F.mapDerivedCategory ⋙ G.mapDerivedCategory`.
-
-## Implementation notes
-
-Each isomorphism is obtained from `CategoryTheory.Localization.liftNatIso`: the functors induced
-on derived categories are lifts along `DerivedCategory.Q` of the functors induced on cochain
-complexes, so an isomorphism of the latter descends to the former.
-
-The derived-category universes are instance hypotheses rather than inherited from
-`HasDerivedCategory.standard`, which is what lets a file working with the standard derived
-category use these at its own universes.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
--- `comp_preservesFiniteLimits` and `comp_preservesFiniteColimits` are lemmas rather than
--- instances; exactness of the composite is needed to even state `mapDerivedCategoryComp`.
-attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
-  CategoryTheory.Limits.comp_preservesFiniteColimits
-
 namespace Dualizing
 
-universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃ u
+universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
   {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]
   {E : Type u₃} [Category.{v₃} E] [Abelian E] [HasDerivedCategory.{w₃} E]
 
-/-- Isomorphic exact functors induce isomorphic functors on derived categories. -/
-def mapDerivedCategoryNatIso (F G : C ⥤ D) [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-    (e : F ≅ G) : F.mapDerivedCategory ≅ G.mapDerivedCategory :=
-  Localization.liftNatIso DerivedCategory.Q
-    (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))
-    (DerivedCategory.Q ⋙ F.mapDerivedCategory)
-    (DerivedCategory.Q ⋙ G.mapDerivedCategory)
-    F.mapDerivedCategory G.mapDerivedCategory
-    (F.mapDerivedCategoryFactors ≪≫
-      Functor.isoWhiskerRight (NatIso.mapHomologicalComplex e (ComplexShape.up ℤ))
-        DerivedCategory.Q ≪≫ G.mapDerivedCategoryFactors.symm)
-
-/-- An isomorphism `F ⋙ G ≅ H` of exact functors induces an isomorphism between the composite of
-the functors induced by `F` and `G` on derived categories and the functor induced by `H`. -/
+/-- An isomorphism `F ⋙ G ≅ H` of exact functors induces an isomorphism of the composition of the
+functors that `F` and `G` induce on derived categories with the functor that `H` induces. -/
 def mapDerivedCategoryCompNatIso (F : C ⥤ D) (G : D ⥤ E) (H : C ⥤ E)
     [F.Additive] [G.Additive] [H.Additive]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -89,38 +54,6 @@ def mapDerivedCategoryCompNatIso (F : C ⥤ D) (G : D ⥤ E) (H : C ⥤ E)
       Functor.isoWhiskerRight
         (Functor.mapHomologicalComplexCompIso e (ComplexShape.up ℤ)) DerivedCategory.Q ≪≫
       H.mapDerivedCategoryFactors.symm)
-
-/-- The functor induced on derived categories by a composite of exact functors is the composite
-of the induced functors. -/
-def mapDerivedCategoryComp (F : C ⥤ D) (G : D ⥤ E) [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] :
-    (F ⋙ G).mapDerivedCategory ≅ F.mapDerivedCategory ⋙ G.mapDerivedCategory :=
-  (mapDerivedCategoryCompNatIso F G (F ⋙ G) (Iso.refl _)).symm
-
-/-- An exact equivalence of abelian categories induces an equivalence of their derived
-categories. -/
-def mapDerivedCategoryEquivalenceOfEquivalence (e : C ≌ D)
-    [e.functor.Additive] [e.inverse.Additive]
-    [PreservesFiniteLimits e.functor] [PreservesFiniteColimits e.functor]
-    [PreservesFiniteLimits e.inverse] [PreservesFiniteColimits e.inverse] :
-    DerivedCategory C ≌ DerivedCategory D :=
-  let ec := e.mapHomologicalComplex (ComplexShape.up ℤ)
-  Localization.equivalence DerivedCategory.Q
-    (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) DerivedCategory.Q
-    (HomologicalComplex.quasiIso D (ComplexShape.up ℤ))
-    (e.functor.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    e.functor.mapDerivedCategory
-    (e.inverse.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    e.inverse.mapDerivedCategory
-    (Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ e.inverse.mapDerivedCategoryFactors ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight ec.unitIso.symm _ ≪≫ Functor.leftUnitor _)
-    (Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ e.functor.mapDerivedCategoryFactors ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight ec.counitIso _ ≪≫ Functor.leftUnitor _)
 
 end Dualizing
 

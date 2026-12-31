@@ -2,25 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullback/RingTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
-public import Mathlib.CategoryTheory.Limits.Types.Products
+public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.Algebra.Ring.MinimalAxioms
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Mathlib.CategoryTheory.Sites.Whiskering
 
 /-!
-# Transporting a ring structure along a finite-product-preserving functor
+# The ring structure on the image of a sheaf of rings
 
-An element calculus for functors to types preserving finite products (`prodObjEquiv`,
-`prodObjMk`), the sections functor of a sheaf of types, the sheaf condition for a presheaf of
-rings (`isSheaf_ringCat_of_isSheaf_forget`), morphisms of sheaves of types given by pointwise
-operations, the ring operations of a sheaf of rings on its underlying sheaf of sets, and the
-transported ring `ringObjRing` they induce on the image of that sheaf under a
-finite-product-preserving functor to types.
+Let `P` be a functor from sheaves of sets to types that preserves finite products.
+
+## Main definitions
+
+* `CategoryTheory.Functor.prodObjEquiv`: the elements of the image of a product are the pairs of
+  elements.
+* `CategoryTheory.Sheaf.ringAddHom`, `CategoryTheory.Sheaf.ringMulHom`: the operations of a sheaf of
+  rings as morphisms of sheaves of sets.
+* `CategoryTheory.Sheaf.ringObjRing`: the ring structure on the image under `P` of a sheaf of rings.
 -/
 
 @[expose] public section
@@ -130,8 +134,10 @@ lemma map_prodComparison_apply {B : Type*} [Category B] [HasFiniteProducts B] (�
       prodObjMk (P := P) (A := Ψ.obj A) (B := Ψ.obj A')
         ((Ψ ⋙ P).map prod.fst p) ((Ψ ⋙ P).map prod.snd p) :=
   prodObjMk_ext
-    (by rw [map_fst_prodObjMk, ← P.map_comp_apply, Limits.prodComparison_fst]; rfl)
-    (by rw [map_snd_prodObjMk, ← P.map_comp_apply, Limits.prodComparison_snd]; rfl)
+    (((P.map_comp_apply _ _ p).symm.trans (congrArg (P.map · p)
+      (Limits.prodComparison_fst ..))).trans (map_fst_prodObjMk ..).symm)
+    (((P.map_comp_apply _ _ p).symm.trans (congrArg (P.map · p)
+      (Limits.prodComparison_snd ..))).trans (map_snd_prodObjMk ..).symm)
 
 /-- A functor to types which preserves finite products sends the terminal object to a
 singleton. -/
@@ -180,11 +186,7 @@ namespace CategoryTheory.Sheaf
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- The functor taking a sheaf of types to its sections over a fixed object.
-
-This is deliberately a `def` rather than an `abbrev`: all the computation rules below are
-stated in terms of it, and they would not match syntactically if it unfolded. It is a composite
-of two finite-product-preserving functors, which is recorded as an instance just below. -/
+/-- The functor taking a sheaf of types to its sections over a fixed object. -/
 def sectionsFunctor (X : Cᵒᵖ) : Sheaf J (Type w) ⥤ Type w :=
   sheafToPresheaf J (Type w) ⋙ (evaluation Cᵒᵖ (Type w)).obj X
 
@@ -200,7 +202,7 @@ variable {J}
 lemma sectionsFunctor_map_apply {X : Cᵒᵖ} {A B : Sheaf J (Type w)} (m : A ⟶ B)
     (s : A.obj.obj X) : (sectionsFunctor J X).map m s = m.hom.app X s := rfl
 
-/-- Two morphisms of sheaves of types agree as soon as they agree on all sections. -/
+/-- Two morphisms of sheaves of sets are equal if they agree on all sections. -/
 lemma hom_ext_sections {A B : Sheaf J (Type w)} {m m' : A ⟶ B}
     (h : ∀ (X : Cᵒᵖ) (s : (sectionsFunctor J X).obj A),
       (sectionsFunctor J X).map m s = (sectionsFunctor J X).map m' s) :
@@ -226,9 +228,8 @@ open Opposite
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- Sections of a sheaf of types are separated: two sections which agree after restriction
-along every arrow of a cover are equal. Unlike `Presheaf.IsSheaf.isSeparated` this is stated for
-sheaves of types in an arbitrary universe, with no `HasSheafCompose` hypothesis. -/
+/-- Sections of a sheaf of types are separated: two sections which agree after restriction along
+every arrow of a cover are equal. -/
 lemma eq_of_isSheaf {Q : Cᵒᵖ ⥤ Type w} (hQ : Presheaf.IsSheaf J Q) {X : C} (S : J.Cover X)
     {a b : Q.obj (op X)} (hab : ∀ I : S.Arrow, Q.map I.f.op a = Q.map I.f.op b) : a = b := by
   have h₁ : (↾(fun _ ↦ a) : (PUnit.{w + 1} : Type w) ⟶ Q.obj (op X)) = ↾(fun _ ↦ b) := by
@@ -237,60 +238,44 @@ lemma eq_of_isSheaf {Q : Cᵒᵖ ⥤ Type w} (hQ : Presheaf.IsSheaf J Q) {X : C}
     simpa using hab I
   simpa using ConcreteCategory.congr_hom h₁ PUnit.unit
 
-/-- A presheaf of rings whose underlying presheaf of types is a sheaf is itself a sheaf.
+/-- A compatible family of morphisms from `E` to the values of a presheaf of rings on a cover glues,
+as a map of sets, if the underlying presheaf of types is a sheaf. -/
+private lemma exists_map_eq_of_isSheaf_forget {P : Cᵒᵖ ⥤ RingCat.{w}}
+    (h : Presheaf.IsSheaf J (P ⋙ forget RingCat.{w})) {E : RingCat.{w}} {X : C} (S : J.Cover X)
+    (y : ∀ I : S.Arrow, E ⟶ P.obj (op I.Y))
+    (hy : ∀ ⦃I₁ I₂ : S.Arrow⦄ (r : I₁.Relation I₂),
+      y I₁ ≫ P.map r.g₁.op = y I₂ ≫ P.map r.g₂.op) :
+    ∃ t : E → P.obj (op X), ∀ (I : S.Arrow) (e : E), (P.map I.f.op).hom (t e) = (y I).hom e := by
+  have hx : ∀ ⦃I₁ I₂ : S.Arrow⦄ (r : I₁.Relation I₂),
+      (↾(fun e ↦ (y I₁).hom e) : ToType E ⟶ (P ⋙ forget RingCat.{w}).obj (op I₁.Y)) ≫
+          (P ⋙ forget RingCat.{w}).map r.g₁.op =
+        ↾(fun e ↦ (y I₂).hom e) ≫ (P ⋙ forget RingCat.{w}).map r.g₂.op := by
+    intro I₁ I₂ r
+    ext e
+    simpa using congrArg (fun φ ↦ RingCat.Hom.hom φ e) (hy r)
+  refine ⟨h.amalgamate S (fun I ↦ ↾(fun e ↦ (y I).hom e)) hx, fun I e ↦ ?_⟩
+  simpa using ConcreteCategory.congr_hom (h.amalgamate_map S _ hx I) e
 
-Unlike `Presheaf.isSheaf_iff_isSheaf_forget`, this needs no size condition relating the universe
-of the rings to the universes of the site: the ring axioms are equations between sections, and a
-sheaf is separated, so the amalgamation of a compatible family of ring homomorphisms is again a
-ring homomorphism. -/
+/-- A presheaf of rings whose underlying presheaf of types is a sheaf is itself a sheaf. -/
 theorem isSheaf_ringCat_of_isSheaf_forget (P : Cᵒᵖ ⥤ RingCat.{w})
     (h : Presheaf.IsSheaf J (P ⋙ forget RingCat.{w})) : Presheaf.IsSheaf J P := by
   intro E X S hS y hy
   let cover : J.Cover X := ⟨S, hS⟩
-  have hx : ∀ ⦃I₁ I₂ : cover.Arrow⦄ (r : I₁.Relation I₂),
-      (↾(fun e ↦ (y I₁.f I₁.hf).hom e) : ToType E ⟶ (P ⋙ forget RingCat.{w}).obj (op I₁.Y)) ≫
-          (P ⋙ forget RingCat.{w}).map r.g₁.op =
-        ↾(fun e ↦ (y I₂.f I₂.hf).hom e) ≫ (P ⋙ forget RingCat.{w}).map r.g₂.op := by
-    intro I₁ I₂ r
-    ext e
-    simpa using congrArg (fun φ ↦ RingCat.Hom.hom φ e) (hy r.g₁ r.g₂ I₁.hf I₂.hf r.w)
-  let t := h.amalgamate cover (fun I ↦ ↾(fun e ↦ (y I.f I.hf).hom e)) hx
-  have ht : ∀ (I : cover.Arrow) (e : ToType E),
-      (P.map I.f.op).hom (t e) = (y I.f I.hf).hom e := fun I e ↦ by
-    simpa using ConcreteCategory.congr_hom (h.amalgamate_map cover _ hx I) e
-  have key₁ : ∀ (e : ToType E) (c : ToType (P.obj (op X))),
-      (∀ I : cover.Arrow, (y I.f I.hf).hom e = (P.map I.f.op).hom c) → t e = c := by
-    intro e c hc
-    refine eq_of_isSheaf h cover (fun I ↦ ?_)
-    change (P.map I.f.op).hom _ = (P.map I.f.op).hom _
-    rw [ht I, hc I]
-  have key₂ : ∀ (F : ToType E → ToType E → ToType E)
-      (G : ∀ R : RingCat.{w}, ToType R → ToType R → ToType R),
-      (∀ (R R' : RingCat.{w}) (φ : R ⟶ R') (a b), φ.hom (G R a b) = G R' (φ.hom a) (φ.hom b)) →
-      (∀ a b : ToType E, G E a b = F a b) →
-      ∀ a b, t (F a b) = G (P.obj (op X)) (t a) (t b) := by
-    intro F G hG hGF a b
-    refine key₁ _ _ (fun I ↦ ?_)
-    calc (y I.f I.hf).hom (F a b)
-        = (y I.f I.hf).hom (G E a b) := by rw [hGF]
-      _ = G _ ((y I.f I.hf).hom a) ((y I.f I.hf).hom b) := hG _ _ _ _ _
-      _ = G _ ((P.map I.f.op).hom (t a)) ((P.map I.f.op).hom (t b)) := by rw [ht I a, ht I b]
-      _ = (P.map I.f.op).hom (G _ (t a) (t b)) := (hG _ _ _ _ _).symm
+  obtain ⟨t, ht⟩ := exists_map_eq_of_isSheaf_forget h cover (fun I ↦ y I.f I.hf)
+    fun I₁ I₂ r ↦ hy r.g₁ r.g₂ I₁.hf I₂.hf r.w
+  have key {a b : P.obj (op X)}
+      (hab : ∀ I : cover.Arrow, (P.map I.f.op).hom a = (P.map I.f.op).hom b) : a = b :=
+    eq_of_isSheaf h cover hab
   refine ⟨RingCat.ofHom
-    { toFun := fun e ↦ t e
-      map_one' := key₁ 1 1 (fun I ↦ by simp)
-      map_zero' := key₁ 0 0 (fun I ↦ by simp)
-      map_mul' := key₂ (· * ·) (fun _ a b ↦ a * b) (fun _ _ φ a b ↦ by simp) (fun _ _ ↦ rfl)
-      map_add' := key₂ (· + ·) (fun _ a b ↦ a + b) (fun _ _ φ a b ↦ by simp) (fun _ _ ↦ rfl) },
-    ?_, ?_⟩
-  · intro Y f hf
-    exact RingCat.hom_ext (RingHom.ext fun e ↦ ht ⟨Y, f, hf⟩ e)
-  · intro t' ht'
-    refine RingCat.hom_ext (RingHom.ext fun e ↦ ?_)
-    refine eq_of_isSheaf h cover (fun I ↦ ?_)
-    change (P.map I.f.op).hom (t'.hom e) = (P.map I.f.op).hom (t e)
-    rw [ht I]
-    exact congrArg (fun φ ↦ RingCat.Hom.hom φ e) (ht' I.f I.hf)
+    { toFun := t
+      map_one' := key fun I ↦ by rw [ht, map_one, map_one]
+      map_zero' := key fun I ↦ by rw [ht, map_zero, map_zero]
+      map_mul' a b := key fun I ↦ by rw [ht, map_mul, map_mul, ht, ht]
+      map_add' a b := key fun I ↦ by rw [ht, map_add, map_add, ht, ht] }, fun Y f hf ↦ ?_,
+    fun t' ht' ↦ ?_⟩
+  · exact RingCat.hom_ext (RingHom.ext fun e ↦ ht ⟨Y, f, hf⟩ e)
+  · exact RingCat.hom_ext (RingHom.ext fun e ↦ key fun I ↦
+      (congrArg (fun φ ↦ RingCat.Hom.hom φ e) (ht' I.f I.hf)).trans (ht I e).symm)
 
 end CategoryTheory.Presheaf
 
@@ -491,7 +476,7 @@ lemma ringHom_right_distrib (a b c : Z ⟶ ringSheaf R) :
 
 end RingOperations
 
-/-! ## Transporting the ring structure along a finite-product-preserving functor -/
+/-! ## The ring structure on the image -/
 
 section RingTransport
 
@@ -577,8 +562,7 @@ lemma ringObj_right_distrib (x y z : P.obj (ringSheaf R)) :
   simpa [ringMulObj, ringAddObj] using map_triple_eq R P (ringHom_right_distrib R) x y z
 
 /-- The image of the underlying sheaf of sets of a sheaf of rings under a functor to types
-preserving finite products is a ring, with the transported operations. This is the algebraic
-heart of the construction of inverse images of sheaves of modules. -/
+preserving finite products is a ring, with the transported operations. -/
 @[instance_reducible]
 noncomputable def ringObjRing : Ring (P.obj (ringSheaf R)) :=
   letI : Add (P.obj (ringSheaf R)) := ⟨ringAddObj R P⟩

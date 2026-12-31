@@ -2,77 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/BlowupIntegralFibresRankDecomposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.Divisors.AdmissibleSeparation
 public import SchemeTheory.MoreOnFlatness.Flattening.BlowupIntegralFibresConstantRank
 public import SchemeTheory.MoreOnFlatness.Flattening.BlowupIntegralFibresFlattening
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
-public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
-public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.TotallySplit
-public import Preliminaries.SheavesOfModules.FiniteType
-public import Preliminaries.SheavesOfModules.Quasicoherent
 
 /-!
-# Making the generic fibre rank constant by a blowup
-
-The rank of `F` at the generic point of the fibre over a point of the distinguished open `U` need
-not be the same at every point of `U`. The proof of [Stacks, Tag 0811] makes it constant: the
-rank is locally constant on `U`, so `U` splits into finitely many disjoint quasi-compact opens on
-which it is constant, and [Stacks, Tag 080P] produces a `U`-admissible blowup separating one of
-those pieces from the others. Iterating reduces to the constant case.
+# Flattening for families with geometrically integral fibres: finitely many ranks
 
 ## Main definitions
 
-* `AlgebraicGeometry.FlatteningSituation.rankLocus`: the open of the total space where `F` is
-  finite locally free of a given rank.
-* `AlgebraicGeometry.FlatteningSituation.rankBase`: its image in the base, which is open because
-  a flat morphism locally of finite presentation is universally open.
-* `AlgebraicGeometry.FlatteningSituation.HasRankIn`: the ranks occurring at the generic points of
-  the fibres over `U` all lie in a given finite set.
+* `AlgebraicGeometry.FlatteningSituation.rankBase`: the open of the points of `S` over which `F` is
+  finite locally free of rank `a` near some point.
+* `AlgebraicGeometry.FlatteningSituation.HasRankIn`: the ranks of `F` near the generic points of the
+  fibres over `U` lie in a given finite set.
 
 ## Main results
 
-* `AlgebraicGeometry.freeAtPointOfRank_of_fibre`: freeness of a fixed rank at one point of a
-  fibre is freeness of that rank at any point of the fibre which is generic in it.
-* `AlgebraicGeometry.FlatteningSituation.mem_rankBase_iff`: a point of the base lies in the
-  rank-`a` image exactly when `F` is free of rank `a` near the generic point of its fibre.
-* `AlgebraicGeometry.FlatteningSituation.isSolvable_of_hasRankIn`: **the reduction to the
-  constant-rank case**, by induction on the number of occurring ranks.
-
-## Implementation notes
-
-That the rank function is locally constant on `U` is expressed through `rankBase`: the rank-`a`
-locus of the total space is open because `AlgebraicGeometry.FreeAtPointOfRank` is an open
-condition, and its image in the base is open because the structure morphism is flat and locally
-of finite presentation, hence universally open. That a point of `U` lies in exactly one
-`rankBase` is `AlgebraicGeometry.freeAtPointOfRank_unique` applied at the generic point of its
-fibre, which exists because the fibres are geometrically integral.
-
-Each of the two pieces of `U` is the difference of the quasi-compact `U` and the other, which is
-open, hence quasi-compact; that is what [Stacks, Tag 080P] asks for. It returns an abstract
-admissible blowup, from which `DCAG.Blowup.isAdmissibleBlowup_iff` extracts a centre together
-with an isomorphism of its blowup with that scheme, along which the two clopen pieces are
-transported.
+* `AlgebraicGeometry.FlatteningSituation.isSolvable_of_hasRankIn`: the flattening problem is
+  solvable if these ranks lie in a finite set.
 
 ## References
 
-* [Stacks Project, Tag 0811](https://stacks.math.columbia.edu/tag/0811)
 * [Stacks Project, Tag 080P](https://stacks.math.columbia.edu/tag/080P)
-* [Stacks Project, Tag 080Y](https://stacks.math.columbia.edu/tag/080Y)
+* [Stacks Project, Tag 0811](https://stacks.math.columbia.edu/tag/0811)
 -/
 
 @[expose] public noncomputable section
@@ -83,9 +38,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Freeness of a fixed rank at a point of a fibre is freeness of that rank at any point of the
-fibre which is generic in it.** The witness neighbourhood is open and contains a point of the
-closure of the generic point, hence contains the generic point. -/
+/-- If `F` is finite locally free of rank `a` near a point of the fibre through `x`, and the closure
+of `x` contains this fibre, then `F` is finite locally free of rank `a` near `x`. -/
 theorem freeAtPointOfRank_of_fibre {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     (x x' : X) (hx' : f.base x' = f.base x) (hgen : f.base ⁻¹' {f.base x} ⊆ closure {x})
     (a : ℕ) (h : FreeAtPointOfRank F x' a) : FreeAtPointOfRank F x a := by
@@ -101,19 +55,18 @@ variable (D : FlatteningSituation.{u})
 
 /-! ### The rank loci -/
 
-/-- The open locus of the total space where the module is finite locally free of rank `a`. -/
+/-- The open of the points of `X` near which `F` is finite locally free of rank `a`. -/
 def rankLocus (a : ℕ) : D.X.Opens :=
   ⟨{x : D.X | FreeAtPointOfRank D.F x a}, isOpen_setOf_freeAtPointOfRank D.F a⟩
 
-/-- The image in the base of the rank-`a` locus. It is open because the structure morphism, being
-flat and locally of finite presentation, is universally open. -/
+/-- The image in `S` of the open where `F` is finite locally free of rank `a`, as an open of `S`. -/
 def rankBase (a : ℕ) : D.S.Opens :=
   have := D.finitePresentation.locallyOfFinitePresentation
   have : UniversallyOpen D.f := UniversallyOpen.of_flat D.f
   ⟨D.f.base '' (D.rankLocus a : Set D.X), D.f.isOpenMap _ (D.rankLocus a).2⟩
 
-/-- **A point of the base lies in the rank-`a` image exactly when the module is finite locally
-free of rank `a` near the generic point of its fibre.** -/
+/-- Let the closure of `x` contain its fibre.  The image of `x` lies in `rankBase a` if and only if
+`F` is finite locally free of rank `a` near `x`. -/
 theorem mem_rankBase_iff (a : ℕ) (x : D.X)
     (hgen : D.f.base ⁻¹' {D.f.base x} ⊆ closure {x}) :
     D.f.base x ∈ D.rankBase a ↔ FreeAtPointOfRank D.F x a := by
@@ -121,17 +74,15 @@ theorem mem_rankBase_iff (a : ℕ) (x : D.X)
   obtain ⟨x', hx', hfx'⟩ := h
   exact freeAtPointOfRank_of_fibre D.f D.F x x' hfx' hgen a hx'
 
-/-! ### The set of occurring ranks -/
+/-! ### The occurring ranks -/
 
-/-- **The ranks occurring at the generic points of the fibres over the distinguished open all lie
-in `A`.** -/
+/-- The ranks of `F` near the points over `U` whose closure contains their fibre lie in `A`. -/
 def HasRankIn (A : Finset ℕ) : Prop :=
   ∀ x : D.X, D.f.base x ∈ D.U → D.f.base ⁻¹' {D.f.base x} ⊆ closure {x} →
     ∀ r : ℕ, FreeAtPointOfRank D.F x r → r ∈ A
 
-/-- **At most one rank occurs: the situation is solvable.** With no rank occurring the
-distinguished open carries no generic point of a fibre at all, and the constant-rank case applies
-with any value. -/
+/-- If at most one rank occurs near the generic points of the fibres over `U`, then the situation is
+solvable. -/
 theorem isSolvable_of_card_le_one (A : Finset ℕ) (hcard : A.card ≤ 1) (hA : D.HasRankIn A) :
     D.IsSolvable := by
   by_cases hex : ∃ x : D.X, D.f.base x ∈ D.U ∧ D.f.base ⁻¹' {D.f.base x} ⊆ closure {x}
@@ -144,11 +95,12 @@ theorem isSolvable_of_card_le_one (A : Finset ℕ) (hcard : A.card ≤ 1) (hA : 
     exact hrr ▸ hr'
   · exact D.isSolvable_of_constantRank 0 fun x hx hgen ↦ absurd ⟨x, hx, hgen⟩ hex
 
-/-! ### The point correspondence through a transform followed by a restriction -/
+/-! ### Generic points of the fibres over an open of a blowup -/
 
-/-- **A generic point of a fibre over the distinguished open of a transformed-then-restricted
-situation comes from such a point of the original situation**, lying over a prescribed point of
-the open the restriction is taken over, with freeness of any rank transported. -/
+/-- Let `z` be a point of the strict transform over an open `Z` of a `U`-admissible blowup that lies
+over `U` and whose closure contains its fibre.  Then `z` lies over a point of `X` over `U` whose
+closure contains its fibre, and if `F` is finite locally free of rank `r` near this point, then so
+is the strict transform near `z`. -/
 theorem exists_point_of_restrict_transform (K : D.S.IdealSheafData)
     (hK : FinitePresentation K.subschemeι)
     (hKU : Disjoint (D.U : Set D.S) (K.support : Set D.S))
@@ -173,11 +125,78 @@ theorem exists_point_of_restrict_transform (K : D.S.IdealSheafData)
     exact congrArg (fun t ↦ (blowUpToBase K).base t) heq
   · exact freeAtPointOfRank_pullback (pullback.fst D₂.f Z.ι) D₂.F z r (k3 r hr)
 
-/-! ### The reduction to a constant rank -/
+/-! ### Separation of the ranks -/
 
-/-- **The reduction to the constant-rank case.** If the ranks occurring at the generic points of
-the fibres over the distinguished open lie in a finite set of at most `n` elements, the situation
-is solvable. The induction separates one rank from the others by [Stacks, Tag 080P]. -/
+/-- A quasi-compact open that is the union of two disjoint opens has quasi-compact parts. -/
+private theorem isCompact_of_disjoint_of_sup_eq {T : Type*} [TopologicalSpace T] {U P Q : Opens T}
+    (hU : IsCompact (U : Set T)) (hPQ : Disjoint P Q) (h : P ⊔ Q = U) : IsCompact (P : Set T) := by
+  have hd := Set.disjoint_left.mp (Opens.coe_disjoint.mpr hPQ)
+  rw [show (P : Set T) = (U : Set T) \ Q from Set.ext fun x ↦ ⟨fun hx ↦ ⟨h.le (Or.inl hx), hd hx⟩,
+    fun hx ↦ (h.ge hx.1).resolve_right hx.2⟩]
+  exact hU.diff Q.2
+
+/-- Let `S` be quasi-compact and quasi-separated and `U` a quasi-compact open that is the union of
+two disjoint opens `P` and `Q`.  Some `U`-admissible blowup is the union of two disjoint
+quasi-compact opens whose points over `U` lie over `P` and over `Q`. -/
+private theorem exists_centre_disjoint_open_cover {S : Scheme.{u}} [CompactSpace S]
+    [QuasiSeparatedSpace S] {U P Q : S.Opens} (hU : IsCompact (U : Set S)) (hPQ : Disjoint P Q)
+    (h : P ⊔ Q = U) :
+    ∃ K : S.IdealSheafData, FinitePresentation K.subschemeι ∧
+      Disjoint (U : Set S) (K.support : Set S) ∧ ∃ Z₁ Z₂ : (blowUp K).Opens,
+        IsCompact (Z₁ : Set (blowUp K)) ∧ IsCompact (Z₂ : Set (blowUp K)) ∧ Z₁ ⊔ Z₂ = ⊤ ∧
+          (∀ w ∈ Z₁, blowUpToBase K w ∈ U → blowUpToBase K w ∈ P) ∧
+            ∀ w ∈ Z₂, blowUpToBase K w ∈ U → blowUpToBase K w ∈ Q := by
+  obtain ⟨S', b, Z₁, Z₂, hb, hd, hZ, hP, hQ⟩ :=
+    DCAG.Blowup.exists_admissibleBlowup_disjoint_open_cover S P Q
+      (isCompact_of_disjoint_of_sup_eq hU hPQ h)
+      (isCompact_of_disjoint_of_sup_eq hU hPQ.symm (sup_comm P Q ▸ h)) hPQ
+  rw [h] at hb
+  obtain ⟨K, hK, hKU, e, he⟩ := (DCAG.Blowup.isAdmissibleBlowup_iff U b).mp hb
+  have := isProper_blowUpToBase_of_fg K ((finitePresentation_subschemeι_iff_isFiniteType K).mp hK)
+  have : CompactSpace (blowUp K) := QuasiCompact.compactSpace_of_compactSpace (blowUpToBase K)
+  have hd' : Disjoint (e.inv ⁻¹ᵁ Z₁) (e.inv ⁻¹ᵁ Z₂) :=
+    Opens.coe_disjoint.mp ((Opens.coe_disjoint.mpr hd).preimage e.inv)
+  have hZ' : e.inv ⁻¹ᵁ Z₁ ⊔ e.inv ⁻¹ᵁ Z₂ = ⊤ :=
+    eq_top_iff.mpr fun w _ ↦ hZ.ge (Opens.mem_top (e.inv w))
+  have hbw (w) : b (e.inv w) = blowUpToBase K w := by
+    rw [← Scheme.Hom.comp_apply, ← he, e.inv_hom_id_assoc]
+  have hd₀ := Set.disjoint_left.mp (Opens.coe_disjoint.mpr hd)
+  refine ⟨K, hK, hKU, _, _, isCompact_of_disjoint_of_sup_eq (U := ⊤) isCompact_univ hd' hZ',
+    isCompact_of_disjoint_of_sup_eq (U := ⊤) isCompact_univ hd'.symm ((sup_comm _ _).trans hZ'),
+    hZ',
+    fun w hw hwU ↦ (h.ge hwU).resolve_right fun hwQ ↦ hd₀ hw (hQ ?_),
+    fun w hw hwU ↦ (h.ge hwU).resolve_left fun hwP ↦ hd₀ (hP ?_) hw⟩
+  · exact (congrArg (· ∈ Q) (hbw w)).mpr hwQ
+  · exact (congrArg (· ∈ P) (hbw w)).mpr hwP
+
+/-- Let the ranks of `F` near the generic points of the fibres over `U` lie in `A`.  Then `U` is the
+union of two disjoint opens, over which these ranks are `a` and lie in `A ∖ {a}`. -/
+private theorem exists_opens_rank (A : Finset ℕ) (hA : D.HasRankIn A) (a : ℕ) :
+    ∃ P Q : D.S.Opens, Disjoint P Q ∧ P ⊔ Q = D.U ∧
+      (∀ x, D.f x ∈ P → D.f ⁻¹' {D.f x} ⊆ closure {x} → FreeAtPointOfRank D.F x a) ∧
+        ∀ x, D.f x ∈ Q → D.f ⁻¹' {D.f x} ⊆ closure {x} →
+          ∃ b ∈ A.erase a, FreeAtPointOfRank D.F x b := by
+  have hQ (x) (hx : D.f x ∈ ⨆ b : (A.erase a : Finset ℕ), D.rankBase b)
+      (hgen : D.f ⁻¹' {D.f x} ⊆ closure {x}) : ∃ b ∈ A.erase a, FreeAtPointOfRank D.F x b := by
+    obtain ⟨b, hb⟩ := Opens.mem_iSup.mp hx
+    exact ⟨b, b.2, (D.mem_rankBase_iff b x hgen).mp hb⟩
+  refine ⟨D.U ⊓ D.rankBase a, D.U ⊓ ⨆ b : (A.erase a : Finset ℕ), D.rankBase b, ?_, ?_,
+    fun x hx hgen ↦ (D.mem_rankBase_iff a x hgen).mp hx.2, fun x hx ↦ hQ x hx.2⟩
+  · refine Opens.coe_disjoint.mp (Set.disjoint_left.mpr fun u hP hu ↦ ?_)
+    obtain ⟨x, rfl, hx⟩ := exists_fibre_dense_preimage D.f u
+    obtain ⟨b, hb, h⟩ := hQ x hu.2 hx
+    exact (Finset.mem_erase.mp hb).1
+      (freeAtPointOfRank_unique D.F h ((D.mem_rankBase_iff a x hx).mp hP.2))
+  · refine le_antisymm (sup_le inf_le_left inf_le_left) fun u hu ↦ ?_
+    obtain ⟨x, rfl, hx⟩ := exists_fibre_dense_preimage D.f u
+    obtain ⟨r, hr⟩ := D.free_at_generic x hu hx
+    have hb := (D.mem_rankBase_iff r x hx).mpr hr
+    by_cases hra : r = a
+    · exact Or.inl ⟨hu, hra ▸ hb⟩
+    · exact Or.inr ⟨hu, Opens.mem_iSup.mpr ⟨⟨r, Finset.mem_erase.mpr ⟨hra, hA x hu hx r hr⟩⟩, hb⟩⟩
+
+/-- If the ranks of `F` near the generic points of the fibres over `U` lie in a finite set, then the
+situation is solvable. -/
 theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A : Finset ℕ),
     A.card ≤ n → E.HasRankIn A → E.IsSolvable := by
   intro n
@@ -185,137 +204,40 @@ theorem isSolvable_of_hasRankIn : ∀ (n : ℕ) (E : FlatteningSituation.{u}) (A
   | zero => exact fun E A hcard hA ↦ E.isSolvable_of_card_le_one A (hcard.trans (by norm_num)) hA
   | succ n ih =>
     intro E A hcard hA
-    classical
     by_cases hle : A.card ≤ 1
     · exact E.isSolvable_of_card_le_one A hle hA
-    obtain ⟨a, haA⟩ : A.Nonempty := Finset.card_pos.mp (by omega)
-    set Ua : E.S.Opens := E.U ⊓ E.rankBase a with hUa
-    set Ur : E.S.Opens := E.U ⊓ ⨆ b : (A.erase a : Finset ℕ), E.rankBase (b : ℕ) with hUr
-    -- Every point of the distinguished open is in exactly one of the two pieces.
-    have hgenpt : ∀ u : E.S, u ∈ E.U → ∃ x : E.X, E.f.base x = u ∧
-        E.f.base ⁻¹' {E.f.base x} ⊆ closure {x} := by
-      intro u _
-      obtain ⟨x, hxu, hxgen⟩ := exists_fibre_dense_preimage E.f u
-      exact ⟨x, hxu, by rw [hxu]; exact hxgen⟩
-    have hcover : (E.U : Set E.S) = (Ua : Set E.S) ∪ (Ur : Set E.S) := by
-      refine Set.Subset.antisymm (fun u hu ↦ ?_) ?_
-      · obtain ⟨x, hxu, hxgen⟩ := hgenpt u hu
-        obtain ⟨r, hr⟩ := E.free_at_generic x (hxu ▸ hu) hxgen
-        have hrA : r ∈ A := hA x (hxu ▸ hu) hxgen r hr
-        by_cases hra : r = a
-        · exact Or.inl ⟨hu, hxu ▸ (E.mem_rankBase_iff a x hxgen).mpr (hra ▸ hr)⟩
-        · refine Or.inr ⟨hu, ?_⟩
-          refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨r, Finset.mem_erase.mpr ⟨hra, hrA⟩⟩, ?_⟩
-          exact hxu ▸ (E.mem_rankBase_iff r x hxgen).mpr hr
-      · exact Set.union_subset (fun _ h ↦ h.1) fun _ h ↦ h.1
-    have hdisj : Disjoint (Ua : Set E.S) (Ur : Set E.S) := by
-      rw [Set.disjoint_left]
-      rintro u ⟨hu, hua⟩ ⟨-, hur⟩
-      obtain ⟨b, hub⟩ := TopologicalSpace.Opens.mem_iSup.mp hur
-      obtain ⟨x, hxu, hxgen⟩ := hgenpt u hu
-      have h1 : FreeAtPointOfRank E.F x a :=
-        (E.mem_rankBase_iff a x hxgen).mp (by rw [hxu]; exact hua)
-      have h2 : FreeAtPointOfRank E.F x (b : ℕ) :=
-        (E.mem_rankBase_iff (b : ℕ) x hxgen).mp (by rw [hxu]; exact hub)
-      exact (Finset.mem_erase.mp b.2).1 (freeAtPointOfRank_unique E.F h2 h1)
-    have hcompact : ∀ P Q : E.S.Opens, Disjoint (P : Set E.S) (Q : Set E.S) →
-        (E.U : Set E.S) = (P : Set E.S) ∪ (Q : Set E.S) → IsCompact (P : Set E.S) := by
-      intro P Q hPQ hU
-      have hd : (P : Set E.S) = (E.U : Set E.S) \ (Q : Set E.S) := by
-        rw [hU, Set.union_sdiff_cancel_right (Set.disjoint_iff.mp hPQ)]
-      rw [hd]
-      exact E.compact_U.diff Q.2
-    have hUac := hcompact Ua Ur hdisj hcover
-    have hUrc := hcompact Ur Ua hdisj.symm (by rw [hcover, Set.union_comm])
-    have hsup : Ua ⊔ Ur = E.U := by
-      refine TopologicalSpace.Opens.ext ?_
-      rw [TopologicalSpace.Opens.coe_sup, hcover]
-    -- Tag 080P: a `U`-admissible blowup separating the two pieces.
-    obtain ⟨S', bl, Z₁, Z₂, hadm, hZdisj, hZtop, hZ₁, hZ₂⟩ :=
-      DCAG.Blowup.exists_admissibleBlowup_disjoint_open_cover E.S Ua Ur hUac hUrc
-        (TopologicalSpace.Opens.coe_disjoint.mp hdisj)
-    rw [hsup] at hadm
-    obtain ⟨K, hKfp, hKU, e, he⟩ := (DCAG.Blowup.isAdmissibleBlowup_iff E.U bl).mp hadm
-    refine E.problem.isSolvable_of_transform K hKfp hKU (E.isSolvable_transform K hKfp hKU ?_)
-    set E₂ := E.transform K hKfp hKU with hE₂
-    set Z₁' : (blowUp K).Opens := e.inv ⁻¹ᵁ Z₁ with hZ₁'
-    set Z₂' : (blowUp K).Opens := e.inv ⁻¹ᵁ Z₂ with hZ₂'
-    have hZ'disj : Disjoint (Z₁' : Set (blowUp K)) (Z₂' : Set (blowUp K)) := by
-      rw [Set.disjoint_left]
-      intro w h1 h2
-      exact (Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr hZdisj)) h1 h2
-    have hZ'top : ∀ w : blowUp K, w ∈ Z₁' ∨ w ∈ Z₂' := by
-      intro w
-      have hm : e.inv.base w ∈ (Z₁ ⊔ Z₂ : S'.Opens) := by rw [hZtop]; trivial
-      exact (TopologicalSpace.Opens.mem_sup).mp hm
-    have hinv : ∀ w : blowUp K, bl.base (e.inv.base w) = (blowUpToBase K).base w := fun w ↦ by
-      change (e.inv ≫ bl).base w = (blowUpToBase K).base w
-      rw [← he, ← Category.assoc, e.inv_hom_id, Category.id_comp]
-    have hpre : ∀ (V : E.S.Opens) (ZZ : S'.Opens), bl ⁻¹ᵁ V ≤ ZZ →
-        blowUpToBase K ⁻¹ᵁ V ≤ e.inv ⁻¹ᵁ ZZ := by
-      intro V ZZ hle w hw
-      refine hle ?_
-      change bl.base (e.inv.base w) ∈ V
-      rw [hinv]
-      exact hw
-    have hZ₁p := hpre Ua Z₁ hZ₁
-    have hZ₂p := hpre Ur Z₂ hZ₂
-    -- Both pieces are quasi-compact: each is the complement of the other.
-    have hclosed : ∀ (P Q : (blowUp K).Opens), Disjoint (P : Set (blowUp K)) (Q : Set (blowUp K)) →
-        (∀ w : blowUp K, w ∈ P ∨ w ∈ Q) → IsCompact (P : Set (blowUp K)) := by
-      intro P Q hpq hpqtop
-      have : IsProper (blowUpToBase K) :=
-        isProper_blowUpToBase_of_fg K ((finitePresentation_subschemeι_iff_isFiniteType K).mp hKfp)
-      have : CompactSpace (blowUp K) := QuasiCompact.compactSpace_of_compactSpace (blowUpToBase K)
-      have hP : (P : Set (blowUp K)) = (Q : Set (blowUp K))ᶜ := by
-        refine Set.Subset.antisymm (fun w hw hwq ↦ (Set.disjoint_left.mp hpq) hw hwq) fun w hw ↦ ?_
-        exact (hpqtop w).resolve_right hw
-      rw [hP]
-      exact (Q.2.isClosed_compl).isCompact
-    have hZ₁c := hclosed Z₁' Z₂' hZ'disj hZ'top
-    have hZ₂c := hclosed Z₂' Z₁' hZ'disj.symm fun w ↦ (hZ'top w).symm
+    obtain ⟨a, haA⟩ : A.Nonempty := Finset.card_pos.mp (by lia)
+    obtain ⟨P, Q, hPQ, hU, hP, hQ⟩ := E.exists_opens_rank A hA a
+    obtain ⟨K, hK, hKU, Z₁, Z₂, hZ₁, hZ₂, hZ, hZP, hZQ⟩ :=
+      exists_centre_disjoint_open_cover E.compact_U hPQ hU
+    refine E.problem.isSolvable_of_transform K hK hKU (E.isSolvable_transform K hK hKU ?_)
+    let E₂ := E.transform K hK hKU
     refine StrictTransformProblem.isSolvable_of_local E₂.problem
-      (fun F hFP ↦ E₂.freeOnSurjectiveOpen_local F (by rw [hFP])) fun y ↦ ?_
-    -- The base point of a generic fibre point over the first piece has rank `a`.
-    have hcase₁ : (E₂.restrict Z₁' hZ₁c).IsSolvable := by
-      refine (E₂.restrict Z₁' hZ₁c).isSolvable_of_constantRank a fun z hz hgen ↦ ?_
-      obtain ⟨x, w, hxU, hwZ, hxw, hxgen, htr⟩ :=
-        E.exists_point_of_restrict_transform K hKfp hKU Z₁' hZ₁c z hz hgen
-      refine htr a ?_
-      refine (E.mem_rankBase_iff a x hxgen).mp ?_
-      have hUaU : E.f.base x ∈ (Ua : Set E.S) := by
-        refine ((hcover ▸ hxU : E.f.base x ∈ (Ua : Set E.S) ∪ (Ur : Set E.S))).resolve_right
-          fun hc ↦ ?_
-        refine (Set.disjoint_left.mp hZ'disj) hwZ (hZ₂p ?_)
-        change (blowUpToBase K).base w ∈ Ur
-        rw [← hxw]
-        exact hc
-      exact hUaU.2
-    -- Over the second piece the occurring ranks are the remaining ones.
-    have hcase₂ : (E₂.restrict Z₂' hZ₂c).IsSolvable := by
-      refine ih (E₂.restrict Z₂' hZ₂c) (A.erase a) ?_ fun z hz hgen r hr ↦ ?_
-      · rw [Finset.card_erase_of_mem haA]
-        omega
-      obtain ⟨x, w, hxU, hwZ, hxw, hxgen, htr⟩ :=
-        E.exists_point_of_restrict_transform K hKfp hKU Z₂' hZ₂c z hz hgen
-      have hUrU : E.f.base x ∈ (Ur : Set E.S) := by
-        refine ((hcover ▸ hxU : E.f.base x ∈ (Ua : Set E.S) ∪ (Ur : Set E.S))).resolve_left
-          fun hc ↦ ?_
-        refine (Set.disjoint_left.mp hZ'disj) (hZ₁p ?_) hwZ
-        change (blowUpToBase K).base w ∈ Ua
-        rw [← hxw]
-        exact hc
-      obtain ⟨b, hub⟩ := TopologicalSpace.Opens.mem_iSup.mp hUrU.2
-      have hb : FreeAtPointOfRank E.F x (b : ℕ) :=
-        (E.mem_rankBase_iff (b : ℕ) x hxgen).mp hub
-      have : r = (b : ℕ) := freeAtPointOfRank_unique _ hr (htr (b : ℕ) hb)
-      exact this ▸ b.2
-    rcases hZ'top y with hy | hy
-    · exact ⟨Z₁', hZ₁c, hy, E₂.isSolvable_restrict Z₁' hZ₁c hcase₁⟩
-    · exact ⟨Z₂', hZ₂c, hy, E₂.isSolvable_restrict Z₂' hZ₂c hcase₂⟩
+      (fun F hF ↦ E₂.freeOnSurjectiveOpen_local F (by rw [hF])) fun y ↦ ?_
+    rcases hZ.ge (Opens.mem_top y) with hy | hy
+    · refine ⟨Z₁, hZ₁, hy, E₂.isSolvable_restrict Z₁ hZ₁
+        ((E₂.restrict Z₁ hZ₁).isSolvable_of_constantRank a fun z hz hgen ↦ ?_)⟩
+      obtain ⟨x, w, hxU, hw, hxw, hx, h⟩ :=
+        E.exists_point_of_restrict_transform K hK hKU Z₁ hZ₁ z hz hgen
+      exact h a (hP x (hxw ▸ hZP w hw (hxw ▸ hxU)) hx)
+    · refine ⟨Z₂, hZ₂, hy, E₂.isSolvable_restrict Z₂ hZ₂ (ih (E₂.restrict Z₂ hZ₂) (A.erase a)
+        (by rw [Finset.card_erase_of_mem haA]; lia) fun z hz hgen r hr ↦ ?_)⟩
+      obtain ⟨x, w, hxU, hw, hxw, hx, h⟩ :=
+        E.exists_point_of_restrict_transform K hK hKU Z₂ hZ₂ z hz hgen
+      obtain ⟨b, hb, hxb⟩ := hQ x (hxw ▸ hZQ w hw (hxw ▸ hxU)) hx
+      exact freeAtPointOfRank_unique _ hr (h b hxb) ▸ hb
+
+/-- Only finitely many ranks occur near the generic points of the fibres over `U`. -/
+theorem exists_hasRankIn : ∃ A : Finset ℕ, D.HasRankIn A := by
+  have h : (D.U : Set D.S) ⊆ ⋃ a : ℕ, (D.rankBase a : Set D.S) := fun u hu ↦ by
+    obtain ⟨x, rfl, hx⟩ := exists_fibre_dense_preimage D.f u
+    obtain ⟨r, hr⟩ := D.free_at_generic x hu hx
+    exact Set.mem_iUnion.mpr ⟨r, (D.mem_rankBase_iff r x hx).mpr hr⟩
+  obtain ⟨A, hA⟩ := D.compact_U.elim_finite_subcover _ (fun a ↦ (D.rankBase a).2) h
+  refine ⟨A, fun x hx hgen r hr ↦ ?_⟩
+  obtain ⟨a, ha, hxa⟩ := Set.mem_iUnion₂.mp (hA hx)
+  exact freeAtPointOfRank_unique D.F hr ((D.mem_rankBase_iff a x hgen).mp hxa) ▸ ha
 
 end FlatteningSituation
 
 end AlgebraicGeometry
-
-end

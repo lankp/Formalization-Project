@@ -2,54 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebra/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Divisors.ReesAlgebraSheaf
 
 /-!
-# The Rees algebra of an ideal sheaf, as opaque data
+# The Rees algebra of an ideal sheaf
 
-The Rees algebra `⊕_{n ≥ 0} Iⁿ` of a quasi-coherent ideal sheaf is constructed in
-`SchemeTheory.Divisors.ReesAlgebraSheaf`.  This module exposes it as data chosen
-from an existence statement rather than as that construction: the relative `Proj` situation of
-the blowup, and the vanishing results resting on it, are stated for an arbitrary graded sheaf
-with the affine-local description of `⊕ₙ Iⁿ`, and their proofs rely on the chosen datum being
-opaque.
+The Rees algebra `⊕_{n ≥ 0} Iⁿ` of a quasi-coherent ideal sheaf `I` as a graded sheaf of algebras
+with its description on affine opens, chosen from an existence statement. What is stated on it uses
+this description only, not the construction.
 
 ## Main definitions
 
-* `AlgebraicGeometry.ReesAlgebraData` is `DCAG.Blowup.ReesAlgebraData`.
-* `AlgebraicGeometry.reesAlgebraData` is such a datum, chosen from
-  `DCAG.Blowup.exists_reesAlgebraData`, hence not reducible to the construction.
-
-## Implementation notes
-
-`AlgebraicGeometry.reesAlgebraData` and `DCAG.Blowup.reesAlgebraData`
-(`library/SchemeTheory/Divisors/ReesAlgebraSheaf.lean:965`) are two terms of one type —
-the `ReesAlgebraData` above is an `abbrev` for `DCAG.Blowup.ReesAlgebraData`. They are not a
-duplicate to collapse, and the opacity recorded above is the reason: replacing the body of
-`AlgebraicGeometry.reesAlgebraData` by `DCAG.Blowup.reesAlgebraData I` and building the
-library fails in three modules, each because the construction is now unfolded during
-definitional unification:
-
-  library/SchemeTheory/Divisors/Transform/FittingKernel.lean:117
-    (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000)
-  library/SchemeTheory/Divisors/RelativeProjSituation/QuasiCompact.lean:226
-    (deterministic) timeout at `whnf`, maximum number of heartbeats (200000)
-  StacksFrontier/AlgebraicGeometry/ResolutionOfSurfaces/Vanishing/RegularLocalBlowup.lean:212
-    (kernel) deterministic timeout
-  StacksFrontier/AlgebraicGeometry/ResolutionOfSurfaces/Vanishing/RegularLocalBlowup.lean:383
-    (kernel) unknown constant '_private.StacksDraft.AlgebraicGeometry...'
-
-The last of those is the sharpest: transparency carries a `private` constant of the
-construction across a module boundary and into the kernel. Raising the heartbeat limit is not
-an option here — `set_option` is not permitted in this library — so identifying the two terms
-means rewriting those three consumers so that they never need the datum to reduce. That is the
-Tag 01OG fork; the same fork is what keeps `AlgebraicGeometry.blowUpToBase` and
-`DCAG.Blowup.blowUpToBase` distinct, as recorded at
-`StacksFrontier/AlgebraicGeometry/Blowup/ExceptionalDifferentials.lean`.
+* `AlgebraicGeometry.ReesAlgebraData`: a graded algebra over the structure sheaf whose degree-`n`
+  piece is affine-locally `Iⁿ`
+* `AlgebraicGeometry.reesAlgebraData`: the Rees algebra sheaf `⊕ₙ Iⁿ` with its description on affine
+  opens
 -/
 
 @[expose] public section
@@ -62,8 +33,7 @@ universe u
 public abbrev ReesAlgebraData {X : Scheme.{u}} (I : X.IdealSheafData) :=
   DCAG.Blowup.ReesAlgebraData I
 
-/-- The Rees algebra sheaf `⊕ₙ Iⁿ` with its affine-local characterization, chosen from
-`DCAG.Blowup.exists_reesAlgebraData`; the choice keeps it opaque, which its consumers need. -/
+/-- The Rees algebra sheaf `⊕ₙ Iⁿ` with its description on affine opens. -/
 public noncomputable def reesAlgebraData {X : Scheme.{u}} (I : X.IdealSheafData) :
     ReesAlgebraData I := Classical.choice (DCAG.Blowup.exists_reesAlgebraData I)
 

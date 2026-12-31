@@ -2,23 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/FieldTheory/RatFuncIntDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.FieldTheory.RatFunc.Degree
 
 /-!
-# The integer degree of a power of a rational function
-
-The integer degree `RatFunc.intDegree`, the difference between the degrees of the numerator and
-the denominator, is additive on products, hence multiplies by `n` on `n`-th powers. Mathlib has
-the product form `RatFunc.intDegree_mul`, which needs both factors nonzero; the power form needs
-no hypothesis, because the zero function has integer degree zero and so does each of its powers.
+# The degree of a power of a rational function
 
 ## Main results
 
-* `DCAG.ratFunc_intDegree_pow` — `(x ^ n).intDegree = n * x.intDegree`.
+* `DCAG.ratFunc_intDegree_pow`: `(x ^ n).intDegree = n * x.intDegree`.
 -/
 
 @[expose] public section
@@ -38,5 +33,3 @@ theorem ratFunc_intDegree_pow {k : Type*} [Field k] (x : RatFunc k) (n : ℕ) :
       ring
 
 end DCAG
-
-end

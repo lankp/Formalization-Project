@@ -2,81 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FactorizationSheafSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.FactorizationToRelation
 public import Preliminaries.ModulesOnSites.Sheaf.RelationSheafSections
 
-/-! # The sections of the sheaf of factorizations are the factorization data
+/-!
+# The sections of the sheaf of factorizations
 
-Let `(C, J, O)` be a ringed site and `F` a sheaf of `O`-modules.  Fix `n` and `l`.  As for
-relations, there are two descriptions of a rank-`l` finite-free factorization of `n` sections of
-`F` over an object:
-
-* a *concrete* one, `DCAG.SheafOfModules.FactorizationData O F U n l`, a structure carrying `n`
-  coefficients, `l` generators, an `l × n` matrix and the matrix condition `∑ᵢ Bₖᵢ aᵢ = 0`,
-  assembled into the presheaf of sets `DCAG.SheafOfModules.factorizationPresheaf O F n`;
-* a *limit-theoretic* one, `DCAG.Sheaves.RelationSheaf.factorizationSheaf`, the equalizer of
-  the `l` row morphisms `∑ᵢ Bₖᵢ aᵢ` of generalized elements and the zero morphism out of the
-  sheaf of sets `Oⁿ ⨯ (Fˡ ⨯ (Oⁿ)ˡ)`.
-
-This file identifies them, exactly as
-`Preliminaries.ModulesOnSites.Sheaf.RelationSheafSections` does for relations, and then
-proves the compatibility that is the point of the file: the relation
-`DCAG.Sheaves.RelationSheaf.factorizationToRelation` attaches to a section of the sheaf of
-factorizations is the relation `DCAG.SheafOfModules.relationOfFactorizationApp` attaches to the
-corresponding factorization datum.  With that, the two presheaf-of-sets descriptions of Stacks
-08FC part (2) and the two sheaf-of-sets descriptions are compatible on both sides of the map
-reading a factorization as the relation it factors, which is the last bridge the proof of Stacks
-05VD needs.
+Let `F` be a sheaf of modules on a ringed site.
 
 ## Main definitions
 
-* `DCAG.Sheaves.RelationSheaf.factorizationAmbientMk`: the section of `Oⁿ ⨯ (Fˡ ⨯ (Oⁿ)ˡ)` with
-  prescribed coefficients, generators and matrix.
-* `DCAG.Sheaves.RelationSheaf.factorizationSheafSectionsEquiv`: the bijection between the
-  sections over `X` of the sheaf of rank-`l` factorizations and the rank-`l` factorization data
-  over `X`.
-
-## Main results
-
-* `DCAG.Sheaves.RelationSheaf.factorizationSheafSectionsEquiv_coeffs`, `_gens` and `_matrix`:
-  the three component families of the factorization attached to a section of the sheaf of
-  factorizations are the images of the underlying section of `Oⁿ ⨯ (Fˡ ⨯ (Oⁿ)ˡ)` under the three
-  families of projections.  These are the computation rules a consumer needs.
-* `DCAG.Sheaves.RelationSheaf.relationSheafSectionsEquiv_factorizationToRelation`: **the
-  relation a factorization factors is the same read either way.**
-* `DCAG.Sheaves.RelationSheaf.exists_factorizationData_of_sections` and
-  `exists_sections_of_factorizationData`: the two existence statements the consumers use, one for
-  each direction.
-
-## Implementation notes
-
-**The scalar action and the multiplication on the two sides are the same instances, not merely
-isomorphic.**  As recorded in
-`Preliminaries.ModulesOnSites.Sheaf.RelationSheafSections` for the scalar action of
-`DCAG.SheafOfModules.RelationData.relation`, the multiplication in the matrix condition
-`DCAG.SheafOfModules.FactorizationData.matrix_coeffs` is the `Ring` structure of
-`(DCAG.commRingSheafToRingSheaf O).obj.obj X`, while the row morphisms are evaluated through
-`CategoryTheory.Sheaf.ringSectionsRing`, which is defined as `inferInstanceAs` of the former.  The
-two matrix conditions are therefore literally the same proposition and no bridging lemma appears
-below.
-
-**The equalizer condition is turned into the `l` row conditions by the element calculus of the
-finite product.**  `DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv` presents a section of the
-sheaf of factorizations as a section `p` of `Oⁿ ⨯ (Fˡ ⨯ (Oⁿ)ˡ)` on which the contraction and the
-zero morphism into `Oˡ` agree — a *single* equation between sections of `Oˡ`.
-`CategoryTheory.Functor.piObjMk_ext` and the two projection lemmas
-`map_piπ_map_factorizationContract` and `map_piπ_map_factorizationZero` make that equation
-equivalent to the `l` equations `∑ᵢ Bₖᵢ aᵢ = 0`, which is what the concrete datum carries.  The
-morphism-level version of one direction is already
-`DCAG.Sheaves.RelationSheaf.factorizationIota_comp_factorizationRow`; the equivalence of
-conditions on a *section* is what the bijection needs, and that is proved here.
-
-**No tag is placed in this file.**  Nothing here is an assertion of a Stacks tag: it is a
-comparison of two of the tree's own presentations of the same first-order condition.
+* `DCAG.Sheaves.RelationSheaf.factorizationSheafSectionsEquiv`: the sections of the sheaf of
+  factorizations through a free module of rank `l` are the factorization data
+  `DCAG.SheafOfModules.FactorizationData`.
 
 ## References
 
@@ -100,11 +43,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
   (R : Sheaf J RingCat.{w}) (M : SheafOfModules.{w} R) (n l : ℕ) (X : Cᵒᵖ)
 
-/-- The section of `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` over `X` with prescribed coefficients, generators and
-matrix.  The sections functor preserves finite products, so this is a bijection onto the sections
-of the product; the three halves of the bijection are
-`map_factorizationCoeff_factorizationAmbientMk`, `map_factorizationGen_factorizationAmbientMk` and
-`map_factorizationMatrix_factorizationAmbientMk`, together with `factorizationAmbient_ext`. -/
+/-- The section of `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` over `X` with prescribed coefficients, generators and matrix.
+-/
 def factorizationAmbientMk (a : Fin n → (sectionsFunctor J X).obj (ringSheaf R))
     (t : Fin l → (sectionsFunctor J X).obj (moduleSheaf R M))
     (B : Fin l → Fin n → (sectionsFunctor J X).obj (ringSheaf R)) :
@@ -232,11 +172,7 @@ lemma map_piπ_map_factorizationZero (k : Fin l)
           (fun _ : Fin l => (0 : factorizationAmbient R M n l ⟶ ringSheaf R)) k))).trans
     (sectionsFunctor_map_hom_ringZero X p)
 
-/-- **The equalizer condition, on a section, is the vanishing of the `l` rows.**  A section of
-`Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` over `X` equalizes the matrix condition and the zero morphism into `Rˡ`
-exactly when each of the `l` rows `∑ᵢ Bₖᵢ aᵢ` vanishes on it.  The forward direction is a
-projection out of `Rˡ`; the converse is the joint monicity of those projections, which holds on
-sections because the sections functor preserves finite products. -/
+/-- The equalizer condition, on a section, is the vanishing of the `l` rows. -/
 lemma sections_factorizationContract_eq_iff
     (p : (sectionsFunctor J X).obj (factorizationAmbient R M n l)) :
     (sectionsFunctor J X).map (factorizationContract R M n l) p =
@@ -253,9 +189,8 @@ lemma sections_factorizationContract_eq_iff
     refine (map_piπ_map_factorizationContract R M n l X k p).trans ?_
     exact (h k).trans (map_piπ_map_factorizationZero R M n l X k p).symm
 
-/-- The matrix condition does hold for the coefficients and the matrix of a section of the sheaf
-of rank-`l` factorizations.  This is the equalizer condition, read through
-`sections_factorizationRow` and `factorizationIota_comp_factorizationRow`. -/
+/-- The matrix condition does hold for the coefficients and the matrix of a section of the sheaf of
+rank-`l` factorizations. -/
 lemma sum_mul_factorizationIota_eq_zero (y : (factorizationSheaf R M n l).obj.obj X)
     (k : Fin l) :
     ∑ i : Fin n, (sectionsFunctor J X).map (factorizationMatrix R M n l k i)
@@ -279,6 +214,33 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
+/-- The section of the sheaf of rank-`l` factorizations given by factorization data. -/
+def factorizationSheafSectionOfData (O : Sheaf J CommRingCat.{w})
+    (F : _root_.SheafOfModules.{w} (DCAG.commRingSheafToRingSheaf O)) (n l : ℕ) (X : Cᵒᵖ)
+    (d : DCAG.SheafOfModules.FactorizationData O F X n l) :
+    (factorizationSheaf (DCAG.commRingSheafToRingSheaf O) F n l).obj.obj X :=
+  (DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv
+      (factorizationContract (DCAG.commRingSheafToRingSheaf O) F n l)
+      (factorizationZero (DCAG.commRingSheafToRingSheaf O) F n l) X).symm
+    ⟨factorizationAmbientMk (DCAG.commRingSheafToRingSheaf O) F n l X
+        d.coeffs d.gens d.matrix,
+      (sections_factorizationContract_eq_iff (DCAG.commRingSheafToRingSheaf O) F n l X _).2
+        fun k => (map_factorizationRow_factorizationAmbientMk
+          (DCAG.commRingSheafToRingSheaf O) F n l X d.coeffs d.gens d.matrix k).trans
+          (d.matrix_coeffs k)⟩
+
+/-- The components of the section given by factorization data. -/
+private lemma factorizationIota_app_sectionOfData (O : Sheaf J CommRingCat.{w})
+    (F : _root_.SheafOfModules.{w} (DCAG.commRingSheafToRingSheaf O)) (n l : ℕ) (X : Cᵒᵖ)
+    (d : DCAG.SheafOfModules.FactorizationData O F X n l) :
+    (factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l).hom.app X
+        (factorizationSheafSectionOfData O F n l X d) =
+      factorizationAmbientMk (DCAG.commRingSheafToRingSheaf O) F n l X
+        d.coeffs d.gens d.matrix :=
+  DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv_symm_apply
+    (factorizationContract (DCAG.commRingSheafToRingSheaf O) F n l)
+    (factorizationZero (DCAG.commRingSheafToRingSheaf O) F n l) X _
+
 /-- The sections over `X` of the sheaf of rank-`l` factorizations of `n` sections are the rank-`l`
 factorization data over `X`. -/
 def factorizationSheafSectionsEquiv (O : Sheaf J CommRingCat.{w})
@@ -298,44 +260,20 @@ def factorizationSheafSectionsEquiv (O : Sheaf J CommRingCat.{w})
         ((factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l).hom.app X y)
       matrix_coeffs := fun k => sum_mul_factorizationIota_eq_zero
         (DCAG.commRingSheafToRingSheaf O) F n l X y k }
-  invFun d :=
-    (DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv
-        (factorizationContract (DCAG.commRingSheafToRingSheaf O) F n l)
-        (factorizationZero (DCAG.commRingSheafToRingSheaf O) F n l) X).symm
-      ⟨factorizationAmbientMk (DCAG.commRingSheafToRingSheaf O) F n l X
-          d.coeffs d.gens d.matrix,
-        (sections_factorizationContract_eq_iff (DCAG.commRingSheafToRingSheaf O) F n l X _).2
-          fun k => (map_factorizationRow_factorizationAmbientMk
-            (DCAG.commRingSheafToRingSheaf O) F n l X d.coeffs d.gens d.matrix k).trans
-            (d.matrix_coeffs k)⟩
+  invFun d := factorizationSheafSectionOfData O F n l X d
   left_inv y :=
     (Equiv.symm_apply_eq _).2 (Subtype.ext
       (factorizationAmbientMk_components (DCAG.commRingSheafToRingSheaf O) F n l X
         ((factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l).hom.app X y)))
   right_inv d := by
-    refine DCAG.SheafOfModules.FactorizationData.ext (funext fun i => ?_)
-      (funext fun k => ?_) (funext fun k => funext fun i => ?_)
-    · refine (congrArg (fun z => (sectionsFunctor J X).map
-          (factorizationCoeff (DCAG.commRingSheafToRingSheaf O) F n l i) z)
-        (DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv_symm_apply
-          (factorizationContract (DCAG.commRingSheafToRingSheaf O) F n l)
-          (factorizationZero (DCAG.commRingSheafToRingSheaf O) F n l) X _)).trans ?_
-      exact map_factorizationCoeff_factorizationAmbientMk
-        (DCAG.commRingSheafToRingSheaf O) F n l X _ _ _ i
-    · refine (congrArg (fun z => (sectionsFunctor J X).map
-          (factorizationGen (DCAG.commRingSheafToRingSheaf O) F n l k) z)
-        (DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv_symm_apply
-          (factorizationContract (DCAG.commRingSheafToRingSheaf O) F n l)
-          (factorizationZero (DCAG.commRingSheafToRingSheaf O) F n l) X _)).trans ?_
-      exact map_factorizationGen_factorizationAmbientMk
-        (DCAG.commRingSheafToRingSheaf O) F n l X _ _ _ k
-    · refine (congrArg (fun z => (sectionsFunctor J X).map
-          (factorizationMatrix (DCAG.commRingSheafToRingSheaf O) F n l k i) z)
-        (DCAG.Sheaves.TypeSheaf.equalizerSectionsEquiv_symm_apply
-          (factorizationContract (DCAG.commRingSheafToRingSheaf O) F n l)
-          (factorizationZero (DCAG.commRingSheafToRingSheaf O) F n l) X _)).trans ?_
-      exact map_factorizationMatrix_factorizationAmbientMk
-        (DCAG.commRingSheafToRingSheaf O) F n l X _ _ _ k i
+    have h := factorizationIota_app_sectionOfData O F n l X d
+    exact DCAG.SheafOfModules.FactorizationData.ext
+      (funext fun i => (congrArg _ h).trans
+        (map_factorizationCoeff_factorizationAmbientMk _ F n l X _ _ _ i))
+      (funext fun k => (congrArg _ h).trans
+        (map_factorizationGen_factorizationAmbientMk _ F n l X _ _ _ k))
+      (funext fun k => funext fun i => (congrArg _ h).trans
+        (map_factorizationMatrix_factorizationAmbientMk _ F n l X _ _ _ k i))
 
 variable (O : Sheaf J CommRingCat.{w})
   (F : _root_.SheafOfModules.{w} (DCAG.commRingSheafToRingSheaf O)) (n l : ℕ)
@@ -378,15 +316,17 @@ lemma factorizationSheafSectionsEquiv_matrix (X : Cᵒᵖ)
 
 /-! ### Compatibility with reading a factorization as the relation it factors -/
 
-/-- **The relation a factorization factors is the same read either way.**  Transporting a section
-of the sheaf of rank-`l` factorizations along
-`DCAG.Sheaves.RelationSheaf.factorizationToRelation` and then reading it as a relation datum
-gives the same relation datum as reading the section as a factorization datum and applying
-`DCAG.SheafOfModules.relationOfFactorizationApp`.
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
+/-- Two composites that agree have the same value on a section. -/
+private lemma map_app_app_eq_of_comp_eq {P Q Q' A B : Sheaf J (Type w)} {f : P ⟶ Q} {g : Q ⟶ A}
+    {h : A ⟶ B} {f' : P ⟶ Q'} {g' : Q' ⟶ B} (e : f ≫ g ≫ h = f' ≫ g') (X : Cᵒᵖ)
+    (y : P.obj.obj X) :
+    (sectionsFunctor J X).map h (g.hom.app X (f.hom.app X y)) =
+      (sectionsFunctor J X).map g' (f'.hom.app X y) :=
+  congrArg (fun m : P ⟶ B => (sectionsFunctor J X).map m y) e
 
-The coefficient component is the coefficient projection on both sides; the element component is
-`DCAG.Sheaves.RelationSheaf.factorizationElt`, which `sections_factorizationElt` evaluates as
-`∑ₖ Bₖᵢ • tₖ`, and that is what `relationOfFactorizationApp` records. -/
+/-- The relation a factorization factors is the same read either way. -/
 theorem relationSheafSectionsEquiv_factorizationToRelation (X : Cᵒᵖ)
     (hc : ∀ (Y : Cᵒᵖ) (x y : (CategoryTheory.Sheaf.sectionsFunctor J Y).obj
       (CategoryTheory.Sheaf.ringSheaf (DCAG.commRingSheafToRingSheaf O))), x * y = y * x)
@@ -397,65 +337,22 @@ theorem relationSheafSectionsEquiv_factorizationToRelation (X : Cᵒᵖ)
           (DCAG.commRingSheafToRingSheaf O) F n l hc).hom.app X y) =
       DCAG.SheafOfModules.relationOfFactorizationApp O F
         ⟨l, factorizationSheafSectionsEquiv O F n l X y⟩ := by
-  refine DCAG.SheafOfModules.RelationData.ext (funext fun i => ?_) (funext fun i => ?_)
-  · have hmor : factorizationToRelation (DCAG.commRingSheafToRingSheaf O) F n l hc ≫
-          relationIota (DCAG.commRingSheafToRingSheaf O) F n ≫
-            relationCoeff (DCAG.commRingSheafToRingSheaf O) F n i =
-        factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l ≫
-          factorizationCoeff (DCAG.commRingSheafToRingSheaf O) F n l i := by
-      refine (Category.assoc _ _ _).symm.trans ?_
-      refine Eq.trans (congrArg
-        (fun m => m ≫ relationCoeff (DCAG.commRingSheafToRingSheaf O) F n i)
-        (factorizationToRelation_comp_relationIota
-          (DCAG.commRingSheafToRingSheaf O) F n l hc)) ?_
-      refine (Category.assoc _ _ _).trans ?_
-      exact congrArg
-        (fun m => factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l ≫ m)
-        (factorizationToRelationAmbient_comp_relationCoeff
-          (DCAG.commRingSheafToRingSheaf O) F n l i)
-    refine Eq.trans ((Functor.map_comp_apply (sectionsFunctor J X)
-        (factorizationToRelation (DCAG.commRingSheafToRingSheaf O) F n l hc)
-        (relationIota (DCAG.commRingSheafToRingSheaf O) F n ≫
-          relationCoeff (DCAG.commRingSheafToRingSheaf O) F n i) y).trans
-      (Functor.map_comp_apply (sectionsFunctor J X)
-        (relationIota (DCAG.commRingSheafToRingSheaf O) F n)
-        (relationCoeff (DCAG.commRingSheafToRingSheaf O) F n i) _)).symm ?_
-    refine Eq.trans (congrArg (fun m => (sectionsFunctor J X).map m y) hmor) ?_
-    exact Functor.map_comp_apply (sectionsFunctor J X)
-      (factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l)
-      (factorizationCoeff (DCAG.commRingSheafToRingSheaf O) F n l i) y
-  · have hmor : factorizationToRelation (DCAG.commRingSheafToRingSheaf O) F n l hc ≫
-          relationIota (DCAG.commRingSheafToRingSheaf O) F n ≫
-            relationElt (DCAG.commRingSheafToRingSheaf O) F n i =
-        factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l ≫
-          factorizationElt (DCAG.commRingSheafToRingSheaf O) F n l i := by
-      refine (Category.assoc _ _ _).symm.trans ?_
-      refine Eq.trans (congrArg
-        (fun m => m ≫ relationElt (DCAG.commRingSheafToRingSheaf O) F n i)
-        (factorizationToRelation_comp_relationIota
-          (DCAG.commRingSheafToRingSheaf O) F n l hc)) ?_
-      refine (Category.assoc _ _ _).trans ?_
-      exact congrArg
-        (fun m => factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l ≫ m)
-        (factorizationToRelationAmbient_comp_relationElt
-          (DCAG.commRingSheafToRingSheaf O) F n l i)
-    refine Eq.trans ((Functor.map_comp_apply (sectionsFunctor J X)
-        (factorizationToRelation (DCAG.commRingSheafToRingSheaf O) F n l hc)
-        (relationIota (DCAG.commRingSheafToRingSheaf O) F n ≫
-          relationElt (DCAG.commRingSheafToRingSheaf O) F n i) y).trans
-      (Functor.map_comp_apply (sectionsFunctor J X)
-        (relationIota (DCAG.commRingSheafToRingSheaf O) F n)
-        (relationElt (DCAG.commRingSheafToRingSheaf O) F n i) _)).symm ?_
-    refine Eq.trans (congrArg (fun m => (sectionsFunctor J X).map m y) hmor) ?_
-    refine (Functor.map_comp_apply (sectionsFunctor J X)
-      (factorizationIota (DCAG.commRingSheafToRingSheaf O) F n l)
-      (factorizationElt (DCAG.commRingSheafToRingSheaf O) F n l i) y).trans ?_
-    exact sections_factorizationElt (DCAG.commRingSheafToRingSheaf O) F n l X i _
+  let R := DCAG.commRingSheafToRingSheaf O
+  have hcoeff (i : Fin n) : factorizationToRelation R F n l hc ≫ relationIota R F n ≫
+      relationCoeff R F n i = factorizationIota R F n l ≫ factorizationCoeff R F n l i := by
+    rw [← Category.assoc, factorizationToRelation_comp_relationIota, Category.assoc,
+      factorizationToRelationAmbient_comp_relationCoeff]
+  have helt (i : Fin n) : factorizationToRelation R F n l hc ≫ relationIota R F n ≫
+      relationElt R F n i = factorizationIota R F n l ≫ factorizationElt R F n l i := by
+    rw [← Category.assoc, factorizationToRelation_comp_relationIota, Category.assoc,
+      factorizationToRelationAmbient_comp_relationElt]
+  exact DCAG.SheafOfModules.RelationData.ext
+    (funext fun i => map_app_app_eq_of_comp_eq (hcoeff i) X y)
+    (funext fun i => (map_app_app_eq_of_comp_eq (helt i) X y).trans
+      (sections_factorizationElt R F n l X i _))
 
 /-- Every rank-`l` factorization datum is the datum of a section of the sheaf of rank-`l`
-factorizations, compatibly with reading a factorization as the relation it factors.  This is the
-direction the downstairs half of the argument needs: the witness is the section of the sheaf of
-factorizations attached to the datum. -/
+factorizations, compatibly with reading a factorization as the relation it factors. -/
 theorem exists_sections_of_factorizationData (X : Cᵒᵖ)
     (hc : ∀ (Y : Cᵒᵖ) (x y : (CategoryTheory.Sheaf.sectionsFunctor J Y).obj
       (CategoryTheory.Sheaf.ringSheaf (DCAG.commRingSheafToRingSheaf O))), x * y = y * x)

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/SpectralSequence/FilteredComplex/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,31 +12,18 @@ public import Preliminaries.HomologicalAlgebra.Filtration.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Filtered complexes and the induced filtration on cohomology
-
-A filtered complex is a cochain complex `K^•` together with a decreasing filtration of it by
-subcomplexes `F^pK^•`, that is a `CategoryTheory.FilteredObject (CochainComplex 𝒜 ℤ) ℤᵒᵖ`. The
-induced filtration `F^pH^n(K^•) = Im(H^n(F^pK^•) ⟶ H^n(K^•))` is a filtration of `H^n(K^•)`
-indexed by `ℤᵒᵖ`.
+# Filtered complexes
 
 ## Main definitions
 
-* `CochainComplex.Filtered`: Filtered cochain complexes, as filtered objects of
-  `CochainComplex C ℤ` indexed by `ℤᵒᵖ`.
-
-## Implementation notes
-
-As in `StacksFrontier.Algebra.Homology.SpectralSequence.FilteredComplex.Basic`, the source defines a
-filtered complex as a complex of filtered objects; a complex filtered by subcomplexes is the same
-datum ([Stacks, Tag 05TW], [Stacks, Tag 015W]). The induced filtration is built from its antitone
-family of image subobjects by `Filtration.ofAntitone`.
+* `CochainComplex.Filtered`: cochain complexes with a decreasing filtration by subcomplexes.
+* `CochainComplex.Filtered.inducedFiltrationStep`: the step `F^pH^n` of the filtration induced on
+  cohomology.
 
 ## References
 
 * [Stacks Project, Tag 012L](https://stacks.math.columbia.edu/tag/012L)
 * [Stacks Project, Tag 012P](https://stacks.math.columbia.edu/tag/012P)
-* [Stacks Project, Tag 05TW](https://stacks.math.columbia.edu/tag/05TW)
-* [Stacks Project, Tag 015W](https://stacks.math.columbia.edu/tag/015W)
 -/
 
 @[expose] public section
@@ -46,8 +34,8 @@ open CategoryTheory Limits Opposite
 
 namespace CochainComplex
 
-/-- A filtered complex of `C`: a cochain complex `K^•` together with a decreasing filtration
-`F^pK^•` of it by subcomplexes, i.e. a filtered object of `CochainComplex C ℤ` indexed by `ℤᵒᵖ`. -/
+/-- A cochain complex of `C` with a decreasing filtration by subcomplexes indexed by `ℤ`.
+Reducible, so that the lemmas on filtered objects apply. -/
 @[stacks 012L "as a complex filtered by subcomplexes, the same datum as a complex of `Fil(𝒜)`",
   ega "0 11.2.2"]
 abbrev Filtered (C : Type u) [Category.{v} C] [HasZeroMorphisms C] : Type _ :=
@@ -57,11 +45,12 @@ namespace Filtered
 
 variable {C : Type u} [Category.{v} C] [Abelian C] (K : Filtered C) (n : ℤ)
 
-/-- The step `F^pH^n(K^•)` of the induced filtration: the image of `H^n(F^pK^•) ⟶ H^n(K^•)`. -/
+/-- The step `F^pH^n(K)` of the induced filtration: the image of `H^n(F^pK) ⟶ H^n(K)`. Reducible,
+so that the lemmas on images apply. -/
 noncomputable abbrev inducedFiltrationStep (p : ℤ) : Subobject (K.X.homology n) :=
   imageSubobject (HomologicalComplex.homologyMap (K.filtration.ι.app (op p)) n)
 
-/-- The steps `F^pH^n(K^•)` of the induced filtration are antitone in `p`. -/
+/-- The filtration induced on cohomology is decreasing. -/
 lemma inducedFiltrationStep_antitone : Antitone (K.inducedFiltrationStep n) := fun p q h ↦ by
   have e : HomologicalComplex.homologyMap (K.filtration.ι.app (op q)) n =
       HomologicalComplex.homologyMap (K.filtration.diagram.map (opHomOfLE h)) n ≫

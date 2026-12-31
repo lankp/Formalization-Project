@@ -5,19 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.Algebra.MonoidAlgebra.Basic
-public import Mathlib.LinearAlgebra.Determinant
-public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import Preliminaries.CommutativeAlgebra.Kaehler.IntegralForms
-public import Preliminaries.SheavesOnSpaces.DeRham.LogPoles.EquationDescent
-public import Preliminaries.Tags.Attribute
-public import SchemeTheory.ToricSchemes.TorusForm.Character
-public import SchemeTheory.ToricSchemes.TorusForm.Character.Defs
 public import SchemeTheory.ToricSchemes.TorusForm.Defs
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
 import Mathlib.RingTheory.Etale.Kaehler
-import Mathlib.RingTheory.Kaehler.Polynomial
 import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import Preliminaries.CommutativeAlgebra.LinearAlgebra.Determinant
 import Preliminaries.CommutativeAlgebra.LinearAlgebra.FreeModule.LinearForm

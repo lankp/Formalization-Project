@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.LinearAlgebra.FreeProduct.Basic
+public import Preliminaries.Categories.EqToHomAbsorption
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleComposition
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import Preliminaries.CommutativeAlgebra.LinearAlgebra.Pi
 public import Preliminaries.DifferentialGradedAlgebra.GradedComplexTensor
 public import Preliminaries.DividedPowerAlgebra.TateResolution.KoszulAlgebra
@@ -300,7 +308,8 @@ theorem coefficients_koszulExtensionOfTensor (f : Fin (r + 1) → Q)
     have h : ι c * (ι (κ a) + ι (κ a') * generator _ 1) =
         ι (c * κ a) + ι (c * κ a') * generator _ 1 := by
       rw [mul_add, map_mul, map_mul, mul_assoc]
-    exact (congrArg (coefficients _ 1) h).trans (coefficients_inclusion_add_mul_generator _ _ _)
+    exact (congrArg (coefficients _ 1) h).trans
+      (OddVariableExtension.coefficients_inclusion_add_mul_generator _ _ _ _)
 
 /-- The product $(a + a'y_{r+1})b$ in coordinates. -/
 theorem coefficients_koszulExtensionOfExteriorTensor (f : Fin (r + 1) → Q)
@@ -335,7 +344,8 @@ theorem coefficients_koszulExtensionOfExteriorTensor (f : Fin (r + 1) → Q)
     have h : (ι (κ a) + ι (κ a') * generator _ 1) * ι (c b) =
         ι (κ a * c b) + ι (κ a' * c (gradeSign B.grade b)) * generator _ 1 := by
       rw [add_mul, mul_assoc, hg, map_mul, map_mul, mul_assoc]
-    exact (congrArg (coefficients _ 1) h).trans (coefficients_inclusion_add_mul_generator _ _ _)
+    exact (congrArg (coefficients _ 1) h).trans
+      (OddVariableExtension.coefficients_inclusion_add_mul_generator _ _ _ _)
 
 /-- The map $B \otimes_Q Q\langle y_1, \dots, y_r\rangle \to B\langle y_1, \dots, y_r\rangle$ is
 bijective. -/

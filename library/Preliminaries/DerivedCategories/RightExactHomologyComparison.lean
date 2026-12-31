@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/RightExactHomologyComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.PrimaryComponent
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
@@ -20,29 +23,28 @@ public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Kernels
 
 /-!
-# The comparison map `G(H^n(X)) ⟶ H^n(G(X))` for a right exact functor
+# Right exact functors and the cohomology of complexes
 
-Let `G : C ⥤ D` be an additive functor between abelian categories which preserves finite
-colimits, and let `X` be a cochain complex in `C`. The cohomology `H^n(X)` is the cokernel of the
-map `X^{n-1} ⟶ Z^n(X)` into the cycles, so `G(H^n(X))` is the cokernel of `G(X^{n-1}) ⟶ G(Z^n(X))`,
-and the map `G(Z^n(X)) ⟶ Z^n(G(X))` given by the universal property of the kernel descends to a
-canonical comparison `G(H^n(X)) ⟶ H^n(G(X))`.
+Let `G : C ⥤ D` be an additive functor of abelian categories that preserves finite colimits, and let
+`X` be a cochain complex in `C`.
 
 ## Main definitions
 
-* `cyclesComparisonRightExactHomologyComparison`: the map `G(Z^n(X)) ⟶ Z^n(G(X))`.
-* `homologyComparisonRightExactHomologyComparison`: the map `G(H^n(X)) ⟶ H^n(G(X))`.
+* `CategoryTheory.Functor.cyclesComparisonRightExactHomologyComparison`: the morphism
+  `G(Zⁿ(X)) ⟶ Zⁿ(G(X))`.
+* `CategoryTheory.Functor.homologyComparisonRightExactHomologyComparison`: the morphism
+  `G(Hⁿ(X)) ⟶ Hⁿ(G(X))`.
 
 ## Main results
 
-* `homologyComparison_naturality_rightExactHomologyComparison`: the comparison is natural in `X`.
-* `isIso_homologyComparison_of_isIso_cyclesComparison_rightExactHomologyComparison`: it is an
-  isomorphism when the comparison on cycles is, in particular
-  (`isIso_cyclesComparison_of_isLimit_rightExactHomologyComparison`) when `G` carries the kernel
-  `Z^n(X) ⟶ X^n` of the differential to a kernel.
-* `isIso_map_homologyComparison_iff_leftExactHomologyComparison`: for `e : G₁ ⋙ G₂ ≅ G₃` with
-  the comparison of `G₂` an isomorphism, `G₂` of the comparison of `G₁` is an isomorphism
-  exactly when the comparison of `G₃` is.
+* `CategoryTheory.Functor.homologyComparison_naturality_rightExactHomologyComparison`: the morphism
+  is natural in `X`.
+* `isIso_homologyComparison_of_isIso_cyclesComparison_rightExactHomologyComparison`:
+  it is an isomorphism if the morphism on cycles is.
+* `CategoryTheory.Functor.isIso_cyclesComparison_of_isLimit_rightExactHomologyComparison`: the
+  morphism on cycles is an isomorphism if `G` preserves the kernel of the differential.
+* `CategoryTheory.Functor.isIso_map_homologyComparison_iff_leftExactHomologyComparison`:
+  compatibility with the composition of functors.
 -/
 
 @[expose] public noncomputable section
@@ -58,7 +60,7 @@ section
 
 variable (G : C ⥤ D) [G.Additive] (X : CochainComplex C ℤ) (n : ℤ)
 
-/-- **The comparison on cycles**, `G(Z^n(X)) ⟶ Z^n(G(X))`. -/
+/-- The morphism `G(Zⁿ(X)) ⟶ Zⁿ(G(X))`. -/
 def cyclesComparisonRightExactHomologyComparison :
     G.obj (X.cycles n) ⟶ ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).cycles n :=
   ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).liftCycles (G.map (X.iCycles n)) (n + 1)
@@ -70,15 +72,14 @@ def cyclesComparisonRightExactHomologyComparison :
         ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).iCycles n = G.map (X.iCycles n) :=
   HomologicalComplex.liftCycles_i _ _ _ _ _
 
-/-- `G(X^{n-1} ⟶ Z^n(X))` followed by the comparison on cycles is the map
-`G(X^{n-1}) ⟶ Z^n(G(X))`. -/
+/-- The composite `G(Xⁿ⁻¹) ⟶ G(Zⁿ(X)) ⟶ Zⁿ(G(X))` is the differential. -/
 theorem map_toCycles_comp_cyclesComparison_rightExactHomologyComparison :
     G.map (X.toCycles (n - 1) n) ≫ G.cyclesComparisonRightExactHomologyComparison X n =
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).toCycles (n - 1) n := by
   apply (cancel_mono (((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).iCycles n)).mp
   simp [← G.map_comp]
 
-/-- The comparison on cycles is natural in `X`. -/
+/-- The morphism `G(Zⁿ(X)) ⟶ Zⁿ(G(X))` is natural in `X`. -/
 theorem cyclesComparison_naturality_rightExactHomologyComparison {X Y : CochainComplex C ℤ}
     (φ : X ⟶ Y) :
     G.map (HomologicalComplex.cyclesMap φ n) ≫ G.cyclesComparisonRightExactHomologyComparison Y n =
@@ -89,8 +90,8 @@ theorem cyclesComparison_naturality_rightExactHomologyComparison {X Y : CochainC
     ← G.map_comp]
   simp
 
-/-- If `G` carries the kernel `Z^n(X) ⟶ X^n` of the differential to a kernel, the comparison on
-cycles is an isomorphism. -/
+/-- If `G` preserves the kernel `Zⁿ(X)` of the differential, then the morphism `G(Zⁿ(X)) ⟶ Zⁿ(G(X))`
+is an isomorphism. -/
 theorem isIso_cyclesComparison_of_isLimit_rightExactHomologyComparison
     (hG : IsLimit (KernelFork.ofι (G.map (X.iCycles n))
       (show G.map (X.iCycles n) ≫ G.map (X.d n (n + 1)) = 0 by
@@ -109,7 +110,7 @@ theorem isIso_cyclesComparison_of_isLimit_rightExactHomologyComparison
 
 variable [PreservesFiniteColimits G]
 
-/-- `G(H^n(X))` is the cokernel of `G(X^{n-1}) ⟶ G(Z^n(X))`. -/
+/-- The object `G(Hⁿ(X))` is the cokernel of `G(Xⁿ⁻¹) ⟶ G(Zⁿ(X))`. -/
 def homologyIsCokernelMapRightExactHomologyComparison :
     IsColimit (CokernelCofork.ofπ (G.map (X.homologyπ n))
       (show G.map (X.toCycles (n - 1) n) ≫ G.map (X.homologyπ n) = 0 by
@@ -117,7 +118,7 @@ def homologyIsCokernelMapRightExactHomologyComparison :
   isColimitCoforkMapOfIsColimit' G (X.toCycles_comp_homologyπ (n - 1) n)
     (X.homologyIsCokernel (n - 1) n (by simp))
 
-/-- **The comparison** `G(H^n(X)) ⟶ H^n(G(X))`. -/
+/-- The morphism `G(Hⁿ(X)) ⟶ Hⁿ(G(X))`. -/
 def homologyComparisonRightExactHomologyComparison :
     G.obj (X.homology n) ⟶ ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj X).homology n :=
   (CokernelCofork.IsColimit.desc' (G.homologyIsCokernelMapRightExactHomologyComparison X n)
@@ -126,8 +127,8 @@ def homologyComparisonRightExactHomologyComparison :
     (by rw [← Category.assoc, map_toCycles_comp_cyclesComparison_rightExactHomologyComparison,
       HomologicalComplex.toCycles_comp_homologyπ])).1
 
-/-- `G(Z^n(X) ⟶ H^n(X))` followed by the comparison is the comparison on cycles followed by
-`Z^n(G(X)) ⟶ H^n(G(X))`. -/
+/-- The composite `G(Zⁿ(X)) ⟶ G(Hⁿ(X)) ⟶ Hⁿ(G(X))` is the composite
+`G(Zⁿ(X)) ⟶ Zⁿ(G(X)) ⟶ Hⁿ(G(X))`. -/
 @[reassoc (attr := simp)]
 theorem map_homologyπ_comp_homologyComparison_rightExactHomologyComparison :
     G.map (X.homologyπ n) ≫ G.homologyComparisonRightExactHomologyComparison X n =
@@ -136,14 +137,13 @@ theorem map_homologyπ_comp_homologyComparison_rightExactHomologyComparison :
   (CokernelCofork.IsColimit.desc'
     (G.homologyIsCokernelMapRightExactHomologyComparison X n) _ _).2
 
-/-- Two morphisms out of `G(H^n(X))` agree if they agree after composing with
-`G(Z^n(X) ⟶ H^n(X))`. -/
+/-- Two morphisms from `G(Hⁿ(X))` are equal if their composites with `G(Zⁿ(X)) ⟶ G(Hⁿ(X))` are. -/
 theorem homologyComparison_hom_ext_rightExactHomologyComparison {W : D}
     {f g : G.obj (X.homology n) ⟶ W}
     (h : G.map (X.homologyπ n) ≫ f = G.map (X.homologyπ n) ≫ g) : f = g :=
   Cofork.IsColimit.hom_ext (G.homologyIsCokernelMapRightExactHomologyComparison X n) h
 
-/-- **The comparison is natural.** -/
+/-- The morphism `G(Hⁿ(X)) ⟶ Hⁿ(G(X))` is natural in `X`. -/
 theorem homologyComparison_naturality_rightExactHomologyComparison {X Y : CochainComplex C ℤ}
     (φ : X ⟶ Y) :
     G.map (HomologicalComplex.homologyMap φ n) ≫
@@ -157,8 +157,7 @@ theorem homologyComparison_naturality_rightExactHomologyComparison {X Y : Cochai
     HomologicalComplex.homologyπ_naturality, ← Category.assoc, ← Category.assoc,
     cyclesComparison_naturality_rightExactHomologyComparison]
 
-/-- **If the comparison on cycles is an isomorphism, so is the comparison on cohomology.** Both
-sides are cokernels of the map from the term in degree `n - 1` into the cycles. -/
+/-- If the morphism `G(Zⁿ(X)) ⟶ Zⁿ(G(X))` is an isomorphism, then so is `G(Hⁿ(X)) ⟶ Hⁿ(G(X))`. -/
 theorem isIso_homologyComparison_of_isIso_cyclesComparison_rightExactHomologyComparison
     [IsIso (G.cyclesComparisonRightExactHomologyComparison X n)] :
     IsIso (G.homologyComparisonRightExactHomologyComparison X n) := by
@@ -181,8 +180,7 @@ theorem isIso_homologyComparison_of_isIso_cyclesComparison_rightExactHomologyCom
       IsIso.inv_hom_id_assoc]
     exact (Category.comp_id _).symm
 
-/-- **An exact functor commutes with cohomology**: the comparison is an isomorphism when `G` also
-preserves finite limits. -/
+/-- If `G` is exact, then the morphism `G(Hⁿ(X)) ⟶ Hⁿ(G(X))` is an isomorphism. -/
 theorem isIso_homologyComparison_of_preservesFiniteLimits_rightExactHomologyComparison
     [PreservesFiniteLimits G] :
     IsIso (G.homologyComparisonRightExactHomologyComparison X n) := by
@@ -198,16 +196,22 @@ section Comp
 variable (G₁ : C ⥤ D) (G₂ : D ⥤ E) (G₃ : C ⥤ E) [G₁.Additive] [G₂.Additive] [G₃.Additive]
   (e : G₁ ⋙ G₂ ≅ G₃) (X : CochainComplex C ℤ) (n : ℤ)
 
-/-- The isomorphism of complexes `G₃(X) ≅ G₂(G₁(X))` induced by `e : G₁ ⋙ G₂ ≅ G₃`. -/
+/-- The isomorphism of complexes `G₃(X) ≅ G₂(G₁(X))` given by an isomorphism `G₁ ⋙ G₂ ≅ G₃`. -/
 def mapHomologicalComplexCompIsoOfIsoRightExactHomologyComparison :
     (G₃.mapHomologicalComplex (ComplexShape.up ℤ)).obj X ≅
       (G₂.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((G₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj X) :=
-  HomologicalComplex.Hom.isoOfComponents (fun i => e.symm.app (X.X i)) (fun i j _ =>
+  HomologicalComplex.Hom.isoOfComponents (fun i ↦ e.symm.app (X.X i)) (fun i j _ ↦
     (e.inv.naturality (X.d i j)).symm)
 
-/-- For `e : G₁ ⋙ G₂ ≅ G₃`, the comparison on cycles of `G₃` corresponds under `e` to the
-composite of `G₂` of the comparison on cycles of `G₁` and the comparison on cycles of `G₂`. -/
+/-- In degree `i` the isomorphism `G₃(X) ≅ G₂(G₁(X))` is `e⁻¹` at `Xⁱ`. -/
+@[simp]
+theorem mapHomologicalComplexCompIsoOfIsoRightExactHomologyComparison_hom_f (i : ℤ) :
+    (mapHomologicalComplexCompIsoOfIsoRightExactHomologyComparison G₁ G₂ G₃ e X).hom.f i =
+      e.inv.app (X.X i) := rfl
+
+/-- Let `G₁ ⋙ G₂ ≅ G₃`. The morphism `G₃(Zⁿ(X)) ⟶ Zⁿ(G₃(X))` is the composite
+`G₂(G₁(Zⁿ(X))) ⟶ G₂(Zⁿ(G₁(X))) ⟶ Zⁿ(G₂(G₁(X)))`. -/
 theorem cyclesComparison_comp_rightExactHomologyComparison :
     G₃.cyclesComparisonRightExactHomologyComparison X n ≫
         HomologicalComplex.cyclesMap
@@ -221,8 +225,8 @@ theorem cyclesComparison_comp_rightExactHomologyComparison :
 
 variable [PreservesFiniteColimits G₁] [PreservesFiniteColimits G₂] [PreservesFiniteColimits G₃]
 
-/-- For `e : G₁ ⋙ G₂ ≅ G₃`, the comparison of `G₃` corresponds under `e` to the composite of
-`G₂` of the comparison of `G₁` and the comparison of `G₂` at `G₁(X)`. -/
+/-- Let `G₁ ⋙ G₂ ≅ G₃`. The morphism `G₃(Hⁿ(X)) ⟶ Hⁿ(G₃(X))` is the composite
+`G₂(G₁(Hⁿ(X))) ⟶ G₂(Hⁿ(G₁(X))) ⟶ Hⁿ(G₂(G₁(X)))`. -/
 theorem homologyComparison_comp_rightExactHomologyComparison :
     G₃.homologyComparisonRightExactHomologyComparison X n ≫
         HomologicalComplex.homologyMap
@@ -239,9 +243,9 @@ theorem homologyComparison_comp_rightExactHomologyComparison :
     map_homologyπ_comp_homologyComparison_rightExactHomologyComparison]
 
 include e in
-/-- **The comparison and composition.** For `e : G₁ ⋙ G₂ ≅ G₃` with the comparison of `G₂` at
-`G₁(X)` an isomorphism, `G₂` of the comparison of `G₁` is an isomorphism exactly when the
-comparison of `G₃` is. -/
+/-- Let `G₁ ⋙ G₂ ≅ G₃`, and let `G₂(Hⁿ(G₁(X))) ⟶ Hⁿ(G₂(G₁(X)))` be an isomorphism. Then the image
+under `G₂` of `G₁(Hⁿ(X)) ⟶ Hⁿ(G₁(X))` is an isomorphism if and only if `G₃(Hⁿ(X)) ⟶ Hⁿ(G₃(X))`
+is. -/
 theorem isIso_map_homologyComparison_iff_leftExactHomologyComparison
     [IsIso (G₂.homologyComparisonRightExactHomologyComparison
       ((G₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj X) n)] :

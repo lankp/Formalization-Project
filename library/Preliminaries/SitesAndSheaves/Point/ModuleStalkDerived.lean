@@ -2,31 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Point/ModuleStalkDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 public import Preliminaries.ModulesOnSites.Sites.Point.ModuleStalkSheafExact
 
 /-!
-# The derived stalk of a complex of sheaves of modules at a point of a site
+# The derived stalk at a point of a site
 
-Let `(C, J)` be a site, `Φ` a point of it and `O` a sheaf of commutative rings on `C`. Taking the
-stalk at `Φ` is an exact functor `Mod(O) ⥤ Mod(O_Φ)` (Stacks 04EQ, part (1)), so it induces the
-*derived stalk* `DCAG.derivedModuleFiber Φ O : D(O) ⥤ D(O_Φ)` on unbounded derived categories,
-sending an object `E` of `D(O)` to `E_Φ`.
+Let `Φ` be a point of a site and `O` a sheaf of commutative rings with stalk `O_Φ`.
 
 ## Main definitions
 
-* `DCAG.derivedModuleFiber`: the derived stalk functor `D(O) ⥤ D(O_Φ)`.
-
-## Main results
-
-* `DCAG.instPreservesFiniteColimitsSheafModuleFiberOfCommRing` and
-  `DCAG.instAdditiveSheafModuleFiberOfCommRing`: the module-valued stalk functor preserves
-  finite colimits and is additive.
+* `DCAG.derivedModuleFiber`: the functor `D(O) ⥤ D(O_Φ)` that the exact stalk functor induces.
 
 ## References
 
@@ -46,15 +41,14 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C] {J : GrothendieckTop
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-! The module-valued stalk functor at a point of a site preserves finite limits. -/
 attribute [instance] preservesFiniteLimits_sheafModuleFiberOfCommRing
 
-/-- The module-valued stalk functor at a point of a site preserves finite colimits. -/
+/-- The stalk functor of sheaves of modules at a point of a site preserves finite colimits. -/
 noncomputable instance instPreservesFiniteColimitsSheafModuleFiberOfCommRing :
     PreservesFiniteColimits (sheafModuleFiberOfCommRing Φ O) :=
   ((exactFunctor_iff _).mp (exactFunctor_sheafModuleFiberOfCommRing Φ O)).2
 
-/-- The module-valued stalk functor at a point of a site is additive. -/
+/-- The stalk functor of sheaves of modules at a point of a site is additive. -/
 instance instAdditiveSheafModuleFiberOfCommRing :
     (sheafModuleFiberOfCommRing Φ O).Additive :=
   Functor.additive_of_preserves_binary_products _
@@ -63,13 +57,11 @@ variable [HasDerivedCategory.{d} (SheafOfModules.{w} (commRingSheafToRingSheaf O
   [HasDerivedCategory.{e}
     (ModuleCat.{w} ((Φ.presheafFiber (A := CommRingCat.{w})).obj O.obj))]
 
-/-- The derived stalk at a point of a site: the functor `D(O) ⥤ D(O_Φ)` induced by the exact
-module-valued stalk functor, sending an object `E` of `D(O)` to `E_Φ`. -/
+/-- The derived stalk `D(O) ⥤ D(O_Φ)` at a point `Φ` of a site. It is an abbreviation, so that the
+instances for functors between derived categories apply to it. -/
 noncomputable abbrev derivedModuleFiber :
     DerivedCategory (SheafOfModules.{w} (commRingSheafToRingSheaf O)) ⥤
       DerivedCategory (ModuleCat.{w} ((Φ.presheafFiber (A := CommRingCat.{w})).obj O.obj)) :=
   (sheafModuleFiberOfCommRing Φ O).mapDerivedCategory
 
 end DCAG
-
-end

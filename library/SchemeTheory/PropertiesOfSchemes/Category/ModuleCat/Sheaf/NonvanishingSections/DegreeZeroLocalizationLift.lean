@@ -2,23 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/NonvanishingSections/DegreeZeroLocalizationLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
-public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
+public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjModuleRestriction
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
 
 /-!
-# Degree-zero fractions of graded modules
+# Fractions of degree zero in a graded module
 
-A degree-zero homogeneous fraction `x / fⁿ` of a graded module, with `f` of degree one, is
-evaluated against a degreewise family of additive maps. This is the algebraic input to the map
-from degree-zero localized twisted sections to sections over the nonvanishing open of a section
-of an invertible sheaf.
+## Main results
+
+* `DCAG.SheafOfModules.degreeZeroLocalization_exists_fraction`: for `f` of degree one, every element
+  of degree zero of the localization of a graded module at `f` is a fraction `x / f ^ n` with `x` of
+  degree `n`.
 -/
 
 @[expose] public noncomputable section
@@ -31,24 +36,21 @@ attribute [local implicit_reducible] _root_.SheafOfModules.forget PresheafOfModu
 attribute [local instance_reducible] TensorSheafification.structureSheaf
 
 open CategoryTheory Limits Opposite AlgebraicGeometry TopologicalSpace DirectSum
-open scoped _root_.DCAG.SheafOfModules.TensorProduct
 
 universe u
 
-section FractionConstruction
-
 universe v w t
 
-/-- `ℕ` acts on `ℤ` by translation: a degree-`m` element of `A` carries `B n` into
-`B (m + n)`. -/
+/-- The action of `ℕ` on the degrees `ℤ` by translation. -/
 local instance : VAdd ℕ ℤ where vadd n z := (n : ℤ) + z
+
 variable {R : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing R] [AddCommGroup M] [Module R M]
   [SetLike σ R] [AddSubgroupClass σ R] (A : ℕ → σ) [GradedRing A]
   [SetLike τ M] [AddSubgroupClass τ M] (B : ℤ → τ) [Decomposition B]
   [SetLike.GradedSMul A B] {f : R}
 
-/-- Addition of fractions with denominators `fⁿ` and `fᵐ`. -/
+/-- The sum of `x / f ^ n` and `y / f ^ m`. -/
 private theorem mk_add_mk_pow (x y : M) (n m : ℕ) :
     LocalizedModule.mk (S := Submonoid.powers f) x ⟨f ^ n, by exact ⟨n, rfl⟩⟩ +
       LocalizedModule.mk (S := Submonoid.powers f) y ⟨f ^ m, by exact ⟨m, rfl⟩⟩ =
@@ -58,7 +60,7 @@ private theorem mk_add_mk_pow (x y : M) (n m : ℕ) :
   congr 1
   exact Subtype.ext (pow_add f n m).symm
 
-/-- Scalar multiplication of a fraction with denominator `fⁿ` by `r / fᵐ`. -/
+/-- The product of `r / f ^ m` and `x / f ^ n`. -/
 private theorem val_mk_smul_mk_pow (hf : f ∈ A 1) {m : ℕ} {r : R} (hr : r ∈ A (m • 1)) (n : ℕ)
     (x : M) :
     HomogeneousLocalization.val (HomogeneousLocalization.Away.mk A hf m r hr) •
@@ -69,9 +71,9 @@ private theorem val_mk_smul_mk_pow (hf : f ∈ A 1) {m : ℕ} {r : R} (hr : r �
   congr 1
   exact Subtype.ext (pow_add f m n).symm
 
-/-- For `f ∈ A 1`, every element of the degree-zero localization of `B` at `f` is a fraction
-`x / fⁿ` with `x ∈ B n`. -/
-public theorem degreeZeroLocalization_exists_fraction
+/-- For `f` of degree one, every element of degree zero of the localization of a graded module at
+`f` is a fraction `x / f ^ n` with `x` of degree `n`. -/
+theorem degreeZeroLocalization_exists_fraction
     (hf : f ∈ A 1)
     (z : GradedModuleDegreeZeroLocalization A B f) :
     ∃ (n : ℕ) (x : M), x ∈ B (n : ℤ) ∧
@@ -82,10 +84,10 @@ public theorem degreeZeroLocalization_exists_fraction
     (algebraMap (HomogeneousLocalization.Away A f) (Localization.Away f))
   by_cases hf0 : f = 0
   · have : Subsingleton (LocalizedModule.Away (R := R) f M) :=
-      LocalizedModule.subsingleton_iff.mpr (fun m => ⟨f, ⟨1, pow_one f⟩, by simp [hf0]⟩)
+      LocalizedModule.subsingleton_iff.mpr (fun m ↦ ⟨f, ⟨1, pow_one f⟩, by simp [hf0]⟩)
     exact ⟨0, 0, zero_mem _, Subsingleton.elim _ _⟩
   have hsmul : ∀ {r : R} {m n k : ℕ} {x : M}, r ∈ A m → x ∈ B (n : ℤ) → m + n = k →
-      r • x ∈ B (k : ℤ) := fun {r m n k x} hr hx hk => by
+      r • x ∈ B (k : ℤ) := fun {r m n k x} hr hx hk ↦ by
     have h : r • x ∈ B ((m : ℤ) + n) := SetLike.GradedSMul.smul_mem hr hx
     simpa [← hk] using h
   rcases z with ⟨z, hz⟩
@@ -106,12 +108,6 @@ public theorem degreeZeroLocalization_exists_fraction
   | smul a z hz ih =>
       obtain ⟨n, x, hx, rfl⟩ := ih
       obtain ⟨m, r, hr, rfl⟩ := HomogeneousLocalization.Away.mk_surjective A hf a
-      refine ⟨m + n, r • x, ?_, ?_⟩
-      · exact hsmul (by simpa using hr) hx rfl
-      · exact val_mk_smul_mk_pow A hf hr n x
-
-end FractionConstruction
+      exact ⟨m + n, r • x, hsmul (by simpa using hr) hx rfl, val_mk_smul_mk_pow A hf hr n x⟩
 
 end DCAG.SheafOfModules
-
-end

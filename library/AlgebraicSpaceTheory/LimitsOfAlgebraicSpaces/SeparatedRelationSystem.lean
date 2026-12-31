@@ -2,84 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/SeparatedRelationSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AffineChartSystem
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.StagesReindex
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.AffineDiagonal
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitSituation
 
 /-!
-# The relation `R₀ = U₀ ×_{X₀} U₀` at a separated stage, and its system over the stages
-
-In the second step of the proof of Stacks 07SI one chooses an affine chart `U₀ ⟶ X₀` of the
-chosen stage and forms the relation `R₀ = U₀ ×_{X₀} U₀` and the two systems
-`Uᵢ = Xᵢ ×_{X₀} U₀` and `Rᵢ = R₀ ×_{X₀} Xᵢ`.  The chart system machinery of Stacks 03WF and
-Stacks 07SF produces such a system, with a limit, from *any* affine scheme-valued point of the
-stage — it asks nothing else of the point, neither étaleness nor surjectivity.  So the only
-obstruction to using it for the relation system as well is whether `R₀` is affine, and that is
-exactly what a separated stage supplies.
-
-`R₀` is the base change of `U₀ ⟶ X₀` along itself, so it is affine as soon as `U₀ ⟶ X₀` is an
-affine morphism; and a morphism from an affine object of the site to a separated algebraic space
-is affine, which is Stacks 08GB part (4), already available as
-`AlgebraicGeometry.Space.isAffineHom_of_affine_source_of_isAbsolutelySeparated`.  Concretely, the
-diagonal `X₀ ⟶ X₀ × X₀` being a closed immersion makes `R₀ ⟶ U₀ × U₀` a closed immersion into an
-affine scheme.
+# Chart systems of a limit situation
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.LimitSituation.chartSystem` is the system
-  `j ↦ Xⱼ ×_{X₀} V` of affine charts of the stages at or beyond the chosen one, for an arbitrary
-  affine scheme-valued point `V ⟶ X₀`, and
-  `AlgebraicGeometry.Space.LimitSituation.chartLimitBridge` is its limit.
-
-## Main results
-
-Applied to `R₀`, `AlgebraicGeometry.Space.LimitSituation.chartSystem` and
-`.chartLimitBridge` give the relation system and its limit; composed with
-`AlgebraicGeometry.Space.LimitSituation.stagesSchemeDiagram`,
-`.isAffine_stagesSchemeDiagram_obj`, `.stagesSchemeCone` and `.isLimit_stagesSchemeCone` they
-give `ER` together with `∀ a, IsAffine (ER.obj a)` and a limiting cone, in the shape
-`AlgebraicGeometry.Space.LimitSituation.isSectionsColimit_of_equalizerPresentation_of_isAffine`
-consumes — and the same declarations applied to `U₀` give `EU`.
-
-## Implementation notes
-
-*Why not `AlgebraicGeometry.Space.exists_quotient_presentation_of_affine_transition`.*  That is
-Stacks 07SG and builds both systems, but its exported conclusion
-(`AlgebraicGeometry.Space.exists_limit_chart_relation` in
-`library/AlgebraicSpaceTheory/LimitsOfAlgebraicSpaces/QuotientPresentation.lean`) keeps only the
-Cartesian
-squares and the étale equivalence relation and does not mention the limiting cones, and both its
-appeals to the affineness of the base changes bind that affineness to `_`.  Widening those
-conclusions would change existing statements.  The route here needs none of it: the chart system
-of Stacks 03WF already produces the system and Stacks 07SF its limit, for the affine point `R₀`
-directly.
-
-*What the chart system asks of the point.*  Only that it be a morphism from an affine object of
-the site to the chosen stage.  In particular the two systems `Uᵢ` and `Rᵢ` are produced by the
-same construction, applied to `U₀` and to `R₀`; nothing here uses that the chart `U₀ ⟶ X₀` is
-étale or surjective, which is what the *equalizer presentation* — not the systems — needs.
-
-*The size hypotheses.*  `AlgebraicGeometry.Space.AffineChartSystem.limitBridge` carries the two
-size bounds of Stacks 07SF, on the objects and on the morphisms of the index category.  For the
-index category `A.Iᵒᵖ` of a limit situation the second is automatic, a preorder being thin, so
-only the bound on the index set itself appears below, in the same form as on
-`AlgebraicGeometry.Space.LimitSituation.isAffineHom_π`.
-
-Nothing here raises a compiler limit or disables a linter.
+* `AlgebraicGeometry.Space.LimitSituation.chartSystem`: the chart system of a morphism from an
+  affine scheme to the chosen stage.
+* `AlgebraicGeometry.Space.LimitSituation.chartLimitBridge`: its limit.
 
 ## References
 
 * [Stacks Project, Tag 07SI](https://stacks.math.columbia.edu/tag/07SI)
 * [Stacks Project, Tag 07SF](https://stacks.math.columbia.edu/tag/07SF)
 * [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
-* [Stacks Project, Tag 08GB](https://stacks.math.columbia.edu/tag/08GB)
-* [Stacks Project, Tag 03BS](https://stacks.math.columbia.edu/tag/03BS)
 -/
 
 @[expose] public section
@@ -91,44 +35,25 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
 
 namespace LimitSituation
 
-variable {B S hS hZ} {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (A : LimitSituation B S hS hZ X)
+variable {B S hS} {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (A : LimitSituation B S hS X)
 
 variable (V : BigAffineFppf B S hS)
     (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj V) ⟶ A.system.obj (op A.base))
 
-/-- **The system of affine charts of a limit situation at its chosen stage.**  For an affine
-scheme-valued point `V ⟶ X₀` of the chosen stage, the stages at or beyond it base change to
-`Xⱼ ×_{X₀} V`, and affineness of the transition morphisms of the situation makes each of those
-an affine object of the site.
-
-This is `AlgebraicGeometry.Space.affineChartSystem` (Stacks 03WF) with the situation's own
-`transition_affine`.  Applied to an affine chart `U₀ ⟶ X₀` it is the system `Uᵢ` of the proof of
-Stacks 07SI; applied to the relation `R₀` of
-`AlgebraicGeometry.Space.LimitSituation.exists_affine_relationChart_of_isAbsolutelySeparated` it
-is the system `Rᵢ`. -/
+/-- The chart system of a morphism from an affine scheme to the chosen stage. -/
 noncomputable def chartSystem :
     AffineChartSystem B S hS (op A.base) A.system V g :=
-  affineChartSystem B S hS (op A.base) A.system V g fun f => A.transition_affine f
+  affineChartSystem B S hS (op A.base) A.system V g fun f ↦ A.transition_affine f
 
-/-- **The limit of the system of affine charts of a limit situation at its chosen stage**, as a
-limit bridge: a limit cone in the site whose underlying schemes form a limit cone too.
-
-This is `AlgebraicGeometry.Space.AffineChartSystem.limitBridge` (Stacks 07SF).  Of that tag's two
-size hypotheses only the bound on the index set appears: the bound on the morphisms is automatic,
-the index category of a limit situation being a preorder and hence thin
-(`AlgebraicGeometry.Space.LimitSituation.mk_hom_lt_aleph0`), and `ℵ₀` is below the cofinality of
-the site's cutoff. -/
+/-- The limit of the chart system, if the index set has fewer elements than the cofinality of the
+cutoff. -/
 noncomputable def chartLimitBridge (hI : #A.I < B.cutoff.ord.cof) :
     AffineChartSystem.LimitBridge (A.chartSystem V g) :=
-  AffineChartSystem.limitBridgeOfIsSiteSmall (A.chartSystem V g) (.of_lt_cof (A.mk_op ▸ hI)
-    fun i j => (A.mk_hom_lt_aleph0 i j).trans B.aleph0_lt_cutoff_cof)
+  (A.chartSystem V g).limitBridgeOfIsSiteSmall (.of_lt_cof_op hI)
 
 end LimitSituation
 
 end AlgebraicGeometry.Space
-
-end

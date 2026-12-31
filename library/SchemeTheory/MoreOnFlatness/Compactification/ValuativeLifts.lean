@@ -2,80 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Compactification/ValuativeLifts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.AlgebraicGeometry.ValuativeCriterion
 public import SchemeTheory.MoreOnFlatness.Flattening.Compactifications
 public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
-public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
-public import SchemeTheory.MorphismsOfSchemes.DifferentialsAndValuative.ValuativeCriterionRefined
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
+public import SchemeTheory.MorphismsOfSchemes.Valuative.DenseRange
 
 /-!
-# Valuative lifts for compactifications
-
-Nagata's compactification theorem is proved by exhibiting, for a quasi-compact open immersion
-`U ⟶ W` over a base `S`, enough valuative lifts for the structure morphism `W ⟶ S` that the
-refined valuative criterion makes it proper. This file collects the lift-transport lemmas used
-in that argument, together with the two statements that turn a supply of valuative lifts into a
-quasi-compact compactification of `U` over `S`.
+# Valuative criteria for compactifications
 
 ## Main results
 
-* `DCAG.Compactification.valuativeLift_of_proper_common_chart` transports a valuative lift
-  along a proper morphism `b : X' ⟶ X` into a common model `W`.
-* `DCAG.Compactification.valuativeMap_lift_open_of_closedPoint_mem` factors a morphism out of
-  the spectrum of a local ring through an open containing the image of the closed point.
-* `DCAG.Compactification.valuativeLift_of_proper_open_chart`,
-  `DCAG.Compactification.valuativeLift_of_proper_open_chart_to_common_model` and
-  `DCAG.Compactification.valuativeLift_of_chosen_proper_limit_to_common_model` produce lifts
-  from a proper chart whose chosen limit stays inside a trimmed open.
-* `DCAG.Compactification.exists_factor_closedImmersion_of_schemeTheoreticallyDominant` and
-  `DCAG.Compactification.schemeTheoreticallyDominant_genericOfValuativeCommSq` give the
-  scheme-theoretic image input: the generic fibre of a valuative square is
-  scheme-theoretically dominant, so a factorisation through a closed immersion extends.
-* `DCAG.Compactification.valuative_map_factors_through_image`,
-  `DCAG.Compactification.valuative_pair_factors_through_image` and
-  `DCAG.Compactification.valuative_pair_not_in_disjoint_image_boundaries` move a pair of
-  valuation limits into a scheme-theoretic image and rule out two simultaneously bad limits.
-* `DCAG.Compactification.exists_compactification_of_dense_open_valuative` and
-  `DCAG.Compactification.exists_compactification_of_valuative_ambient` build a quasi-compact
-  `AlgebraicGeometry.CompactificationOf (Over.mk fU)` out of a supply of valuative lifts, the
-  second one without assuming that the chosen open is dense in the ambient scheme.
-
-## Implementation notes
-
-All the lift-transport lemmas work with `AlgebraicGeometry.ValuativeCommSq`, so transporting a
-lift means building an auxiliary square with the same valuation ring and fraction field and a
-rearranged pair of maps, then applying the valuative criterion of the relevant proper morphism
-through `AlgebraicGeometry.IsProper.eq_valuativeCriterion`.
-
-`exists_compactification_of_dense_open_valuative` needs the ambient open to be dense, since the
-refined valuative criterion `AlgebraicGeometry.universallyClosed_of_unique_lift_of_denseRange`
-asks for a dense quasi-compact morphism. `exists_compactification_of_valuative_ambient` removes
-that hypothesis by first replacing the ambient scheme with the scheme-theoretic image of the
-open immersion: the open immersion is dominant onto its image, and a lift in the ambient scheme
-descends to the image because the generic fibre of a valuative square is scheme-theoretically
-dominant and the image inclusion is a closed immersion.
-
-The ambient compactification is packaged as a `CategoryTheory.ObjectProperty.FullSubcategory`
-object of `AlgebraicGeometry.CompactificationOf`, so the open immersion and the properness of
-the structure morphism are supplied as the two halves of its `property` field.
+* `DCAG.Compactification.valuativeLift_of_chosen_proper_limit_to_common_model`: a morphism from the
+  spectrum of a valuation ring to a scheme `Y`, with closed point in an open `T` of `Y`, gives one
+  to every scheme that contains a proper modification of a scheme containing `T`.
+* `DCAG.Compactification.valuative_pair_not_in_disjoint_image_boundaries`: two morphisms from the
+  spectrum of a valuation ring to `X₁` and `X₂` that agree over `S` and factor generically through
+  `Z ⟶ X₁ ×_S X₂` do not both map the closed point to sets whose inverse images in the image of `Z`
+  are disjoint.
+* `DCAG.Compactification.exists_compactification_of_valuative_ambient`: let `U` be an open subscheme
+  of a scheme `W` separated and of finite type over a Noetherian scheme `S`, and `A ⟶ U` dense. If
+  the valuative criterion for `W` holds for generic points in `A`, then `U` has a compactification
+  over `S`.
 
 ## References
 
-* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
 * [Stacks Project, Tag 0894](https://stacks.math.columbia.edu/tag/0894)
 * [Stacks Project, Tag 0BX5](https://stacks.math.columbia.edu/tag/0BX5)
+* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
 -/
 
 @[expose] public noncomputable section
@@ -86,8 +45,8 @@ universe u
 
 namespace DCAG.Compactification
 
-/-- A map from the spectrum of a local ring lands in an open as soon as its closed point does.
-This is the form needed to move valuative lifts into a trimmed compactification chart. -/
+/-- A morphism from the spectrum of a local ring factors through every open that contains the image
+of the closed point. -/
 theorem valuativeMap_lift_open_of_closedPoint_mem
     {X : Scheme.{u}} {R : Type u} [CommRing R] [IsLocalRing R]
     (U : X.Opens) (h : Spec (.of R) ⟶ X)
@@ -101,16 +60,16 @@ theorem valuativeMap_lift_open_of_closedPoint_mem
     exact ⟨⟨h.base y, hy⟩, rfl⟩
   exact ⟨IsOpenImmersion.lift U.ι h hrange, IsOpenImmersion.lift_fac _ _ _⟩
 
-/-- Every valuative square over a proper morphism has a lift. -/
-private theorem nonempty_liftStruct_of_isProper {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f]
+/-- A valuative square over a proper morphism has a lift. -/
+theorem nonempty_liftStruct_of_isProper {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f]
     (E : ValuativeCommSq f) : Nonempty E.commSq.LiftStruct := by
   have hf : IsProper f := inferInstance
   rw [IsProper.eq_valuativeCriterion] at hf
   exact ⟨(hf.1.1.1 E).some.default⟩
 
-/-- A valuative square for a common model `W` is lifted by a chosen limit in a chart `X`, as
-soon as the chart is reached from the open `U` through a proper morphism `b : X' ⟶ X` admitting
-a compatible morphism `j : X' ⟶ W`. -/
+/-- Let `b : X' ⟶ X` be proper and `j : X' ⟶ W` a morphism over `S`, compatible with morphisms from
+`U` to all three.  A valuative square for `W` with generic point in `U` has a lift if the generic
+point extends to a morphism to `X`. -/
 theorem valuativeLift_of_proper_common_chart
     {S U X X' W : Scheme.{u}} (fX : X ⟶ S) (fW : W ⟶ S)
     (u : U ⟶ X) (v : U ⟶ W) (v' : U ⟶ X')
@@ -152,7 +111,9 @@ theorem valuativeLift_of_proper_common_chart
         simpa only [Category.assoc] using congrArg (· ≫ fX) l.fac_right
       _ = D.i₂ := hXbase
 
-/-- A chosen proper limit in the trimmed open gives a limit in the common ambient model. -/
+/-- Let `T` be an open of `Y` with a morphism to `X`, `b : X' ⟶ X` proper and `j : X' ⟶ W`, all over
+`S` and compatible with morphisms from `U`.  A valuative square for `W` with generic point in `U`
+has a lift if the generic point extends to a morphism to `Y` that maps the closed point to `T`. -/
 theorem valuativeLift_of_chosen_proper_limit_to_common_model
     {S U Y X X' W : Scheme.{u}}
     (Q : Y ⟶ S) (fX : X ⟶ S) (fW : W ⟶ S)
@@ -180,8 +141,9 @@ theorem valuativeLift_of_chosen_proper_limit_to_common_model
     (by rw [← Category.assoc, hTgeneric, hk])
     (by rw [Category.assoc, ht, ← Category.assoc, hhT, hbase])
 
-/-- A map through a closed immersion extends across a schematically dense precomposition. -/
-@[ega "IV 11.10.1" "(a) ⇒ (c), special case", ega "IV 20.3.8.7" "special case"]
+/-- Let `d : A ⟶ B` be scheme-theoretically dominant and `i : C ⟶ Z` a closed immersion.  A morphism
+`B ⟶ Z` whose composite with `d` factors through `C` factors through `C`.  See also
+[EGA, IV 11.10.1], [EGA, IV 20.3.8.7]. -/
 theorem exists_factor_closedImmersion_of_schemeTheoreticallyDominant
     {A B C Z : Scheme.{u}} (d : A ⟶ B) (h : B ⟶ Z) (i : C ⟶ Z)
     [IsSchemeTheoreticallyDominant d] [IsClosedImmersion i]
@@ -195,7 +157,8 @@ theorem exists_factor_closedImmersion_of_schemeTheoreticallyDominant
       _ = h.ker := by rw [d.ker_eq_bot, Scheme.IdealSheafData.map_bot]
   exact ⟨IsClosedImmersion.lift i h hker, IsClosedImmersion.lift_fac i h hker⟩
 
-/-- The generic-point inclusion associated to a valuative square is schematically dominant. -/
+/-- The inclusion of the generic point of the spectrum of a valuation ring is scheme-theoretically
+dominant. -/
 theorem schemeTheoreticallyDominant_genericOfValuativeCommSq
     {X S : Scheme.{u}} (f : X ⟶ S) (D : ValuativeCommSq f) :
     IsSchemeTheoreticallyDominant
@@ -221,8 +184,8 @@ theorem schemeTheoreticallyDominant_genericOfValuativeCommSq
     simpa only [ConcreteCategory.comp_apply, CommRingCat.hom_ofHom] using h1
   exact IsSchemeTheoreticallyDominant.of_isDominant _
 
-/-- A map from the spectrum of a valuation ring factors through a closed immersion as soon as its
-restriction to the fraction field does. -/
+/-- A morphism from the spectrum of a valuation ring factors through a closed immersion if its
+restriction to the generic point does. -/
 private theorem exists_factor_closedImmersion_of_valuativeCommSq
     {X S C Z : Scheme.{u}} (f : X ⟶ S) (D : ValuativeCommSq f) (i : C ⟶ Z)
     [IsClosedImmersion i] (h : Spec (.of D.R) ⟶ Z) (g : Spec (.of D.K) ⟶ C)
@@ -231,8 +194,8 @@ private theorem exists_factor_closedImmersion_of_valuativeCommSq
   have := schemeTheoreticallyDominant_genericOfValuativeCommSq f D
   exists_factor_closedImmersion_of_schemeTheoreticallyDominant _ h i g hg
 
-/-- If the generic point of a valuation maps through a scheme-theoretic image, the whole
-valuation maps through it. -/
+/-- A morphism from the spectrum of a valuation ring factors through the scheme-theoretic image of
+`a` if its restriction to the generic point factors through `a`. -/
 theorem valuative_map_factors_through_image
     {X S Z : Scheme.{u}} (f : X ⟶ S) (D : ValuativeCommSq f)
     (a : Z ⟶ X) (h : Spec (.of D.R) ⟶ X)
@@ -242,8 +205,9 @@ theorem valuative_map_factors_through_image
   exact exists_factor_closedImmersion_of_valuativeCommSq f D a.imageι h (g ≫ a.toImage)
     (by rw [Category.assoc, Scheme.Hom.toImage_imageι, hg])
 
-/-- Two compatible valuation limits of a generic point in a fibre product remain in the
-scheme-theoretic image of that generic family. -/
+/-- Two morphisms from the spectrum of a valuation ring to `X₁` and `X₂` that agree over `S` give a
+morphism to the scheme-theoretic image of `a : Z ⟶ X₁ ×_S X₂` if they factor generically through
+`a`. -/
 theorem valuative_pair_factors_through_image
     {S X₁ X₂ Z : Scheme.{u}} (Q₁ : X₁ ⟶ S) (Q₂ : X₂ ⟶ S)
     (a : Z ⟶ pullback Q₁ Q₂) (D : ValuativeCommSq Q₁)
@@ -270,8 +234,9 @@ theorem valuative_pair_factors_through_image
   exact valuative_map_factors_through_image (pullback.fst Q₁ Q₂) D' a
     (pullback.lift h₁ h₂ hbase) g hg
 
-/-- Disjoint closed boundary preimages in the scheme-theoretic image exclude two simultaneous
-bad valuation limits. -/
+/-- Let the inverse images of `B₁` and `B₂` in the scheme-theoretic image of `a : Z ⟶ X₁ ×_S X₂` be
+disjoint.  Two morphisms from the spectrum of a valuation ring to `X₁` and `X₂` that agree over `S`
+and factor generically through `a` do not map the closed point to `B₁` and `B₂`. -/
 theorem valuative_pair_not_in_disjoint_image_boundaries
     {S X₁ X₂ Z : Scheme.{u}} (Q₁ : X₁ ⟶ S) (Q₂ : X₂ ⟶ S)
     (a : Z ⟶ pullback Q₁ Q₂) (B₁ : Set X₁) (B₂ : Set X₂)
@@ -307,8 +272,7 @@ theorem valuative_pair_not_in_disjoint_image_boundaries
     simpa only [Category.assoc] using h.symm ▸ hbad'
   exact Set.disjoint_left.mp hdisj hx₁ hx₂
 
-/-- An open immersion into a proper `S`-scheme is a quasi-compact compactification when it is
-quasi-compact. -/
+/-- A quasi-compact open immersion into a scheme proper over `S` is a compactification. -/
 private theorem exists_compactification_of_isProper
     {S U X : Scheme.{u}} (fU : U ⟶ S) (u : U ⟶ X) (f : X ⟶ S) (hcomm : u ≫ f = fU)
     [IsProper f] [IsOpenImmersion u] [QuasiCompact u] :
@@ -319,9 +283,28 @@ private theorem exists_compactification_of_isProper
   simpa [a, AlgebraicGeometry.CompactificationOf.immersion] using
     (inferInstance : QuasiCompact u)
 
-/-- A valuative criterion proved in an ambient finite-type scheme can be used even when the
-chosen open is not dense in that ambient scheme.  Restrict to its scheme-theoretic image
-first. -/
+/-- Let `v : U ⟶ W`.  If the valuative criterion for `W` holds for generic points in `A`, then so it
+does for the scheme-theoretic image of `v`. -/
+private theorem nonempty_liftStruct_image {S A U W : Scheme.{u}} {d : A ⟶ U} {v : U ⟶ W} {F : W ⟶ S}
+    (hF : ∀ (D : ValuativeCommSq F) (g : Spec (.of D.K) ⟶ A),
+      g ≫ d ≫ v = D.i₁ → Nonempty D.commSq.LiftStruct)
+    (D : ValuativeCommSq (v.imageι ≫ F)) (g : Spec (.of D.K) ⟶ A)
+    (hg : g ≫ d ≫ v.toImage = D.i₁) : Nonempty D.commSq.LiftStruct := by
+  let D' : ValuativeCommSq F :=
+    { R := D.R, K := D.K, i₁ := D.i₁ ≫ v.imageι, i₂ := D.i₂
+      commSq := ⟨by rw [Category.assoc, D.commSq.w]⟩ }
+  obtain ⟨l⟩ := hF D' g (by simp [D', ← hg])
+  obtain ⟨k, hk⟩ := exists_factor_closedImmersion_of_valuativeCommSq _ D v.imageι l.l D.i₁
+    (by simpa [D'] using l.fac_left.symm)
+  refine ⟨{ l := k, fac_left := ?_, fac_right := ?_ }⟩
+  · rw [← cancel_mono v.imageι, Category.assoc, hk]
+    exact l.fac_left
+  · rw [reassoc_of% hk]
+    exact l.fac_right
+
+/-- Let `S` be Noetherian, `W` separated and of finite type over `S`, `U` an open subscheme of `W`
+and `d : A ⟶ U` with dense image.  If every valuative square for `W` with generic point in `A` has a
+lift, then `U` has a compactification over `S`. -/
 theorem exists_compactification_of_valuative_ambient
     {S A U W : Scheme.{u}} [IsNoetherian S]
     (fU : U ⟶ S) (d : A ⟶ U) (v : U ⟶ W) (F : W ⟶ S)
@@ -333,85 +316,24 @@ theorem exists_compactification_of_valuative_ambient
       g ≫ d ≫ v = D.i₁ → Nonempty D.commSq.LiftStruct) :
     ∃ j : AlgebraicGeometry.CompactificationOf (Over.mk fU),
       QuasiCompact j.immersion := by
-  classical
-  let E := v.image
-  let i : E ⟶ W := v.imageι
-  let w : U ⟶ E := v.toImage
-  let G : E ⟶ S := i ≫ F
-  have hw : w ≫ i = v := Scheme.Hom.toImage_imageι v
-  have : QuasiCompact v := by
-    have : QuasiCompact (v ≫ F) := by rw [hcomm]; infer_instance
-    exact QuasiCompact.of_comp v F
-  have : IsOpenImmersion w := AlgebraicGeometry.isOpenImmersion_toImage v (Or.inl inferInstance)
-  have : IsNoetherian W := by
-    have : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian F
-    have : CompactSpace W := (quasiCompact_iff_compactSpace F).mp inferInstance
-    exact ⟨⟩
-  have : LocallyOfFiniteType G := by dsimp [G]; infer_instance
-  have : QuasiCompact G := by dsimp [G]; infer_instance
-  have : IsSeparated G := by dsimp [G]; infer_instance
-  have hGw : w ≫ G = fU := by
-    calc
-      w ≫ G = (w ≫ i) ≫ F := by simp only [G, Category.assoc]
-      _ = v ≫ F := by rw [hw]
-      _ = fU := hcomm
-  have hvalE : ∀ (D : ValuativeCommSq G) (g : Spec (.of D.K) ⟶ A),
-      g ≫ d ≫ w = D.i₁ → Nonempty D.commSq.LiftStruct := by
-    intro D g hg
-    let D' : ValuativeCommSq F := {
-      R := D.R
-      K := D.K
-      i₁ := D.i₁ ≫ i
-      i₂ := D.i₂
-      commSq := ⟨by
-        calc
-          (D.i₁ ≫ i) ≫ F = D.i₁ ≫ G := by simp only [G, Category.assoc]
-          _ = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ := D.commSq.w⟩ }
-    have hg' : g ≫ d ≫ v = D'.i₁ := by
-      dsimp [D']
-      calc
-        g ≫ d ≫ v = (g ≫ d ≫ w) ≫ i := by simp only [hw, Category.assoc]
-        _ = D.i₁ ≫ i := by rw [hg]
-    obtain ⟨l⟩ := hvaluative D' g hg'
-    obtain ⟨k, hk⟩ := exists_factor_closedImmersion_of_valuativeCommSq G D i l.l D.i₁
-      (by simpa [D'] using l.fac_left.symm)
-    refine ⟨{
-      l := k
-      fac_left := ?_
-      fac_right := ?_ }⟩
-    · apply (cancel_mono i).1
-      calc
-        (Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ k) ≫ i =
-            Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ l.l := by
-              rw [Category.assoc, hk]
-        _ = D.i₁ ≫ i := by simpa [D'] using l.fac_left
-    · calc
-        k ≫ G = (k ≫ i) ≫ F := by simp only [G, Category.assoc]
-        _ = l.l ≫ F := by rw [hk]
-        _ = D.i₂ := l.fac_right
-  have hvalUnique : ∀ (D : ValuativeCommSq G) (g : Spec (.of D.K) ⟶ A),
-      g ≫ d ≫ w = D.i₁ → Nonempty (Unique D.commSq.LiftStruct) := by
-    intro D g hg
-    obtain ⟨l⟩ := hvalE D g hg
-    have : Subsingleton D.commSq.LiftStruct := IsSeparated.valuativeCriterion G D
-    exact ⟨Unique.mk ⟨l⟩ (fun x => Subsingleton.elim x l)⟩
-  have : QuasiCompact w := by
-    have : QuasiCompact (w ≫ i) := by rw [hw]; infer_instance
-    exact QuasiCompact.of_comp w i
-  have : QuasiCompact (d ≫ w) := inferInstance
-  have hdw : DenseRange (d ≫ w) := by
+  have : QuasiCompact (v ≫ F) := by rwa [hcomm]
+  have : QuasiCompact v := QuasiCompact.of_comp v F
+  have : IsOpenImmersion v.toImage := isOpenImmersion_toImage v (Or.inl inferInstance)
+  have := LocallyOfFiniteType.isLocallyNoetherian F
+  have := (quasiCompact_iff_compactSpace F).mp inferInstance
+  have : IsNoetherian W := ⟨⟩
+  have : QuasiCompact (v.toImage ≫ v.imageι) := by rwa [Scheme.Hom.toImage_imageι]
+  have : QuasiCompact v.toImage := QuasiCompact.of_comp v.toImage v.imageι
+  have hd : DenseRange (d ≫ v.toImage) := by
     simpa only [Scheme.Hom.comp_base, TopCat.hom_comp, ContinuousMap.coe_comp]
-      using DenseRange.comp w.denseRange hdense w.continuous
-  have hclosed : UniversallyClosed G :=
-    AlgebraicGeometry.universallyClosed_of_unique_lift_of_denseRange
-      (d ≫ w) G hdw (by
-        intro D g hg
-        exact hvalUnique D g (by simpa only [Category.assoc] using hg))
-  let : UniversallyClosed G := hclosed
-  have : IsProper G :=
-    (isProper_iff G).2 ⟨inferInstance, hclosed, inferInstance⟩
-  exact exists_compactification_of_isProper fU w G hGw
+      using v.toImage.denseRange.comp hdense v.toImage.continuous
+  have : UniversallyClosed (v.imageι ≫ F) :=
+    universallyClosed_of_unique_lift_of_denseRange (d ≫ v.toImage) _ hd fun D g hg ↦ by
+      obtain ⟨l⟩ := nonempty_liftStruct_image hvaluative D g hg
+      have := IsSeparated.valuativeCriterion (v.imageι ≫ F) D
+      exact ⟨⟨⟨l⟩, fun x ↦ Subsingleton.elim x l⟩⟩
+  have : IsProper (v.imageι ≫ F) := (isProper_iff _).2 ⟨inferInstance, inferInstance, inferInstance⟩
+  exact exists_compactification_of_isProper fU v.toImage (v.imageι ≫ F)
+    (by rw [Scheme.Hom.toImage_imageι_assoc, hcomm])
 
 end DCAG.Compactification
-
-end

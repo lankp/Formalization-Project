@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/EulerChar/Cohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -16,21 +17,13 @@ public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 /-!
 # Sheaf cohomology on a scheme over a field
 
-For a scheme equipped with a structure morphism to the spectrum of a field, the sheaf
-cohomology of a module is a module over that field: the right-derived global sections carry
-the action obtained by restricting scalars along the structure morphism.
+For a scheme with a structure morphism to the spectrum of a field, the cohomology of a sheaf of
+modules is a vector space over that field: scalars are restricted along the structure morphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.cohomologyOverField` regards sheaf cohomology on a scheme over a field as
-  a module over that field.
-
-## Implementation notes
-
-Schemes over `k` are represented by explicit structure morphisms to `Spec k`. Cohomology is
-formed as the right-derived functor of evaluation on the whole space; restricting scalars along
-the composite of the inverse of the canonical isomorphism `Γ(Spec k) ≅ k` with the induced map
-on sections supplies the `k`-module structure.
+* `AlgebraicGeometry.cohomologyOverField`: the cohomology of a sheaf of modules on a scheme over a
+  field, as a vector space over that field.
 
 ## References
 
@@ -45,17 +38,13 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance] HasDerivedCategory.standard
+/-- Taking the global sections of sheaves of modules on a scheme is an additive functor. -/
+instance evaluationAdditive (X : Scheme.{u}) :
+    (SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).Additive where
 
-/-- Evaluating a sheaf of modules on the whole space is an additive functor: the global sections
-of a sum of two maps of modules is the sum of their global sections. -/
-public instance evaluationAdditive (X : Scheme.{u}) :
-    (SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).Additive := by
-  unfold SheafOfModules.evaluation
-  infer_instance
-
-/-- Cohomology of a module on a scheme over `k`, with its canonical `k`-module structure. -/
-public noncomputable def cohomologyOverField (k : Type u) [Field k] {X : Scheme.{u}}
+/-- The cohomology `Hⁿ(X, ℱ)` of a sheaf of modules on a scheme `X` over a field `k`, with its
+structure of a `k`-vector space. -/
+def cohomologyOverField (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (F : X.Modules) (n : ℕ) : ModuleCat.{u} k :=
   (ModuleCat.restrictScalars
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ ⊤ (by simp)).hom).obj

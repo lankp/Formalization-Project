@@ -2,35 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/IntegralFamilyFiniteRange/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.AlgebraicGeometry.Limits
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.RingTheory.Artinian.Module
-public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Basic
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The range of an integral family of points of a scheme of finite presentation
-
-Let `k` be a field and `A` a `k`-algebra which is integral over `k`. For every scheme `T` which
-is locally of finite presentation over the terminal scheme, the image of every morphism
-`Spec A ⟶ T` is a *finite* subset of `T`.
-
-The set `Spec A` itself need not be finite: `A` is the directed union of its module-finite
-`k`-subalgebras, each of which has finite spectrum, so `Spec A` is the corresponding inverse
-limit, a profinite set which may well be infinite. The image is finite because a morphism out of
-a limit of affine schemes into a scheme locally of finite presentation factors through one of
-the stages (`AlgebraicGeometry.Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation`).
+# Schemes of finite type over the final scheme
 
 ## Main results
 
-* `DCAG.IntegralFamilyFiniteRange.compactSpace_and_quasiSeparatedSpace_of_finiteType`: a
-  scheme of finite type over the terminal scheme is quasi-compact and quasi-separated.
+* `DCAG.IntegralFamilyFiniteRange.compactSpace_and_quasiSeparatedSpace_of_finiteType`: a scheme of
+  finite type over the final scheme is quasi-compact and quasi-separated.
 
 ## References
 
@@ -47,8 +33,8 @@ namespace DCAG.IntegralFamilyFiniteRange
 
 universe u v
 
-/-- A scheme of finite type over the terminal scheme is quasi-compact and quasi-separated. -/
-public theorem compactSpace_and_quasiSeparatedSpace_of_finiteType (T : Scheme.{u})
+/-- A scheme of finite type over the final scheme is quasi-compact and quasi-separated. -/
+theorem compactSpace_and_quasiSeparatedSpace_of_finiteType (T : Scheme.{u})
     [LocallyOfFiniteType (terminal.from T)] [QuasiCompact (terminal.from T)] :
     CompactSpace T ∧ QuasiSeparatedSpace T := by
   let e : (⊤_ Scheme.{u}) ≅ Spec (CommRingCat.of (ULift.{u} ℤ)) :=
@@ -60,5 +46,3 @@ public theorem compactSpace_and_quasiSeparatedSpace_of_finiteType (T : Scheme.{u
   exact ⟨QuasiCompact.compactSpace_of_compactSpace (terminal.from T), inferInstance⟩
 
 end DCAG.IntegralFamilyFiniteRange
-
-end

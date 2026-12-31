@@ -40,19 +40,21 @@ universe u
 a section at `x`, is bijective. -/
 theorem bijective_fromStalkLinear_id {X : TopCat.{u}} {R : X.Presheaf CommRingCat.{u}} {x : X}
     (A : ModuleCat.{u} (R.stalk x)) :
-    Function.Bijective (fromStalkLinear (𝟙 (skyPresheaf A))).hom := by
+    Function.Bijective (fromStalkLinear (𝟙 (DCAG.Modules.skyscraperPresheaf R x A))).hom := by
   constructor
   · rw [injective_iff_map_eq_zero]
     intro s hs
-    obtain ⟨U, hU, m, rfl⟩ := TopCat.Presheaf.exists_germ_eq (skyPresheaf A).presheaf s
+    obtain ⟨U, hU, m, rfl⟩ :=
+      TopCat.Presheaf.exists_germ_eq (DCAG.Modules.skyscraperPresheaf R x A).presheaf s
     have hm : m = 0 := by
       funext p
-      exact (fromStalkLinear_germ (𝟙 (skyPresheaf A)) U hU m).symm.trans hs
+      exact (fromStalkLinear_germ (𝟙 (DCAG.Modules.skyscraperPresheaf R x A)) U hU m).symm.trans hs
     rw [hm]
     exact map_zero _
   · intro a
-    exact ⟨(TopCat.Presheaf.germ (skyPresheaf A).presheaf ⊤ x trivial).hom (fun _ ↦ a),
-      fromStalkLinear_germ (𝟙 (skyPresheaf A)) ⊤ trivial (fun _ ↦ a)⟩
+    exact ⟨(TopCat.Presheaf.germ (DCAG.Modules.skyscraperPresheaf R x A).presheaf ⊤ x trivial).hom
+        (fun _ ↦ a),
+      fromStalkLinear_germ (𝟙 (DCAG.Modules.skyscraperPresheaf R x A)) ⊤ trivial (fun _ ↦ a)⟩
 
 /-- The counit of the adjunction between the stalk functor at `x` and the skyscraper functor at
 `x` is an isomorphism: the stalk at `x` of a skyscraper at `x` is its value. -/

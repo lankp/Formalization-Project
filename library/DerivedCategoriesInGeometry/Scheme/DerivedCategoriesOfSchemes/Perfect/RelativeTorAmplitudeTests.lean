@@ -5,10 +5,19 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeStalkTensorBoundProof
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.InverseImageTorAmplitudeStalk
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectDerivedSections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatTorIndependent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectPerfectObjectsCanonical
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingComplex
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
+public import Preliminaries.CohomologyOfSheaves.DerivedTensor.TorFlatness
+public import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonLeft
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkProjectionFormula
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeAtPoint
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectJacobsonAffineStalk
-public import Preliminaries.MoreOnAlgebra.DerivedComplete.AdicKoszulCompletion.LiftReflection
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
 public import SchemeTheory.Schemes.Modules.SkyscraperStalk
 
 /-!
@@ -119,7 +128,8 @@ theorem isZero_homology_tensorPullbackSingle_iff
           (ToType (X.presheaf.stalk (f.base y)))).tensor.obj (relativeDerivedStalk f E y)).obj
             ((DerivedCategory.singleFunctor _ 0).obj
               ((DCAG.ModuleSkyscraper.modulesStalkFunctor X (f.base y)).obj M)))) := by
-  refine (AlgebraicGeometry.SheafOfModules.isZero_homologyFunctor_obj_iff_forall_stalk _ _ i).trans
+  refine (AlgebraicGeometry.SheafOfModules.isZero_homologyFunctor_obj_iff_forall_stalk
+    (structureSheafOfRings.{u} Y.toRingedSpace) (tensorPullbackSingle f E M) i).trans
     (forall_congr' fun y ↦ ?_)
   let e := stalkDerivedTensorDerivedPullbackIso f y
       (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct Y.toRingedSpace.sheaf) E
@@ -127,7 +137,7 @@ theorem isZero_homology_tensorPullbackSingle_iff
     ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
           (ToType (X.presheaf.stalk (f.base y)))).tensor.obj (relativeDerivedStalk f E y)).mapIso
       (Modules.singleStalkIso M (f.base y))
-  exact (KoszulLiftReflectionAudit.isZero_homology_mapDerivedCategory_iff
+  exact (DCAG.DerivedCategoryHomology.isZero_homology_mapDerivedCategory_iff
     (ModuleCat.restrictScalars.{u} (stalkMapRingCat f y)) _ i).symm.trans
       ((DerivedCategory.homologyFunctor _ i).mapIso e).isZero_iff
 

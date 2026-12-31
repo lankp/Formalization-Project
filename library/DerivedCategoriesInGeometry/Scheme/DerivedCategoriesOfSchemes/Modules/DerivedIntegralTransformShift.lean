@@ -103,24 +103,42 @@ instance instCommShiftDerivedKernelTransformHom :
       Functor.whiskerRight (derivedPullbackFactorIso e q₂ p₂ w₂).hom
         ((derivedTensor Y).obj ((derivedPullback e).obj K) ⋙ derivedPushforward p₁)) ℤ)
 
-/-- The diagram chase in the proof of `derivedKernelTransformHom_app`. -/
-private lemma derivedKernelTransformHom_app_diagram {C D : Type*} [Category* C] [Category* D]
-    (F : C ⥤ D) {V : D} {W X Z : C} (a : V ⟶ F.obj W) (b : W ⟶ X) (c : X ⟶ Z) :
-    (a ≫ 𝟙 _ ≫ F.map b ≫ 𝟙 _) ≫ 𝟙 _ ≫ F.map c = a ≫ F.map (b ≫ c) := by
+/-- The statement of `derivedKernelTransformHom_app` for functors of arbitrary categories. -/
+private lemma kernelTransformHom_app_eq_bifunctorTransformIso {A B C E : Type*} [Category* A]
+    [Category* B] [Category* C] [Category* E] {P : A ⥤ B} {P' : A ⥤ C} {T : B ⥤ B ⥤ B}
+    {T' : C ⥤ C ⥤ C} {G : B ⥤ E} {F : C ⥤ E} {L : B ⥤ C} (π : G ≅ L ⋙ F)
+    (τ : ∀ M, T.flip.obj M ⋙ L ≅ L ⋙ T'.flip.obj (L.obj M)) (ρ : P ⋙ L ≅ P') (K : B)
+    (σ : T.obj K ⋙ L ⟶ L ⋙ T'.obj (L.obj K)) (hσ : ∀ M, σ.app M = (τ M).hom.app K) (N : A) :
+    (Functor.whiskerLeft P (Functor.whiskerLeft (T.obj K) π.hom ≫ (Functor.associator _ _ _).inv ≫
+        Functor.whiskerRight σ F ≫ (Functor.associator _ _ _).hom) ≫
+      (Functor.associator _ _ _).inv ≫
+        Functor.whiskerRight ρ.hom (T'.obj (L.obj K) ⋙ F)).app N =
+      (Functor.bifunctorTransformIso π τ ρ N).hom.app K := by
+  rw [Functor.bifunctorTransformIso_hom_app, ← hσ]
   simp
 
 /-- The morphism `derivedKernelTransformHom` is the isomorphism `derivedIntegralTransformIso`. -/
 lemma derivedKernelTransformHom_app (N : DerivedCategory (Sheaves X₂)) :
     (derivedKernelTransformHom e w₁ w₂ K).app N =
-      (derivedIntegralTransformIso e w₁ w₂ N).hom.app K := by
-  refine Eq.trans ?_ (Functor.bifunctorTransformIso_hom_app (derivedPushforwardIsoPullback e w₁)
-    (derivedPullbackTensorIso e) (derivedPullbackFactorIso e q₂ p₂ w₂) N K).symm
-  exact derivedKernelTransformHom_app_diagram (derivedPushforward p₁)
-    ((derivedPushforwardIsoPullback e w₁).hom.app
-      (((derivedTensor Y').obj K).obj ((derivedPullback q₂).obj N)))
-    ((derivedPullbackTensorRightHom e K).app ((derivedPullback q₂).obj N))
-    (((derivedTensor Y).obj ((derivedPullback e).obj K)).map
-      ((derivedPullbackFactorIso e q₂ p₂ w₂).hom.app N))
+      (derivedIntegralTransformIso e w₁ w₂ N).hom.app K :=
+  have h : derivedIntegralTransformIso e w₁ w₂ N =
+      Functor.bifunctorTransformIso (derivedPushforwardIsoPullback e w₁)
+        (derivedPullbackTensorIso e) (derivedPullbackFactorIso e q₂ p₂ w₂) N := rfl
+  have h' : derivedKernelTransformHom e w₁ w₂ K =
+      Functor.whiskerLeft (derivedPullback q₂) (Functor.whiskerLeft ((derivedTensor Y').obj K)
+          (derivedPushforwardIsoPullback e w₁).hom ≫ (Functor.associator _ _ _).inv ≫
+            Functor.whiskerRight (derivedPullbackTensorRightHom e K) (derivedPushforward p₁) ≫
+              (Functor.associator _ _ _).hom) ≫
+        (Functor.associator _ _ _).inv ≫
+          Functor.whiskerRight (derivedPullbackFactorIso e q₂ p₂ w₂).hom
+            ((derivedTensor Y).obj ((derivedPullback e).obj K) ⋙ derivedPushforward p₁) := rfl
+  ((congrArg (fun α : derivedKernelTransform q₁ q₂ K ⟶
+      derivedKernelTransform p₁ p₂ ((derivedPullback e).obj K) ↦ α.app N) h').trans
+    (kernelTransformHom_app_eq_bifunctorTransformIso (derivedPushforwardIsoPullback e w₁)
+      (derivedPullbackTensorIso e) (derivedPullbackFactorIso e q₂ p₂ w₂) K
+      (derivedPullbackTensorRightHom e K) (fun _ ↦ rfl) N)).trans
+    (congrArg (fun i : (derivedIntegralTransform q₁ q₂).obj N ≅
+      derivedPullback e ⋙ (derivedIntegralTransform p₁ p₂).obj N ↦ i.hom.app K) h).symm
 
 end Iso
 

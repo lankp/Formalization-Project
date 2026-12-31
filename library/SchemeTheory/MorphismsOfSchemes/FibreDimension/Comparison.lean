@@ -2,13 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
+public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissageSpecTransport
 
 /-!
 # Comparing the local dimension of a fibre along a morphism
@@ -53,28 +55,15 @@ theorem fiberDimensionAt_specMap {R B : Type u} [CommRing R] [CommRing B]
   congr 1
   exact Subtype.ext ((Spec.map (CommRingCat.ofHom (algebraMap R B))).fiberι_asFiber q)
 
-/-- The local dimension of the fibre at `f x` at the point `x` is that of the set `f ⁻¹' {f x}`. -/
-private theorem topologicalKrullDimAt_fiber_eq {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
-    topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
-      topologicalKrullDimAt (f ⁻¹' {f x}) ⟨x, rfl⟩ :=
-  (topologicalKrullDimAt_eq_of_homeomorph (f.fiberHomeo _) _).trans
-    (by rw [show f.fiberHomeo _ (f.asFiber x) = ⟨x, rfl⟩ from Subtype.ext (f.fiberι_asFiber x)])
-
-/-- The local dimension of a subspace at a point only depends on the underlying set. -/
-private theorem topologicalKrullDimAt_setCongr {X : Type*} [TopologicalSpace X] {A B : Set X}
-    (h : A = B) (x : X) (hA : x ∈ A) (hB : x ∈ B) :
-    topologicalKrullDimAt A ⟨x, hA⟩ = topologicalKrullDimAt B ⟨x, hB⟩ := by
-  subst h
-  rfl
-
 /-- Precomposing with an open immersion does not change the local dimension of a fibre. -/
 theorem fiberDimensionAt_comp_openImmersion {U X S : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j] (f : X ⟶ S) (x : U) :
     topologicalKrullDimAt ((j ≫ f).fiber ((j ≫ f) x)) ((j ≫ f).asFiber x) =
       topologicalKrullDimAt (f.fiber (f (j x))) (f.asFiber (j x)) := by
-  rw [topologicalKrullDimAt_fiber_eq, topologicalKrullDimAt_fiber_eq]
+  rw [topologicalKrullDimAt_fiber_asFiber_eq_preimage,
+    topologicalKrullDimAt_fiber_asFiber_eq_preimage]
   have hC : (j ≫ f) ⁻¹' {(j ≫ f) x} = j ⁻¹' (f ⁻¹' {f (j x)}) := by ext; simp
-  exact (topologicalKrullDimAt_setCongr hC x rfl rfl).trans
+  exact (topologicalKrullDimAt_congr_set hC x rfl rfl).trans
     ((j.isOpenEmbedding.restrictPreimage (f ⁻¹' {f (j x)})).topologicalKrullDimAt_eq ⟨x, rfl⟩).symm
 
 /-- Postcomposing with an injective map does not change the local dimension of a fibre. -/
@@ -82,8 +71,9 @@ theorem fiberDimensionAt_comp_embedding {X V S : Scheme.{u}}
     (g : X ⟶ V) (k : V ⟶ S) (hk : Function.Injective k) (x : X) :
     topologicalKrullDimAt ((g ≫ k).fiber ((g ≫ k) x)) ((g ≫ k).asFiber x) =
       topologicalKrullDimAt (g.fiber (g x)) (g.asFiber x) := by
-  rw [topologicalKrullDimAt_fiber_eq, topologicalKrullDimAt_fiber_eq]
-  refine topologicalKrullDimAt_setCongr (Set.ext fun y ↦ ?_) _ _ _
+  rw [topologicalKrullDimAt_fiber_asFiber_eq_preimage,
+    topologicalKrullDimAt_fiber_asFiber_eq_preimage]
+  refine topologicalKrullDimAt_congr_set (Set.ext fun y ↦ ?_) _ _ _
   simpa only [Set.mem_preimage, Set.mem_singleton_iff, Scheme.Hom.comp_apply] using hk.eq_iff
 
 /-- On a pair of compatible affine charts, the local dimension of a fibre is the relative
@@ -123,8 +113,9 @@ theorem fiberDimensionAt_eq_of_open_square {P X Y' Y : Scheme.{u}}
       simpa only [← Scheme.Hom.comp_apply] using congrArg (fun k : P ⟶ Y ↦ k z) h
     exact ⟨fun ha ↦ (hc a).trans ((congrArg i ha).trans (hc x).symm),
       fun ha ↦ i.isOpenEmbedding.injective ((hc a).symm.trans (ha.trans (hc x)))⟩
-  rw [topologicalKrullDimAt_fiber_eq, topologicalKrullDimAt_fiber_eq]
-  exact (topologicalKrullDimAt_setCongr H x rfl rfl).trans
+  rw [topologicalKrullDimAt_fiber_asFiber_eq_preimage,
+    topologicalKrullDimAt_fiber_asFiber_eq_preimage]
+  exact (topologicalKrullDimAt_congr_set H x rfl rfl).trans
     ((j.isOpenEmbedding.restrictPreimage (f ⁻¹' {f (j x)})).topologicalKrullDimAt_eq ⟨x, rfl⟩).symm
 
 end AlgebraicGeometry

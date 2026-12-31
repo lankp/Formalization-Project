@@ -2,53 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjModelStructureMap/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.Divisors.RelativeProj
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessDevissage.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.LimitsOfSchemes.SituationProjective
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.ModelComparison
 public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.MapDomain
-public import SchemeTheory.ConstructionsOfSchemes.ProjShared.MapDomain
-public import SchemeTheory.CohomologyOfSchemes.ProjModelStructureMap.Basic
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.MapBaseChange
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# `Proj R[T₀, …, Tₙ]` as a functor of the coefficient ring, and the cartesian square it sits in
+# `Proj R[T₀, …, Tₙ]` as a functor of the coefficient ring
 
-A change of coefficient ring `f : R →+* S` induces a morphism
-`Proj S[T₀, …, Tₙ] ⟶ Proj R[T₀, …, Tₙ]` over `Spec S ⟶ Spec R`, and that square is cartesian as
-soon as the chart hypothesis `DCAG.Proj.IsBaseChangeOnCharts` holds. This file builds the
-morphism, proves the square commutes, and reduces cartesianness to that one hypothesis.
-
-The graded ring homomorphism is defined for an arbitrary ring homomorphism of coefficients, not
-only for a ring equivalence.
+A ring homomorphism `f : R →+* S` induces a morphism `Proj S[T₀, …, Tₙ] ⟶ Proj R[T₀, …, Tₙ]` over
+`Spec S ⟶ Spec R`. The square is cartesian if the graded map is a base change on charts.
 
 ## Main definitions
 
-* `DCAG.ProjectiveCohomology.polyGradedMap`: the graded ring homomorphism
-  `R[T₀, …, Tₙ] →+*ᵍ S[T₀, …, Tₙ]` induced by `f : R →+* S`, for an arbitrary index type.
-* `DCAG.ProjectiveCohomology.projModelMap`: the induced morphism
-  `Proj S[T₀, …, Tₙ] ⟶ Proj R[T₀, …, Tₙ]`.
+* `DCAG.ProjectiveCohomology.polyGradedMap`: A ring homomorphism of coefficients is a graded
+  homomorphism of polynomial rings: `MvPolynomial.map f`, which preserves total degree.
+* `DCAG.ProjectiveCohomology.projModelMap`: A change of coefficient ring induces a morphism of
+  projective spaces.
 
 ## Main results
 
-* `DCAG.ProjectiveCohomology.irrelevant_le_map_polyGradedMap`: **the containment of irrelevant
-  ideals that `AlgebraicGeometry.Proj.map` requires, for an arbitrary coefficient ring map.**
-
-## Implementation notes
-
-The proof of the irrelevant containment is split into declarations with declared types: written
-as one `refine` into `DCAG.AlgebraicGeometry.ProjShared.irrelevant_le_map_of_mem_span` with its
-three leading arguments left as `_`, it is a deterministic `whnf` timeout at the default budget.
-
-The two coefficient rings live in one universe, because both
-`DCAG.AlgebraicGeometry.ProjShared.irrelevant_le_map_of_mem_span` and
-`AlgebraicGeometry.Proj.isPullback_toSpecZero_map` quantify their two carrier rings at the same
-universe.
-
-No tag attribute is attached: the cartesian square of the base-change clause of the
-projective-space tag is proved here only under the chart hypothesis.
+* `DCAG.ProjectiveCohomology.irrelevant_le_map_polyGradedMap`: The containment of irrelevant ideals
+  that `AlgebraicGeometry.Proj.map` requires, for an arbitrary ring homomorphism of coefficients.
 
 ## References
 
@@ -71,7 +59,7 @@ variable {R S : Type u} [CommRing R] [CommRing S] (σ : Type w)
 
 /-! ### The graded ring homomorphism -/
 
-/-- **A ring homomorphism of coefficients is a graded homomorphism of polynomial rings**:
+/-- A ring homomorphism of coefficients is a graded homomorphism of polynomial rings:
 `MvPolynomial.map f`, which preserves total degree. -/
 def polyGradedMap (f : R →+* S) :
     MvPolynomial.homogeneousSubmodule σ R →+*ᵍ MvPolynomial.homogeneousSubmodule σ S where
@@ -100,8 +88,8 @@ theorem mem_span_image_polyGradedMap (f : R →+* S) (d : ℕ) (hd : 0 < d) (g :
   Ideal.span_mono (range_X_subset_image_polyGradedMap σ f)
     (DCAG.AlgebraicGeometry.ProjPolyChart.mem_span_X_of_mem_homogeneousSubmodule hd hg)
 
-/-- **The containment of irrelevant ideals that `AlgebraicGeometry.Proj.map` requires, for an
-arbitrary ring homomorphism of coefficients.** -/
+/-- The containment of irrelevant ideals that `AlgebraicGeometry.Proj.map` requires, for an
+arbitrary ring homomorphism of coefficients. -/
 theorem irrelevant_le_map_polyGradedMap (f : R →+* S) :
     HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule σ S) ≤
       (HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule σ R)).map
@@ -112,11 +100,9 @@ theorem irrelevant_le_map_polyGradedMap (f : R →+* S) :
 
 /-! ### The induced morphism of projective spaces, over `Spec S ⟶ Spec R` -/
 
-/-- **A change of coefficient ring induces a morphism of projective spaces.** -/
+/-- A change of coefficient ring induces a morphism of projective spaces. -/
 def projModelMap (n : ℕ) (f : R →+* S) :
     AlgebraicGeometry.Proj (polyGrading S n) ⟶ AlgebraicGeometry.Proj (polyGrading R n) :=
   Proj.map (polyGradedMap (Fin (n + 1)) f) (irrelevant_le_map_polyGradedMap (Fin (n + 1)) f)
 
 end DCAG.ProjectiveCohomology
-
-end

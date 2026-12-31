@@ -5,53 +5,26 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Birational.RationalMap
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import Preliminaries.CohomologyOfSheaves.AmpleDegreeCriterion.CohomologyBridge
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.CompatibilityWithRestriction
-public import Preliminaries.CohomologyOfSheaves.Vanishing.SpectralSpaces
-public import Preliminaries.CohomologyOnSites.CohomologyGlobalSectionScalar.Basic
+public import SchemeTheory.CohomologyOfSchemes.GlobalSectionScalar
 public import Preliminaries.CommutativeAlgebra.PolynomialGrowth.ForwardDifference
-public import Preliminaries.SheavesOfModules.PullbackTensorIso.Invertible
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.AlgebraicCurves.GenusZeroPositiveDegree.PlaneConic
 public import SchemeTheory.CohomologyOfSchemes.AffineMorphismEuler.Basic
-public import SchemeTheory.CohomologyOfSchemes.ChowNoetherian.Basic
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.CohomologyOfSchemes.CohomologyShortExact
-public import SchemeTheory.CohomologyOfSchemes.ConfinedDevissage.Basic
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.FieldExtension
-public import SchemeTheory.CohomologyOfSchemes.FullSupport.Basic
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
-public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.Coproduct
-public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.GenericIdealCoproduct
-public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowStalk
-public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowTwist
-public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
 public import SchemeTheory.CohomologyOfSchemes.SchemeOpenRestriction.Basic
-public import SchemeTheory.CohomologyOfSchemes.Segre.ChartSurjective
 public import SchemeTheory.CohomologyOfSchemes.TopDegreeCoherentFiniteness.SupportedDevissage
-public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
 public import SchemeTheory.Divisors.CartierDivisorTensor
 public import SchemeTheory.Divisors.TorsionFreeCoherent
-public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
-public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 public import SchemeTheory.EtaleCohomology.ProperCohomologicalDimension.Dimension
-public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
-public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
-public import SchemeTheory.MorphismsOfSchemes.HProjectiveProper.Basic
+public import SchemeTheory.MoreOnGroupoidSchemes.SectionsOnIntersection
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
+public import SchemeTheory.MorphismsOfSchemes.Birational.DenseOpenIso
 public import SchemeTheory.MorphismsOfSchemes.Integral.PreimageDimension
-public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.HProjective
 public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.DenseOpen
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Reduced
-public import SchemeTheory.MorphismsOfSchemes.Support.Functoriality
-public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import SchemeTheory.PropertiesOfSchemes.AmpleWire.Basic
-public import SchemeTheory.PropertiesOfSchemes.FinitePresentationExtension
 public import SchemeTheory.PropertiesOfSchemes.FormalGeometry.CompletionCriteria.OpenExtension
-public import SchemeTheory.PropertiesOfSchemes.PowerFamilyBridge.Basic
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
+public import SchemeTheory.Varieties.ComponentMultiplicity.Basic
 public import SchemeTheory.Varieties.Curve.ProjectiveCompletion
 public import SchemeTheory.Varieties.NumericalIntersections.PositivityZeroDim
 
@@ -115,7 +88,7 @@ universe u
 namespace AlgebraicGeometry
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
-  (L : Fin 1 → X.Modules) [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  (L : Fin 1 → X.Modules) [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
 /-- The dimension $h^p(X, G \otimes L^{\otimes m})$ of the cohomology of the `m`-th twist of a
 module `G` by an invertible module, the twist being AxiomMath's `AlgebraicGeometry.twistedSheaf`
@@ -221,7 +194,7 @@ end ShortExact
 of the twists by the pulled back invertible module: $h^p(X, i_*N \otimes L^{\otimes m}) =
 h^p(Z, N \otimes (i^*L)^{\otimes m})$. -/
 theorem finrankCohomologyTwist_pushforward {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
-    [∀ j, SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+    [∀ j, DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
       ((Scheme.Modules.pullback i).obj (L j))] (N : Z.Modules) (p m : ℕ) :
     finrankCohomologyTwist k f L ((Scheme.Modules.pushforward i).obj N) p m =
       finrankCohomologyTwist k (i ≫ f) (fun j ↦ (Scheme.Modules.pullback i).obj (L j)) N p m :=
@@ -238,7 +211,7 @@ theorem finrankCohomologyTwist_eq_twist_zero_of_natDimSupp_eq_zero [IsProper f] 
   | succ m ih =>
     rw [finrankCohomologyTwist_succ, ← ih]
     exact finrankCohomologyTwist_eq_of_iso k f L
-      (tensorInvertibleIso_of_natDimSupp k f G ‹_› hG (L 0) inferInstance) p m
+      (tensorInvertibleIsoOfNatDimSupp k f G ‹_› hG (L 0) inferInstance) p m
 
 section Growth
 
@@ -275,7 +248,7 @@ private theorem finrankCohomologyTwist_succ_le_of_differenceSequences (G : X.Mod
 of the twists of a coherent module with support of dimension at most `d` grows like $O(m^d)$. -/
 private def TwistGrowthBound (d : ℕ) : Prop :=
   ∀ {Y : Scheme.{u}} (g : Y ⟶ Spec (.of k)) [IsProper g] (M : Fin 1 → Y.Modules)
-    [∀ i, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (M i)] (N : Y.Modules)
+    [∀ i, DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (M i)] (N : Y.Modules)
     [N.IsCoherent], natDimSupp N ≤ d → ∀ p : ℕ,
       (fun m : ℕ ↦ (finrankCohomologyTwist k g M N p m : ℝ)) =O[atTop] fun m : ℕ ↦ (m : ℝ) ^ d
 
@@ -344,7 +317,7 @@ private theorem isBigO_finrankCohomologyTwist_unit_of_isIntegral (ih : TwistGrow
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hX : HasNoEmbeddedPoints X := PlaneConic.hasNoEmbeddedPoints_of_isIntegral X
   have hcoh : (SheafOfModules.unit X.ringCatSheaf : X.Modules).IsCoherent :=
-    DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit X
+    DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent X
   obtain ⟨s, hs⟩ := exists_isRegularMeromorphicSection_of_hasNoEmbeddedPoints X hX (L 0)
   obtain ⟨S, T, hS, hT, -, cS₂, cS₃, cT₁, -, cT₃, ⟨eS⟩, ⟨eT⟩, ⟨e⟩, -, -, hdS, hdT⟩ :=
     exists_differenceSequences_of_supp_eq_univ k f (L 0) _ hcoh h₀ hX (supp_unit_eq_univ X) s hs
@@ -378,7 +351,7 @@ private theorem isBigO_finrankCohomologyTwist_free (ih : TwistGrowthBound k d) [
     let O : X.Modules := SheafOfModules.unit X.ringCatSheaf
     let E : X.Modules := SheafOfModules.free.{u} (R := X.ringCatSheaf) (ULift.{u} (Fin r))
     let S : ShortComplex X.Modules := .mk (biprod.inl : O ⟶ O ⊞ E) biprod.snd (by simp)
-    have : S.X₁.IsCoherent := DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit X
+    have : S.X₁.IsCoherent := DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent X
     have : S.X₃.IsCoherent := isCoherent_free_ulift r
     exact (IsBigO.natCast_of_le_add (fun m ↦ finrankCohomologyTwist_le_add_of_shortExact k f L
       (ShortComplex.Splitting.ofHasBinaryBiproduct O E).shortExact p m)
@@ -388,7 +361,7 @@ private theorem isBigO_finrankCohomologyTwist_free (ih : TwistGrowthBound k d) [
 include k f in
 /-- Let $g \colon M \to N$ be a morphism of coherent modules on an integral proper `k`-scheme of
 nonzero dimension at most `d + 1`.  If the support of its cokernel does not meet a dense open
-subset, the cokernel is coherent (AxiomMath's `SheafOfModules.cokernel_isCoherent`, Stacks, Tag
+subset, the cokernel is coherent (AxiomMath's `DCAG.SheafOfModules.isCoherent_cokernel`, Stacks, Tag
 01BY) with support of dimension at most `d`. -/
 private theorem isCoherent_cokernel_and_natDimSupp_le_of_disjoint [IsIntegral X]
     {M N : X.Modules} [M.IsCoherent] [N.IsCoherent] (g : M ⟶ N) {U : X.Opens}
@@ -396,7 +369,7 @@ private theorem isCoherent_cokernel_and_natDimSupp_le_of_disjoint [IsIntegral X]
     (h₀ : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≠ 0)
     (hd : natDimSupp (SheafOfModules.unit X.ringCatSheaf) ≤ d + 1) :
     (cokernel g).IsCoherent ∧ natDimSupp (cokernel g) ≤ d := by
-  have hC : (cokernel g).IsCoherent := SheafOfModules.cokernel_isCoherent g
+  have hC : (cokernel g).IsCoherent := DCAG.SheafOfModules.isCoherent_cokernel g
   have := hC.isFiniteType
   exact ⟨hC, Nat.lt_succ_iff.1 <|
     (natDimSupp_lt_natDimSupp_of_isNowhereDense_of_supp_eq_univ k f
@@ -487,8 +460,8 @@ private theorem isBigO_finrank_cohomologyOverField_divisor (ih : TwistGrowthBoun
     (fun m : ℕ ↦ (Module.finrank k (cohomologyOverField k f (Scheme.Modules.tensorObj
       (I.toSheafOfModules : X.Modules) (m • D).sheaf) p) : ℝ)) =O[atTop]
         fun m : ℕ ↦ (m : ℝ) ^ (d + 1) := by
-  have (_ : Fin 1) : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 D.sheaf :=
-    (isDivisorEmbedding_ι D).isInvertible.toAlgebraicGeometry
+  have (_ : Fin 1) : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 D.sheaf :=
+    (isDivisorEmbedding_ι D).isInvertible
   have h : (fun m : ℕ ↦ (finrankCohomologyTwist k f (fun _ ↦ D.sheaf)
       (I.toSheafOfModules : X.Modules) p m : ℝ)) =O[atTop] fun m : ℕ ↦ (m : ℝ) ^ (d + 1) := by
     by_cases h : natDimSupp (I.toSheafOfModules : X.Modules) ≤ d
@@ -513,7 +486,7 @@ private theorem isBigO_finrankCohomologyTwist_pushforward_ideal (ih : TwistGrowt
     (fun m : ℕ ↦ (finrankCohomologyTwist k f L
       ((Scheme.Modules.pushforward i).obj I.toSheafOfModules) p m : ℝ)) =O[atTop]
         fun m : ℕ ↦ (m : ℝ) ^ (d + 1) := by
-  have (j : Fin 1) : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+  have (j : Fin 1) : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
       ((Scheme.Modules.pullback i).obj (L j)) := SheafOfModules.isInvertible_pullback _ (L j)
   have hd := (natDimSupp_pushforward_of_isClosedImmersion i
     (I.toSheafOfModules : Z.Modules)).ge.trans hd
@@ -610,7 +583,7 @@ private theorem twistGrowthBound (d : ℕ) : TwistGrowthBound k d := by
 /-- The inverse image of a twist is the twist of the inverse image by the inverse image of the
 invertible module. -/
 noncomputable def pullbackTwistedSheafIso {Y : Scheme.{u}} (g : Y ⟶ X)
-    [∀ i, SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    [∀ i, DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj (L i))] (G : X.Modules) (n : Fin 1 → ℤ) :
     (Scheme.Modules.pullback g).obj (twistedSheaf G L n) ≅
       twistedSheaf ((Scheme.Modules.pullback g).obj G)
@@ -635,7 +608,7 @@ theorem finrankCohomologyTwist_baseChange (K : Type u) [Field K] [Algebra k K]
     (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) (L i)
   have : (twistedSheaf G L fun _ ↦ (m : ℤ)).IsCoherent := twistedSheaf_isCoherent G L _
   have : (twistedSheaf G L fun _ ↦ (m : ℤ)).IsQuasicoherent :=
-    _root_.isQuasicoherent_of_isCoherent _
+    _root_.SheafOfModules.isQuasicoherent_of_isCoherent _
   exact (finrank_cohomologyOverField_eq_of_iso K _ (pullbackTwistedSheafIso L _ G _) p).symm.trans
     (finrank_cohomologyOverField_baseChange_field k K _ _ f (IsPullback.of_hasPullback f _) _ p)
 

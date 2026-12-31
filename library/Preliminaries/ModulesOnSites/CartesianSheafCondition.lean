@@ -2,52 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/CartesianSheafCondition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.Sheaf
+public import Mathlib.RingTheory.TensorProduct.Pi
+public import Mathlib.CategoryTheory.Sites.IsSheafFor
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
 public import Preliminaries.CommutativeAlgebra.Category.Ring.PushoutTensorComparison
 public import Preliminaries.CommutativeAlgebra.Descent.FiniteTensorDescent
 public import Preliminaries.ModulesOnSites.Presheaf.CartesianRestriction
 
 /-!
-# A cartesian presheaf of modules satisfies the sheaf axiom for a faithfully flat cover
+# The sheaf axiom for cartesian presheaves of modules
 
-Let `R` be a presheaf of commutative rings on a category `C` and let `M` be a presheaf of modules
-over it which is *cartesian*: every restriction map of `M` exhibits its target as the base change
-of its source (`DCAG.PresheafOfModules.restrictionBaseChange` is an isomorphism).  Let
-`V i ⟶ U` be a finite family such that the induced map `R U ⟶ ∏ i, R (V i)` is faithfully flat
-and such that the square of rings attached to each double overlap `W i j` is a pushout.  Then
-`M` satisfies the sheaf axiom for that family.
-
-This is descent of modules along a faithfully flat ring map, Stacks 023M, read on a site: the
-cartesian condition identifies the sections over the members and the overlaps of the cover with
-base changes of the sections over `U`, and descent of elements then produces the unique gluing.
+Let `R` be a presheaf of commutative rings on a category and `M` a cartesian presheaf of
+`R`-modules. Then `M` satisfies the sheaf axiom for a finite family `V i ⟶ U` with `R(U) ⟶ ∏ R(V i)`
+faithfully flat and pushouts of rings over the double overlaps.
 
 ## Main results
 
-* `DCAG.Sites.isSheafFor_of_finite_tensor_descent`: the sheaf axiom for a presheaf of types
-  whose sections over the members and the double overlaps of a finite cover are identified with
-  base changes of a faithfully flat family, compatibly with the restriction maps.
-* `DCAG.PresheafOfModules.isSheafFor_of_cartesian`: **a cartesian presheaf of modules satisfies
-  the sheaf axiom for a finite family which is faithfully flat on rings of sections and whose
-  double overlaps are pushouts of rings.**
-* `DCAG.PresheafOfModules.isSheafFor_of_isIso_restrictionBaseChange`: the same conclusion for a
-  presheaf of modules cartesian only over the arrows of the family and of its double overlaps.
-
-## Implementation notes
-
-The first statement is about a presheaf of types and takes the identifications as bijections
-together with the three compatibility identities; it therefore applies to the underlying presheaf
-of sets of `M` without any coherence work.  The second feeds it the bijections
-`DCAG.PresheafOfModules.restrictionTensorEquiv` coming from the cartesian hypothesis and the
-pushout comparisons `CommRingCat.pushoutTensorLinearEquiv`.
-
-The double overlaps are given as abstract objects `W i j` with two maps to `V i` and `V j`, not
-as fibre products, so the statement applies to a cover of a site with no pullbacks; what is
-required of them is exactly that their rings of sections make the ring square a pushout.
+* `DCAG.Sites.isSheafFor_of_finite_tensor_descent`: the sheaf axiom for a presheaf of sets whose
+  sections are the base changes of one module.
+* `DCAG.PresheafOfModules.isSheafFor_of_isIso_restrictionBaseChange`,
+  `DCAG.PresheafOfModules.isSheafFor_of_cartesian`: the sheaf axiom for a presheaf of modules that
+  is cartesian over the family, or cartesian.
 
 ## References
 
@@ -64,13 +43,9 @@ universe u v r m
 
 namespace DCAG.Sites
 
-/-- **The sheaf axiom from descent of elements along a finite faithfully flat family.**
-
-The sections of `F` over `U`, over the members `V i` of the family and over the double overlaps
-`W i j` are identified with `N`, with `A i ⊗[R] N` and with `P i j ⊗[R] N`, compatibly with the
-restriction maps; `P i j` is identified with `A i ⊗[R] A j` compatibly with its two algebra
-maps, and the product of the `A i` is faithfully flat over `R`.  Then `F` satisfies the
-sheaf axiom for the family. -/
+/-- Let `R ⟶ ∏ A i` be faithfully flat and `N` an `R`-module. A presheaf of sets with sections `N`
+over `U`, `A i ⊗ N` over `V i` and `A i ⊗ A j ⊗ N` over the double overlaps, with the evident
+restrictions, satisfies the sheaf axiom for the finite family `V i ⟶ U`. -/
 theorem isSheafFor_of_finite_tensor_descent
     {C : Type*} [Category C] (F : Cᵒᵖ ⥤ Type*)
     {U : C} {I : Type*} [Finite I]
@@ -116,13 +91,48 @@ end DCAG.Sites
 
 namespace DCAG.PresheafOfModules
 
-/-- **A presheaf of modules satisfies the sheaf axiom for a finite family which is faithfully flat
-on rings of sections and whose double overlaps are pushouts of rings, as soon as it is cartesian
-over the arrows of the family and over the arrows from the double overlaps to `U`.**
+/-- For a presheaf of modules `M` that is cartesian over `f : X ⟶ Y` and over `f ≫ s`, the
+restriction along `s : Y ⟶ Z` corresponds to the map `φ ⊗ id`, where `φ` is the restriction of the
+rings. -/
+private theorem map_restrictionTensorEquiv {C : Type u} [Category.{v} C]
+    {R : Cᵒᵖ ⥤ CommRingCat.{r}} (M : PresheafOfModules.{max m r} (R ⋙ forget₂ CommRingCat RingCat))
+    {X Y Z : Cᵒᵖ} {f : X ⟶ Y} {s : Y ⟶ Z} {g : X ⟶ Z} (hs : f ≫ s = g)
+    [IsIso (restrictionBaseChange M f)] [IsIso (restrictionBaseChange M g)]
+    {a : R.obj X ⟶ R.obj Y} (ha : R.map f = a) {b : R.obj X ⟶ R.obj Z} (hb : R.map g = b) :
+    letI : Algebra (R.obj X) (R.obj Y) := a.hom.toAlgebra
+    letI : Algebra (R.obj X) (R.obj Z) := b.hom.toAlgebra
+    ∀ (φ : R.obj Y →ₐ[R.obj X] R.obj Z), (∀ z, φ z = (R.map s).hom z) →
+      ∀ x : R.obj Y ⊗[R.obj X] M.obj X, M.map s (restrictionTensorEquiv M f a ha x) =
+        restrictionTensorEquiv M g b hb (TensorProduct.map φ.toLinearMap LinearMap.id x) := by
+  subst hs
+  let _ : Algebra (R.obj X) (R.obj Y) := a.hom.toAlgebra
+  let _ : Algebra (R.obj X) (R.obj Z) := b.hom.toAlgebra
+  intro φ hφ x
+  induction x using TensorProduct.inductionOn with
+  | tmul c n =>
+    have h : M.map s (c • M.map f n) = (R.map s).hom c • M.map s (M.map f n) := M.map_smul _ _ _
+    refine (congrArg (M.map s) (restrictionTensorEquiv_tmul M f a ha c n)).trans (h.trans ?_)
+    refine Eq.trans ?_ (restrictionTensorEquiv_tmul M (f ≫ s) b hb (φ c) n).symm
+    exact congrArg₂ (fun (t : R.obj Z) (m : M.obj Z) ↦ t • m) (hφ c).symm
+      (M.map_comp_apply f s n).symm
+  | add x y hx hy =>
+    rw [restrictionTensorEquiv_add M f a ha x y, map_add, map_add, hx, hy]
+    exact (restrictionTensorEquiv_add M (f ≫ s) b hb _ _).symm
 
-These are the only restriction maps along which the descent argument identifies sections with base
-changes, so the cartesian condition is needed only there; this is what lets the statement apply to
-a presheaf of modules which is cartesian only along a class of arrows containing the cover. -/
+/-- A morphism of commutative rings `g : A ⟶ B` as a morphism of algebras over `K`, which acts on
+`A` through `f` and on `B` through `h = f ≫ g`. -/
+private def algHomOfComp {K A B : CommRingCat.{r}} (f : K ⟶ A) (g : A ⟶ B) (h : K ⟶ B)
+    (w : f ≫ g = h) :
+    letI := f.hom.toAlgebra
+    letI := h.hom.toAlgebra
+    A →ₐ[K] B :=
+  letI := f.hom.toAlgebra
+  letI := h.hom.toAlgebra
+  { g.hom with commutes' := fun x ↦ ConcreteCategory.congr_hom w x }
+
+/-- Let `V i ⟶ U` be a finite family with `R(U) ⟶ ∏ R(V i)` faithfully flat, whose double overlaps
+are pushouts of rings. A presheaf of `R`-modules that is cartesian over the morphisms from the `V i`
+and from the double overlaps to `U` satisfies the sheaf axiom for this family. -/
 theorem isSheafFor_of_isIso_restrictionBaseChange
     {C : Type u} [Category.{v} C] (R : Cᵒᵖ ⥤ CommRingCat.{r})
     (M : PresheafOfModules.{max m r} (R ⋙ forget₂ CommRingCat RingCat))
@@ -136,82 +146,39 @@ theorem isSheafFor_of_isIso_restrictionBaseChange
     (hMf : ∀ i, IsIso (restrictionBaseChange M (f i).op))
     (hMpf : ∀ i j, IsIso (restrictionBaseChange M (p i j ≫ f i).op)) :
     Presieve.IsSheafFor (M.presheaf ⋙ forget AddCommGrpCat) (Presieve.ofArrows V f) := by
-  classical
   have _ (i : I) : IsIso (restrictionBaseChange M (f i).op) := hMf i
   have _ (i j : I) : IsIso (restrictionBaseChange M (p i j ≫ f i).op) := hMpf i j
   let R₀ := R.obj (.op U)
   let A (i : I) := R.obj (.op (V i))
   let P (i j : I) := R.obj (.op (W i j))
-  let N := M.obj (.op U)
   let a (i : I) := R.map (f i).op
   let b (i j : I) := R.map (f i).op ≫ R.map (p i j).op
   let _ (i : I) : Algebra R₀ (A i) := (a i).hom.toAlgebra
   let _ (i j : I) : Algebra R₀ (P i j) := (b i j).hom.toAlgebra
   have _ : Module.FaithfullyFlat R₀ (∀ i, A i) := hff
   let l (i j : I) : A i →ₐ[R₀] P i j :=
-    { (R.map (p i j).op).hom with
-      commutes' := fun x => by
-        change (R.map (p i j).op).hom ((a i).hom x) = (b i j).hom x
-        simp [a, b] }
+    algHomOfComp (a i) (R.map (p i j).op) (b i j) rfl
   let r' (i j : I) : A j →ₐ[R₀] P i j :=
-    { (R.map (q i j).op).hom with
-      commutes' := fun x => by
-        change (R.map (f j).op ≫ R.map (q i j).op).hom x =
-          (R.map (f i).op ≫ R.map (p i j).op).hom x
-        rw [← R.map_comp, ← R.map_comp]
-        exact congrArg (fun k => (R.map k.op).hom x) (hpq i j).symm }
+    algHomOfComp (a j) (R.map (q i j).op) (b i j) (hpo i j).w.symm
   let eP (i j : I) : A i ⊗[R₀] A j ≃ₗ[R₀] P i j :=
     CommRingCat.pushoutTensorLinearEquiv _ _ _ _ _ _ _ _ (hpo i j)
-  have heP (i j : I) (x : A i) (y : A j) :
-      eP i j (x ⊗ₜ[R₀] y) = l i j x * r' i j y :=
-    CommRingCat.pushoutTensorLinearEquiv_tmul _ _ _ _ _ _ _ _ (hpo i j) x y
-  let e₁ (i : I) : A i ⊗[R₀] N ≃ M.obj (.op (V i)) :=
+  let e₁ (i : I) : A i ⊗[R₀] M.obj (.op U) ≃ M.obj (.op (V i)) :=
     restrictionTensorEquiv M (f i).op (a i) rfl
-  let e₂ (i j : I) : P i j ⊗[R₀] N ≃ M.obj (.op (W i j)) :=
+  let e₂ (i j : I) : P i j ⊗[R₀] M.obj (.op U) ≃ M.obj (.op (W i j)) :=
     restrictionTensorEquiv M (p i j ≫ f i).op (b i j) (by simp [b])
-  have key (i j k : I) (s : W i j ⟶ V k) (hs : s ≫ f k = p i j ≫ f i)
-      (φ : A k →ₐ[R₀] P i j) (hφ : ∀ z, φ z = (R.map s.op).hom z) (x : A k ⊗[R₀] N) :
-      M.map s.op (e₁ k x) = e₂ i j (TensorProduct.map φ.toLinearMap LinearMap.id x) := by
-    induction x using TensorProduct.inductionOn with
-    | tmul c n =>
-      have h1 : e₁ k (c ⊗ₜ[R₀] n) = c • M.map (f k).op n :=
-        restrictionTensorEquiv_tmul M (f k).op (a k) rfl c n
-      have h2 : e₂ i j (φ c ⊗ₜ[R₀] n) = φ c • M.map (p i j ≫ f i).op n :=
-        restrictionTensorEquiv_tmul M (p i j ≫ f i).op (b i j) (by simp [b]) _ n
-      have h3 : M.map s.op (c • M.map (f k).op n) =
-          (R.map s.op).hom c • M.map s.op (M.map (f k).op n) :=
-        M.map_smul _ _ _
-      simp only [TensorProduct.map_tmul, LinearMap.id_apply, AlgHom.toLinearMap_apply]
-      rw [h1, h2, h3, hφ]
-      congr 1
-      rw [← M.map_comp_apply]
-      rw [show (f k).op ≫ s.op = (p i j ≫ f i).op from congrArg Quiver.Hom.op hs]
-    | add x y hx hy =>
-      have h1 : e₁ k (x + y) = e₁ k x + e₁ k y :=
-        restrictionTensorEquiv_add M (f k).op (a k) rfl x y
-      have h2 : ∀ u v, e₂ i j (u + v) = e₂ i j u + e₂ i j v :=
-        restrictionTensorEquiv_add M (p i j ≫ f i).op (b i j) (by simp [b])
-      simp only [map_add]
-      rw [h1, h2, map_add, hx, hy]
-      rfl
   apply DCAG.Sites.isSheafFor_of_finite_tensor_descent _ V f W p q hpq R₀ (fun i => A i)
-    (fun i j => P i j) N eP l r' heP (Equiv.refl _) e₁ e₂
-  · intro i n
-    change M.map (f i).op n = e₁ i ((1 : A i) ⊗ₜ[R₀] n)
-    exact ((restrictionTensorEquiv_tmul M (f i).op (a i) rfl 1 n).trans
+    (fun i j => P i j) (M.obj (.op U)) eP l r'
+    (fun i j ↦ CommRingCat.pushoutTensorLinearEquiv_tmul _ _ _ _ _ _ _ _ (hpo i j))
+    (Equiv.refl _) e₁ e₂
+  · exact fun i n ↦ ((restrictionTensorEquiv_tmul M (f i).op (a i) rfl 1 n).trans
       (one_smul _ _)).symm
-  · intro i j x
-    exact key i j i (p i j) rfl (l i j) (fun _ => rfl) x
-  · intro i j x
-    exact key i j j (q i j) (hpq i j).symm (r' i j) (fun _ => rfl) x
+  · exact fun i j x ↦ map_restrictionTensorEquiv M (f := (f i).op)
+      (g := (p i j ≫ f i).op) rfl rfl (by simp [b]) (l i j) (fun _ ↦ rfl) x
+  · exact fun i j x ↦ map_restrictionTensorEquiv M (f := (f j).op)
+      (congrArg Quiver.Hom.op (hpq i j).symm) rfl (by simp [b]) (r' i j) (fun _ ↦ rfl) x
 
-/-- **A cartesian presheaf of modules satisfies the sheaf axiom for a finite family which is
-faithfully flat on rings of sections and whose double overlaps are pushouts of rings.**
-
-The cartesian hypothesis `hM` identifies the sections over each object of the cover with a base
-change of the sections over `U`, and `hpo` identifies the ring of the double overlap `W i j` with
-the tensor product of the rings of `V i` and `V j`; descent of elements along the faithfully flat
-map `R U ⟶ ∏ i, R (V i)` then glues. -/
+/-- A cartesian presheaf of `R`-modules satisfies the sheaf axiom for a finite family `V i ⟶ U` with
+`R(U) ⟶ ∏ R(V i)` faithfully flat whose double overlaps are pushouts of rings. -/
 theorem isSheafFor_of_cartesian
     {C : Type u} [Category.{v} C] (R : Cᵒᵖ ⥤ CommRingCat.{r})
     (M : PresheafOfModules.{max m r} (R ⋙ forget₂ CommRingCat RingCat))

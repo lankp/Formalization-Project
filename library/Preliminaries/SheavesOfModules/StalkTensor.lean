@@ -2,35 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/StalkTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafify
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.Topology.Sheaves.Functors
+public import Mathlib.Topology.Sheaves.Sheafify
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
 
 /-!
-# The stalk of a tensor product of sheaves of modules, in the K-flatness spelling
+# The stalk of a sheaf of commutative rings, as a stalk of rings, is commutative
 
-On a ringed space `(X, 𝒪_X)`, the sheafified tensor product
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf`, whose stalks are
-`F_x ⊗_{𝒪_{X,x}} G_x`, is definitionally the value of the bifunctor
-`DCAG.SheafOfModules.Tensor.sheafTensor`. The `RingCat`-valued stalk of a sheaf of commutative
-rings is a commutative ring.
+## Main definitions
 
-## Main results
-
-* `DCAG.StalkTensor.commRing_stalk`,
-  `DCAG.StalkTensor.commRing_stalk_ringSheaf`: the `RingCat`-valued stalk of a sheaf of
-  commutative rings is a commutative ring.
-
-## References
-
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
+* `DCAG.StalkTensor.commRingStalk`: the commutative ring of germs of a presheaf of commutative
+  rings, the colimit being taken in the category of rings.
+* `DCAG.StalkTensor.commRingStalkRingSheaf`: the same for the sheaf of rings that underlies a
+  sheaf of commutative rings.
 -/
 
 @[expose] public section
@@ -43,23 +38,23 @@ noncomputable section
 
 namespace DCAG.StalkTensor
 
-/-- The `RingCat`-valued stalk of a presheaf of commutative rings is a commutative ring. -/
-instance commRing_stalk {X : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} X) (x : X) :
+/-- The stalk of a presheaf of commutative rings, taken in the category of rings, is a commutative
+ring. -/
+instance commRingStalk {X : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} X) (x : X) :
     CommRing (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
       (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}) x)) :=
   { (inferInstance : Ring (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
       (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}) x))) with
-    mul_comm := fun a b => (SemilinearStalk.commStalkRingEquiv R x).injective
+    mul_comm := fun a b ↦ (SemilinearStalk.commStalkRingEquiv R x).injective
       (by rw [map_mul, map_mul, mul_comm]) }
 
-/-- The `RingCat`-valued stalk of the underlying sheaf of rings
-`(DCAG.SheafOfModules.Tensor.ringSheaf R).obj` of a sheaf of commutative rings `R` is a
-commutative ring. -/
-instance commRing_stalk_ringSheaf {X : TopCat.{u}}
+/-- The stalk of the sheaf of rings that underlies a sheaf of commutative rings is a commutative
+ring. -/
+instance commRingStalkRingSheaf {X : TopCat.{u}}
     (R : CategoryTheory.Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}) (x : X) :
     CommRing ((TopCat.Presheaf.stalk (C := RingCat.{u})
       (DCAG.SheafOfModules.Tensor.ringSheaf R).obj x : RingCat.{u}) : Type u) :=
-  commRing_stalk R.obj x
+  commRingStalk R.obj x
 
 end DCAG.StalkTensor
 

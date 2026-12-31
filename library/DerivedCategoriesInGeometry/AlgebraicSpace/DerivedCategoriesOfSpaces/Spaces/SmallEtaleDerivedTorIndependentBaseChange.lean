@@ -2,22 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedTorIndependentBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
-public import Preliminaries.CohomologyOnSites.DerivedTensor.InterfaceUnitNaturality
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensorIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleAffineBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardReflectsIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeAffineSpaceChart
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompLocal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedPullbackComparisonTorIndependent
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTransposeBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaSnd
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceEtaleLocal
 public import Preliminaries.Categories.Adjunction.KunnethBaseChange
+public import Preliminaries.CohomologyOnSites.DerivedTensor.InterfaceUnitNaturality
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Tor independent base change for algebraic spaces
@@ -29,21 +25,9 @@ X' --g'--> X
 v          v
 Y' --g---> Y
 ```
-be a cartesian square of algebraic spaces with `f` quasi-compact and quasi-separated.  Stacks
-08IR asserts that the base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is an isomorphism for
-`E ∈ D_QCoh(𝒪_X)` when `X` and `Y'` are Tor independent over `Y`.
-
-This file carries the step of the source's proof that runs over an affine `Y'`: through the two
-factorizations of the Künneth map
-`Rf_*E ⊗^L Rg_*𝒪_{Y'} ⟶ R(f ∘ g')_*(L(g')^*E ⊗^L L(f')^*𝒪_{Y'})`, the four projection formulas
-of Stacks 08IN reduce the invertibility of `Rg_*` of the base change map at `E` to that of the
-base change map of the transposed square at `𝒪_{Y'}`, and `Rg_*` reflects isomorphisms of
-`D_QCoh(𝒪_{Y'})`.
-
-It also carries the two reductions of the source's proof: to affine `Y` and `Y'`, through the
-étale locality of the composite of Stacks 0DKH on both bases, and, over affine bases, to the
-comparison `Lf^* ⟶ f^*` at `g_*𝒪_{Y'}`, through the five-isomorphism argument and affine base
-change of modules for the transposed square at `𝒪_{Y'}`.
+be a cartesian square of algebraic spaces with `f` quasi-compact and quasi-separated. The base
+change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is an isomorphism for `E ∈ D_QCoh(𝒪_X)` when `X` and `Y'` are
+Tor independent over `Y` (Stacks 08IR).
 
 ## Main results
 
@@ -67,8 +51,6 @@ open DCAG.Cohomology.DerivedPushforward (derivedPushforward)
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -77,6 +59,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
 
+variable {f g f' g'} in
 /-- The base change `f'` of a quasi-compact quasi-separated morphism `f` is again so. -/
 private theorem isQuasiCompact_and_isQuasiSeparated_of_isPullback (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
@@ -99,65 +82,36 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_isIso_transpose (sq : IsPullback
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E) :
     IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E) := by
-  obtain ⟨hf'qc, hf'qs⟩ := isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS f g f' g' sq
-    hfqc hfqs
-  obtain ⟨hg'qc, hg'qs⟩ := isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS g f g' f'
-    sq.flip hgqc hgqs
+  obtain ⟨hf'qc, hf'qs⟩ := isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS sq hfqc hfqs
+  obtain ⟨hg'qc, hg'qs⟩ :=
+    isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS sq.flip hgqc hgqs
   let O' := structureDerived Y'
-  have hO' : QcohDerived B S hS Y' O' :=
-    qcohDerived_singleFunctor_structureModule (X := Y'.1) (hX := Y'.2)
-  let Rf := derivedModulePushforward B S hS f
-  let Rg := derivedModulePushforward B S hS g
-  let Lg := smallEtaleDerivedModulePullback B S hS g
-  let Lg' := smallEtaleDerivedModulePullback B S hS g'
-  let Lf' := smallEtaleDerivedModulePullback B S hS f'
-  have hRf : QcohDerived B S hS Y (Rf.obj E) :=
-    qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE
-  have hRg : QcohDerived B S hS Y (Rg.obj O') :=
-    qcohDerived_derivedModulePushforward_obj B S hS g hgqc hgqs O' hO'
-  have hLg' : QcohDerived B S hS X' (Lg'.obj E) :=
-    derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g' E hE
-  have hLf' : QcohDerived B S hS X' (Lf'.obj O') :=
-    derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f' O' hO'
+  have hO' := qcohDerived_singleFunctor_structureModule (X := Y'.1) (hX := Y'.2)
+  have hRf := qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE
+  have hLg' := derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g' E hE
   have key := DCAG.CategoryTheory.KunnethBaseChange.isIso_map_tensor_baseChange_of_isIso
     (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS g)
     (smallEtaleDerivedModuleAdjunction B S hS f') (smallEtaleDerivedModuleAdjunction B S hS g')
     (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
     (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y'))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X'))
+    _ _ _ _
     (smallEtaleDerivedPullbackTensorIso f).hom (smallEtaleDerivedPullbackTensorIso f').hom
     (smallEtaleDerivedPullbackTensorIso g).hom (smallEtaleDerivedPullbackTensorIso g').hom E O'
     (tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso f g f' g' sq.w _ _)
-    (isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs E hE _ hRg) hT
-    (isIso_smallEtaleProjectionFormulaMapSnd B S hS g' hg'qc hg'qs E hE _ hLf')
+    (isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs E hE _
+      (qcohDerived_derivedModulePushforward_obj B S hS g hgqc hgqs O' hO')) hT
+    (isIso_smallEtaleProjectionFormulaMapSnd B S hS g' hg'qc hg'qs E hE _
+      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f' O' hO'))
     (isIso_smallEtaleProjectionFormulaMapSnd B S hS g hgqc hgqs _ hRf O' hO')
     (isIso_smallEtaleProjectionFormulaMap B S hS f' hf'qc hf'qs _ hLg' O' hO')
-  have hsrc : QcohDerived B S hS Y'
-      (((smallEtaleDerivedTensor B S hS Y').obj (Lg.obj (Rf.obj E))).obj O') :=
-    qcohDerived_smallEtaleDerivedTensor Y' _ _
-      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g _ hRf) hO'
-  have htgt : QcohDerived B S hS Y'
-      (((smallEtaleDerivedTensor B S hS Y').obj
-        ((derivedModulePushforward B S hS f').obj (Lg'.obj E))).obj O') :=
-    qcohDerived_smallEtaleDerivedTensor Y' _ _
-      (qcohDerived_derivedModulePushforward_obj B S hS f' hf'qc hf'qs _ hLg') hO'
-  have h₁ := isIso_of_isIso_derivedModulePushforward_map g hY' hsrc htgt _ key
-  have h₂ : IsIso (((smallEtaleDerivedTensor B S hS Y').flip.obj O').map
-      (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E)) := by
-    have e : (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y')).map
-        (DCAG.CategoryTheory.BaseChange.map (smallEtaleDerivedModuleAdjunction B S hS f)
-          (smallEtaleDerivedModuleAdjunction B S hS f')
-          (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
-          (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w) E ×ₘ 𝟙 O') =
-        ((smallEtaleDerivedTensor B S hS Y').flip.obj O').map
-          (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E) := by
-      simp [smallEtaleDerivedModuleBaseChangeMap]
-    rw [← e]
-    exact h₁
-  exact (NatIso.isIso_map_iff (smallEtaleDerivedTensorProduct B S hS Y').unitComplexNatIso _).1 h₂
+  exact DCAG.CategoryTheory.KunnethBaseChange.isIso_of_isIso_uncurry_map_prod_id
+    (smallEtaleDerivedTensor B S hS Y') O'
+    (smallEtaleDerivedTensorProduct B S hS Y').unitComplexNatIso _
+    (isIso_of_isIso_derivedModulePushforward_map g hY'
+      (qcohDerived_smallEtaleDerivedTensor Y' _ _
+        (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g _ hRf) hO')
+      (qcohDerived_smallEtaleDerivedTensor Y' _ _
+        (qcohDerived_derivedModulePushforward_obj B S hS f' hf'qc hf'qs _ hLg') hO') _ key)
 
 section Main
 
@@ -172,11 +126,9 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso (w : g' ≫ f = f' ≫ g)
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' w K K' φ) :=
   IsIso.comp_isIso
 
-/-- **Base change over affine bases, from a statement on `X`.**  For a cartesian square with
-`f` quasi-compact and quasi-separated and `Y`, `Y'` affine, the base change map is invertible at
-every `E ∈ D_QCoh(𝒪_X)` as soon as the comparison `Lf^*(g_*𝒪_{Y'}) ⟶ f^*(g_*𝒪_{Y'})` is: the
-base change map `f^*g_*𝒪_{Y'} ⟶ g'_*(f')^*𝒪_{Y'}` of modules of the transposed square is
-invertible by affine base change. -/
+/-- **Base change over affine bases, from a statement on `X`.** For a cartesian square with `f`
+quasi-compact and quasi-separated and `Y`, `Y'` affine, the base change map is invertible at every
+`E ∈ D_QCoh(𝒪_X)` as soon as the comparison `Lf^*(g_*𝒪_{Y'}) ⟶ f^*(g_*𝒪_{Y'})` is. -/
 theorem isIso_smallEtaleDerivedBaseChangeMap_of_isAffineSpace_of_isIso
     (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -231,7 +183,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_chartBaseChangeMap
         ((smallEtaleDerivedModulePullback B S hS (chartBaseChangeInclusion B S hS f V)).obj K))) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w K K' φ) :=
   isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts B S hS f g f' g' sq K K' φ
-    fun W V q hq hW hV => by
+    fun W V q hq hW hV ↦ by
       have h1 : IsIso ((smallEtaleDerivedModulePullbackCompIso B S hS
             (chartBaseChangeSquareMap B S hS f g f' g' sq.w W V q hq)
             (chartBaseChangeInclusion B S hS f V)).hom.app K) := inferInstance
@@ -260,10 +212,10 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent (sq : IsPullback 
     IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E) := by
   rw [← smallEtaleDerivedBaseChangeComp_id B S hS f g f' g' sq.w E]
   refine isIso_smallEtaleDerivedBaseChangeComp_of_isIso_chartBaseChangeMap B S hS sq E _ (𝟙 _)
-    fun W V q hq hW hV => ?_
+    fun W V q hq hW hV ↦ ?_
   have sqV := isPullback_chartBaseChangeInclusion B S hS f V
   have sqc := isPullback_chartBaseChangeSquareMap B S hS f g f' g' sq W V q hq
-  obtain ⟨hqc, hqs⟩ := isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS f _ _ _ sqV hfqc
+  obtain ⟨hqc, hqs⟩ := isQuasiCompact_and_isQuasiSeparated_of_isPullback B S hS sqV hfqc
     hfqs
   have hT₀ := torIndependent_comp_of_isEtale_source B S hS f.hom g.hom
     (isEtale_chartBaseChangeInclusion B S hS f V) (isEtale_chartToSpace B S hS Y' W) hTor
@@ -274,7 +226,7 @@ theorem isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent (sq : IsPullback 
     have e₁ := (AlgebraicSpaces.isPullback_hom B S hS sqV).w
     have e₂ : (chartSpaceMapOver B S hS q).hom ≫ (chartToSpace B S hS Y V).hom =
         (chartToSpace B S hS Y' W).hom ≫ g.hom :=
-      congrArg (fun k => k.hom) (chartSpaceMapOver_comp_chartToSpace B S hS g q hq)
+      congrArg (fun k ↦ k.hom) (chartSpaceMapOver_comp_chartToSpace B S hS g q hq)
     exact e₂.symm ▸ e₁ ▸ hT₀
   exact isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent_of_isAffineSpace B S hS sqc
     hqc hqs (isAffineSpace_chartSpace B S hS Y V hV) (isAffineSpace_chartSpace B S hS Y' W hW)

@@ -2,39 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackHomComplexStrictlyPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
-
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackHomComplexRetract
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComplexCoherence
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackComplexMap
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackHomComplexRetract
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackModelAbstract
-public import Preliminaries.DerivedCategories.Shift.TensorRightOfShiftedUnit
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
+public import Preliminaries.DerivedCategories.Shift.TensorRightOfShiftedUnit
 
 /-!
-# The cochain-level comparison of Hom complexes at a strictly perfect source
+# The comparison of pullback and internal Hom complexes for bounded complexes
 
-Let `h : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  The cochain-level comparison
-
-`h^*𝓗om^•_{𝒪_Y}(E, F) ⟶ 𝓗om^•_{𝒪_X}(h^*E, h^*F)`,
-
-`DCAG.Cohomology.DerivedInternalHomPullback.pullbackHomComplexMap`, is an isomorphism of
-complexes whenever `E` has finitely many nonzero terms, each of them a direct summand of a finite
-free `𝒪_Y`-module, for every complex `F`.
+Let `h : X ⟶ Y` be a morphism of ringed spaces. Let `E` be a bounded complex whose terms are direct
+summands of finite free `O_Y`-modules. Then `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an
+isomorphism of complexes for every `F`. This holds for the shifts of `O_Y`, for direct summands of
+finite sums of them, and by induction on the length of `E`.
 
 ## Main results
 
-All names below are in the namespace `DCAG.Cohomology.DerivedInternalHomPullback`.
-
-* `isIso_pullbackHomComplexMap_shiftedUnit`: the comparison is an isomorphism at every shift of
-  the structure sheaf placed in degree zero.
-* `isIso_pullbackHomComplexMap_of_degreewiseSplit`: two out of three along a degreewise split
-  short complex of sources.
-* `isIso_pullbackHomComplexMap_of_isFiniteFreeSummand`: the comparison is an isomorphism at a
-  bounded complex of direct summands of finite free modules.
+* `DCAG.Cohomology.DerivedInternalHomPullback.isIso_pullbackHomComplexMap_of_degreewiseSplit`: the
+  statement on short exact sequences that split in each degree.
+* `DCAG.Cohomology.DerivedInternalHomPullback.isIso_pullbackHomComplexMap_of_isFiniteFreeSummand`:
+  the statement.
 -/
 
 @[expose] public noncomputable section
@@ -71,7 +64,7 @@ def rightUnitorNatIsoComplex :
   NatIso.ofComponents
     (fun W : CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ => ρ_ W)
-    (fun g => MonoidalCategory.rightUnitor_naturality g)
+    (fun g ↦ MonoidalCategory.rightUnitor_naturality g)
 
 /-- Tensoring on the right by a shift of the structure sheaf in degree zero is an equivalence. -/
 instance isEquivalence_tensorRightOf_shiftedUnitComplex (m : ℤ) :
@@ -111,51 +104,31 @@ instance isEquivalence_tensorRightOf_pullbackShiftedUnit (m : ℤ) :
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
     (pullbackShiftedUnitIso h m) inferInstance
 
-/-- **The cochain-level comparison is an isomorphism at every shift of the structure sheaf.** -/
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism if `E` is a shift
+of `O_Y`. -/
 theorem isIso_pullbackHomComplexMap_shiftedUnit (m : ℤ)
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     IsIso (pullbackHomComplexMap h ((𝟙_ (CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ))⟦m⟧) F) :=
   Transpose.isIso_homComparison_of_isEquivalence (pullbackComplex h)
     (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite Y))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y))
     (AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor
-      (AlgebraicGeometry.RingedSpace.ringedSite X))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X))
     (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf))
     (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf))
     (AlgebraicGeometry.RingedSite.curryHomEquivPair
-      (AlgebraicGeometry.RingedSpace.ringedSite Y))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y))
     (AlgebraicGeometry.RingedSite.curryHomEquivPair
-      (AlgebraicGeometry.RingedSpace.ringedSite X))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X))
     (pullbackTensorComplexNatIso h)
-    (fun _ target factor result sourceHom homMorphism =>
-      (AlgebraicGeometry.RingedSite.curryHomEquiv_naturality_source
-        (AlgebraicGeometry.RingedSpace.ringedSite Y) sourceHom factor result homMorphism).trans
-          (congrArg (fun morphism => morphism ≫
-            AlgebraicGeometry.RingedSite.curryHomEquivPair
-              (AlgebraicGeometry.RingedSpace.ringedSite Y) target factor result homMorphism)
-            (CategoryTheory.uncurry_map_mkHom_id
-              (Functor.map₂HomologicalComplexReg
-                (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
-                (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
-              sourceHom factor)).symm)
-    (fun _ target factor result sourceHom homMorphism =>
-      (AlgebraicGeometry.RingedSite.curryHomEquiv_naturality_source
-        (AlgebraicGeometry.RingedSpace.ringedSite X) sourceHom factor result homMorphism).trans
-          (congrArg (fun morphism => morphism ≫
-            AlgebraicGeometry.RingedSite.curryHomEquivPair
-              (AlgebraicGeometry.RingedSpace.ringedSite X) target factor result homMorphism)
-            (CategoryTheory.uncurry_map_mkHom_id
-              (Functor.map₂HomologicalComplexReg
-                (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
-                (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ))
-              sourceHom factor)).symm)
+    (curryHomEquivPair_naturality_source Y) (curryHomEquivPair_naturality_source X)
     ((𝟙_ (CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ))⟦m⟧) F
 
 end PullbackShiftedUnit
 
-/-! ### The dévissage along the stupid filtration -/
+/-! ### Bounded complexes -/
 
 section Devissage
 
@@ -169,9 +142,9 @@ theorem isIso_pullbackHomComplexMap_of_isZero
     IsIso (pullbackHomComplexMap h E F) :=
   ⟨⟨0, ((pullbackComplex h).map_isZero
       (AlgebraicGeometry.RingedSite.sheafHomComplex_isZero_of_isZero
-        (AlgebraicGeometry.RingedSpace.ringedSite Y) hE F)).eq_of_src _ _,
+        (AlgebraicGeometry.RingedSpace.toRingedSite Y) hE F)).eq_of_src _ _,
     (AlgebraicGeometry.RingedSite.sheafHomComplex_isZero_of_isZero
-      (AlgebraicGeometry.RingedSpace.ringedSite X) ((pullbackComplex h).map_isZero hE)
+      (AlgebraicGeometry.RingedSpace.toRingedSite X) ((pullbackComplex h).map_isZero hE)
         ((pullbackComplex h).obj F)).eq_of_src _ _⟩⟩
 
 /-- The comparison along a short complex of sources, as a morphism of short complexes from the
@@ -181,9 +154,9 @@ def pullbackHomShortComplexMap
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ))
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (AlgebraicGeometry.RingedSite.internalHomShortComplex
-        (AlgebraicGeometry.RingedSpace.ringedSite Y) S F).map (pullbackComplex h) ⟶
+        (AlgebraicGeometry.RingedSpace.toRingedSite Y) S F).map (pullbackComplex h) ⟶
       AlgebraicGeometry.RingedSite.internalHomShortComplex
-        (AlgebraicGeometry.RingedSpace.ringedSite X) (S.map (pullbackComplex h))
+        (AlgebraicGeometry.RingedSpace.toRingedSite X) (S.map (pullbackComplex h))
         ((pullbackComplex h).obj F) where
   τ₁ := pullbackHomComplexMap h S.X₃ F
   τ₂ := pullbackHomComplexMap h S.X₂ F
@@ -191,9 +164,9 @@ def pullbackHomShortComplexMap
   comm₁₂ := (pullbackHomComplexMap_naturality_source h S.g F).symm
   comm₂₃ := (pullbackHomComplexMap_naturality_source h S.f F).symm
 
-/-- **Two out of three for a degreewise split short complex of sources.** If `S` is split in each
-degree and the comparison is an isomorphism at `S.X₁` and `S.X₃`, it is an isomorphism at
-`S.X₂`. -/
+/-- Let `S` be a short complex of complexes that is split in each degree. If
+`h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism for `S.X₁` and `S.X₃`, then it is
+one for `S.X₂`. -/
 theorem isIso_pullbackHomComplexMap_of_degreewiseSplit
     (S : ShortComplex (CochainComplex
       (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ))
@@ -202,19 +175,19 @@ theorem isIso_pullbackHomComplexMap_of_degreewiseSplit
     (h₁ : IsIso (pullbackHomComplexMap h S.X₁ F)) (h₃ : IsIso (pullbackHomComplexMap h S.X₃ F)) :
     IsIso (pullbackHomComplexMap h S.X₂ F) := by
   have hS₁ : ((AlgebraicGeometry.RingedSite.internalHomShortComplex
-      (AlgebraicGeometry.RingedSpace.ringedSite Y) S F).map (pullbackComplex h)).ShortExact :=
-    HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n =>
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y) S F).map (pullbackComplex h)).ShortExact :=
+    HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n ↦
       ((AlgebraicGeometry.RingedSite.internalHomTermwiseSplitting
-        (AlgebraicGeometry.RingedSpace.ringedSite Y) S F σ n).map
+        (AlgebraicGeometry.RingedSpace.toRingedSite Y) S F σ n).map
           (DCAG.KFlat.modulePullback h)).shortExact)
   have hS₂ : (AlgebraicGeometry.RingedSite.internalHomShortComplex
-      (AlgebraicGeometry.RingedSpace.ringedSite X) (S.map (pullbackComplex h))
+      (AlgebraicGeometry.RingedSpace.toRingedSite X) (S.map (pullbackComplex h))
         ((pullbackComplex h).obj F)).ShortExact :=
-    HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n =>
+    HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n ↦
       (AlgebraicGeometry.RingedSite.internalHomTermwiseSplitting
-        (AlgebraicGeometry.RingedSpace.ringedSite X) (S.map (pullbackComplex h))
+        (AlgebraicGeometry.RingedSpace.toRingedSite X) (S.map (pullbackComplex h))
           ((pullbackComplex h).obj F)
-          (fun p => (σ p).map (DCAG.KFlat.modulePullback h)) n).shortExact)
+          (fun p ↦ (σ p).map (DCAG.KFlat.modulePullback h)) n).shortExact)
   have : IsIso (pullbackHomShortComplexMap h S F).τ₁ := h₃
   have : IsIso (pullbackHomShortComplexMap h S F).τ₃ := h₁
   exact ShortComplex.isIso₂_of_shortExact_of_isIso₁₃ (pullbackHomShortComplexMap h S F) hS₁ hS₂
@@ -230,28 +203,30 @@ local instance hasFiniteBiproducts_modules (Z : RingedSpace.{u, u}) :
     HasFiniteBiproducts (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 
-/-- **The comparison at the structure sheaf placed in an arbitrary degree.** -/
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism if `E` is `O_Y`
+placed in one degree. -/
 theorem isIso_pullbackHomComplexMap_single_unit (k : ℤ)
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     IsIso (pullbackHomComplexMap h
       ((HomologicalComplex.single (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)
         (ComplexShape.up ℤ) k).obj
           (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf
-            (AlgebraicGeometry.RingedSpace.ringedSite Y).O))) F) := by
+            (AlgebraicGeometry.RingedSpace.toRingedSite Y).O))) F) := by
   let e := ((CochainComplex.singleFunctors
     (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)).shiftIso (-k) k 0
       (by lia)).app (𝟙_ (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
   exact isIso_pullbackHomComplexMap_of_retract h F e.inv e.hom e.inv_hom_id
     (isIso_pullbackHomComplexMap_shiftedUnit h (-k) F)
 
-/-- **The comparison at a power of the structure sheaf placed in a single degree.** -/
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism if `E` is a finite
+free module placed in one degree. -/
 theorem isIso_pullbackHomComplexMap_single_unitPower (k : ℤ) (r : ℕ)
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     IsIso (pullbackHomComplexMap h
       ((HomologicalComplex.single (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)
         (ComplexShape.up ℤ) k).obj
           (AlgebraicGeometry.RingedSite.unitPower
-            (AlgebraicGeometry.RingedSpace.ringedSite Y) r)) F) := by
+            (AlgebraicGeometry.RingedSpace.toRingedSite Y) r)) F) := by
   let Sg := HomologicalComplex.single
     (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) (ComplexShape.up ℤ) k
   induction r with
@@ -259,20 +234,21 @@ theorem isIso_pullbackHomComplexMap_single_unitPower (k : ℤ) (r : ℕ)
     exact isIso_pullbackHomComplexMap_of_isZero h (Sg.map_isZero (isZero_zero _)) F
   | succ r ih =>
     let T := (AlgebraicGeometry.RingedSite.unitPowerShortComplex
-      (AlgebraicGeometry.RingedSpace.ringedSite Y) r).map Sg
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y) r).map Sg
     have hT (p : ℤ) : (T.map (HomologicalComplex.eval _ _ p)).Splitting :=
       ((ShortComplex.Splitting.ofHasBinaryBiproduct
-        (AlgebraicGeometry.RingedSite.unitPower (AlgebraicGeometry.RingedSpace.ringedSite Y) r)
+        (AlgebraicGeometry.RingedSite.unitPower (AlgebraicGeometry.RingedSpace.toRingedSite Y) r)
         (SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf
-          (AlgebraicGeometry.RingedSpace.ringedSite Y).O))).map Sg).map _
+          (AlgebraicGeometry.RingedSpace.toRingedSite Y).O))).map Sg).map _
     exact isIso_pullbackHomComplexMap_of_degreewiseSplit h T hT F ih
       (isIso_pullbackHomComplexMap_single_unit h k F)
 
-/-- **The comparison at a direct summand of a finite free module placed in a single degree.** -/
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism if `E` is a direct
+summand of a finite free `O_Y`-module, placed in one degree. -/
 theorem isIso_pullbackHomComplexMap_single_of_isFiniteFreeSummand (k : ℤ)
     {A : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y}
     (hA : AlgebraicGeometry.RingedSite.IsFiniteFreeSummand
-      (AlgebraicGeometry.RingedSpace.ringedSite Y) A)
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y) A)
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     IsIso (pullbackHomComplexMap h
       ((HomologicalComplex.single (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)
@@ -283,67 +259,67 @@ theorem isIso_pullbackHomComplexMap_single_of_isFiniteFreeSummand (k : ℤ)
   exact isIso_pullbackHomComplexMap_of_retract h F ρ'.i ρ'.r ρ'.retract
     (isIso_pullbackHomComplexMap_single_unitPower h k r F)
 
-/-- **The bounded case.** If `E` vanishes outside the window `[a, a + r)` and each of its terms
-is a direct summand of a finite free `𝒪_Y`-module, the cochain-level comparison is an
-isomorphism. -/
+open AlgebraicGeometry.RingedSite in
+/-- Let `E` be a complex that is zero in degree `a - 1`. The projection of `E` to its term in degree
+`a` and its kernel form a sequence that is split in each degree. -/
+private def bottomProjectionSplitting
+    (E : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) (a : ℤ)
+    (ha : IsZero (E.X (a - 1))) (i : ℤ) :
+    ((ShortComplex.mk (kernel.ι (CochainComplex.bottomProjection E a ha))
+      (CochainComplex.bottomProjection E a ha)
+      (kernel.condition _)).map (HomologicalComplex.eval _ _ i)).Splitting :=
+  if hi : i = a then by
+    subst i
+    exact ShortComplex.Splitting.ofIsZeroOfIsIso _
+      (CochainComplex.isZero_kernel_bottomProjection_X_self E a ha)
+      (CochainComplex.isIso_bottomProjection_f_self E a ha)
+  else ShortComplex.Splitting.ofIsIsoOfIsZero _
+    (CochainComplex.isIso_kernel_ι_bottomProjection_f E a ha i hi)
+    (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) a (E.X a) i hi)
+
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism if `E` is zero
+outside `[a, a + r)` and each of its terms is a direct summand of a finite free `O_Y`-module. -/
 theorem isIso_pullbackHomComplexMap_of_bounded (r : ℕ) (a : ℤ)
     (E : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hlo : ∀ i, i < a → IsZero (E.X i)) (hhi : ∀ i, a + r ≤ i → IsZero (E.X i))
     (hterm : ∀ i, AlgebraicGeometry.RingedSite.IsFiniteFreeSummand
-      (AlgebraicGeometry.RingedSpace.ringedSite Y) (E.X i))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y) (E.X i))
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     IsIso (pullbackHomComplexMap h E F) := by
   induction r generalizing a E with
   | zero =>
     refine isIso_pullbackHomComplexMap_of_isZero h
-      (AlgebraicGeometry.RingedSite.complex_isZero_of_terms E fun i => ?_) F
+      (AlgebraicGeometry.RingedSite.complex_isZero_of_terms E fun i ↦ ?_) F
     by_cases hi : i < a
     · exact hlo i hi
     · exact hhi i (by push_cast; lia)
   | succ r ih =>
     have ha : IsZero (E.X (a - 1)) := hlo (a - 1) (by lia)
-    set p := AlgebraicGeometry.RingedSite.bottomProjection E a ha
-    set K := kernel p
-    have hz : IsZero (K.X a) :=
-      AlgebraicGeometry.RingedSite.isZero_kernel_bottomProjection_X_self E a ha
-    have hKterm (i : ℤ) : AlgebraicGeometry.RingedSite.IsFiniteFreeSummand
-        (AlgebraicGeometry.RingedSpace.ringedSite Y) (K.X i) := by
-      by_cases hi : i = a
-      · subst i
-        exact AlgebraicGeometry.RingedSite.IsFiniteFreeSummand.of_isZero _ hz
-      · have := AlgebraicGeometry.RingedSite.isIso_kernel_ι_bottomProjection_f E a ha i hi
-        exact AlgebraicGeometry.RingedSite.IsFiniteFreeSummand.of_iso _
-          (asIso ((kernel.ι p).f i)) (hterm i)
-    have hKlo (i : ℤ) (hi : i < a + 1) : IsZero (K.X i) := by
-      by_cases hia : i = a
-      · subst i
-        exact hz
-      · have := AlgebraicGeometry.RingedSite.isIso_kernel_ι_bottomProjection_f E a ha i hia
-        exact IsZero.of_iso (hlo i (by lia)) (asIso ((kernel.ι p).f i))
-    have hKhi (i : ℤ) (hi : a + 1 + r ≤ i) : IsZero (K.X i) := by
-      have hia : i ≠ a := by lia
-      have := AlgebraicGeometry.RingedSite.isIso_kernel_ι_bottomProjection_f E a ha i hia
-      exact IsZero.of_iso (hhi i (by push_cast; lia)) (asIso ((kernel.ι p).f i))
-    let T := ShortComplex.mk (kernel.ι p) p (kernel.condition p)
-    refine isIso_pullbackHomComplexMap_of_degreewiseSplit h T (fun i => ?_) F
-      (ih (a + 1) K hKlo hKhi hKterm)
+    set p := CochainComplex.bottomProjection E a ha
+    have hz : IsZero ((kernel p).X a) :=
+      CochainComplex.isZero_kernel_bottomProjection_X_self E a ha
+    have e (i : ℤ) (hi : i ≠ a) : (kernel p).X i ≅ E.X i :=
+      have := CochainComplex.isIso_kernel_ι_bottomProjection_f E a ha i hi
+      asIso ((kernel.ι p).f i)
+    refine isIso_pullbackHomComplexMap_of_degreewiseSplit h
+      (ShortComplex.mk (kernel.ι p) p (kernel.condition p)) (bottomProjectionSplitting E a ha) F
+      (ih (a + 1) (kernel p) (fun i hi ↦ ?_) (fun i hi ↦ ?_) fun i ↦ ?_)
       (isIso_pullbackHomComplexMap_single_of_isFiniteFreeSummand h a (hterm a) F)
-    by_cases hi : i = a
-    · subst i
-      exact ShortComplex.Splitting.ofIsZeroOfIsIso _ hz
-        (AlgebraicGeometry.RingedSite.isIso_bottomProjection_f_self E a ha)
-    · exact ShortComplex.Splitting.ofIsIsoOfIsZero _
-        (AlgebraicGeometry.RingedSite.isIso_kernel_ι_bottomProjection_f E a ha i hi)
-        (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) a (E.X a) i hi)
+    · obtain rfl | hia := eq_or_ne i a
+      · exact hz
+      · exact (hlo i (by lia)).of_iso (e i hia)
+    · exact (hhi i (by push_cast; lia)).of_iso (e i (by lia))
+    · obtain rfl | hia := eq_or_ne i a
+      · exact AlgebraicGeometry.RingedSite.IsFiniteFreeSummand.of_isZero _ hz
+      · exact AlgebraicGeometry.RingedSite.IsFiniteFreeSummand.of_iso _ (e i hia) (hterm i)
 
-/-- **The cochain-level comparison is an isomorphism at a strictly perfect source.**  If `E` has
-finitely many nonzero terms, each of them a direct summand of a finite free `𝒪_Y`-module, then
-`h^*𝓗om^•(E, F) ⟶ 𝓗om^•(h^*E, h^*F)` is an isomorphism of complexes, for every complex `F`. -/
+/-- The morphism `h^* SheafHom(E, F) ⟶ SheafHom(h^* E, h^* F)` is an isomorphism if `E` is bounded
+and each of its terms is a direct summand of a finite free `O_Y`-module. -/
 theorem isIso_pullbackHomComplexMap_of_isFiniteFreeSummand
     (E : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hbdd : {i : ℤ | ¬ IsZero (E.X i)}.Finite)
     (hterm : ∀ i, AlgebraicGeometry.RingedSite.IsFiniteFreeSummand
-      (AlgebraicGeometry.RingedSpace.ringedSite Y) (E.X i))
+      (AlgebraicGeometry.RingedSpace.toRingedSite Y) (E.X i))
     (F : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     IsIso (pullbackHomComplexMap h E F) := by
   obtain ⟨a, ha⟩ := hbdd.bddBelow

@@ -5,40 +5,79 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Limits.ConeCategory
+public import Mathlib.CategoryTheory.Limits.Elements
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.CategoryTheory.Limits.Shapes.WideEqualizers
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.AdicCompletion.Functoriality
+public import Mathlib.RingTheory.Ideal.NatInt
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
+public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedPolynomial
+public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.Existence
 public import Preliminaries.DifferentialGradedAlgebra.CohomologicalRegrading
 public import Preliminaries.DifferentialGradedAlgebra.LeftSemiFreeTensor
 public import Preliminaries.DividedPowerAlgebra.TateResolution.DegreeZero
 
 /-!
-# Tensor products with bounded below complexes of free modules
+# Tensor products with complexes of free modules
 
-A complex of modules over a commutative ring $Q$, zero in negative degrees and given by the
-homogeneous submodules of its total module, is a differential graded module over $Q$, regarded as a
-differential graded algebra in degree $0$.  A complex $P$ of free modules is a semi-free one, so
-that [Avr98, Proposition 1.3.2] applies: if $\theta : M \to N$ is a quasi-isomorphism, then so is
-$\theta \otimes_Q P$.  This file proves it in the coordinates given by a homogeneous basis of $P$;
-`GradedComplexTensor` states it for the tensor products.
+Let $P$ be a complex of free modules over a commutative ring $Q$, zero in negative degrees. If
+$\theta : M \to N$ is a quasi-isomorphism of complexes, then so is $\theta \otimes_Q P$. This is
+[Avr98, Proposition 1.3.2] for $Q$ in degree $0$. It is stated here in the coordinates of a
+homogeneous basis of $P$, and in `GradedComplexTensor` for the tensor products.
 
 ## Main definitions
 
-In the namespace `DifferentialGraded`:
-
-* `IsGradedComplex`: a module with homogeneous submodules and a differential is a complex.
-* `IsGradeQuasiIso`: a linear map between two such complexes is a quasi-isomorphism.
-* `gradeSign`: the map $m \mapsto (-1)^{|m|} m$.
-* `rightComplexModule`, `leftComplexModule`: a complex as a differential graded module over $Q$.
-* `complexCoordsGrade`, `complexCoordsD`: the degrees and the differential of $M \otimes_Q P$ in
-  coordinates.
+* `DifferentialGraded.IsGradedComplex`: a module with homogeneous submodules and a differential is a
+  complex
+* `DifferentialGraded.IsGradeQuasiIso`: a linear map of such complexes is a quasi-isomorphism
+* `DifferentialGraded.gradeSign`: the map $m \mapsto (-1)^{|m|} m$
+* `DifferentialGraded.complexCoordsGrade`, `DifferentialGraded.complexCoordsD`: the degrees and the
+  differential of $M \otimes_Q P$ in coordinates
 
 ## Main results
 
-* `DifferentialGraded.IsGradeQuasiIso.mapRange_complexCoords`: [Avr98, Proposition 1.3.2] for a
-  complex of free modules over a ring, in coordinates.
+* `DifferentialGraded.IsGradeQuasiIso.mapRange_complexCoords`: [Avr98, Proposition 1.3.2] over a
+  ring, in coordinates
 
 ## Implementation notes
 
-`DifferentialGradedModule` takes the ground ring, the algebra and the module in one universe for the
-tensor product; the complexes are therefore moved to a common universe with `ULift`.
+The tensor product of `DifferentialGradedModule` takes the ring, the algebra and the module in one
+universe; the complexes are moved to a common universe with `ULift`.
 
 ## References
 
@@ -57,14 +96,12 @@ open DirectSum
 
 namespace DifferentialGraded
 
-/-! ### Complexes given by homogeneous submodules -/
-
 section Complexes
 
 variable {Q : Type u} [CommRing Q] {M : Type v} [AddCommGroup M] [Module Q M]
   {N : Type v'} [AddCommGroup N] [Module Q N]
 
-/-- A module with homogeneous pieces $M_n$, $n\ge0$, and an endomorphism `d` is a **complex** if
+/-- A module with homogeneous submodules $M_n$, $n\ge0$, and an endomorphism `d` is a complex if
 $d(M_{n+1})\subseteq M_n$, $d(M_0)=0$ and $d^2=0$. -/
 structure IsGradedComplex (ℳ : ℕ → Submodule Q M) (dM : M →ₗ[Q] M) : Prop where
   /-- The differential has degree $-1$. -/
@@ -74,10 +111,8 @@ structure IsGradedComplex (ℳ : ℕ → Submodule Q M) (dM : M →ₗ[Q] M) : P
   /-- The square of the differential is zero. -/
   map_map (m : M) : dM (dM m) = 0
 
-/-- A linear map between modules with homogeneous pieces and differentials is a
-**quasi-isomorphism**: it preserves the degrees, commutes with the differentials, and induces
-bijections on the homology in every degree. For ring homomorphisms this is
-`DividedPowers.TateResolution.IsQuasiIso`. -/
+/-- A linear map between complexes given by homogeneous submodules is a quasi-isomorphism if it
+preserves degrees, commutes with the differentials and induces bijections on the homology. -/
 structure IsGradeQuasiIso (ℳ : ℕ → Submodule Q M) (dM : M →ₗ[Q] M) (𝒩 : ℕ → Submodule Q N)
     (dN : N →ₗ[Q] N) (θ : M →ₗ[Q] N) : Prop where
   /-- The map preserves the degrees. -/
@@ -91,9 +126,9 @@ structure IsGradeQuasiIso (ℳ : ℕ → Submodule Q M) (dM : M →ₗ[Q] M) (�
   exists_map_add_differential (n : ℕ) (y : N) (hy : y ∈ 𝒩 n) (hdy : dN y = 0) :
     ∃ m ∈ ℳ n, dM m = 0 ∧ ∃ y' ∈ 𝒩 (n + 1), dN y' = y - θ m
 
-/-- A map of complexes of submodules in degrees `≥ 0` is a quasi-isomorphism if it is identified, by
-additive bijections, with a map satisfying the conditions of
-`CochainComplex.quasiIso_ofEndomorphismMap_iff` in the opposite degrees. -/
+/-- A map of complexes in degrees `≥ 0` is a quasi-isomorphism if additive bijections identify it
+with a map that satisfies the conditions of `CochainComplex.quasiIso_ofEndomorphismMap_iff` in the
+opposite degrees. -/
 private theorem isGradeQuasiIso_of_addEquiv {ℳ : ℕ → Submodule Q M} {dM : M →ₗ[Q] M}
     {𝒩 : ℕ → Submodule Q N} {dN : N →ₗ[Q] N} {θ : M →ₗ[Q] N} {W W' : Type*} [AddCommGroup W]
     [AddCommGroup W'] (L : M ≃+ W) (L' : N ≃+ W') {S T : Type*} [SetLike S W] [SetLike T W']
@@ -146,8 +181,6 @@ theorem gradeSign_involutive : Function.Involutive (gradeSign ℳ) := fun m ↦ 
       neg_one_mul, neg_neg, one_pow, one_smul]
 
 end Complexes
-
-/-! ### Regrading in a larger universe -/
 
 section Lift
 
@@ -219,8 +252,6 @@ noncomputable instance instDecompositionLiftGrade : Decomposition (liftGrade.{u,
         exact liftDecompose_of_mem ℳ (mem_liftGrade_neg.1 x.2))
 
 end Lift
-
-/-! ### Complexes as differential graded modules -/
 
 section Module
 
@@ -340,8 +371,6 @@ noncomputable def leftComplexModule {P : Type w} [AddCommGroup P] [Module Q P]
 
 end Module
 
-/-! ### Tensor products with a complex of free modules in coordinates -/
-
 section Coordinates
 
 variable {Q : Type u} [CommRing Q] {Λ : Type x} {P : Type w} [AddCommGroup P] [Module Q P]
@@ -430,8 +459,6 @@ theorem liftBasis_apply (l : ULift.{t} Λ) : liftBasis b l = ULift.up (b l.down)
   split_ifs <;> rfl
 
 end Coordinates
-
-/-! ### Proposition 1.3.2 over a ring -/
 
 section QuasiIso
 
@@ -564,9 +591,9 @@ theorem liftCoords_complexCoordsD (c : Λ →₀ M) :
       rcases Nat.even_or_odd i with hi | hi <;> simp [hi.neg_one_pow]
 
 include hℳ h𝒩 h𝒢 in
-/-- **Proposition 1.3.2** of [Avr98] over a ring, in coordinates: if $P$ is a complex with a basis
-of homogeneous elements and $\theta : M \to N$ is a quasi-isomorphism of complexes, then
-$\theta \otimes_Q P$ is a quasi-isomorphism. -/
+/-- If $P$ is a complex with a basis of homogeneous elements and $\theta : M \to N$ a
+quasi-isomorphism of complexes, then $\theta \otimes_Q P$, in coordinates, is a quasi-isomorphism
+[Avr98, Proposition 1.3.2]. -/
 theorem IsGradeQuasiIso.mapRange_complexCoords (hb : ∀ l, b l ∈ 𝒢 (deg l)) {θ : M →ₗ[Q] N}
     (hθ : IsGradeQuasiIso ℳ dM 𝒩 dN θ) :
     IsGradeQuasiIso (complexCoordsGrade deg ℳ) (complexCoordsD b dP ℳ dM)

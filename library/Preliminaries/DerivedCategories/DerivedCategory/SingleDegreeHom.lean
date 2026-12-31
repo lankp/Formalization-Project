@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/SingleDegreeHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,10 +15,12 @@ public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
-# Cohomology computes the morphisms between objects in a single degree
+# Morphisms between objects with cohomology in one degree
 
-For objects of `D(𝒜)` concentrated in the degree `a`, the functor `H^a` is a bijection on
-morphisms, so such a system of objects is naturally the `singleFunctor` of its cohomology there.
+## Main results
+
+* `DerivedCategory.bijective_homologyFunctor_map`: for objects `Y`, `Z` of the derived category with
+  cohomology only in degree `a`, the map `Hom(Y, Z) → Hom(H^a(Y), H^a(Z))` is a bijection.
 -/
 
 @[expose] public section
@@ -31,29 +34,26 @@ namespace DerivedCategory
 
 variable {𝒜 : Type u'} [Category.{v'} 𝒜] [Abelian 𝒜] [HasDerivedCategory.{w} 𝒜]
 
-/-- Bijectivity of `F` on a `Hom` group is invariant under isomorphisms of the two objects. -/
-public theorem bijective_map_of_iso {C : Type u} [Category.{v} C] {D : Type u'}
+/-- If a functor `F` is bijective on the morphisms `Y' ⟶ Z'`, then it is bijective on the morphisms
+`Y ⟶ Z` for `Y ≅ Y'` and `Z ≅ Z'`. -/
+theorem bijective_map_of_iso {C : Type u} [Category.{v} C] {D : Type u'}
     [Category.{v'} D] (F : C ⥤ D) {Y Y' Z Z' : C} (eY : Y ≅ Y') (eZ : Z ≅ Z')
-    (h : Function.Bijective (fun f : Y' ⟶ Z' => F.map f)) :
-    Function.Bijective (fun f : Y ⟶ Z => F.map f) := by
-  refine ⟨fun f₁ f₂ hf => ?_, fun m => ?_⟩
-  · have h' : F.map (eY.inv ≫ f₁ ≫ eZ.hom) = F.map (eY.inv ≫ f₂ ≫ eZ.hom) := by
-      simp only [Functor.map_comp]
-      rw [show F.map f₁ = F.map f₂ from hf]
-    have h'' := h.injective h'
-    exact (cancel_mono eZ.hom).mp ((cancel_epi eY.inv).mp h'')
-  · obtain ⟨f, hf⟩ := h.surjective (F.map eY.inv ≫ m ≫ F.map eZ.hom)
-    dsimp only at hf
-    refine ⟨eY.hom ≫ f ≫ eZ.inv, ?_⟩
-    dsimp only
-    rw [Functor.map_comp, Functor.map_comp, hf]
-    simp [← Functor.map_comp]
+    (h : Function.Bijective (fun f : Y' ⟶ Z' ↦ F.map f)) :
+    Function.Bijective (fun f : Y ⟶ Z ↦ F.map f) := by
+  have h' : (fun f : Y ⟶ Z ↦ F.map f) = (Iso.homCongr (F.mapIso eY) (F.mapIso eZ)).symm ∘
+      (fun f : Y' ⟶ Z' ↦ F.map f) ∘ Iso.homCongr eY eZ := by
+    ext f
+    simp only [Function.comp_apply, Iso.homCongr_apply, Iso.homCongr_symm, Iso.symm_hom,
+      Iso.symm_inv, Functor.mapIso_hom, Functor.mapIso_inv, ← F.map_comp, Category.assoc,
+      Iso.hom_inv_id, Iso.hom_inv_id_assoc, Category.comp_id]
+  rw [h']
+  exact (Equiv.bijective _).comp (h.comp (Equiv.bijective _))
 
-/-- `H^a` computes the morphisms between two objects concentrated in degree `a`. -/
-public theorem bijective_homologyFunctor_map (a : ℤ) (Y Z : DerivedCategory 𝒜)
+/-- For objects `Y`, `Z` with cohomology only in degree `a`, the map `Hom(Y, Z) → Hom(H^a(Y),
+H^a(Z))` is a bijection. -/
+theorem bijective_homologyFunctor_map (a : ℤ) (Y Z : DerivedCategory 𝒜)
     (hY : t.IsLE Y a) (hY' : t.IsGE Y a) (hZ : t.IsLE Z a) (hZ' : t.IsGE Z a) :
-    Function.Bijective (fun f : Y ⟶ Z => (homologyFunctor 𝒜 a).map f) := by
-  have := hY; have := hY'; have := hZ; have := hZ'
+    Function.Bijective (fun f : Y ⟶ Z ↦ (homologyFunctor 𝒜 a).map f) := by
   obtain ⟨Y₀, ⟨eY⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE Y a
   obtain ⟨Z₀, ⟨eZ⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE Z a
   refine bijective_map_of_iso _ eY eZ ?_
@@ -63,7 +63,7 @@ public theorem bijective_homologyFunctor_map (a : ℤ) (Y Z : DerivedCategory �
     intro P Q g
     rw [← Category.assoc]
     exact (Iso.eq_comp_inv (ε.app Q)).2 (ε.hom.naturality g)
-  refine ⟨fun f g hfg => ?_, fun m => ?_⟩
+  refine ⟨fun f g hfg ↦ ?_, fun m ↦ ?_⟩
   · obtain ⟨f', rfl⟩ := (singleFunctor 𝒜 a).map_surjective f
     obtain ⟨g', rfl⟩ := (singleFunctor 𝒜 a).map_surjective g
     simp only [key] at hfg

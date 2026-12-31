@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/LocallySmallTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -13,31 +14,27 @@ public import Preliminaries.DerivedCategories.ShrinkHomsTriangulated
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Compactly generated triangulated categories which are only locally small
+# Compactly generated triangulated categories that are locally small
 
-Several results about compactly generated triangulated categories are stated for a category
-whose morphisms live in `Type w` and which has coproducts indexed by `Type w`. A derived category
-of the standard model has morphisms one universe up, yet it is `LocallySmall.{w}` and has
-`Type w`-indexed coproducts. This file transports three such results to that setting along the
-triangulated equivalence with a model with small morphisms,
-`CategoryTheory.Pretriangulated.exists_triangulatedEquivalence_of_locallySmall`.
+Let `T` be a triangulated category that is locally small in `w` and has coproducts indexed by
+`Type w`. It is equivalent to a triangulated category with morphisms in `Type w`, by
+`CategoryTheory.Pretriangulated.exists_triangulatedEquivalence_of_locallySmall`. This file
+transports results on compactly generated categories along the equivalence.
 
 ## Main results
 
-* `CategoryTheory.Pretriangulated.exists_isCompactObject_iso_biprod_shift_of_locallySmall`:
-  lifting a compact object along a finite localization up to its sum with its shift
-  ([Stacks, Tag 08EK] in the form of Thomason–Trobaugh and Neeman).
-* `CategoryTheory.Pretriangulated.exists_distTriang_localizingClosure_rightOrthogonal`: every
-  object is an extension of an object right orthogonal to a set of compact objects by an object of
-  the localizing subcategory they generate.
-* `CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_of_compact_generator`:
-  Brown representability ([Stacks, Tag 0A8G]) with the right adjoint exhibited as exact, and
-  `CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_lift_of_compact_generator`,
-  its form for a functor restricted to triangulated full subcategories.
+* `CategoryTheory.Pretriangulated.exists_isCompactObject_iso_biprod_shift_of_locallySmall`: the sum
+  of a compact object of a localization with its shift lifts to a compact object.
+* `CategoryTheory.Pretriangulated.exists_distTriang_localizingClosure_rightOrthogonal`: every object
+  is an extension of an object right orthogonal to a family of compact objects by an object of the
+  localizing subcategory the family generates.
+* `CategoryTheory.Pretriangulated.exists_isTriangulated_rightAdjoint_of_compact_generator`: Brown
+  representability, with an exact right adjoint.
 
 ## References
 
 * [Stacks Project, Tag 08EK](https://stacks.math.columbia.edu/tag/08EK)
+* [Stacks Project, Tag 0A8D](https://stacks.math.columbia.edu/tag/0A8D)
 * [Stacks Project, Tag 0A8G](https://stacks.math.columbia.edu/tag/0A8G)
 -/
 
@@ -58,11 +55,10 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [Preadditive C] [Preadditive D] [HasShift C ℤ] [HasShift D ℤ]
   (e : C ≌ D) [e.functor.CommShift ℤ] [e.functor.Additive]
 
-/-- Right orthogonality to the shifts of a family transports along an equivalence commuting with
-the shift: an object right orthogonal to the shifts of the images `e K i` has its image under the
-inverse right orthogonal to the shifts of the `K i`. -/
+/-- Let `e` be an equivalence that commutes with the shift. If `X` is right orthogonal to the shifts
+of the objects `e(K i)`, then `e⁻¹(X)` is right orthogonal to the shifts of the objects `K i`. -/
 theorem rightOrthogonal_shiftClosure_ofObj_inverse {ι : Type*} (K : ι → C) (X : D)
-    (hX : ((ofObj fun i => e.functor.obj (K i)).shiftClosure ℤ).rightOrthogonal X) :
+    (hX : ((ofObj fun i ↦ e.functor.obj (K i)).shiftClosure ℤ).rightOrthogonal X) :
     ((ofObj K).shiftClosure ℤ).rightOrthogonal (e.inverse.obj X) := by
   rw [rightOrthogonal_shiftClosure_ofObj_iff] at hX ⊢
   intro i a f
@@ -74,13 +70,29 @@ theorem rightOrthogonal_shiftClosure_ofObj_inverse {ι : Type*} (K : ι → C) (
     simpa using h
   exact e.functor.map_injective (h'.trans (e.functor.map_zero _ _).symm)
 
-/-- A weak triangulated generating family transports along an equivalence commuting with the
-shift. -/
+/-- An equivalence that commutes with the shift maps a weakly generating family to a weakly
+generating family. -/
 theorem isWeakTriangulatedGenerator_ofObj_of_equivalence [HasZeroObject C] [HasZeroObject D]
     {ι : Type*} (K : ι → C) (hK : (ofObj K).IsWeakTriangulatedGenerator) :
-    (ofObj fun i => e.functor.obj (K i)).IsWeakTriangulatedGenerator := fun X hX =>
+    (ofObj fun i ↦ e.functor.obj (K i)).IsWeakTriangulatedGenerator := fun X hX ↦
   (Functor.map_isZero e.functor (hK _ (rightOrthogonal_shiftClosure_ofObj_inverse e K X hX))).of_iso
     (e.counitIso.app X).symm
+
+/-- Let `L ⊣ G` be an adjunction such that `G` is fully faithful and the objects without nonzero
+morphisms from the shifts of the objects `K i` are in the image of `G`. The same holds for the
+adjunction and the objects given by equivalences `e` and `e'` such that `e` commutes with the
+shift. -/
+theorem isIso_unit_app_of_equivalence {C' D' : Type*} [Category* C'] [Category* D'] {L : C ⥤ C'}
+    {G : C' ⥤ C} (adj : L ⊣ G) [G.Full] [G.Faithful] {ι : Type*} (K : ι → C)
+    (hloc : ∀ E : C, (∀ i (n : ℤ) (g : (K i)⟦n⟧ ⟶ E), g = 0) → IsIso (adj.unit.app E))
+    (e' : C' ≌ D') (E : D) (hE : ∀ i (n : ℤ) (g : (e.functor.obj (K i))⟦n⟧ ⟶ E), g = 0) :
+    IsIso ((e.symm.toAdjunction.comp (adj.comp e'.toAdjunction)).unit.app E) := by
+  have hE0 := rightOrthogonal_shiftClosure_ofObj_inverse e K E
+    ((rightOrthogonal_shiftClosure_ofObj_iff _ _).2 hE)
+  rw [rightOrthogonal_shiftClosure_ofObj_iff] at hE0
+  obtain ⟨Y, ⟨eY⟩⟩ := (adj.isIso_unit_app_iff_mem_essImage).1 (hloc _ hE0)
+  exact (Adjunction.isIso_unit_app_iff_mem_essImage _).2 ⟨e'.functor.obj Y,
+    ⟨e.functor.mapIso (G.mapIso (e'.unitIso.app Y).symm ≪≫ eY) ≪≫ e.counitIso.app E⟩⟩
 
 end Transport
 
@@ -93,17 +105,11 @@ variable {T : Type u} [Category.{v} T] [Preadditive T] [HasZeroObject T] [HasShi
   [∀ n : ℤ, (shiftFunctor T' n).Additive] [Pretriangulated T'] [IsTriangulated T']
   [LocallySmall.{w} T'] [HasCoproducts.{w} T']
 
-/-- **Lifting a compact object up to its sum with its shift, for locally small categories**
-([Stacks, Tag 08EK] in the form of Thomason–Trobaugh and Neeman). This is
-`CategoryTheory.Pretriangulated.exists_isCompactObject_iso_biprod_shift` for triangulated
-categories `T` and `T'` whose morphisms are only `w`-small and which have coproducts indexed by
-`Type w`, compactness and generation being tested against `Type w`-indexed coproducts. Let
-`L ⊣ G` with `L` exact, `G` fully faithful and commuting with direct sums, `T` compactly
-generated by a nonempty family `G₀`, and let the kernel of `L` be detected by compact objects
-`K i` killed by `L`. Then every compact object `P` of `T'` has `L c ≅ P ⊕ P[1]` for a compact `c`.
-
-The proof transports the statement to the models with small morphisms of
-`exists_triangulatedEquivalence_of_locallySmall`. -/
+/-- Let `L ⊣ G` be an adjunction of locally small triangulated categories with coproducts such that
+`L` is exact and `G` is fully faithful and preserves coproducts. Let the source of `L` have a weakly
+generating family of compact objects, and let `K i` be compact objects killed by `L` such that an
+object without nonzero morphisms from their shifts is in the image of `G`. Then for every compact
+object `P` of the target there is a compact object `c` with `L(c) ≅ P ⊞ P⟦1⟧`. -/
 theorem exists_isCompactObject_iso_biprod_shift_of_locallySmall
     {L : T ⥤ T'} {G : T' ⥤ T} (adj : L ⊣ G) [L.CommShift ℤ] [L.IsTriangulated]
     [IsIso adj.counit] [∀ J : Type w, PreservesColimitsOfShape (Discrete J) G]
@@ -119,38 +125,22 @@ theorem exists_isCompactObject_iso_biprod_shift_of_locallySmall
   obtain ⟨D', _, _, _, _, _, _, e', _, _, _, _, _, _, hD'⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T'
   have := hD' inferInstance
-  have : HasCoproducts.{w} D := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
-  have : HasCoproducts.{w} D' := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e'.inverse
-  let hGff := adj.fullyFaithfulROfIsIsoCounit
-  have : G.Full := hGff.full
-  have : G.Faithful := hGff.faithful
+  have : HasCoproducts.{w} D := fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence e.inverse
+  have : HasCoproducts.{w} D' := fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence e'.inverse
+  have : G.Full := adj.fullyFaithfulROfIsIsoCounit.full
+  have : G.Faithful := adj.fullyFaithfulROfIsIsoCounit.faithful
   let adjs : e.inverse ⋙ L ⋙ e'.functor ⊣ e'.inverse ⋙ G ⋙ e.functor :=
     e.symm.toAdjunction.comp (adj.comp e'.toAdjunction)
-  let Ks : ι → D := fun i => e.functor.obj (K i)
-  have hKs : ∀ i, IsCompactObject.{w} (Ks i) := fun i =>
-    (isCompactObject_iff_isCompactObject_obj e.functor (K i)).1 (hK i)
-  have hLKs : ∀ i, IsZero ((e.inverse ⋙ L ⋙ e'.functor).obj (Ks i)) := fun i =>
-    Functor.map_isZero e'.functor ((hLK i).of_iso (L.mapIso (e.unitIso.app (K i)).symm))
-  have hlocs : ∀ E : D, (∀ i (n : ℤ) (g : (Ks i)⟦n⟧ ⟶ E), g = 0) →
-      IsIso (adjs.unit.app E) := by
-    intro E hE
-    have hE0 := rightOrthogonal_shiftClosure_ofObj_inverse e K E
-      ((rightOrthogonal_shiftClosure_ofObj_iff _ _).2 hE)
-    rw [rightOrthogonal_shiftClosure_ofObj_iff] at hE0
-    have hu : IsIso (adj.unit.app (e.inverse.obj E)) := hloc _ hE0
-    obtain ⟨Y, ⟨eY⟩⟩ := (adj.isIso_unit_app_iff_mem_essImage).1 hu
-    refine (adjs.isIso_unit_app_iff_mem_essImage).2 ⟨e'.functor.obj Y, ⟨?_⟩⟩
-    exact e.functor.mapIso (G.mapIso (e'.unitIso.app Y).symm ≪≫ eY) ≪≫ e.counitIso.app E
-  let G₀s : ι₀ → D := fun j => e.functor.obj (G₀ j)
-  have hG₀sc : ∀ j, IsCompactObject.{w} (G₀s j) := fun j =>
-    (isCompactObject_iff_isCompactObject_obj e.functor (G₀ j)).1 (hG₀c j)
-  have hG₀s : (ofObj G₀s).IsWeakTriangulatedGenerator :=
-    isWeakTriangulatedGenerator_ofObj_of_equivalence e G₀ hG₀
-  have hPs : IsCompactObject.{w} (e'.functor.obj P) :=
-    (isCompactObject_iff_isCompactObject_obj e'.functor P).1 hP
   have : IsIso adjs.counit := inferInstance
-  obtain ⟨c, hc, ⟨ec⟩⟩ := exists_isCompactObject_iso_biprod_shift adjs Ks hKs hLKs hlocs G₀s
-    hG₀sc hG₀s (e'.functor.obj P) hPs
+  obtain ⟨c, hc, ⟨ec⟩⟩ := exists_isCompactObject_iso_biprod_shift adjs
+    (fun i ↦ e.functor.obj (K i))
+    (fun i ↦ (isCompactObject_iff_isCompactObject_obj e.functor (K i)).1 (hK i))
+    (fun i ↦ e'.functor.map_isZero ((hLK i).of_iso (L.mapIso (e.unitIso.app (K i)).symm)))
+    (isIso_unit_app_of_equivalence e adj K hloc e')
+    (fun j ↦ e.functor.obj (G₀ j))
+    (fun j ↦ (isCompactObject_iff_isCompactObject_obj e.functor (G₀ j)).1 (hG₀c j))
+    (isWeakTriangulatedGenerator_ofObj_of_equivalence e G₀ hG₀)
+    (e'.functor.obj P) ((isCompactObject_iff_isCompactObject_obj e'.functor P).1 hP)
   refine ⟨e.inverse.obj c, (isCompactObject_iff_isCompactObject_obj e.inverse c).1 hc, ⟨?_⟩⟩
   have := preservesBinaryBiproducts_of_preservesBiproducts e'.functor
   refine e'.fullyFaithfulFunctor.preimageIso (ec ≪≫ ?_)
@@ -166,8 +156,8 @@ variable {T : Type u} [Category.{v} T] [Preadditive T] [HasZeroObject T] [HasShi
   [LocallySmall.{w} T] [HasCoproducts.{w} T]
 
 omit [IsTriangulated T] [LocallySmall.{w} T] in
-/-- An exact equivalence which preserves `Type w`-indexed coproducts carries the localizing
-closure of a property to the localizing closure of its image. -/
+/-- An exact equivalence maps the localizing subcategory generated by a property into the one
+generated by the image of the property. -/
 theorem localizingClosure_obj_of_equivalence {D : Type u'} [Category.{v'} D] [Preadditive D]
     [HasZeroObject D] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
     (F : D ⥤ T) [F.IsEquivalence] [F.CommShift ℤ] [F.IsTriangulated]
@@ -184,14 +174,9 @@ theorem localizingClosure_obj_of_equivalence {D : Type u'} [Category.{v'} D] [Pr
   | of_colimitPresentation pres _ ih =>
     exact prop_of_isColimit _ (isColimitOfPreserves F pres.isColimit) ih
 
-/-- **The Bousfield triangle of a set of compact objects, for a locally small category.** Let
-`T` be a triangulated category which is `LocallySmall.{w}` and has `Type w`-indexed coproducts,
-and let `K : ι → T`, `ι : Type w`, be a family of compact objects. Every object `E` sits in a
-distinguished triangle `E' ⟶ E ⟶ E'' ⟶ E'[1]` with `E'` in the localizing subcategory generated
-by the `K i` and `E''` right orthogonal to every shift of every `K i`.
-
-This is `CategoryTheory.ObjectProperty.extensionProduct_localizingClosure_rightOrthogonal_eq_top`
-transported along the equivalence with a model with small morphisms. -/
+/-- Let `K i` be compact objects of a locally small triangulated category with coproducts. Every
+object `E` has a distinguished triangle `E' ⟶ E ⟶ E'' ⟶ E'⟦1⟧` such that `E'` lies in the localizing
+subcategory generated by the `K i` and `E''` is right orthogonal to their shifts. -/
 theorem exists_distTriang_localizingClosure_rightOrthogonal
     {ι : Type w} (K : ι → T) (hK : ∀ i, IsCompactObject.{w} (K i)) (E : T) :
     ∃ (E' E'' : T) (f : E' ⟶ E) (g : E ⟶ E'') (h : E'' ⟶ E'⟦(1 : ℤ)⟧),
@@ -200,37 +185,30 @@ theorem exists_distTriang_localizingClosure_rightOrthogonal
   obtain ⟨D, _, _, _, _, _, _, e, _, _, _, _, _, _, hD⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T
   have := hD inferInstance
-  have : HasCoproducts.{w} D := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
-  let Ks : ι → D := fun i => e.functor.obj (K i)
-  have : ∀ i, IsCompactObject.{w} (Ks i) := fun i =>
+  have : HasCoproducts.{w} D := fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence e.inverse
+  let Ks : ι → D := fun i ↦ e.functor.obj (K i)
+  have : ∀ i, IsCompactObject.{w} (Ks i) := fun i ↦
     (isCompactObject_iff_isCompactObject_obj e.functor (K i)).1 (hK i)
   have : ∀ (i : ι) (α : Type w),
       PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op (Ks i))) :=
-    fun i α => preservesCoproducts_preadditiveCoyoneda_of_isCompactObject (Ks i) α
-  have htop := extensionProduct_localizingClosure_rightOrthogonal_eq_top Ks
-  have hE : ((ofObj Ks).localizingClosure.{w}.extensionProduct
-      (ofObj Ks).localizingClosure.{w}.rightOrthogonal) (e.functor.obj E) := by
-    rw [htop]; trivial
-  obtain ⟨Y, Z, f, g, h, hT, hY, hZ⟩ := hE
+    fun i α ↦ preservesColimitsOfShape_discrete_of_isCompactObject (Ks i) α
+  obtain ⟨Y, Z, f, g, h, hT, hY, hZ⟩ :=
+    (extensionProduct_localizingClosure_rightOrthogonal_eq_top Ks).ge (e.functor.obj E) trivial
   have hT' : Triangle.mk (e.inverse.map f) (e.inverse.map g)
       (e.inverse.map h ≫ (e.inverse.commShiftIso (1 : ℤ)).hom.app Y) ∈ distTriang T :=
     e.inverse.map_distinguished _ hT
   refine ⟨e.inverse.obj Y, e.inverse.obj Z, e.inverse.map f ≫ e.unitIso.inv.app E,
     e.unitIso.hom.app E ≫ e.inverse.map g,
     e.inverse.map h ≫ (e.inverse.commShiftIso (1 : ℤ)).hom.app Y, ?_, ?_, ?_⟩
-  · refine isomorphic_distinguished _ hT' _ (Triangle.isoMk _ _ (Iso.refl _)
-      (e.unitIso.app E) (Iso.refl _) ?_ ?_ ?_)
-    · simp
-    · simp
-    · simp
+  · exact isomorphic_distinguished _ hT' _ (Triangle.isoMk _ _ (Iso.refl _)
+      (e.unitIso.app E) (Iso.refl _) (by simp) (by simp) (by simp))
   · have hle : (ofObj Ks).map e.inverse ≤ (ofObj K).localizingClosure.{w} := by
       rintro _ ⟨_, ⟨i⟩, ⟨eX⟩⟩
       exact prop_of_iso _ (e.unitIso.app (K i) ≪≫ eX)
         (le_localizingClosure (ofObj K) (K i) ⟨i⟩)
     exact localizingClosure_le hle _ (localizingClosure_obj_of_equivalence e.inverse _ hY)
-  · refine rightOrthogonal_shiftClosure_ofObj_inverse e K Z ?_
-    intro A φ hA
-    exact hZ φ (shiftClosure_le_localizingClosure _ _ hA)
+  · exact rightOrthogonal_shiftClosure_ofObj_inverse e K Z fun A φ hA ↦
+      hZ φ (shiftClosure_le_localizingClosure _ _ hA)
 
 end Bousfield
 
@@ -242,24 +220,9 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
   [Pretriangulated C] [Pretriangulated D]
 
-/-- **An exact left adjoint has an exact right adjoint** ([Stacks, Tag 0A8D]): the right adjoint
-of an exact functor of pretriangulated categories carries a shift structure for which the
-adjunction is triangulated. No universe constraint relates the two categories. -/
-@[sga "4 XVII 2.2.13.1" "Triangulated case", sga "4½ Etat_0 2.6.7" "more general"]
-theorem exists_isTriangulated_rightAdjoint_of_isLeftAdjoint (F : C ⥤ D) [F.CommShift ℤ]
-    [F.IsTriangulated] [F.IsLeftAdjoint] :
-    ∃ (G : D ⥤ C) (adj : F ⊣ G) (_ : G.CommShift ℤ), adj.IsTriangulated := by
-  let adj : F ⊣ F.rightAdjoint := Adjunction.ofIsLeftAdjoint F
-  let := adj.rightAdjointCommShift ℤ
-  have := adj.commShift_of_leftAdjoint ℤ
-  exact ⟨F.rightAdjoint, adj, inferInstance, Adjunction.IsTriangulated.mk' adj⟩
-
-/-- **Brown representability with an exact right adjoint, for locally small categories**
-([Stacks, Tag 0A8G]). Let `C` be a triangulated category which is `LocallySmall.{w}`, has
-`Type w`-indexed coproducts and has a compact object which is a weak triangulated generator,
-and let `F : C ⥤ D` be an exact functor into a locally small pretriangulated category which
-preserves `Type w`-indexed coproducts. Then `F` has a right adjoint `G`, and `G` carries a shift
-structure for which the adjunction `F ⊣ G` is triangulated. -/
+/-- Let `C` be a triangulated category and `D` a pretriangulated category, both locally small in
+`w`, such that `C` has coproducts indexed by `Type w` and a compact weak generator. Then an exact
+functor `C ⥤ D` that preserves coproducts has an exact right adjoint. -/
 @[sga "4 XVII 2.2.13.1" "Triangulated case"]
 theorem exists_isTriangulated_rightAdjoint_of_compact_generator
     [LocallySmall.{w} C] [LocallySmall.{w} D] [IsTriangulated C] [HasCoproducts.{w} C]

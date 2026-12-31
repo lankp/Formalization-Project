@@ -2,90 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/ExtLocalToGlobal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import Mathlib.Topology.Sheaves.Abelian
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.CohomologyOfSheaves.InternalHom.Defs
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
-public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
-# Vanishing of `Ext` may be checked locally
+# Vanishing of Ext is a local question
 
-Let `(X, 𝒪_X)` be a ringed space, let `N` and `E` be `𝒪_X`-modules and let `q` be a natural
-number. If the opens `V` over which `Ext^n(N|_V, E|_V)` vanishes for every `n ≤ q` form a family
-which is a basis near every point of `X`, then `Ext^q(N, E)` vanishes.
+Let `N` and `E` be modules on a ringed space, and let `q` be a natural number.  If the opens `V`
+with `Ext^n(N|_V, E|_V) = 0` for all `n ≤ q` form a basis at every point, then `Ext^q(N, E) = 0`.
+This file has the steps, which use the internal Hom complex into a K-injective resolution of `E`
+([Stacks, Tags 0A8R, 0A8S, 08DK]).
 
-The argument runs through the internal Hom complex. Choose a K-injective resolution `I` of `E`
-placed in degree zero. The internal Hom complex `SheafHom^•(N, I⟦q⟧)` of [Stacks, Tag 0A8S] is a
-complex of `𝒪_X`-modules whose complex of sections over an open `V` is the ordinary Hom complex
-of the restrictions, so by [Stacks, Tag 0A8R] its degree-`n` cohomology over `V` is the group of
-degree-`n` morphisms `N|_V ⟶ I|_V⟦q⟧` in the derived category of `𝒪_V`-modules. Exactness of a
-complex of sheaves is a local condition, so the hypothesis makes that complex live in degree
-`≥ 1`; derived global sections are left t-exact, so its degree-zero hypercohomology vanishes; and
-that group is `Hom_{D(𝒪_X)}(N, I⟦q⟧) = Ext^q(N, E)` by [Stacks, Tag 08DK].
+## Main definitions
 
-Nothing here needs a shift of the *derived* internal hom, which this development does not have:
-the shift `I⟦q⟧` is taken on the K-injective complex itself, where it is again K-injective, and
-`DerivedCategory.Q.commShiftIso` carries it to the derived category.
+* `DCAG.SheafOfModules.homComplexHomologyEquivDerivedExt`: the cohomology of the Hom complex into a
+  K-injective complex is the group of morphisms in the derived category.
+* `DCAG.SheafOfModules.mapComplexSingleIso`: an exact functor maps a complex that represents `N` to
+  one that represents the image of `N`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.exact_of_locally_surjective_sections` and
-  `DCAG.SheafOfModules.moduleExact_of_locally_surjective_sections`: a short complex of sheaves
-  whose sections are exact on a family of opens which is a basis near every point is exact.
-* `DCAG.SheafOfModules.isGE_of_locally_exactAt_sections`: the same, for a cochain complex and
-  the bound on its cohomology.
-* `DCAG.SheafOfModules.homComplexHomologyEquivDerivedExt`: for `I` K-injective, cohomology of
-  the Hom complex `Hom^•(K, I)` is the group of morphisms in the derived category.
-* `DCAG.SheafOfModules.isGE_sheafHomComplex_of_locally_subsingleton` and
-  `DCAG.SheafOfModules.subsingleton_hom_of_isGE_sheafHomComplex`: the two halves of the
-  argument, local vanishing bounding the internal Hom complex below and that bound killing the
-  global morphisms.
-
-## Implementation notes
-
-No declaration here carries a `@[stacks]` attribute. The statement proved is step 1 of the proof
-of [Stacks, Tag 0G5I] — the reduction of that lemma to the affine case — and the source performs
-that reduction with the local-to-global spectral sequence of `Ext`, [Stacks, Tag 0BQP], of which
-this library has the Ext sheaves and the second page `H^p(X, SheafExt^q(K, L))`
-(`DCAG.SheafOfModules.derivedSheafExt` and
-`DCAG.SheafOfModules.hypercohomologySpectralSequence_e₂_derivedSheafExt`) but not the
-convergence to `Ext^{p + q}` that the reduction consumes; what is proved here is the reduction
-itself, not either tag.
-
-The local condition of `subsingleton_shiftedHom_single_of_locally_restrict` is stated in all
-degrees `n ≤ q` rather than in degree `q` alone, because the induction that bounds the internal
-Hom complex below sees the shifted complex `I⟦q⟧` in every degree `n < 1`, which is degree
-`q + n ≤ q` for the unshifted one. Negative degrees cost nothing: there is no morphism of
-negative degree between two objects placed in degree zero
-(`DCAG.SheafOfModules.subsingleton_shiftedHom_single_of_neg`).
-
-Morphism groups are written as `CategoryTheory.ShiftedHom` in the derived category rather than as
-`CategoryTheory.Abelian.Ext`, since that is the form the comparisons of Tags 0A8R and 08DK land
-in; `CategoryTheory.Abelian.Ext.homEquiv` converts.
-
-On a scheme the local condition is about the open subscheme `U`, while the sections of the
-internal Hom complex are indexed by the slice site `Opens X / U`. The two are identified by
-`AlgebraicGeometry.Scheme.Modules.overEquiv` and
-`AlgebraicGeometry.Scheme.Modules.overFunctorEquiv`, which is what
-`DCAG.SheafOfModules.subsingleton_shiftedHom_over_of_restrict` does.
+* `DCAG.SheafOfModules.moduleExact_of_locally_surjective_sections`: exactness of a complex of
+  sheaves of modules on sections over a basis of opens.
+* `DCAG.SheafOfModules.isGE_sheafHomComplex_of_locally_subsingleton`: the internal Hom complex is
+  bounded below if the local groups of morphisms vanish.
+* `DCAG.SheafOfModules.subsingleton_shiftedHom_over_of_restrict`: the groups of morphisms over the
+  slice site and on the open subscheme.
 
 ## References
 
-* [Stacks Project, Tag 0A8S](https://stacks.math.columbia.edu/tag/0A8S)
-* [Stacks Project, Tag 0A8R](https://stacks.math.columbia.edu/tag/0A8R)
 * [Stacks Project, Tag 08DK](https://stacks.math.columbia.edu/tag/08DK)
-* [Stacks Project, Tag 0G5I](https://stacks.math.columbia.edu/tag/0G5I)
+* [Stacks Project, Tag 0A8R](https://stacks.math.columbia.edu/tag/0A8R)
+* [Stacks Project, Tag 0A8S](https://stacks.math.columbia.edu/tag/0A8S)
 -/
 
 @[expose] public noncomputable section
@@ -98,8 +58,8 @@ namespace DCAG.SheafOfModules
 
 /-! ### Exactness of a complex of sheaves of modules from its sections on a basis -/
 
-/-- A short complex of sheaves of abelian groups whose sections are exact on a family of opens
-which is a basis near every point is exact. -/
+/-- A short complex of sheaves of abelian groups is exact if its sections are exact on opens that
+form a basis at every point. -/
 theorem exact_of_locally_surjective_sections
     {X : TopCat.{u}} (S : ShortComplex (TopCat.Sheaf AddCommGrpCat.{u} X))
     (P : Opens X → Prop)
@@ -127,7 +87,7 @@ theorem exact_of_locally_surjective_sections
     rw [Functor.map_comp]
     change S.X₃.obj.map (homOfLE hWV).op
       (S.X₃.obj.map fVU.op (S.g.hom.app (op U) t)) = 0
-    simpa using congrArg (fun a => S.X₃.obj.map (homOfLE hWV).op a) he
+    simpa using congrArg (fun a ↦ S.X₃.obj.map (homOfLE hWV).op a) he
   obtain ⟨v, hv⟩ := hS W hW _ ht
   refine ⟨TopCat.Presheaf.germ S.X₁.obj W x hxW v, ?_⟩
   change (TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map S.f.hom
@@ -135,9 +95,8 @@ theorem exact_of_locally_surjective_sections
   rw [TopCat.Presheaf.stalkFunctor_map_germ_apply, hv]
   exact TopCat.Presheaf.germ_res_apply S.X₂.obj fWU x hxW _
 
-/-- A short complex of sheaves of modules whose sections are exact on a family of opens which is
-a basis near every point is exact: exactness is reflected by the faithful left exact functor to
-sheaves of abelian groups. -/
+/-- A short complex of sheaves of modules is exact if its sections are exact on opens that form a
+basis at every point. -/
 theorem moduleExact_of_locally_surjective_sections
     {X : TopCat.{u}} {O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     (S : ShortComplex (_root_.SheafOfModules.{u} O))
@@ -154,10 +113,10 @@ instance sectionAbelianFunctor_preservesZeroMorphisms
     {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (U : Opens X) :
     ((_root_.SheafOfModules.evaluation O (op U)) ⋙
       forget₂ (ModuleCat.{u} (O.obj.obj (op U))) AddCommGrpCat.{u}).PreservesZeroMorphisms :=
-  ⟨fun _ _ => rfl⟩
+  ⟨fun _ _ ↦ rfl⟩
 
-/-- A complex of sheaves of modules has no cohomology below `c` as soon as its complexes of
-sections are exact below `c` on a family of opens which is a basis near every point. -/
+/-- A complex of sheaves of modules has no cohomology below `c` if its sections have none on opens
+that form a basis at every point. -/
 theorem isGE_of_locally_exactAt_sections
     {X : TopCat.{u}} {O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     (K : CochainComplex (_root_.SheafOfModules.{u} O) ℤ) (c : ℤ)
@@ -169,13 +128,13 @@ theorem isGE_of_locally_exactAt_sections
           (ComplexShape.up ℤ)).obj K).ExactAt n) :
     K.IsGE c := by
   rw [CochainComplex.isGE_iff]
-  exact fun n hn => moduleExact_of_locally_surjective_sections (K.sc n) P hP
-    fun U hU => (ShortComplex.ab_exact_iff _).mp (hK U hU n hn)
+  exact fun n hn ↦ moduleExact_of_locally_surjective_sections (K.sc n) P hP
+    fun U hU ↦ (ShortComplex.ab_exact_iff _).mp (hK U hU n hn)
 
 /-! ### Cohomology of a Hom complex into a K-injective complex -/
 
-/-- For `I` K-injective, degree-`n` cohomology of the Hom complex `Hom^•(K, I)` is the group of
-degree-`n` morphisms in the derived category between the objects `K` and `I` represent. -/
+/-- The cohomology in degree `n` of the Hom complex into a K-injective complex `I` is the group of
+morphisms of degree `n` in the derived category. -/
 def homComplexHomologyEquivDerivedExt
     {C : Type (u + 1)} [Category.{u} C] [Abelian C] [HasDerivedCategory C]
     (K I : CochainComplex C ℤ) [I.IsKInjective] (n : ℤ) :
@@ -194,9 +153,8 @@ def homComplexHomologyEquivDerivedExt
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Sections over `U` of the internal Hom complex from `K` to a K-injective `I` have no
-cohomology in degree `n` as soon as there is no degree-`n` morphism in the derived category
-between the restrictions of `K` and `I` to the slice site over `U`. -/
+/-- For `I` K-injective, the sections over `U` of the internal Hom complex have no cohomology in
+degree `n` if there is no nonzero morphism of degree `n` from `K` to `I` over `U`. -/
 theorem subsingleton_homology_sectionComplex_sheafHomComplex
     {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
     (K I : CochainComplex (StructureSheafModules Rc) ℤ) [I.IsKInjective]
@@ -214,10 +172,8 @@ theorem subsingleton_homology_sectionComplex_sheafHomComplex
       ((HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℤ) n).mapIso
         ((sheafHomComplex Rc K I).sectionsIso U)))
 
-/-- **The internal Hom complex is bounded below by a local bound.** If on a family of opens
-which is a basis near every point there is no degree-`n` morphism in the derived category
-between the restrictions of `K` and of the K-injective complex `I`, for every `n < c`, then the
-internal Hom complex from `K` to `I` has no cohomology below `c`. -/
+/-- For `I` K-injective, the internal Hom complex has no cohomology below `c` if, on opens that
+form a basis at every point, there are no nonzero morphisms from `K` to `I` of degree below `c`. -/
 theorem isGE_sheafHomComplex_of_locally_subsingleton
     {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
     (K I : CochainComplex (StructureSheafModules Rc) ℤ) [I.IsKInjective] (c : ℤ)
@@ -227,15 +183,15 @@ theorem isGE_sheafHomComplex_of_locally_subsingleton
       Subsingleton (ShiftedHom (DerivedCategory.Q.obj (restrictComplex Rc K U))
         (DerivedCategory.Q.obj (restrictComplex Rc I U)) n)) :
     (sheafHomComplex Rc K I).obj.IsGE c :=
-  isGE_of_locally_exactAt_sections _ c P hP fun U hU n hn =>
+  isGE_of_locally_exactAt_sections _ c P hP fun U hU n hn ↦
     ((sectionComplex Rc (sheafHomComplex Rc K I).obj U).exactAt_iff_isZero_homology n).mpr
       (AddCommGrpCat.isZero_iff_subsingleton.mpr
         (subsingleton_homology_sectionComplex_sheafHomComplex Rc K I U n (h U hU n hn)))
 
 /-! ### Transport along an exact functor and along an equivalence -/
 
-/-- An exact additive functor carries a complex representing an object placed in degree zero to
-a complex representing the image of that object placed in degree zero. -/
+/-- An exact functor `F` maps a complex that represents `N` in the derived category to one that
+represents `F(N)`. -/
 def mapComplexSingleIso {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D] [Abelian C]
     [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D] (F : C ⥤ D) [F.Additive]
     [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -246,53 +202,31 @@ def mapComplexSingleIso {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D] [
   (F.mapDerivedCategoryFactors.app K).symm ≪≫
     F.mapDerivedCategory.mapIso e ≪≫ (F.mapDerivedCategorySingleFunctor 0).app N
 
-/-- The derived functor of an equivalence of abelian categories is an equivalence. -/
-theorem mapDerivedCategory_isEquivalence {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
-    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    (e : C ≌ D) [e.functor.Additive] [e.inverse.Additive] :
-    e.functor.mapDerivedCategory.IsEquivalence := by
-  let Φ := e.functor.mapHomologicalComplexUpToQuasiIsoLocalizerMorphism (ComplexShape.up ℤ)
-  let Ψ := e.inverse.mapHomologicalComplexUpToQuasiIsoLocalizerMorphism (ComplexShape.up ℤ)
-  let ec := e.mapHomologicalComplex (ComplexShape.up ℤ)
-  have hΦ : Φ.IsLocalizedEquivalence :=
-    Φ.isLocalizedEquivalence_of_unit_of_unit Ψ ec.unitIso.hom ec.counitIso.inv
-      (fun K => by
-        change QuasiIso (ec.unitIso.app K).hom
-        infer_instance)
-      (fun K => by
-        change QuasiIso (ec.counitIso.app K).inv
-        infer_instance)
-  let _ : CatCommSq Φ.functor DerivedCategory.Q DerivedCategory.Q
-      e.functor.mapDerivedCategory := ⟨e.functor.mapDerivedCategoryFactors.symm⟩
-  exact Φ.isEquivalence DerivedCategory.Q DerivedCategory.Q e.functor.mapDerivedCategory
-
-/-- Vanishing of a group of degree-`n` morphisms in the derived category may be checked after
-applying an equivalence of abelian categories. -/
+/-- Morphisms in the derived category vanish if they do after an equivalence of abelian categories.
+-/
 theorem subsingleton_shiftedHom_of_equivalence {C D : Type (u + 1)} [Category.{u} C]
     [Category.{u} D] [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    (e : C ≌ D) [e.functor.Additive] [e.inverse.Additive]
-    (A B : DerivedCategory C) (n : ℤ)
+    (e : C ≌ D) [e.functor.Additive] (A B : DerivedCategory C) (n : ℤ)
     (h : Subsingleton (ShiftedHom (e.functor.mapDerivedCategory.obj A)
       (e.functor.mapDerivedCategory.obj B) n)) :
     Subsingleton (ShiftedHom A B n) := by
-  have := mapDerivedCategory_isEquivalence e
+  have := DCAG.Injectives.mapDerivedCategory_isEquivalence e.functor
   have h' : Subsingleton (e.functor.mapDerivedCategory.obj A ⟶
       e.functor.mapDerivedCategory.obj (B⟦n⟧)) :=
     (Equiv.subsingleton_congr (Iso.homCongr (Iso.refl _)
       ((e.functor.mapDerivedCategory.commShiftIso n).app B))).mpr h
   exact (e.functor.mapDerivedCategory.map_injective (X := A) (Y := B⟦n⟧)).subsingleton
 
-/-- There is no morphism of negative degree in the derived category between two objects placed
-in degree zero. -/
+/-- There is no nonzero morphism of negative degree between two objects in degree zero. -/
 theorem subsingleton_shiftedHom_single_of_neg {C : Type*} [Category C] [Abelian C]
     [HasDerivedCategory C] (A B : C) (k : ℤ) (hk : k < 0) :
     Subsingleton (ShiftedHom ((DerivedCategory.singleFunctor C 0).obj A)
       ((DerivedCategory.singleFunctor C 0).obj B) k) := by
   have _ : (((DerivedCategory.singleFunctor C 0).obj B)⟦k⟧).IsGE (-k) :=
     DerivedCategory.TStructure.t.isGE_shift ((DerivedCategory.singleFunctor C 0).obj B) 0 k (-k)
-      (by omega)
-  exact ⟨fun f g => (DerivedCategory.TStructure.t.zero f 0 (-k) (by omega)).trans
-    (DerivedCategory.TStructure.t.zero g 0 (-k) (by omega)).symm⟩
+      (by lia)
+  exact ⟨fun f g ↦ (DerivedCategory.TStructure.t.zero f 0 (-k) (by lia)).trans
+    (DerivedCategory.TStructure.t.zero g 0 (-k) (by lia)).symm⟩
 
 /-! ### Local to global for `Ext` on a scheme -/
 
@@ -308,23 +242,23 @@ attribute [local instance]
 
 variable (X : Scheme.{u})
 
-/-- Restriction to the slice site over an open, as a functor on `𝒪_X`-modules, is additive. -/
+/-- Restriction of modules to the slice site over an open is additive. -/
 instance overFunctor_additive (U : X.Opens) :
     (_root_.SheafOfModules.overFunctor X.ringCatSheaf U).Additive :=
-  ⟨fun {_ _} _ _ => rfl⟩
+  ⟨fun {_ _} _ _ ↦ rfl⟩
 
-/-- The equivalence between modules on the slice site over `U` and `𝒪_U`-modules is additive. -/
+/-- The equivalence of modules on the slice site over `U` with `𝒪_U`-modules is additive. -/
 instance overEquiv_functor_additive (U : X.Opens) :
     (Scheme.Modules.overEquiv U).functor.Additive :=
   Functor.additive_of_preserves_binary_products (Scheme.Modules.overEquiv U).functor
 
-/-- The inverse equivalence is additive. -/
+/-- The inverse of this equivalence is additive. -/
 instance overEquiv_inverse_additive (U : X.Opens) :
     (Scheme.Modules.overEquiv U).inverse.Additive :=
   Functor.additive_of_preserves_binary_products (Scheme.Modules.overEquiv U).inverse
 
-/-- Degree-`m` morphisms in the derived category out of a module placed in degree zero on the
-slice site over `U` are the ones on the open subscheme `U`. -/
+/-- If there is no nonzero morphism of degree `m` between `N|_U` and `E|_U` in the derived category
+of the open subscheme `U`, there is none over the slice site of `U`. -/
 theorem subsingleton_shiftedHom_over_of_restrict (U : X.Opens) (N E : X.Modules) (m : ℤ)
     (h : Subsingleton (ShiftedHom
       ((DerivedCategory.singleFunctor U.toScheme.Modules 0).obj (N.restrict U.ι))
@@ -345,5 +279,3 @@ theorem subsingleton_shiftedHom_over_of_restrict (U : X.Opens) (N E : X.Modules)
 end SchemeCase
 
 end DCAG.SheafOfModules
-
-end

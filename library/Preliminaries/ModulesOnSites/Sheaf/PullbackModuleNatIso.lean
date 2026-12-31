@@ -2,62 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackModuleNatIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesComp
 
 /-!
-# Transport of the inverse image of sheaves of modules along a natural isomorphism
+# The inverse image of sheaves of modules along isomorphic functors
 
-The inverse image of sheaves of modules of Stacks 03D2,
-`DCAG.Sheaves.ToposPullback.pullbackModuleFunctor J Φ O`, depends on the
-finite-product-preserving functor `Φ` between categories of sheaves of sets.  This file shows
-that it depends on `Φ` only through its isomorphism class: a natural transformation `Φ ⟶ Φ'`
-induces a morphism of inverse images, over the induced morphism of the inverse images of the
-sheaf of rings, and a natural isomorphism induces an isomorphism.
-
-The consequence this is for is Stacks 03LU.  The direct image of sheaves of modules along a
-morphism of ringed topoi,
-`AlgebraicGeometry.RingedToposHom.pushforwardModules`, is `pullbackModuleFunctor` applied to the
-direct image of sheaves of sets, followed by restriction of scalars along the structure map.  So
-two morphisms of ringed topoi whose direct images of sheaves of sets are *isomorphic*, by an
-isomorphism carrying one structure map to the other, have isomorphic direct images of sheaves of
-modules.  For the small étale ringed topoi of algebraic spaces that is exactly the situation of
-Stacks 03G8: the composite of the morphisms of ringed topoi attached to `f` and `g` and the
-morphism attached to `f ≫ g` are not equal, only compared by the cartesian comparison of the
-direct images.
+A functor `Φ` between categories of sheaves of sets that preserves finite products acts on sheaves
+of modules.
 
 ## Main definitions
 
-* `DCAG.Sheaves.ToposPullback.pullbackModuleMapOfNatTrans`: the morphism of inverse images of a
-  sheaf of modules induced by a natural transformation of the two functors of sheaves of sets.
-* `DCAG.Sheaves.ToposPullback.pullbackModuleFunctorIsoOfNatIso`: the isomorphism of the
-  inverse-image functors induced by a natural isomorphism.
-
-## Main results
-
-* `DCAG.Sheaves.ToposPullback.moduleAddHom_comp_natTrans_app` and
-  `moduleSMulHom_comp_natTrans_app`: the induced morphism of underlying sheaves of sets is
-  additive and compatible with the scalar actions, the scalars being carried along the induced
-  morphism of the inverse images of the sheaf of rings.
-
-## Implementation notes
-
-The morphism of the inverse images of the sheaf of rings is taken as a *parameter* `β`, together
-with the hypothesis that its underlying morphism of sheaves of sets is the given natural
-transformation.  `DCAG.Sheaves.ToposPullback.pullbackRingSheafMapOfNatTrans` is such a `β`, but
-it lives downstream of this file, and a second construction of it here would be duplication; the
-hypothesis is what the argument uses and nothing more.
-
-As in `library/Preliminaries/ModulesOnSites/Sheaf/RingedToposModulesCompIso.lean`, the two
-operation maps are compared through the transported operations
-`CategoryTheory.Sheaf.moduleAddObj` and `CategoryTheory.Sheaf.moduleSMulObj`, whose behaviour
-under a natural transformation of the transporting functor is `moduleAddObj_naturality` and
-`moduleSMulObj_naturality`.  The natural transformation of sections functors that those lemmas
-want is `CategoryTheory.Functor.whiskerRight` of the given one.
+* `DCAG.Sheaves.ToposPullback.pullbackModuleMapOfNatTrans`: the morphism of sheaves of modules of a
+  natural transformation `Φ ⟶ Φ'`.
+* `DCAG.Sheaves.ToposPullback.pullbackModuleFunctorIsoOfNatIso`: isomorphic functors have isomorphic
+  actions on sheaves of modules.
 
 ## References
 
@@ -125,9 +88,8 @@ lemma moduleAddObj_natTrans_app
         (Functor.whiskerRight e (Sheaf.sectionsFunctor J W)) x y)).trans
     (moduleAddObj_pullbackModuleObj J Φ' O G (Sheaf.sectionsFunctor J W) _ _).symm
 
-/-- A natural transformation of the transporting functors carries the transported scalar action
-of an inverse image of a sheaf of modules to the transported scalar action of the other inverse
-image, with the scalar carried along the same transformation. -/
+/-- A natural transformation commutes with the scalar multiplications of the images of a sheaf of
+modules. -/
 lemma moduleSMulObj_natTrans_app
     (r : (Sheaf.sectionsFunctor J W).obj (Φ.obj (Sheaf.ringSheaf O)))
     (x : (Sheaf.sectionsFunctor J W).obj (Φ.obj (Sheaf.moduleSheaf O G))) :
@@ -241,10 +203,8 @@ noncomputable def pullbackModuleObjIsoOfNatIso (ε : Φ ≅ Φ'')
     (Sheaf.moduleSheafFunctor (pullbackRingSheaf J Φ O))
   exact asIso (pullbackModuleMapOfNatTrans J O ε.hom β hβ G)
 
-/-- **The inverse image of sheaves of modules depends on the transporting functor only up to
-isomorphism.**  A natural isomorphism of the two finite-product-preserving functors of sheaves of
-sets induces an isomorphism of the inverse-image functors on sheaves of modules, the scalars
-being read through the induced morphism of the inverse images of the sheaf of rings. -/
+/-- The inverse image of sheaves of modules depends on the transporting functor only up to
+isomorphism. -/
 noncomputable def pullbackModuleFunctorIsoOfNatIso (ε : Φ ≅ Φ'')
     (β : pullbackRingSheaf J Φ O ⟶ pullbackRingSheaf J Φ'' O)
     (hβ : (sheafCompose J (forget RingCat.{ww})).map β = ε.hom.app (Sheaf.ringSheaf O)) :

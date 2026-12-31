@@ -11,7 +11,7 @@ public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.Basic
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ClosedPoints
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineOverAffineFpqcDescent
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClopenLiftOverHenselianPair
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperYoneda
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 import SchemeTheory.TopologiesOnSchemes.Fppf.ContainingSet
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.AdjointBaseChange
@@ -56,8 +56,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 namespace DCAG.FieldKernels
 
@@ -132,7 +131,7 @@ private theorem isPartnerKernel_siteCubeMap
       ((derivedPullbackModules ((toScheme B S hS).map (siteCubeMap f₁ f₂ t))).obj E) := by
   have ht : AlgebraicSpace.IsQuasiAffineHom (schemeSpaceMap t) :=
     AlgebraicSpace.isQuasiAffineHom_of_isAffineHom _
-      (isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS B.contains_terminal _
+      (isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS _
         (isAffineSpace_yoneda B S hS Q ‹_›) (isAffineSpace_yoneda B S hS P ‹_›))
   have : AlgebraicGeometry.IsNoetherian ((toScheme B S hS).obj T₁) :=
     isNoetherian_of_locallyOfFiniteType ((toScheme B S hS).map f₁)

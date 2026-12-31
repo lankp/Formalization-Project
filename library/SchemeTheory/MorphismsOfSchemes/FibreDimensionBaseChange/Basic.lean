@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FibreDimensionBaseChange/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
@@ -14,58 +18,21 @@ public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.LocalKrullDim
 
 /-!
-# The dimension of a fibre is invariant under base change
+# The dimension of a fibre under base change
 
-Let `f : X ⟶ S` be locally of finite type and let
-
-```
-X' ---g'---> X
-|            |
-f'           f
-v            v
-S' ---g----> S
-```
-
-be a fibre product diagram. For a point `x'` of `X'` the fibre of `f'` through `x'` has the same
-dimension at `x'` as the fibre of `f` through `g' x'` has at `g' x'`. This is part (1) of Stacks
-Tag 02FY, and the consequence recorded here is the monotonicity used by an inverse system of
-morphisms of schemes whose transition maps are closed immersions into the base change
-(Stacks Tag 05M5): along such a transition the local dimension of the fibre can only drop.
+Let `f : X ⟶ S` be locally of finite type and `f' : X' ⟶ S'` a base change of `f` with projection
+`g' : X' ⟶ X`. The fibre of `f'` through a point `x'` has the same dimension at `x'` as the fibre of
+`f` through `g' x'` has at `g' x'`.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_isPullback` is **Stacks Tag 02FY part
-  (1)**: the local dimension of the fibre is invariant under base change.
-
-## Implementation notes
-
-The dimension of a scheme at a point is `topologicalKrullDimAt` (Stacks Tag 0055 (4)), and the
-scheme-theoretic fibre through `x` is `f.fiber (f x)` with `f.asFiber x` the point itself, so the
-quantity `dim_x X_{f(x)}` of the source is
-`topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x)`, as in
-`AlgebraicGeometry.isOpen_setOf_fiberDimensionAt_le` (Tag 02FZ).
-
-Base change is reduced to a base change along an *extension of residue fields* by
-`AlgebraicGeometry.isPullback_fiberToSpecResidueField_of_isPullback`, which identifies the fibre
-of `f'` at `y'` with the fibre of `f` at `g y'` base changed along `κ(g y') ⟶ κ(y')`. That case
-is in turn reduced to the
-affine one by the open cover of `pullback π φ` by the `pullback (𝒰.f j ≫ π) φ` for an affine open
-cover `𝒰` of the source, and the affine case is `Algebra.IsPushout.topologicalKrullDimAt_comap_eq`
-(Tag 00P4) applied to `A ⊗[k] K`. Since the base of the residue-field base change is already
-affine, no compatible pair of affine charts on the two bases has to be constructed; this is why
-the argument goes through the residue fields rather than applying Tag 00QI directly.
-
-Dependent-type bookkeeping is avoided by moving the statements onto the *topological* fibre
-`f ⁻¹' {y}` (`topologicalKrullDimAt_fiber_eq_preimage` and
-`topologicalKrullDimAt_fiber_asFiber_eq_preimage`), where the base point of the fibre appears
-only inside a set and not inside a type.
+* `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_isPullback`: the dimension of a fibre at a
+  point is invariant under base change.
 
 ## References
 
 * [Stacks Project, Tag 02FY](https://stacks.math.columbia.edu/tag/02FY)
 * [Stacks Project, Tag 00P4](https://stacks.math.columbia.edu/tag/00P4)
-* [Stacks Project, Tag 02FZ](https://stacks.math.columbia.edu/tag/02FZ)
-* [Stacks Project, Tag 05M5](https://stacks.math.columbia.edu/tag/05M5)
 -/
 
 @[expose] public section
@@ -88,9 +55,8 @@ private theorem apply_apply_eq_of_comp_eq {X Y Z : Scheme.{u}} {a : X ⟶ Y} {b 
 
 section FieldBaseChange
 
-/-- The affine case of base change along a field extension: the local dimension of
-`Spec (A ⊗[k] K)` at a prime is the local dimension of `Spec A` at the prime below it. This is
-Tag 00P4. -/
+/-- The local dimension of `Spec (A ⊗[k] K)` at a prime is the local dimension of `Spec A` at the
+prime below it (Stacks 00P4). -/
 private theorem topologicalKrullDimAt_tensorProduct_comap_eq (k K A : Type u) [Field k] [Field K]
     [CommRing A] [Algebra k K] [Algebra k A] [Algebra.FiniteType k A]
     (w : PrimeSpectrum (A ⊗[k] K)) :
@@ -218,9 +184,9 @@ end TopologicalFibre
 
 section BaseChange
 
-/-- **Stacks Project, Tag 02FY part (1).** In a fibre product diagram with `f` locally of finite
-type, the fibre of the base change `f'` has the same dimension at `x'` as the fibre of `f` has
-at the image of `x'`. -/
+/-- **Stacks 02FY, part (1).** In a fibre product diagram with `f` locally of finite type, the fibre
+of the base change `f'` has the same dimension at `x'` as the fibre of `f` has at the image of `x'`.
+-/
 @[stacks 02FY "part (1)"]
 public theorem topologicalKrullDimAt_fiber_eq_of_isPullback {X' X S' S : Scheme.{u}}
     {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}

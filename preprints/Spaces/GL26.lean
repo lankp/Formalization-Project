@@ -132,8 +132,7 @@ $\operatorname{Spec}(k)\to X$ of $p$ such that $Y \times_X \operatorname{Spec}(k
 geometrically integral $1$-dimensional $k$-scheme of genus one. -/
 theorem rem_elliptic_fibration {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
     IsEllipticFibration f ↔
-      Space.IsNoetherian B S hS B.contains_terminal X.1 ∧ Space.IsNoetherian B S hS
-        B.contains_terminal Y.1 ∧
+      Space.IsNoetherian B S hS X.1 ∧ Space.IsNoetherian B S hS Y.1 ∧
         Space.IsProper B S hS f.hom ∧ Space.IsGorenstein B S hS f.hom ∧
         ∀ p : points B S hS X.1, ∃ x : FieldValuedPoint B S hS X.1, x.class B S hS X.1 = p ∧
           ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)

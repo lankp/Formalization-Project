@@ -2,10 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/LocallyRingedSites/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.Grp.Colimits
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Category.Grp.Limits
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
+public import Mathlib.CategoryTheory.Sites.Equivalence
+public import Mathlib.CategoryTheory.Sites.LeftExact
+public import Mathlib.CategoryTheory.Sites.LocallyBijective
+public import Mathlib.CategoryTheory.Yoneda
+public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.CategoryTheory.Sites.Adjunction
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.Subsheaf
@@ -23,60 +46,10 @@ public import Mathlib.Combinatorics.Quiver.ReflQuiver
 /-!
 # Locally ringed sites
 
-A ringed site `(C, J, O)` is *locally ringed* when two conditions hold: the sections `0` and
-`1` of the structure sheaf are nowhere equal, and every section of the structure sheaf is,
-after passing to a covering, either a unit or has unit complement.
-
-The first condition is the one of Stacks 05D7: it is expressed by the canonical morphism from
-the empty sheaf to the equalizer of the zero and one sections being an isomorphism. The second
-is the first of the three equivalent local-unit criteria of Stacks 04ES, here stated with the
-universe of the sections independent of the site's.
-
-The local unit-or-unit-complement condition forces every stalk of the structure sheaf to be
-either the zero ring or a local ring, and on a site with a conservative family of points the
-converse holds. On such a site the sections `0` and `1` are nowhere equal exactly when every
-stalk of the structure sheaf is a nonzero ring.
-
-## Main definitions
-
-* `AlgebraicGeometry.RingedSite.underlyingStructureSheaf`, `zeroSection`, `oneSection`: the
-  underlying sheaf of sets of the structure sheaf and its two distinguished global sections.
-* `AlgebraicGeometry.RingedSite.oneIsNeverZero`: the canonical map from the empty sheaf to the
-  equalizer of the zero and one sections.
-* `AlgebraicGeometry.RingedSite.LocallyEitherUnit`: every section of a sheaf of commutative
-  rings is locally either a unit or has unit complement.
-* `AlgebraicGeometry.RingedSite.IsLocallyRinged`: the locally ringed site predicate.
-
-## Main results
-
-* `AlgebraicGeometry.RingedSite.locallyEitherUnit_of_local_stalks` and
-  `AlgebraicGeometry.RingedSite.isLocallyRinged_of_local_stalks`: the stalk criterion for local
-  ringedness. A ringed site is locally ringed as soon as the stalk of its structure sheaf is a
-  local ring at every point of *one* conservative family of points.
-
-## Implementation notes
-
-`IsLocallyRinged` is an abbreviation, so that a client can use either conjunct directly
-without a conversion lemma. The site's objects, the site's morphisms and the rings of sections
-have independent universes; `AlgebraicGeometry.RingedSite.LocallyUnitOrOneSubUnit` is the
-special case in which they coincide, up to moving the restriction map across the subtraction.
-
-A covering family is represented by its generated covering sieve; equivalently, the local
-condition asks for a covering sieve all of whose arrows have the required property. The
-zero-ring alternative for a stalk is expressed by `Subsingleton`, because Mathlib's
-`IsLocalRing` includes nontriviality.
-
-The singleton sheaf is Mathlib's `CategoryTheory.Sheaf.terminal` on `PUnit`, and the empty
-sheaf is the chosen initial object of the category of sheaves of sets; the latter is supported
-on exactly the objects covered by the empty sieve, so no sheafification and no size relation
-between the site and the sections is needed.
-
 ## References
 
-* [Stacks Project, Tag 04ET](https://stacks.math.columbia.edu/tag/04ET)
 * [Stacks Project, Tag 04EU](https://stacks.math.columbia.edu/tag/04EU)
 * [Stacks Project, Tag 05D7](https://stacks.math.columbia.edu/tag/05D7)
-* [Stacks Project, Tag 05D8](https://stacks.math.columbia.edu/tag/05D8)
 -/
 
 @[expose] public section
@@ -89,7 +62,7 @@ namespace AlgebraicGeometry.RingedSite
 
 /-! ### Stalks of a locally ringed site -/
 
-/-- Over a point, a section whose germ is a unit becomes a unit on a neighbourhood. -/
+/-- A section with invertible germ is invertible on a neighbourhood. -/
 private theorem point_exists_unit_restriction (X : RingedSite.{v, u, u})
     (p : X.J.Point.{u}) (U : X.C) (x : p.fiber.obj U)
     (a : X.O.obj.obj (Opposite.op U))
@@ -108,13 +81,9 @@ private theorem point_exists_unit_restriction (X : RingedSite.{v, u, u})
   have hf : p.fiber.map f z = x := α.map_val
   have hg : p.fiber.map g z = y := β.map_val
   have haW : p.toPresheafFiber W z X.O.obj (X.O.obj.map f.op a) =
-      p.toPresheafFiber U x X.O.obj a := by
-    rw [← hf]
-    exact p.toPresheafFiber_w_apply f z X.O.obj a
+      p.toPresheafFiber U x X.O.obj a := hf ▸ p.toPresheafFiber_w_apply f z X.O.obj a
   have hbW : p.toPresheafFiber W z X.O.obj (X.O.obj.map g.op b) =
-      p.toPresheafFiber V y X.O.obj b := by
-    rw [← hg]
-    exact p.toPresheafFiber_w_apply g z X.O.obj b
+      p.toPresheafFiber V y X.O.obj b := hg ▸ p.toPresheafFiber_w_apply g z X.O.obj b
   have hprod : p.toPresheafFiber W z X.O.obj
       (X.O.obj.map f.op a * X.O.obj.map g.op b) =
       p.toPresheafFiber W z X.O.obj 1 := by
@@ -128,13 +97,9 @@ private theorem point_exists_unit_restriction (X : RingedSite.{v, u, u})
   have hunit : IsUnit (X.O.obj.map (k ≫ f).op a) :=
     IsUnit.of_mul_eq_one_right (X.O.obj.map (k ≫ g).op b) (by
       simpa only [mul_comm] using hmul)
-  refine ⟨W', k ≫ f, z', ?_, hunit⟩
-  calc
-    p.fiber.map (k ≫ f) z' = p.fiber.map f (p.fiber.map k z') := by simp
-    _ = x := by rw [hkz, hf]
+  exact ⟨W', k ≫ f, z', by simp [hkz, hf], hunit⟩
 
-/-- Over a point, a section whose germ is a unit or has unit complement is, on a neighbourhood,
-a unit or has unit complement. -/
+/-- If the germ of `a` or `1 - a` is a unit, then so is `a` or `1 - a` on a neighbourhood. -/
 private theorem point_exists_unit_or_one_sub_unit_restriction (X : RingedSite.{v, u, u})
     (p : X.J.Point.{u}) (U : X.C) (x : p.fiber.obj U)
     (a : X.O.obj.obj (Opposite.op U))
@@ -154,12 +119,12 @@ private theorem point_exists_unit_or_one_sub_unit_restriction (X : RingedSite.{v
 
 attribute [local instance] hasInitialSheafOfTypes
 
-/-- The underlying sheaf of types of the structure sheaf of a ringed site. -/
+/-- The sheaf of sets of the structure sheaf. -/
 noncomputable abbrev underlyingStructureSheaf
     (X : RingedSite.{u, v, w}) : Sheaf X.J (Type w) :=
   (sheafForget (D := CommRingCat.{w}) X.J).obj X.O
 
-/-- The global section zero of the underlying structure sheaf. -/
+/-- The section `0`. -/
 def zeroSection (X : RingedSite.{u, v, w}) :
     Sheaf.terminal X.J Types.isTerminalPUnit.{w} ⟶ underlyingStructureSheaf X :=
   ⟨{ app := fun U ↦ TypeCat.ofHom (fun _ : PUnit.{w + 1} ↦ (0 : X.O.obj.obj U))
@@ -169,7 +134,7 @@ def zeroSection (X : RingedSite.{u, v, w}) :
        change 0 = (X.O.obj.map f).hom 0
        exact (map_zero (X.O.obj.map f).hom).symm }⟩
 
-/-- The global section one of the underlying structure sheaf. -/
+/-- The section `1`. -/
 def oneSection (X : RingedSite.{u, v, w}) :
     Sheaf.terminal X.J Types.isTerminalPUnit.{w} ⟶ underlyingStructureSheaf X :=
   ⟨{ app := fun U ↦ TypeCat.ofHom (fun _ : PUnit.{w + 1} ↦ (1 : X.O.obj.obj U))
@@ -179,8 +144,7 @@ def oneSection (X : RingedSite.{u, v, w}) :
        change 1 = (X.O.obj.map f).hom 1
        exact (map_one (X.O.obj.map f).hom).symm }⟩
 
-/-- The canonical morphism from the empty sheaf to the equalizer of the zero and one sections
-of the structure sheaf. -/
+/-- The morphism from the empty sheaf to the equalizer of `0` and `1`. -/
 @[stacks 05D7]
 noncomputable def oneIsNeverZero (X : RingedSite.{u, v, w}) :
     ⊥_ (Sheaf X.J (Type w)) ⟶ equalizer (zeroSection X) (oneSection X) :=
@@ -196,25 +160,23 @@ attribute [local instance] CategoryTheory.hasInitialSheafOfTypes
 
 namespace AlgebraicGeometry.RingedSite
 
-/-- Every section of a sheaf of commutative rings is, on some covering, either a unit or has
-unit complement. The universe of the rings of sections is independent of the site's. -/
+/-- Each section `f` has a covering on which `f` or `1 - f` is a unit. -/
 def LocallyEitherUnit {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (O : Sheaf J CommRingCat.{w}) : Prop :=
   ∀ (U : C) (f : O.obj.obj (op U)),
     DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering J U
       (fun {_} g ↦ IsUnit (O.obj.map g.op f) ∨ IsUnit (O.obj.map g.op (1 - f)))
 
-/-- A ringed site is locally ringed when the sections `0` and `1` of its structure sheaf are
-nowhere equal and every section is locally either a unit or has unit complement. -/
+/-- The ringed site is locally ringed: `0` and `1` agree nowhere, and for each section `f` locally
+`f` or `1 - f` is a unit. -/
 @[stacks 04EU]
 abbrev IsLocallyRinged (X : RingedSite.{u, v, w}) : Prop :=
   IsIso (oneIsNeverZero X) ∧ LocallyEitherUnit X.O
 
 /-! ### Nonvanishing of the stalks of the structure sheaf -/
 
-/-- For a functor to `Type` which is left exact and preserves colimits, the image of the map
-from the initial object to an equalizer is an isomorphism exactly when the two maps being
-equalized are nowhere equal. -/
+/-- A left exact functor `F` that preserves colimits inverts the morphism from the initial object to
+the equalizer of `f` and `g` if and only if `F(f)` and `F(g)` agree nowhere. -/
 private lemma isIso_map_initialToEqualizer_iff
     {C : Type w} [Category.{w'} C] [HasInitial C] [HasEqualizers C]
     (F : C ⥤ Type u) [PreservesFiniteLimits F] [PreservesColimitsOfSize.{u, u} F]
@@ -242,7 +204,7 @@ private lemma isIso_map_initialToEqualizer_iff
       rw [← F.map_comp_apply, equalizer.condition, F.map_comp_apply]
     exact (h _ hy).elim
 
-/-- A global section of the structure sheaf with constant value `c` has germ `c`. -/
+/-- The germ of the section `c` is `c`. -/
 private lemma sheafFiber_map_section (X : RingedSite.{v, u, u}) (p : X.J.Point.{u})
     (s : Sheaf.terminal X.J Types.isTerminalPUnit.{u} ⟶ underlyingStructureSheaf X)
     (c : ∀ U, X.O.obj.obj U) (hs : ∀ U, s.hom.app U PUnit.unit = c U)
@@ -262,22 +224,22 @@ private lemma sheafFiber_map_section (X : RingedSite.{v, u, u}) (p : X.J.Point.{
   rw [p.toPresheafFiber_presheafFiberCompIso_hom_app]
   exact (congrArg _ (hs _)).trans (hc U y)
 
-/-- The zero section has germ `0`. -/
+/-- The germ of `0` is `0`. -/
 private lemma sheafFiber_map_zeroSection (X : RingedSite.{v, u, u}) (p : X.J.Point.{u})
     (x : (p.sheafFiber (A := Type u)).obj (Sheaf.terminal X.J Types.isTerminalPUnit.{u})) :
     (p.sheafFiberCompIso (forget CommRingCat.{u})).hom.app X.O
       ((p.sheafFiber (A := Type u)).map (zeroSection X) x) = 0 :=
   sheafFiber_map_section X p _ (fun _ ↦ 0) (fun _ ↦ rfl) 0 (fun _ _ ↦ map_zero _) x
 
-/-- The one section has germ `1`. -/
+/-- The germ of `1` is `1`. -/
 private lemma sheafFiber_map_oneSection (X : RingedSite.{v, u, u}) (p : X.J.Point.{u})
     (x : (p.sheafFiber (A := Type u)).obj (Sheaf.terminal X.J Types.isTerminalPUnit.{u})) :
     (p.sheafFiberCompIso (forget CommRingCat.{u})).hom.app X.O
       ((p.sheafFiber (A := Type u)).map (oneSection X) x) = 1 :=
   sheafFiber_map_section X p _ (fun _ ↦ 1) (fun _ ↦ rfl) 1 (fun _ _ ↦ map_one _) x
 
-/-- The stalk of `oneIsNeverZero X` at a point `p` is an isomorphism exactly when the stalk of
-the structure sheaf at `p` is a nonzero ring. -/
+/-- The stalk of `oneIsNeverZero X` at `p` is an isomorphism if and only if the stalk ring is not
+zero. -/
 private lemma isIso_sheafFiber_map_oneIsNeverZero_iff (X : RingedSite.{v, u, u})
     (p : X.J.Point.{u}) :
     IsIso ((p.sheafFiber (A := Type u)).map (oneIsNeverZero X)) ↔
@@ -312,25 +274,27 @@ private lemma isIso_sheafFiber_map_oneIsNeverZero_iff (X : RingedSite.{v, u, u})
 
 /-! ### The stalk criterion for local ringedness -/
 
-/-- Along a conservative family of points at which the stalk of the structure sheaf is a local
-ring, every section of the structure sheaf is, on some covering, either a unit or has unit
-complement. -/
-@[sga "4 IV 13.9" "b)"]
-theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
+/-- The sections `f` such that `f` or `1 - f` is a unit. -/
+private noncomputable def unitOrOneSubSubfunctor (X : RingedSite.{v, u, u}) :
+    Subfunctor (underlyingStructureSheaf X).obj where
+  obj := fun U ↦ {a : X.O.obj.obj U | IsUnit a ∨ IsUnit (1 - a)}
+  map := by
+    intro U V f a ha
+    change X.O.obj.obj U at a
+    change IsUnit a ∨ IsUnit (1 - a) at ha
+    rcases ha with ha | ha
+    · exact Or.inl (ha.map (X.O.obj.map f).hom)
+    · right
+      change IsUnit (1 - (X.O.obj.map f).hom a)
+      simpa only [map_sub, map_one] using ha.map (X.O.obj.map f).hom
+
+/-- If the stalk rings at a conservative family of points are local, then every section is locally
+one of `unitOrOneSubSubfunctor X`. -/
+private theorem isIso_sheafify_unitOrOneSubSubfunctor_ι (X : RingedSite.{v, u, u})
     (P : ObjectProperty (X.J.Point.{u})) (hP : P.IsConservativeFamilyOfPoints)
     (hlocal : ∀ p, P p → IsLocalRing ((p.presheafFiber (A := CommRingCat.{u})).obj X.O.obj)) :
-    LocallyEitherUnit X.O := by
-  let G : Subfunctor (underlyingStructureSheaf X).obj :=
-    { obj := fun U ↦ {a : X.O.obj.obj U | IsUnit a ∨ IsUnit (1 - a)}
-      map := by
-        intro U V f a ha
-        change X.O.obj.obj U at a
-        change IsUnit a ∨ IsUnit (1 - a) at ha
-        rcases ha with ha | ha
-        · exact Or.inl (ha.map (X.O.obj.map f).hom)
-        · right
-          change IsUnit (1 - (X.O.obj.map f).hom a)
-          simpa only [map_sub, map_one] using ha.map (X.O.obj.map f).hom }
+    IsIso ((unitOrOneSubSubfunctor X).sheafify X.J).ι := by
+  let G := unitOrOneSubSubfunctor X
   let H : Sheaf X.J (Type u) := ⟨(G.sheafify X.J).toFunctor,
     (isSheaf_iff_isSheaf_of_type _ _).2
       (G.sheafify_isSheaf ((isSheaf_iff_isSheaf_of_type _ _).1
@@ -340,21 +304,15 @@ theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
     change Mono (G.sheafify X.J).ι
     infer_instance)
   have hiso : IsIso i := by
-    rw [hP.jointlyReflectIsomorphisms_type.isIso_iff]
-    intro Φ
+    refine (hP.jointlyReflectIsomorphisms_type.isIso_iff _).2 fun Φ ↦ ?_
     let p := Φ.obj
-    let : IsLocalRing ((p.presheafFiber (A := CommRingCat.{u})).obj X.O.obj) :=
-      hlocal p Φ.property
-    apply (isIso_iff_bijective _).2
-    refine ⟨(mono_iff_injective _).1 inferInstance, ?_⟩
-    intro a
+    have := hlocal p Φ.property
+    refine (isIso_iff_bijective _).2 ⟨(mono_iff_injective _).1 inferInstance, fun a ↦ ?_⟩
     obtain ⟨U, x, b, rfl⟩ := p.toPresheafFiber_jointly_surjective
       (P := (underlyingStructureSheaf X).obj) a
     change X.O.obj.obj (op U) at b
-    have hunit := IsLocalRing.isUnit_or_isUnit_one_sub_self
-      (p.toPresheafFiber U x X.O.obj b)
-    have href := point_exists_unit_or_one_sub_unit_restriction X p U x b hunit
-    obtain ⟨V, f, y, hy, hu⟩ := href
+    obtain ⟨V, f, y, hy, hu⟩ := point_exists_unit_or_one_sub_unit_restriction X p U x b
+      (IsLocalRing.isUnit_or_isUnit_one_sub_self _)
     let b' : H.obj.obj (op V) := ⟨X.O.obj.map f.op b, G.le_sheafify X.J _ hu⟩
     refine ⟨p.toPresheafFiber V y H.obj b', ?_⟩
     change p.presheafFiber.map i.hom (p.toPresheafFiber V y H.obj b') = _
@@ -363,21 +321,28 @@ theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
       ((underlyingStructureSheaf X).obj.map f.op b) = _
     rw [← hy]
     exact p.toPresheafFiber_w_apply f y (underlyingStructureSheaf X).obj b
-  let := hiso
-  have : IsIso i.hom := (sheafToPresheaf X.J (Type u)).map_isIso i
+  exact (sheafToPresheaf X.J (Type u)).map_isIso i
+
+/-- If the stalk rings at a conservative family of points are local, then for each section `f`
+locally `f` or `1 - f` is a unit. -/
+@[sga "4 IV 13.9" "b)"]
+theorem locallyEitherUnit_of_local_stalks (X : RingedSite.{v, u, u})
+    (P : ObjectProperty (X.J.Point.{u})) (hP : P.IsConservativeFamilyOfPoints)
+    (hlocal : ∀ p, P p → IsLocalRing ((p.presheafFiber (A := CommRingCat.{u})).obj X.O.obj)) :
+    LocallyEitherUnit X.O := by
+  have := isIso_sheafify_unitOrOneSubSubfunctor_ι X P hP hlocal
   intro U a
-  have hiapp : Function.Surjective (i.hom.app (op U)) :=
-    ((isIso_iff_bijective _).1 (inferInstance : IsIso (i.hom.app (op U)))).2
+  have hiapp : Function.Surjective (((unitOrOneSubSubfunctor X).sheafify X.J).ι.app (op U)) :=
+    ((isIso_iff_bijective _).1 inferInstance).2
   obtain ⟨⟨b, hb⟩, hab⟩ := hiapp a
   change b = a at hab
   subst b
-  refine ⟨G.sieveOfSection a, hb, ?_⟩
+  refine ⟨(unitOrOneSubSubfunctor X).sieveOfSection a, hb, ?_⟩
   intro V f hf
   change IsUnit (X.O.obj.map f.op a) ∨ IsUnit (1 - X.O.obj.map f.op a) at hf
   simpa only [map_sub, map_one] using hf
 
-/-- A ringed site is locally ringed as soon as the stalk of its structure sheaf is a local ring at
-every point of one conservative family of points of the site. -/
+/-- A ringed site with local stalk rings at a conservative family of points is locally ringed. -/
 @[sga "4 IV 13.9" "b)"]
 theorem isLocallyRinged_of_local_stalks (X : RingedSite.{v, u, u})
     (P : ObjectProperty (X.J.Point.{u})) (hP : P.IsConservativeFamilyOfPoints)

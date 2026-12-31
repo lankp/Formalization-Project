@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/QuasiIsoColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Preliminaries.MoreOnAlgebra.HomologyColimit
@@ -13,35 +14,15 @@ public import Preliminaries.MoreOnAlgebra.HomologyColimit
 /-!
 # Quasi-isomorphisms and colimits
 
-In an abelian category whose colimits of shape `J` are exact, a colimit of quasi-isomorphisms is
-a quasi-isomorphism. This is the morphism-property form of
-`DCAG.HomologyColimit.preservesColimitsOfShape_homologyFunctor`: a quasi-isomorphism is a map
-inducing an isomorphism on homology in every degree, the homology functors commute with the
-colimit, and isomorphisms are stable under colimits of any shape.
+In an abelian category in which colimits of shape `J` are exact, a colimit of quasi-isomorphisms of
+shape `J` is a quasi-isomorphism.
 
 ## Main results
 
-* `DCAG.HomologyColimit.isStableUnderColimitsOfShape_quasiIso`: the quasi-isomorphisms are
-  stable under colimits of a shape whose colimits are exact.
-* `DCAG.HomologyColimit.quasiIso_colimMap`: a natural transformation of `J`-shaped diagrams of
-  complexes all of whose components are quasi-isomorphisms induces a quasi-isomorphism on the
-  colimits.
-* `DCAG.HomologyColimit.quasiIso_isStableUnderFilteredColimits`: in a Grothendieck abelian
-  category, the quasi-isomorphisms are stable under all filtered colimits.
-
-## Implementation notes
-
-The proof of the first result is the whole content: everything else is a repackaging. Given
-colimit cocones `c₁`, `c₂` on diagrams `X₁`, `X₂` of complexes and a compatible map
-`φ : c₁.pt ⟶ c₂.pt` over a natural transformation `f : X₁ ⟶ X₂` with quasi-isomorphic
-components, applying the degree-`i` homology functor `Φ` turns `c₁` and `c₂` into colimit cocones
-(`CategoryTheory.Limits.isColimitOfPreserves`, which is where exactness of the colimits enters)
-and turns `f` into a natural transformation with isomorphic components. So `Φ.map φ` is the map
-induced on the colimits by an isomorphism of diagrams, and
-`CategoryTheory.MorphismProperty.IsStableUnderColimitsOfShape.isomorphisms` applies.
-
-No filteredness is needed for the first two results: only `HasExactColimitsOfShape`, which for a
-non-filtered shape is a strong assumption but is not used here.
+* `DCAG.HomologyColimit.isStableUnderColimitsOfShape_quasiIso`: the statement for colimit cocones.
+* `DCAG.HomologyColimit.quasiIso_colimMap`: the statement for the chosen colimits.
+* `DCAG.HomologyColimit.quasiIso_isStableUnderFilteredColimits`: filtered colimits in a
+  Grothendieck abelian category.
 -/
 
 @[expose] public noncomputable section
@@ -54,10 +35,9 @@ namespace DCAG.HomologyColimit
 
 variable {A : Type v} [Category.{w} A] [Abelian A]
 
-/-- **The quasi-isomorphisms are stable under colimits of a shape whose colimits are exact.**
-A map between the vertices of colimit cocones which is compatible with a natural transformation
-of quasi-isomorphisms is a quasi-isomorphism. -/
-lemma isStableUnderColimitsOfShape_quasiIso {J : Type*} [Category J]
+/-- If colimits of shape `J` are exact, then quasi-isomorphisms are stable under colimits of shape
+`J`. -/
+theorem isStableUnderColimitsOfShape_quasiIso {J : Type*} [Category J]
     [HasColimitsOfShape J A] [HasExactColimitsOfShape J A] {ι : Type*} (c : ComplexShape ι) :
     (HomologicalComplex.quasiIso A c).IsStableUnderColimitsOfShape J where
   condition X₁ X₂ c₁ c₂ h₁ h₂ f hf φ hφ := by
@@ -66,28 +46,27 @@ lemma isStableUnderColimitsOfShape_quasiIso {J : Type*} [Category J]
     rw [quasiIsoAt_iff_isIso_homologyMap]
     have := preservesColimitsOfShape_homologyFunctor (A := A) (J := J) c i
     set Φ := HomologicalComplex.homologyFunctor A c i with hΦ
-    have hiso : ∀ j, IsIso ((Functor.whiskerRight f Φ).app j) := fun j => by
+    have hiso : ∀ j, IsIso ((Functor.whiskerRight f Φ).app j) := fun j ↦ by
       have : QuasiIso (f.app j) := hf j
       exact (quasiIsoAt_iff_isIso_homologyMap (f.app j) i).mp inferInstance
     exact (MorphismProperty.IsStableUnderColimitsOfShape.isomorphisms A J).condition
       (X₁ ⋙ Φ) (X₂ ⋙ Φ) (Φ.mapCocone c₁) (Φ.mapCocone c₂)
       (isColimitOfPreserves Φ h₁) (isColimitOfPreserves Φ h₂)
       (Functor.whiskerRight f Φ) hiso (Φ.map φ)
-      (fun j => by
+      (fun j ↦ by
         change Φ.map (c₁.ι.app j) ≫ Φ.map φ = Φ.map (f.app j) ≫ Φ.map (c₂.ι.app j)
         rw [← Φ.map_comp, ← Φ.map_comp, hφ j])
 
-/-- **A colimit of quasi-isomorphisms is a quasi-isomorphism**, in the form of the map induced on
-the chosen colimits by a natural transformation of diagrams of complexes. -/
-lemma quasiIso_colimMap {J : Type*} [Category J] [HasColimitsOfShape J A]
+/-- If colimits of shape `J` are exact, then the map induced on the colimits by quasi-isomorphisms
+between diagrams of shape `J` is a quasi-isomorphism. -/
+theorem quasiIso_colimMap {J : Type*} [Category J] [HasColimitsOfShape J A]
     [HasExactColimitsOfShape J A] {ι : Type*} {c : ComplexShape ι}
     {X₁ X₂ : J ⥤ HomologicalComplex A c} (f : X₁ ⟶ X₂) (hf : ∀ j, QuasiIso (f.app j)) :
     QuasiIso (colimMap f) :=
   have := isStableUnderColimitsOfShape_quasiIso (A := A) (J := J) c
-  MorphismProperty.colimMap (W := HomologicalComplex.quasiIso A c) f fun j => hf j
+  MorphismProperty.colimMap (W := HomologicalComplex.quasiIso A c) f fun j ↦ hf j
 
-/-- **In a Grothendieck abelian category the quasi-isomorphisms are stable under filtered
-colimits.** -/
+/-- In a Grothendieck abelian category, quasi-isomorphisms are stable under filtered colimits. -/
 instance quasiIso_isStableUnderFilteredColimits [IsGrothendieckAbelian.{w} A]
     {ι : Type*} (c : ComplexShape ι) :
     MorphismProperty.IsStableUnderFilteredColimits.{w, w}
@@ -95,5 +74,3 @@ instance quasiIso_isStableUnderFilteredColimits [IsGrothendieckAbelian.{w} A]
   isStableUnderColimitsOfShape _ _ _ := isStableUnderColimitsOfShape_quasiIso c
 
 end DCAG.HomologyColimit
-
-end

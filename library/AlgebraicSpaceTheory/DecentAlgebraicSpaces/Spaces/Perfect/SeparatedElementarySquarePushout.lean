@@ -2,42 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SeparatedElementarySquarePushout.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnectedFiniteSeparable
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquareGeometricPoints
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Etale
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Perfect.SeparatedFromElementarySquare
 
 /-!
 # Separatedness across a cartesian elementary distinguished square
 
-Let `(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square of algebraic spaces such that
-the square `U₁ = U_w ×_W N` is cartesian, with `f' : U₁ ⟶ U ≅ U_w` étale; this is the shape of
-the pushout `W = U ⊔_{U₁} N` of Stacks 0DVJ. A morphism `g : W ⟶ Y` which is separated on `U`
-and on `N` is separated as soon as the graph `U₁ ⟶ U ×_Y N` is closed and the image in
-`N ×_Y N` of `U₁ ×_U U₁` off its diagonal is closed.
-
-This is the form of the corrected Stacks 0F45 used in the repaired proof of Stacks 0F4B: there
-the second condition is the condition `(H)` on the off-diagonal part of `U₁ ×_U U₁`, which
-fails for the space `X₁ ∖ (Z̄₁₂ ∪ T̄)` of the source and holds after the blowups of the repair.
+Let `(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square of algebraic spaces and `f' : U₁
+⟶ U ≅ U_w` the base change of `f`, so that `W = U ⊔_{U₁} N` as in Stacks 0DVJ.  A morphism `g : W ⟶
+Y` that is separated on `U` and `N` is separated if the graph `U₁ ⟶ U ×_Y N` is closed and the
+morphism `U₁ ×_U U₁ ⟶ N ×_Y N` maps closed sets that do not meet the diagonal to closed sets.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mem_range_diagonal_or_mem_range_pullbackMap`: the points of
-  `N ×_W N` lie on the diagonal or come from `U₁ ×_U U₁`.
-* `AlgebraicGeometry.Space.isSeparated_of_isPullback_of_isClosedMap_offDiagonal`: the
-  separatedness criterion.
+* `AlgebraicGeometry.Space.mem_range_diagonal_or_mem_range_pullbackMap`: a point of `N ×_W N` lies
+  on the diagonal or comes from `U₁ ×_U U₁`.
+* `AlgebraicGeometry.Space.isSeparated_of_isPullback_of_isClosedMap_offDiagonal`: the criterion.
+
+## Implementation notes
+
+The condition on `U₁ ×_U U₁` replaces the hypothesis of Stacks 0F45 and is what the proof of
+Stacks 0F4B provides.
 
 ## References
 
-* [Stacks Project, Tag 0F45](https://stacks.math.columbia.edu/tag/0F45)
 * [Stacks Project, Tag 0DVJ](https://stacks.math.columbia.edu/tag/0DVJ)
+* [Stacks Project, Tag 0F45](https://stacks.math.columbia.edu/tag/0F45)
 * [Stacks Project, Tag 0F4B](https://stacks.math.columbia.edu/tag/0F4B)
 -/
 
@@ -58,77 +52,41 @@ variable {W N U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW : IsAlgebraicS
   {j : U₁ ⟶ N} {f' : U₁ ⟶ U} {e : U ⟶ Uw.toFunctor} [IsIso e] (hpb : IsPullback j f' fW (e ≫ Uw.ι))
 
 include hsq hpb in
-/-- **The points of `N ×_W N` for a cartesian elementary distinguished square.** Let
-`(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square whose restriction over `U_w` is
-`U₁ ⟶ U ≅ U_w`. Then every point of `N ×_W N` lies on the diagonal or comes from `U₁ ×_U U₁`:
-over the complement of `U_w` the morphism `f` is an isomorphism, so two sections of `N` with the
-same image there agree. -/
+/-- Let `(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square whose restriction to `U_w` is
+`U₁ ⟶ U ≅ U_w`. Then every point of `N ×_W N` lies on the diagonal or comes from `U₁ ×_U U₁`,
+since `f` is an isomorphism over the complement of `U_w`. -/
 theorem mem_range_diagonal_or_mem_range_pullbackMap (k : points B S hS (pullback fW fW)) :
     k ∈ Set.range (pointsMap B S hS N (pullback.diagonal fW)) ∨
       k ∈ Set.range (pointsMap B S hS (pullback f' f')
         (pullback.map f' f' fW fW j j (e ≫ Uw.ι) hpb.w.symm hpb.w.symm)) := by
-  classical
-  obtain ⟨p, rfl⟩ := Quot.exists_rep k
-  obtain ⟨c, cont, tb, v⟩ := p
-  let T : BigFppfOver B S hS := Over.mk (⟨tb⟩ : B.obj cont ⟶ B.obj hS)
-  set m : yoneda.obj T ⟶ pullback fW fW := yonedaEquiv.symm v with hm
-  set a := m ≫ pullback.fst fW fW
-  set b := m ≫ pullback.snd fW fW
-  have hab : a ≫ fW = b ≫ fW := by simp only [a, b, Category.assoc, pullback.condition]
-  have hcl : ∀ {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : F ⟶ pullback fW fW)
-      (μ : yoneda.obj T ⟶ F), μ ≫ φ = m →
-      pointsMap B S hS F φ
-        ((⟨c, cont, tb, yonedaEquiv μ⟩ : FieldValuedPoint B S hS F).class B S hS F) =
-        Quot.mk _ (⟨c, cont, tb, v⟩ : FieldValuedPoint B S hS (pullback fW fW)) := by
-    intro F φ μ hμ
-    rw [pointsMap_class]
-    congr 1
-    change (⟨c, cont, tb, φ.app _ (yonedaEquiv μ)⟩ : FieldValuedPoint B S hS _) = _
-    rw [← yonedaEquiv_comp, hμ, hm, Equiv.apply_symm_apply]
-  by_cases h : yonedaEquiv (a ≫ fW) ∈ Uw.obj (op T)
-  · right
-    let x' : yoneda.obj T ⟶ Uw.toFunctor := yonedaEquiv.symm ⟨yonedaEquiv (a ≫ fW), h⟩
-    have hx' : x' ≫ Uw.ι = a ≫ fW := by
-      apply yonedaEquiv.injective
-      rw [yonedaEquiv_comp]
-      have e1 := (yonedaEquiv (X := T) (F := Uw.toFunctor)).apply_symm_apply
-        ⟨yonedaEquiv (a ≫ fW), h⟩
-      change (yonedaEquiv x').1 = _
-      rw [e1]
-    have hx'' : (x' ≫ inv e) ≫ (e ≫ Uw.ι) = a ≫ fW := by
-      rw [Category.assoc, IsIso.inv_hom_id_assoc, hx']
-    let a₁ := hpb.lift a (x' ≫ inv e) hx''.symm
-    let b₁ := hpb.lift b (x' ≫ inv e) (hab ▸ hx''.symm)
-    have hab₁ : a₁ ≫ f' = b₁ ≫ f' := by rw [hpb.lift_snd, hpb.lift_snd]
-    refine ⟨_, hcl _ (pullback.lift a₁ b₁ hab₁) ?_⟩
-    apply pullback.hom_ext
-    · simp only [Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc, a₁, hpb.lift_fst, a]
-    · simp only [Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc, b₁, hpb.lift_fst, b]
-  · left
-    have hnot : (⟨c, cont, tb, yonedaEquiv (a ≫ fW)⟩ : FieldValuedPoint B S hS W).class B S hS W ∉
-        Set.range (pointsMap B S hS Uw.toFunctor Uw.ι) := fun hm' =>
-      h ((FieldValuedPoint.mem_obj_iff_class_mem_range B S hS hW Uw hsq.isOpenSubspace _).2 hm')
-    have hmem := (FieldValuedPoint.mem_obj_reducedClosedSubspace_iff_class_mem B S hS hW
-      (Set.range (pointsMap B S hS Uw.toFunctor Uw.ι))ᶜ hsq.isClosedComplement
-      ⟨c, cont, tb, yonedaEquiv (a ≫ fW)⟩).2 hnot
-    have := hsq.isIsoOverComplement
-    have hbij : Function.Bijective ((Subfunctor.fromPreimage (reducedClosedSubspace B S hS W hW
-        (Set.range (pointsMap B S hS Uw.toFunctor Uw.ι))ᶜ hsq.isClosedComplement) fW).app
-          (op T)) :=
-      (isIso_iff_bijective _).1 inferInstance
-    have ha : fW.app (op T) (yonedaEquiv a) = yonedaEquiv (a ≫ fW) := (yonedaEquiv_comp a fW).symm
-    have hb : fW.app (op T) (yonedaEquiv b) = yonedaEquiv (a ≫ fW) := by
-      rw [hab]; exact (yonedaEquiv_comp b fW).symm
-    have hyab : yonedaEquiv a = yonedaEquiv b := by
-      have := @hbij.1 ⟨yonedaEquiv a, show fW.app (op T) (yonedaEquiv a) ∈ _ from ha ▸ hmem⟩
-        ⟨yonedaEquiv b, show fW.app (op T) (yonedaEquiv b) ∈ _ from hb ▸ hmem⟩
-        (Subtype.ext (ha.trans hb.symm))
-      exact congrArg Subtype.val this
-    have hab' : a = b := yonedaEquiv.injective hyab
-    refine ⟨_, hcl _ a ?_⟩
-    apply pullback.hom_ext
+  let p := pullback.fst fW fW ≫ fW
+  have hφ {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : F ⟶ pullback fW fW) (T : Subfunctor W)
+      (hk : pointsMap B S hS _ p k ∈ Set.range (pointsMap B S hS _ T.ι))
+      (l : (T.preimage p).toFunctor ⟶ F) (hl : l ≫ φ = (T.preimage p).ι) :
+      k ∈ Set.range (pointsMap B S hS F φ) := by
+    obtain ⟨t, ht⟩ := hk
+    obtain ⟨y, -, rfl⟩ := exists_points_of_isPullback B S hS (Subfunctor.isPullback_preimage p T) t
+      k ht
+    exact ⟨pointsMap B S hS _ l y, by rw [← pointsMap_comp_apply, hl]⟩
+  by_cases hU : pointsMap B S hS _ p k ∈ Set.range (pointsMap B S hS _ Uw.ι)
+  · have h₁ : (Uw.preimage p).ι ≫ p = (Uw.fromPreimage p ≫ inv e) ≫ e ≫ Uw.ι := by
+      rw [Category.assoc, IsIso.inv_hom_id_assoc, Subfunctor.fromPreimage_ι]
+    have h₂ : ((Uw.preimage p).ι ≫ pullback.snd fW fW) ≫ fW =
+        (Uw.fromPreimage p ≫ inv e) ≫ e ≫ Uw.ι := by
+      rw [← h₁, Category.assoc, ← pullback.condition]
+    refine Or.inr (hφ _ Uw hU (pullback.lift (hpb.lift _ _ ((Category.assoc _ _ _).trans h₁))
+      (hpb.lift _ _ h₂) (by rw [hpb.lift_snd, hpb.lift_snd])) (pullback.hom_ext ?_ ?_))
+    · rw [Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc, hpb.lift_fst]
+    · rw [Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc, hpb.lift_fst]
+  · let T := reducedClosedSubspace B S hS W hW _ hsq.isClosedComplement
+    refine Or.inl (hφ _ T
+      ((range_pointsMap_ι_reducedClosedSubspace B S hS W hW _ hsq.isClosedComplement).superset hU)
+      ((T.preimage p).ι ≫ pullback.fst fW fW) (pullback.hom_ext ?_ ?_))
     · rw [Category.assoc, pullback.diagonal_fst, Category.comp_id]
-    · rw [Category.assoc, pullback.diagonal_snd, Category.comp_id, hab']
+    · rw [Category.assoc, pullback.diagonal_snd, Category.comp_id]
+      ext c y
+      exact ((Subfunctor.isIso_fromPreimage_iff fW T).1 hsq.isIsoOverComplement c _ y.2).unique rfl
+        (congrArg (fun φ : pullback fW fW ⟶ W ↦ φ.app c y.1) pullback.condition).symm
 
 end Points
 
@@ -136,8 +94,7 @@ section Separated
 
 attribute [local instance] pointTopology
 
-/-- A closed map on points composed with a homeomorphism-inducing isomorphism on either side is
-closed. -/
+/-- The composition of a morphism that is closed on points with isomorphisms is closed on points. -/
 private theorem isClosedMap_pointsMap_iso_comp_comp {F F' G G' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : F ⟶ F') [IsIso a] (φ : F' ⟶ G') (b : G' ⟶ G) [IsIso b]
     (hφ : IsClosedMap (pointsMap B S hS F' φ)) :
@@ -146,19 +103,97 @@ private theorem isClosedMap_pointsMap_iso_comp_comp {F F' G G' : (BigFppfOver B 
   exact (isClosedMap_pointsMap_of_isIso B S hS b).comp
     (hφ.comp (isClosedMap_pointsMap_of_isIso B S hS a))
 
-/-- **Separatedness across a cartesian elementary distinguished square.** Let
-`(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square of algebraic spaces whose
-restriction over `U_w` is an étale morphism `f' : U₁ ⟶ U`, through an isomorphism `U ≅ U_w`, by
-a cartesian square. Let `g : W ⟶ Y` restrict to separated morphisms `q_U` on `U` and `q_N` on
-`N`. Suppose that the graph `U₁ ⟶ U ×_Y N` is a closed map on points, and that
-`U₁ ×_U U₁ ⟶ N ×_Y N` carries the closed sets of points off the diagonal of `U₁ ×_U U₁` to
-closed sets. Then `g` is separated.
+/-- The morphism `U_w ×_W N ⟶ U_w ×_Y N` is closed on points if the graph `U₁ ⟶ U ×_Y N` is. -/
+private theorem isClosedMorphism_mapDesc_of_isPullback
+    {Y W N U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {Uw : Subfunctor W} {fW : N ⟶ W} {j : U₁ ⟶ N} {f' : U₁ ⟶ U} {e : U ⟶ Uw.toFunctor} [IsIso e]
+    (hpb : IsPullback j f' fW (e ≫ Uw.ι)) (g : W ⟶ Y) (hcomm : f' ≫ e ≫ Uw.ι ≫ g = j ≫ fW ≫ g)
+    (hUV : IsClosedMorphism B S hS (pullback.lift f' j hcomm)) :
+    IsClosedMorphism B S hS (pullback.mapDesc Uw.ι fW g) := by
+  have hpb' : IsPullback (f' ≫ e) j Uw.ι fW :=
+    hpb.flip.of_iso (Iso.refl _) (asIso e) (Iso.refl _) (Iso.refl _) (by simp) (by simp)
+      (by simp) (by simp)
+  let π := pullback.map (e ≫ Uw.ι ≫ g) (fW ≫ g) (Uw.ι ≫ g) (fW ≫ g) e (𝟙 N) (𝟙 Y)
+    (by simp) (by simp)
+  have : IsIso π := by
+    refine ⟨⟨pullback.map (Uw.ι ≫ g) (fW ≫ g) (e ≫ Uw.ι ≫ g) (fW ≫ g) (inv e) (𝟙 N) (𝟙 Y)
+      (by simp) (by simp), ?_, ?_⟩⟩ <;> apply pullback.hom_ext <;> simp [π]
+  have heq : pullback.mapDesc Uw.ι fW g =
+      hpb'.isoPullback.inv ≫ pullback.lift f' j hcomm ≫ π := by
+    rw [Iso.eq_inv_comp]
+    apply pullback.hom_ext
+    · simp only [π, pullback.mapDesc, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
+        IsPullback.isoPullback_hom_fst, Category.comp_id]
+    · simp only [π, pullback.mapDesc, Category.assoc, pullback.lift_snd,
+        IsPullback.isoPullback_hom_snd, Category.comp_id]
+  rw [IsClosedMorphism, heq]
+  exact isClosedMap_pointsMap_iso_comp_comp _ _ _ hUV
 
-This is the corrected Stacks 0F45 once `N ×_W N` is identified: by
-`AlgebraicGeometry.Space.mem_range_diagonal_or_mem_range_pullbackMap` its points are those of
-the diagonal of `N` and those coming from `U₁ ×_U U₁`, so the image of a closed set of
-`N ×_W N` in `N ×_Y N` is the union of its part on the diagonal, closed because `q_N` is
-separated, and its part off the diagonal of `U₁ ×_U U₁`, closed by hypothesis. -/
+/-- Let `d` and `ρ` be maps whose images cover `Q`, and `ρ ∘ δ = d ∘ j`.  Then the image under `m`
+of a subset `K` of `Q` is the union of the images of `d⁻¹ K` and of the part of `ρ⁻¹ K` outside
+the image of `δ`. -/
+private theorem image_eq_image_preimage_union_image_diff {N R U Q Z : Type*} (d : N → Q) (ρ : R → Q)
+    (δ : U → R) (j : U → N) (h : ρ ∘ δ = d ∘ j) (hc : ∀ k, k ∈ Set.range d ∨ k ∈ Set.range ρ)
+    {m : Q → Z} {K : Set Q} :
+    m '' K = (m ∘ d) '' (d ⁻¹' K) ∪ (m ∘ ρ) '' (ρ ⁻¹' K ∩ (Set.range δ)ᶜ) := by
+  refine subset_antisymm ?_ (Set.union_subset ?_ ?_)
+  · rintro _ ⟨k, hk, rfl⟩
+    obtain ⟨n, rfl⟩ | ⟨r, rfl⟩ := hc k
+    · exact Or.inl ⟨n, hk, rfl⟩
+    · by_cases hr : r ∈ Set.range δ
+      · obtain ⟨u, rfl⟩ := hr
+        have hu : ρ (δ u) = d (j u) := congrFun h u
+        exact Or.inl ⟨j u, Set.mem_preimage.2 (hu ▸ hk), congrArg m hu.symm⟩
+      · exact Or.inr ⟨r, ⟨hk, hr⟩, rfl⟩
+  · rintro _ ⟨n, hn, rfl⟩
+    exact ⟨_, hn, rfl⟩
+  · rintro _ ⟨r, hr, rfl⟩
+    exact ⟨_, hr.1, rfl⟩
+
+/-- The image in `N ×_Y N` of a closed set of points of `N ×_W N` is the union of a closed subset
+of the diagonal and of the image of a closed set of points of `U₁ ×_U U₁` that does not meet the
+diagonal. -/
+private theorem isClosed_image_mapDesc_of_isPullback {Y W N U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hY : IsAlgebraicSpace B S hS Y) (hW : IsAlgebraicSpace B S hS W)
+    (hN : IsAlgebraicSpace B S hS N) (hU₁ : IsAlgebraicSpace B S hS U₁)
+    (hU : IsAlgebraicSpace B S hS U) {Uw : Subfunctor W} {fW : N ⟶ W}
+    (hsq : IsElementaryDistinguishedSquare B S hS hW Uw fW) {j : U₁ ⟶ N} {f' : U₁ ⟶ U}
+    {e : U ⟶ Uw.toFunctor} [IsIso e] (hpb : IsPullback j f' fW (e ≫ Uw.ι))
+    (hf' : IsEtale B S hS f') (g : W ⟶ Y) (hqN : IsSeparated B S hS (fW ≫ g))
+    (hcomm : f' ≫ e ≫ Uw.ι ≫ g = j ≫ fW ≫ g)
+    (hO : ∀ K : Set (points B S hS (pullback f' f')), IsClosed K →
+      Disjoint K (Set.range (pointsMap B S hS U₁ (pullback.diagonal f'))) →
+      IsClosed (pointsMap B S hS _
+        (pullback.map f' f' (fW ≫ g) (fW ≫ g) j j (e ≫ Uw.ι ≫ g) hcomm hcomm) '' K))
+    {K : Set (points B S hS (pullback fW fW))} (hK : IsClosed K) :
+    IsClosed (pointsMap B S hS _ (pullback.mapDesc fW fW g) '' K) := by
+  let ρ := pullback.map f' f' fW fW j j (e ≫ Uw.ι) hpb.w.symm hpb.w.symm
+  have h₁ : pullback.diagonal fW ≫ pullback.mapDesc fW fW g = pullback.diagonal (fW ≫ g) := by
+    apply pullback.hom_ext <;> simp [pullback.mapDesc]
+  have h₂ : ρ ≫ pullback.mapDesc fW fW g =
+      pullback.map f' f' (fW ≫ g) (fW ≫ g) j j (e ≫ Uw.ι ≫ g) hcomm hcomm := by
+    apply pullback.hom_ext <;> simp [ρ, pullback.mapDesc]
+  have h₃ : pullback.diagonal f' ≫ ρ = j ≫ pullback.diagonal fW := by
+    apply pullback.hom_ext <;> simp [ρ]
+  have hopen := isOpen_range_pointsMap_of_isOpenImmersion B S hS (pullback.diagonal f')
+    (isOpenImmersion_diagonal_of_isUnramified B S hS hU₁ hU f'
+      (isUnramified_of_isEtale B S hS hf'))
+  rw [image_eq_image_preimage_union_image_diff (pointsMap B S hS _ (pullback.diagonal fW))
+      (pointsMap B S hS _ ρ) (pointsMap B S hS _ (pullback.diagonal f')) (pointsMap B S hS _ j)
+      (by rw [← pointsMap_comp, ← pointsMap_comp, h₃])
+      (mem_range_diagonal_or_mem_range_pullbackMap hW hsq hpb), ← pointsMap_comp, ← pointsMap_comp,
+    h₁, h₂]
+  exact (isClosedMorphism_of_isClosedImmersion B S hS hN
+    (isAlgebraicSpace_pullback B S hS _ _ hN hN hY) _ hqN _
+    (hK.preimage (continuous_pointsMap B S hS (pullback.diagonal fW)))).union
+    (hO _ ((hK.preimage (continuous_pointsMap B S hS ρ)).inter hopen.isClosed_compl)
+      (Set.disjoint_left.2 fun _ h h' ↦ h.2 h'))
+
+/-- Let `(U_w ⊆ W, f : N ⟶ W)` be an elementary distinguished square of algebraic spaces whose
+restriction to `U_w` is an étale morphism `f' : U₁ ⟶ U ≅ U_w`, and let `g : W ⟶ Y` be separated on
+`U` and `N`.  Suppose that the graph `U₁ ⟶ U ×_Y N` is closed on points, and that `U₁ ×_U U₁ ⟶ N
+×_Y N` maps closed sets of points that do not meet the diagonal to closed sets.  Then `g` is
+separated. -/
 theorem isSeparated_of_isPullback_of_isClosedMap_offDiagonal
     {Y W N U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hW : IsAlgebraicSpace B S hS W) (hN : IsAlgebraicSpace B S hS N)
@@ -177,68 +212,9 @@ theorem isSeparated_of_isPullback_of_isClosedMap_offDiagonal
   refine isSeparated_of_elementaryDistinguishedSquare B S hS hW hY g Uw fW hsq ?_ hqN ?_ ?_
   · rw [show Uw.ι ≫ g = inv e ≫ (e ≫ Uw.ι ≫ g) by simp]
     exact isSeparated_comp B S hS _ _ (isSeparated_of_isIso B S hS _) hqU
-  · -- `U_w ×_W N` is `U₁`
-    have hpb' : IsPullback (f' ≫ e) j Uw.ι fW :=
-      hpb.flip.of_iso (Iso.refl _) (asIso e) (Iso.refl _) (Iso.refl _) (by simp) (by simp)
-        (by simp) (by simp)
-    let π := pullback.map (e ≫ Uw.ι ≫ g) (fW ≫ g) (Uw.ι ≫ g) (fW ≫ g) e (𝟙 N) (𝟙 Y)
-      (by simp) (by simp)
-    have : IsIso π := by
-      refine ⟨⟨pullback.map (Uw.ι ≫ g) (fW ≫ g) (e ≫ Uw.ι ≫ g) (fW ≫ g) (inv e) (𝟙 N) (𝟙 Y)
-        (by simp) (by simp), ?_, ?_⟩⟩ <;> apply pullback.hom_ext <;> simp [π]
-    have heq : pullback.mapDesc Uw.ι fW g =
-        hpb'.isoPullback.inv ≫ pullback.lift f' j hcomm ≫ π := by
-      rw [Iso.eq_inv_comp]
-      apply pullback.hom_ext
-      · simp only [π, pullback.mapDesc, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
-          IsPullback.isoPullback_hom_fst, Category.comp_id]
-      · simp only [π, pullback.mapDesc, Category.assoc, pullback.lift_snd,
-          IsPullback.isoPullback_hom_snd, Category.comp_id]
-    rw [IsClosedMorphism, heq]
-    exact isClosedMap_pointsMap_iso_comp_comp _ _ _ hUV
-  · intro K hK
-    have hY₂ : IsAlgebraicSpace B S hS (pullback (fW ≫ g) (fW ≫ g)) :=
-      isAlgebraicSpace_pullback B S hS _ _ hN hN hY
-    let ρ := pullback.map f' f' fW fW j j (e ≫ Uw.ι) hpb.w.symm hpb.w.symm
-    let ι := pullback.map f' f' (fW ≫ g) (fW ≫ g) j j (e ≫ Uw.ι ≫ g) hcomm hcomm
-    have h1 : pullback.diagonal fW ≫ pullback.mapDesc fW fW g = pullback.diagonal (fW ≫ g) := by
-      apply pullback.hom_ext <;> simp [pullback.mapDesc]
-    have h2 : ρ ≫ pullback.mapDesc fW fW g = ι := by
-      apply pullback.hom_ext <;> simp [ρ, ι, pullback.mapDesc]
-    have h3 : pullback.diagonal f' ≫ ρ = j ≫ pullback.diagonal fW := by
-      apply pullback.hom_ext <;> simp [ρ]
-    have hopen : IsOpen (Set.range (pointsMap B S hS U₁ (pullback.diagonal f'))) := by
-      simpa using isOpenMap_pointsMap_of_isOpenImmersion B S hS _
-        (isOpenImmersion_diagonal_of_isUnramified B S hS hU₁ hU f'
-          (isUnramified_of_isEtale B S hS hf')) _ isOpen_univ
-    let A := pointsMap B S hS N (pullback.diagonal fW) ⁻¹' K
-    let Bs := pointsMap B S hS _ ρ ⁻¹' K ∩
-      (Set.range (pointsMap B S hS U₁ (pullback.diagonal f')))ᶜ
-    have himage : pointsMap B S hS _ (pullback.mapDesc fW fW g) '' K =
-        pointsMap B S hS N (pullback.diagonal (fW ≫ g)) '' A ∪ pointsMap B S hS _ ι '' Bs := by
-      ext y
-      constructor
-      · rintro ⟨k, hk, rfl⟩
-        rcases mem_range_diagonal_or_mem_range_pullbackMap hW hsq hpb k with ⟨n, rfl⟩ | ⟨r, rfl⟩
-        · exact Or.inl ⟨n, hk, by rw [← h1, pointsMap_comp_apply]⟩
-        · by_cases hr : r ∈ Set.range (pointsMap B S hS U₁ (pullback.diagonal f'))
-          · obtain ⟨u, rfl⟩ := hr
-            have hk' : pointsMap B S hS _ ρ (pointsMap B S hS _ (pullback.diagonal f') u) =
-                pointsMap B S hS _ (pullback.diagonal fW) (pointsMap B S hS _ j u) := by
-              rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, h3]
-            refine Or.inl ⟨pointsMap B S hS U₁ j u, ?_, ?_⟩
-            · change pointsMap B S hS _ (pullback.diagonal fW) (pointsMap B S hS _ j u) ∈ K
-              rwa [← hk']
-            · rw [hk', ← h1, pointsMap_comp_apply]
-          · exact Or.inr ⟨r, ⟨hk, hr⟩, by rw [← h2, pointsMap_comp_apply]⟩
-      · rintro (⟨n, hn, rfl⟩ | ⟨r, ⟨hr, -⟩, rfl⟩)
-        · exact ⟨_, hn, by rw [← h1, pointsMap_comp_apply]⟩
-        · exact ⟨_, hr, by rw [← h2, pointsMap_comp_apply]⟩
-    rw [himage]
-    exact (isClosedMorphism_of_isClosedImmersion B S hS hN hY₂ _ hqN _
-        (hK.preimage (continuous_pointsMap B S hS _))).union
-      (hO Bs ((hK.preimage (continuous_pointsMap B S hS _)).inter hopen.isClosed_compl)
-        (Set.disjoint_left.2 fun _ h h' => h.2 h'))
+  · exact isClosedMorphism_mapDesc_of_isPullback hpb g hcomm hUV
+  · exact fun K hK ↦
+      isClosed_image_mapDesc_of_isPullback hY hW hN hU₁ hU hsq hpb hf' g hqN hcomm hO hK
 
 end Separated
 

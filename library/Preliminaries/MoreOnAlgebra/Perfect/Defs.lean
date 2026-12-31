@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules and docstrings.
 -/
 module
 
@@ -13,34 +14,21 @@ public import Mathlib.Algebra.Module.Projective
 public import Mathlib.RingTheory.Finiteness.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
-@[expose] public section
-
 /-!
 # Perfect objects of the derived category of a ring
 
-Let `R` be a ring and let `D(R)` be the derived category of the category of `R`-modules. An
-object `K` of `D(R)` is *perfect* when it is quasi-isomorphic to a bounded complex of finite
-projective `R`-modules, and an `R`-module `M` is *perfect* when the complex consisting of `M`
-placed in degree zero is a perfect object of `D(R)`.
-
 ## Main definitions
 
-* `DCAG.Perfect.IsPerfect`: perfect objects of the derived category of a ring
-  ([stacks 0657] (1)).
-* `DCAG.Perfect.IsPerfectModule`: perfect modules over a ring ([stacks 0657] (2)).
-
-## Implementation notes
-
-Quasi-isomorphism to a complex is expressed as an isomorphism, in the derived category, with the
-image of that complex under the localization functor `DerivedCategory.Q`. Since `Iso` is data
-rather than a proposition, the existential records `Nonempty` of it. Boundedness is expressed by
-the strict lower and upper bound classes `CochainComplex.IsStrictlyGE` and
-`CochainComplex.IsStrictlyLE` on the terms of the complex.
+* `DCAG.Perfect.IsPerfect`: an object of `D(R)` is represented by a bounded complex of finite
+  projective modules.
+* `DCAG.Perfect.IsPerfectModule`: a module is perfect if it is, placed in degree `0`.
 
 ## References
 
 * [Stacks Project, Tag 0657](https://stacks.math.columbia.edu/tag/0657)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 
@@ -48,8 +36,8 @@ universe u v w
 
 namespace DCAG.Perfect
 
-/-- **Stacks 0657 (1).** An object of the derived category of `R`-modules is *perfect* if it is
-isomorphic to a bounded complex of finite projective `R`-modules. -/
+/-- An object of `D(R)` is *perfect* if it is isomorphic to a bounded complex of finite projective
+modules. -/
 @[stacks 0657 "(1)", sga "6 I 4.8" "affine (ring) case", sga "6 II 2.2.1" "affine case, perfect"]
 def IsPerfect {R : Type u} [Ring R]
     [HasDerivedCategory.{w} (ModuleCat.{v} R)]
@@ -60,8 +48,7 @@ def IsPerfect {R : Type u} [Ring R]
       (∀ i : ℤ, Module.Projective R (P.X i)) ∧
       Nonempty (K ≅ DerivedCategory.Q.obj P)
 
-/-- **Stacks 0657 (2).** An `R`-module is *perfect* if the complex consisting of it placed in
-degree zero is a perfect object of the derived category of `R`-modules. -/
+/-- A module is *perfect* if it is a perfect object of `D(R)`, placed in degree `0`. -/
 @[stacks 0657 "(2)",
   sga "6 I 4.8" "affine case, module",
   sga "6 II 2.2.1" "affine, degree-0 module"]

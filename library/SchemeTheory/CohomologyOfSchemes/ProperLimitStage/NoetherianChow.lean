@@ -2,66 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperLimitStage/NoetherianChow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.Segre.ChartSurjective
+public import SchemeTheory.CohomologyOfSchemes.ChowNoetherian.Basic
 public import SchemeTheory.MorphismsOfSchemes.ProperLimitStage.Basic
 
 /-!
-# Stacks 081F with its Chow hypothesis discharged over a Noetherian stage
+# Proper morphisms and limits
 
-`library/SchemeTheory/MorphismsOfSchemes/ProperLimitStage/Basic.lean` proves Stacks 081F —
-properness
-of a morphism over the limit of a cofiltered system descends to some finite stage — on the
-hypothesis `hchow : HasChowModification f₀.left`, and its implementation note records that
-"nothing in this repository produces a `HasChowModification`".
-
-**That note has expired.** [Stacks, Tag 0200], Chow's lemma over a Noetherian base, is now
-proved and tagged: `AlgebraicGeometry.hasDenseChowModification`
-(`library/SchemeTheory/CohomologyOfSchemes/Segre/ChartSurjective.lean:461`, with `@[stacks 0200]` at
-`:460`) produces it unconditionally for a separated, quasi-compact morphism locally of finite
-type onto a Noetherian scheme, and `AlgebraicGeometry.hasChowModification` (`:466`) is its
-`HasChowModification` form. So the hypothesis is dischargeable, at the price of asking the stage
-base `Y₀` to be Noetherian rather than merely quasi-compact and quasi-separated.
-
-That price is not paid in the application this matters for. The limit presentations in which
-Stacks 081F is used — writing an arbitrary ring as the filtered colimit of its Noetherian
-subrings, as [Stacks, Tag 0EX4] does to reach a Noetherian base — have **Noetherian stages** and
-a non-Noetherian limit, so the hypothesis holds at every `Y₀` and is exactly the form those
-arguments quote.
+Let `D` be a cofiltered system of schemes with affine transition morphisms, and `f₀ : X₀ ⟶ Y₀` a
+morphism of schemes over a member of `D`. If the base change of `f₀` to the limit is proper, then so
+is the base change to some member of the system.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isProper_baseChange_of_isLimit_of_isNoetherian`: **Stacks 081F with
-  `hchow` discharged**, for a Noetherian stage base.
-
-## Implementation notes
-
-**No `@[stacks 081F]` attribute is attached.** Stacks 081F discharges Chow's lemma over a
-quasi-compact quasi-separated base, which is [Stacks, Tag 0202]; what is available here is the
-Noetherian case [Stacks, Tag 0200], so the statement below carries `IsNoetherian Y₀.left` and
-`IsSeparated f₀.left` — two hypotheses the tag does not carry. Withholding is deliberate: with
-0202 in place the same proof gives the tag, and the only change would be to delete those two
-binders.
-
-**Two of Chow's four hypotheses cost nothing here, and each was found by a different
-instrument.** `[CompactSpace Y₀.left]`, which
-`exists_isProper_baseChange_of_isLimit_of_hasChowModification` takes as a binder, is not repeated
-here because `AlgebraicGeometry.IsNoetherian` implies it — that one the
-`linter.overlappingInstances` check reports. `[QuasiCompact f₀.left]` is not a binder either,
-because `AlgebraicGeometry.quasiCompact_of_compactSpace` gets it from `[CompactSpace X₀.left]`,
-which the original statement already had; the linter is silent about that one and it was found by
-a negative control that *failed to fail*. The other five quasi-compactness and
-quasi-separatedness binders are kept, none of them being implied.
+* `exists_isProper_baseChange_of_isLimit_of_isNoetherian`: this statement for a separated morphism
+  `f₀` with Noetherian target.
 
 ## References
 
-* [Stacks Project, Tag 081F](https://stacks.math.columbia.edu/tag/081F)
-* [Stacks Project, Tag 0200](https://stacks.math.columbia.edu/tag/0200)
-* [Stacks Project, Tag 0202](https://stacks.math.columbia.edu/tag/0202)
-* [Stacks Project, Tag 0EX4](https://stacks.math.columbia.edu/tag/0EX4)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 0200, 081F
 -/
 
 @[expose] public section
@@ -72,14 +34,9 @@ namespace AlgebraicGeometry
 
 universe v u
 
-/-- **Stacks 081F over a Noetherian stage, with Chow's lemma discharged.** Let `D` be a cofiltered
-inverse system of schemes with affine transition morphisms and limit cone `c`, and let
-`f₀ : X₀ ⟶ Y₀` be a morphism of schemes over the stage `D.obj i₀` which is separated and locally
-of finite type, with `Y₀` Noetherian, and which becomes proper after base change to the limit.
-Then `f₀` is proper after base change to some later stage.
-
-This is `exists_isProper_baseChange_of_isLimit_of_hasChowModification` with its hypothesis
-supplied by `AlgebraicGeometry.hasChowModification`, [Stacks, Tag 0200]. -/
+/-- Let `f₀ : X₀ ⟶ Y₀` be a separated morphism of schemes over a member of a cofiltered system with
+affine transition morphisms, with `Y₀` Noetherian.  If its base change to the limit is proper, then
+so is its base change to some member of the system. -/
 theorem exists_isProper_baseChange_of_isLimit_of_isNoetherian
     {I : Type v} [Category.{v} I] [IsCofiltered I] [EssentiallySmall.{u} I]
     (D : I ⥤ Scheme.{u}) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
@@ -96,5 +53,3 @@ theorem exists_isProper_baseChange_of_isLimit_of_isNoetherian
     (hasChowModification.{u} f₀.left)
 
 end AlgebraicGeometry
-
-end

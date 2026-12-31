@@ -2,12 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeCompLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModulePullbackSquare
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentReduction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRepresentability
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedIsoLocal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
 
 /-!
@@ -18,8 +21,7 @@ The composite `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` of Stacks 0DKH
 invertible for every square of affine étale charts: for an affine étale chart `W` of `Y'`, an
 affine étale chart `V` of `Y` and a morphism `q : W ⟶ V` over `g`, the square formed by
 `X'_W = W ×_{Y'} X'` and `X_V = V ×_Y X` over `q`, with `K` restricted to `X_V`, `K'` restricted
-to `X'_W` and the restriction of `φ`.  This is the first step of the proof of Stacks 0DKH ("we may
-assume `g : Y' → Y` is a morphism of affine schemes").
+to `X'_W` and the restriction of `φ`.
 
 ## Main definitions
 
@@ -105,7 +107,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_coversTop (w : g' ≫ f = f' �
           (smallEtaleDerivedModulePullback B S hS (chartBaseChangeInclusion B S hS f' (V i))).map
             φ))) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' w K K' φ) := by
-  refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS hV _ fun i => ?_
+  refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS hV _ fun i ↦ ?_
   have sq := isPullback_chartBaseChangeInclusion B S hS f' (V i)
   have hBC := isIso_smallEtaleDerivedModuleBaseChangeMap_chart B S hS f' (V i) K'
   have hE := smallEtaleDerivedBaseChangeComp_horizontal B S hS f f'
@@ -136,7 +138,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_coversTop' (w : g' ≫ f = f' �
           (smallEtaleDerivedModulePullback B S hS (chartBaseChangeInclusion B S hS f' (V i))).map
             φ))) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' w K K' φ) := by
-  refine isIso_smallEtaleDerivedBaseChangeComp_of_coversTop B S hS w K K' φ hV fun i => ?_
+  refine isIso_smallEtaleDerivedBaseChangeComp_of_coversTop B S hS w K K' φ hV fun i ↦ ?_
   obtain ⟨b, hb, t, ht, w', hI⟩ := h i
   exact isIso_smallEtaleDerivedBaseChangeComp_congr B S hS _ _ hb ht w' _ K _ _ hI
 
@@ -160,9 +162,10 @@ def chartBaseChangeSquareMap (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'
       have h₂ := (isPullback_chartBaseChangeInclusion B S hS f' W).w
       simp only [Category.assoc, w, reassoc_of% h₂]
       exact (Category.assoc (obj := AlgebraicSpaces B S hS) _ _ _).trans
-        ((congrArg (fun k => chartBaseChangeProjection B S hS f' W ≫ k) h₁).trans
+        ((congrArg (fun k ↦ chartBaseChangeProjection B S hS f' W ≫ k) h₁).trans
           (Category.assoc (obj := AlgebraicSpaces B S hS) _ _ _).symm))
 
+/-- The morphism `X'_W ⟶ X_V` followed by `X_V ⟶ X` is `X'_W ⟶ X'` followed by `g'`. -/
 theorem chartBaseChangeSquareMap_inclusion (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.1)
     (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
     (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom) :
@@ -170,6 +173,7 @@ theorem chartBaseChangeSquareMap_inclusion (w : g' ≫ f = f' ≫ g) (W : SmallE
       chartBaseChangeInclusion B S hS f' W ≫ g' :=
   (isPullback_chartBaseChangeInclusion B S hS f V).lift_fst _ _ _
 
+/-- The morphism `X'_W ⟶ X_V` followed by `X_V ⟶ V` is `X'_W ⟶ W` followed by `q`. -/
 theorem chartBaseChangeSquareMap_projection (w : g' ≫ f = f' ≫ g) (W : SmallEtale B S hS Y'.1)
     (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
     (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom) :
@@ -257,7 +261,6 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_chart_of_affineCharts (sq : IsPull
   exact ⟨_, chartSpaceMapOver_comp_chartToSpace B S hS g q hq, _,
     chartBaseChangeSquareMap_inclusion B S hS f g f' g' sq.w W V q hq, _, hrect⟩
 
-
 /-- **Reduction of Stacks 0DKH to squares of affine étale charts.**  For a cartesian square, the
 composite `Lg^*Rf_*K ⟶ Rf'_*K'` attached to `φ : L(g')^*K ⟶ K'` is invertible as soon as, for
 every affine étale chart `W` of `Y'`, affine étale chart `V` of `Y` and `q : W ⟶ V` over `g`, the
@@ -288,7 +291,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts (sq : IsPullback g
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w K K' φ) := by
   exact isIso_smallEtaleDerivedBaseChangeComp_of_coversTop' B S hS sq.w K K' φ
     (V := affineChartDiagramCharts B S hS g)
-    (coversTop_affineChartDiagramCharts B S hS g) fun i =>
+    (coversTop_affineChartDiagramCharts B S hS g) fun i ↦
     isIso_smallEtaleDerivedBaseChangeComp_chart_of_affineCharts B S hS f g f' g' sq K K' φ h
       (affineChartDiagramCharts B S hS g i) i.2
 end Charts

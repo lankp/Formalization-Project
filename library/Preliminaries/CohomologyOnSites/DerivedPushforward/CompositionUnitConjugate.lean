@@ -2,40 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/CompositionUnitConjugate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Categories.Adjunction.CounitMatesComposition
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackModulesIsoDerivedPullback
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositionOfToposHomUnconditional
+import Preliminaries.Categories.Adjunction.CounitMatesComposition
+import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditional
+public import Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom
 
 /-!
-# The units of derived direct images along a composite, and the conjugate composition map
+# The units of derived direct images along a composite
 
-Let `f : X ⟶ Y`, `g : Y ⟶ Z` and `χ : X ⟶ Z` be morphisms of ringed topoi, with `χ` 2-isomorphic
-to `g ∘ f`: an isomorphism `τ : (g ∘ f)_* ≅ χ_*` of direct images of modules, and the induced
-isomorphism `σ : (g ∘ f)^* ≅ χ^*` of pullbacks. The derived pullbacks compose by
-`Lg^* ⋙ Lf^* ≅ L(g ∘ f)^* ≅ Lχ^*` (Stacks 0D6D, then the action of `σ`), and the conjugate of
-the inverse of this isomorphism under the derived adjunctions (Stacks 07A6) is a map
-`c : Rf_* ⋙ Rg_* ⟶ Rχ_*`. The units `f_* ⟶ Rf_*`, `g_* ⟶ Rg_*` and `χ_* ⟶ Rχ_*` are
-compatible with `c` and with the composition isomorphism `f_* ⋙ g_* ≅ (g ∘ f)_* ≅ χ_*` of direct
-images.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed topoi, and let `χ : X ⟶ Z` be a morphism
+with an isomorphism `(g ∘ f)_* ≅ χ_*` of direct images of modules. The isomorphism
+`Lf^* ∘ Lg^* ≅ Lχ^*` of derived inverse images has a conjugate `Rg_* ∘ Rf_* ⟶ Rχ_*`. This file
+shows that the conjugate is compatible with the comparisons `f_* ⟶ Rf_*`, `g_* ⟶ Rg_*` and
+`χ_* ⟶ Rχ_*`.
 
 ## Main results
 
 * `DCAG.Cohomology.DerivedPushforwardComposition.compUnit_comp_conjugateEquiv_of_adjunctions`:
-  the abstract statement, for the conjugate map of a composition isomorphism of left adjoints
-  that is a composite of two isomorphisms each induced by an underived one.
+  the statement for arbitrary adjunctions.
 * `DCAG.Cohomology.DerivedPushforwardCompositionOfToposHom.compUnit_comp_conjugateEquiv_app`:
   the statement for morphisms of ringed topoi.
 
 ## References
 
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
-* [Stacks Project, Tag 0FPI](https://stacks.math.columbia.edu/tag/0FPI)
 * [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
-* [Stacks Project, Tag 03D8](https://stacks.math.columbia.edu/tag/03D8)
 -/
 
 @[expose] public noncomputable section
@@ -62,12 +57,9 @@ variable {KX : Type u₁} [Category.{v₁} KX] {KY : Type u₂} [Category.{v₂}
   (c : pf ⋙ pg ≅ pgf) (d₁ : ppg ⋙ ppf ≅ ppgf') (d₂ : ppgf' ≅ ppgf)
   (Dpb₁ : Lg ⋙ Lf ≅ Lgf') (Dpb₂ : Lgf' ≅ Lgf)
 
-/-- **The composite unit followed by the conjugate composition map is the unit.** In the setting
-of `DCAG.Cohomology.DerivedPushforwardComposition.compUnit_comp_compIso_of_adjunctions`, with
-the composition isomorphism of the left adjoints given as a composite `Dpb₁ ≪≫ Dpb₂`, each factor
-induced by an underived isomorphism through the comparisons (`hDpb₁`, `hDpb₂`): the composite unit
-followed by the map `Rf ⋙ Rg ⟶ Rgf` conjugate to the inverse of `Dpb₁ ≪≫ Dpb₂` is the unit
-`ηgf`. -/
+/-- Let `Dpb₁ ≪≫ Dpb₂ : Lg ⋙ Lf ≅ Lgf` be an isomorphism of left adjoints that is compatible
+with the underived isomorphism `d₁ ≪≫ d₂`. The conjugate `Rf ⋙ Rg ⟶ Rgf` of its inverse maps
+the composite of the comparisons `ηf` and `ηg` to the comparison `ηgf`. -/
 theorem compUnit_comp_conjugateEquiv_of_adjunctions
     (hf : ∀ K : KX, Lf.map (ηf.app K) ≫ Af.counit.app (QX.obj K) =
       εf.app (pf.obj K) ≫ QX.map (af.counit.app K))
@@ -129,13 +121,10 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [IsGrothendieckAbelian.{w} X.Modules] [IsGrothendieckAbelian.{w'} Y.Modules]
   (f : RingedToposHom X Y) (g : RingedToposHom Y Z)
 
-/-- **The units of derived direct images along a composite are compatible with the conjugate
-composition map.** Let `χ : X ⟶ Z` be a morphism of ringed topoi with an isomorphism
-`τ : (g ∘ f)_* ≅ χ_*` of direct images of modules, and let `σ : (g ∘ f)^* ≅ χ^*` be the induced
-isomorphism of pullbacks (`hσ`). Then the composition isomorphism `f_* ⋙ g_* ≅ χ_*` of direct
-images on homotopy categories, followed by the unit of `Rg_*` at `f_*K` and by `Rg_*` of the unit
-of `Rf_*` at `K`, and then by the map `Rf_* ⋙ Rg_* ⟶ Rχ_*` conjugate to the inverse of
-`Lg^* ⋙ Lf^* ≅ L(g ∘ f)^* ≅ Lχ^*`, is the unit of `Rχ_*` at `K`. -/
+/-- Let `τ : (g ∘ f)_* ≅ χ_*` be an isomorphism of direct images and `σ : (g ∘ f)^* ≅ χ^*` the
+isomorphism of inverse images that it induces. The conjugate `Rg_* ∘ Rf_* ⟶ Rχ_*` of the
+isomorphism `Lf^* ∘ Lg^* ≅ L(g ∘ f)^* ≅ Lχ^*` maps the composite of the comparisons of `Rf_*` and
+`Rg_*` to the comparison `χ_* ⟶ Rχ_*`. -/
 theorem compUnit_comp_conjugateEquiv_app (χ : RingedToposHom X Z)
     (τ : (g.comp f).pushforwardModules ≅ χ.pushforwardModules)
     (σ : (g.comp f).toModulesHom.pullbackModules ≅ χ.toModulesHom.pullbackModules)

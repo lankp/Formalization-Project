@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Abelian/PointwiseBiproductFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,26 +11,10 @@ public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
 
 /-!
-# The pointwise biproduct of two functors, and short complexes of biproduct shape
+# The pointwise biproduct of two functors
 
-For two endofunctors `A` and `B` of an abelian category `C` we form the functor
-`F ↦ A F ⊞ B F` and show that it is additive and exact as soon as `A` and `B` are.
-
-We also record two cases of a Mayer--Vietoris shaped short complex `L ⟶ A ⊞ B ⟶ N`, with maps
-`(a, -b)` and `(c, d)` for a commuting square `a ≫ c = b ≫ d`, which are short exact for formal
-reasons: it suffices that one of the two maps out of the biproduct and the opposite map into it
-be invertible.
-
-## Main definitions
-
-* `CategoryTheory.Functor.pointwiseBiprod`: the functor `F ↦ A F ⊞ B F`.
-
-## Main results
-
-* `CategoryTheory.Functor.pointwiseBiprod_preservesFiniteLimits` and
-  `CategoryTheory.Functor.pointwiseBiprod_preservesFiniteColimits`: the pointwise biproduct of
-  two exact functors is exact.
--/
+The pointwise biproduct `F ↦ A F ⊞ B F` of two endofunctors of an abelian category is additive and
+exact if `A` and `B` are. -/
 
 @[expose] public noncomputable section
 
@@ -79,8 +64,7 @@ namespace CategoryTheory.Functor
 
 variable {C : Type u} [Category.{v} C] [Abelian C] (A B : C ⥤ C)
 
-/-- The pointwise biproduct `F ↦ A F ⊞ B F` of two endofunctors of a category with binary
-biproducts. -/
+/-- The pointwise biproduct `F ↦ A F ⊞ B F` of two endofunctors. -/
 @[simps]
 def pointwiseBiprod : C ⥤ C where
   obj F := A.obj F ⊞ B.obj F

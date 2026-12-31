@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/OpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,15 +11,9 @@ public import Mathlib.Topology.Category.TopCat.Opens
 /-!
 # An open subset as a topological space
 
-For a topological space `X` and an open subset `U ⊆ X`, the subspace `U` is the value at `U` of
-Mathlib's functor `TopologicalSpace.Opens.toTopCat X : Opens X ⥤ TopCat`. Mathlib names the
-functor and the inclusion `TopologicalSpace.Opens.inclusion'` out of its value, but not the value
-itself, so a development working with an open immersion `j : U → X` has to spell
-`(Opens.toTopCat X).obj U` out. This module names it once.
-
 ## Main definitions
 
-* `DCAG.Topology.openSubspace`: the open subset `U` of `X`, as an object of `TopCat`.
+* `DCAG.Topology.openSubspace`: an open subset `U` of `X` as an object of `TopCat`.
 -/
 
 @[expose] public section
@@ -32,10 +26,8 @@ namespace DCAG.Topology
 
 variable {X : TopCat.{u}} (U : Opens X)
 
-/-- The open subset `U ⊆ X`, viewed as a topological space (an object of `TopCat`) via the
-subspace topology. The inclusion `j : U → X` is `TopologicalSpace.Opens.inclusion' U`. -/
+/-- The open subset `U` of `X` with the induced topology. It is an abbreviation, so that the lemmas
+on `Opens.toTopCat` apply. -/
 abbrev openSubspace : TopCat.{u} := (Opens.toTopCat X).obj U
 
 end DCAG.Topology
-
-end

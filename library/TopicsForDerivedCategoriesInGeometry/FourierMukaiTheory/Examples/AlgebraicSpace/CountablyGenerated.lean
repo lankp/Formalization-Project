@@ -3,8 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import Preliminaries.Topology.Specialization.Lifting
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.CountablyGenerated
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStructureSheaf
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 
 /-!
 # Example: the structure sheaf is countably generated

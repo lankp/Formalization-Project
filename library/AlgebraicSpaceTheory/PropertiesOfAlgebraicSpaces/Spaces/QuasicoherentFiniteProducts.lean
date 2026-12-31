@@ -2,77 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentFiniteProducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Quasi-coherence is closed under finite products, unconditionally
-
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure` proves that
-quasi-coherence of
-sheaves of modules on a site is closed under binary products, under binary coproducts and under
-finite products, but each of those statements carries one hypothesis: that *having a global
-presentation is stable under restriction along a morphism of the site*.  That hypothesis is
-exactly `DCAG.SheafOfModules.hasGlobalPresentation_overMap`, proved in
-`DCAG.Ch18.Sec23.QuasicoherenceLocalOnCover` for the clause of Stacks 03DN about
-quasi-coherence.  Discharging it here makes the three closure properties unconditional
-instances, on an arbitrary site and over an arbitrary sheaf of rings, in every module universe.
+# Finite products of quasi-coherent modules
 
 ## Main results
 
-* `SheafOfModules.isQuasicoherentOnSite_isClosedUnderBinaryProducts`,
-  `SheafOfModules.isQuasicoherentOnSite_isClosedUnderBinaryCoproducts` and
-  `SheafOfModules.isQuasicoherentOnSite_isClosedUnderFiniteProducts`: the three closure
-  properties of `SheafOfModules.isQuasicoherentOnSite`, as instances.
-* `SheafOfModules.isQuasicoherentOnSite_biprod` and
-  `SheafOfModules.isQuasicoherentOnSite_coprod`: a binary biproduct, respectively a binary
-  direct sum, of quasi-coherent sheaves of modules is quasi-coherent.
-
-## Implementation notes
-
-The two files this one joins were written apart from each other, and neither imports the other:
-`QuasicoherentClosure` is reached through
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentGrothendieck`, while
-`QuasicoherenceLocalOnCover` sits over
-`Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels` and mentions no algebraic
-space.  Nothing but the import is needed to connect them: the hypothesis of the closure theorems
-and the conclusion of `DCAG.SheafOfModules.hasGlobalPresentation_overMap` agree up to the
-binders, which is what `hasGlobalPresentation_over` records.
-
-The universes are those of `SheafOfModules.HasGlobalPresentation`: the site objects, the site
-morphisms, the coefficient rings and the module sections are independent, and none of the three
-instances constrains them.  In particular they apply on the small étale ringed site of an
-algebraic space at `{u + 1, u, u, m}` with the module universe `m` free, which is where
-`AlgebraicGeometry.Space.quasicoherentSheaves_abelian_of_closure` asks for the finite-product
-clause.
-
-No `@[stacks 03M1]` tag is carried.  The direct-sum clause of Stacks 03M1 is about *arbitrary*
-direct sums, and the argument here reaches only finite ones: two quasi-coherent modules are
-presented on two possibly different coverings of an object, and a Grothendieck topology is
-closed under binary intersections of covering sieves but not under infinite ones.  The remaining
-clauses of Stacks 03M1 — kernels, cokernels, extensions, arbitrary direct sums and arbitrary
-colimits — are not consequences of restriction-stability of global presentations.  All of them
-reduce, by the étale localization of the source proof, to one statement about the slice of the
-small étale site at an étale chart with affine underlying scheme: that a quasi-coherent module
-there is the module associated with a module over a ring, hence *globally* presented, which is
-the content of Stacks 03DX and rests on Stacks 03DW.  For the fppf site associated with a
-category fibred in groupoids that statement is a theorem of this development with nothing
-assumed, `AlgebraicGeometry.FibredSite.isAffineLocallySpanned_of_isQuasicoherentOnSite`; what is
-missing is the same material for the small étale site.
+* `SheafOfModules.isQuasicoherentOnSite_isClosedUnderBinaryCoproducts`: the coproduct of two
+  quasi-coherent modules is quasi-coherent.
+* `SheafOfModules.isQuasicoherentOnSite_isClosedUnderFiniteProducts`: finite products of
+  quasi-coherent modules are quasi-coherent.
+* `SheafOfModules.isQuasicoherentOnSite_biprod`: the direct sum of two quasi-coherent modules is
+  quasi-coherent.
 
 ## References
 
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
-* [Stacks Project, Tag 0GNB](https://stacks.math.columbia.edu/tag/0GNB)
-* [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
 @[expose] public section
@@ -85,40 +39,26 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- Having a global presentation is stable under restriction along a morphism of the site, in
-the binder shape in which the closure theorems of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure` ask for it.  This is
-`DCAG.SheafOfModules.hasGlobalPresentation_overMap`. -/
-private theorem hasGlobalPresentation_over (R : Sheaf J RingCat.{r}) :
-    ∀ (M : SheafOfModules.{m} R) {X Y : C}, (X ⟶ Y) →
-      (M.over Y).HasGlobalPresentation → (M.over X).HasGlobalPresentation :=
-  fun M _ _ f h ↦ DCAG.SheafOfModules.hasGlobalPresentation_overMap M f h
-
-/-- Quasi-coherence of sheaves of modules on a site is closed under binary products. -/
-instance isQuasicoherentOnSite_isClosedUnderBinaryProducts (R : Sheaf J RingCat.{r}) :
-    (isQuasicoherentOnSite.{u, v, r, m} R).IsClosedUnderBinaryProducts :=
-  isClosedUnderBinaryProducts_isQuasicoherentOnSite R (hasGlobalPresentation_over R)
-
-/-- Quasi-coherence of sheaves of modules on a site is closed under binary coproducts. -/
+/-- The coproduct of two quasi-coherent modules is quasi-coherent. -/
 instance isQuasicoherentOnSite_isClosedUnderBinaryCoproducts (R : Sheaf J RingCat.{r}) :
     (isQuasicoherentOnSite.{u, v, r, m} R).IsClosedUnderBinaryCoproducts :=
-  isClosedUnderBinaryCoproducts_isQuasicoherentOnSite R (hasGlobalPresentation_over R)
+  isClosedUnderBinaryCoproducts_isQuasicoherentOnSite R
+    fun M _ _ f h ↦ DCAG.SheafOfModules.hasGlobalPresentation_overMap M f h
 
-/-- Quasi-coherence of sheaves of modules on a site is closed under finite products.  This is
-the third of the three closure properties that
-`SheafOfModules.abelian_fullSubcategory_isQuasicoherentOnSite` consumes, and the only one of
-them that needs no cohomological input. -/
+/-- Finite products of quasi-coherent modules are quasi-coherent. -/
 instance isQuasicoherentOnSite_isClosedUnderFiniteProducts (R : Sheaf J RingCat.{r}) :
     (isQuasicoherentOnSite.{u, v, r, m} R).IsClosedUnderFiniteProducts :=
-  isClosedUnderFiniteProducts_isQuasicoherentOnSite R (hasGlobalPresentation_over R)
+  isClosedUnderFiniteProducts_isQuasicoherentOnSite R
+    fun M _ _ f h ↦ DCAG.SheafOfModules.hasGlobalPresentation_overMap M f h
 
 variable {R : Sheaf J RingCat.{r}}
 
-/-- A binary biproduct of quasi-coherent sheaves of modules is quasi-coherent. -/
+/-- The direct sum of two quasi-coherent modules is quasi-coherent. -/
 theorem isQuasicoherentOnSite_biprod {M N : SheafOfModules.{m} R} [HasBinaryBiproduct M N]
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) :
     (M ⊞ N).IsQuasicoherentOnSite :=
-  IsQuasicoherentOnSite.biprod (hasGlobalPresentation_over R) hM hN
+  IsQuasicoherentOnSite.biprod
+    (fun M _ _ f h ↦ DCAG.SheafOfModules.hasGlobalPresentation_overMap M f h) hM hN
 
 end SheafOfModules
 

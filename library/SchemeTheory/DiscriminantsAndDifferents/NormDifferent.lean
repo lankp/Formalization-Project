@@ -6,28 +6,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.RingTheory.Discriminant
-public import Mathlib.RingTheory.LocalProperties.Basic
-public import Mathlib.RingTheory.Norm.Basic
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.RingTheory.Etale.Basic
-public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.RingTheory.Smooth.Flat
-public import Mathlib.RingTheory.TensorProduct.Finite
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.LinearAlgebra.Contraction
-public import Mathlib.LinearAlgebra.Dual.BaseChange
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.Etale.Field
-public import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
-public import Mathlib.RingTheory.Finiteness.Projective
-public import Mathlib.RingTheory.LocalProperties.FinitePresentation
-public import Mathlib.RingTheory.Trace.Basic
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
-public import SchemeTheory.DiscriminantsAndDifferents.TraceElement
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.LinearAlgebra.Basis.Basic
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModule
 public import Preliminaries.CommutativeAlgebra.Norm.Projective
 
 /-!
@@ -91,10 +72,10 @@ variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
 indexed by a non-injective selection vanishes, and one indexed by an injective selection is the
 determinant up to the sign of a permutation. -/
 theorem minorIdeal_fin_eq_span_det {R : Type*} [CommRing R] (n : ℕ)
-    (M : Matrix (Fin n) (Fin n) R) : minorIdeal M n = Ideal.span ({M.det} : Set R) := by
+    (M : Matrix (Fin n) (Fin n) R) : M.minorIdeal n = Ideal.span ({M.det} : Set R) := by
   classical
   apply le_antisymm
-  · rw [minorIdeal, Ideal.span_le]
+  · rw [Matrix.minorIdeal, Ideal.span_le]
     rintro x ⟨g, h, rfl⟩
     by_cases hg : Function.Injective g
     · by_cases hh : Function.Injective h
@@ -120,7 +101,7 @@ theorem minorIdeal_fin_eq_span_det {R : Type*} [CommRing R] (n : ℕ)
         ext k
         simp [Matrix.submatrix_apply, heq]
       exact hdet ▸ Ideal.zero_mem _
-  · rw [Ideal.span_singleton_le_iff_mem, minorIdeal]
+  · rw [Ideal.span_singleton_le_iff_mem, Matrix.minorIdeal]
     exact Ideal.subset_span ⟨id, id, rfl⟩
 
 end General

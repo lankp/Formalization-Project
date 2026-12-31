@@ -2,13 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SmallEtaleDerivedPullbackSheafHomMapEtale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactQuasiSeparatedOverAffine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMapStrictlyPerfect
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackChartConservative
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZeroDerivedBaseChange
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZero.DerivedBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackProjectionBaseChange
@@ -24,30 +28,13 @@ has the left adjoint `u_!` of extension by zero
 `π(W, A) : u_!(W ⊗^L Lu^*A) ⟶ u_!W ⊗^L A`
 
 is the transpose of the unit followed by the comparison of Stacks 07A4
-(`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.projectionMap`). This file proves the
-**derived projection formula** for `u` at perfect `A`: `π(W, A)` is an isomorphism for every `W`.
-Consequently the canonical map of Stacks 08I3 along `u`,
+(`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.projectionMap`). The **derived projection
+formula** for `u` at perfect `A` says that `π(W, A)` is an isomorphism for every `W`. Consequently
+the canonical map of Stacks 08I3 along `u`,
 
 `Lu^*R𝓗om(K, L) ⟶ R𝓗om(Lu^*K, Lu^*L)`,
 
 is an isomorphism for every perfect `K` and every `L`.
-
-The proof is local on `Z`. Isomorphisms of `D(𝒪_Z)` are detected on the étale charts
-`t : T ⟶ Z` of a covering
-(`Space.isIso_of_forall_covering_isIso_smallEtaleDerivedModulePullback_chartToSpace`), and a
-perfect `A` has a strictly perfect model on the charts of a covering
-(`AlgebraicGeometry.Space.exists_hasStrictlyPerfectModel_chart_of_isPerfect`). For such a chart,
-base change to the fibre product `T' = T ×_Z U` carries `Lt^*π(W, A)` to the projection map of
-the étale `u' : T' ⟶ T` at `(Lt'^*W, Lt^*A)`
-(`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.isIso_map_projectionMap_of_baseChange`):
-the base change map for extension by zero is invertible
-(`AlgebraicGeometry.Space.isIso_extensionByZeroBaseChange_canonical_app_of_isPullback`) and the
-comparisons of Stacks 07A4 around the square are compatible
-(`AlgebraicGeometry.Space.tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso`). Since
-`Lt^*A` has a strictly perfect model, the map of Stacks 08I3 along `u'` is invertible at it
-(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_hasStrictlyPerfectModel`),
-and so are the projection maps of `u'` there
-(`DerivedInternalHomPullback.Transpose.isIso_projectionMap_of_isIso_homComparison`).
 
 ## Main results
 
@@ -106,13 +93,10 @@ theorem DerivedPullbackComposition.squareIso_eq_iso_trans_iso_symm
     rfl
   exact key (t' ≫ u) h
 
-/-- **The identification of the two composites around a commutative square used by the base
-change map for extension by zero** (`AlgebraicGeometry.Space.DerivedPullbackComposition.squareIso`
-for the canonical pseudofunctoriality datum) is the comparison
-`DCAG.AffineProjectionFormula.squareCompositeIso` of the composition and square isomorphisms
-of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleDerivedModuleAdjunction.lean`, at which the
-compatibility of Stacks 07A4 around the square is stated. -/
+/-- **The identification of the two composites around a commutative square used by the base change
+map for extension by zero** (`AlgebraicGeometry.Space.DerivedPullbackComposition.squareIso` for the
+canonical pseudofunctoriality datum) is the comparison
+`DCAG.AffineProjectionFormula.squareCompositeIso` of the composition and square isomorphisms. -/
 theorem squareIso_canonical_eq_squareCompositeIso :
     (DerivedPullbackComposition.canonical B S hS).squareIso u' t t' u h =
       DCAG.AffineProjectionFormula.squareCompositeIso
@@ -124,8 +108,7 @@ theorem squareIso_canonical_eq_squareCompositeIso :
   rfl
 
 /-- **The base change map for extension by zero is the mate of the identification of the two
-composites around the square**, in the form
-`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.IsMateOf` consumes. -/
+composites around the square**. -/
 theorem isMateOf_extensionByZeroBaseChange (hu : IsEtale B S hS u.hom)
     (hu' : IsEtale B S hS u'.hom) :
     Transpose.IsMateOf (etaleDerivedLowerShriekAdjunction B S hS u hu)
@@ -134,7 +117,7 @@ theorem isMateOf_extensionByZeroBaseChange (hu : IsEtale B S hS u.hom)
       ((DerivedPullbackComposition.canonical B S hS).squareIso u' t t' u h)
       ((DerivedPullbackComposition.canonical B S hS).extensionByZeroBaseChange u' t t' u hu hu'
         h) :=
-  fun W => (DerivedPullbackComposition.canonical B S hS).extensionByZeroBaseChange_app
+  fun W ↦ (DerivedPullbackComposition.canonical B S hS).extensionByZeroBaseChange_app
     u' t t' u hu hu' h W
 
 /-- **Base change of the projection map along a cartesian square.** For a cartesian square
@@ -173,7 +156,7 @@ theorem isIso_map_projectionMap_of_isPullback (sq : IsPullback u' t' t u)
     (smallEtaleDerivedModulePullbackSquareIso B S hS t u t' u' sq.w)
     (squareIso_canonical_eq_squareCompositeIso u' t t' u sq.w)
     (isMateOf_extensionByZeroBaseChange u' t t' u sq.w hu hu')
-    (fun M N => tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso t u t' u' sq.w M N)
+    (fun M N ↦ tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso t u t' u' sq.w M N)
     W A (isIso_extensionByZeroBaseChange_canonical_app_of_isPullback u' t t' u sq hu hu' W)
     (isIso_extensionByZeroBaseChange_canonical_app_of_isPullback u' t t' u sq hu hu' _) hπ
 
@@ -196,9 +179,9 @@ theorem isIso_projectionMap_of_isEtale_of_isPerfect
       (smallEtaleDerivedPullbackTensorIso u) (etaleDerivedLowerShriekAdjunction B S hS u hu)
       W A) := by
   refine isIso_of_forall_covering_isIso_smallEtaleDerivedModulePullback_chartToSpace _
-    fun V₀ => ?_
+    fun V₀ ↦ ?_
   obtain ⟨R, hR, hSP⟩ := exists_hasStrictlyPerfectModel_chart_of_isPerfect A hA V₀
-  refine ⟨R, hR, fun V g hg => ?_⟩
+  refine ⟨R, hR, fun V g hg ↦ ?_⟩
   have sq := IsPullback.of_hasPullback (chartToSpace B S hS Z V) u
   have hu' : IsEtale B S hS (pullback.fst (chartToSpace B S hS Z V) u).hom :=
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hu
@@ -207,7 +190,7 @@ theorem isIso_projectionMap_of_isEtale_of_isPerfect
     (smallEtaleDerivedSheafHom B S hS _) (smallEtaleDerivedSheafHom B S hS _) _ _
     (smallEtaleTensorHomEquiv B S hS _) (smallEtaleTensorHomEquiv B S hS _) _ _
     (tensorHomEquivNaturalLeft_smallEtale B S hS _) (tensorHomEquivNaturalLeft_smallEtale B S hS _)
-    _ (fun L => ?_) _
+    _ (fun L ↦ ?_) _
   exact isIso_smallEtaleDerivedPullbackSheafHomMap_of_hasStrictlyPerfectModel _ (hSP g hg) L
 
 include hu in

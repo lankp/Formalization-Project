@@ -2,30 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleChartOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBaseChange
 
 /-!
 # Pointed étale charts and open subspaces of the source
 
-Restricting a morphism of presheaves on the big fppf site to an open subspace of its source
-does not change which pointed étale charts it admits: a chart for the restriction is a chart
-for the morphism itself, at the image of the point, with the same chart map.
+An étale chart, at a point, of the restriction of a morphism `f` to an open subspace of its source
+is an étale chart of `f` at the image of this point. So a property of `f` at a point does not change
+when the source is replaced by an open neighbourhood.
 
-This is the one fact behind every "property `P` at a point is unchanged by shrinking the
-source to an open neighbourhood" statement, and it is stated here once, for the two
-developments that need it — relative dimension at a point and flatness at a point.
+## Main definitions
 
-## Main results
-
-* `AlgebraicGeometry.Space.presheaf_etale_ι_of_isOpenSubspace`: the inclusion of an open
-  subspace is étale as a morphism of presheaves on the site.
-* `AlgebraicGeometry.Space.etaleChartAtPointOfOpenSubspace`: a pointed étale chart of the
-  restriction to an open subspace is a pointed étale chart of the morphism.
+* `AlgebraicGeometry.Space.etaleChartAtPointOfOpenSubspace`: the chart of `f`.
 -/
 
 @[expose] public section
@@ -38,25 +38,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The inclusion of an open subspace is étale as a morphism of presheaves on the site. -/
-theorem presheaf_etale_ι_of_isOpenSubspace {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (U : Subfunctor X) (hU : IsOpenSubspace B S hS U) :
-    (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf U.ι :=
-  presheaf_etale_of_isOpenImmersion B S hS hU.2
-
-/-- A pointed étale chart of the restriction of a morphism to an open subspace of its source is
-a pointed étale chart of the morphism itself, at the image of the point: the chart map is
-unchanged and the chart of the source is composed with the inclusion. -/
+/-- A pointed étale chart of the restriction of `f` to an open subspace `U`, as a pointed étale
+chart of `f` at the image of the point. -/
 noncomputable def etaleChartAtPointOfOpenSubspace
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (U : Subfunctor X)
     (hU : IsOpenSubspace B S hS U) (f : X ⟶ Y) {x' : points B S hS U.toFunctor}
     (c : EtaleChartAtPoint B S hS (U.ι ≫ f) x') :
     EtaleChartAtPoint B S hS f (pointsMap B S hS U.toFunctor U.ι x') :=
-  have _ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+  have : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).IsStableUnderComposition :=
     inverseImage_isStableUnderComposition B S hS etale_isStableUnderComposition.{u}
-  have _ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+  have : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderComposition :=
     MorphismProperty.relative_isStableUnderComposition _
   { U := c.U
@@ -65,7 +57,7 @@ noncomputable def etaleChartAtPointOfOpenSubspace
     b := c.b
     h := c.h
     a_etale := MorphismProperty.comp_mem _ c.a U.ι c.a_etale
-      (presheaf_etale_ι_of_isOpenSubspace B S hS U hU)
+      (presheaf_etale_of_isOpenImmersion B S hS hU.2)
     b_etale := c.b_etale
     comm := by simpa only [Category.assoc] using c.comm
     representative := c.representative
@@ -75,5 +67,3 @@ noncomputable def etaleChartAtPointOfOpenSubspace
       exact congrArg (pointsMap B S hS U.toFunctor U.ι) c.maps_to }
 
 end AlgebraicGeometry.Space
-
-end

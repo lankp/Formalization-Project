@@ -2,78 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Scheme/EffectiveCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import SchemeTheory.ConstructionsOfSchemes.BoundedFibreDescent.GluingPoints
 public import SchemeTheory.Descent.Germs.EffectiveDescentData
 
 /-!
-# A criterion for a descent datum of schemes to be effective
+# A criterion for effective descent data
 
-A descent datum relative to a single morphism `a : X ⟶ S` is effective when it is isomorphic to
-the canonical descent datum of a scheme over `S`.  That definition quantifies over the whole
-category of descent data, so to verify it one has to produce a morphism of descent data, which
-means producing its compatibility square in the category of products in `Over S`.  This file
-turns that into three pieces of concrete geometry: a scheme `U` over `S`, a morphism from the
-underlying scheme of the datum to `U` making it a fibre product `X ×_S U`, and the statement
-that the two pullbacks of that morphism to `V ×_S X` agree.
+Let `a : X ⟶ S` be a morphism of schemes.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.srcPullbackMap` and
-  `AlgebraicGeometry.DescentData.tgtPullbackMap` are the maps induced on the source and the
-  target of the gluing isomorphisms by a morphism of the underlying schemes.
-* `AlgebraicGeometry.DescentData.homOfGluingPullback` and
-  `AlgebraicGeometry.DescentData.isoOfGluingPullback` build a morphism, respectively an
-  isomorphism, of descent data from a morphism of the underlying schemes.
-* `AlgebraicGeometry.DescentData.canonicalProjection` is the projection of the canonical
-  descent datum of `U` onto `U`.
+* `AlgebraicGeometry.DescentData.homOfGluingPullback`,
+  `AlgebraicGeometry.DescentData.isoOfGluingPullback`: morphisms and isomorphisms of descent data
+  from morphisms compatible with the gluing isomorphisms on fibre products.
+* `AlgebraicGeometry.DescentData.canonicalProjection`: the projection of the canonical descent datum
+  of `U` to `U`.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.hom_comm_iff_gluingPullback` identifies the compatibility
-  condition on a morphism of descent data with its fibre-product form.
-* `AlgebraicGeometry.DescentData.canonicalFunctor_gluingPullbackIso_hom_snd_projection`:
-  the gluing isomorphism of a canonical descent datum carries the projection onto `U` of the
-  second factor to the projection of the first.  This is the invariance that the criterion asks
-  for, and it is what makes the criterion non-vacuous.
-* `AlgebraicGeometry.DescentData.isEffective_of_isPullback`: **the criterion.** A descent datum
-  relative to `a : X ⟶ S` is effective as soon as there are a scheme `U` over `S` and a morphism
-  `φ` from the underlying scheme of the datum to `U` which exhibits the datum as `X ×_S U` and
-  whose two pullbacks to the fibre product agree.
-
-That a gluing isomorphism, written on the literal fibre products, preserves the two base
-components is used throughout and is not proved here: it is
-`AlgebraicGeometry.DescentData.gluingPullbackIso_hom_fst'` and
-`AlgebraicGeometry.DescentData.gluingPullbackIso_hom_snd` of
-`library/SchemeTheory/ConstructionsOfSchemes/BoundedFibreDescent/GluingPoints.lean`, which this
-module
-imports.  It carried a second declaration of each until they were merged onto those.
-
-## Implementation notes
-
-A descent datum for a single morphism is a `Unit`-indexed `AlgebraicGeometry.DescentData`, so a
-morphism of such data is one morphism `u` of schemes over `X` together with one compatibility
-square.  That square lives over the product `X ⨯ X` taken in `Over S`;
-`AlgebraicGeometry.DescentData.hom_comm_iff_gluingPullback` moves it to the literal fibre
-product `X ×_S X` by conjugating with `CategoryTheory.Over.prodLeftIsoPullback`, which is an
-isomorphism, so the two forms are equivalent and the fibre-product one can be used to *build*
-the morphism and not only to read it off.
-
-The canonical descent datum of `U` is the pullback of its trivial datum, so its gluing
-isomorphism is described by `AlgebraicGeometry.DescentData.PullbackFunctor.gluing`, whose
-right-hand side involves the gluing isomorphism of the trivial datum — the symmetry of
-`U ×_S S` and `S ×_S U`.  Composing that description with the two projections of the target
-fibre product yields the three equations that characterise the canonical gluing isomorphism:
-two of them hold for any datum, and the third is the invariance of the projection onto `U`.
-
-Both components of a morphism into the underlying scheme `X ×_S U` of a canonical datum are
-determined by its composites with the projection onto `U` and with the structure morphism to
-`X`; that is `AlgebraicGeometry.DescentData.canonical_hom_ext`.  The criterion is proved by
-checking the three components of the compatibility square, the first two of which are formal
-consequences of the two base components of the gluing isomorphisms.
+* `AlgebraicGeometry.DescentData.isEffective_of_isPullback`: a descent datum with scheme `V` is
+  effective if there is an invariant morphism from `V` to a scheme `U` over `S` with `V = U ×[S] X`.
 
 ## References
 
@@ -97,58 +51,43 @@ section Single
 variable {S X : Scheme.{u}} {a : X ⟶ S}
   {D E : DescentData (S := S) (X := fun _ : Unit ↦ X) (fun _ ↦ a)}
 
-/-- The map induced on the sources of the gluing isomorphisms by a morphism of the underlying
-schemes. -/
+/-- The morphism from the source of the gluing isomorphism of `D` to that of `E` given by a morphism
+`u` of the schemes. -/
 def srcPullbackMap (u : D.obj () ⟶ E.obj ()) :
     pullback ((D.obj ()).hom ≫ a) a ⟶ pullback ((E.obj ()).hom ≫ a) a :=
   pullback.map _ _ _ _ u.left (𝟙 X) (𝟙 S) (by simp) (by simp)
 
-/-- The map induced on the targets of the gluing isomorphisms by a morphism of the underlying
-schemes. -/
+/-- The morphism from the target of the gluing isomorphism of `D` to that of `E` given by a morphism
+`u` of the schemes. -/
 def tgtPullbackMap (u : D.obj () ⟶ E.obj ()) :
     pullback a ((D.obj ()).hom ≫ a) ⟶ pullback a ((E.obj ()).hom ≫ a) :=
   pullback.map _ _ _ _ (𝟙 X) u.left (𝟙 S) (by simp) (by simp)
 
-/-- `srcPullbackMap u` acts as `u.left` on the first factor. -/
+/-- The first component of `srcPullbackMap u` is `u`. -/
 @[reassoc (attr := simp)]
 lemma srcPullbackMap_fst (u : D.obj () ⟶ E.obj ()) :
     srcPullbackMap u ≫ pullback.fst _ _ = pullback.fst _ _ ≫ u.left :=
   pullback.lift_fst _ _ _
 
-/-- `srcPullbackMap u` is the identity on the second factor. -/
+/-- The second component of `srcPullbackMap u` is the identity. -/
 @[reassoc (attr := simp)]
 lemma srcPullbackMap_snd (u : D.obj () ⟶ E.obj ()) :
     srcPullbackMap u ≫ pullback.snd _ _ = pullback.snd _ _ :=
   (pullback.lift_snd _ _ _).trans (Category.comp_id _)
 
-/-- `tgtPullbackMap u` is the identity on the first factor. -/
+/-- The first component of `tgtPullbackMap u` is the identity. -/
 @[reassoc (attr := simp)]
 lemma tgtPullbackMap_fst (u : D.obj () ⟶ E.obj ()) :
     tgtPullbackMap u ≫ pullback.fst _ _ = pullback.fst _ _ :=
   (pullback.lift_fst _ _ _).trans (Category.comp_id _)
 
-/-- `tgtPullbackMap u` acts as `u.left` on the second factor. -/
+/-- The second component of `tgtPullbackMap u` is `u`. -/
 @[reassoc (attr := simp)]
 lemma tgtPullbackMap_snd (u : D.obj () ⟶ E.obj ()) :
     tgtPullbackMap u ≫ pullback.snd _ _ = pullback.snd _ _ ≫ u.left :=
   pullback.lift_snd _ _ _
 
-/-- The map on the product in `Over S` induced by a morphism of the underlying schemes,
-transported to the literal fibre products. -/
-private lemma prodMap_left_eq {A B C₀ E₀ : Over S} (p : A ⟶ C₀) (q : B ⟶ E₀) :
-    (Over.prodLeftIsoPullback A B).inv ≫ (prod.map p q).left ≫
-        (Over.prodLeftIsoPullback C₀ E₀).hom =
-      pullback.map A.hom B.hom C₀.hom E₀.hom p.left q.left (𝟙 S) (by simp) (by simp) := by
-  apply pullback.hom_ext
-  · simp only [Category.assoc, Over.prodLeftIsoPullback_hom_fst, pullback.lift_fst]
-    rw [← Over.comp_left, prod.map_fst, Over.comp_left]
-    simp
-  · simp only [Category.assoc, Over.prodLeftIsoPullback_hom_snd, pullback.lift_snd]
-    rw [← Over.comp_left, prod.map_snd, Over.comp_left]
-    simp
-
-/-- The gluing isomorphism on the literal fibre products is the gluing isomorphism in `Over S`,
-conjugated by `CategoryTheory.Over.prodLeftIsoPullback`. -/
+/-- The gluing isomorphism on the fibre products in terms of that on the products over `S`. -/
 private lemma gluingPullbackIso_hom_eq (D : DescentData (S := S) (X := fun _ : Unit ↦ X)
     (fun _ ↦ a)) :
     (D.gluingPullbackIso () ()).hom =
@@ -158,9 +97,8 @@ private lemma gluingPullbackIso_hom_eq (D : DescentData (S := S) (X := fun _ : U
   simp only [DescentData.gluingPullbackIso, DescentData.gluingIso, Iso.trans_hom, Iso.symm_hom,
     Functor.mapIso_hom, Over.forget_map]
 
-/-- The compatibility condition required of a morphism of descent data, in fibre-product form.
-Both forms are conjugates of each other by `CategoryTheory.Over.prodLeftIsoPullback`, so either
-may be used to build the morphism. -/
+/-- A morphism of the schemes of two descent data is compatible with the gluing isomorphisms on the
+fibre products if and only if it is with those on the products over `S`. -/
 lemma hom_comm_iff_gluingPullback (u : D.obj () ⟶ E.obj ()) :
     (srcPullbackMap u ≫ (E.gluingPullbackIso () ()).hom =
         (D.gluingPullbackIso () ()).hom ≫ tgtPullbackMap u) ↔
@@ -173,11 +111,11 @@ lemma hom_comm_iff_gluingPullback (u : D.obj () ⟶ E.obj ()) :
   have hs : srcPullbackMap u =
       sD.inv ≫ (prod.map ((Over.map a).map u) (𝟙 (Over.mk a))).left ≫ sE.hom := by
     simpa [hsD, hsE, srcPullbackMap] using
-      (prodMap_left_eq ((Over.map a).map u) (𝟙 (Over.mk a))).symm
+      (prodMap_left ((Over.map a).map u) (𝟙 (Over.mk a))).symm
   have ht : tgtPullbackMap u =
       tD.inv ≫ (prod.map (𝟙 (Over.mk a)) ((Over.map a).map u)).left ≫ tE.hom := by
     simpa [htD, htE, tgtPullbackMap] using
-      (prodMap_left_eq (𝟙 (Over.mk a)) ((Over.map a).map u)).symm
+      (prodMap_left (𝟙 (Over.mk a)) ((Over.map a).map u)).symm
   have hD : (D.gluingPullbackIso () ()).hom =
       sD.inv ≫ (D.gluing () ()).hom.left.left ≫ tD.hom := gluingPullbackIso_hom_eq D
   have hE : (E.gluingPullbackIso () ()).hom =
@@ -195,8 +133,8 @@ lemma hom_comm_iff_gluingPullback (u : D.obj () ⟶ E.obj ()) :
     simp only [Over.comp_left, Category.assoc] at h'
     simpa only [Category.assoc, Iso.hom_inv_id_assoc] using h'
 
-/-- A morphism of descent data for a single morphism, built from a morphism of the underlying
-schemes satisfying the compatibility condition in fibre-product form. -/
+/-- The morphism of descent data given by a morphism of the schemes that is compatible with the
+gluing isomorphisms on the fibre products. -/
 def homOfGluingPullback (u : D.obj () ⟶ E.obj ())
     (h : srcPullbackMap u ≫ (E.gluingPullbackIso () ()).hom =
       (D.gluingPullbackIso () ()).hom ≫ tgtPullbackMap u) :
@@ -204,15 +142,15 @@ def homOfGluingPullback (u : D.obj () ⟶ E.obj ())
   hom _ := u
   comm _ _ := (hom_comm_iff_gluingPullback u).mp h
 
-/-- Every component of `homOfGluingPullback u h` is `u`. -/
+/-- The component of `homOfGluingPullback u h` is `u`. -/
 @[simp]
 lemma homOfGluingPullback_hom (u : D.obj () ⟶ E.obj ())
     (h : srcPullbackMap u ≫ (E.gluingPullbackIso () ()).hom =
       (D.gluingPullbackIso () ()).hom ≫ tgtPullbackMap u) (i : Unit) :
     (homOfGluingPullback u h).hom i = u := rfl
 
-/-- An isomorphism of descent data for a single morphism, built from an isomorphism of the
-underlying schemes satisfying the compatibility condition in fibre-product form. -/
+/-- The isomorphism of descent data given by an isomorphism of the schemes that is compatible with
+the gluing isomorphisms on the fibre products. -/
 def isoOfGluingPullback (u : D.obj () ≅ E.obj ())
     (h : srcPullbackMap u.hom ≫ (E.gluingPullbackIso () ()).hom =
       (D.gluingPullbackIso () ()).hom ≫ tgtPullbackMap u.hom) :
@@ -251,28 +189,22 @@ section Canonical
 
 variable {S X : Scheme.{u}} (f : X ⟶ S) (U : Over S)
 
-/-- The pullback functor used to form the canonical descent datum. -/
+/-- The pullback functor in the definition of the canonical descent datum. -/
 abbrev canonicalPullbackFunctor :
     PullbackFunctor (𝟙 S) f (𝟙 S) f (by simp) :=
   pullbackFunctor (𝟙 S) f (𝟙 S) f (by simp)
 
-/-- The underlying scheme of the canonical descent datum of `U` is `X ×_S U`. -/
+/-- The scheme of the canonical descent datum of `U` is `U ×[S] X`. -/
 def canonicalObjIso :
     (((canonicalFunctor f).obj U).obj ()) ≅ (Over.pullback f).obj U :=
   (canonicalPullbackFunctor f).objIso ((trivialFunctor S).obj U)
 
-/-- The projection of the canonical descent datum of `U` onto `U`. -/
+/-- The projection of the scheme of the canonical descent datum of `U` to `U`. -/
 def canonicalProjection : (((canonicalFunctor f).obj U).obj ()).left ⟶ U.left :=
   (canonicalObjIso f U).hom.left ≫ pullback.fst U.hom f
 
-/-- The two halves of the isomorphism `canonicalObjIso` compose to the identity on `X ×_S U`. -/
-private lemma canonicalObjIso_inv_hom_left :
-    (canonicalObjIso f U).inv.left ≫ (canonicalObjIso f U).hom.left =
-      𝟙 ((Over.pullback f).obj U).left := by
-  rw [← Over.comp_left, (canonicalObjIso f U).inv_hom_id, Over.id_left]
-
-/-- A morphism into the underlying scheme of a canonical descent datum is determined by its
-composites with the projection onto `U` and with the structure morphism to `X`. -/
+/-- A morphism to the scheme of the canonical descent datum of `U` is determined by its composites
+with the morphisms to `U` and `X`. -/
 lemma canonical_hom_ext {W : Scheme.{u}}
     {p q : W ⟶ (((canonicalFunctor f).obj U).obj ()).left}
     (h₁ : p ≫ canonicalProjection f U = q ≫ canonicalProjection f U)
@@ -289,17 +221,12 @@ lemma canonical_hom_ext {W : Scheme.{u}}
         (canonicalObjIso f U).hom.left ≫ ((Over.pullback f).obj U).hom from hw.symm] at h₂'
     simpa only [Category.assoc, Over.pullback_obj_hom] using h₂'
 
-/-- The gluing isomorphism of a canonical descent datum carries the projection onto `U` of the
-second factor to the projection of the first factor: the projection is invariant. -/
-lemma canonicalFunctor_gluingPullbackIso_hom_snd_projection :
-    (((canonicalFunctor f).obj U).gluingPullbackIso () ()).hom ≫ pullback.snd _ _ ≫
-        canonicalProjection f U =
-      pullback.fst _ _ ≫ canonicalProjection f U := by
-  have hglue := (canonicalPullbackFunctor f).gluing ((trivialFunctor S).obj U)
-  have hcomp := congrArg
-    (fun k ↦ k ≫ pullback.snd (𝟙 S) ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S)) hglue
-  simp only [Category.assoc] at hcomp
-  rw [(canonicalPullbackFunctor f).targetMap_snd ((trivialFunctor S).obj U)] at hcomp
+/-- The gluing isomorphism of the trivial descent datum of `U` is compatible with the projections to
+`U`. -/
+private lemma trivialFunctor_gluingPullbackIso_hom_snd :
+    (((trivialFunctor S).obj U).gluingPullbackIso () ()).hom ≫
+        pullback.snd (𝟙 S) ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S) =
+      pullback.fst ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S) (𝟙 S) := by
   have h1 : (Over.prodLeftIsoPullback (Over.mk (𝟙 S))
         ((Over.map (𝟙 S)).obj (((trivialFunctor S).obj U).obj ()))).hom ≫
         pullback.snd (𝟙 S) ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S) =
@@ -322,13 +249,23 @@ lemma canonicalFunctor_gluingPullbackIso_hom_snd_projection :
         (Over.map (𝟙 S)).obj (((trivialFunctor S).obj U).obj ())).left =
       pullback.fst ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S) (𝟙 S) :=
     Over.prodLeftIsoPullback_inv_fst ..
-  have htriv : (((trivialFunctor S).obj U).gluingPullbackIso () ()).hom ≫
-      pullback.snd (𝟙 S) ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S) =
-        pullback.fst ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S) (𝟙 S) := by
-    simp only [DescentData.gluingPullbackIso, DescentData.gluingIso, Iso.trans_hom, Iso.symm_hom,
-      Functor.mapIso_hom, Over.forget_map, Category.assoc]
-    rw [h1, h2, h3]
-  rw [htriv, (canonicalPullbackFunctor f).sourceMap_fst ((trivialFunctor S).obj U)] at hcomp
+  simp only [DescentData.gluingPullbackIso, DescentData.gluingIso, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_hom, Over.forget_map, Category.assoc]
+  rw [h1, h2, h3]
+
+/-- The projection of the canonical descent datum of `U` to `U` is invariant under the gluing
+isomorphism. -/
+lemma canonicalFunctor_gluingPullbackIso_hom_snd_projection :
+    (((canonicalFunctor f).obj U).gluingPullbackIso () ()).hom ≫ pullback.snd _ _ ≫
+        canonicalProjection f U =
+      pullback.fst _ _ ≫ canonicalProjection f U := by
+  have hglue := (canonicalPullbackFunctor f).gluing ((trivialFunctor S).obj U)
+  have hcomp := congrArg
+    (fun k ↦ k ≫ pullback.snd (𝟙 S) ((((trivialFunctor S).obj U).obj ()).hom ≫ 𝟙 S)) hglue
+  simp only [Category.assoc] at hcomp
+  rw [(canonicalPullbackFunctor f).targetMap_snd ((trivialFunctor S).obj U)] at hcomp
+  rw [trivialFunctor_gluingPullbackIso_hom_snd,
+    (canonicalPullbackFunctor f).sourceMap_fst ((trivialFunctor S).obj U)] at hcomp
   exact hcomp
 
 end Canonical
@@ -340,17 +277,9 @@ section Criterion
 variable {S X : Scheme.{u}} {a : X ⟶ S}
   {D : DescentData (S := S) (X := fun _ : Unit ↦ X) (fun _ ↦ a)}
 
-/-- **A descent datum of schemes relative to one morphism is effective as soon as its underlying
-scheme is a fibre product `X ×_S U` by an invariant projection.**  Explicitly: let
-`a : X ⟶ S` be a morphism of schemes, let `D` be a descent datum relative to `a` with underlying
-`X`-scheme `V`, let `U` be a scheme over `S` and let `φ : V ⟶ U` be a morphism such that
-
-* the square with sides `φ`, the structure morphism `V ⟶ X`, `U ⟶ S` and `a` is a fibre product
-  square, and
-* the two pullbacks of `φ` to `V ×_S X`, namely along the first projection and along the gluing
-  isomorphism followed by the second projection, agree.
-
-Then `D` is effective. -/
+/-- Let `D` be a descent datum relative to `a : X ⟶ S` with scheme `V`, and `φ : V ⟶ U` a morphism
+to a scheme over `S` with `V = U ×[S] X`. If `φ` is invariant under the gluing isomorphism, then `D`
+is effective. -/
 theorem isEffective_of_isPullback (U : Over S) (φ : (D.obj ()).left ⟶ U.left)
     (hpb : IsPullback φ (D.obj ()).hom U.hom a)
     (hinv : (D.gluingPullbackIso () ()).hom ≫ pullback.snd _ _ ≫ φ =
@@ -364,7 +293,7 @@ theorem isEffective_of_isPullback (U : Over S) (φ : (D.obj ()).left ⟶ U.left)
     e.hom ≫ (canonicalObjIso a U).inv
   have hφ : u.left ≫ canonicalProjection a U = φ := by
     simp only [u, canonicalProjection, Over.comp_left, Category.assoc]
-    rw [← Category.assoc ((canonicalObjIso a U).inv.left), canonicalObjIso_inv_hom_left,
+    rw [← Category.assoc ((canonicalObjIso a U).inv.left), Over.inv_left_hom_left,
       Category.id_comp]
     simpa only [e, Over.isoMk_hom_left] using hpb.isoPullback_hom_fst
   have hu : IsIso u := by
@@ -390,7 +319,3 @@ theorem isEffective_of_isPullback (U : Over S) (φ : (D.obj ()).left ⟶ U.left)
 end Criterion
 
 end AlgebraicGeometry.DescentData
-
-end
-
-end

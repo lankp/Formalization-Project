@@ -2,74 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleInverseImageReflectsZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleToposRingedHom
-public import SchemeTheory.TopologiesOnSchemes.Etale.JointlySurjectiveSieves
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 public import Preliminaries.ModulesOnSites.Sheaf.SheafifiedDirectSum
 public import Preliminaries.ModulesOnSites.Sheaf.TrivialRingSheafModules
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleToposMorphism
 
 /-!
-# `ε⁻¹` reflects the zero sheaf
+# The inverse image along `S_étale ⟶ S_Zar` reflects zero
 
-Let `ε = id_{small, étale, Zar} : S_étale → S_Zar` be the morphism of ringed sites of
-Stacks 070R, for a scheme `S`.  This module shows that the inverse image `ε⁻¹` of sheaves of
-modules of Stacks 03D2 *reflects the zero object*: if `ε⁻¹𝓕` vanishes then so does `𝓕`.  It is
-the half of the third assertion of Stacks 08H8 that is left once faithful flatness of the
-structure map has discharged the extension-of-scalars half.
-
-The argument is elementary — no stalks, no geometric points.  By
-`AlgebraicGeometry.SmallEtale.toposInverseImageAuxIso`, `ε⁻¹` of a sheaf of sets `F` on the
-small Zariski site of `S` is the étale sheafification of the presheaf `V ↦ F(\mathrm{im}\, V)`
-on the small étale site, the image open of an object being an open of `S` because an étale
-morphism is open.  Three facts then combine.
-
-*The image open of an open is that open* (`imageOpen_opensObj`), so the presheaf
-`V ↦ F(\mathrm{im}\, V)` has `F(U)` for its sections over the object `U` of the small étale
-site, and its restriction maps out of that object are restrictions of `F` along inclusions of
-opens of `U`.
-
-*A sheafification unit is locally injective*, so two sections of `F(U)` with the same image in
-`ε⁻¹F` agree on a covering sieve of `U` in the small étale topology.
-
-*A covering sieve of the small étale site is jointly surjective on points*
-(`exists_mem_arrows_mem_range`), and the image of a member of that sieve is an open of `U`
-containing any prescribed point, so the images of the members form an *open* covering of `U`.
-Being a sheaf for the Zariski topology, `F` is separated for it, and the two sections are
-equal.
-
-So `ε⁻¹F = 0` forces every `F(U)` to be a singleton, which for a sheaf of modules is the zero
-object.
+Let `S` be a scheme and `ε : S_étale ⟶ S_Zar` the morphism of topoi. If the inverse image `ε⁻¹𝓕` of
+a sheaf of modules `𝓕` is zero, then `𝓕` is zero.
 
 ## Main definitions
 
-* `AlgebraicGeometry.SmallEtale.imageOpenPresheaf`: the presheaf `V ↦ F(\mathrm{im}\, V)` of
-  sets on the small étale site of `S`, for `F` a sheaf of sets on the small Zariski site.
-* `AlgebraicGeometry.SmallEtale.imageOpenToInverseImage`: the comparison map identifying its
-  étale sheafification with `ε⁻¹F`.
+* `AlgebraicGeometry.SmallEtale.imageOpenPresheaf`: the presheaf `V ↦ F(im V)` on the small étale
+  site of `S`, for a sheaf of sets `F` on `S`.
+* `AlgebraicGeometry.SmallEtale.imageOpenToInverseImage`: the isomorphism of its sheafification with
+  `ε⁻¹F`.
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.injective_toSheafify_imageOpenPresheaf`: the sheafification
-  unit of `V ↦ F(\mathrm{im}\, V)` is injective on sections over an *open* of `S`.
-* `AlgebraicGeometry.SmallEtale.subsingleton_obj_of_subsingleton_toposInverseImage`: if `ε⁻¹F`
-  has subsingleton sections then so does `F`.
-* `AlgebraicGeometry.SmallEtale.isZero_of_isZero_inverseImageModules`: **`ε⁻¹` of sheaves of
-  modules reflects the zero object.**
-
-## Implementation notes
-
-The whole argument is run on the underlying sheaves of *sets*, where the inverse image is the
-sheafification model `AlgebraicGeometry.SmallEtale.toposInverseImageAux` up to the canonical
-comparison; only the last step returns to sheaves of modules, and it does so through the
-sections, which the inverse image of a sheaf of modules shares on the nose with the inverse
-image of the underlying sheaf of sets (`DCAG.Sheaves.ToposPullback.pullbackModuleAb`).
-
-`imageOpenPresheaf` has to be a separate name rather than
-`(imageOpenFunctor B S hS).op ⋙ F.obj` written out, so that the local injectivity instance for
-its sheafification unit is found by instance search.
+* `AlgebraicGeometry.SmallEtale.injective_toSheafify_imageOpenPresheaf`: the map from `V ↦ F(im V)`
+  to its sheafification is injective on sections over an open of `S`.
+* `AlgebraicGeometry.SmallEtale.subsingleton_obj_of_subsingleton_toposInverseImage`: if the sets of
+  sections of `ε⁻¹F` have at most one element, then so do those of `F`.
+* `AlgebraicGeometry.SmallEtale.isZero_of_isZero_inverseImageModules`: the functor `ε⁻¹` on sheaves
+  of modules reflects zero.
 
 ## References
 
@@ -90,54 +59,41 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Weak equivalences of presheaves of sets on the small étale site of `S` are the locally
-bijective maps, the site being essentially small.  This is
-`AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_commRing` with `Type u` in place of
-`CommRingCat.{u}`, and it is what makes a sheafification unit of presheaves of sets on the
-site locally injective. -/
-public instance wEqualsLocallyBijective_type :
+/-- The weak equivalences of presheaves of sets on the small étale site of `S` are the locally
+bijective morphisms. -/
+instance wEqualsLocallyBijective_type :
     (topology B S hS).WEqualsLocallyBijective (Type u) :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-/-- **The presheaf of sets `V ↦ F(\mathrm{im}\, V)` on the small étale site of `S`**, for `F` a
-sheaf of sets on the small Zariski site of `S`: the sections of `F` over the image open of `V`.
-This is `AlgebraicGeometry.SmallEtale.imageSectionsPresheaf` with a general sheaf of sets in
-place of the structure sheaf. -/
-public def imageOpenPresheaf (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u)) :
+/-- The presheaf of sets `V ↦ F(im V)` on the small étale site of `S`, for a sheaf of sets `F` on
+`S`. It is a definition, so that the instances for its sheafification are found. -/
+def imageOpenPresheaf (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u)) :
     (SmallEtale B S hS)ᵒᵖ ⥤ Type u :=
   (imageOpenFunctor B S hS).op ⋙ F.obj
 
-/-- The value of `imageOpenPresheaf` at `V` is the sections of `F` over the image open of `V`. -/
+/-- The sections of `imageOpenPresheaf` over `V` are the sections of `F` over the image of `V`. -/
 @[simp]
-public theorem imageOpenPresheaf_obj (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u))
+theorem imageOpenPresheaf_obj (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u))
     (V : (SmallEtale B S hS)ᵒᵖ) :
     (imageOpenPresheaf B S hS F).obj V = F.obj.obj (op (imageOpen B S hS V.unop)) := rfl
 
-/-- **The comparison map identifying the étale sheafification of `V ↦ F(\mathrm{im}\, V)` with
-`ε⁻¹F`.**  This is `AlgebraicGeometry.SmallEtale.inverseImageIso` with a general sheaf of sets
-in place of the structure sheaf. -/
-public noncomputable def imageOpenToInverseImage
+/-- The comparison of the sheafification of `V ↦ F(im V)` with the inverse image `ε⁻¹F`. -/
+noncomputable def imageOpenToInverseImage
     (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u)) :
     sheafify (topology B S hS) (imageOpenPresheaf B S hS F) ⟶
       ((toposInverseImage B S hS).obj F).obj :=
   ((toposInverseImageAuxIso B S hS).app F).hom.hom
 
-/-- The comparison map `imageOpenToInverseImage` is an isomorphism. -/
-public instance isIso_imageOpenToInverseImage
+/-- The comparison `imageOpenToInverseImage` is an isomorphism. -/
+instance isIso_imageOpenToInverseImage
     (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u)) :
     IsIso (imageOpenToInverseImage B S hS F) :=
   inferInstanceAs (IsIso ((sheafToPresheaf (topology B S hS) (Type u)).mapIso
     ((toposInverseImageAuxIso B S hS).app F)).hom)
 
-/-- **The sheafification unit of `V ↦ F(\mathrm{im}\, V)` is injective over an open of `S`.**
-
-Two sections of `F` over the image open of `U` — that is, over `U` itself — with the same image
-in the sheafification agree on a covering sieve of `U` in the small étale topology, local
-injectivity of a sheafification unit.  A covering sieve of the small étale site is jointly
-surjective on points, so every point of `U` lies in the image of some member, and that image is
-an open of `U` over which the two sections agree.  The images of the members therefore form an
-open covering of `U`, and `F` is separated for it. -/
-public theorem injective_toSheafify_imageOpenPresheaf
+/-- For a sheaf of sets `F` on `S`, the map from the presheaf `V ↦ F(im V)` to its sheafification
+is injective on sections over an open of `S`. -/
+theorem injective_toSheafify_imageOpenPresheaf
     (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u)) (U : S.Opens) :
     Function.Injective
       ((toSheafify (topology B S hS) (imageOpenPresheaf B S hS F)).app
@@ -146,7 +102,7 @@ public theorem injective_toSheafify_imageOpenPresheaf
   have hcov := Presheaf.equalizerSieve_mem (topology B S hS)
     (toSheafify (topology B S hS) (imageOpenPresheaf B S hS F)) x y hxy
   refine F.2.isSeparated (imageOpen B S hS (opensObj B S hS U))
-    (Presheaf.equalizerSieve (F := F.obj) x y) ?_ x y (fun _ _ hf => by exact hf)
+    (Presheaf.equalizerSieve (F := F.obj) x y) ?_ x y (fun _ _ hf ↦ by exact hf)
   intro p hp
   obtain ⟨q, hq⟩ : p ∈ Set.range ⇑U.ι := hp
   obtain ⟨W, g, hg, w, hw⟩ := exists_mem_arrows_mem_range B S hS hcov q
@@ -156,11 +112,9 @@ public theorem injective_toSheafify_imageOpenPresheaf
   change U.ι.base ((toScheme B S hS).map g w) = p
   rw [hw, hq]
 
-/-- **`ε⁻¹` reflects subsingleton sections of a sheaf of sets.**  The sections of `ε⁻¹F` over an
-*open* of `S`, viewed in the small étale site, receive the sections of `F` over that open
-injectively, by `AlgebraicGeometry.SmallEtale.injective_toSheafify_imageOpenPresheaf` read
-through `AlgebraicGeometry.SmallEtale.imageOpenToInverseImage`. -/
-public theorem subsingleton_obj_of_subsingleton_toposInverseImage
+/-- If the sets of sections of `ε⁻¹F` have at most one element, then so do the sets of sections
+of `F`. -/
+theorem subsingleton_obj_of_subsingleton_toposInverseImage
     (F : Sheaf (Opens.grothendieckTopology ↥S) (Type u))
     (h : ∀ T : (SmallEtale B S hS)ᵒᵖ,
       Subsingleton (((toposInverseImage B S hS).obj F).obj.obj T))
@@ -170,41 +124,31 @@ public theorem subsingleton_obj_of_subsingleton_toposInverseImage
     ((isIso_iff_bijective _).1 inferInstance).1
   have h1 : Subsingleton ((sheafify (topology B S hS) (imageOpenPresheaf B S hS F)).obj
       (op (opensObj B S hS U))) :=
-    ⟨fun x y => hinj ((h _).elim _ _)⟩
+    ⟨fun x y ↦ hinj ((h _).elim _ _)⟩
   have h2 : Subsingleton (F.obj.obj (op (imageOpen B S hS (opensObj B S hS U)))) :=
-    ⟨fun x y => injective_toSheafify_imageOpenPresheaf B S hS F U (h1.elim _ _)⟩
+    ⟨fun x y ↦ injective_toSheafify_imageOpenPresheaf B S hS F U (h1.elim _ _)⟩
   rwa [imageOpen_opensObj] at h2
 
-/-- **`ε⁻¹` on sheaves of modules**: the inverse image of Stacks 03D2 along the morphism of
-topoi underlying `ε = id_{small, étale, Zar} : S_étale → S_Zar`.  Named with its source and
-target categories spelled out, so that the universes of the two sites are solved for from the
-shape of the type, exactly as for
-`AlgebraicGeometry.SmallEtale.toZariskiModulePullback`. -/
-public noncomputable abbrev toZariskiModuleInverseImage :
+/-- The inverse image `ε⁻¹` of sheaves of modules along the morphism of topoi
+`ε : S_étale ⟶ S_Zar`. Its categories are written out, so that the universes of the two sites are
+found by unification. -/
+noncomputable abbrev toZariskiModuleInverseImage :
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O) ⥤
       SheafOfModules.{u} (inverseImageRingSheaf (toposHom B S hS)
         (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O)) :=
   inverseImageModules (toposHom B S hS)
     (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O)
 
-/-- **The inverse image `ε⁻¹` of sheaves of modules along
-`ε = id_{small, étale, Zar} : S_étale → S_Zar` reflects the zero object**: if `ε⁻¹𝓕` vanishes
-then so does `𝓕`.
-
-This is the inverse-image half of the third assertion of Stacks 08H8.  It is *not* the full
-assertion: the pullback `ε^*` of Stacks 03D6 (2) is the inverse image followed by extension of
-scalars along the structure map, and the extension-of-scalars half is discharged, in the
-namespace `DCAG.Sheaves.RingedToposModules`, by
-`isZero_of_isZero_extendScalars_obj_of_locallyFaithfullyFlat_comp`. -/
-public theorem isZero_of_isZero_inverseImageModules
+/-- A sheaf of `𝒪_S`-modules `𝓕` with `ε⁻¹𝓕 = 0` is zero. -/
+theorem isZero_of_isZero_inverseImageModules
     (𝓕 : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O))
     (h : IsZero ((toZariskiModuleInverseImage B S hS).obj 𝓕)) :
     IsZero 𝓕 := by
   let F : Sheaf (Opens.grothendieckTopology ↥S) (Type u) :=
     Sheaf.moduleSheaf.{u, u, u} (DCAG.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O) 𝓕
-  exact DCAG.SheafOfModules.isZero_of_forall_subsingleton_sections.{u, u, u} 𝓕 fun V =>
+  exact DCAG.SheafOfModules.isZero_of_forall_subsingleton_sections.{u, u, u} 𝓕 fun V ↦
     subsingleton_obj_of_subsingleton_toposInverseImage B S hS F
-      (fun T => DCAG.subsingleton_of_isZero h T) V.unop
+      (fun T ↦ DCAG.subsingleton_of_isZero h T) V.unop
 
 end AlgebraicGeometry.SmallEtale
 

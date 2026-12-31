@@ -2,68 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/HomComplexFunctoriality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 public import Preliminaries.CohomologyOnSites.InternalHom.HomComplex
-import Preliminaries.Tags.StacksAttribute
 
-/-! # Functoriality of the internal Hom complex on a ringed site
+/-!
+# Functoriality of the internal Hom complex on a ringed site
 
-Let `(C, O)` be a ringed site. The internal Hom complex `SheafHom(K, M)` of two cochain
-complexes of `O`-modules is constructed in `DCAG.Ch21.Sec34.InternalHomComplexOnASite`,
-where it is characterised by the identification of its sections over an object `U` with the
-ordinary Hom complex of the restrictions `K|_U` and `M|_U`, together with the compatibility of
-those identifications with restriction along arrows of the site and with the action of the
-sections of the structure sheaf.
-
-This file makes that internal Hom complex functorial: a morphism `k : K' ⟶ K` and a morphism
-`m : M ⟶ M'` induce a morphism `SheafHom(K, M) ⟶ SheafHom(K', M')`, acting on sections by
-ordinary pre- and postcomposition with the restrictions of `k` and `m`. This is the
-functoriality that the currying isomorphism of Stacks 0A90 is natural for.
+Let `(C, O)` be a ringed site. Morphisms `k : K' ⟶ K` and `m : M ⟶ M'` of complexes of `O`-modules
+induce a morphism `SheafHom(K, M) ⟶ SheafHom(K', M')`, which on sections over `U` is precomposition
+with `k|_U` and postcomposition with `m|_U`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.cochainConj`: pre- and postcomposition of a cochain between
-  restricted complexes with the restrictions of morphisms in each variable.
-* `AlgebraicGeometry.RingedSite.SheafHomComplex.sectionsEquiv`: the characterising
-  identification of the sections of the internal Hom complex over `U` in degree `n` with the
-  degree-`n` cochains from `K|_U` to `M|_U`, as an additive equivalence.
-* `AlgebraicGeometry.RingedSite.homMap`: the induced morphism of internal Hom complexes.
+* `AlgebraicGeometry.RingedSite.SheafHomComplex.sectionsEquiv`: the sections of `SheafHom(K, M)^n`
+  over `U` are the cochains of degree `n` from `K|_U` to `M|_U`.
+* `AlgebraicGeometry.RingedSite.homReindexMap`: the morphism of families of morphisms
+  `K'^p ⟶ K^{σ p}` and `M^{τ q} ⟶ M'^q`.
+* `AlgebraicGeometry.RingedSite.homDegreeMap`: the case where `σ` and `τ` are the identity.
+* `AlgebraicGeometry.RingedSite.homMap`: the morphism of internal Hom complexes.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.sectionsIso_homMap_v`: `homMap k m` acts on sections by pre-
-  and postcomposition with `k` and `m`.
-* `AlgebraicGeometry.RingedSite.homMap_id`: the identities induce the identity.
-
-## Implementation notes
-
-The internal Hom complex is only available through its characterising data, so the induced
-morphism is built from that data rather than from a formula: on sections over `U` it is the
-conjugate, by `sectionsEquiv`, of the pre- and postcomposition operation `cochainConj` on
-cochains. That it is a morphism of *sheaves of modules*, and not merely of sheaves of abelian
-groups, is exactly the content of the `smul_natural` field of `SheafHomComplex`, and that it is
-a morphism of *complexes* is the content of `sectionsIso` being an isomorphism of complexes
-together with `cochainConj_δ`.
-
-The universes are those of `DCAG.Ch21.Sec34.InternalHomComplexOnASite`: the objects of
-the site, its morphisms, the sections of the structure sheaf and the sections of the modules
-carry four independent universes, and nothing here constrains them, since the induced morphism
-is built from the characterising data rather than from the internal Hom sheaves themselves.
-In particular the identification `SheafHomComplex.sectionsEquiv` and the morphism `homMap` are
-available at the universes of the statement of Stacks 0A90.
-
-Two spellings of one module structure meet here. A section of `K|_U` over an object
-`Over.mk f` of the slice site is a section of `K` over the source of `f`, but its scalars are
-spelled `(O|_U)(Over.mk f)` in the first case and `O(W)` in the second; the two are
-definitionally equal, and only the first is found by instance search, which is why
-`sectionsEquiv_smul` states the scalar action at that spelling while
-`SheafHomComplex.smul_natural` states it at the other.
+* `AlgebraicGeometry.RingedSite.sectionsIso_homMap_v`: `homMap k m` on sections.
+* `AlgebraicGeometry.RingedSite.homMap_id`, `AlgebraicGeometry.RingedSite.homMap_comp`:
+  functoriality.
 
 ## References
 
@@ -73,153 +39,163 @@ definitionally equal, and only the first is found by instance search, which is w
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
+open CategoryTheory CategoryTheory.Limits CochainComplex.HomComplex DCAG.SheafOfModules.Tensor
+  Opposite
 
 universe m s u v w
 
 namespace AlgebraicGeometry.RingedSite
 
+/-! ### Values of morphisms of sheaves of modules -/
+
+section Values
+
+variable {C₀ : Type u} [Category.{v} C₀] {J : GrothendieckTopology C₀} {R : Sheaf J RingCat.{w}}
+  {A B D : SheafOfModules.{s} R}
+
+/-- The value of `φ ≫ ψ` at a section. -/
+lemma comp_val_app_apply (φ : A ⟶ B) (ψ : B ⟶ D) (W : C₀ᵒᵖ) (x : A.val.obj W) :
+    ((φ ≫ ψ).val.app W) x = (ψ.val.app W) ((φ.val.app W) x) := rfl
+
+/-- The value at a section of `A`, as an additive map on the morphisms `A ⟶ B`. -/
+private def evalSectionAddHom (W : C₀ᵒᵖ) (x : A.val.obj W) : (A ⟶ B) →+ B.val.obj W :=
+  AddMonoidHom.mk' (fun φ ↦ (φ.val.app W) x) fun φ ψ ↦ by
+    simp only [SheafOfModules.add_val, PresheafOfModules.add_app, ModuleCat.hom_add,
+      LinearMap.add_apply]
+
+/-- The value of `φ + ψ` at a section. -/
+lemma add_val_app_apply (φ ψ : A ⟶ B) (W : C₀ᵒᵖ) (x : A.val.obj W) :
+    ((φ + ψ).val.app W) x = (φ.val.app W) x + (ψ.val.app W) x :=
+  map_add (evalSectionAddHom (B := B) W x) φ ψ
+
+/-- The value of an integral multiple of `φ` at a section. -/
+lemma zsmul_val_app_apply (ε : ℤ) (φ : A ⟶ B) (W : C₀ᵒᵖ) (x : A.val.obj W) :
+    ((ε • φ).val.app W) x = ε • ((φ.val.app W) x) :=
+  map_zsmul (evalSectionAddHom (B := B) W x) ε φ
+
+/-- The value of a unit multiple of a morphism of sheaves of modules at a section. -/
+lemma units_zsmul_val_app_apply {C₀ : Type u} [Category.{v} C₀] {J : GrothendieckTopology C₀}
+    {R : Sheaf J RingCat.{w}} {A B : SheafOfModules.{s} R} (φ : A ⟶ B) (ε : ℤˣ) (W : C₀ᵒᵖ)
+    (x : A.val.obj W) : ((ε • φ).val.app W) x = ε • (φ.val.app W) x :=
+  zsmul_val_app_apply (ε : ℤ) φ W x
+
+/-- Morphisms of sheaves of modules with the same values at all sections are equal. -/
+lemma sheafOfModules_hom_ext_apply {φ ψ : A ⟶ B}
+    (h : ∀ (W : C₀ᵒᵖ) (x : A.val.obj W), (φ.val.app W) x = (ψ.val.app W) x) : φ = ψ :=
+  SheafOfModules.hom_ext <| PresheafOfModules.hom_ext fun W ↦
+    ModuleCat.hom_ext <| LinearMap.ext (h W)
+
+end Values
+
 variable (X : RingedSite.{u, v, w})
 
-/-- The restriction to the site over `U` of a morphism of cochain complexes of
-`O`-modules, formed degreewise. -/
-noncomputable abbrev restrictComplexMap (U : X.C)
-    {K K' : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
-    (k : K ⟶ K') :
-    restrictComplex X K U ⟶ restrictComplex X K' U :=
-  ((SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).mapHomologicalComplex
-    (ComplexShape.up ℤ)).map k
+/-- The restriction of a section `s` over `U` to `V`. -/
+noncomputable abbrev restrictSection {A : SheafOfModules.{s} (ringSheaf X.O)} {U V : X.C}
+    (g : V ⟶ U) (s : A.val.obj (op U)) : A.val.obj (op V) := A.val.map g.op s
 
-/-- The restriction of a morphism of complexes acts degreewise by restriction. -/
+/-- Morphisms of sheaves of modules on the site over `U` with the same values at the sections over
+all `f : W ⟶ U` are equal. -/
+lemma over_hom_ext {U : X.C} {A B : SheafOfModules.{s} ((ringSheaf X.O).over U)} {φ ψ : A ⟶ B}
+    (h : ∀ (W : X.C) (f : W ⟶ U) (x : A.val.obj (op (Over.mk f))),
+      (φ.val.app (op (Over.mk f))) x = (ψ.val.app (op (Over.mk f))) x) : φ = ψ :=
+  sheafOfModules_hom_ext_apply fun V x ↦ h V.unop.left V.unop.hom x
+
+/-! ### Pre- and postcomposition of cochains -/
+
+/-- The restriction to the site over `U` of a morphism of complexes of `O`-modules. -/
+noncomputable abbrev restrictComplexMap (U : X.C)
+    {K K' : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ} (k : K ⟶ K') :
+    restrictComplex X K U ⟶ restrictComplex X K' U :=
+  ((SheafOfModules.overFunctor (ringSheaf X.O) U).mapHomologicalComplex (ComplexShape.up ℤ)).map k
+
+/-- The restriction of a morphism of complexes in degree `p`. -/
 lemma restrictComplexMap_f (U : X.C)
-    {K K' : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
-    (k : K ⟶ K') (p : ℤ) :
+    {K K' : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ} (k : K ⟶ K') (p : ℤ) :
     (restrictComplexMap X U k).f p = (k.f p).over U := rfl
 
 section Conj
 
-variable {K K' M M' :
-    CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+variable {K K' K'' M M' M'' : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ}
 
-/-- Pre- and postcomposition of a cochain between restricted complexes with the
-restrictions of morphisms `k : K' ⟶ K` and `m : M ⟶ M'`. -/
-noncomputable def cochainConj (U : X.C) (k : K' ⟶ K) (m : M ⟶ M') {n : ℤ}
+/-- Pre- and postcomposition of a cochain from `K|_U` to `M|_U` with the restrictions of families of
+morphisms `K'^p ⟶ K^{σ p}` and `M^{τ q} ⟶ M'^q`. -/
+noncomputable def cochainReindex (U : X.C) {σ τ : ℤ → ℤ} {n n' : ℤ}
+    (h : ∀ p q, p + n' = q → σ p + n = τ q) (k : ∀ p, K'.X p ⟶ K.X (σ p))
+    (m : ∀ q, M.X (τ q) ⟶ M'.X q)
+    (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) :
+    Cochain (restrictComplex X K' U) (restrictComplex X M' U) n' :=
+  Cochain.mk fun p q hpq ↦ (k p).over U ≫ c.v (σ p) (τ q) (h p q hpq) ≫ (m q).over U
+
+/-- The components of `cochainReindex`. -/
+lemma cochainReindex_v (U : X.C) {σ τ : ℤ → ℤ} {n n' : ℤ}
+    (h : ∀ p q, p + n' = q → σ p + n = τ q) (k : ∀ p, K'.X p ⟶ K.X (σ p))
+    (m : ∀ q, M.X (τ q) ⟶ M'.X q)
+    (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) (p q : ℤ) (hpq : p + n' = q) :
+    (cochainReindex X U h k m c).v p q hpq =
+      (k p).over U ≫ c.v (σ p) (τ q) (h p q hpq) ≫ (m q).over U := rfl
+
+/-- `cochainReindex` is additive in the cochain. -/
+@[simp]
+lemma cochainReindex_add (U : X.C) {σ τ : ℤ → ℤ} {n n' : ℤ}
+    (h : ∀ p q, p + n' = q → σ p + n = τ q) (k : ∀ p, K'.X p ⟶ K.X (σ p))
+    (m : ∀ q, M.X (τ q) ⟶ M'.X q)
+    (c c' : Cochain (restrictComplex X K U) (restrictComplex X M U) n) :
+    cochainReindex X U h k m (c + c') =
+      cochainReindex X U h k m c + cochainReindex X U h k m c' := by
+  ext p q hpq
+  simp [cochainReindex_v]
+
+/-- Pre- and postcomposition of a cochain from `K|_U` to `M|_U` with the restrictions of families of
+morphisms `K'^p ⟶ K^p` and `M^q ⟶ M'^q`. -/
+noncomputable def cochainConj (U : X.C) (k : ∀ p, K'.X p ⟶ K.X p) (m : ∀ q, M.X q ⟶ M'.X q) {n : ℤ}
     (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) :
     Cochain (restrictComplex X K' U) (restrictComplex X M' U) n :=
-  (Cochain.ofHom (restrictComplexMap X U k)).comp
-    (c.comp (Cochain.ofHom (restrictComplexMap X U m)) (add_zero n)) (zero_add n)
+  cochainReindex X U (σ := id) (τ := id) (fun _ _ h ↦ h) k m c
 
 /-- The components of `cochainConj`. -/
-lemma cochainConj_v (U : X.C) (k : K' ⟶ K) (m : M ⟶ M') {n : ℤ}
-    (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) (p q : ℤ)
-    (hpq : p + n = q) :
-    (cochainConj X U k m c).v p q hpq =
-      (k.f p).over U ≫ c.v p q hpq ≫ (m.f q).over U := by
-  rw [cochainConj, Cochain.comp_v _ _ (zero_add n) p p q (add_zero p) hpq,
-    Cochain.comp_v c _ (add_zero n) p q q hpq (add_zero q), Cochain.ofHom_v,
-    Cochain.ofHom_v, restrictComplexMap_f, restrictComplexMap_f]
+lemma cochainConj_v (U : X.C) (k : ∀ p, K'.X p ⟶ K.X p) (m : ∀ q, M.X q ⟶ M'.X q) {n : ℤ}
+    (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) (p q : ℤ) (hpq : p + n = q) :
+    (cochainConj X U k m c).v p q hpq = (k p).over U ≫ c.v p q hpq ≫ (m q).over U := rfl
 
-/-- `cochainConj` is additive. -/
-@[simp]
-lemma cochainConj_add (U : X.C) (k : K' ⟶ K) (m : M ⟶ M') {n : ℤ}
-    (c c' : Cochain (restrictComplex X K U) (restrictComplex X M U) n) :
-    cochainConj X U k m (c + c') = cochainConj X U k m c + cochainConj X U k m c' := by
-  ext p q hpq
-  simp [cochainConj_v]
-
-/-- Conjugating by the identities does nothing. -/
-lemma cochainConj_id (U : X.C) {n : ℤ}
+/-- `cochainConj` for morphisms of complexes is composition with cochains of degree `0`. -/
+lemma cochainConj_eq_comp (U : X.C) (k : K' ⟶ K) (m : M ⟶ M') {n : ℤ}
     (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) :
-    cochainConj X U (𝟙 K) (𝟙 M) c = c := by
-  refine Cochain.ext _ _ fun p q hpq => ?_
-  rw [cochainConj_v]
-  have h (L : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-      (i : ℤ) : ((𝟙 L : L ⟶ L).f i).over U = 𝟙 _ := by
-    rw [HomologicalComplex.id_f]
-    exact (SheafOfModules.overFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).map_id _
-  rw [h, h]
-  simp
+    cochainConj X U k.f m.f c =
+      (Cochain.ofHom (restrictComplexMap X U k)).comp
+        (c.comp (Cochain.ofHom (restrictComplexMap X U m)) (add_zero n)) (zero_add n) := by
+  ext p q hpq : 1
+  rw [Cochain.zero_cochain_comp_v, Cochain.comp_zero_cochain_v, Cochain.ofHom_v, Cochain.ofHom_v]
+  exact cochainConj_v X U k.f m.f c p q hpq
 
-/-- `cochainConj` commutes with the Hom-complex differential, because it is composition with
-morphisms of complexes on either side. -/
+/-- `cochainConj` for morphisms of complexes commutes with the differential. -/
 lemma cochainConj_δ (U : X.C) (k : K' ⟶ K) (m : M ⟶ M') (n n' : ℤ)
     (c : Cochain (restrictComplex X K U) (restrictComplex X M U) n) :
-    cochainConj X U k m (δ n n' c) = δ n n' (cochainConj X U k m c) := by
-  rw [cochainConj, cochainConj, δ_ofHom_comp, δ_comp_ofHom]
+    cochainConj X U k.f m.f (δ n n' c) = δ n n' (cochainConj X U k.f m.f c) := by
+  rw [cochainConj_eq_comp, cochainConj_eq_comp, δ_ofHom_comp, δ_comp_ofHom]
 
 end Conj
 
-/-- Applying a composite of morphisms of sheaves of modules to a section. -/
-lemma comp_val_app_apply {C₀ : Type u} [Category.{v} C₀] {J : GrothendieckTopology C₀}
-    {R : Sheaf J RingCat.{w}} {A B D : SheafOfModules.{s} R} (φ : A ⟶ B) (ψ : B ⟶ D)
-    (W : C₀ᵒᵖ) (x : A.val.obj W) :
-    ((φ ≫ ψ).val.app W) x = (ψ.val.app W) ((φ.val.app W) x) := rfl
-
-/-- Evaluating a morphism of sheaves of modules on a fixed section, as an additive map. -/
-private noncomputable def evalSectionAddHom {C₀ : Type u} [Category.{v} C₀]
-    {J : GrothendieckTopology C₀} {R : Sheaf J RingCat.{w}} {A B : SheafOfModules.{s} R}
-    (W : C₀ᵒᵖ) (x : A.val.obj W) : (A ⟶ B) →+ B.val.obj W :=
-  AddMonoidHom.mk' (fun φ => (φ.val.app W) x) (fun φ ψ => by
-    simp only [SheafOfModules.add_val, PresheafOfModules.add_app, ModuleCat.hom_add,
-      LinearMap.add_apply])
-
-/-- An integer multiple of a morphism of sheaves of modules acts on sections by the same
-multiple. -/
-lemma zsmul_val_app_apply {C₀ : Type u} [Category.{v} C₀]
-    {J : GrothendieckTopology C₀} {R : Sheaf J RingCat.{w}} {A B : SheafOfModules.{s} R}
-    (ε : ℤ) (φ : A ⟶ B) (W : C₀ᵒᵖ) (x : A.val.obj W) :
-    ((ε • φ).val.app W) x = ε • ((φ.val.app W) x) :=
-  map_zsmul (evalSectionAddHom (B := B) W x) ε φ
-
-/-- Restriction of a section of a sheaf of modules along an arrow of the site, with the
-type of the restricted section spelled out. -/
-noncomputable abbrev restrictSection
-    {A : SheafOfModules.{s} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} {U V : X.C}
-    (g : V ⟶ U) (s : A.val.obj (op U)) : A.val.obj (op V) := A.val.map g.op s
-
-/-- Two morphisms of sheaves of modules agree as soon as they agree on all sections. -/
-private lemma sheafOfModules_hom_ext_apply {C₀ : Type u} [Category.{v} C₀]
-    {J : GrothendieckTopology C₀} {R : Sheaf J RingCat.{w}} {A B : SheafOfModules.{s} R}
-    {φ ψ : A ⟶ B} (h : ∀ (W : C₀ᵒᵖ) (x : A.val.obj W), (φ.val.app W) x = (ψ.val.app W) x) :
-    φ = ψ :=
-  SheafOfModules.hom_ext <| PresheafOfModules.hom_ext fun W =>
-    ModuleCat.hom_ext <| LinearMap.ext (h W)
-
-/-- Two morphisms of sheaves of modules on the site over `U` agree as soon as they agree on
-the sections over every object presented as `Over.mk f`. -/
-lemma over_hom_ext {U : X.C}
-    {A B : SheafOfModules.{s} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)}
-    {φ ψ : A ⟶ B}
-    (h : ∀ (W : X.C) (f : W ⟶ U) (x : A.val.obj (op (Over.mk f))),
-      (φ.val.app (op (Over.mk f))) x = (ψ.val.app (op (Over.mk f))) x) : φ = ψ :=
-  sheafOfModules_hom_ext_apply fun V x => h V.unop.left V.unop.hom x
-
 namespace SheafHomComplex
 
-variable {X}
-variable {K M : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
-    (H : SheafHomComplex X K M)
+variable {X} {K M : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ}
+  (H : SheafHomComplex X K M)
 
-/-- The description of the sections of the internal Hom complex over `U` in degree `n`,
-as an additive equivalence. -/
+/-- The sections over `U` of the internal Hom complex in degree `n` are the cochains of degree `n`
+from `K|_U` to `M|_U`. -/
 noncomputable def sectionsEquiv (U : X.C) (n : ℤ) :
-    (H.obj.X n).val.obj (op U) ≃+
-      Cochain (restrictComplex X K U) (restrictComplex X M U) n :=
+    (H.obj.X n).val.obj (op U) ≃+ Cochain (restrictComplex X K U) (restrictComplex X M U) n :=
   ((HomologicalComplex.eval _ _ n).mapIso (H.sectionsIso U)).addCommGroupIsoToAddEquiv
 
-/-- `sectionsEquiv` is the degree-`n` component of the characterising isomorphism. -/
+/-- `sectionsEquiv` is given by `sectionsIso`. -/
 lemma sectionsEquiv_apply (U : X.C) (n : ℤ) (s : (H.obj.X n).val.obj (op U)) :
-    H.sectionsEquiv U n s =
-      AddCommGrpCat.Hom.hom ((H.sectionsIso U).hom.f n) s := rfl
+    H.sectionsEquiv U n s = AddCommGrpCat.Hom.hom ((H.sectionsIso U).hom.f n) s := rfl
 
-/-- The sections description transports the differential of the internal Hom complex to the
-Hom-complex differential `δ`. -/
+/-- `sectionsEquiv` commutes with the differentials. -/
 lemma sectionsEquiv_d (U : X.C) (n n' : ℤ) (s : (H.obj.X n).val.obj (op U)) :
-    H.sectionsEquiv U n' ((H.obj.d n n').val.app (op U) s) =
-      δ n n' (H.sectionsEquiv U n s) :=
+    H.sectionsEquiv U n' ((H.obj.d n n').val.app (op U) s) = δ n n' (H.sectionsEquiv U n s) :=
   (ConcreteCategory.congr_hom ((H.sectionsIso U).hom.comm n n') s).symm
 
-/-- `restrict_natural`, in terms of `sectionsEquiv`. -/
+/-- `sectionsEquiv` is compatible with restriction. -/
 lemma sectionsEquiv_restrict {U V : X.C} (g : V ⟶ U) (n p q : ℤ) (hpq : p + n = q)
     (s : (H.obj.X n).val.obj (op U)) {W : X.C} (h : W ⟶ V)
     (x : ((restrictComplex X K V).X p).val.obj (op (Over.mk h))) :
@@ -227,24 +203,16 @@ lemma sectionsEquiv_restrict {U V : X.C} (g : V ⟶ U) (n p q : ℤ) (hpq : p + 
       ((H.sectionsEquiv U n s).v p q hpq).val.app (op (Over.mk (h ≫ g))) x :=
   (H.restrict_natural g n p q hpq s h x).symm
 
-/-- `smul_natural`, in terms of `sectionsEquiv`. -/
-lemma sectionsEquiv_smul (U : X.C) (r : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
-    (n p q : ℤ)
+/-- `sectionsEquiv` is linear over the sections of `O`. -/
+lemma sectionsEquiv_smul (U : X.C) (r : (ringSheaf X.O).obj.obj (op U)) (n p q : ℤ)
     (hpq : p + n = q) (s : (H.obj.X n).val.obj (op U)) {W : X.C} (f : W ⟶ U)
     (x : ((restrictComplex X K U).X p).val.obj (op (Over.mk f))) :
     ((H.sectionsEquiv U n (r • s)).v p q hpq).val.app (op (Over.mk f)) x =
-      (show ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U).obj.obj (op (Over.mk f)) from
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map f.op r) •
+      (show ((ringSheaf X.O).over U).obj.obj (op (Over.mk f)) from (ringSheaf X.O).obj.map f.op r) •
         (((H.sectionsEquiv U n s).v p q hpq).val.app (op (Over.mk f)) x) :=
   H.smul_natural U r n p q hpq s f x
 
-/-- `restrict_natural` with the object of the slice site over `V` left as a variable `W` of
-`(Over V)ᵒᵖ`, instead of presented as `Over.mk` of an arrow of `C`.
-
-The two forms are definitionally equal, by eta for `Over`, but only this one has the slice object
-in the position where a goal over a slice site puts it: there the object of `C/V` is a variable,
-and `Over.mk` is not reducibly a constructor application, so the `Over.mk` form of the field does
-not rewrite. -/
+/-- `restrict_natural` for an object `W` of `C/V` that is not written as `Over.mk`. -/
 lemma restrict_natural_app {U V : X.C} (f : V ⟶ U) (n p q : ℤ) (hpq : p + n = q)
     (s : (H.obj.X n).val.obj (op U)) (W : (Over V)ᵒᵖ)
     (x : ((restrictComplex X K V).X p).val.obj W) :
@@ -254,146 +222,188 @@ lemma restrict_natural_app {U V : X.C} (f : V ⟶ U) (n p q : ℤ) (hpq : p + n 
         ((H.obj.X n).val.map f.op s)).v p q hpq).val.app W x) :=
   H.restrict_natural f n p q hpq s W.unop.hom x
 
-/-- `smul_natural` with the object of the slice site over `U` left as a variable `W` of
-`(Over U)ᵒᵖ`, instead of presented as `Over.mk` of an arrow of `C`. See
-`AlgebraicGeometry.RingedSite.SheafHomComplex.restrict_natural_app` for why the two forms are not
-interchangeable in a rewrite. -/
-lemma smul_natural_app (U : X.C) (r : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
-    (n p q : ℤ)
+/-- `smul_natural` for an object `W` of `C/U` that is not written as `Over.mk`. -/
+lemma smul_natural_app (U : X.C) (r : (ringSheaf X.O).obj.obj (op U)) (n p q : ℤ)
     (hpq : p + n = q) (s : (H.obj.X n).val.obj (op U)) (W : (Over U)ᵒᵖ)
     (x : ((restrictComplex X K U).X p).val.obj W) :
     (((AddCommGrpCat.Hom.hom ((H.sectionsIso U).hom.f n) (r • s)).v p q hpq).val.app W) x =
-      (show ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U).obj.obj W from
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map W.unop.hom.op r) •
+      (show ((ringSheaf X.O).over U).obj.obj W from (ringSheaf X.O).obj.map W.unop.hom.op r) •
         (((AddCommGrpCat.Hom.hom ((H.sectionsIso U).hom.f n) s).v p q hpq).val.app W) x :=
   H.smul_natural U r n p q hpq s W.unop.hom x
 
+/-- Morphisms into `SheafHom(K, M)^n` that give the same cochains on all sections are equal. -/
+lemma hom_ext {P : SheafOfModules.{max u v m} (ringSheaf X.O)} {n : ℤ} {φ ψ : P ⟶ H.obj.X n}
+    (h : ∀ (U : X.C) (s : P.val.obj (op U)),
+      H.sectionsEquiv U n (φ.val.app (op U) s) = H.sectionsEquiv U n (ψ.val.app (op U) s)) :
+    φ = ψ :=
+  sheafOfModules_hom_ext_apply fun U s ↦ (H.sectionsEquiv U.unop n).injective (h U.unop s)
+
 end SheafHomComplex
 
-section HomMap
+/-! ### The induced morphisms -/
 
-variable {K K' M M' :
-    CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+section DegreeMap
 
-/-- The map on sections underlying the morphism of internal Hom complexes induced by
-`k : K' ⟶ K` and `m : M ⟶ M'`. -/
-noncomputable def homMapFun (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) (U : X.C)
-    (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    ((sheafHomComplex X K' M').obj.X n).val.obj (op U) :=
-  ((sheafHomComplex X K' M').sectionsEquiv U n).symm
-    (cochainConj X U k m ((sheafHomComplex X K M).sectionsEquiv U n s))
+variable {K K' K'' M M' M'' : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ}
 
-/-- The defining property of `homMapFun`. -/
+/-- The morphism `SheafHom(K, M)^n ⟶ SheafHom(K', M')^{n'}` of families of morphisms
+`K'^p ⟶ K^{σ p}` and `M^{τ q} ⟶ M'^q`, on sections pre- and postcomposition with them. -/
+noncomputable def homReindexMap {σ τ : ℤ → ℤ} {n n' : ℤ} (h : ∀ p q, p + n' = q → σ p + n = τ q)
+    (k : ∀ p, K'.X p ⟶ K.X (σ p)) (m : ∀ q, M.X (τ q) ⟶ M'.X q) :
+    (sheafHomComplex X K M).obj.X n ⟶ (sheafHomComplex X K' M').obj.X n' where
+  val.app U := ModuleCat.ofHom
+    { toFun := fun s ↦ ((sheafHomComplex X K' M').sectionsEquiv U.unop n').symm
+        (cochainReindex X U.unop h k m ((sheafHomComplex X K M).sectionsEquiv U.unop n s))
+      map_add' := fun s t ↦ by simp only [map_add, cochainReindex_add]
+      map_smul' := fun r s ↦ by
+        apply ((sheafHomComplex X K' M').sectionsEquiv U.unop n').injective
+        refine Cochain.ext _ _ fun p q hpq ↦ over_hom_ext X fun W g x ↦ ?_
+        refine Eq.trans ?_
+          ((sheafHomComplex X K' M').sectionsEquiv_smul U.unop r n' p q hpq _ g x).symm
+        rw [AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply, cochainReindex_v,
+          cochainReindex_v, comp_val_app_apply, comp_val_app_apply, comp_val_app_apply,
+          comp_val_app_apply,
+          (sheafHomComplex X K M).sectionsEquiv_smul U.unop r n _ _ (h p q hpq) s g _]
+        exact map_smul _ _ _ }
+  val.naturality {U V} g := ModuleCat.hom_ext <| LinearMap.ext fun s ↦ by
+    apply ((sheafHomComplex X K' M').sectionsEquiv V.unop n').injective
+    refine (AddEquiv.apply_symm_apply _ _).trans <|
+      Cochain.ext _ _ fun p q hpq ↦ over_hom_ext X fun W i x ↦ ?_
+    refine Eq.trans ?_
+      ((sheafHomComplex X K' M').sectionsEquiv_restrict g.unop n' p q hpq _ i x).symm
+    refine Eq.trans ?_ (congrArg (fun c : Cochain (restrictComplex X K' U.unop)
+      (restrictComplex X M' U.unop) n' ↦ (show (M'.X q).val.obj (op W) from
+        (c.v p q hpq).val.app (op (Over.mk (i ≫ g.unop))) x))
+      (AddEquiv.apply_symm_apply _ _).symm)
+    exact congrArg ((m q).val.app (op W)) <| (sheafHomComplex X K M).sectionsEquiv_restrict
+      g.unop n _ _ (h p q hpq) s i ((k p).val.app (op W) x)
+
+/-- `homReindexMap` on sections. -/
 @[simp]
-lemma sectionsEquiv_homMapFun (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) (U : X.C)
+lemma sectionsEquiv_homReindexMap {σ τ : ℤ → ℤ} {n n' : ℤ}
+    (h : ∀ p q, p + n' = q → σ p + n = τ q) (k : ∀ p, K'.X p ⟶ K.X (σ p))
+    (m : ∀ q, M.X (τ q) ⟶ M'.X q) (U : X.C)
     (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    (sheafHomComplex X K' M').sectionsEquiv U n (homMapFun X k m n U s) =
-      cochainConj X U k m ((sheafHomComplex X K M).sectionsEquiv U n s) :=
-  ((sheafHomComplex X K' M').sectionsEquiv U n).apply_symm_apply _
+    (sheafHomComplex X K' M').sectionsEquiv U n' ((homReindexMap X h k m).val.app (op U) s) =
+      cochainReindex X U h k m ((sheafHomComplex X K M).sectionsEquiv U n s) :=
+  AddEquiv.apply_symm_apply _ _
 
-/-- The map on sections is additive. -/
-lemma homMapFun_add (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) (U : X.C)
-    (s t : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    homMapFun X k m n U (s + t) = homMapFun X k m n U s + homMapFun X k m n U t := by
-  apply ((sheafHomComplex X K' M').sectionsEquiv U n).injective
-  rw [map_add, sectionsEquiv_homMapFun, sectionsEquiv_homMapFun, sectionsEquiv_homMapFun,
-    map_add, cochainConj_add]
+/-- `homReindexMap` is functorial. -/
+lemma homReindexMap_comp {σ τ σ' τ' : ℤ → ℤ} {n n' n'' : ℤ}
+    (h : ∀ p q, p + n' = q → σ p + n = τ q) (h' : ∀ p q, p + n'' = q → σ' p + n' = τ' q)
+    (k : ∀ p, K'.X p ⟶ K.X (σ p)) (k' : ∀ p, K''.X p ⟶ K'.X (σ' p))
+    (m : ∀ q, M.X (τ q) ⟶ M'.X q) (m' : ∀ q, M'.X (τ' q) ⟶ M''.X q) :
+    homReindexMap X h k m ≫ homReindexMap X h' k' m' =
+      homReindexMap X (σ := fun p ↦ σ (σ' p)) (τ := fun q ↦ τ (τ' q))
+        (fun p q e ↦ h _ _ (h' p q e)) (fun p ↦ k' p ≫ k (σ' p)) (fun q ↦ m (τ' q) ≫ m' q) := by
+  refine SheafHomComplex.hom_ext _ fun U s ↦ ?_
+  rw [comp_val_app_apply, sectionsEquiv_homReindexMap, sectionsEquiv_homReindexMap,
+    sectionsEquiv_homReindexMap]
+  exact Cochain.ext _ _ fun p q hpq ↦ over_hom_ext X fun _ _ _ ↦ rfl
 
-/-- The map on sections is linear over the sections of the structure sheaf. -/
-lemma homMapFun_smul (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) (U : X.C)
-    (r : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
-    (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    homMapFun X k m n U (r • s) = r • homMapFun X k m n U s := by
-  apply ((sheafHomComplex X K' M').sectionsEquiv U n).injective
-  rw [sectionsEquiv_homMapFun]
-  refine Cochain.ext _ _ fun p q hpq => over_hom_ext X fun W g x => ?_
-  rw [(sheafHomComplex X K' M').sectionsEquiv_smul U r n p q hpq
-      (homMapFun X k m n U s) g x, sectionsEquiv_homMapFun, cochainConj_v,
-    cochainConj_v, comp_val_app_apply, comp_val_app_apply, comp_val_app_apply,
-    comp_val_app_apply, (sheafHomComplex X K M).sectionsEquiv_smul U r n p q hpq s g _]
-  exact map_smul _ _ _
-
-/-- The maps on sections are compatible with restriction along arrows of the site. -/
-lemma homMapFun_restrict (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) {U V : X.C} (g : V ⟶ U)
-    (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    homMapFun X k m n V (restrictSection X g s) =
-      restrictSection X g (homMapFun X k m n U s) := by
-  apply ((sheafHomComplex X K' M').sectionsEquiv V n).injective
-  rw [sectionsEquiv_homMapFun]
-  refine Cochain.ext _ _ fun p q hpq => over_hom_ext X fun W h x => ?_
-  rw [cochainConj_v, comp_val_app_apply, comp_val_app_apply,
-    (sheafHomComplex X K M).sectionsEquiv_restrict g n p q hpq s h _,
-    (sheafHomComplex X K' M').sectionsEquiv_restrict g n p q hpq
-      (homMapFun X k m n U s) h x, sectionsEquiv_homMapFun, cochainConj_v]
+/-- Families of morphisms that agree up to identifications of equal degrees induce the same
+morphism. -/
+lemma homReindexMap_congr {σ τ σ' τ' : ℤ → ℤ} {n n' : ℤ} (h : ∀ p q, p + n' = q → σ p + n = τ q)
+    (h' : ∀ p q, p + n' = q → σ' p + n = τ' q) (hσ : ∀ p, σ p = σ' p) (hτ : ∀ q, τ' q = τ q)
+    {k : ∀ p, K'.X p ⟶ K.X (σ p)} {k' : ∀ p, K'.X p ⟶ K.X (σ' p)}
+    {m : ∀ q, M.X (τ q) ⟶ M'.X q} {m' : ∀ q, M.X (τ' q) ⟶ M'.X q}
+    (hk : ∀ p, k p ≫ (K.XIsoOfEq (hσ p)).hom = k' p)
+    (hm : ∀ q, (M.XIsoOfEq (hτ q)).hom ≫ m q = m' q) :
+    homReindexMap X h k m = homReindexMap X h' k' m' := by
+  obtain rfl : σ = σ' := funext hσ
+  obtain rfl : τ' = τ := funext hτ
+  obtain rfl : k = k' := funext fun p ↦ by simpa using hk p
+  obtain rfl : m = m' := funext fun q ↦ by simpa using hm q
   rfl
 
-/-- The morphism of internal Hom complexes in degree `n` induced by `k : K' ⟶ K` and
-`m : M ⟶ M'`. -/
-noncomputable def homMapHom (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) :
+/-- The morphism `SheafHom(K, M)^n ⟶ SheafHom(K', M')^n` of families of morphisms `K'^p ⟶ K^p` and
+`M^q ⟶ M'^q`. -/
+noncomputable def homDegreeMap (k : ∀ p, K'.X p ⟶ K.X p) (m : ∀ q, M.X q ⟶ M'.X q) (n : ℤ) :
     (sheafHomComplex X K M).obj.X n ⟶ (sheafHomComplex X K' M').obj.X n :=
-  ⟨{ app := fun U ↦ ModuleCat.ofHom
-      { toFun := fun s ↦ homMapFun X k m n U.unop s
-        map_add' := fun s t ↦ homMapFun_add X k m n U.unop s t
-        map_smul' := fun r s ↦ homMapFun_smul X k m n U.unop r s }
-     naturality := by
-       rintro ⟨U⟩ ⟨V⟩ ⟨g : V ⟶ U⟩
-       exact ModuleCat.hom_ext <| LinearMap.ext fun s => homMapFun_restrict X k m n g s }⟩
+  homReindexMap X (σ := id) (τ := id) (fun _ _ h ↦ h) k m
 
-/-- The defining property of `homMapHom`. -/
+/-- `homDegreeMap` on sections. -/
 @[simp]
-lemma sectionsEquiv_homMapHom (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) (U : X.C)
-    (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    (sheafHomComplex X K' M').sectionsEquiv U n
-        ((homMapHom X k m n).val.app (op U) s) =
+lemma sectionsEquiv_homDegreeMap (k : ∀ p, K'.X p ⟶ K.X p) (m : ∀ q, M.X q ⟶ M'.X q) (n : ℤ)
+    (U : X.C) (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
+    (sheafHomComplex X K' M').sectionsEquiv U n ((homDegreeMap X k m n).val.app (op U) s) =
       cochainConj X U k m ((sheafHomComplex X K M).sectionsEquiv U n s) :=
-  sectionsEquiv_homMapFun X k m n U s
+  sectionsEquiv_homReindexMap X _ k m U s
 
-/-- The morphism of internal Hom complexes induced by `k : K' ⟶ K` and `m : M ⟶ M'`. -/
+/-- The identities induce the identity. -/
+lemma homDegreeMap_id (n : ℤ) :
+    homDegreeMap X (fun p ↦ 𝟙 (K.X p)) (fun q ↦ 𝟙 (M.X q)) n = 𝟙 _ := by
+  refine SheafHomComplex.hom_ext _ fun U s ↦ ?_
+  rw [sectionsEquiv_homDegreeMap]
+  exact Cochain.ext _ _ fun p q hpq ↦ over_hom_ext X fun _ _ _ ↦ rfl
+
+/-- `homDegreeMap` is functorial. -/
+lemma homDegreeMap_comp (k : ∀ p, K'.X p ⟶ K.X p) (k' : ∀ p, K''.X p ⟶ K'.X p)
+    (m : ∀ q, M.X q ⟶ M'.X q) (m' : ∀ q, M'.X q ⟶ M''.X q) (n : ℤ) :
+    homDegreeMap X k m n ≫ homDegreeMap X k' m' n =
+      homDegreeMap X (fun p ↦ k' p ≫ k p) (fun q ↦ m q ≫ m' q) n :=
+  homReindexMap_comp X _ _ k k' m m'
+
+/-- `homDegreeMap` depends only on the components of the families. -/
+lemma homDegreeMap_congr {k k' : ∀ p, K'.X p ⟶ K.X p} {m m' : ∀ q, M.X q ⟶ M'.X q}
+    (hk : ∀ p, k p = k' p) (hm : ∀ q, m q = m' q) (n : ℤ) :
+    homDegreeMap X k m n = homDegreeMap X k' m' n := by
+  obtain rfl : k = k' := funext hk
+  obtain rfl : m = m' := funext hm
+  rfl
+
+/-- `homDegreeMap` is additive in the first family. -/
+lemma homDegreeMap_add_left (k k' : ∀ p, K'.X p ⟶ K.X p) (m : ∀ q, M.X q ⟶ M'.X q) (n : ℤ) :
+    homDegreeMap X (fun p ↦ k p + k' p) m n = homDegreeMap X k m n + homDegreeMap X k' m n := by
+  refine SheafHomComplex.hom_ext _ fun U s ↦ ?_
+  rw [add_val_app_apply, map_add]
+  simp only [sectionsEquiv_homDegreeMap]
+  ext p q hpq : 1
+  rw [Cochain.add_v, cochainConj_v, cochainConj_v, cochainConj_v, ← Preadditive.add_comp]
+  exact congrArg (· ≫ _) ((SheafOfModules.overFunctor (ringSheaf X.O) _).map_add)
+
+/-- `homDegreeMap` vanishes if the first family is zero. -/
+lemma homDegreeMap_zero_left (m : ∀ q, M.X q ⟶ M'.X q) (n : ℤ) :
+    homDegreeMap X (fun p ↦ (0 : K'.X p ⟶ K.X p)) m n = 0 := by
+  simpa using homDegreeMap_add_left X (fun p ↦ (0 : K'.X p ⟶ K.X p)) (fun p ↦ 0) m n
+
+/-- The morphism `SheafHom(K, M) ⟶ SheafHom(K', M')` of `k : K' ⟶ K` and `m : M ⟶ M'`. -/
 noncomputable def homMap (k : K' ⟶ K) (m : M ⟶ M') :
     (sheafHomComplex X K M).obj ⟶ (sheafHomComplex X K' M').obj where
-  f n := homMapHom X k m n
+  f n := homDegreeMap X k.f m.f n
   comm' n n' _ := by
-    apply SheafOfModules.hom_ext
-    apply PresheafOfModules.hom_ext
-    rintro ⟨U⟩
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro s
-    apply ((sheafHomComplex X K' M').sectionsEquiv U n').injective
-    rw [comp_val_app_apply, comp_val_app_apply, sectionsEquiv_homMapHom,
-      (sheafHomComplex X K M).sectionsEquiv_d, (sheafHomComplex X K' M').sectionsEquiv_d,
-      sectionsEquiv_homMapHom, cochainConj_δ]
+    refine SheafHomComplex.hom_ext _ fun U s ↦ ?_
+    rw [comp_val_app_apply, comp_val_app_apply, sectionsEquiv_homDegreeMap,
+      SheafHomComplex.sectionsEquiv_d, SheafHomComplex.sectionsEquiv_d, sectionsEquiv_homDegreeMap,
+      cochainConj_δ]
 
-/-- The degreewise components of `homMap`. -/
+/-- `homMap` in degree `n`. -/
 @[simp]
 lemma homMap_f (k : K' ⟶ K) (m : M ⟶ M') (n : ℤ) :
-    (homMap X k m).f n = homMapHom X k m n := rfl
+    (homMap X k m).f n = homDegreeMap X k.f m.f n := rfl
 
-/-- The induced map of internal Hom complexes acts on sections by pre- and
-postcomposition. This is part (1) of Stacks 0A90. -/
-lemma sectionsIso_homMap_v (k : K' ⟶ K) (m : M ⟶ M') (U : X.C) (n p q : ℤ)
-    (hpq : p + n = q) (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
-    (AddCommGrpCat.Hom.hom
-        (((sheafHomComplex X K' M').sectionsIso U).hom.f n)
+/-- `homMap k m` is pre- and postcomposition with `k` and `m` on sections. -/
+lemma sectionsIso_homMap_v (k : K' ⟶ K) (m : M ⟶ M') (U : X.C) (n p q : ℤ) (hpq : p + n = q)
+    (s : ((sheafHomComplex X K M).obj.X n).val.obj (op U)) :
+    (AddCommGrpCat.Hom.hom (((sheafHomComplex X K' M').sectionsIso U).hom.f n)
         (((homMap X k m).f n).val.app (op U) s)).v p q hpq =
       (k.f p).over U ≫
-        (AddCommGrpCat.Hom.hom
-          (((sheafHomComplex X K M).sectionsIso U).hom.f n) s).v p q hpq ≫
+        (AddCommGrpCat.Hom.hom (((sheafHomComplex X K M).sectionsIso U).hom.f n) s).v p q hpq ≫
         (m.f q).over U := by
-  rw [homMap_f, ← SheafHomComplex.sectionsEquiv_apply, sectionsEquiv_homMapHom,
-    cochainConj_v, SheafHomComplex.sectionsEquiv_apply]
+  rw [homMap_f, ← SheafHomComplex.sectionsEquiv_apply, sectionsEquiv_homDegreeMap, cochainConj_v,
+    SheafHomComplex.sectionsEquiv_apply]
 
-/-- The identity maps induce the identity on the internal Hom complex. -/
-lemma homMap_id
-    (K M : CochainComplex (SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
-    homMap X (𝟙 K) (𝟙 M) = 𝟙 (sheafHomComplex X K M).obj := by
-  refine HomologicalComplex.hom_ext _ _ fun n => ?_
-  refine sheafOfModules_hom_ext_apply fun ⟨U⟩ s => ?_
-  apply ((sheafHomComplex X K M).sectionsEquiv U n).injective
-  rw [homMap_f, sectionsEquiv_homMapHom, cochainConj_id]
-  rfl
+/-- The identities induce the identity of the internal Hom complex. -/
+lemma homMap_id (K M : CochainComplex (SheafOfModules.{m} (ringSheaf X.O)) ℤ) :
+    homMap X (𝟙 K) (𝟙 M) = 𝟙 (sheafHomComplex X K M).obj :=
+  HomologicalComplex.hom_ext _ _ fun n ↦ homDegreeMap_id X n
 
-end HomMap
+/-- `homMap` is functorial. -/
+lemma homMap_comp (k : K' ⟶ K) (k' : K'' ⟶ K') (m : M ⟶ M') (m' : M' ⟶ M'') :
+    homMap X k m ≫ homMap X k' m' = homMap X (k' ≫ k) (m ≫ m') :=
+  HomologicalComplex.hom_ext _ _ fun n ↦ homDegreeMap_comp X k.f k'.f m.f m'.f n
+
+end DegreeMap
 
 end AlgebraicGeometry.RingedSite
 

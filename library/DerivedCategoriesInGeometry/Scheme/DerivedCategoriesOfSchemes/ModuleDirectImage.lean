@@ -7,7 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ProjectiveBundleCohomology.IsoDerived
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.ProjectiveSpaceDualizing.ModelTransport
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatPullbackTensorSingle
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTensorSingle
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.DerivedPushforwardTwist
 
 /-!

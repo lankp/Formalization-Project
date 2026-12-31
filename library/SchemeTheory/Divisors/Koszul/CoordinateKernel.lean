@@ -7,6 +7,7 @@ module
 
 public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheaf
 public import Preliminaries.CommutativeAlgebra.LinearAlgebra.BasisOfKernel
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleTrivialization
 public import Preliminaries.SheavesOfModules.Cohomology.GlobalGeneration.Stalks
 public import Preliminaries.SheavesOfModules.StalkFiniteType.RingCatStalk
 public import SchemeTheory.CohomologyOfSchemes.InjectiveQcoh.IdealPowerQuasicoherent
@@ -143,7 +144,7 @@ theorem exists_basis_stalk_freeModule (x : X) :
       (ToType (TopCat.Presheaf.stalk F.val.presheaf x)) := b
   let b' : Module.Basis (ULift.{u} (Fin (n + 1))) (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     b₀.mapCoeffs (DCAG.StalkFiniteType.ringCatStalkRingEquiv x)
-      (DCAG.StalkFiniteType.comm_smul_eq X.presheaf x F.val)
+      (SemilinearStalk.comm_smul_eq X.presheaf x F.val)
   refine ⟨b'.reindex Equiv.ulift, fun l U hx ↦ ?_⟩
   have h : F.freeHomEquiv (𝟙 F) ⟨l⟩ = F.unitHomEquiv (SheafOfModules.ιFree ⟨l⟩ ≫ 𝟙 F) :=
     (Equiv.symm_apply_eq _).1 (SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply _ _)

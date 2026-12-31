@@ -2,53 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/PureModules/Purity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
 public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
 public import SchemeTheory.MoreOnFlatness.PureModules.Impurities
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 
 /-!
 # Purity along a fibre and relative purity
 
-A finite type quasi-coherent module is *pure along the fibre over `s`* when no impurity occurs
-over an elementary étale neighbourhood of `s`, and *universally pure along that fibre* when no
-impurity occurs after any base change at all. Imposing either condition at every point of the
-base gives the relative notions, and applying them to the structure sheaf gives the
-corresponding notions for the scheme.
+Let `ℱ` be a quasi-coherent module of finite type on a scheme `X` of finite type over `S`.
+It is pure along the fibre over `s` if there is no impurity over an elementary étale neighbourhood
+of `s`, and universally pure if there is no impurity over any base change.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsPureAlong` expresses purity along the fibre over the chosen point.
-* `AlgebraicGeometry.IsUniversallyPureAlong` expresses universal purity along that fibre.
-* `AlgebraicGeometry.IsSchemePureAlong` applies purity along a fibre to the structure sheaf.
-* `AlgebraicGeometry.IsUniversallyPureRelative` and `AlgebraicGeometry.IsPureRelative` impose
-  the corresponding condition at every point of the base.
-* `AlgebraicGeometry.IsSchemePureRelative` applies relative purity to the structure sheaf.
+* `AlgebraicGeometry.IsPureAlong`, `AlgebraicGeometry.IsUniversallyPureAlong`: purity along the
+  fibre over a point.
+* `AlgebraicGeometry.IsPureRelative`, `AlgebraicGeometry.IsUniversallyPureRelative`: purity along
+  all fibres.
+* `AlgebraicGeometry.IsSchemePureAlong`, `AlgebraicGeometry.IsSchemePureRelative`: purity of the
+  structure sheaf.
 
 ## Main results
 
-* `AlgebraicGeometry.structureSheaf_isFiniteType`: the structure sheaf is of finite type as a
-  module over itself, which is one of the two properties needed to apply the purity predicates
-  to it.
-
-## Implementation notes
-
-The elementary étale neighbourhood associated to an impurity diagram uses its base-change
-scheme, its specialized point and its structure morphism. Relative purity takes an unpointed
-morphism and module and builds a pre-pure situation only after quantifying over a point of the
-base; in particular relative purity over an empty base is vacuous. The predicates are
-abbreviations so that clients can use their quantified impurity formulations directly. The six
-abbreviations `IsPureAlong`, `IsUniversallyPureAlong`, `IsSchemePureAlong`,
-`IsUniversallyPureRelative`, `IsPureRelative` and `IsSchemePureRelative` formalize parts (1)
-through (6) of the source.
-
-Quasi-coherence of the structure sheaf is
-`DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit`.
+* `AlgebraicGeometry.structureSheaf_isFiniteType`: the structure sheaf is a module of finite type.
 
 ## References
 
@@ -63,7 +47,7 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- The structure sheaf, as a module over itself, is a free sheaf on one generator. -/
+/-- The structure sheaf, as a module over itself, is free on one generator. -/
 noncomputable abbrev structureSheafFreeIso (X : Scheme.{u}) :
     SheafOfModules.free (R := X.ringCatSheaf) PUnit.{u + 1} ≅
       SheafOfModules.unit.{u} X.ringCatSheaf :=
@@ -76,7 +60,7 @@ instance (X : Scheme.{u}) : IsIso (structureSheafFreeIso X).hom :=
 /-- The forward morphism of `structureSheafFreeIso X` is an epimorphism. -/
 instance (X : Scheme.{u}) : Epi (structureSheafFreeIso X).hom := by infer_instance
 
-/-- The canonical single generating section of the structure sheaf as a module. -/
+/-- The generating section of the structure sheaf as a module over itself. -/
 noncomputable abbrev structureSheafGenerators (X : Scheme.{u}) :
     (SheafOfModules.unit.{u} X.ringCatSheaf).GeneratingSections :=
   (SheafOfModules.free.generatingSections (R := X.ringCatSheaf) PUnit.{u + 1}).ofEpi
@@ -88,7 +72,7 @@ instance (X : Scheme.{u}) : (structureSheafGenerators X).IsFiniteType where
     change Finite PUnit.{u + 1}
     infer_instance
 
-/-- The structure sheaf of a scheme is of finite type as a module over itself. -/
+/-- The structure sheaf of a scheme is a module of finite type over itself. -/
 theorem structureSheaf_isFiniteType (X : Scheme.{u}) :
     (SheafOfModules.unit.{u} X.ringCatSheaf).IsFiniteType := by
   let G := structureSheafGenerators X
@@ -102,8 +86,8 @@ theorem structureSheaf_isFiniteType (X : Scheme.{u}) :
   change Finite G.I
   infer_instance
 
-/-- A finite type quasi-coherent module is pure along the fibre over the chosen point if no
-impurity occurs over an elementary étale neighbourhood of that point. -/
+/-- The module is pure along the fibre over the chosen point: there is no impurity over an
+elementary étale neighbourhood of that point. -/
 @[stacks 05J4 "part (1)"]
 abbrev IsPureAlong (P : PrePureSituation.{u}) : Prop :=
   ∀ (D : ImpurityDiagram P) (h : Etale D.g),
@@ -115,13 +99,23 @@ abbrev IsPureAlong (P : PrePureSituation.{u}) : Prop :=
            map_point := D.mapsToChosenPoint } : EtaleNeighborhood P.S P.s) →
       ¬ IsImpurity P D
 
-/-- A finite type quasi-coherent module is universally pure along the fibre over the chosen
-point if no impurity occurs after any base change. -/
+/-- A module is pure along the fibre over the chosen point if and only if there is no impurity over
+an étale morphism that is trivial on the residue fields at the chosen points. -/
+theorem isPureAlong_iff {P : PrePureSituation.{u}} :
+    IsPureAlong P ↔ ∀ D : ImpurityDiagram P, Etale D.g → IsIso (D.g.residueFieldMap D.t) →
+      ¬ IsImpurity P D :=
+  forall_congr' fun D ↦ forall_congr' fun h ↦ imp_congr_left <|
+    EtaleNeighborhood.isElementary_iff
+      { scheme := D.T, point := D.t, toBase := D.g, etale_toBase := h,
+        map_point := D.mapsToChosenPoint }
+
+/-- The module is universally pure along the fibre over the chosen point: there is no impurity over
+any base change. -/
 @[stacks 05J4 "part (2)"]
 abbrev IsUniversallyPureAlong (P : PrePureSituation.{u}) : Prop :=
   ∀ D : ImpurityDiagram P, ¬ IsImpurity P D
 
-/-- The scheme `X` is pure along the fibre over `s` when its structure sheaf is pure there. -/
+/-- The scheme `X` is pure along the fibre over `s`: its structure sheaf is. -/
 @[stacks 05J4 "part (3)"]
 abbrev IsSchemePureAlong {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] (s : S) : Prop :=
@@ -134,8 +128,7 @@ abbrev IsSchemePureAlong {X S : Scheme.{u}} (f : X ⟶ S)
        isQuasicoherent := DCAG.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X
        s := s } : PrePureSituation)
 
-/-- A finite type quasi-coherent module is universally pure relative to the base if it is
-universally pure along every fibre. -/
+/-- The module is universally pure relative to `S`: it is so along every fibre. -/
 @[stacks 05J4 "part (4)"]
 abbrev IsUniversallyPureRelative {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] (F : X.Modules)
@@ -147,8 +140,7 @@ abbrev IsUniversallyPureRelative {X S : Scheme.{u}} (f : X ⟶ S)
        F := F
        s := s } : PrePureSituation)
 
-/-- A finite type quasi-coherent module is pure relative to the base if it is pure along every
-fibre. -/
+/-- The module is pure relative to `S`: it is so along every fibre. -/
 @[stacks 05J4 "part (5)"]
 abbrev IsPureRelative {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] (F : X.Modules)
@@ -160,8 +152,7 @@ abbrev IsPureRelative {X S : Scheme.{u}} (f : X ⟶ S)
        F := F
        s := s } : PrePureSituation)
 
-/-- The scheme `X` is pure relative to `S` when its structure sheaf is pure relative to the
-base. -/
+/-- The scheme `X` is pure relative to `S`: its structure sheaf is. -/
 @[stacks 05J4 "part (6)"]
 abbrev IsSchemePureRelative {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [QuasiCompact f] : Prop :=

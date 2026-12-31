@@ -81,7 +81,8 @@ lemma diagonalOperator_eq {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
       ((bimoduleTensor k R).flip.obj M).map x ≫
         (((bimoduleTensor k R).flip.obj M).commShiftIso n).hom.app (diagonal k R) ≫
           ((bimoduleTensorDiagonalIso k R).hom.app M)⟦n⟧' :=
-  rfl
+  (diagonalOperator_eq_unitShiftedHomAction x M).trans
+    (Functor.unitShiftedHomAction_eq _ _ _ x M)
 
 /-- The morphism `diagonalOperator x M` is the image of `x` under `- ⊗ᴸ_R M`, a morphism
 $R \otimes^{\mathbf L}_R M \to (R \otimes^{\mathbf L}_R M)[n]$, conjugated by
@@ -98,16 +99,18 @@ lemma diagonalOperator_eq_shiftedHomMap {n : ℤ} (x : diagonal k R ⟶ (diagona
 @[reassoc]
 lemma diagonalOperator_naturality {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     {M N : DerivedCategory (ModuleCat.{u} R)} (f : M ⟶ N) :
-    f ≫ diagonalOperator x N = diagonalOperator x M ≫ f⟦n⟧' :=
-  Functor.unitShiftedHomAction_naturality _ _ _ x f
+    f ≫ diagonalOperator x N = diagonalOperator x M ≫ f⟦n⟧' := by
+  simp only [diagonalOperator_eq_unitShiftedHomAction]
+  exact Functor.unitShiftedHomAction_naturality _ _ _ x f
 
 /-- For `n` even, the morphism `x ⊗ᴸ_R (M⟦m⟧)` is the shift of `x ⊗ᴸ_R M`, up to the exchange
 `M⟦n⟧⟦m⟧ ≅ M⟦m⟧⟦n⟧` of the two shifts. -/
 lemma diagonalOperator_shift {n : ℤ} (hn : Even n) (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     (M : DerivedCategory (ModuleCat.{u} R)) (m : ℤ) :
     diagonalOperator x (M⟦m⟧) =
-      (diagonalOperator x M)⟦m⟧' ≫ (shiftFunctorComm _ n m).hom.app M :=
-  Functor.unitShiftedHomAction_shift_of_even _ _ hn x M m
+      (diagonalOperator x M)⟦m⟧' ≫ (shiftFunctorComm _ n m).hom.app M := by
+  simp only [diagonalOperator_eq_unitShiftedHomAction]
+  exact Functor.unitShiftedHomAction_shift_of_even _ _ hn x M m
 
 /-- For a class `ξ` in `Ext²` of the diagonal bimodule with itself, the morphisms
 `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` are natural in `M`. -/
@@ -115,16 +118,18 @@ lemma diagonalOperator_shift {n : ℤ} (hn : Even n) (x : diagonal k R ⟶ (diag
 lemma diagonalExtOperator_naturality
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     {M N : DerivedCategory (ModuleCat.{u} R)} (f : M ⟶ N) :
-    f ≫ diagonalExtOperator ξ N = diagonalExtOperator ξ M ≫ f⟦(2 : ℤ)⟧' :=
-  diagonalOperator_naturality _ f
+    f ≫ diagonalExtOperator ξ N = diagonalExtOperator ξ M ≫ f⟦(2 : ℤ)⟧' := by
+  simp only [diagonalExtOperator_eq]
+  exact diagonalOperator_naturality _ f
 
 /-- For a class `ξ` in `Ext²` of the diagonal bimodule with itself, the morphism `ξ ⊗ᴸ_R M⟦m⟧` is
 the shift by `m` of `ξ ⊗ᴸ_R M`, up to the isomorphism that exchanges the two shifts. -/
 lemma diagonalExtOperator_shift (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) (m : ℤ) :
     diagonalExtOperator ξ (M⟦m⟧) =
-      (diagonalExtOperator ξ M)⟦m⟧' ≫ (shiftFunctorComm _ 2 m).hom.app M :=
-  diagonalOperator_shift even_two _ M m
+      (diagonalExtOperator ξ M)⟦m⟧' ≫ (shiftFunctorComm _ 2 m).hom.app M := by
+  simp only [diagonalExtOperator_eq]
+  exact diagonalOperator_shift even_two _ M m
 
 /-- **Lemma 4.2** (`lem:central`), first claim.  The operators $\xi \otimes^{\mathbf L}_R -$ are
 central: for every `u : M ⟶ N⟦n⟧` in `D(R)`,
@@ -201,10 +206,10 @@ lemma smul_ext_diagonalModule_eq_zero {n : ℕ} (e : R ⊗[k] R)
     (he : Algebra.TensorProduct.lmul' k (S := R) e = 0)
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) n) : e • ξ = 0 := by
   have h : e • 𝟙 (diagonalModule k R) = 0 := by
-    ext m
-    exact (ModuleCat.restrictScalars.smul_def
-      (Algebra.TensorProduct.lmul' k (S := R)).toRingHom (M := ModuleCat.of R R) e m).trans
-      ((congrArg (· • _) he).trans (zero_smul R _))
+    refine ModuleCat.hom_ext (LinearMap.ext fun m ↦ (diagonalModuleEquiv k R).injective ?_)
+    refine (diagonalModuleEquiv_smul e m).trans ?_
+    rw [he, zero_mul]
+    exact (map_zero _).symm
   rw [Abelian.Ext.smul_eq_comp_mk₀, h, Abelian.Ext.mk₀_zero, Abelian.Ext.comp_zero]
 
 /-- The action of $R$ on $\operatorname{Ext}^n_{R \otimes_k R}(R, R)$ is that of the first factor of
@@ -240,22 +245,24 @@ theorem tmul_self_smul_ext {n : ℕ} (r : R)
 bimodule. -/
 lemma diagonalOperator_add {n : ℤ} (x y : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     (M : DerivedCategory (ModuleCat.{u} R)) :
-    diagonalOperator (x + y) M = diagonalOperator x M + diagonalOperator y M :=
-  Functor.unitShiftedHomAction_add _ _ _ x y M
+    diagonalOperator (x + y) M = diagonalOperator x M + diagonalOperator y M := by
+  simp only [diagonalOperator_eq_unitShiftedHomAction]
+  exact Functor.unitShiftedHomAction_add _ _ _ x y M
 
 /-- The morphism `x ⊗ᴸ_R M : M ⟶ M⟦n⟧` is `R`-homogeneous in the morphism `x : R ⟶ R⟦n⟧` of the
 diagonal bimodule: `(r • x) ⊗ᴸ_R M = r • (x ⊗ᴸ_R M)`. -/
 lemma diagonalOperator_smul {n : ℤ} (r : R) (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     (M : DerivedCategory (ModuleCat.{u} R)) :
-    diagonalOperator (r • x) M = r • diagonalOperator x M :=
-  Functor.unitShiftedHomAction_smul _ _ _ r x M
+    diagonalOperator (r • x) M = r • diagonalOperator x M := by
+  simp only [diagonalOperator_eq_unitShiftedHomAction]
+  exact Functor.unitShiftedHomAction_smul _ _ _ r x M
 
 /-- The morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` is additive in the class `ξ` in `Ext²` of the diagonal
 bimodule with itself. -/
 lemma diagonalExtOperator_add (ξ ζ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     diagonalExtOperator (ξ + ζ) M = diagonalExtOperator ξ M + diagonalExtOperator ζ M := by
-  simp only [diagonalExtOperator, Abelian.Ext.add_hom]
+  simp only [diagonalExtOperator_eq, Abelian.Ext.add_hom]
   exact diagonalOperator_add _ _ M
 
 /-- The morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧` is `R`-homogeneous in the class `ξ` in `Ext²` of the diagonal
@@ -264,7 +271,7 @@ lemma diagonalExtOperator_smul (r : R)
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     diagonalExtOperator (r • ξ) M = r • diagonalExtOperator ξ M := by
-  simp only [diagonalExtOperator, Abelian.Ext.smul_hom]
+  simp only [diagonalExtOperator_eq, Abelian.Ext.smul_hom]
   exact diagonalOperator_smul r _ M
 
 /-- The action of $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$ on the groups

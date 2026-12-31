@@ -2,44 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/WeaklyAssociatedChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.GeometricPoints
-public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
+public import Preliminaries.Topology.Sober.Defs
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
+public import Preliminaries.CommutativeAlgebra.Ideal.SymbolicPower
+public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
 
 /-!
-# Weak association read on an étale chart
+# Extension of scalars along a ring isomorphism
 
-Let `X` be an algebraic space over `S`, let `F` be an `𝒪_X`-module and let `x̄` be a geometric
-point of `X`. The geometric stalk `F_{x̄}` is formed as the stalk of `F` at the point of the
-small étale site determined by `x̄`, with its scalars extended along the comparison of that
-stalk's ring with the étale local ring `𝒪_{X, x̄}`. The comparison is a ring isomorphism, so
-extension of scalars along it changes neither elements nor annihilators, and weak association of
-the maximal ideal may therefore be read off the stalk indexed by the étale charts of `x̄`,
-before the extension.
+## Main definitions
+
+* `ModuleCat.extendScalarsRingEquivAddEquiv`: a module is isomorphic, as an additive group, to its
+  extension of scalars along a ring isomorphism. The isomorphism is semilinear.
 
 ## References
 
 * [Stacks Project, Tag 0CTX](https://stacks.math.columbia.edu/tag/0CTX)
-* [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
 @[expose] public section
 
-open CategoryTheory
-
 open scoped ChangeOfRings
 
-universe u m
-
-/-! ### Scalar extension along a ring isomorphism -/
-
-/-- Extension of scalars along a ring isomorphism, as an additive isomorphism of the underlying
-groups: an element is sent to its tensor with `1`. -/
+/-- The isomorphism `x ↦ 1 ⊗ x` of the additive group of a module with that of its extension of
+scalars along a ring isomorphism. -/
 noncomputable def ModuleCat.extendScalarsRingEquivAddEquiv {R T : Type*} [CommRing R]
     [CommRing T] (e : R ≃+* T) (M : ModuleCat R) :
     M ≃+ (ModuleCat.extendScalars e.toRingHom).obj M := by
@@ -47,17 +42,16 @@ noncomputable def ModuleCat.extendScalarsRingEquivAddEquiv {R T : Type*} [CommRi
   exact ((TensorProduct.congr (Module.compHom.toLinearEquiv e).symm
     (LinearEquiv.refl R M)).trans (TensorProduct.lid R M)).toAddEquiv.symm
 
-/-- The scalar extension isomorphism along a ring isomorphism sends `x` to `1 ⊗ x`. -/
+/-- The map `extendScalarsRingEquivAddEquiv` takes `x` to `1 ⊗ x`. -/
 theorem ModuleCat.extendScalarsRingEquivAddEquiv_apply {R T : Type*} [CommRing R] [CommRing T]
     (e : R ≃+* T) (M : ModuleCat R) (x : M) :
     ModuleCat.extendScalarsRingEquivAddEquiv e M x = (1 : T) ⊗ₜ[R, e.toRingHom] x := by
   let : Algebra R T := e.toRingHom.toAlgebra
   change (TensorProduct.congr (Module.compHom.toLinearEquiv e)
     (LinearEquiv.refl R M)) ((TensorProduct.lid R M).symm x) = _
-  simp
-  rfl
+  exact congrArg (· ⊗ₜ[R] x) (map_one e)
 
-/-- The scalar extension isomorphism along a ring isomorphism is semilinear along it. -/
+/-- The map `extendScalarsRingEquivAddEquiv` is semilinear along the ring isomorphism. -/
 theorem ModuleCat.extendScalarsRingEquivAddEquiv_smul {R T : Type*} [CommRing R] [CommRing T]
     (e : R ≃+* T) (M : ModuleCat R) (r : R) (x : M) :
     ModuleCat.extendScalarsRingEquivAddEquiv e M (r • x) =

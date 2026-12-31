@@ -2,39 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sober/SurjectionComponents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Topology.Irreducible
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Surjections do not increase the number of irreducible components (Stacks 0GM2)
+# Irreducible components and surjections
 
-Let `f : X → Y` be a surjective continuous map of topological spaces. If `X` has a finite
-number `n` of irreducible components, then `Y` has at most `n` irreducible components.
+## Main results
 
-The conclusion is stated as the conjunction `(irreducibleComponents Y).Finite` together
-with `(irreducibleComponents Y).ncard ≤ (irreducibleComponents X).ncard`; the finiteness
-half is needed because `Set.ncard` of an infinite set is `0`, so the inequality alone would
-not say what the source says.
+* `ncard_irreducibleComponents_le_of_surjective`: if `X → Y` is a continuous surjection and `X` has
+  finitely many irreducible components, then `Y` has at most as many.
 
-Strategy: every irreducible component `T` of `Y` is contained in the finite union of the
-closed sets `closure (f '' S)`, `S` an irreducible component of `X`, so by irreducibility
-(`isIrreducible_iff_sUnion_isClosed`, applied to the finite family as a `Finset`) it lies
-in one of them, and maximality forces `T = closure (f '' S)`. Hence the components of `Y`
-form a subset of the image of the components of `X` under `S ↦ closure (f '' S)`, which
-gives both the finiteness and the cardinality bound.
+## References
+
+* [Stacks Project, Tag 0GM2](https://stacks.math.columbia.edu/tag/0GM2)
 -/
 
 @[expose] public section
 
 open Set
 
-/-- For every irreducible component `T` of `Y`, there exists an irreducible component `S` of
-`X` such that `T = closure (f '' S)`. -/
+/-- Let `f : X → Y` be a continuous surjection from a space with finitely many irreducible
+components. Every irreducible component of `Y` is the closure of the image of one of `X`. -/
 lemma exists_mem_irreducibleComponents_eq_closure_image
     {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (f : X → Y) (hf : Continuous f) (hsurj : Function.Surjective f)
@@ -43,7 +36,7 @@ lemma exists_mem_irreducibleComponents_eq_closure_image
     ∃ S ∈ irreducibleComponents X, T = closure (f '' S) := by
   classical
   obtain ⟨hT_irr, hT_max⟩ := hT
-  have hfin : ((fun S => closure (f '' S)) '' irreducibleComponents X).Finite := hX.image _
+  have hfin : ((fun S ↦ closure (f '' S)) '' irreducibleComponents X).Finite := hX.image _
   have hT_subset : T ⊆ ⋃₀ (hfin.toFinset : Set (Set Y)) := by
     intro y _
     obtain ⟨x, rfl⟩ := hsurj y
@@ -53,7 +46,7 @@ lemma exists_mem_irreducibleComponents_eq_closure_image
     exact ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x, rfl⟩
   obtain ⟨Z, hZmem, hTZ⟩ :=
     isIrreducible_iff_sUnion_isClosed.mp hT_irr hfin.toFinset
-      (fun Z hZ => by
+      (fun Z hZ ↦ by
         rw [hfin.mem_toFinset] at hZ
         obtain ⟨S, _, rfl⟩ := hZ
         exact isClosed_closure)
@@ -62,9 +55,8 @@ lemma exists_mem_irreducibleComponents_eq_closure_image
   obtain ⟨S, hS, rfl⟩ := hZmem
   exact ⟨S, hS, le_antisymm hTZ (hT_max (hS.1.image f hf.continuousOn).closure hTZ)⟩
 
-/-- Let `f : X → Y` be a surjective, continuous map of topological spaces. If `X` has finitely
-many irreducible components, then `Y` has finitely many irreducible components and their number
-is at most that of `X`. -/
+/-- Let `f : X → Y` be a continuous surjection. If `X` has finitely many irreducible components,
+then `Y` has finitely many, and at most as many as `X`. -/
 @[stacks 0GM2]
 theorem ncard_irreducibleComponents_le_of_surjective
     {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -73,7 +65,7 @@ theorem ncard_irreducibleComponents_le_of_surjective
     (irreducibleComponents Y).Finite ∧
       (irreducibleComponents Y).ncard ≤ (irreducibleComponents X).ncard := by
   have hsub : irreducibleComponents Y ⊆
-      (fun S ↦ closure (f '' S)) '' irreducibleComponents X := fun T hT => by
+      (fun S ↦ closure (f '' S)) '' irreducibleComponents X := fun T hT ↦ by
     obtain ⟨S, hS, hTS⟩ :=
       exists_mem_irreducibleComponents_eq_closure_image f hf_cont hf_surj hX T hT
     exact ⟨S, hS, hTS.symm⟩

@@ -7,6 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SingleCounitCompatibleOfAffine
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineFlatBaseChange
 
 /-!
 # The derived counit of a flat affine morphism at one quasi-coherent module
@@ -101,7 +102,8 @@ theorem isIso_counit_app_of_isIso_derivedCounit_app (F w : A ⥤ Bc) [F.Additive
     (cmp : DerivedCategory.Qh ⋙ L ⟶ P.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
     (h0 : ∀ K, L.map (u.app K) ≫ adjD.counit.app (DerivedCategory.Qh.obj K) =
       cmp.app ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((adjT.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app K))
+        DerivedCategory.Qh.map
+          ((adjT.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ)).counit.app K))
     (M : A) (φ : (DerivedCategory.singleFunctor Bc 0).obj (F.obj M) ⟶
       R.obj ((DerivedCategory.singleFunctor A 0).obj M))
     (hφ : φ = (DCAG.DerivedFunctor.singleUnit F R u).app M) (hu : IsIso φ)
@@ -132,9 +134,6 @@ namespace AlgebraicGeometry.Space
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseRingAbsoluteTensorNatural.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,33 +11,19 @@ public import Preliminaries.DifferentialGradedAlgebra.Dualizing.BaseRingAbsolute
 public import Preliminaries.DifferentialGradedAlgebra.Module.AbsoluteTensorModuleLeftFunctor
 
 /-!
-# Tensoring over the base ring in degree zero, naturally
+# Naturality of the tensor product over the base ring in degree zero
 
-`Dualizing.baseAbsBalanceIso` identifies the relative tensor product `K ⊗_R M` of Tag 09LM with
-the absolute tensor product of the underlying complexes, for a right differential graded module
-`K` over the base ring placed in degree zero and a differential graded `(R, B)`-bimodule `M`.
-This file upgrades that identification to an isomorphism of *functors* of `K`:
-
-`DifferentialGraded.Bimodule.tensorCompFunctor M ≅
-  DifferentialGradedModule.absoluteTensorLeftFunctor M.rightModule`.
-
-Both sides send a homomorphism to the map induced on pure tensors, so the naturality square is
-checked on a pure tensor through `DifferentialGraded.Bimodule.tensorObj_hom_ext`.
+For a differential graded `(R, B)`-bimodule `M`, the isomorphism `Dualizing.baseAbsBalanceIso`
+between the tensor product of `K` with the bimodule `M` and the tensor product over `R` of the
+complexes is natural in `K`.
 
 ## Main definitions
 
-* `Dualizing.baseAbsBalanceNatIso`: **the relative tensor product over the base ring in degree
-  zero is the absolute tensor product, naturally in the left variable.**
-
-## Main results
-
-* `Dualizing.baseAbsForward_naturality`: the naturality square of
-  `Dualizing.baseAbsForward`.
+* `Dualizing.baseAbsBalanceNatIso`: the natural isomorphism
 
 ## References
 
-* [Stacks Project, Tag 09LM](https://stacks.math.columbia.edu/tag/09LM) is the relative tensor
-  product with a differential graded bimodule.
+* [Stacks Project, Tag 09LM](https://stacks.math.columbia.edu/tag/09LM)
 -/
 
 @[expose] public noncomputable section
@@ -54,14 +41,12 @@ attribute [local instance] DifferentialGradedModule.absModRightModule
 
 variable {R : Type u} [CommRing R] (B : DifferentialGradedAlgebra.{u, u} R)
 
-/-- **Naturality of the identification.** Both the relative and the absolute tensor product send
-a homomorphism `φ : K ⟶ K'` to the map induced on pure tensors, so the identification of the two
-commutes with them. -/
+/-- The homomorphism `baseAbsForward` is natural in `K`. -/
 theorem baseAbsForward_naturality (M : Bimodule (baseAlgebra R) B)
     {K K' : DifferentialGradedModule.{u, u, u} (baseAlgebra R)} (φ : K ⟶ K') :
     (Bimodule.tensorCompFunctor M).map φ ≫ baseAbsForward B K' M =
       baseAbsForward B K M ≫ absModLeftMap φ M.rightModule := by
-  refine Bimodule.tensorObj_hom_ext M K _ _ fun x y => ?_
+  refine Bimodule.tensorObj_hom_ext M K _ _ fun x y ↦ ?_
   have hleft : ((Bimodule.tensorCompFunctor M).map φ).toFun
       ((Bimodule.tensorPure M K).toLinearMap x y) =
       (Bimodule.tensorPure M K').toLinearMap (φ.toFun x) y :=
@@ -80,25 +65,21 @@ theorem baseAbsForward_naturality (M : Bimodule (baseAlgebra R) B)
       ((baseAbsForward B K M).toFun ((Bimodule.tensorPure M K).toLinearMap x y))
   rw [hleft, hK', hK, absModLeftMap_tmul]
 
-/-- **The relative tensor product over the base ring in degree zero is the absolute tensor
-product, naturally in the left variable.** For a differential graded `(R, B)`-bimodule `M`, the
-tensor functor of Tag 09LM on right differential graded modules over the base ring placed in
-degree zero is the absolute tensor product with the underlying right differential graded
-`B`-module of `M`. -/
+/-- The tensor product with the `(R, B)`-bimodule `M` is the tensor product over `R` with the
+underlying complex of `M`, as functors on differential graded modules over `R` in degree zero. -/
 def baseAbsBalanceNatIso (M : Bimodule (baseAlgebra R) B) :
     Bimodule.tensorCompFunctor M ≅
       absoluteTensorLeftFunctor (A := baseAlgebra R) M.rightModule :=
-  NatIso.ofComponents (fun K => baseAbsBalanceIso B K M)
-    (fun φ => baseAbsForward_naturality B M φ)
+  NatIso.ofComponents (fun K ↦ baseAbsBalanceIso B K M)
+    (fun φ ↦ baseAbsForward_naturality B M φ)
 
-/-- The component of `Dualizing.baseAbsBalanceNatIso` at `K` is `Dualizing.baseAbsForward`. -/
+/-- The natural isomorphism `baseAbsBalanceNatIso` at `K` is `baseAbsForward`. -/
 @[simp]
 theorem baseAbsBalanceNatIso_hom_app (M : Bimodule (baseAlgebra R) B)
     (K : DifferentialGradedModule.{u, u, u} (baseAlgebra R)) :
     (baseAbsBalanceNatIso B M).hom.app K = baseAbsForward B K M := rfl
 
-/-- The component of the inverse of `Dualizing.baseAbsBalanceNatIso` at `K` is
-`Dualizing.baseAbsInverse`. -/
+/-- The inverse of `baseAbsBalanceNatIso` at `K` is `baseAbsInverse`. -/
 @[simp]
 theorem baseAbsBalanceNatIso_inv_app (M : Bimodule (baseAlgebra R) B)
     (K : DifferentialGradedModule.{u, u, u} (baseAlgebra R)) :

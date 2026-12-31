@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import SchemeTheory.PropertiesOfSchemes.Regular
@@ -45,7 +46,8 @@ isomorphic to `L[a]` for an invertible module `L` and an integer `a`. -/
 theorem IsDualizingComplex.exists_isInvertible_iso_shift {X : Scheme.{u}} [IsLocallyNoetherian X]
     [ConnectedSpace X] [h : HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules}
     (hK : IsDualizingComplex K) (hX : IsRegular X) :
-    ∃ (L : X.Modules) (a : ℤ), SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L ∧
+    ∃ (L : X.Modules) (a : ℤ), DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
+      L ∧
       Nonempty (K ≅ ((DerivedCategory.singleFunctor X.Modules 0).obj L)⟦a⟧) := by
   let h' := HasDerivedCategory.standard X.Modules
   obtain ⟨m, L, hL, ⟨e⟩⟩ := @IsDualizingComplex.exists_isInvertible_iso_singleFunctor X _ _ _

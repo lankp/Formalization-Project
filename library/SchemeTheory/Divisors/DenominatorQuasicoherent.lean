@@ -2,72 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Meromorphic/DenominatorQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Schemes.TorsionQuasicoherent.Local
 public import SchemeTheory.Divisors.DenominatorSupport
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Schemes.TorsionQuasicoherent.Local
 
 /-!
 # The ideal of denominators of a meromorphic section is quasi-coherent
 
-Let `X` be a scheme, `L` an invertible sheaf of `𝒪_X`-modules and `s` a meromorphic section of
-`L`. [Stacks, Tag 02P0](https://stacks.math.columbia.edu/tag/02P0) asserts that the ideal `I` of
-denominators of `s` is quasi-coherent. This file proves it.
-
-The source reduces to `X = Spec A`, `L = 𝒪_X` and `s = a/b` with `b` a nonzerodivisor, where
-`I = {x ∈ A | x (a/b) ∈ A}`, and then checks `I_f = {x ∈ A_f | x (a/b) ∈ A_f}` for every
-`f ∈ A`. That is exactly the shape of the argument here: on an affine open inside a
-trivialization neighbourhood the sections of `I` are described by the colon condition
-`f · a ∈ (b)` (`AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq`), and the
-colon condition localizes (`AlgebraicGeometry.isLocalizedModule_restrictₗ_of_colon`).
+Let `X` be a scheme, `L` an invertible sheaf of `𝒪_X`-modules and `s` a meromorphic section of `L`.
+The ideal of denominators of `s` is quasi-coherent ([Stacks, Tag 02P0]).
 
 ## Main results
 
-* `AlgebraicGeometry.denominatorIdeal_isQuasicoherent`: **Tag 02P0**, quasi-coherence of the
-  ideal of denominators.
-* `AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq`: the colon-ideal
-  description of the sections of the ideal, and
-  `AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq_of_le` the same on
-  every smaller open.
-* `AlgebraicGeometry.exists_isAffineOpen_nhds_denominator_numerator_isUnit`: the local normal
-  form `b · s = a · g` with `g` a basis of the sections of `L` and `b` invertible in `K_X`.
-* `AlgebraicGeometry.isLocalizedModule_restrictₗ_of_colon`: an `𝒪_X`-submodule of the structure
-  sheaf cut out by a colon condition has, over each basic open of an affine open, the
-  localization of its sections over that affine open.
-* `AlgebraicGeometry.isQuasicoherent_of_isLocalizedModule_restrictₗ_of_cover`: the localization
-  criterion for quasi-coherence, needed only at the affine opens of a covering family rather
-  than at every affine open.
-
-## Implementation notes
-
-Quasi-coherence is checked by
-`DCAG.AlgebraicGeometry.TorsionQuasicoherent.isQuasicoherent_of_isLocalizedModule_restrictₗ`,
-which asks for the localization property at *every* affine open. The normal form
-`b · s = a · g` is only available near each point, so that criterion is first weakened to a
-covering family of affine opens; the weakening is the original proof with its index type
-changed, the affine opens below the members of the family still covering `X` because the affine
-opens form a basis.
-
-Two refinements of the existing local theory are needed and are proved here. The generator of `L`
-has to be a *basis* of the sections over every smaller open, not merely a generating section:
-the injectivity half is what turns an equation `(f · a) · g = (b · c) · g` in `L` into the
-equation `f · a = b · c` in `𝒪_X`. And the denominator `b` has to be kept *invertible in
-`K_X(V)`*, which is what
-`AlgebraicGeometry.Scheme.exists_isAffineOpen_nhds_isFraction_totalQuotientSheaf` produces,
-rather than only a nonzerodivisor in `Γ(X, V)`: multiplication by `b` is then injective on
-`K_X(L)`, which is what makes the colon description an identity of sections rather than a local
-one. Invertibility passes to every smaller open by functoriality, where being a nonzerodivisor
-would have had to be reproved.
-
-Scalars are written in the `RingCat` spelling
-`(DCAG.Sheaves.Differentials.ringSheaf X.sheaf).obj.obj (op W)` where a scalar action is needed
-and in the `Γ(X, W)` spelling where a product or commutativity is needed, the two being bridged
-by `AlgebraicGeometry.mul_comm_ringSheaf_sections`; the bridging `Module` instance of
-`PresheafOfModules` is only found at the former and commutativity is only recorded at the
-latter.
+* `AlgebraicGeometry.denominatorIdeal_isQuasicoherent`
+* `AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq`
+* `AlgebraicGeometry.exists_isAffineOpen_nhds_denominator_numerator_isUnit`: the local normal form
+  `b · s = a · g` with the denominator a unit in the meromorphic functions
+* `AlgebraicGeometry.isLocalizedModule_restrictₗ_of_colon`
+* `AlgebraicGeometry.isQuasicoherent_of_isLocalizedModule_restrictₗ_of_cover`: quasi-coherence is
+  detected by localization on the basic opens of the affine opens of a covering family
 
 ## References
 
@@ -87,14 +43,19 @@ universe u
 
 namespace AlgebraicGeometry
 
+/-- The structure sheaf of `X`, as a sheaf of rings. -/
+local notation "𝓡" X:max =>
+  DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) (Scheme.sheaf X)
+
+/-- The sheaf `K_X` of meromorphic functions on `X`, as a sheaf of rings. -/
+local notation "𝓚" X:max =>
+  DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
+    (Scheme.totalQuotientSheaf X)
+
 /-! ### Two pieces of general quasi-coherence theory -/
 
-/-- **Quasi-coherence is detected by localization on the basic opens of the affine opens of a
-covering family.** This is
-`DCAG.AlgebraicGeometry.TorsionQuasicoherent.isQuasicoherent_of_isLocalizedModule_restrictₗ`
-with the localization property demanded only at the affine opens satisfying a predicate `P`
-which holds on some affine neighbourhood of every point; those affine opens still cover `X`, so
-the proof is unchanged apart from its index type. -/
+/-- Quasi-coherence is detected by localization on the basic opens of the affine opens of a covering
+family. -/
 theorem isQuasicoherent_of_isLocalizedModule_restrictₗ_of_cover {X : Scheme.{u}} (N : X.Modules)
     (P : X.Opens → Prop) (hcov : ∀ x : X, ∃ U : X.Opens, IsAffineOpen U ∧ P U ∧ x ∈ U)
     (h : ∀ (U : X.Opens), IsAffineOpen U → P U → ∀ a : Γ(X, U),
@@ -117,17 +78,28 @@ theorem isQuasicoherent_of_isLocalizedModule_restrictₗ_of_cover {X : Scheme.{u
       (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso iso h2
     exact (nonempty_presentation_of_isoSpec hU.isoSpec _).some
 
-/-- **A colon ideal localizes.** Let `N` be an `𝒪_X`-module whose sections embed in those of the
-structure sheaf by a family of maps `ιs`, compatibly with scalars and restriction, and let `U`
-be an affine open carrying sections `α`, `β` of `𝒪_X` such that over `U` and over the basic open
-of `a` the sections of `N` are exactly those `f` with `f · α` a multiple of `β`. Then the
-sections of `N` over `X.basicOpen a` are the localization of its sections over `U` away from
-`a`.
+/-- In a localization `R'` of `R` away from `a`, if `y α = β c`, then `y` is a fraction `x / t` with
+`x α` a multiple of `β` in `R`. -/
+private lemma exists_algebraMap_mul_eq_of_mul_eq {R R' : Type*} [CommRing R] [CommRing R']
+    [Algebra R R'] (a : R) [IsLocalization.Away a R'] {α β : R} {y c : R'}
+    (h : y * algebraMap R R' α = algebraMap R R' β * c) :
+    ∃ (t : Submonoid.powers a) (x e : R),
+      algebraMap R R' t * y = algebraMap R R' x ∧ x * α = β * e := by
+  obtain ⟨⟨x, sx⟩, hx⟩ := IsLocalization.surj (Submonoid.powers a) y
+  obtain ⟨⟨w, sw⟩, hw⟩ := IsLocalization.surj (Submonoid.powers a) c
+  have key : algebraMap R R' (x * α * sw) = algebraMap R R' (β * w * sx) := by
+    simp only [map_mul, ← hx, ← hw]
+    linear_combination (algebraMap R R' sx * algebraMap R R' sw) * h
+  obtain ⟨k, hk⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers a) R').mp key
+  refine ⟨k * sx * sw, k * x * sw, k * w * sx, ?_, by linear_combination hk⟩
+  simp only [Submonoid.coe_mul, map_mul, ← hx]
+  ring
 
-This is the localization step of [Stacks, Tag 02P0]: `a` is invertible on `X.basicOpen a`, so it
-acts invertibly on the sections there; a section of `𝒪_X` over `X.basicOpen a` is a fraction
-`x / aⁿ`, and clearing denominators in its colon condition gives a colon condition for `aᵏ x`
-over `U`. -/
+/-- Let `N` be an `𝒪_X`-module whose sections embed in those of the structure sheaf by a family of
+maps `ιs`, compatibly with scalars and restriction, and let `U` be an affine open carrying sections
+`α`, `β` of `𝒪_X` such that over `U` and over the basic open of `a` the sections of `N` are exactly
+those `f` with `f · α` a multiple of `β`. Then the sections of `N` over `X.basicOpen a` are the
+localization of its sections over `U` away from `a`. -/
 theorem isLocalizedModule_restrictₗ_of_colon {X : Scheme.{u}} (N : X.Modules)
     (ιs : ∀ W : X.Opens, Γ(N, W) → Γ(X, W))
     (hinj : ∀ W : X.Opens, Function.Injective (ιs W))
@@ -154,37 +126,13 @@ theorem isLocalizedModule_restrictₗ_of_colon {X : Scheme.{u}} (N : X.Modules)
     have hua : IsUnit (algebraMap Γ(X, U) Γ(X, X.basicOpen a) (x : Γ(X, U))) := by
       rw [← hn, map_pow]
       exact (X.toRingedSpace.isUnit_res_basicOpen a).pow n
-    rw [Module.End.isUnit_iff]
-    have hfun : ⇑(algebraMap Γ(X, U) (Module.End Γ(X, U) Γ(N, X.basicOpen a)) (x : Γ(X, U)))
-        = fun z : Γ(N, X.basicOpen a) =>
-          (algebraMap Γ(X, U) Γ(X, X.basicOpen a) (x : Γ(X, U))) • z := funext fun z => rfl
-    rw [hfun]
-    exact hua.smul_bijective
+    exact (Module.End.isUnit_iff _).mpr hua.smul_bijective
   · intro y
     obtain ⟨c, hc⟩ := (hcolonD (ιs (X.basicOpen a) y)).mp ⟨y, rfl⟩
-    obtain ⟨⟨x, sx⟩, hx⟩ :=
-      IsLocalization.surj (M := Submonoid.powers a) (ιs (X.basicOpen a) y)
-    obtain ⟨⟨w, sw⟩, hw⟩ := IsLocalization.surj (M := Submonoid.powers a) c
-    have key : algebraMap Γ(X, U) Γ(X, X.basicOpen a) (x * α * (sw : Γ(X, U)))
-        = algebraMap Γ(X, U) Γ(X, X.basicOpen a) (β * w * (sx : Γ(X, U))) := by
-      simp only [map_mul]
-      linear_combination (-(algebraMap Γ(X, U) Γ(X, X.basicOpen a) α
-          * algebraMap Γ(X, U) Γ(X, X.basicOpen a) (sw : Γ(X, U)))) * hx
-        + (algebraMap Γ(X, U) Γ(X, X.basicOpen a) (sx : Γ(X, U))
-          * algebraMap Γ(X, U) Γ(X, X.basicOpen a) (sw : Γ(X, U))) * hc
-        + (algebraMap Γ(X, U) Γ(X, X.basicOpen a) β
-          * algebraMap Γ(X, U) Γ(X, X.basicOpen a) (sx : Γ(X, U))) * hw
-    obtain ⟨k, hk⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers a)
-      Γ(X, X.basicOpen a)).mp key
-    obtain ⟨d, hd⟩ : ∃ d : Γ(N, U), ιs U d = (k : Γ(X, U)) * x * (sw : Γ(X, U)) :=
-      (hcolonU _).mpr ⟨(k : Γ(X, U)) * w * (sx : Γ(X, U)), by linear_combination hk⟩
-    refine ⟨⟨d, k * sx * sw⟩, hinj (X.basicOpen a)
-      ((hsmul (X.basicOpen a) (algebraMap Γ(X, U) Γ(X, X.basicOpen a)
-        ((k * sx * sw : Submonoid.powers a) : Γ(X, U))) y).trans ?_)⟩
-    rw [hnatD d, hd, Submonoid.coe_mul, Submonoid.coe_mul]
-    simp only [map_mul]
-    linear_combination (algebraMap Γ(X, U) Γ(X, X.basicOpen a) (k : Γ(X, U))
-      * algebraMap Γ(X, U) Γ(X, X.basicOpen a) (sw : Γ(X, U))) * hx
+    obtain ⟨t, x, e, hx, he⟩ := exists_algebraMap_mul_eq_of_mul_eq a hc
+    obtain ⟨d, hd⟩ := (hcolonU x).mpr ⟨e, he⟩
+    exact ⟨⟨d, t⟩, hinj (X.basicOpen a) ((hsmul _ _ y).trans
+      (hx.trans ((congrArg _ hd.symm).trans (hnatD d).symm)))⟩
   · intro d₁ d₂ hd
     have h1 : algebraMap Γ(X, U) Γ(X, X.basicOpen a) (ιs U d₁)
         = algebraMap Γ(X, U) Γ(X, X.basicOpen a) (ιs U d₂) := by
@@ -198,63 +146,41 @@ theorem isLocalizedModule_restrictₗ_of_colon {X : Scheme.{u}} (N : X.Modules)
 /-! ### The local normal form, with a basis and an invertible denominator -/
 
 variable (X : Scheme.{u})
-  (L : SheafOfModules.{u}
-    (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf))
+  (L : SheafOfModules.{u} (𝓡 X))
   (s : MeromorphicSection X.sheaf L)
 
-/-- Multiplication of sections of the structure sheaf is commutative in the `RingCat` spelling
-`(DCAG.Sheaves.Differentials.ringSheaf X.sheaf).obj.obj (op W)`, which forgets commutativity
-but not the ring structure it comes from. The scalar action on the sections of a sheaf of
-`𝒪_X`-modules is only found by instance search at that spelling, so the two have to be used
-together. -/
+/-- Multiplication of sections of the structure sheaf, regarded as a sheaf of rings, is commutative.
+-/
 theorem mul_comm_ringSheaf_sections (W : X.Opens)
-    (r t : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.sheaf).obj.obj (op W)) :
+    (r t : (𝓡 X).obj.obj (op W)) :
     r * t = t * r :=
   mul_comm (show Γ(X, W) from r) (show Γ(X, W) from t)
 
-/-- **An invertible sheaf of modules on a scheme has a single generator near every point**,
-whose restriction to each smaller open is a *basis* of the sections there. This is
-`AlgebraicGeometry.exists_nhds_section_forall_surjective_smul_of_isInvertible` with the
-injectivity half of Tag 0B8M kept. -/
+/-- An invertible sheaf of modules on a scheme has a single generator near every point, whose
+restriction to each smaller open is a *basis* of the sections there. -/
 theorem exists_nhds_section_forall_bijective_smul_of_isInvertible
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
-      (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
-        L) (x : X) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj (𝓡 X).property L) (x : X) :
     ∃ (W : X.Opens) (_ : x ∈ W) (g : L.val.obj (op W)),
       ∀ (V : X.Opens) (hVW : V ≤ W), Function.Bijective
-        (fun c : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-          X.sheaf).obj.obj
-          (op V) => c • (L.val.restrictₛₗ (homOfLE hVW).op g)) := by
+        (fun c : (𝓡 X).obj.obj (op V) => c • (L.val.restrictₛₗ (homOfLE hVW).op g)) := by
   have hloc : ∀ y : X.toRingedSpace.carrier,
       IsLocalRing (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace y) :=
     fun y => X.isLocalRing y
   have hinv : DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
-      (structureSheafRing X.toRingedSpace).property L :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr hL
+      (structureSheafRing X.toRingedSpace).property L := hL
   obtain ⟨W, hxW, g, hbij⟩ := DCAG.SheafOfModules.exists_bijective_smul_of_isInvertible
     (X := X.toRingedSpace) L x
   exact ⟨W, hxW, g, hbij⟩
 
-/-- **The local normal form `b · s = a · g` with the denominator a unit in the meromorphic
-functions.** This is
-`AlgebraicGeometry.exists_isAffineOpen_nhds_denominator_numerator` with the generator `g` a
-basis of the sections of `L` over every smaller open, and with the invertibility of the
-denominator `b` in `K_X(V)` kept in place of its being a nonzerodivisor in `Γ(X, V)`. Both are
-needed to turn the denominator rule into the colon-ideal description
-`AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq`. -/
+/-- The local normal form `b · s = a · g` with the denominator a unit in the meromorphic functions.
+-/
 theorem exists_isAffineOpen_nhds_denominator_numerator_isUnit
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
-      (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
-        L) (x : X) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj (𝓡 X).property L) (x : X) :
     ∃ V : X.Opens, x ∈ V ∧ IsAffineOpen V ∧ ∃ g : L.val.obj (op V),
       (∀ (U : X.Opens) (hUV : U ≤ V), Function.Bijective
-        (fun c : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-          X.sheaf).obj.obj
-          (op U) => c • (L.val.restrictₛₗ (homOfLE hUV).op g))) ∧
+        (fun c : (𝓡 X).obj.obj (op U) => c • (L.val.restrictₛₗ (homOfLE hUV).op g))) ∧
       ∃ b : Γ(X, V), IsUnit (X.toTotalQuotientSheaf.hom.app (op V) b) ∧
-        ∃ a : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-          X.sheaf).obj.obj (op V),
+        ∃ a : (𝓡 X).obj.obj (op V),
           ((meromorphicSectionMul X L s).val.app (op V)).hom b
             = ((toMeromorphicSectionSheafAsModule X L).val.app (op V)).hom (a • g) := by
   obtain ⟨W₀, hxW₀, g₀, hbij⟩ := exists_nhds_section_forall_bijective_smul_of_isInvertible X L hL x
@@ -265,8 +191,7 @@ theorem exists_isAffineOpen_nhds_denominator_numerator_isUnit
   have hxW : x ∈ W₀ ⊓ W₁ := ⟨hxW₀, hxW₁⟩
   have h1 := DCAG.Meromorphic.exists_forall_smul_eval_eq_oneTmul
     (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
-    (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.totalQuotientSheaf).property
+    (𝓚 X).property
     L.val (L.val.restrictₛₗ (homOfLE hWW₀).op g₀)
     ((hbij (W₀ ⊓ W₁) hWW₀).surjective) _ s hz
   obtain ⟨u, hgenu⟩ := h1
@@ -288,81 +213,56 @@ theorem exists_isAffineOpen_nhds_denominator_numerator_isUnit
 
 /-! ### The colon-ideal description of the sections of the ideal -/
 
-/-- **The colon-ideal description of the ideal of denominators.** On an open set carrying a
-basis `g` of the sections of `L`, a denominator `b` which is invertible in the meromorphic
-functions, and a numerator `a` with `b · s = a · g`, a section `f` of the structure sheaf is a
-denominator of `s` exactly when `f · a` is a multiple of `b`. This is the sheaf-theoretic form
-of the source's `I = {x ∈ A | x (a/b) ∈ A}`, and — because `b` is invertible in `K_X` — it is an
-identity of sections rather than merely a local one. -/
+/-- If `b · s = a · g`, then `b · (f · s) = (f a) · g`. -/
+private lemma smul_meromorphicSectionMul_app (W : X.Opens) (g : L.val.obj (op W))
+    (b a f : (𝓡 X).obj.obj (op W))
+    (heq : ((meromorphicSectionMul X L s).val.app (op W)).hom b
+      = ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom (a • g)) :
+    b • (((meromorphicSectionMul X L s).val.app (op W)).hom f)
+      = ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom ((f * a) • g) := by
+  let μ := ((meromorphicSectionMul X L s).val.app (op W)).hom
+  let j := ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom
+  exact (μ.map_smul b f).symm.trans ((congrArg μ (mul_comm_ringSheaf_sections X W b f)).trans
+    ((μ.map_smul f b).trans ((congrArg (fun z : (meromorphicSectionSheafAsModule X L).val.obj
+      (op W) => f • z) heq).trans ((j.map_smul f (a • g)).symm.trans
+        (congrArg j (smul_smul f a g))))))
+
+/-- On an open set carrying a basis `g` of the sections of `L`, a denominator `b` which is
+invertible in the meromorphic functions, and a numerator `a` with `b · s = a · g`, a section `f` of
+the structure sheaf is a denominator of `s` exactly when `f · a` is a multiple of `b`. -/
 theorem exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq
     (hmono : Mono (toMeromorphicSectionSheafAsModule X L))
     (W : X.Opens) (g : L.val.obj (op W))
-    (hbij : Function.Bijective
-      (fun c : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-        X.sheaf).obj.obj (op W)
-        => c • g))
-    (b : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.sheaf).obj.obj (op W))
+    (hbij : Function.Bijective (fun c : (𝓡 X).obj.obj (op W) => c • g))
+    (b : (𝓡 X).obj.obj (op W))
     (hbu : IsUnit (X.toTotalQuotientSheaf.hom.app (op W) b))
-    (a : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.sheaf).obj.obj (op W))
+    (a : (𝓡 X).obj.obj (op W))
     (heq : ((meromorphicSectionMul X L s).val.app (op W)).hom b
       = ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom (a • g))
-    (f : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.sheaf).obj.obj (op W)) :
+    (f : (𝓡 X).obj.obj (op W)) :
     (∃ d : (denominatorIdeal X L s).val.obj (op W),
         ((denominatorIdealι X L s).val.app (op W)).hom d = f) ↔
-      ∃ c : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-        X.sheaf).obj.obj (op W),
+      ∃ c : (𝓡 X).obj.obj (op W),
         f * a = b * c := by
   have hinj : Function.Injective
       ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom :=
     SheafOfModules.app_injective_of_mono hmono (op W)
   have hbinj : Function.Injective
       (fun z : (meromorphicSectionSheafAsModule X L).val.obj (op W) => b • z) := by
-    have h : IsUnit (show (DCAG.Sheaves.Differentials.ringSheaf
-        (J := Opens.grothendieckTopology X) X.totalQuotientSheaf).obj.obj (op W) from
-        X.toTotalQuotientSheaf.hom.app (op W) b) := hbu
+    have h : IsUnit (show (𝓚 X).obj.obj (op W) from X.toTotalQuotientSheaf.hom.app (op W) b) := hbu
     exact (h.smul_bijective (β := (meromorphicSectionSheaf X.sheaf L).val.obj (op W))).injective
-  have hkey : b • (((meromorphicSectionMul X L s).val.app (op W)).hom f)
-      = ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom ((f * a) • g) :=
-    (((meromorphicSectionMul X L s).val.app (op W)).hom.map_smul b f).symm.trans
-      ((congrArg (fun y : (SheafOfModules.unit (DCAG.Sheaves.Differentials.ringSheaf
-            (J := Opens.grothendieckTopology X) X.sheaf)).val.obj (op W) =>
-          ((meromorphicSectionMul X L s).val.app (op W)).hom y)
-        (mul_comm_ringSheaf_sections X W b f)).trans
-        ((((meromorphicSectionMul X L s).val.app (op W)).hom.map_smul f b).trans
-          ((congrArg (fun z : (meromorphicSectionSheafAsModule X L).val.obj (op W) => f • z)
-              heq).trans
-            ((((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom.map_smul f
-                (a • g)).symm.trans
-              (congrArg (fun y : L.val.obj (op W) =>
-                  ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom y)
-                (smul_smul f a g))))))
-  refine Iff.trans (exists_denominatorIdeal_inclusion_app_eq_iff X L s W f) ?_
-  constructor
+  have hkey := smul_meromorphicSectionMul_app X L s W g b a f heq
+  let j := ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom
+  refine (exists_denominatorIdeal_inclusion_app_eq_iff X L s W f).trans ⟨?_, ?_⟩
   · rintro ⟨t, ht⟩
-    have ht' : ((meromorphicSectionMul X L s).val.app (op W)).hom f
-        = ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom t := ht
-    obtain ⟨c₀, hc₀⟩ := hbij.surjective t
-    have htail : (b • t : L.val.obj (op W)) = (b * c₀) • g :=
-      (congrArg (fun y : L.val.obj (op W) => b • y) hc₀.symm).trans (smul_smul b c₀ g)
+    obtain ⟨c₀, rfl⟩ := hbij.surjective t
     refine ⟨c₀, hbij.injective (hinj (hkey.symm.trans ?_))⟩
-    refine (congrArg (fun z : (meromorphicSectionSheafAsModule X L).val.obj (op W) => b • z)
-      ht').trans ?_
-    exact ((((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom.map_smul b t).symm.trans
-      (congrArg (fun y : L.val.obj (op W) =>
-        ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom y) htail))
+    exact (congrArg (fun z : (meromorphicSectionSheafAsModule X L).val.obj (op W) => b • z)
+      ht).trans ((j.map_smul b (c₀ • g)).symm.trans (congrArg j (smul_smul b c₀ g)))
   · rintro ⟨c, hc⟩
     refine ⟨c • g, hbinj (hkey.trans ?_)⟩
-    refine (congrArg (fun r : (DCAG.Sheaves.Differentials.ringSheaf (J :=
-      Opens.grothendieckTopology X)
-        X.sheaf).obj.obj (op W) =>
-      ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom (r • g)) hc).trans ?_
-    refine (congrArg (fun y : L.val.obj (op W) =>
-      ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom y)
-      (smul_smul b c g).symm).trans ?_
-    exact ((toMeromorphicSectionSheafAsModule X L).val.app (op W)).hom.map_smul b (c • g)
+    exact (congrArg (fun r => j (r • g)) hc).trans
+      ((congrArg j (smul_smul b c g).symm).trans (j.map_smul b (c • g)))
 
 /-- `AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq` on every open set
 inside the one carrying the normal form: the restricted generator is again a basis, the
@@ -372,12 +272,9 @@ theorem exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq_of_le
     (hmono : Mono (toMeromorphicSectionSheafAsModule X L))
     {V : X.Opens} (g : L.val.obj (op V))
     (hbij : ∀ (U : X.Opens) (hUV : U ≤ V), Function.Bijective
-      (fun c : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-        X.sheaf).obj.obj (op U)
-        => c • (L.val.restrictₛₗ (homOfLE hUV).op g)))
+      (fun c : (𝓡 X).obj.obj (op U) => c • (L.val.restrictₛₗ (homOfLE hUV).op g)))
     (b : Γ(X, V)) (hbu : IsUnit (X.toTotalQuotientSheaf.hom.app (op V) b))
-    (a : (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.sheaf).obj.obj (op V))
+    (a : (𝓡 X).obj.obj (op V))
     (heq : ((meromorphicSectionMul X L s).val.app (op V)).hom b
       = ((toMeromorphicSectionSheafAsModule X L).val.app (op V)).hom (a • g))
     {W : X.Opens} (hWV : W ≤ V) (f : Γ(X, W)) :
@@ -396,28 +293,15 @@ theorem exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq_of_le
   exact exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq X L s hmono W
     (L.val.restrictₛₗ (homOfLE hWV).op g) (hbij W hWV)
     (X.presheaf.map (homOfLE hWV).op b) hbuW
-    ((DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).obj.map
-      (homOfLE hWV).op a) (meromorphicSectionMul_app_res_smul_eq X L s hWV b a g heq) f
+    ((𝓡 X).obj.map (homOfLE hWV).op a) (meromorphicSectionMul_app_res_smul_eq X L s hWV b a g heq) f
 
-/-! ### Tag 02P0, quasi-coherence -/
+/-! ### Quasi-coherence -/
 
-/-- **Stacks Project, Tag 02P0**, quasi-coherence of the ideal of denominators. For an
-invertible sheaf of modules `L` and a meromorphic section `s` of `L`, the ideal of denominators
-of `s` is a quasi-coherent sheaf of ideals.
-
-Quasi-coherence is checked by the localization criterion on the affine opens contained in the
-neighbourhoods of `AlgebraicGeometry.exists_isAffineOpen_nhds_denominator_numerator_isUnit`,
-which cover `X`. There the sections of the ideal are cut out by the colon condition
-`f · a ∈ (b)` of
-`AlgebraicGeometry.exists_denominatorIdeal_inclusion_app_eq_iff_mul_eq_of_le`, and a colon
-condition localizes by `AlgebraicGeometry.isLocalizedModule_restrictₗ_of_colon`. Regularity of
-`s` is not used: the source assumes it throughout Tag 02P0, but of its conclusions only
-injectivity of multiplication by `s` and the support of that map's cokernel need it. -/
+/-- For an invertible sheaf of modules `L` and a meromorphic section `s` of `L`, the ideal of
+denominators of `s` is a quasi-coherent sheaf of ideals ([Stacks, Tag 02P0]). -/
 @[stacks 02P0 "quasi-coherence", ega "IV 20.2.14" "special case"]
 theorem denominatorIdeal_isQuasicoherent
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
-      (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
-        L) :
+    (hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj (𝓡 X).property L) :
     (denominatorIdeal X L s).IsQuasicoherent := by
   have hmono := mono_toMeromorphicSectionSheafAsModule X L hL
   have hmonoι : Mono (denominatorIdealι X L s) := by
@@ -432,11 +316,9 @@ theorem denominatorIdeal_isQuasicoherent
   have hres : ∀ t : Γ(X, V y),
       X.presheaf.map (homOfLE ((X.basicOpen_le c).trans hUV)).op t
         = algebraMap Γ(X, U) Γ(X, X.basicOpen c)
-            (X.presheaf.map (homOfLE hUV).op t) := by
-    intro t
-    have h := CommRingCat.comp_apply (X.presheaf.map (homOfLE hUV).op)
-      (X.presheaf.map (homOfLE (X.basicOpen_le c)).op) t
-    rwa [← X.presheaf.map_comp] at h
+            (X.presheaf.map (homOfLE hUV).op t) := fun t =>
+    CategoryTheory.congr_fun
+      (X.presheaf.map_comp (homOfLE hUV).op (homOfLE (X.basicOpen_le c)).op) t
   refine isLocalizedModule_restrictₗ_of_colon (denominatorIdeal X L s)
     (fun W d => ((denominatorIdealι X L s).val.app (op W)).hom d)
     (fun W => SheafOfModules.app_injective_of_mono hmonoι (op W))

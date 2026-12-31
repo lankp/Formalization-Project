@@ -88,12 +88,12 @@ and `Z` Noetherian, is Noetherian. -/
 theorem isNoetherian_of_isPullback_of_isEtale
     {T Y Y₁ Z : AlgebraicSpaces B S hS} {v₁ : Y₁ ⟶ T} {θY : Y₁ ⟶ Y} {θ : T ⟶ Z} {v : Y ⟶ Z}
     (sqv : IsPullback v₁ θY θ v) (hθ : IsEtale B S hS θ.hom)
-    (hTN : IsNoetherian B S hS B.contains_terminal T.1) (hZN :
-      IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) :
-    IsNoetherian B S hS B.contains_terminal Y₁.1 :=
-  ⟨isQuasiCompactSpace_of_isPullback B.contains_terminal sqv hTN.1 hZN.2.1 hYN.1,
-    isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sqv hTN.2.1 hYN.2.1,
+    (hTN : IsNoetherian B S hS T.1) (hZN :
+      IsNoetherian B S hS Z.1)
+    (hYN : IsNoetherian B S hS Y.1) :
+    IsNoetherian B S hS Y₁.1 :=
+  ⟨isQuasiCompactSpace_of_isPullback sqv hTN.1 hZN.2.1 hYN.1,
+    isAbsolutelyQuasiSeparated_of_isPullback sqv hTN.2.1 hYN.2.1,
     isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y₁.2 Y.2 θY.hom
       (isLocallyOfFiniteType_of_isEtale' B S hS θY.hom
         (isEtale_of_isPullback B S hS _ _ _ _ sqv hθ)) hYN.2.2⟩
@@ -101,11 +101,11 @@ theorem isNoetherian_of_isPullback_of_isEtale
 /-- **Chart data**: a Noetherian algebraic space has an étale chart, surjective on points, by an
 affine Noetherian scheme; the chart map is quasi-affine. -/
 theorem exists_noetherian_chart (X : AlgebraicSpaces B S hS)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) :
+    (hXN : IsNoetherian B S hS X.1) :
     ∃ U : SmallEtale B S hS X.1, IsSurjective B S hS U.1.hom ∧
       IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) ∧
       IsNoetherian ((BigFppfOver.toScheme B S hS).obj U.1.left) ∧
-      IsNoetherian B S hS B.contains_terminal (chartSpace B S hS X U).1 ∧
+      IsNoetherian B S hS (chartSpace B S hS X U).1 ∧
       AlgebraicSpace.IsQuasiAffineHom (chartToSpace B S hS X U) := by
   obtain ⟨U, hsurj, haff⟩ := exists_affine_surjective_chart X hXN.1
   have hLN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U.1.left) :=
@@ -116,7 +116,7 @@ theorem exists_noetherian_chart (X : AlgebraicSpaces B S hS)
   have hN : IsNoetherian ((BigFppfOver.toScheme B S hS).obj U.1.left) := {}
   refine ⟨U, hsurj, haff, hN, ⟨isQuasiCompactSpace_yoneda_obj B S hS
       (inferInstanceAs (CompactSpace ((BigFppfOver.toScheme B S hS).obj U.1.left))),
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal _).2
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS _).2
       (inferInstanceAs (QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U.1.left))),
     hasEtaleLocalProperty_of_representable B S hS _ _ U.1.left (Iso.refl _) hLN⟩,
     AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hXN.2.1 U.1.left inferInstance _⟩
@@ -126,8 +126,8 @@ for `f : V ⟶ Y` étale and surjective and `E ∈ D_qc(Y)`, if `Lf^*E ∈ D^+_c
 `E ∈ D^+_coh(Y)`. -/
 theorem dplusCoh_of_pull_of_isEtale_of_isSurjective {V Y : AlgebraicSpaces B S hS} (f : V ⟶ Y)
     (hf : IsEtale B S hS f.hom) (hsurj : IsSurjective B S hS f.hom)
-    (hVN : IsNoetherian B S hS B.contains_terminal V.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
+    (hVN : IsNoetherian B S hS V.1) (hYN :
+      IsNoetherian B S hS Y.1)
     (E : (Dqc Y).FullSubcategory) (h : AlgebraicSpace.DplusCoh V ((pullQc f).obj E).obj) :
     AlgebraicSpace.DplusCoh Y E.obj := by
   obtain ⟨U, hUsurj, -, -, hUN, -⟩ := exists_noetherian_chart V hVN
@@ -155,7 +155,7 @@ theorem nonempty_compactification_p_comp_j {Z Y X : AlgebraicSpaces B S hS} {f :
   have hj₂ft : IsFiniteType B S hS c₂.j.hom :=
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _
         (isEtale_of_isOpenImmersion B S hS c₂.isOpenImmersion_j),
-      isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal c₂.space.2 h₂.2 hYqc
+      isQuasiCompact_of_isQuasiCompactSpace B S hS c₂.space.2 h₂.2 hYqc
         c₂.j.hom⟩
   exact nonempty_compactification (c₁.p ≫ c₂.j) h₂.1 h₂.2
     (isSeparated_comp B S hS c₁.p.hom c₂.j.hom c₁.isProper_p.1 hj₂sep)
@@ -172,14 +172,14 @@ theorem exists_compactification_dplusCoh_upperShriek_upperShriek {Y' : Algebraic
     {TU : BigFppfOver B S hS} {f' : Y' ⟶ representedSpace TU}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj TU)]
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj TU)]
-    (hUN : IsNoetherian B S hS B.contains_terminal (representedSpace TU).1)
-    (hY'N : IsNoetherian B S hS B.contains_terminal Y'.1)
+    (hUN : IsNoetherian B S hS (representedSpace TU).1)
+    (hY'N : IsNoetherian B S hS Y'.1)
     (hft : IsLocallyOfFiniteType B S hS f'.hom) (cB : Compactification f')
     (F : (AlgebraicSpace.Dqc (representedSpace TU)).FullSubcategory)
     (hF : DCAG.AlgebraicSpace.DplusCoh (representedSpace TU) F.obj)
     (Ut : SmallEtale B S hS Y'.1)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj Ut.1.left)]
-    (hVN : IsNoetherian B S hS B.contains_terminal (chartSpace B S hS Y' Ut).1) :
+    (hVN : IsNoetherian B S hS (chartSpace B S hS Y' Ut).1) :
     ∃ ct : Compactification (chartToSpace B S hS Y' Ut),
       DCAG.AlgebraicSpace.DplusCoh (chartSpace B S hS Y' Ut)
         ((upperShriek ct hY'N.1 hY'N.2.1).obj ((upperShriek cB hUN.1 hUN.2.1).obj F)).obj := by
@@ -195,7 +195,7 @@ theorem exists_compactification_dplusCoh_upperShriek_upperShriek {Y' : Algebraic
   have htsep : IsSeparated B S hS tV.hom := isSeparated_of_comp B S hS tV.hom f'.hom hgsep
   have htft : IsFiniteType B S hS tV.hom :=
     ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ hét,
-      isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y'.2 hY'N.2.1 hVN.1 tV.hom⟩
+      isQuasiCompact_of_isQuasiCompactSpace B S hS Y'.2 hY'N.2.1 hVN.1 tV.hom⟩
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) := by
     have h := isLocallyOfFiniteType_comp' B S hS tV.hom f'.hom Y'.2 (representedSpace TU).2
       htft.1 hft
@@ -262,7 +262,7 @@ theorem exists_representedSpace_iso_selfFibre {Y' : AlgebraicSpaces B S hS}
   refine ⟨W, w, g₂, inferInstanceAs (IsIso eW.hom), ObjectProperty.hom_ext _ hg₂.symm,
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
       (isQuasiCompactSpace_of_iso B S hS eW.symm hqc), ?_, ?_⟩
-  · refine (presheaf_yoneda_map_iff B S hS inferInstance g₂).1
+  · refine (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ g₂).1
       ((isEtale_iff_presheaf_of_yoneda B S hS _).1 ?_)
     rw [hg₂]
     exact isEtale_comp B S hS (isEtale_of_isIso B S hS eW.hom)
@@ -281,8 +281,8 @@ isomorphism `w : W ⟶ V ×_{Y'} V` from a scheme, `Lw^*Lt₁^*t^!G ≅ L(t ∘ 
 is an étale morphism of schemes ([Stacks, Tag 0FWI]). -/
 theorem nonempty_pullQc_selfFibreFst_upperShriek_iso {Y' : AlgebraicSpaces B S hS}
     {Ut : SmallEtale B S hS Y'.1} [IsNoetherian ((BigFppfOver.toScheme B S hS).obj Ut.1.left)]
-    (hY'N : IsNoetherian B S hS B.contains_terminal Y'.1)
-    (hVN : IsNoetherian B S hS B.contains_terminal (chartSpace B S hS Y' Ut).1)
+    (hY'N : IsNoetherian B S hS Y'.1)
+    (hVN : IsNoetherian B S hS (chartSpace B S hS Y' Ut).1)
     (hqa : AlgebraicSpace.IsQuasiAffineHom (chartToSpace B S hS Y' Ut))
     (ct : Compactification (chartToSpace B S hS Y' Ut)) {W : BigFppfOver B S hS}
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj W)]
@@ -330,8 +330,8 @@ theorem dplusCoh_upperShriek_obj_of_isAffine {Y' : AlgebraicSpaces B S hS}
     {TU : BigFppfOver B S hS} {f' : Y' ⟶ representedSpace TU}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj TU)]
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj TU)]
-    (hUN : IsNoetherian B S hS B.contains_terminal (representedSpace TU).1)
-    (hY'N : IsNoetherian B S hS B.contains_terminal Y'.1)
+    (hUN : IsNoetherian B S hS (representedSpace TU).1)
+    (hY'N : IsNoetherian B S hS Y'.1)
     (hft : IsLocallyOfFiniteType B S hS f'.hom) (cB : Compactification f')
     (F : (AlgebraicSpace.Dqc (representedSpace TU)).FullSubcategory)
     (hF : DCAG.AlgebraicSpace.DplusCoh (representedSpace TU) F.obj) :
@@ -389,8 +389,8 @@ theorem dplusCoh_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (hE : AlgebraicSpace.DplusCoh X E.obj) :
     AlgebraicSpace.DplusCoh Y ((upperShriek c hf.noetherian_target.1
       hf.noetherian_target.2.1).obj E).obj := by
-  have hXN : IsNoetherian B S hS B.contains_terminal X.1 := hf.noetherian_target
-  have hYN : IsNoetherian B S hS B.contains_terminal Y.1 := hf.noetherian_source
+  have hXN : IsNoetherian B S hS X.1 := hf.noetherian_target
+  have hYN : IsNoetherian B S hS Y.1 := hf.noetherian_source
   obtain ⟨Us, hUsurj, hUaff, hUN0, hUN, hsqa⟩ := exists_noetherian_chart X hXN
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj Us)) :=
     hUaff

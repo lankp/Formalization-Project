@@ -2,52 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackAssociativity
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackMonoidal
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackRightUnitality
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The coherence of Tag 03EL, assembled
-
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. The comparison
-`f^*(F ⊗_{O_D} G) ≅ f^*F ⊗_{O_C} f^*G` of **Tag 03EL** and the comparison `ν : f^*O_D ≅ O_C` of
-the units are owed three coherences before they are a monoidal structure, and those three are
-collected in `DCAG.SheafOfModules.RingedToposPullback.PullbackCoherence`. Each is proved, in
-its own file:
-
-* `DCAG.SheafOfModules.RingedToposPullback.associativity`,
-* `DCAG.SheafOfModules.RingedToposPullback.leftUnitality`,
-* `DCAG.SheafOfModules.RingedToposPullback.rightUnitality`.
-
-This file is the one line that puts them together, and the monoidal structures that follow.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.RingedToposPullback.pullbackCoherence`: the three coherences of Tag 03EL
-  as one `PullbackCoherence`, **unconditional**.
-* `DCAG.SheafOfModules.RingedToposPullback.pullbackMonoidal`: the pullback of sheaves of
-  modules as a monoidal functor, unconditionally.
-* `DCAG.SheafOfModules.RingedToposPullback.pushforwardModulesLaxMonoidal`: the pushforward of
-  sheaves of modules as a lax monoidal functor, unconditionally. Registered as an instance.
-
-## Implementation notes
-
-`PullbackCoherence` is a `Prop`, so the assembly is a theorem and its three fields are the three
-named proofs with no transport: each of them is stated character for character as the
-corresponding field, at the structure's own four independent universes
-(`X : RingedTopos.{v, u, w}`, `Y : RingedTopos.{v', u', w'}`).
-
-`pushforwardModulesLaxMonoidal` is an **instance**; `pullbackMonoidal` is not. The pushforward
-carries no other lax monoidal structure that instance search can find, and consumers of the
-differential graded transport need the instance to form the direct image of a sheaf of
-differential graded algebras. The pullback, by contrast, is a functor between two categories
-which already carry the strict monoidal structure of Tag 01CA, and
-`DCAG.SheafOfModules.RingedToposPullback.monoidal` is deliberately not an instance there; that
-choice is kept here.
+# The pullback of modules along a morphism of ringed topoi is monoidal
 
 ## References
 
@@ -75,36 +39,44 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- **The coherence of Tag 03EL, proved.** The comparison
-`f^*(F ⊗_{O_D} G) ≅ f^*F ⊗_{O_C} f^*G` is compatible with the associator and with both unitors,
-the unit object being matched by `ν : f^*O_D ≅ O_C`. The three fields are
-`DCAG.SheafOfModules.RingedToposPullback.associativity`, `leftUnitality` and `rightUnitality`;
-there is no hypothesis, and the four universes of the two ringed topoi stay independent. -/
-@[stacks 03EL "the comparison of the pullback with the tensor product is a monoidal structure: \
-the three coherences"]
-theorem pullbackCoherence : PullbackCoherence f where
-  associativity := associativity f
-  leftUnitality := leftUnitality f
-  rightUnitality := rightUnitality f
+/-- The data of a monoidal functor on `f^*`. -/
+noncomputable def coreMonoidal : f.pullbackModules.CoreMonoidal :=
+  Functor.CoreMonoidal.mk'
+    (εIso := (pullbackUnitComparison f).symm)
+    (μIso := fun F G ↦ (pullbackTensorComparisonIso f F G).symm)
+    (μIso_inv_natural_left := fun v G ↦ pullbackTensorComparison_naturality_left f v G)
+    (μIso_inv_natural_right := fun F u ↦ pullbackTensorComparison_naturality_right f F u)
+    (oplax_associativity := fun F G H ↦ (associativity f F G H).symm)
+    (oplax_left_unitality := fun F ↦ by
+      rw [← cancel_mono (λ_ (f.pullbackModules.obj F)).hom, Iso.inv_hom_id, Category.assoc,
+        Category.assoc]
+      simp only [Iso.symm_inv, pullbackTensorComparisonIso_hom]
+      rw [← leftUnitality f, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
+        CategoryTheory.Functor.map_id])
+    (oplax_right_unitality := fun F ↦ by
+      rw [← cancel_mono (ρ_ (f.pullbackModules.obj F)).hom, Iso.inv_hom_id, Category.assoc,
+        Category.assoc]
+      simp only [Iso.symm_inv, pullbackTensorComparisonIso_hom]
+      rw [← rightUnitality f, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
+        CategoryTheory.Functor.map_id])
 
-/-- **The pullback of sheaves of modules along a morphism of ringed topoi is a monoidal
-functor.** This is `DCAG.SheafOfModules.RingedToposPullback.monoidal` at the coherence, so it
-carries no hypothesis. Deliberately **not** an instance, for the reason recorded there: both
-categories already carry the strict monoidal structure of Tag 01CA, and this file registers no
-second monoidal pairing on them. -/
-@[instance_reducible]
+/-- The functor `f^*` is monoidal: the isomorphisms `f^*(F ⊗ G) ≅ f^* F ⊗ f^* G` and
+`f^* O_D ≅ O_C` respect the associators and unitors. -/
+@[stacks 03EL "the three coherences", instance_reducible]
 noncomputable def pullbackMonoidal : f.pullbackModules.Monoidal :=
-  monoidal f (pullbackCoherence f)
+  (coreMonoidal f).toMonoidal
 
-/-- **The pushforward of sheaves of modules along a morphism of ringed topoi is lax monoidal.**
-This is `DCAG.SheafOfModules.RingedToposPullback.pushforwardLaxMonoidal` at the coherence, so
-it carries no hypothesis. It is an instance: nothing else in the library equips this functor with
-a lax monoidal structure, and the direct image of a sheaf of differential graded algebras is
-formed from it. -/
+/-- The structure morphism of the monoidal functor `f^*` is `pullbackTensorComparison`. -/
+theorem delta_pullbackMonoidal
+    (F G : _root_.SheafOfModules.{w'} (Tensor.ringSheaf Y.O)) :
+    Functor.OplaxMonoidal.δ (self := (pullbackMonoidal f).toOplaxMonoidal) f.pullbackModules F G =
+      pullbackTensorComparison f F G :=
+  rfl
+
+/-- The functor `f_*` is lax monoidal. -/
 @[instance_reducible]
 noncomputable instance pushforwardModulesLaxMonoidal : (pushforwardModules f).LaxMonoidal :=
-  pushforwardLaxMonoidal f (pullbackCoherence f)
+  letI := pullbackMonoidal f
+  (pullbackAdjPushforwardModules f).rightAdjointLaxMonoidal
 
 end DCAG.SheafOfModules.RingedToposPullback
-
-end

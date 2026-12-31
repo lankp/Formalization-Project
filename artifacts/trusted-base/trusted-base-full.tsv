@@ -30,6 +30,7 @@ AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Defs	def	DCAG.Algebra
 AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactQuasiSeparated.Defs	constructor	DCAG.Duality.IsQcqsHom.mk	-
 AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactQuasiSeparated.Defs	inductive	DCAG.Duality.IsQcqsHom	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.AffineCharts	def	DCAG.RelativelyPerfect.IsQcqsScheme	-
+AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs	def	DCAG.AlgebraicSpace.baseObject	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs	def	DCAG.AlgebraicSpace.baseSpace	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	AlgebraicGeometry.Space.localRingDepth	-
 AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs	def	DCAG.AlgebraicSpace.IsCohenMacaulay	-
@@ -354,7 +355,7 @@ DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedPro
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedProjectionFormula	def	AlgebraicGeometry.Scheme.Modules.sectionTransformHom	-
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedProjectionFormula	def	AlgebraicGeometry.Scheme.Modules.structureSheaf	-
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedTensorMap.Defs	def	AlgebraicGeometry.dtenMap	-
-DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedPullback	def	AlgebraicGeometry.specDerivedPullback	-
+DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedPullback	def	AlgebraicGeometry.SpecModules.derivedPullback	-
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedPullback	def	AlgebraicGeometry.tildeDerivedPullbackIso	-
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedPushforward	def	AlgebraicGeometry.instCommShiftDerivedCategorySpecModulesSpecDerivedPushforwardInt	-
 DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedPushforward	def	AlgebraicGeometry.specDerivedPushforward	-
@@ -429,7 +430,6 @@ Preliminaries.Categories.ObjectProperty.RetractDense.Defs	def	CategoryTheory.Obj
 Preliminaries.Categories.PullbackData.LimitSystem	def	CategoryTheory.PullbackData.LimitSystem.above	-
 Preliminaries.Categories.PullbackData.LimitSystem	def	CategoryTheory.PullbackData.LimitSystem.baseChange	-
 Preliminaries.Categories.PullbackData.LimitSystem	def	CategoryTheory.PullbackData.LimitSystem.map	-
-Preliminaries.CohomologyOnSites.DerivedSheafHomModel	def	AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq	-
 Preliminaries.CohomologyOnSites.RightDerivedSections	def	AlgebraicGeometry.RingedSite.moduleGlobalSectionsIsoSectionsOverObject	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	ModuleCat.ExtendScalars.algebraMapEquiv	-
 Preliminaries.CommutativeAlgebra.CategoryOfModules.BaseChange	def	ModuleCat.extendScalarsBaseChange	-
@@ -495,6 +495,7 @@ Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs	def	Categ
 Preliminaries.DerivedCategories.Functors.ExactFunctorChainComplex.Defs	def	DerivedCategory.homologyExtendIso	-
 Preliminaries.DerivedCategories.Functors.LiftNatTrans	def	DerivedCategory.liftNatIso	-
 Preliminaries.DerivedCategories.Functors.LiftNatTrans	def	DerivedCategory.liftNatTrans	-
+Preliminaries.DerivedCategories.Functors.MapDerivedCategoryModel	def	CategoryTheory.Functor.mapDerivedCategoryModelIso	-
 Preliminaries.DerivedCategories.Functors.MapDerivedCategoryModelComp	def	CategoryTheory.Functor.mapDerivedCategoryCompHom	-
 Preliminaries.DerivedCategories.Functors.RightDerivedSquare	def	DerivedCategory.rightDerivedSquareComplexIso	-
 Preliminaries.DerivedCategories.Functors.RightDerivedSquare	def	DerivedCategory.rightDerivedSquareIso	-
@@ -896,6 +897,8 @@ SchemeTheory.Schemes.Modules.RestrictFunctorSlice	def	AlgebraicGeometry.Scheme.H
 SchemeTheory.Schemes.Modules.RestrictFunctorSlice	def	AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso	-
 SchemeTheory.Schemes.Modules.RestrictFunctorSlice	def	AlgebraicGeometry.Scheme.Hom.siteEquivalenceOver	-
 SchemeTheory.Schemes.Modules.RestrictFunctorSlice	def	AlgebraicGeometry.Scheme.Hom.siteEquivalenceOverRingHom	-
+SchemeTheory.Schemes.Modules.RestrictFunctorSlice	def	AlgebraicGeometry.Scheme.Hom.siteFunctor	-
+SchemeTheory.Schemes.Modules.RestrictFunctorSlice	def	AlgebraicGeometry.Scheme.Hom.siteRingHom	-
 SchemeTheory.Schemes.Modules.StalkImage.Defs	def	AlgebraicGeometry.Scheme.Modules.stalkCongrEquiv	-
 SchemeTheory.Schemes.Modules.StalkImage.Defs	def	AlgebraicGeometry.Scheme.Modules.stalkImage	-
 SchemeTheory.Schemes.Modules.StalkPullback.Defs	def	AlgebraicGeometry.Scheme.Modules.stalkPullbackMap	-

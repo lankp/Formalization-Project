@@ -2,45 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Fibres/ConnectedGenericFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import Mathlib.RingTheory.Flat.TorsionFree
-public import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Mathlib.Tactic.Ring
 public import SchemeTheory.MoreOnMorphisms.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Connected generic fibres over a discrete valuation ring
 
-A flat scheme over the spectrum of a discrete valuation ring is connected on the generic fibre
-when its total space is connected and its closed fibre is reduced.
-
 ## Main results
 
-* `AlgebraicGeometry.connectedSpace_fiber_bot_of_isReduced_fiber_closedPoint` proves that the
-  generic fibre is connected under the stated hypotheses.
-
-## Implementation notes
-
-For the prime spectrum of a discrete valuation ring, the bottom point is its generic point and
-`IsLocalRing.closedPoint R` is its unique closed point. The order-top point of the scheme
-`Spec R` is instead its generic point, so the closed fibre must be specified using
-`IsLocalRing.closedPoint R` explicitly.
-
-The proof extends idempotents from the localization away from a uniformizer, using reducedness
-modulo the uniformizer to lower denominators. On affine charts this makes closures of clopen
-subsets of the generic fibre clopen; connectedness of the total space then gives connectedness
-of the fibre.
+* `AlgebraicGeometry.connectedSpace_fiber_bot_of_isReduced_fiber_closedPoint`: a connected flat
+  scheme over a discrete valuation ring with reduced closed fibre has connected generic fibre.
 
 ## References
 
-* [Stacks Project, Tag 055J](https://stacks.math.columbia.edu/tag/055J)
+* [Stacks Project, Tag 055J](055J)
 -/
 
 @[expose] public section
@@ -51,8 +32,8 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- Reducedness modulo a nonzerodivisor lets us remove every denominator from an
-idempotent in the localization. -/
+/-- Let `r` be a nonzerodivisor of `A` with `A / r` reduced.  Then each idempotent of `A_r` comes
+from an idempotent of `A`. -/
 private lemma lift_idempotent {A : Type u} [CommRing A] (r : A)
     (hr : r ∈ nonZeroDivisors A) [_root_.IsReduced (A ⧸ Ideal.span {r})]
     {B : Type v} [CommRing B] [Algebra A B] [IsLocalization.Away r B]
@@ -84,14 +65,14 @@ private lemma lift_idempotent {A : Type u} [CommRing A] (r : A)
     rw [mul_assoc, ← pow_succ, ha, hb, map_mul, mul_comm]
 
 private lemma closure_image_of_preimage {T : Type*} {S : Type*}
-    [TopologicalSpace T] [TopologicalSpace S] (g : T → S) (hg : DenseRange g)
+    [TopologicalSpace S] (g : T → S) (hg : DenseRange g)
     {s : Set T} {t : Set S} (ht : IsClopen t) (h : g ⁻¹' t = s) :
     closure (g '' s) = t := by
   rw [← h, Set.image_preimage_eq_inter_range]
   exact subset_antisymm (closure_minimal Set.inter_subset_left ht.isClosed)
     (fun x hx ↦ ht.isOpen.inter_closure ⟨hx, hg x⟩)
 
-/-- Inverting a nonzerodivisor gives a dense range on prime spectra. -/
+/-- For a nonzerodivisor `r`, the image of `Spec A_r` in `Spec A` is dense. -/
 private lemma denseRange_comap_away {A : Type u} [CommRing A] {r : A}
     (hr : r ∈ nonZeroDivisors A) :
     DenseRange (PrimeSpectrum.comap (algebraMap A (Localization.Away r))) := by
@@ -126,7 +107,7 @@ private lemma reduced_quotient_of_reduced_fiber
       (IsLocalRing.closedPoint R) ≅ Spec (.of (m.Fiber A)) :=
     Arrow.leftFunc.mapIso (Spec.fiberToSpecResidueFieldIso R A (IsLocalRing.closedPoint R))
   have : IsReduced (Spec (.of (m.Fiber A))) :=
-    @isReduced_of_isOpenImmersion _ _ e.inv (IsOpenImmersion.of_isIso _) inferInstance
+    isReduced_of_isOpenImmersion e.inv
   have : _root_.IsReduced (m.Fiber A) := (affine_isReduced_iff (.of (m.Fiber A))).mp inferInstance
   let k : (R ⧸ m) ≃ₐ[R] m.ResidueField := AlgEquiv.ofBijective
     (IsScalarTower.toAlgHom R (R ⧸ m) m.ResidueField)
@@ -164,18 +145,35 @@ private lemma basicOpen_uniformizer {R : Type u} [CommRing R] [IsDomain R]
   · rintro rfl
     exact hπ.ne_zero
 
-/-- The same equality with both sides read as subsets of the underlying space of the scheme
-`Spec R`. It is stated separately because the identification of the points of `Spec R` with
-`PrimeSpectrum R` is not a reducible unfolding, so a rewrite with the previous lemma does not
-fire against a goal phrased on the scheme. -/
-private lemma coe_basicOpen_uniformizer {R : Type u} [CommRing R] [IsDomain R]
-    [IsDiscreteValuationRing R] {π : R} (hπ : Irreducible π) :
-    ((PrimeSpectrum.basicOpen π : Set (PrimeSpectrum R)) :
-        Set ↥(Spec (CommRingCat.of R))) = {⟨⊥, inferInstance⟩} :=
-  basicOpen_uniformizer hπ
+/-- For `φ : R → A` and a uniformizer `π` of `R`, the image of `Spec A_π` in `Spec A` is the inverse
+image of the generic point. -/
+private lemma range_comap_away_eq {R : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+    {π : R} (hπ : Irreducible π) {A : CommRingCat.{u}} (φ : CommRingCat.of R ⟶ A) :
+    Set.range (PrimeSpectrum.comap (algebraMap A (Localization.Away (φ.hom π)))) =
+      Spec.map φ ⁻¹' ({⟨⊥, inferInstance⟩} : Set ↥(Spec (CommRingCat.of R))) := by
+  rw [PrimeSpectrum.localization_away_comap_range _ (φ.hom π)]
+  exact congrArg (Set.preimage (PrimeSpectrum.comap φ.hom)) (basicOpen_uniformizer hπ)
 
-/-- On each affine chart the generic fibre is dense, and the closure of each
-clopen subset of the generic fibre is clopen. -/
+/-- Let `j : Y → X` and `g : Z → Y` be continuous, and let the image of `g` be the inverse image of
+`U ⊆ X`.  Then the inverse image in `Y` of a clopen subset of `U` is the image of a clopen subset of
+`Z`. -/
+private lemma exists_isClopen_preimage_image_eq {X Y Z : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] [TopologicalSpace Z] {U : Set X} {j : Y → X} {g : Z → Y}
+    (hj : Continuous j) (hg : Continuous g) (h : Set.range g = j ⁻¹' U) {s : Set U}
+    (hs : IsClopen s) :
+    ∃ t : Set Z, IsClopen t ∧ j ⁻¹' (Subtype.val '' s) = g '' t := by
+  let q : Z → U := fun z ↦ ⟨j (g z), h.le ⟨z, rfl⟩⟩
+  have hq : Continuous q := (hj.comp hg).subtype_mk _
+  refine ⟨q ⁻¹' s, hs.preimage hq, Set.ext fun x ↦ ⟨?_, ?_⟩⟩
+  · rintro ⟨y, hy, hxy⟩
+    obtain ⟨z, rfl⟩ := h.ge (show j x ∈ U from hxy ▸ y.2)
+    have hz : q z = y := Subtype.ext hxy.symm
+    exact ⟨z, show q z ∈ s from hz ▸ hy, rfl⟩
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨q z, hz, rfl⟩
+
+/-- Let `X` be flat over `R` with reduced closed fibre.  In each affine chart, the generic fibre is
+dense and the closure of a clopen subset of the generic fibre is clopen. -/
 private lemma affine_generic_closure
     {R : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     {A : CommRingCat.{u}} {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [Flat f]
@@ -184,59 +182,34 @@ private lemma affine_generic_closure
     let U := f ⁻¹' ({⟨⊥, inferInstance⟩} : Set ↥(Spec (CommRingCat.of R)))
     Dense (j ⁻¹' U) ∧ ∀ s : Set U, IsClopen s →
       IsClopen (j ⁻¹' closure (Subtype.val '' s)) := by
-  dsimp only
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible R
   obtain ⟨φ, hφ⟩ := Spec.map_surjective (j ≫ f)
-  let : Algebra R ↥A := φ.hom.toAlgebra
-  have : Module.Flat R ↥A := (RingHom.flat_algebraMap_iff).mp
+  let : Algebra R A := φ.hom.toAlgebra
+  have : Module.Flat R A := RingHom.flat_algebraMap_iff.mp
     (Flat.SpecMap_iff.mp (by rw [hφ]; infer_instance))
-  have hr : algebraMap R ↥A π ∈ nonZeroDivisors ↥A := by
-    rw [mem_nonZeroDivisors_iff_left]; intro a ha
-    apply Module.Flat.isSMulRegular_of_nonZeroDivisors
-      (mem_nonZeroDivisors_iff_ne_zero.mpr hπ.ne_zero)
-    simpa [Algebra.smul_def] using ha
-  have : IsReduced ((Spec.map (CommRingCat.ofHom (algebraMap R ↥A))).fiber
+  have hr : algebraMap R A π ∈ nonZeroDivisors A := mem_nonZeroDivisors_iff_left.mpr fun a ha ↦
+    Module.Flat.isSMulRegular_of_nonZeroDivisors (mem_nonZeroDivisors_iff_ne_zero.mpr hπ.ne_zero)
+      (by simpa [Algebra.smul_def] using ha)
+  have : IsReduced ((Spec.map (CommRingCat.ofHom (algebraMap R A))).fiber
       (IsLocalRing.closedPoint R)) := by
-    change IsReduced ((Spec.map φ).fiber _); rw [hφ]
+    change IsReduced ((Spec.map φ).fiber _)
+    rw [hφ]
     exact isReduced_fiber_comp j f _
-  have : _root_.IsReduced (↥A ⧸ Ideal.span {algebraMap R ↥A π}) :=
+  have : _root_.IsReduced (A ⧸ Ideal.span {algebraMap R A π}) :=
     reduced_quotient_of_reduced_fiber π hπ.maximalIdeal_eq
-  let B : CommRingCat.{u} := CommRingCat.of <| Localization.Away (algebraMap R ↥A π)
-  let g : PrimeSpectrum ↥B → PrimeSpectrum ↥A := PrimeSpectrum.comap (algebraMap ↥A ↥B)
-  let U : Set X := f ⁻¹' ({⟨⊥, inferInstance⟩} : Set ↥(Spec (CommRingCat.of R)))
-  have hgj : Set.range g = j ⁻¹' U := by
-    rw [PrimeSpectrum.localization_away_comap_range ↥B (algebraMap R ↥A π)]
-    dsimp only [U]; rw [← Set.preimage_comp]
-    change _ = (j ≫ f) ⁻¹' _
-    rw [← hφ]
-    refine Eq.trans ?_
-      (congrArg (Set.preimage ⇑(Spec.map φ)) (coe_basicOpen_uniformizer hπ))
-    rfl
-  refine ⟨hgj ▸ denseRange_comap_away hr, ?_⟩
-  intro s hs
-  let q : PrimeSpectrum B → U := fun z ↦
-    ⟨j (g z), show g z ∈ j ⁻¹' U from hgj ▸ Set.mem_range_self z⟩
-  have hq : Continuous q :=
-    (j.continuous.comp (PrimeSpectrum.localization_away_isOpenEmbedding ↥B
-      (algebraMap R ↥A π)).continuous).subtype_mk _
-  have heq : j ⁻¹' (Subtype.val '' s) = g '' (q ⁻¹' s) := by
-    ext x; constructor
-    · rintro ⟨y, hy, hxy⟩
-      have hx : x ∈ j ⁻¹' U := by
-        change j x ∈ U; rw [← hxy]; exact y.property
-      obtain ⟨z, rfl⟩ := hgj.symm ▸ hx
-      refine ⟨z, ?_, rfl⟩
-      have : q z = y := Subtype.ext hxy.symm
-      simpa only [Set.mem_preimage, this] using hy
-    · rintro ⟨z, hz, rfl⟩; exact ⟨q z, hz, rfl⟩
-  rw [j.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage j.continuous, heq]
-  exact isClopen_closure_image_comap _ hr (hs.preimage hq)
+  have hj : Set.range (PrimeSpectrum.comap (algebraMap A (Localization.Away (algebraMap R A π)))) =
+      j ⁻¹' (f ⁻¹' ({⟨⊥, inferInstance⟩} : Set ↥(Spec (CommRingCat.of R)))) :=
+    (range_comap_away_eq hπ φ).trans (congrArg (fun h : Spec A ⟶ Spec (.of R) ↦
+      h ⁻¹' ({⟨⊥, inferInstance⟩} : Set ↥(Spec (CommRingCat.of R)))) hφ)
+  refine ⟨hj ▸ denseRange_comap_away hr, fun s hs ↦ ?_⟩
+  obtain ⟨t, ht, hst⟩ := exists_isClopen_preimage_image_eq j.continuous
+    (PrimeSpectrum.localization_away_isOpenEmbedding _ (algebraMap R A π)).continuous hj hs
+  rw [j.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage j.continuous, hst]
+  exact isClopen_closure_image_comap _ hr ht
 
-/-- **Stacks Project, Tag 055J.** A flat degeneration of a disconnected scheme
-is either disconnected or nonreduced: if a flat scheme over a discrete
-valuation ring is connected and its closed fibre is reduced, then its generic
-fibre is connected. -/
-@[stacks 055J, ega "IV 15.5.6" "more general", ega "IV 18.9.7" "special case"]
+/-- Let `X` be connected and flat over a discrete valuation ring, with reduced closed fibre.  Then
+the generic fibre is connected.  See also [EGA IV, 15.5.6], [EGA IV, 18.9.7]. -/
+@[stacks 055J]
 theorem connectedSpace_fiber_bot_of_isReduced_fiber_closedPoint
     {R : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [Flat f] [ConnectedSpace X]
@@ -258,15 +231,8 @@ theorem connectedSpace_fiber_bot_of_isReduced_fiber_closedPoint
       exact (X.affineCover.f i).isOpenEmbedding.isOpenMap _ ((H i).2 s hs).isOpen
     have heq : Subtype.val ⁻¹' closure (Subtype.val '' s) = s := by
       rw [← IsEmbedding.subtypeVal.closure_eq_preimage_closure_image, hs.isClosed.closure_eq]
-    rcases isClopen_iff.mp hc with h | h
-    · left
-      rw [← heq, h]
-      rfl
-    · right
-      rw [← heq, h]
-      rfl
+    exact (isClopen_iff.mp hc).imp (fun h ↦ by rw [← heq, h, Set.preimage_empty])
+      fun h ↦ by rw [← heq, h, Set.preimage_univ]
   exact (f.fiberHomeo _).connectedSpace_iff.mpr inferInstance
 
 end AlgebraicGeometry
-
-end

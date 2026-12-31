@@ -2,68 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/RestrictionToAlgebraicSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.CategoryTheory.Sites.CoverLifting
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
-public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
-public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
-public import Preliminaries.ModulesOnSites.RingedTopos
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.Sheaf.Relocalization
-public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingForget
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
-public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageComposition
-public import SchemeTheory.Descent.BaseSites
-public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CoverPreserving
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FlatFpqcLocality
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartFppfDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothFlat
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
-public import Preliminaries.Stacks.FlatFppfRinged
-public import SchemeTheory.Descent.BigFppfStructureSheaf
-public import Preliminaries.Stacks.FiberedCategory.Inertia
-public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
-public import Preliminaries.Categories.FiberedInGroupoidsEquiv
-public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction
-public import Preliminaries.Categories.FiberedCategory.SliceAsElements
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.FlatIsomorphism
+public import Preliminaries.Categories.FiberedCategory.CategoryOfElements
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedTopoi
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingForget
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageComposition
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeFibre
+public import SchemeTheory.Descent.BaseSites
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
 import Preliminaries.SitesAndSheaves.Cocontinuous.LowerShriekTypeExactness
 import Preliminaries.SitesAndSheaves.Continuous
+import Preliminaries.SitesAndSheaves.Presheaf.Functoriality.StructuredArrowCompletion
 
 /-!
 # Restriction to the small étale site of an algebraic space
 
-Let `𝒳 ⥤ (Sch/S)_{fppf}` be a category fibred in groupoids representable by an algebraic space
-`F`, and fix an equivalence over the site between `𝒳` and the category of elements of the sheaf
-of points of `F`. An étale chart `φ : U ⟶ F` is an element of that sheaf over `U`, so the
-equivalence turns it into an object of `𝒳` over `U`; this is a functor `F_étale ⥤ 𝒳` which is
-continuous and cocontinuous for the étale topology on `𝒳`.
+Let $𝒳$ be a category fibred in groupoids over the big fppf site of a scheme $S$ that is equivalent
+to the category of elements of an algebraic space $F$. An étale chart $U → F$ is an element of $F$
+over $U$, hence an object of $𝒳$. This gives a functor from the small étale site of $F$ to $𝒳$. It
+is fully faithful, preserves binary products and pullbacks, and the objects in its image cover the
+final object of $𝒳$ for the étale topology.
 
 ## Main definitions
 
-* `CategoryTheory.PresheafOfCategories.costructuredArrowToElements`: the scheme charts of a
-  presheaf of sets are its category of elements.
-* `AlgebraicGeometry.Space.restrictionFunctor`: the functor `F_étale ⥤ 𝒳` induced by a chosen
-  equivalence.
-* `AlgebraicGeometry.Space.schemeChartFunctor`: its extension to all scheme charts of `F`.
-* `AlgebraicGeometry.Space.restrictionToposHom` and
-  `AlgebraicGeometry.Space.restrictionRingedToposHom`: the morphism of topoi, and of ringed topoi,
-  `i_F : Sh(F_étale) ⟶ Sh(𝒳_étale)`.
-* `AlgebraicGeometry.Space.restrictionSheafFunctor`: the restriction `ℱ ↦ ℱ|_{F_étale}`.
-* `AlgebraicGeometry.Space.lowerShriek`: the inverse image `π_F^{-1} = i_{F,!}`, and
-  `AlgebraicGeometry.Space.lowerShriekAdjunction`: `i_{F,!} ⊣ i_F^{-1}`.
+* `CategoryTheory.PresheafOfCategories.costructuredArrowToElements`: the equivalence of the category
+  of morphisms from representable presheaves to $G$ with the category of elements of $G$.
+* `AlgebraicGeometry.Space.restrictionFunctor`: the functor from the small étale site of $F$ to $𝒳$.
+* `AlgebraicGeometry.Space.schemeChartFunctor`: the equivalence of the category of all morphisms
+  from schemes to $F$ with $𝒳$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.restrictionFunctor_coversTop` and
-  `AlgebraicGeometry.Space.exists_restrictionFunctor_coversTop_singleton`: the objects coming
-  from étale charts, and already a single one of them, cover the final object of the inherited
-  étale site of `𝒳`.
-* `AlgebraicGeometry.Space.lowerShriek_preservesFiniteLimits` and
-  `AlgebraicGeometry.Space.lowerShriek_preservesFiniteColimits`: `i_{F,!}` is exact on sheaves
-  of sets, so `AlgebraicGeometry.Space.restrictionFunctor_isMorphismOfSites` holds.
+* `AlgebraicGeometry.Space.exists_restrictionFunctor_coversTop_singleton`: one étale chart of $F$
+  covers the final object of $𝒳$.
+* `AlgebraicGeometry.Space.restrictionFunctor_coversTop`: the étale charts of $F$ cover the final
+  object of $𝒳$.
 
 ## References
 
@@ -73,7 +75,6 @@ continuous and cocontinuous for the étale topology on `𝒳`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Sheaves.ToposPullback DCAG.Sheaves.ToposPushforward
 
 namespace CategoryTheory.PresheafOfCategories
 
@@ -81,8 +82,8 @@ universe v₁ u₁
 
 variable {C : Type u₁} [Category.{v₁} C] (G : Cᵒᵖ ⥤ Type v₁)
 
-/-- A scheme chart `φ : yoneda.obj U ⟶ G` of a presheaf of sets, read as an element of `G` over
-`U`: the two categories have the same objects and the same morphisms, the factorizations. -/
+/-- The functor that sends a morphism $U → G$ from a representable presheaf to the element of $G(U)$
+that it corresponds to. -/
 def costructuredArrowToElements :
     CostructuredArrow yoneda G ⥤ (presheafOfCategories (G ⋙ typeToCat)).obj where
   obj X := ⟨X.left, Discrete.mk (yonedaEquiv X.hom)⟩
@@ -93,21 +94,20 @@ def costructuredArrowToElements :
   map_id _ := elements_hom_ext _ _ rfl
   map_comp _ _ := elements_hom_ext _ _ rfl
 
-/-- The base of the element attached to a scheme chart `X` is `X.left`. -/
+/-- The element of a morphism $U → G$ lies over $U$. -/
 @[simp] theorem costructuredArrowToElements_obj_base (X : CostructuredArrow yoneda G) :
     ((costructuredArrowToElements G).obj X).base = X.left := rfl
 
-/-- The element of `G` attached to a scheme chart `X` is `yonedaEquiv X.hom`. -/
+/-- The element of a morphism $a : U → G$ is the one that corresponds to $a$ by the Yoneda lemma. -/
 @[simp] theorem costructuredArrowToElements_obj_fiber_as (X : CostructuredArrow yoneda G) :
     ((costructuredArrowToElements G).obj X).fiber.as = yonedaEquiv X.hom := rfl
 
-/-- The comparison of the scheme charts of `G` with its category of elements is strictly over
-the base category. -/
+/-- The functor from morphisms $U → G$ to elements of $G$ lies over the base category. -/
 theorem costructuredArrowToElements_comp :
     costructuredArrowToElements G ⋙ (presheafOfCategories (G ⋙ typeToCat)).p =
       CostructuredArrow.proj yoneda G := rfl
 
-/-- The comparison of the scheme charts of `G` with its category of elements is full. -/
+/-- The functor from morphisms $U → G$ to elements of $G$ is full. -/
 instance costructuredArrowToElements_full : (costructuredArrowToElements G).Full where
   map_surjective {X Y} f := by
     refine ⟨CostructuredArrow.homMk f.base (yonedaEquiv.injective ?_), ?_⟩
@@ -115,18 +115,17 @@ instance costructuredArrowToElements_full : (costructuredArrowToElements G).Full
         (Discrete.eq_of_hom f.fiber).symm
     · exact elements_hom_ext _ _ rfl
 
-/-- The comparison of the scheme charts of `G` with its category of elements is faithful. -/
+/-- The functor from morphisms $U → G$ to elements of $G$ is faithful. -/
 instance costructuredArrowToElements_faithful : (costructuredArrowToElements G).Faithful where
-  map_injective h := CostructuredArrow.hom_ext _ _ (congrArg (fun t => t.base) h)
+  map_injective h := CostructuredArrow.hom_ext _ _ (congrArg (fun t ↦ t.base) h)
 
-/-- The comparison of the scheme charts of `G` with its category of elements is essentially
-surjective. -/
+/-- The functor from morphisms $U → G$ to elements of $G$ is essentially surjective. -/
 instance costructuredArrowToElements_essSurj : (costructuredArrowToElements G).EssSurj where
   mem_essImage X :=
     ⟨CostructuredArrow.mk (yonedaEquiv.symm X.fiber.as),
       ⟨elementsIsoOfBaseIso (Iso.refl X.base) (by simp; rfl)⟩⟩
 
-/-- The scheme charts of `G` are equivalent to its category of elements. -/
+/-- The functor from morphisms $U → G$ to elements of $G$ is an equivalence. -/
 instance costructuredArrowToElements_isEquivalence :
     (costructuredArrowToElements G).IsEquivalence where
 
@@ -140,9 +139,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
 
-/-- The functor `F_étale ⥤ 𝒳` attached to an equivalence over the site between a category
-fibred in groupoids `𝒳` and the category of elements of the sheaf of points of `F`: an étale
-chart of `F` is an element of that sheaf, hence an object of `𝒳`. -/
+/-- The functor from the small étale site of $F$ to $𝒳$ that belongs to an equivalence of $𝒳$ with
+the category of elements of $F$ over the big fppf site. -/
 noncomputable def restrictionFunctor
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -150,7 +148,7 @@ noncomputable def restrictionFunctor
   SmallEtale.inclusion B S hS F ⋙
     PresheafOfCategories.costructuredArrowToElements F ⋙ e.inv.functor
 
-/-- The functor `F_étale ⥤ 𝒳` is full. -/
+/-- The functor from the small étale site of $F$ to $𝒳$ is full. -/
 instance restrictionFunctor_full
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -159,7 +157,7 @@ instance restrictionFunctor_full
   inferInstanceAs (SmallEtale.inclusion B S hS F ⋙
     PresheafOfCategories.costructuredArrowToElements F ⋙ e.inv.functor).Full
 
-/-- The functor `F_étale ⥤ 𝒳` is faithful. -/
+/-- The functor from the small étale site of $F$ to $𝒳$ is faithful. -/
 instance restrictionFunctor_faithful
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -168,7 +166,7 @@ instance restrictionFunctor_faithful
   inferInstanceAs (SmallEtale.inclusion B S hS F ⋙
     PresheafOfCategories.costructuredArrowToElements F ⋙ e.inv.functor).Faithful
 
-/-- The functor `F_étale ⥤ 𝒳` preserves pullbacks. -/
+/-- The functor from the small étale site of $F$ to $𝒳$ preserves pullbacks. -/
 instance restrictionFunctor_preservesPullbacks
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -178,17 +176,17 @@ instance restrictionFunctor_preservesPullbacks
     (SmallEtale.inclusion B S hS F ⋙
       PresheafOfCategories.costructuredArrowToElements F ⋙ e.inv.functor))
 
-/-! ### Smallness of the representing category -/
+/-! ### All morphisms from schemes -/
 
-/-- The scheme charts of `F`, read as objects of `𝒳`: the functor `F_étale ⥤ 𝒳` of the source
-extends to all scheme charts, not only the étale ones. -/
+/-- The functor from the category of all morphisms $U → F$, with $U$ in the big fppf site, to $𝒳$.
+-/
 noncomputable def schemeChartFunctor
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
     CostructuredArrow yoneda F ⥤ 𝒳 :=
   PresheafOfCategories.costructuredArrowToElements F ⋙ e.inv.functor
 
-/-- A scheme chart of `F` is sent to an object of `𝒳` over its underlying scheme. -/
+/-- The object of $𝒳$ that belongs to a morphism $U → F$ lies over $U$. -/
 theorem schemeChartFunctor_comp
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -196,7 +194,7 @@ theorem schemeChartFunctor_comp
   rw [schemeChartFunctor, Functor.assoc, e.inv.w,
     PresheafOfCategories.costructuredArrowToElements_comp]
 
-/-- The scheme charts of `F` are equivalent to `𝒳`. -/
+/-- The category of all morphisms $U → F$ is equivalent to $𝒳$. -/
 instance schemeChartFunctor_isEquivalence
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -207,13 +205,12 @@ instance schemeChartFunctor_isEquivalence
 
 /-! ### Products of charts -/
 
-/-- The fibre product of two étale charts of `F` is already their product among all scheme
-charts: the representing base change has the required universal property against an arbitrary
-chart, not merely against an étale one. -/
+/-- The product of two étale charts of $F$ is their product among all morphisms from schemes to $F$.
+-/
 private noncomputable def chartProdIsLimit (X Y : SmallEtale B S hS F) :
     Limits.IsLimit (Limits.BinaryFan.mk (SmallEtale.prodFst B S hS F X Y).hom
       (SmallEtale.prodSnd B S hS F X Y).hom) := by
-  refine Limits.BinaryFan.isLimitMk (fun s => CostructuredArrow.homMk
+  refine Limits.BinaryFan.isLimitMk (fun s ↦ CostructuredArrow.homMk
     (X.property.rep.lift' (s.fst : s.pt ⟶ X.obj).left (s.snd : s.pt ⟶ Y.obj).left
       ((CostructuredArrow.w (s.fst : s.pt ⟶ X.obj)).trans
         (CostructuredArrow.w (s.snd : s.pt ⟶ Y.obj)).symm)) ?_) ?_ ?_ ?_
@@ -226,25 +223,24 @@ private noncomputable def chartProdIsLimit (X Y : SmallEtale B S hS F) :
     exact CostructuredArrow.hom_ext _ _ (Functor.relativelyRepresentable.lift'_snd _ _ _ _)
   · intro s m h₁ h₂
     have e₁ : m.left ≫ X.property.rep.fst' Y.obj.hom = (s.fst : s.pt ⟶ X.obj).left :=
-      congrArg (fun f : s.pt ⟶ X.obj => f.left) h₁
+      congrArg (fun f : s.pt ⟶ X.obj ↦ f.left) h₁
     have e₂ : m.left ≫ X.property.rep.snd Y.obj.hom = (s.snd : s.pt ⟶ Y.obj).left :=
-      congrArg (fun f : s.pt ⟶ Y.obj => f.left) h₂
+      congrArg (fun f : s.pt ⟶ Y.obj ↦ f.left) h₂
     refine CostructuredArrow.hom_ext _ _ (Functor.relativelyRepresentable.hom_ext' _ ?_ ?_)
     · exact e₁.trans (Functor.relativelyRepresentable.lift'_fst _ _ _ _).symm
     · exact e₂.trans (Functor.relativelyRepresentable.lift'_snd _ _ _ _).symm
 
-/-- The inclusion of the étale charts into all scheme charts of `F` preserves binary products,
-both being the fibre product over `F`. -/
+/-- The inclusion of the étale charts into all morphisms from schemes to $F$ preserves binary
+products. -/
 noncomputable instance smallEtaleInclusion_preservesBinaryProducts :
     PreservesLimitsOfShape (Discrete WalkingPair) (SmallEtale.inclusion B S hS F) := by
   have h (X Y : SmallEtale B S hS F) :
       PreservesLimit (Limits.pair X Y) (SmallEtale.inclusion B S hS F) :=
     Limits.preservesLimit_of_preserves_limit_cone (SmallEtale.prodIsLimit B S hS F X Y)
       ((Limits.isLimitMapConeBinaryFanEquiv _ _ _).symm (chartProdIsLimit B S hS F X Y))
-  exact ⟨fun {K} => Limits.preservesLimit_of_iso_diagram _ (Limits.diagramIsoPair K).symm⟩
+  exact ⟨fun {K} ↦ Limits.preservesLimit_of_iso_diagram _ (Limits.diagramIsoPair K).symm⟩
 
-/-- The functor `F_étale ⥤ 𝒳` preserves binary products, which in the small étale site of `F`
-are the fibre products over `F`. -/
+/-- The functor from the small étale site of $F$ to $𝒳$ preserves binary products. -/
 noncomputable instance
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -256,8 +252,8 @@ noncomputable instance
 
 /-! ### The charts cover the final object -/
 
-/-- A single surjective étale morphism of the big fppf category of `S` generates an étale
-covering sieve of its target. -/
+/-- A surjective étale morphism of the big fppf site generates a covering sieve for the étale
+topology. -/
 private theorem singleton_etale_mem {V W : B.Schemes} (f : V ⟶ W)
     [Etale (B.inclusion.map f)] [Surjective (B.inclusion.map f)] :
     Sieve.generate (Presieve.singleton f) ∈ B.etaleTopology W := by
@@ -276,75 +272,65 @@ private theorem singleton_etale_mem {V W : B.Schemes} (f : V ⟶ W)
       Presieve.map_singleton]
     exact (Scheme.singleton_mem_precoverage_iff _ _).mpr ⟨Surjective.surj, inferInstance⟩
 
-/-- A morphism of `𝒳` whose image generates an étale covering sieve generates a covering sieve
-of the inherited étale topology, its members being strongly cartesian. -/
+/-- A morphism of $𝒳$ generates a covering sieve for the étale topology if its image in the base
+does. -/
 private theorem singleton_inherited_etale_mem (hp : p.IsFiberedInGroupoids) {V W : 𝒳} (f : V ⟶ W)
     (hf : Sieve.generate (Presieve.singleton (p.map f)) ∈
       (BigFppfOver.baseOverTopology B S hS .etale) (p.obj W)) :
     Sieve.generate (Presieve.singleton f) ∈
       BigFppfOver.associatedTopology B S hS p .etale W := by
   apply Precoverage.generate_mem_toGrothendieck
-  refine ⟨fun _ g _ => hp.isStronglyCartesian g, ?_⟩
+  refine ⟨fun _ g _ ↦ hp.isStronglyCartesian g, ?_⟩
   rw [GrothendieckTopology.mem_toPrecoverage_iff, Presieve.map_singleton]
   exact hf
 
-/-- **Stacks 073M, by a single chart.** One object of `𝒳` already covers the final object of the
-inherited étale site of `𝒳`: the object coming from an étale chart `A` of `F` built on a scheme
-atlas of the algebraic space.
+/-- A morphism over $S$ that is surjective and étale generates a covering sieve for the étale
+topology on the big fppf site of $S$. -/
+private theorem singleton_overEtale_mem {V W : BigFppfOver B S hS} (f : V ⟶ W)
+    [Etale (B.inclusion.map f.left)] [Surjective (B.inclusion.map f.left)] :
+    Sieve.generate (Presieve.singleton f) ∈ (BigFppfOver.baseOverTopology B S hS .etale) W := by
+  rw [GrothendieckTopology.mem_over_iff]
+  change (Sieve.generate (Presieve.singleton f)).functorPushforward (Over.forget (B.obj hS)) ∈ _
+  rw [← Sieve.generate_map_eq_functorPushforward, Presieve.map_singleton]
+  exact singleton_etale_mem B f.left
 
-The surjective étale chart `φ : U ⟶ F` of the algebraic space does not depend on the object being
-covered, so neither does the chart `A = (U ⟶ F)` it produces: for an object of `𝒳`, which is up
-to isomorphism a scheme chart `V ⟶ F`, the base change `V ×_F U ⟶ V` of `φ` is a surjective
-étale morphism, hence a one-element covering of that object, and it factors through `A` by its
-other projection `V ×_F U ⟶ U`. So the single-object family `fun _ : Unit => A` suffices. -/
+/-- There is an étale chart of the algebraic space $F$ whose object of $𝒳$ covers the final object
+of $𝒳$ for the étale topology. -/
 theorem exists_restrictionFunctor_coversTop_singleton (hF : IsAlgebraicSpace B S hS F)
     (hp : p.IsFiberedInGroupoids)
     (e : DCAG.RepresentableFibered.EquivalenceOver p
       (presheafOfCategories (F ⋙ typeToCat)).p) :
     ∃ A : SmallEtale B S hS F,
       (BigFppfOver.associatedTopology B S hS p .etale).CoversTop
-        (fun _ : Unit => (restrictionFunctor B S hS F p e).obj A) := by
+        (fun _ : Unit ↦ (restrictionFunctor B S hS F p e).obj A) := by
   obtain ⟨U, a, ha, he⟩ := hF.exists_atlas
-  set A : SmallEtale B S hS F := ⟨CostructuredArrow.mk a, he⟩
-  refine ⟨A, ?_⟩
-  set H := schemeChartFunctor B S hS F p e
-  set K := BigFppfOver.associatedTopology B S hS p .etale
-  have hc (V : CostructuredArrow yoneda F) :
-      Sieve.ofObjects (fun _ : Unit => (restrictionFunctor B S hS F p e).obj A) (H.obj V) ∈
-        K (H.obj V) := by
-    let r := he.rep
-    let W := CostructuredArrow.mk (yoneda.map (r.snd V.hom) ≫ V.hom)
-    let b : W ⟶ V := CostructuredArrow.homMk (r.snd V.hom)
-    let c : W ⟶ A.obj := CostructuredArrow.homMk (r.fst' V.hom) (by
-      simpa only [W, A, CostructuredArrow.mk, Functor.relativelyRepresentable.map_fst'] using
-        r.w V.hom)
-    apply K.superset_covering ((Sieve.generate_le_iff _ _).mpr ?_)
-      (singleton_inherited_etale_mem B S hS p hp (H.map b) ?_)
-    · rintro _ _ ⟨⟩
-      exact ⟨(), ⟨H.map c⟩⟩
-    · have hb : Sieve.generate (Presieve.singleton b.left) ∈
-          (BigFppfOver.baseOverTopology B S hS .etale) V.left := by
-        rw [GrothendieckTopology.mem_over_iff]
-        change (Sieve.generate (Presieve.singleton b.left)).functorPushforward
-          (Over.forget (B.obj hS)) ∈ _
-        rw [← Sieve.generate_map_eq_functorPushforward, Presieve.map_singleton]
-        let : Etale (B.inclusion.map b.left.left) := he.property_snd V.hom
-        let : Surjective (B.inclusion.map b.left.left) :=
-          ha.property V.hom (r.fst V.hom) (r.snd V.hom) (r.isPullback V.hom)
-        exact singleton_etale_mem B b.left.left
-      exact (congrArg (fun Q : CostructuredArrow yoneda F ⥤ BigFppfOver B S hS =>
-        Sieve.generate (Presieve.singleton (Q.map b)) ∈
-          (BigFppfOver.baseOverTopology B S hS .etale) (Q.obj V))
-        (schemeChartFunctor_comp B S hS F p e)).mpr hb
-  exact fun X => K.superset_covering (fun _ _ hf => hf)
-    (K.pullback_stable (H.objObjPreimageIso X).inv (hc (H.objPreimage X)))
+  let H := schemeChartFunctor B S hS F p e
+  let K := BigFppfOver.associatedTopology B S hS p .etale
+  suffices h : ∀ V, Sieve.ofObjects (fun _ : Unit ↦ H.obj (CostructuredArrow.mk a)) (H.obj V) ∈
+      K (H.obj V) from
+    ⟨⟨CostructuredArrow.mk a, he⟩, fun X ↦ K.superset_covering (fun _ _ hf ↦ hf)
+      (K.pullback_stable (H.objObjPreimageIso X).inv (h (H.objPreimage X)))⟩
+  intro V
+  let b : CostructuredArrow.mk (yoneda.map (he.rep.snd V.hom) ≫ V.hom) ⟶ V :=
+    CostructuredArrow.homMk (he.rep.snd V.hom)
+  let c : CostructuredArrow.mk (yoneda.map (he.rep.snd V.hom) ≫ V.hom) ⟶ CostructuredArrow.mk a :=
+    CostructuredArrow.homMk (he.rep.fst' V.hom) (by
+      simpa only [CostructuredArrow.mk, Functor.relativelyRepresentable.map_fst'] using
+        he.rep.w V.hom)
+  refine K.superset_covering ((Sieve.generate_le_iff _ _).mpr ?_)
+    (singleton_inherited_etale_mem B S hS p hp (H.map b) ?_)
+  · rintro _ _ ⟨⟩
+    exact ⟨(), ⟨H.map c⟩⟩
+  · have : Etale (B.inclusion.map b.left.left) := he.property_snd V.hom
+    have : Surjective (B.inclusion.map b.left.left) := ha.property V.hom (he.rep.fst V.hom)
+      (he.rep.snd V.hom) (he.rep.isPullback V.hom)
+    exact (congrArg (fun Q : CostructuredArrow yoneda F ⥤ BigFppfOver B S hS ↦
+      Sieve.generate (Presieve.singleton (Q.map b)) ∈
+        (BigFppfOver.baseOverTopology B S hS .etale) (Q.obj V))
+      (schemeChartFunctor_comp B S hS F p e)).mpr (singleton_overEtale_mem B S hS b.left)
 
-/-- **Stacks 073M.** The objects of `𝒳` coming from étale charts of `F` cover the final object
-of the inherited étale site of `𝒳`.
-
-This is where the surjective étale chart `φ : U ⟶ F` of the algebraic space enters: an object of
-`𝒳` is, up to isomorphism, a scheme chart `V ⟶ F`, and the base change `V ×_F U ⟶ V` of `φ` is a
-surjective étale morphism from an étale chart, hence a one-element covering of that object. -/
+/-- The objects of $𝒳$ that belong to the étale charts of the algebraic space $F$ cover the final
+object of $𝒳$ for the étale topology. -/
 theorem restrictionFunctor_coversTop (hF : IsAlgebraicSpace B S hS F)
     (hp : p.IsFiberedInGroupoids)
     (e : DCAG.RepresentableFibered.EquivalenceOver p

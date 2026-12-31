@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Defs
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.RegularLocalRing.Defs

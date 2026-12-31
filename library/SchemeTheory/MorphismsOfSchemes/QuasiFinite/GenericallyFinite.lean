@@ -2,49 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/GenericallyFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import Preliminaries.CommutativeAlgebra.QuasiFinite.GenericFiniteness
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Dimension.CounterexampleCodimension
 public import SchemeTheory.MorphismsOfSchemes.Dominant.GenericPoints
 public import SchemeTheory.PropertiesOfSchemes.GenericPoints
 
 /-!
 # Generically finite morphisms
 
-For a morphism locally of finite type, finiteness of the fibre over a generic point of an
-irreducible component is a condition that can be checked on affine charts, and the charts can be
-made progressively coarser as more separation is assumed.
-
-With no extra hypothesis the fibre is finite exactly when it is covered by finitely many affine
-opens each finite over a common affine neighbourhood of the generic point. Under
-quasi-separatedness those finitely many affine opens can be replaced by a single one, because a
-quasi-separated scheme admits an affine open containing any finite set of generic points. Under
-quasi-compactness as well, the whole inverse image of a suitable affine neighbourhood is finite
-over it: the locus where that fails is a closed subscheme missing the generic point, so it can be
-shrunk away.
+Let `f : X ⟶ Y` be a morphism of schemes locally of finite type and `η` the generic point of an
+irreducible component of `Y`. The fibre over `η` is finite if and only if `f` is finite on suitable
+affine opens.
 
 ## Main results
 
-* `AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_opens_isFinite` gives the
-  characterization by one affine open in the source for a quasi-separated morphism.
-* `AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict` gives
-  the characterization by finiteness over an affine neighbourhood in the target for a
-  quasi-compact and quasi-separated morphism.
-
-## Implementation notes
-
-The generic point is represented by membership in Mathlib's `genericPoints`. In the first
-characterization the finite family is indexed by `Fin n`. A morphism between chosen affine opens
-is expressed by `Scheme.Hom.resLE`; in the final characterization the inverse-image morphism is
-Mathlib's restriction `Scheme.Hom.restrict`.
+* `AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_opens_isFinite`: for `f`
+  quasi-separated, an affine open containing the fibre is finite over an affine neighbourhood of
+  `η`.
+* `AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict`: for `f`
+  quasi-compact and quasi-separated, `f` is finite over an affine neighbourhood of `η`.
 
 ## References
 
@@ -59,8 +47,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A point whose image under an open embedding is a generic point of an irreducible component is
-itself a generic point of one. -/
+/-- A point whose image under an open embedding is the generic point of an irreducible component is
+the generic point of an irreducible component. -/
 private lemma closure_singleton_mem_irreducibleComponents_of_isOpenEmbedding {A B : Type*}
     [TopologicalSpace A] [TopologicalSpace B] {e : A → B} (he : IsOpenEmbedding e) {a : A}
     (h : closure {e a} ∈ irreducibleComponents B) : closure {a} ∈ irreducibleComponents A := by
@@ -73,24 +61,23 @@ private lemma closure_singleton_mem_irreducibleComponents_of_isOpenEmbedding {A 
   rw [← hpre]
   exact preimage_mem_irreducibleComponents h he ⟨e a, subset_closure (by simp), a, rfl⟩
 
-/-- The basic open of the image of a section under `appLE` lies over the basic open of the
-section. -/
+/-- The basic open of the image of a section `g` lies over the basic open of `g`. -/
 private lemma basicOpen_appLE_le_preimage {X Y : Scheme.{u}} (f : X ⟶ Y) {U : X.Opens}
     {V : Y.Opens} (hUV : U ≤ f ⁻¹ᵁ V) (g : Γ(Y, V)) :
     X.basicOpen (f.appLE V U hUV g) ≤ f ⁻¹ᵁ Y.basicOpen g := by
   rw [Scheme.basicOpen_appLE]
   exact inf_le_right
 
-/-- A point of `U` mapping into the basic open of `g` lies in the basic open of its image under
-`appLE`. -/
+/-- A point of `U` that maps into the basic open of `g` lies in the basic open of the image of `g`.
+-/
 private lemma mem_basicOpen_appLE {X Y : Scheme.{u}} (f : X ⟶ Y) {U : X.Opens} {V : Y.Opens}
     (hUV : U ≤ f ⁻¹ᵁ V) (g : Γ(Y, V)) {x : X} (hx : x ∈ U) (hfx : f x ∈ Y.basicOpen g) :
     x ∈ X.basicOpen (f.appLE V U hUV g) := by
   rw [Scheme.basicOpen_appLE]
   exact ⟨hx, hfx⟩
 
-/-- The prime of an affine chart corresponding to a generic point of an irreducible component is
-a minimal prime of that chart. -/
+/-- The prime of an affine open given by the generic point of an irreducible component is minimal.
+-/
 private lemma minimal_prime_of_generic {Y : Scheme.{u}} (V : Y.affineOpens)
     (η : Y) (hη : η ∈ genericPoints Y) (hηV : η ∈ V.1) :
     (V.2.primeIdealOf ⟨η, hηV⟩).asIdeal ∈ minimalPrimes Γ(Y,V.1) := by
@@ -105,8 +92,8 @@ private lemma minimal_prime_of_generic {Y : Scheme.{u}} (V : Y.affineOpens)
   exact (PrimeSpectrum.vanishingIdeal_singleton q).symm ▸
     PrimeSpectrum.vanishingIdeal_mem_minimalPrimes.mpr hirr
 
-/-- A finite fibre over a point of an affine chart of the target leaves only finitely many primes
-of an affine chart of the source contracting to it. -/
+/-- If the fibre over a point of an affine open `V` is finite, only finitely many primes of an
+affine open over `V` lie over the prime of this point. -/
 private lemma finite_primesOver_of_finite_fiber {X Y : Scheme.{u}} (f : X ⟶ Y)
     (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
     (η : Y) (hηV : η ∈ V.1) (hfin : (f ⁻¹' {η}).Finite) :
@@ -126,7 +113,8 @@ private lemma finite_primesOver_of_finite_fiber {X Y : Scheme.{u}} (f : X ⟶ Y)
     exact hmap'.symm
   · exact hU.fromSpec.isOpenEmbedding.injective.injOn
 
-/-- The same finiteness, stated for the primes lying over the corresponding ideal. -/
+/-- If the fibre over a point of an affine open `V` is finite, the set of primes over the prime
+ideal of this point in an affine open over `V` is finite. -/
 private lemma finite_primesOver_of_finite_fiber' {X Y : Scheme.{u}} (f : X ⟶ Y)
     (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
     (η : Y) (hηV : η ∈ V.1) (hfin : (f ⁻¹' {η}).Finite) :
@@ -141,6 +129,7 @@ private lemma finite_primesOver_of_finite_fiber' {X Y : Scheme.{u}} (f : X ⟶ Y
   obtain ⟨hqprime,hqlies⟩ := hq
   refine ⟨⟨q,hqprime⟩, ?_, rfl⟩
   exact PrimeSpectrum.ext ((Ideal.liesOver_iff q p).mp hqlies).symm
+
 /-- A finite map of coordinate rings makes the induced morphism of affine charts finite. -/
 private lemma isFinite_resLE_of_finite_appLE {X Y : Scheme.{u}} (f : X ⟶ Y)
     (U : X.affineOpens) (V : Y.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
@@ -153,8 +142,8 @@ private lemma isFinite_resLE_of_finite_appLE {X Y : Scheme.{u}} (f : X ⟶ Y)
     rw [← Scheme.Opens.toSpecΓ_SpecMap_appLE]; infer_instance
   exact IsFinite.comp_iff.mp hcomp
 
-/-- Shrinking the target to a basic open makes the induced morphism of charts finite, when the
-fibre over a generic point is finite. -/
+/-- If the fibre over a generic point `η` is finite, the morphism of affine opens is finite over a
+basic open that contains `η`. -/
 private lemma exists_finite_basicOpen {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] (U : X.affineOpens) (V : Y.affineOpens)
     (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (η : Y) (hη : η ∈ genericPoints Y)
@@ -176,8 +165,6 @@ private lemma exists_finite_basicOpen {X Y : Scheme.{u}} (f : X ⟶ Y)
   let W : Y.affineOpens := ⟨Y.basicOpen g, V.2.basicOpen g⟩
   let t := f.appLE V.1 U.1 hUV g
   let T : X.affineOpens := ⟨X.basicOpen t, U.2.basicOpen t⟩
-  have hTW : T.1 ≤ f ⁻¹ᵁ W.1 := by
-    exact basicOpen_appLE_le_preimage f hUV g
   refine ⟨g, ?_, ?_⟩
   · have hq : V.2.primeIdealOf ⟨η,hηV⟩ ∈ PrimeSpectrum.basicOpen g := by
       simpa only [PrimeSpectrum.mem_basicOpen] using hg
@@ -188,13 +175,13 @@ private lemma exists_finite_basicOpen {X Y : Scheme.{u}} (f : X ⟶ Y)
     simpa [W, V.2.fromSpec_primeIdealOf] using hm
   · have : IsLocalization.Away g Γ(Y,Y.basicOpen g) := V.2.isLocalization_basicOpen g
     have : IsLocalization.Away t Γ(X,X.basicOpen t) := U.2.isLocalization_basicOpen t
-    exact isFinite_resLE_of_finite_appLE f T W hTW (by
+    exact isFinite_resLE_of_finite_appLE f T W (basicOpen_appLE_le_preimage f hUV g) (by
       change (f.appLE (Y.basicOpen g)
         (X.basicOpen (f.appLE V.1 U.1 hUV g)) _).hom.Finite
       rw [V.2.appLE_eq_away_map f U.2 hUV g]
       exact hgf _ _)
 
-/-- Finiteness of a restricted morphism is inherited by a further shrinking of the target. -/
+/-- Finiteness of the morphism of opens is preserved if the open of the target is made smaller. -/
 private lemma isFinite_resLE_inf_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
     {U : X.Opens} {V W : Y.Opens} (hUV : U ≤ f ⁻¹ᵁ V) (hWV : W ≤ V)
     (hfin : IsFinite (f.resLE V U hUV)) :
@@ -219,14 +206,15 @@ private lemma isFinite_resLE_inf_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
   exact MorphismProperty.of_isPullback (P := @IsFinite)
     (IsOpenImmersion.isPullback g iU iV f0 H H').flip hfin
 
-/-- A point specializing to a generic point of an irreducible component equals it. -/
+/-- A point that specializes to the generic point of an irreducible component is this point. -/
 private lemma eq_of_specializes_generic {Y : Scheme.{u}} {η y : Y}
     (hη : η ∈ genericPoints Y) (hy : y ⤳ η) : y = η := by
   have hsub : closure ({η} : Set Y) ⊆ closure {y} := hy.closure_subset
   have heq : closure ({η} : Set Y) = closure {y} :=
     subset_antisymm hsub (hη.2 (isIrreducible_singleton.closure) hsub)
   exact Inseparable.eq (hy.antisymm (specializes_iff_closure_subset.mpr heq.symm.le))
-/-- A point of a finite fibre over a generic point is itself a generic point of the source. -/
+
+/-- A point of a finite fibre over a generic point is a generic point. -/
 private lemma generic_of_finite_fiber {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] (η : Y) (hη : η ∈ genericPoints Y)
     (hfin : (f ⁻¹' {η}).Finite) {x : X} (hx : f x = η) :
@@ -245,15 +233,16 @@ private lemma generic_of_finite_fiber {X Y : Scheme.{u}} (f : X ⟶ Y)
   have hzxEq : (z : X) = x := congrArg Subtype.val (specializes_iff_eq.mp hzsub)
   exact hzxEq ▸ z.2
 
-/-- A generic point lying in an open subscheme is a generic point of that subscheme. -/
+/-- A generic point of `X` in an open subscheme is a generic point of the open subscheme. -/
 private lemma generic_of_open {X : Scheme.{u}} (U : X.Opens) (x : X)
     (hx : x ∈ U) (hgen : x ∈ genericPoints X) :
     (⟨x,hx⟩ : U.toScheme) ∈ genericPoints U.toScheme := by
   let y : U.toScheme := ⟨x,hx⟩
   exact closure_singleton_mem_irreducibleComponents_of_isOpenEmbedding
     (e := U.ι) U.ι.isOpenEmbedding (a := y) hgen
-/-- For a quasi-separated morphism, a finite fibre over a generic point is contained in a single
-affine open which is finite over an affine neighbourhood of that point. -/
+
+/-- For a quasi-separated morphism, a finite fibre over a generic point lies in an affine open that
+is finite over an affine neighbourhood of this point. -/
 private lemma finite_one_forward {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [QuasiSeparated f]
     (η : Y) (hη : η ∈ genericPoints Y) (h : (f ⁻¹' {η}).Finite) :
@@ -270,21 +259,13 @@ private lemma finite_one_forward {X Y : Scheme.{u}} (f : X ⟶ Y)
   have : QuasiSeparatedSpace S.toScheme := quasiSeparatedSpace_of_quasiSeparated (f ∣_ V.1)
   let F := f ⁻¹' {η}
   have : Finite F := h.to_subtype
-  let E : F → S.toScheme := fun x => ⟨x.1, by
-    have hx : f x.1 = η := x.2
-    simpa [S, hx] using hηV₀⟩
+  let E : F → S.toScheme := fun x => ⟨x.1, by simpa [S, show f x.1 = η from x.2] using hηV₀⟩
   have hEgen (i : F) : E i ∈ genericPoints S.toScheme :=
     generic_of_open S i.1 (E i).2 (generic_of_finite_fiber f η hη h i.2)
   have hEinj : Function.Injective E := fun i j hij =>
     Subtype.ext (congrArg (fun z : S.toScheme => z.1) hij)
-  have hZinj : Function.Injective (fun i : F => closure ({E i} : Set S.toScheme)) := by
-    intro i j hij
-    apply hEinj
-    have hi : IsGenericPoint (E i) (closure {E i}) := rfl
-    change closure {E i} = closure {E j} at hij
-    have hj : IsGenericPoint (E j) (closure {E i}) :=
-      hij.symm ▸ (show IsGenericPoint (E j) (closure {E j}) from rfl)
-    exact hi.eq hj
+  have hZinj : Function.Injective (fun i : F => closure ({E i} : Set S.toScheme)) :=
+    fun i j hij => hEinj (inseparable_iff_closure_eq.mpr hij).eq
   obtain ⟨U₀, hU₀aff, hU₀mem⟩ :=
     exists_affine_open_containing_generic_points
       (X := S.toScheme) (Z := fun i : F => closure ({E i} : Set S.toScheme))
@@ -292,73 +273,42 @@ private lemma finite_one_forward {X Y : Scheme.{u}} (f : X ⟶ Y)
   let Ubase : X.affineOpens := ⟨S.ι ''ᵁ U₀,
     (S.ι.isAffineOpen_iff_of_isOpenImmersion).mpr hU₀aff⟩
   have hUV : Ubase.1 ≤ f ⁻¹ᵁ V.1 := S.ι_image_le U₀
-  have hcover : f ⁻¹' {η} ⊆ Ubase.1 := by
-    intro x hx
-    change x ∈ S.ι ''ᵁ U₀
-    exact ⟨E ⟨x, hx⟩, hU₀mem ⟨x, hx⟩, rfl⟩
+  have hcover : f ⁻¹' {η} ⊆ Ubase.1 := fun x hx => ⟨E ⟨x, hx⟩, hU₀mem ⟨x, hx⟩, rfl⟩
   obtain ⟨g, hηg, hgfin⟩ := exists_finite_basicOpen f Ubase V hUV η hη hηV₀ h
-  let W : Y.affineOpens := ⟨Y.basicOpen g, V.2.basicOpen g⟩
-  let U : X.affineOpens := ⟨X.basicOpen (f.appLE V.1 Ubase.1 hUV g), Ubase.2.basicOpen _⟩
-  have hUW : U.1 ≤ f ⁻¹ᵁ W.1 := by
-    exact basicOpen_appLE_le_preimage f hUV g
-  refine ⟨W, U, hUW, hηg, ?_, hgfin⟩
-  intro x hx
-  have hfx : f x = η := by simpa using hx
-  exact mem_basicOpen_appLE f hUV g (hcover hx) (by rwa [hfx])
+  exact ⟨⟨Y.basicOpen g, V.2.basicOpen g⟩,
+    ⟨X.basicOpen (f.appLE V.1 Ubase.1 hUV g), Ubase.2.basicOpen _⟩,
+    basicOpen_appLE_le_preimage f hUV g, hηg,
+    fun x hx => mem_basicOpen_appLE f hUV g (hcover hx) ((show f x = η from hx).symm ▸ hηg), hgfin⟩
 
-/-- For a quasi-compact quasi-separated morphism, a finite fibre over a generic point makes the
-whole inverse image of some affine neighbourhood finite over it. -/
+/-- If an open `U` of the source of a quasi-compact morphism `f` contains the fibre over a generic
+point `η`, it contains the preimage of an open neighbourhood of `η`. -/
+theorem exists_open_preimage_le_of_fiber_subset {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f]
+    {η : Y} (hη : η ∈ genericPoints Y) {U : X.Opens} (hU : f ⁻¹' {η} ⊆ U) :
+    ∃ N : Y.Opens, η ∈ N ∧ f ⁻¹ᵁ N ≤ U := by
+  let I : X.IdealSheafData := .vanishingIdeal ⟨(U : Set X)ᶜ, U.isOpen.isClosed_compl⟩
+  have hI : Set.range I.subschemeι = (U : Set X)ᶜ := by
+    simp [I, Scheme.IdealSheafData.range_subschemeι]
+  obtain ⟨N, hηN, hN⟩ := exists_open_nhds_disjoint_range_of_quasiCompact
+      (I.subschemeι ≫ f) η hη <| by
+    rintro ⟨z, hz⟩
+    exact (hI.le ⟨z, rfl⟩ : I.subschemeι z ∈ (U : Set X)ᶜ) (hU hz)
+  refine ⟨N, hηN, fun x hx => by_contra fun hxU => ?_⟩
+  obtain ⟨z, rfl⟩ : x ∈ Set.range I.subschemeι := hI.ge hxU
+  exact (hN.le (show z ∈ (I.subschemeι ≫ f) ⁻¹ᵁ N from hx) :)
+
+/-- A quasi-compact and quasi-separated morphism with finite fibre over a generic point is finite
+over an affine neighbourhood of this point. -/
 private lemma finite_restrict_forward {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [QuasiCompact f] [QuasiSeparated f]
     (η : Y) (hη : η ∈ genericPoints Y) (h : (f ⁻¹' {η}).Finite) :
     ∃ V : Y.affineOpens, (η ∈ V.1) ∧ IsFinite (f ∣_ V.1) := by
   obtain ⟨V, U, hUV, hηV, hcover, hfin⟩ := finite_one_forward f η hη h
-  let S : X.Opens := f ⁻¹ᵁ V.1
-  let O : S.toScheme.Opens := S.ι ⁻¹ᵁ U.1
-  let Z : Closeds S.toScheme := ⟨(O : Set S.toScheme)ᶜ, O.isOpen.isClosed_compl⟩
-  let I : S.toScheme.IdealSheafData := .vanishingIdeal Z
-  let g : I.subscheme ⟶ V.1.toScheme := I.subschemeι ≫ (f ∣_ V.1)
-  have : QuasiCompact g := by dsimp [g]; infer_instance
-  let ηV : V.1.toScheme := ⟨η, hηV⟩
-  have hηVgen : ηV ∈ genericPoints V.1.toScheme := generic_of_open V.1 η hηV hη
-  have hηNot : ηV ∉ Set.range g := by
-    rintro ⟨z, hz⟩
-    let s : S.toScheme := I.subschemeι z
-    have hsZ : s ∈ Z := by
-      have hsrange : s ∈ Set.range I.subschemeι := ⟨z, rfl⟩
-      simpa [I, Z, Scheme.IdealSheafData.range_subschemeι] using hsrange
-    have hgs : (f ∣_ V.1) s = ηV := by simpa [g, s] using hz
-    have hfx : f s.1 = η := by
-      simpa [morphismRestrict_base_coe] using congrArg Subtype.val hgs
-    exact hsZ (hcover hfx)
-  obtain ⟨N, hηN, hgN⟩ :=
-    exists_open_nhds_disjoint_range_of_quasiCompact g ηV hηVgen hηNot
-  let OY : Y.Opens := V.1.ι ''ᵁ N
-  have hηOY : η ∈ OY := by
-    change η ∈ V.1.ι ''ᵁ N
-    exact ⟨ηV, hηN, rfl⟩
-  obtain ⟨_, ⟨W₀, hW₀, rfl⟩, hηW₀, hWOY⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hηOY OY.isOpen
+  obtain ⟨N, hηN, hNU⟩ := exists_open_preimage_le_of_fiber_subset f hη hcover
+  obtain ⟨_, ⟨W₀, hW₀, rfl⟩, hηW₀, hW⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open (show η ∈ V.1 ⊓ N from ⟨hηV, hηN⟩) (V.1 ⊓ N).2
   let W : Y.affineOpens := ⟨W₀, hW₀⟩
-  have hWV : W.1 ≤ V.1 := hWOY.trans (V.1.ι_image_le N)
-  have hsub : f ⁻¹ᵁ W.1 ≤ U.1 := by
-    intro x hxW
-    by_contra hnotU
-    have hxV : f x ∈ V.1 := hWV hxW
-    let s : S.toScheme := ⟨x, hxV⟩
-    have hsZ : s ∈ Z := hnotU
-    obtain ⟨z, hz⟩ : s ∈ Set.range I.subschemeι := by
-      simpa [I, Z, Scheme.IdealSheafData.range_subschemeι] using hsZ
-    have hgzn : g z ∈ N := by
-      have hfxN : f x ∈ OY := hWOY hxW
-      obtain ⟨y, hy, hyx⟩ := hfxN
-      have hsy : (f ∣_ V.1) s = y :=
-        Subtype.ext ((morphismRestrict_base_coe f V.1 s).trans hyx.symm)
-      have hgz : g z = y := (congrArg (f ∣_ V.1) hz).trans hsy
-      exact hgz.symm ▸ hy
-    have hzN : z ∈ g ⁻¹ᵁ N := hgzn
-    rw [hgN] at hzN
-    simp at hzN
+  have hWV : W.1 ≤ V.1 := fun x hx => (hW hx).1
+  have hsub : f ⁻¹ᵁ W.1 ≤ U.1 := fun x hx => hNU (hW hx).2
   have hfin' := isFinite_resLE_inf_preimage f hUV hWV hfin
   have heq : U.1 ⊓ f ⁻¹ᵁ W.1 = f ⁻¹ᵁ W.1 := inf_eq_right.mpr hsub
   have hfin'' : IsFinite (f.resLE W.1 (f ⁻¹ᵁ W.1) le_rfl) :=
@@ -367,8 +317,8 @@ private lemma finite_restrict_forward {X Y : Scheme.{u}} (f : X ⟶ Y)
   refine ⟨W, hηW₀, ?_⟩
   simpa only [Scheme.Hom.resLE_eq_morphismRestrict] using hfin''
 
-/-- The converse direction: a cover of the fibre by finitely many affine opens finite over a common
-affine neighbourhood forces the fibre to be finite. -/
+/-- A fibre covered by finitely many affine opens that are finite over a common affine neighbourhood
+is finite. -/
 private lemma finite_preimage_singleton_of_affine_cover_isFinite
     {X Y : Scheme.{u}} (f : X ⟶ Y) (η : Y)
     (n : ℕ) (U : Fin n → X.affineOpens) (V : Y.affineOpens)
@@ -391,9 +341,9 @@ private lemma finite_preimage_singleton_of_affine_cover_isFinite
     obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp (hcover hx)
     exact Set.mem_iUnion.mpr ⟨i, hx, hxi⟩
 
-/-- **Stacks Project, Tag 02NW, condition (3).** For a quasi-separated morphism locally of
-finite type, the fibre over a generic point of an irreducible component is finite exactly when
-one affine open containing the fibre is finite over an affine neighbourhood of that point. -/
+/-- **Stacks 02NW, (1) ⟺ (3).** For a quasi-separated morphism locally of finite type, the fibre
+over a generic point is finite if and only if it lies in an affine open that is finite over an
+affine neighbourhood of the point. -/
 @[stacks 02NW "condition (3)"]
 theorem finite_preimage_singleton_iff_exists_affine_opens_isFinite
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] [QuasiSeparated f]
@@ -408,10 +358,9 @@ theorem finite_preimage_singleton_iff_exists_affine_opens_isFinite
     exact finite_preimage_singleton_of_affine_cover_isFinite f η 1 (fun _ ↦ U) V hηV
       (fun x hx ↦ Set.mem_iUnion.mpr ⟨0, hcover hx⟩) (fun _ ↦ ⟨hUV, hfin⟩)
 
-/-- **Stacks Project, Tag 02NW, condition (4).** For a quasi-compact and quasi-separated
-morphism locally of finite type, finiteness of the fibre over a generic point of an
-irreducible component is equivalent to finiteness over some affine neighbourhood of the
-point. -/
+/-- **Stacks 02NW, (1) ⟺ (4).** For a quasi-compact and quasi-separated morphism locally of finite
+type, the fibre over a generic point is finite if and only if the morphism is finite over an affine
+neighbourhood of the point. -/
 @[stacks 02NW "condition (4)", stacks 03S1 "forward direction over an affine open"]
 theorem finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f] [QuasiCompact f]

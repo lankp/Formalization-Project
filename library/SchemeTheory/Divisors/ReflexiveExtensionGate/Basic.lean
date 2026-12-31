@@ -2,70 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ReflexiveExtensionGate/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Abelian
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
 public import SchemeTheory.Divisors.ReflexiveHull.Adjunction
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.Properties
-public import SchemeTheory.Divisors.Reflexive.DualMap
-public import SchemeTheory.Divisors.Reflexive.DoubleDual
-public import Mathlib.CategoryTheory.Adjunction.Basic
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 
 /-!
-# What an extension equivalence across a depth-two complement forces
-
-[Stacks, Tag 0EBJ](https://stacks.math.columbia.edu/tag/0EBJ) asserts that on an integral
-locally Noetherian scheme `X`, restriction to an open `U` whose complement consists of points
-where the structure sheaf has depth at least two is an equivalence from the coherent reflexive
-modules on `X` to those on `U`, with direct image as inverse, and that both functors are
-identified -- after inclusion into all modules -- with the ordinary pullback and pushforward
-along `U.ι`.
-
-This file does two things.
-
-First, it supplies the iso-transport lemmas for the properties that cut out the categories in
-question.  All are unconditional: no coherence, no local Noetherianity, no integrality, and in
-particular no passage through stalks.
-
-Second, it records what an inhabitant of that packaged assertion forces.  Because the forward
-functor is identified with `Scheme.Modules.pullback U.ι` and the inverse with
-`Scheme.Modules.pushforward U.ι`, and because both functors land in the stated full
-subcategories, the mere existence of the package implies that pullback and pushforward along
-`U.ι` preserve coherence and reflexivity.  Those four statements are therefore lower bounds on
-the assertion: it cannot be proved without them.  Two of them are the open-immersion instances
-of [Stacks, Tag 0EBF](https://stacks.math.columbia.edu/tag/0EBF).
+# Coherence and isomorphisms
 
 ## Main results
 
-* `isReflexive_iff_of_iso` and the `ObjectProperty.IsClosedUnderIsomorphisms` instance for
-  reflexivity: reflexivity transports along an isomorphism of modules, in the two forms a
-  transport argument wants it.
-* `isCoherent_of_iso`: coherence transports along an isomorphism, for the root coherence
-  predicate.
-* `DepthTwoExtension X U`: the packaged assertion of Tag 0EBJ, stated over library names.
-
-## Implementation notes
-
-`DepthTwoExtension` omits the depth hypothesis of the source statement on purpose: the four
-consequences hold for *any* inhabitant, whatever the hypotheses under which it was obtained,
-so stating them without the hypothesis makes the gating claim stronger and keeps the
-hypothesis out of the covering set.  A proof of Tag 0EBJ produces an inhabitant under the
-depth hypothesis and these theorems then apply to it.
-
-The reflexivity predicate is `DCAG.AlgebraicGeometry.ReflexiveModules.IsReflexive`, which is
-`IsIso` of the canonical map `toDoubleDual`.  That is the same predicate the source statement
-uses: the map is pinned by its local evaluation formula, which is
-`DCAG.AlgebraicGeometry.ReflexiveHull.toReflexiveHull_eq`.
-
-Transport of reflexivity along a single isomorphism is
-`DCAG.AlgebraicGeometry.ReflexiveModules.isReflexive_of_iso`, proved there from the fact that
-an isomorphism is a retract in both directions.  It needs no hypothesis on the scheme or on the
-modules, and the two forms recorded here are immediate from it.
+* `isCoherent_of_iso`: a module isomorphic to a coherent module is coherent.
 
 ## References
 
@@ -91,11 +75,9 @@ instance isReflexive_isClosedUnderIsomorphisms (X : Scheme.{u}) :
     ObjectProperty.IsClosedUnderIsomorphisms (fun F : X.Modules => IsReflexive F) where
   of_iso e hF := isReflexive_of_iso e hF
 
-/-- **Coherence transports along an isomorphism of modules.**  This is the already-proved
-closure of the root coherence predicate under isomorphisms, in the form a transport argument
-wants it. -/
+/-- A module isomorphic to a coherent module is coherent. -/
 theorem isCoherent_of_iso {F G : X.Modules} (e : F ≅ G) (hF : F.IsCoherent) :
     G.IsCoherent :=
-  ObjectProperty.prop_of_iso (fun M : SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent) e hF
+  ObjectProperty.prop_of_iso (fun M : SheafOfModules.{u} X.ringCatSheaf ↦ M.IsCoherent) e hF
 
 end DCAG.AlgebraicGeometry.ReflexiveExtensionGate

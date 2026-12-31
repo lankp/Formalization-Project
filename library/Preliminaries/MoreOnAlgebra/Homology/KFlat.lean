@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/KFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and docstrings.
 -/
 module
 
@@ -14,32 +14,30 @@ public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.CategoryTheory.Monoidal.Limits.Preserves
 public import Mathlib.Tactic.CrossRefAttribute
 public import Preliminaries.ModulesOnSites.Monoidal.LargeUniverse
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # K-flat complexes of modules
 
-Let `R` be a commutative ring. A cochain complex `K` of `R`-modules is *K-flat* when the
-total complex `Tot(M ⊗_R K)` is acyclic for every acyclic cochain complex `M` of
-`R`-modules. This file introduces that property, `CochainComplex.KFlat`, together with the
-change-of-rings functors on cochain complexes, and shows that acyclicity is invariant under
-isomorphism of complexes and that restriction of scalars along a ring map both preserves and
-reflects it.
-
 ## Main definitions
 
-* `CochainComplex.KFlat`: K-flatness of a cochain complex of modules.
-* `CochainComplex.restrictScalars` and `CochainComplex.extendScalars`: restriction and extension
-  of scalars along a ring map, degreewise.
+* `CochainComplex.KFlat`: a complex `K` of `R`-modules is K-flat if `M ⊗ K` is acyclic for every
+  acyclic complex `M`.
+* `CochainComplex.restrictScalars`, `CochainComplex.extendScalars`: restriction and extension of
+  scalars, term by term.
 
 ## Main results
 
-* `HomologicalComplex.Acyclic.of_iso`: a complex isomorphic to an acyclic complex is acyclic.
-* `CochainComplex.restrictScalars_acyclic_iff`: restriction of scalars preserves and reflects
-  acyclicity.
+* `HomologicalComplex.Acyclic.of_iso`: acyclicity is invariant under isomorphisms.
+* `CochainComplex.restrictScalars_acyclic_iff`: a complex is acyclic if and only if its restriction
+  of scalars is.
+
+## References
+
+* [Stacks Project, Tag 06XZ](https://stacks.math.columbia.edu/tag/06XZ)
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory
 
@@ -47,10 +45,8 @@ universe u v
 
 variable {R R' : Type u} [CommRing R] [CommRing R']
 
-/-- A cochain complex `K` of `R`-modules is *K-flat* if the total complex `Tot(M ⊗_R K)` is
-acyclic for every acyclic cochain complex `M` of `R`-modules. Here `⊗` is the monoidal product of
-cochain complexes, i.e. the total complex of the tensor product double complex with the Koszul
-sign convention. -/
+/-- A complex `K` of `R`-modules is *K-flat* if the total complex of `M ⊗ K` is acyclic for every
+acyclic complex `M` of `R`-modules. -/
 @[stacks 06XZ]
 def CochainComplex.KFlat (K : CochainComplex (ModuleCat.{max u v} R) ℤ) : Prop :=
   letI := ModuleCat.liftedModuleMonoidalStruct.{u, v} (R := R)
@@ -63,24 +59,19 @@ theorem HomologicalComplex.Acyclic.of_iso {M N : CochainComplex (ModuleCat.{v} R
     (e : M ≅ N) (h : M.Acyclic) : N.Acyclic :=
   fun i ↦ HomologicalComplex.ExactAt.of_iso (h i) e
 
-/-- Restriction of scalars on cochain complexes along a ring map `φ : R →+* R'`: a complex of
-`R'`-modules regarded as a complex of `R`-modules, with `r` acting as `φ r`. It applies
-`ModuleCat.restrictScalars φ` in each degree, so it changes neither the underlying abelian
-groups nor the differentials. -/
+/-- Restriction of scalars of complexes along `φ : R →+* R'`, term by term. -/
 @[ega "III 6.3.10"]
 noncomputable def CochainComplex.restrictScalars (φ : R →+* R') :
     CochainComplex (ModuleCat R') ℤ ⥤ CochainComplex (ModuleCat R) ℤ :=
   (ModuleCat.restrictScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)
 
-/-- Extension of scalars on cochain complexes along a ring map `φ : R →+* R'`: a complex of
-`R`-modules base-changed to `R'`, applying `ModuleCat.extendScalars φ`, that is `R' ⊗[R] -`, in
-each degree. -/
+/-- Extension of scalars of complexes along `φ : R →+* R'`, term by term. -/
 @[ega "III 7.4.1"]
 noncomputable def CochainComplex.extendScalars (φ : R →+* R') :
     CochainComplex (ModuleCat R) ℤ ⥤ CochainComplex (ModuleCat R') ℤ :=
   (ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)
 
-/-- Restriction of scalars along a ring map both preserves and reflects acyclicity. -/
+/-- A complex of modules is acyclic if and only if its restriction of scalars is. -/
 theorem CochainComplex.restrictScalars_acyclic_iff (φ : R →+* R')
     (L : CochainComplex (ModuleCat R') ℤ) :
     ((CochainComplex.restrictScalars φ).obj L).Acyclic ↔ L.Acyclic := by

@@ -2,35 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/UniversallyInjectiveLocalize.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.Flat.Tensor
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.BaseChange
 public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Localizing the data of a flat base change at a prime
+# Localization of a flat module over an algebra at a prime
 
-Let `R → S` be a ring map, `N` an `S`-module flat over `R`, `q` a prime of `S` and
-`p = q.under R`. The localization `N_q` is flat over the local ring `R_p`, the ring map
-`R_p → S_q` is local, and localizing at `q` preserves finite presentation of `N` and flatness of
-an `S`-algebra `S'`.
+Let `N` be a module over an `R`-algebra `S`, flat over `R`, and let `q` be a prime of `S` over `p`.
 
 ## Main results
 
-* `DCAG.UniversalInjectivity.flat_localizedModule`: if `N` is an `S`-module which is flat over
-  a base ring `R` below `S`, then its localization at a submonoid of `S` is still flat over `R`.
-* `DCAG.UniversalInjectivity.isScalarTower_atPrime_localizedModule`: the `R_p`-action on `N_q`
-  of `DCAG.UniversalInjectivity.LocalizationCriteria.moduleRpMq` is compatible with the
-  `R`-action.
-* `DCAG.UniversalInjectivity.isLocalHom_algebraMap_atPrime`: the canonical map
-  `R_p → S_q` of local rings is a local homomorphism.
+* `DCAG.UniversalInjectivity.flat_localizedModule`: the localization of `N` at a submonoid of `S` is
+  flat over `R`.
+* `DCAG.UniversalInjectivity.isScalarTower_atPrime_localizedModule`: the actions of `R` and `R_p` on
+  `N_q` are compatible.
+* `DCAG.UniversalInjectivity.isLocalHom_algebraMap_atPrime`: the map `R_p → S_q` is local.
 
 ## References
 
@@ -92,8 +83,7 @@ instance isScalarTower_atPrime_localizedModule (q : Ideal S) [q.IsPrime] :
 /-! ### The local ring map `R_p → S_q` -/
 
 /-- The canonical map `R_p → S_q` attached to a prime `q` of `S` and its contraction
-`p = q.under R` is a local homomorphism of local rings. -/
-@[ega "IV 1.3.10" "locality of A_p → B"]
+`p = q.under R` is a local homomorphism of local rings. See also [EGA, IV 1.3.10]. -/
 instance isLocalHom_algebraMap_atPrime (q : Ideal S) [q.IsPrime]
     [Algebra (Localization.AtPrime (q.under R)) (Localization.AtPrime q)]
     [IsScalarTower R (Localization.AtPrime (q.under R)) (Localization.AtPrime q)] :
@@ -104,5 +94,3 @@ instance isLocalHom_algebraMap_atPrime (q : Ideal S) [q.IsPrime]
   infer_instance
 
 end DCAG.UniversalInjectivity
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricAlgebraConstruction/Sectionwise.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,80 +11,16 @@ public import Preliminaries.ModulesOnSites.Sheaf.IntGradedExtension
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
 
 /-!
-# The sectionwise symmetric algebra of a presheaf of modules
+# The symmetric algebra of a presheaf of modules
 
-Let `O` be a presheaf of commutative rings on a site and let `F` be a presheaf of `O`-modules.
-`PresheafOfModules.symPow n F` (in
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification`) is the presheaf
-`U ↦ Symⁿ_{O(U)}(F(U))` of sectionwise symmetric powers, for `n : ℕ`. This file makes the family of
-those presheaves into a `ℤ`-graded algebra of presheaves of modules, a `DCAG.GradedAlgebra`.
-
-Its pieces are built from the integer-indexed symmetric power `SymPow.symmetricPowerInt n R M`,
-which is `Symⁿ` for `n ≥ 0` and the zero submodule in a negative degree. Every homogeneous piece is
-a submodule of one and the same ring `Sym_R(M)`, and the multiplication in every degree is the
-multiplication of that ring. In particular the multiplication is commutative in *all* degrees, not
-only in degree one.
+Let `F` be a presheaf of modules over a presheaf of commutative rings.
 
 ## Main definitions
 
-* `SymPow.symmetricPowerInt`: the symmetric power in an integer degree, zero in negative
-  degrees, and `SymPow.symMapIntₛₗ`: its base change along a ring homomorphism and a semilinear
-  map, the integer-degree form of `SymPow.symMapₛₗ`.
-* `PresheafOfModules.symPowInt`: the presheaf of sectionwise symmetric powers in an integer
-  degree, with `PresheafOfModules.symPowIntVal` the sectionwise identification of a local section
-  with an element of `Sym_{O(U)}(F(U))`.
-* `PresheafOfModules.symPowIntMul` and `symPowIntOne`: the multiplication and the unit, namely
-  the multiplication and the unit of the symmetric algebra of the sections.
-* `PresheafOfModules.symPowIntGradedAlgebra`: **the sectionwise symmetric algebra of `F`**, as a
-  `DCAG.GradedAlgebra` on `fun n : ℤ => symPowInt n F`.
-* `PresheafOfModules.symPowIntGen`: its degree-one generator `F ⟶ symPowInt 1 F`.
-
-## Main results
-
-* `PresheafOfModules.symPowIntMul_comm`: **homogeneous multiplication is commutative in every pair
-  of degrees.**
-* `PresheafOfModules.symPowIntGradedAlgebra_genCommutes`: the degree-one case of the previous
-  result, as `DCAG.GradedAlgebra.GenCommutes`.
-* `PresheafOfModules.symPowInt_eq_zero_of_neg`: a local section in a negative degree vanishes.
-* `PresheafOfModules.symPowIntZeroEquiv`: the degree-zero piece is the base, `Sym⁰ F = O`
-  sectionwise, by a linear equivalence carrying `1` to the unit and compatible with restriction.
-
-## Implementation notes
-
-**Why the pieces are submodules of a single ring rather than a conditional family.** A graded
-algebra indexed by `ℤ` whose nonnegative part is a given `ℕ`-indexed family has to say what the
-negative pieces are. Spelling them as the zero object of `PresheafOfModules` makes the
-multiplication a definition by cases on the two constructors of `Int` in each of its two
-arguments, and then associativity is an eight-case analysis in which the seven degenerate cases
-still have to produce a heterogeneous equality. Spelling the degree-`n` piece instead as the
-submodule `SymPow.symmetricPowerInt n R M` of `Sym_R(M)` — which *is* zero in negative degrees —
-removes the case analysis from everything except `SymPow.symmetricPowerInt_mul_le`, which is
-where it belongs: all three laws then follow from `mul_assoc`, `one_mul` and `mul_one` in
-`Sym_R(M)` together with the single transport lemma
-`PresheafOfModules.symPowInt_heq_of_degree_eq`.
-
-**The transport lemma.** `DCAG.GradedAlgebra` states associativity and the unit laws with
-`HEq`, since `(i + j) + k` and `i + (j + k)` are propositionally but not definitionally equal in
-`ℤ`, so the two sides live in different homogeneous pieces.
-`PresheafOfModules.symPowInt_heq_of_degree_eq` takes the equality of degrees as a hypothesis and
-`subst`s it internally, reducing each law to an equality of elements of `Sym_{O(X)}(F(X))`; this
-is the same device as `DCAG.heq_of_isSeparated` in
-`Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification`, at the sectionwise
-level where no sheaf condition is available.
-
-**Duplication of the presheaf boilerplate.** `symPowIntAb` repeats the shape of
-`PresheafOfModules.symPowAb`, with `SymPow.symmetricPowerInt` in place of
-`SymPow.symmetricPower`. The two are not the same presheaf: the former is indexed by `ℤ` and the
-latter by `ℕ`, and `symPowInt (n : ℤ) F` has the same sections as `symPow n F` but is not that
-term: the two restriction maps are the same function assembled through different bundlings of
-`SymmetricAlgebra.mapₛₗ`, so an identification of the two is a separate (easy) step that nothing
-below needs.
-
-**Universes.** The ring universe `w` and the module universe are not independent, exactly as in
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification` and for the same
-reason: `SymmetricAlgebra R M` for `R : Type w` and `M : Type a` lives in `Type (max w a)`, so
-the symmetric powers of a presheaf of modules in universe `a` form a presheaf of modules in
-universe `max w a`. Nothing here specializes a universe beyond that.
+* `PresheafOfModules.symPowInt`: the presheaf of `n`-th symmetric powers of the sections of `F`, for
+  an integer `n`. It is zero for `n < 0`.
+* `PresheafOfModules.symPowIntGradedAlgebra`: the graded algebra that these form.
+* `PresheafOfModules.symPowIntZeroEquiv`: its part of degree zero is the presheaf of rings.
 
 ## References
 
@@ -106,8 +43,8 @@ section IntegerDegree
 
 variable (n : ℤ) (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- **The symmetric power in an integer degree**: the submodule `Symⁿ_R(M)` of `Sym_R(M)` for
-`n ≥ 0`, and the zero submodule for `n < 0`. -/
+/-- The symmetric power in an integer degree: the submodule `Symⁿ_R(M)` of `Sym_R(M)` for `n ≥ 0`,
+and the zero submodule for `n < 0`. -/
 def symmetricPowerInt : Submodule R (SymmetricAlgebra R M) :=
   DCAG.IntGraded.extend (fun k => SymPow.symmetricPower k R M) n
 
@@ -152,8 +89,8 @@ theorem ι_mem_symmetricPowerInt_one (m : M) :
 private theorem symmetricPowerInt_negSucc (k : ℕ) :
     symmetricPowerInt (Int.negSucc k) R M = ⊥ := rfl
 
-/-- **Multiplication is graded.** The product of a degree-`i` and a degree-`j` element lies in
-degree `i + j`, in every pair of integer degrees. -/
+/-- Multiplication is graded. The product of a degree-`i` and a degree-`j` element lies in degree `i
++ j`, in every pair of integer degrees. -/
 theorem symmetricPowerInt_mul_le (i j : ℤ) :
     symmetricPowerInt i R M * symmetricPowerInt j R M ≤ symmetricPowerInt (i + j) R M := by
   obtain p | p := i
@@ -183,9 +120,7 @@ theorem mapₛₗ_mem_symmetricPowerInt (n : ℤ) (φ : R →+* S) (u : M →ₛ
   · rw [symmetricPowerInt_negSucc, Submodule.mem_bot] at hx
     rw [symmetricPowerInt_negSucc, Submodule.mem_bot, hx, map_zero]
 
-/-- **Base change of the symmetric power in an integer degree**, the integer-degree form of
-`SymPow.symMapₛₗ`: the restriction of `SymmetricAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as
-a `φ`-semilinear map. -/
+/-- The semilinear map between `n`-th symmetric powers of a semilinear map, for an integer `n`. -/
 noncomputable def symMapIntₛₗ (n : ℤ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     symmetricPowerInt n R M →ₛₗ[φ] symmetricPowerInt n S N where
   toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x, mapₛₗ_mem_symmetricPowerInt n φ u x.2⟩
@@ -226,7 +161,7 @@ noncomputable def symPowIntAb (n : ℤ)
       (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m => F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
     exact SymmetricAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
@@ -244,10 +179,7 @@ noncomputable instance symPowIntAbModule (n : ℤ)
     (Module ((O ⋙ forget₂ _ RingCat).obj X)
       (SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)))
 
-/-- **The presheaf of sectionwise symmetric powers in an integer degree.** Its sections over `X`
-are `SymPow.symmetricPowerInt n (O(X)) (F(X))`, namely `Symⁿ_{O(X)}(F(X))` for `n ≥ 0` and zero
-in a negative degree, and its restriction maps are the symmetric powers of the restriction maps
-of `F`, in the semilinear sense of `SymPow.symMapIntₛₗ`. -/
+/-- The presheaf of sectionwise symmetric powers in an integer degree. -/
 noncomputable def symPowInt (n : ℤ) (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) :
     PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat) :=
   PresheafOfModules.ofPresheaf (symPowIntAb n F) fun {_ _} _ r _ => Subtype.ext
@@ -255,8 +187,8 @@ noncomputable def symPowInt (n : ℤ) (F : PresheafOfModules.{max w a} (O ⋙ fo
 
 variable (n : ℤ) (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
-/-- **The sectionwise identification.** The element of `Sym_{O(X)}(F(X))` underlying a local
-section of `symPowInt n F` over `X`. -/
+/-- The sectionwise identification. The element of `Sym_{O(X)}(F(X))` underlying a local section of
+`symPowInt n F` over `X`. -/
 noncomputable def symPowIntVal {n : ℤ} {F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
     {X : Cᵒᵖ} (x : (symPowInt n F).obj X) :
     SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) :=
@@ -269,8 +201,7 @@ theorem symPowIntVal_mem {X : Cᵒᵖ} (x : (symPowInt n F).obj X) :
       SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) :=
   x.2
 
-/-- Two local sections of `symPowInt n F` agree as soon as their underlying elements of the
-symmetric algebra do. -/
+/-- Two sections of `symPowInt n F` are equal if they are equal in the symmetric algebra. -/
 theorem symPowIntVal_injective {X : Cᵒᵖ} {x y : (symPowInt n F).obj X}
     (h : symPowIntVal x = symPowIntVal y) : x = y :=
   Subtype.ext h
@@ -282,15 +213,15 @@ theorem symPowIntVal_map {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : (symPowInt n F).obj 
       SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)
         (symPowIntVal x) := rfl
 
-/-- Two homogeneous local sections of degrees known to be equal are heterogeneously equal as soon
-as their underlying elements of the symmetric algebra of the sections are. -/
+/-- Two homogeneous sections of equal degrees are equal if they are equal in the symmetric algebra.
+-/
 theorem symPowInt_heq_of_degree_eq {i j : ℤ} (hij : i = j) {X : Cᵒᵖ}
     (x : (symPowInt i F).obj X) (y : (symPowInt j F).obj X)
     (hxy : symPowIntVal x = symPowIntVal y) : HEq x y := by
   subst hij
   exact heq_of_eq (Subtype.ext hxy)
 
-/-- **A local section in a negative degree vanishes.** -/
+/-- A section of negative degree is zero. -/
 theorem symPowInt_eq_zero_of_neg (hn : n < 0) (X : Cᵒᵖ) (x : (symPowInt n F).obj X) : x = 0 :=
   SymPow.eq_zero_of_neg_of_mem_symmetricPowerInt _ _ hn x
 
@@ -303,7 +234,7 @@ section SymPowIntAlgebra
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
-/-- **The multiplication of the sectionwise symmetric algebra**: the multiplication of
+/-- The multiplication of the sectionwise symmetric algebra: the multiplication of
 `Sym_{O(X)}(F(X))`, which carries degree `i` and degree `j` into degree `i + j` by
 `SymPow.symmetricPowerInt_mul_le`. -/
 noncomputable def symPowIntMul (i j : ℤ) :
@@ -327,18 +258,15 @@ theorem symPowIntVal_mul (i j : ℤ) (X : Cᵒᵖ) (x : (symPowInt i F).obj X)
     (y : (symPowInt j F).obj X) :
     symPowIntVal ((symPowIntMul F i j).app X x y) = symPowIntVal x * symPowIntVal y := rfl
 
-/-- **Homogeneous multiplication is commutative in every pair of degrees**: for local sections `x`
-of degree `i` and `y` of degree `j`, the products `x * y` and `y * x` agree as heterogeneous
-elements of the pieces of degrees `i + j` and `j + i`. -/
+/-- The multiplication of homogeneous sections is commutative. -/
 theorem symPowIntMul_comm (i j : ℤ) (X : Cᵒᵖ) (x : (symPowInt i F).obj X)
     (y : (symPowInt j F).obj X) :
     HEq ((symPowIntMul F i j).app X x y) ((symPowIntMul F j i).app X y x) :=
   symPowInt_heq_of_degree_eq F (Int.add_comm i j) _ _ (by
     rw [symPowIntVal_mul, symPowIntVal_mul, mul_comm])
 
-/-- **The unit of the sectionwise symmetric algebra**: the unit of `Sym_{O(X)}(F(X))`, which lies
-in degree zero and is preserved by the restriction maps because base change is a ring
-homomorphism. -/
+/-- The unit of the sectionwise symmetric algebra: the unit of `Sym_{O(X)}(F(X))`, which lies in
+degree zero and is preserved by the restriction maps because base change is a ring homomorphism. -/
 noncomputable def symPowIntOne : (symPowInt 0 F).sections :=
   PresheafOfModules.sectionsMk
     (fun X => (⟨1, SymPow.one_mem_symmetricPowerInt_zero _ _⟩ :
@@ -349,10 +277,7 @@ noncomputable def symPowIntOne : (symPowInt 0 F).sections :=
 `Sym_{O(X)}(F(X))`. -/
 theorem symPowIntVal_one (X : Cᵒᵖ) : symPowIntVal ((symPowIntOne F).eval X) = 1 := rfl
 
-/-- **The sectionwise symmetric algebra of a presheaf of modules**, as a graded algebra of
-presheaves of modules: in degree `n ≥ 0` the presheaf `U ↦ Symⁿ_{O(U)}(F(U))` of sectionwise
-symmetric powers, zero in a negative degree, with the multiplication and the unit of the symmetric
-algebra of the sections. -/
+/-- The graded algebra of the symmetric powers of the sections of `F`, zero in negative degrees. -/
 noncomputable def symPowIntGradedAlgebra :
     DCAG.GradedAlgebra fun n : ℤ => symPowInt n F where
   mul := symPowIntMul F
@@ -373,8 +298,8 @@ theorem symPowIntGradedAlgebra_mul (i j : ℤ) :
 
 /-! ### The degree-one generator -/
 
-/-- **The degree-one generator of the sectionwise symmetric algebra**: a local section of `F`
-viewed as a degree-one element of the symmetric algebra of the sections. -/
+/-- The degree-one generator of the sectionwise symmetric algebra: a local section of `F` viewed as
+a degree-one element of the symmetric algebra of the sections. -/
 noncomputable def symPowIntGen : F ⟶ symPowInt 1 F where
   app X := ModuleCat.ofHom
     { toFun := fun m => (⟨SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) m,
@@ -391,16 +316,15 @@ theorem symPowIntVal_gen (X : Cᵒᵖ) (m : F.obj X) :
     symPowIntVal (Hom.app (symPowIntGen F) X m) =
       SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) m := rfl
 
-/-- **Degree-one local sections in the image of the generator commute.** -/
+/-- Degree-one local sections in the image of the generator commute. -/
 theorem symPowIntGradedAlgebra_genCommutes :
     (symPowIntGradedAlgebra F).GenCommutes (symPowIntGen F) := fun _ _ _ =>
   symPowIntVal_injective (1 + 1) F (mul_comm _ _)
 
 /-! ### Degree zero -/
 
-/-- **The degree-zero piece is the base.** `Sym⁰_{O(U)}(F(U))` is the image of `O(U)` under the
-structure map of the symmetric algebra, so the degree-zero sections of the sectionwise symmetric
-algebra are the sections of the base, by a linear equivalence carrying `1` to the unit. -/
+/-- The sections of degree zero of the symmetric algebra are the sections of the presheaf of rings.
+-/
 noncomputable def symPowIntZeroEquiv (X : Cᵒᵖ) :
     ((O ⋙ forget₂ _ RingCat).obj X : Type w) ≃ₗ[(O ⋙ forget₂ _ RingCat).obj X]
       (symPowInt 0 F).obj X :=

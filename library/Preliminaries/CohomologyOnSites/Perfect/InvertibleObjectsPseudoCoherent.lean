@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsPseudoCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -72,7 +72,7 @@ theorem isStrictlyPerfect_and_isStrictlyGE_stupidTruncGE {C : Type u} [Category.
       exact IsDirectSummandOfFiniteFree.of_iso R
         (asIso ((K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)).f i))
         (hK.termDirectSummand i)
-    · exact IsDirectSummandOfFiniteFree.of_isZero_general R (hz i (by omega))
+    · exact IsDirectSummandOfFiniteFree.of_isZero (hz i (by omega))
 
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -113,7 +113,7 @@ theorem epi_homologyFunctor_map_Q_map_comp {A : Type*} [Category A] [Abelian A]
     Epi ((DerivedCategory.homologyFunctor A i).map (DerivedCategory.Q.map f ≫ e.hom)) := by
   rw [Functor.map_comp]
   have : Epi ((DerivedCategory.homologyFunctor A i).map (DerivedCategory.Q.map f)) :=
-    (epi_map_iff_of_natIso (DerivedCategory.homologyFunctorFactors A i) f).2 h
+    (NatIso.epi_map_iff (DerivedCategory.homologyFunctorFactors A i) f).2 h
   infer_instance
 
 /-- **The inductive step.** If an invertible object `M` of `D(O)` is `m`-pseudo-coherent, it is
@@ -123,7 +123,7 @@ theorem isPseudoCoherentFrom_sub_one
     (e : letI := derivedMonoidal X.O; M ⊗ N ≅ 𝟙_ _) (m : ℤ) (h : X.IsPseudoCoherentFrom M m) :
     X.IsPseudoCoherentFrom M (m - 1) := by
   obtain ⟨K₀, hK₀, ⟨eK₀⟩⟩ := h
-  refine isPseudoCoherentFrom_of_locally_general X M (m - 1) (fun U => ?_)
+  refine isPseudoCoherentFrom_of_locally X M (m - 1) (fun U => ?_)
   obtain ⟨S, hS, hdata⟩ := hK₀ U
   refine ⟨S, hS, fun V f hf => ?_⟩
   obtain ⟨P, hP, α₀, hiso, hepi⟩ := hdata f hf
@@ -165,7 +165,7 @@ theorem isPseudoCoherentFrom_add_one_of_isLE
     (HomologicalComplex.eval _ (ComplexShape.up ℤ) i).map_isZero (isZero_zero _)
   have hP : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf X.O) P :=
     ⟨Set.finite_empty.subset fun i hi => hi (hP0 i),
-      fun i => IsDirectSummandOfFiniteFree.of_isZero_general _ (hP0 i)⟩
+      fun i => IsDirectSummandOfFiniteFree.of_isZero (hP0 i)⟩
   refine ⟨K, isPseudoCoherentComplexFrom_of_approximation X K P (b + 1) hP 0 (fun j hj => ?_)
     ((hz (b + 1) (by omega)).epi _), ⟨eK⟩⟩
   exact ⟨⟨0, ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) j).map_isZero

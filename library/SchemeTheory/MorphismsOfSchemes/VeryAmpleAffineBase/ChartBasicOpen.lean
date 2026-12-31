@@ -2,43 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/VeryAmpleAffineBase/ChartBasicOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
 public import SchemeTheory.ConstructionsOfSchemes.ProjGradedModuleQcoh.ChartLocalization
 
 /-!
-# Standard opens of a chart of `Proj` as standard opens of `Proj`
+# Basic opens of a chart of `Proj`
 
-On the affine chart `D₊(f) = Spec A₍f₎` of `Proj A` the standard opens are cut out by the
-degree-zero fractions `a / f ^ n`. This file identifies the nonvanishing locus, *as an open of
-`Proj A`*, of the section of the structure sheaf of `Proj A` over `D₊(f)` attached to such a
-fraction: it is `D₊(f) ⊓ D₊(a)`.
+Let `𝒜` be a graded ring and `f` a homogeneous element of positive degree. The open `D₊(f)` of `Proj
+𝒜` is the spectrum of `𝒜₍f₎`.
 
 ## Main results
 
-* `DCAG.ProjChartBasicOpen.SpecMap_awayToSection_awayι`: the open immersion
-  `Spec A₍f₎ ⟶ Proj A` precomposed with the spectrum of `A₍f₎ ⟶ Γ(Proj A, D₊(f))` is the
-  canonical morphism `Spec Γ(Proj A, D₊(f)) ⟶ Proj A` of the affine open `D₊(f)`.
-* `DCAG.ProjChartBasicOpen.fromSpec_preimage_basicOpen_mul`: the inverse image of `D₊(a f)`
-  along that canonical morphism is the standard open of the fraction `a / f ^ n`.
-* `DCAG.ProjChartBasicOpen.basicOpen_awayToSection_mk`: **the nonvanishing locus in `Proj A` of
-  the section attached to `a / f ^ n` is `D₊(f) ⊓ D₊(a)`.**
-
-## Implementation notes
-
-Every step is taken with inverse images rather than images: `f ''ᵁ U` carries an
-`IsOpenImmersion f` instance argument, so rewriting one morphism into another inside it produces
-an ill-typed motive, whereas `f ⁻¹ᵁ U` depends on `f` only through its underlying map. The two
-opens being compared both lie inside `D₊(f)`, which is the range of the chart, so comparing their
-inverse images loses nothing: `AlgebraicGeometry.Scheme.Hom.image_preimage_eq_opensRange_inf`
-turns the comparison back into one of the opens themselves.
+* `DCAG.ProjChartBasicOpen.basicOpen_awayToSection_mk`: the function `a / f ^ n` on `D₊(f)` is
+  invertible exactly on `D₊(f) ⊓ D₊(a)`.
 
 ## References
 
 * [Stacks Project, Tag 01M3](https://stacks.math.columbia.edu/tag/01M3)
-* [Stacks Project, Tag 02NP](https://stacks.math.columbia.edu/tag/02NP)
 -/
 
 @[expose] public noncomputable section
@@ -52,8 +74,8 @@ namespace DCAG.ProjChartBasicOpen
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A} {d : ℕ}
 
-/-- **The chart `Spec A₍f₎ ⟶ Proj A` is the canonical morphism of the affine open `D₊(f)`**, up
-to the comparison `A₍f₎ ⟶ Γ(Proj A, D₊(f))` of rings. -/
+/-- The isomorphism `𝒜₍f₎ ⟶ Γ(Proj 𝒜, D₊(f))` is compatible with the morphisms of the spectra to
+`Proj 𝒜`. -/
 theorem SpecMap_awayToSection_awayι (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     Spec.map (Proj.awayToSection 𝒜 f) ≫ Proj.awayι 𝒜 f hf hd =
       (Proj.isAffineOpen_basicOpen 𝒜 f hf hd).fromSpec := by
@@ -63,16 +85,14 @@ theorem SpecMap_awayToSection_awayι (hf : f ∈ 𝒜 d) (hd : 0 < d) :
       IsAffineOpen.isoSpec_inv_toSpecΓ, Category.id_comp]
   rw [Proj.awayι, ← Category.assoc, key, IsAffineOpen.isoSpec_inv_ι]
 
-/-- Inverse images along the canonical morphism of the affine open `D₊(f)` are computed by the
-chart `Spec A₍f₎ ⟶ Proj A` followed by the spectrum of `A₍f₎ ⟶ Γ(Proj A, D₊(f))`. -/
+/-- The preimage of an open in `Spec Γ(Proj 𝒜, D₊(f))` is the preimage of its preimage in `Spec
+𝒜₍f₎`. -/
 theorem fromSpec_preimage (hf : f ∈ 𝒜 d) (hd : 0 < d) (W : (AlgebraicGeometry.Proj 𝒜).Opens) :
     (Proj.isAffineOpen_basicOpen 𝒜 f hf hd).fromSpec ⁻¹ᵁ W =
       Spec.map (Proj.awayToSection 𝒜 f) ⁻¹ᵁ (Proj.awayι 𝒜 f hf hd ⁻¹ᵁ W) := by
-  rw [← SpecMap_awayToSection_awayι 𝒜 hf hd]
-  rfl
+  rw [← SpecMap_awayToSection_awayι 𝒜 hf hd, Scheme.Hom.comp_preimage]
 
-/-- **The inverse image of `D₊(a f)` in the affine chart `Spec Γ(Proj A, D₊(f))`** is the
-standard open of the degree-zero fraction `a / f ^ n`. -/
+/-- The preimage of `D₊(a f)` in `Spec Γ(Proj 𝒜, D₊(f))` is the basic open of `a / f ^ n`. -/
 theorem fromSpec_preimage_basicOpen_mul (hf : f ∈ 𝒜 d) (hd : 0 < d) (n : ℕ) (a : A)
     (ha : a ∈ 𝒜 (n • d)) (hg : a * f ∈ 𝒜 (n * d + d)) (he : 0 < n * d + d) :
     (Proj.isAffineOpen_basicOpen 𝒜 f hf hd).fromSpec ⁻¹ᵁ Proj.basicOpen 𝒜 (a * f) =
@@ -81,9 +101,7 @@ theorem fromSpec_preimage_basicOpen_mul (hf : f ∈ 𝒜 d) (hd : 0 < d) (n : �
     ProjectiveSpectrum.isLocalizationElem_eq_pow 𝒜 hf n a ha hg, SpecMap_preimage_basicOpen,
     map_pow, PrimeSpectrum.basicOpen_pow _ d hd]
 
-/-- **Stacks Tag 02NP's remaining geometric step.** The nonvanishing locus in `Proj A` of the
-section of the structure sheaf over `D₊(f)` attached to the degree-zero fraction `a / f ^ n` is
-`D₊(f) ⊓ D₊(a)`. -/
+/-- The function `a / f ^ n` on `D₊(f)` is invertible exactly on `D₊(f) ⊓ D₊(a)`. -/
 theorem basicOpen_awayToSection_mk (hf : f ∈ 𝒜 d) (hd : 0 < d) (n : ℕ) (a : A)
     (ha : a ∈ 𝒜 (n • d)) :
     (AlgebraicGeometry.Proj 𝒜).basicOpen ((Proj.awayToSection 𝒜 f).hom (Away.mk 𝒜 hf n a ha)) =
@@ -103,11 +121,9 @@ theorem basicOpen_awayToSection_mk (hf : f ∈ 𝒜 d) (hd : 0 < d) (n : ℕ) (a
       fromSpec_preimage_basicOpen_mul 𝒜 hf hd n a ha hg he]
   have himage : ∀ V ≤ Proj.basicOpen 𝒜 f,
       (Proj.isAffineOpen_basicOpen 𝒜 f hf hd).fromSpec ''ᵁ
-        ((Proj.isAffineOpen_basicOpen 𝒜 f hf hd).fromSpec ⁻¹ᵁ V) = V := fun V hV => by
+        ((Proj.isAffineOpen_basicOpen 𝒜 f hf hd).fromSpec ⁻¹ᵁ V) = V := fun V hV ↦ by
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf, hrange]
     exact inf_eq_right.mpr hV
   rw [← himage _ (Scheme.basicOpen_le _ _), hpre, himage _ hfg, Proj.basicOpen_mul, inf_comm]
 
 end DCAG.ProjChartBasicOpen
-
-end

@@ -2,46 +2,71 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedPerfectPseudoCoherentTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Perfect.SiteEquivalenceTransport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartSchemeModuleComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedDuality.ChartModel
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtalePseudoCoherentSpellings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtalePerfectForward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtalePseudoCoherentDescent
-public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSitePerfectnessFromTheSpace
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparisonConverse
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelFinitePresentation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DefiningIdealSheafKernel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedSmallEtaleSite
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtalePseudoCoherentDescent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtalePerfectForward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBoundedBelow
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeBiduality
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionUpperShriekDualizing
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackLocality
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDual
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualLeftDual
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSitePerfectnessFromTheSpace
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparison
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorOfToposHom
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BraidingNatIso
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorMonoidalClosed
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.Monoidal.DerivedRestrictionMonoidal
+public import Preliminaries.CohomologyOnSites.Perfect.SiteEquivalenceTransport
+public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.CoherentModules
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.CohomologyBoundedAbove
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowCoreflection
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackCoherence
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkBaseChange
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkTensorSheafifyLocallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.TensorFiniteness
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatExactPairing
+public import Preliminaries.SheavesOfModules.LeftDualOnSpace
+public import Preliminaries.SheavesOfModules.OnSpace
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PushforwardStructureSheaf
+public import Preliminaries.SitesAndSheaves.Category.ModuleCat.Sheaf.StalkInverseImageModules
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleFinitePresentation
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleRestrictModuleVanishing
+public import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
+public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# Perfectness and pseudo-coherence on a represented algebraic space and on its scheme
+# Perfect and pseudo-coherent complexes on a scheme and on the algebraic space it represents
 
-Let `U` be an object of the big fppf site over `S` with underlying scheme `T`, and let
-`h_U = yoneda.obj U` be the algebraic space it represents.  The small étale site of `h_U` and the
-small étale site of `T` are equivalent, with structure sheaves matching on the nose
-(`AlgebraicGeometry.Space.representedSmallEtaleEquivalence`,
-`AlgebraicGeometry.Space.representedModuleEquivalence`). The two transports of modules along
-that equivalence preserve perfectness and `m`-pseudo-coherence, and the comparison `ε^*` from
-modules on `T` carries perfect objects to perfect objects and reflects `m`-pseudo-coherence.
+Let `T` be a scheme in the big fppf site over `S` and `h_T` the algebraic space it represents.  The
+equivalence of modules on the small étale sites of `T` and of `h_T` preserves perfect and
+`m`-pseudo-coherent objects.  The functor `ε^*` from `D(𝒪_T)` to the derived category of `h_T` takes
+perfect objects to perfect objects and reflects `m`-pseudo-coherence.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPerfect_representedModulePushforward`: a perfect object on the small
-  étale site of `T` is carried to a perfect object on the small étale site of `h_U`.
-* `AlgebraicGeometry.Space.isPseudoCoherentFrom_representedModuleRestriction`: an
-  `m`-pseudo-coherent object on the small étale site of `h_U` is carried to an
-  `m`-pseudo-coherent object on the small étale site of `T`.
-* `AlgebraicGeometry.Space.isPerfect_representedDerivedAssociatedModule`: `ε^*` of a perfect
-  object is perfect.
-* `AlgebraicGeometry.Space.isPseudoCoherentFrom_of_representedDerivedAssociatedModule`: if
-  `ε^*E₀` is `m`-pseudo-coherent then so is `E₀`.
+* `AlgebraicGeometry.Space.isPerfect_representedModulePushforward`
+* `AlgebraicGeometry.Space.isPseudoCoherentFrom_representedModuleRestriction`
+* `AlgebraicGeometry.Space.isPerfect_representedDerivedAssociatedModule`
+* `AlgebraicGeometry.Space.isPseudoCoherentFrom_of_representedDerivedAssociatedModule`
+
+## References
+
+* [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
+* [Stacks Project, Tag 08HF](https://stacks.math.columbia.edu/tag/08HF)
 -/
 
 @[expose] public noncomputable section
@@ -54,7 +79,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
-/-- The first coherence identity for the inverse equivalence of small étale sites. -/
+/-- The maps of structure sheaves over the inverse of the equivalence of small étale sites are
+compatible with its counit. -/
 theorem representedStructureMap_symm_counit_whiskerRight :
     Functor.whiskerRight (NatTrans.op (representedSmallEtaleEquivalence B S hS U).symm.counit)
         (ringStructureSheaf B S hS (yoneda.obj U)).obj =
@@ -64,7 +90,8 @@ theorem representedStructureMap_symm_counit_whiskerRight :
   ext : 2
   rfl
 
-/-- The second coherence identity for the inverse equivalence of small étale sites. -/
+/-- The maps of structure sheaves over the inverse of the equivalence of small étale sites are
+compatible with its unit. -/
 theorem representedStructureMap_symm_unit_whiskerRight :
     (representedStructureMapInverse B S hS U).hom ≫
         (representedSmallEtaleEquivalence B S hS U).symm.functor.op.whiskerLeft
@@ -77,27 +104,23 @@ theorem representedStructureMap_symm_unit_whiskerRight :
   ext : 2
   rfl
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
-/-- The transport of modules from the small étale site of `T` to that of `h_U` is right exact,
-being the functor of an equivalence. -/
+/-- The equivalence from modules on the small étale site of `T` to those on `h_T` is right exact. -/
 instance preservesFiniteColimits_representedModulePushforward :
     PreservesFiniteColimits (representedModulePushforward B S hS U) :=
   inferInstanceAs (PreservesFiniteColimits (representedModuleEquivalence.{u, u} B S hS U).functor)
 
-/-- The transport of modules from the small étale site of `h_U` to that of `T` is exact, being
-the inverse of an equivalence. -/
+/-- The equivalence from modules on `h_T` to those on the small étale site of `T` is left exact. -/
 instance preservesFiniteLimits_representedModuleRestriction :
     PreservesFiniteLimits (representedModuleRestriction B S hS U) :=
   inferInstanceAs (PreservesFiniteLimits (representedModuleEquivalence.{u, u} B S hS U).inverse)
 
-/-- The transport of modules from the small étale site of `h_U` to that of `T` is right exact,
-being the inverse of an equivalence. -/
+/-- The equivalence from modules on `h_T` to those on the small étale site of `T` is right exact. -/
 instance preservesFiniteColimits_representedModuleRestriction :
     PreservesFiniteColimits (representedModuleRestriction B S hS U) :=
   inferInstanceAs (PreservesFiniteColimits (representedModuleEquivalence.{u, u} B S hS U).inverse)
 
-/-- The inverse comparison of structure sheaves is invertible, being the identity. -/
+/-- The map of structure sheaves over the inverse of the equivalence of small étale sites is an
+isomorphism. -/
 instance isIso_representedStructureMapInverse :
     IsIso (representedStructureMapInverse B S hS U) := by
   rw [← ObjectProperty.isIso_hom_iff]
@@ -107,7 +130,8 @@ attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSit
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
 
-/-- **Perfectness is carried from the small étale site of `T` to that of `h_U`.** -/
+/-- The equivalence from modules on the small étale site of `T` to those on `h_T` takes perfect
+objects to perfect objects. -/
 theorem isPerfect_representedModulePushforward
     (P : DerivedCategory (SheafOfModules.{u} (_root_.AlgebraicGeometry.SmallEtale.structureSheaf
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj U) U.left.property)))
@@ -127,7 +151,8 @@ theorem isPerfect_representedModulePushforward
     (representedStructureMap_symm_unit_whiskerRight B S hS U)
     (hψ := isIso_representedStructureMap B S hS U) P hP
 
-/-- **`m`-pseudo-coherence is carried from the small étale site of `h_U` to that of `T`.** -/
+/-- The equivalence from modules on `h_T` to those on the small étale site of `T` takes
+`m`-pseudo-coherent objects to `m`-pseudo-coherent objects. -/
 theorem isPseudoCoherentFrom_representedModuleRestriction
     (E : DerivedCategory (Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)))
     (m : ℤ)
@@ -150,25 +175,24 @@ theorem isPseudoCoherentFrom_representedModuleRestriction
 
 attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
 
-/-- The functor of the equivalence of module categories of the two small étale sites is
-additive: it is `AlgebraicGeometry.Space.representedModulePushforward`. -/
+/-- The functor of the equivalence of modules on the two small étale sites is additive. -/
 local instance additive_representedModuleEquivalence_functor :
     (representedModuleEquivalence.{u, u} B S hS U).functor.Additive :=
   inferInstanceAs (representedModulePushforward B S hS U).Additive
 
 /-! ### Pseudo-coherence on the Zariski site of a scheme -/
 
-/-- Pseudo-coherence on the small Zariski ringed site of a scheme is ringed-space
-pseudo-coherence. -/
+/-- An object of `D(𝒪_X)` that is `m`-pseudo-coherent on the small Zariski site of a scheme `X` is
+`m`-pseudo-coherent on the ringed space `X`. -/
 theorem isPseudoCoherentFrom_toRingedSpace_of_zariskiRingedSite (X : Scheme.{u})
     (E : DerivedCategory.{u + 1} X.Modules) (m : ℤ)
     (h : X.zariskiRingedSite.IsPseudoCoherentFrom E m) :
     RingedSpace.IsPseudoCoherentFrom (X := X.toRingedSpace) E m :=
-  RingedSpace.PseudoCoherence.isPseudoCoherentFrom_of_ringedSite X.toRingedSpace E m h
+  (AlgebraicGeometry.RingedSpace.isPseudoCoherentFrom_ringedSite_iff X.toRingedSpace E m).1 h
 
 /-! ### The comparison `ε^*` and the three properties -/
 
-/-- **`ε^*` of a perfect object is perfect.** -/
+/-- If an object `P₀` of `D(𝒪_T)` is perfect, then so is `ε^*P₀`. -/
 theorem isPerfect_representedDerivedAssociatedModule
     (P₀ : DerivedCategory.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).Modules)
     (hP₀ : DCAG.Cohomology.PerfectComplexes.IsPerfect
@@ -177,16 +201,15 @@ theorem isPerfect_representedDerivedAssociatedModule
       ((representedDerivedAssociatedModule B S hS U).obj P₀) := by
   have h₁ := DCAG.Cohomology.PerfectComplexes.isPerfect_ringedSite_of_isPerfect
     ((BigFppfOver.toScheme B S hS).obj U).toRingedSpace P₀ hP₀
-  have h₂ := SmallEtale.perfectToAssociatedModule_of_slice_exact (associatedBigEtaleSite B)
+  have h₂ := SmallEtale.isPerfectSmallEtale_of_isPerfectZariski (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj U) U.left.property P₀ h₁
   obtain ⟨K, hK, ⟨e⟩⟩ := isPerfect_representedModulePushforward B S hS U _ h₂
-  exact ⟨K, hK, ⟨e ≪≫ (DCAG.DerivedGlueing.mapDerivedCategoryCompIso
+  exact ⟨K, hK, ⟨e ≪≫ (DCAG.DerivedFunctor.mapDerivedCategoryCompIso
     (SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property)
     (representedModulePushforward B S hS U)).app P₀⟩⟩
 
-/-- **Pseudo-coherence descends along `ε^*`**: if `ε^*E₀` is `m`-pseudo-coherent then so is
-`E₀`. -/
+/-- If `ε^*E₀` is `m`-pseudo-coherent for an object `E₀` of `D(𝒪_T)`, then so is `E₀`. -/
 theorem isPseudoCoherentFrom_of_representedDerivedAssociatedModule
     (E₀ : DerivedCategory.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).Modules) (m : ℤ)
     (h : (smallEtaleRingedSite B S hS (yoneda.obj U)
@@ -200,18 +223,17 @@ theorem isPseudoCoherentFrom_of_representedDerivedAssociatedModule
       (SmallEtale.associatedModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).mapDerivedCategory.obj E₀ :=
     (representedModuleRestriction B S hS U).mapDerivedCategory.mapIso
-      ((DCAG.DerivedGlueing.mapDerivedCategoryCompIso
+      ((DCAG.DerivedFunctor.mapDerivedCategoryCompIso
         (SmallEtale.associatedModule (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj U) U.left.property)
         (representedModulePushforward B S hS U)).app E₀).symm ≪≫
-    ((DCAG.DerivedQCoh.Equivalence.mapDerivedCategory
+    ((CategoryTheory.Equivalence.mapDerivedCategory
       (representedModuleEquivalence.{u, u} B S hS U)).unitIso.app _).symm
   have h₂ : SmallEtale.IsPseudoCoherentFromSmallEtale (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property E₀ m := ⟨K, hK, ⟨f.trans e⟩⟩
   exact isPseudoCoherentFrom_toRingedSpace_of_zariskiRingedSite _ E₀ m
-    (SmallEtale.associatedModuleToPseudoCoherent (associatedBigEtaleSite B)
+    (SmallEtale.isPseudoCoherentFromZariski_of_isPseudoCoherentFromSmallEtale
+      (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property E₀ m h₂)
 
 end AlgebraicGeometry.Space
-
-end

@@ -5,7 +5,24 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Defs
+public import Preliminaries.CohomologyOnSites.DerivedTensor.Braiding
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.Pushout.Affine
+public import SchemeTheory.MoreOnMorphisms.Pushout.SchemePushout
 
 /-!
 # Characterizing lemmas for the internal Homs
@@ -56,6 +73,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem tensorSheafHomAdj_eq {X : AlgebraicSpaces B S hS} (P : D B S hS X) :
     tensorSheafHomAdj P = smallEtaleDerivedTensorSheafHomAdjunction B S hS X P :=
   rfl
+
+/-- The symmetry of `⊗^L` is AxiomMath's `DerivedTensorProduct.braiding`. -/
+theorem tensorBraiding_hom_app_app (X : AlgebraicSpaces B S hS) (E F : D B S hS X) :
+    ((tensorBraiding X).hom.app E).app F =
+      ((smallEtaleDerivedTensorProduct B S hS X).braiding E F).hom :=
+  rfl
+
+/-- The symmetry of `⊗^L` is its own inverse. -/
+theorem tensorBraiding_inv_app_app (X : AlgebraicSpaces B S hS) (K A : D B S hS X) :
+    ((tensorBraiding X).inv.app K).app A =
+      ((smallEtaleDerivedTensorProduct B S hS X).braiding A K).hom := by
+  let R := (smallEtaleRingedSite B S hS X.1 X.2).O
+  have h := @SymmetricCategory.braiding_swap_eq_inv_braiding _ _
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal R)
+    (DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric R) K A
+  exact (Category.assoc _ _ _).trans (congrArg (fun t ↦
+    (((smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso.app A).app K).inv ≫ t ≫
+      (((smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso.app K).app A).hom) h.symm)
 
 /-- The components of the symmetry on `D_qc(X)` are those of the symmetry on `D(X)`. -/
 theorem braidQc_hom_app_hom {X : AlgebraicSpaces B S hS} (M P : (Dqc X).FullSubcategory) :

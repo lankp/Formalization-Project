@@ -2,37 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UliftForPresentationSmallSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import Mathlib.Algebra.Module.Shrink
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
+public import Preliminaries.CommutativeAlgebra.QuasiFinite.Descent
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.ModulesOnSites.Presheaf.Tensor
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSiteOfPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.MoreOnAlgebra.Etale.Height
+public import Preliminaries.MoreOnAlgebra.FaithfullyFlatDescent
+public import Preliminaries.SetTheory.EssentiallySmallSchemes
+public import Preliminaries.Topology.Separation.IsolatedPoint
 public import SchemeTheory.Descent.SectionUniverseLiftColimits
 
 /-!
-# Sheaves of modules with small sections are universe lifts
-
-Let `R` be a sheaf of rings on a site and `S` a sheaf of `R`-modules whose sections lie in a
-universe `max t m`. If every module of sections of `S` is `m`-small, then `S` is, up to
-isomorphism, the universe lift `SheafOfModules.uliftForPresentation` of a sheaf of modules with
-sections in `Type m`: shrink every module of sections to `Type m` and transport the restriction
-maps. In particular a subobject of a universe lift is again a universe lift.
-
-## Main definitions
-
-* `SheafOfModules.shrinkSections`: for a sheaf of modules with `m`-small sections, the sheaf of
-  modules with sections in `Type m` obtained by shrinking them.
-* `SheafOfModules.uliftForPresentationShrinkSectionsIso`: its universe lift is the original
-  sheaf of modules.
-
-## Main results
-
-* `SheafOfModules.small_sections_of_mono`: a sheaf of modules with a monomorphism into a
-  universe lift has small sections.
-* `SheafOfModules.exists_iso_uliftForPresentationMap_of_mono`: **a monomorphism into the
-  universe lift of a sheaf of modules is the universe lift of a monomorphism.**
+# Sheaves of modules with small sections
 -/
 
 @[expose] public noncomputable section
@@ -49,23 +42,22 @@ section Shrink
 
 variable (S : SheafOfModules.{max t m} R) [hS : ∀ X, Small.{m} (S.val.obj X)]
 
-/-- The sections of `S` over `X`, shrunk to `Type m`, as a linear equivalence. -/
+/-- The sections of `S` over `X` in the smaller universe. -/
 abbrev shrinkSectionsEquiv (X : Cᵒᵖ) : Shrink.{m} (S.val.obj X) ≃ₗ[R.obj.obj X] S.val.obj X :=
   Shrink.linearEquiv (R.obj.obj X) (S.val.obj X)
 
-/-- The restriction maps of `S`, read on the shrunk sections. -/
+/-- The restrictions of `S` on the sections in the smaller universe. -/
 def shrinkSectionsRestrict {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     Shrink.{m} (S.val.obj X) →ₛₗ[(R.obj.map f).hom] Shrink.{m} (S.val.obj Y) :=
   ((shrinkSectionsEquiv S Y).symm.toLinearMap.comp (S.val.restrictₛₗ f)).comp
     (shrinkSectionsEquiv S X).toLinearMap
 
-/-- `SheafOfModules.shrinkSectionsRestrict` is the restriction map of `S`, conjugated by the
-shrinking equivalences. -/
+/-- `shrinkSectionsRestrict` is the restriction of `S`. -/
 lemma shrinkSectionsRestrict_apply {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : Shrink.{m} (S.val.obj X)) :
     shrinkSectionsRestrict S f x =
       (shrinkSectionsEquiv S Y).symm (S.val.restrictₛₗ f (shrinkSectionsEquiv S X x)) := rfl
 
-/-- The presheaf of modules of the shrunk sections of `S`. -/
+/-- The presheaf of modules `X ↦ S(X)` in the smaller universe. -/
 def shrinkSectionsPresheaf : PresheafOfModules.{m} R.obj where
   obj X := ModuleCat.of (R.obj.obj X) (Shrink.{m} (S.val.obj X))
   map {X Y} f := ModuleCat.ofHom
@@ -77,16 +69,16 @@ def shrinkSectionsPresheaf : PresheafOfModules.{m} R.obj where
   map_id X := by
     ext x
     change shrinkSectionsRestrict S (𝟙 X) x = x
-    rw [shrinkSectionsRestrict_apply, S.val.restrictₛₗ_id]
+    rw [shrinkSectionsRestrict_apply, S.val.restrictₛₗ_id_apply]
     exact (shrinkSectionsEquiv S X).symm_apply_apply x
   map_comp f g := by
     ext x
     change shrinkSectionsRestrict S (f ≫ g) x =
       shrinkSectionsRestrict S g (shrinkSectionsRestrict S f x)
     simp only [shrinkSectionsRestrict_apply, LinearEquiv.apply_symm_apply,
-      S.val.restrictₛₗ_comp]
+      S.val.restrictₛₗ_comp_apply]
 
-/-- The universe lift of the shrunk sections of `S` is `S`, as presheaves of modules. -/
+/-- Raising the universe of `shrinkSectionsPresheaf S` gives `S`. -/
 def uliftShrinkSectionsPresheafIso :
     (shrinkSectionsPresheaf S).uliftSections.{t} ≅ S.val :=
   PresheafOfModules.isoMk
@@ -99,24 +91,22 @@ def uliftShrinkSectionsPresheafIso :
           (ULift.down (x : ULift.{t} (Shrink.{m} (S.val.obj X)))))
       rw [shrinkSectionsRestrict_apply, LinearEquiv.apply_symm_apply])
 
-/-- **The sheaf of modules of the shrunk sections** of a sheaf of modules whose sections are
-small: its sections over `X` are `Shrink (S(X))`. -/
+/-- The sheaf of modules `X ↦ S(X)` in the smaller universe. -/
 def shrinkSections : SheafOfModules.{m} R where
   val := shrinkSectionsPresheaf S
   isSheaf := Presheaf.isSheaf_of_isSheaf_comp J _ AddCommGrpCat.uliftFunctor.{t}
     ((Presheaf.isSheaf_of_iso_iff
       ((PresheafOfModules.toPresheaf R.obj).mapIso (uliftShrinkSectionsPresheafIso S))).2 S.isSheaf)
 
-/-- **A sheaf of modules with small sections is the universe lift of its shrunk sections.** -/
+/-- Raising the universe of `shrinkSections S` gives `S`. -/
 def uliftForPresentationShrinkSectionsIso :
     uliftForPresentation.{u, v, r, m, t} (shrinkSections S) ≅ S :=
   (fullyFaithfulForget R).preimageIso (uliftShrinkSectionsPresheafIso S)
 
 end Shrink
 
-/-- A sheaf of modules with a monomorphism into the universe lift of a sheaf of modules with
-sections in `Type m` has `m`-small sections: a monomorphism of sheaves of modules is injective on
-sections. -/
+/-- If `S` embeds into a sheaf of modules with sections in `Type m`, then its sections are
+`m`-small. -/
 theorem small_sections_of_mono {Y : SheafOfModules.{m} R} {S : SheafOfModules.{max t m} R}
     (i : S ⟶ uliftForPresentation.{u, v, r, m, t} Y) [Mono i] (X : Cᵒᵖ) :
     Small.{m} (S.val.obj X) := by
@@ -124,8 +114,8 @@ theorem small_sections_of_mono {Y : SheafOfModules.{m} R} {S : SheafOfModules.{m
   intro x y h
   exact PresheafOfModules.injective_of_mono ((forget R).map i) X (ULift.ext h)
 
-/-- **A monomorphism into the universe lift of a sheaf of modules is the universe lift of a
-monomorphism**, up to isomorphism of its source. -/
+/-- A monomorphism `S ⟶ Y`, where `Y` has sections in `Type m`, comes from a monomorphism `S' ⟶ Y`
+of sheaves of modules with sections in `Type m`. -/
 theorem exists_iso_uliftForPresentationMap_of_mono {Y : SheafOfModules.{m} R}
     {S : SheafOfModules.{max t m} R} (i : S ⟶ uliftForPresentation.{u, v, r, m, t} Y) [Mono i] :
     ∃ (S' : SheafOfModules.{m} R) (i' : S' ⟶ Y) (_ : Mono i')
@@ -141,5 +131,3 @@ theorem exists_iso_uliftForPresentationMap_of_mono {Y : SheafOfModules.{m} R}
   infer_instance
 
 end SheafOfModules
-
-end

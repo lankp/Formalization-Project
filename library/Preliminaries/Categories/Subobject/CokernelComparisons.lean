@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Subobject/CokernelComparisons.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Tactic.Ring
+public import Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.Tower
 public import Mathlib.CategoryTheory.Abelian.Basic
 public import Mathlib.CategoryTheory.Subobject.Limits
 public import Preliminaries.HomologicalAlgebra.Subobject.Lattice
@@ -15,7 +17,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.CategoryTheory.Abelian.Refinements
 public import Mathlib.CategoryTheory.Subobject.FactorThru
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Categories.Subobject.Butterfly
+public import Preliminaries.Categories.Subobject.Quotient
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.InducedFiltration
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.PageComplex
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.StablePage
@@ -27,36 +29,25 @@ public import Mathlib.CategoryTheory.DifferentialObject
 public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
-# Comparisons between quotients of subobjects
+# Isomorphisms between quotients of subobjects
 
-Several identifications of quotients `N/W` of subobjects of an object of an abelian category.
-
-The first is the modular-lattice comparison: for subobjects `V`, `W`, `B` of `X` with `B ≤ V`, the
-inclusion `V ⟶ V ⊔ W` induces
-```
-V/((V ⊓ W) ⊔ B) ≅ (V ⊔ W)/(B ⊔ W).
-```
-
-The remaining ones transport such a quotient along an isomorphism of the ambient object, and
-identify the cokernel of `Subobject.ofLE` between two image subobjects with the cokernel of the
-comparison `image.preComp` of images.
+Let `V`, `W` and `B` be subobjects of an object of an abelian category with `B ≤ V`. The inclusion
+of `V` into `V ⊔ W` induces an isomorphism `V/((V ⊓ W) ⊔ B) ≅ (V ⊔ W)/(B ⊔ W)`. An isomorphism of
+the ambient object induces isomorphisms between the quotients of subobjects.
 
 ## Main definitions
 
-* `CategoryTheory.Subobject.underlyingMapIso`: the underlying object of a subobject is unchanged by
-  transporting it along an isomorphism of the ambient object.
-* `CategoryTheory.Subobject.cokernelMapIso`: the induced identification of a quotient `N/W` with
-  its transport.
+* `CategoryTheory.Subobject.underlyingMapIso`: the isomorphism between a subobject and its image
+  under an isomorphism
+* `CategoryTheory.Subobject.cokernelMapIso`: the induced isomorphism of quotients
 * `CategoryTheory.Subobject.cokernelImagePreCompIso`: the cokernel of `image.preComp g f` as a
-  quotient of image subobjects.
+  quotient of images
 
 ## Main results
 
-* `CategoryTheory.Subobject.nonempty_cokernelOfLE_inf_sup_iso`: the modular-lattice comparison
-  `V/((V ⊓ W) ⊔ B) ≅ (V ⊔ W)/(B ⊔ W)`.
-* `CategoryTheory.Subobject.map_imageSubobject`: the transport of an image subobject along an
-  isomorphism is the image subobject of the composite.
--/
+* `CategoryTheory.Subobject.nonempty_cokernelOfLE_inf_sup_iso`: `V/((V ⊓ W) ⊔ B) ≅ (V ⊔ W)/(B ⊔ W)`
+* `CategoryTheory.Subobject.map_imageSubobject`: the image of an image under an isomorphism is the
+  image of the composite -/
 
 @[expose] public noncomputable section
 
@@ -64,8 +55,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory.Subobject
 
-/-- **The modular comparison of quotients of subobjects.** For subobjects `V`, `W`, `B` of `X` with
-`B ≤ V`, the inclusion of `V` into `V ⊔ W` identifies `V/((V ⊓ W) ⊔ B)` with `(V ⊔ W)/(B ⊔ W)`. -/
+/-- For subobjects `V`, `W` and `B` with `B ≤ V` there is an isomorphism
+`V/((V ⊓ W) ⊔ B) ≅ (V ⊔ W)/(B ⊔ W)` induced by the inclusion of `V`. -/
 lemma nonempty_cokernelOfLE_inf_sup_iso {A : Type*} [Category* A] [Abelian A]
     {X : A} (V W B : Subobject X) (hB : B ≤ V) :
     Nonempty (cokernel (Subobject.ofLE ((V ⊓ W) ⊔ B) V (_root_.sup_le _root_.inf_le_left hB)) ≅

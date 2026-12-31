@@ -3,6 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 import TopicsForDerivedCategoriesInGeometry.Duality.Gorenstein
 
 /-!
@@ -38,8 +47,6 @@ open DCAG.Duality (ftsHomToBase)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Non-vacuity of [GL26b, Lemma 4.3]** (`lem:Gorenstein_morphism_iff_invertible`): over an affine
 locally Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of
@@ -48,7 +55,7 @@ identity is Gorenstein. -/
 theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj_nonVacuity (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) [IsAffine S]
     [IsLocallyNoetherian S] :
-    ∃ (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+    ∃ (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))),
       IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom ∧

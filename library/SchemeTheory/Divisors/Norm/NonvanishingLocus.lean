@@ -2,57 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Norm/NonvanishingLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Preliminaries.CommutativeAlgebra.Norm.NonvanishingFibre
 public import SchemeTheory.MorphismsOfSchemes.Affine.FiberMaximalSpectrum
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
 
 /-!
-# Where the norm of a function along a finite projective morphism vanishes
-
-Let `π : R ⟶ X` be a morphism of schemes, let `U` be an affine open of `X` whose preimage is
-affine, and suppose `Γ(R, π⁻¹U)` is finite projective over `Γ(X, U)`. For a function `a` on
-`π⁻¹U` the nonvanishing locus of its norm is the set of points of `U` over which `a` vanishes
-nowhere: a point `v` of `U` lies in `X.basicOpen (projectiveNorm a)` exactly when every point of
-`R` above `v` lies in `R.basicOpen a`.
+# The vanishing of a norm
 
 ## Main results
 
-* `AlgebraicGeometry.mem_basicOpen_projectiveNorm_iff` is the statement above.
-* `AlgebraicGeometry.finite_projective_app_of_isFiniteLocallyFree` supplies its finiteness and
-  projectivity hypotheses for a finite locally free morphism.
+* `AlgebraicGeometry.mem_basicOpen_projectiveNorm_iff`: let `U` be an affine open with affine
+  preimage under `π`, over which the functions upstairs form a finite projective module. The norm
+  of a function `a` is nonzero at `v ∈ U` if and only if `a` is nonzero at each point over `v`.
+* `AlgebraicGeometry.finite_projective_app_of_isFiniteLocallyFree`: a finite locally free morphism
+  satisfies the hypothesis.
 * `AlgebraicGeometry.IsAffineOpen.mem_basicOpen_iff_notMem_primeIdealOf`,
   `AlgebraicGeometry.IsAffineOpen.primeIdealOf_fromSpec`,
-  `AlgebraicGeometry.IsAffineOpen.fromSpec_mem` and
-  `AlgebraicGeometry.comap_primeIdealOf_app` are the dictionary between the points of an affine
-  open and the primes of its ring of sections which the translation runs on.
-
-## Implementation notes
-
-The ring-theoretic content is `Algebra.projectiveNorm_mem_iff_exists_comap_eq`; everything here
-is the translation of that statement from primes to points. The translation is carried by
-`AlgebraicGeometry.IsAffineOpen.primeIdealOf`, which is a bijection onto the prime spectrum of
-the ring of sections — `AlgebraicGeometry.IsAffineOpen.fromSpec` is its inverse — and whose
-compatibility with a morphism is Mathlib's
-`AlgebraicGeometry.IsAffineOpen.comap_primeIdealOf_appLE`.
-
-The open on the source is `π ⁻¹ᵁ U` rather than an arbitrary open over `U`, because the
-statement quantifies over *all* points of `R` above `v`, and those are exactly the points of
-`π ⁻¹ᵁ U` above `v`.
-
-The finiteness and projectivity of `Γ(R, π⁻¹U)` over `Γ(X, U)` are hypotheses rather than
-instances, because the algebra structure is the one induced by `π` and has to be introduced by a
-`letI`.
-
-`AlgebraicGeometry.finite_projective_app_of_isFiniteLocallyFree` is the affine-open form of a
-statement that `library/SchemeTheory/GroupoidSchemes/Stabilizer/AffineNorm.lean` carries as a
-private lemma over `⊤`; it is derived here from Tag 02KB, which turns finite local freeness into
-finiteness, flatness and local finite presentation, each of which is a statement about the maps
-of sections on affine opens.
+  `AlgebraicGeometry.comap_primeIdealOf_app`: points of an affine open and primes of its ring of
+  sections.
 
 ## References
 
@@ -73,10 +44,10 @@ namespace AlgebraicGeometry
 /-- A function on an affine open is nonvanishing at a point of it exactly when it avoids the
 prime of the ring of sections corresponding to that point. -/
 theorem IsAffineOpen.mem_basicOpen_iff_notMem_primeIdealOf {X : Scheme.{u}} {U : X.Opens}
-    (hU : IsAffineOpen U) (r : Γ(X, U)) {x : X} (hx : x ∈ U) :
-    x ∈ X.basicOpen r ↔ r ∉ (hU.primeIdealOf ⟨x, hx⟩).asIdeal := by
+    (hU : IsAffineOpen U) (r : Γ(X, U)) (x : U) :
+    (x : X) ∈ X.basicOpen r ↔ r ∉ (hU.primeIdealOf x).asIdeal := by
   rw [← PrimeSpectrum.mem_basicOpen, ← hU.fromSpec_preimage_basicOpen]
-  change _ ↔ hU.fromSpec (hU.primeIdealOf ⟨x, hx⟩) ∈ X.basicOpen r
+  change _ ↔ hU.fromSpec (hU.primeIdealOf x) ∈ X.basicOpen r
   rw [hU.fromSpec_primeIdealOf]
 
 /-- Every prime of the ring of sections of an affine open is the prime of a point of it. -/
@@ -110,11 +81,11 @@ private theorem mem_basicOpen_iff_forall_of_comap {R X : Scheme.{u}} (π : R ⟶
       PrimeSpectrum.comap (π.app U).hom q = p ∧ a ∈ q.asIdeal)
     {v : X} (hv : v ∈ U) :
     v ∈ X.basicOpen N ↔ ∀ p : R, π.base p = v → p ∈ R.basicOpen a := by
-  rw [hU.mem_basicOpen_iff_notMem_primeIdealOf N hv, hN (hU.primeIdealOf ⟨v, hv⟩)]
+  rw [hU.mem_basicOpen_iff_notMem_primeIdealOf N ⟨v, hv⟩, hN (hU.primeIdealOf ⟨v, hv⟩)]
   constructor
   · intro hno p hp
     have hpU : p ∈ π ⁻¹ᵁ U := by rwa [Scheme.Hom.mem_preimage, hp]
-    rw [hP.mem_basicOpen_iff_notMem_primeIdealOf a hpU]
+    rw [hP.mem_basicOpen_iff_notMem_primeIdealOf a ⟨p, hpU⟩]
     intro hmem
     refine hno ⟨hP.primeIdealOf ⟨p, hpU⟩, ?_, hmem⟩
     rw [comap_primeIdealOf_app π hU hP hpU]
@@ -126,12 +97,12 @@ private theorem mem_basicOpen_iff_forall_of_comap {R X : Scheme.{u}} (π : R ⟶
       have h := comap_primeIdealOf_app π hU hP hqm
       rw [hqeq] at h
       exact congrArg Subtype.val (hU.primeIdealOf_injective (h.symm.trans hq))
-    exact (hP.mem_basicOpen_iff_notMem_primeIdealOf a hqm).mp (hall _ hvq) (by rwa [hqeq])
+    exact (hP.mem_basicOpen_iff_notMem_primeIdealOf a ⟨_, hqm⟩).mp (hall _ hvq) (by rwa [hqeq])
 
-/-- **The nonvanishing locus of a norm.** Let `π : R ⟶ X` be a morphism of schemes and let `U` be
-an affine open of `X` with affine preimage, making `Γ(R, π⁻¹U)` a finite projective
-`Γ(X, U)`-module, and let `a` be a function on `π⁻¹U`. A point of `U` lies in the basic open of
-the norm of `a` exactly when `a` is nonvanishing at every point of `R` above it. -/
+/-- Let `π : R ⟶ X` be a morphism of schemes and let `U` be an affine open of `X` with affine
+preimage, making `Γ(R, π⁻¹U)` a finite projective `Γ(X, U)`-module, and let `a` be a function on
+`π⁻¹U`. A point of `U` lies in the basic open of the norm of `a` exactly when `a` is nonvanishing at
+every point of `R` above it. -/
 theorem mem_basicOpen_projectiveNorm_iff {R X : Scheme.{u}} (π : R ⟶ X) {U : X.Opens}
     (hU : IsAffineOpen U) (hP : IsAffineOpen (π ⁻¹ᵁ U))
     (hfin : letI : Algebra Γ(X, U) Γ(R, π ⁻¹ᵁ U) := (π.app U).hom.toAlgebra;
@@ -152,9 +123,8 @@ theorem mem_basicOpen_projectiveNorm_iff {R X : Scheme.{u}} (π : R ⟶ X) {U : 
 
 /-! ### Finite projectivity of the sections of a finite locally free morphism -/
 
-/-- **The sections of a finite locally free morphism over an affine open.** For a finite locally
-free `f : X ⟶ Y` and an affine open `U` of `Y`, the ring `Γ(X, f⁻¹U)` is a finite projective
-module over `Γ(Y, U)`. -/
+/-- For a finite locally free `f : X ⟶ Y` and an affine open `U` of `Y`, the ring `Γ(X, f⁻¹U)` is a
+finite projective module over `Γ(Y, U)`. -/
 theorem finite_projective_app_of_isFiniteLocallyFree {X Y : Scheme.{u}} (f : X ⟶ Y)
     [DCAG.Morphisms.IsFiniteLocallyFree f] {U : Y.Opens} (hU : IsAffineOpen U) :
     letI : Algebra Γ(Y, U) Γ(X, f ⁻¹ᵁ U) := (f.app U).hom.toAlgebra

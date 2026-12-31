@@ -6,20 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.DeRham.PolynomialQuasiIso
-public import Preliminaries.CommutativeAlgebra.ExteriorPower.BaseChange
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
-public import Preliminaries.CommutativeAlgebra.ExteriorPower.Wedge
-public import Preliminaries.CommutativeAlgebra.SymmetricPower.Presentation
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.MonoidAlgebra.Grading
-public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.RingTheory.Derivation.Basic
-public import Mathlib.RingTheory.Kaehler.Basic
-public import Mathlib.Algebra.MonoidAlgebra.Module
-public import Mathlib.Algebra.Polynomial.Laurent
-public import Preliminaries.CommutativeAlgebra.ExteriorPower.Koszul
 public import Preliminaries.CommutativeAlgebra.DeRham.WeightComparison
 public import Preliminaries.CommutativeAlgebra.DeRham.LogPolesComplex
 

@@ -2,72 +2,112 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafDescent/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.InvertibleLocallyFree.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
 # The inverse of a locally trivial sheaf of modules
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)`. A sheaf of `O`-modules which is
-finite locally free of rank one is invertible, that is, tensoring by it is an auto-equivalence
-of the category of `O`-modules. The inverse is the sheafification of the dual presheaf of
-modules: the evaluation morphism is a *local* isomorphism, hence becomes an isomorphism after
-sheafification, since sheafification of presheaves of modules is the localization at the local
-isomorphisms.
-
 ## Main definitions
 
-* `DCAG.SheafDescent.DualSection`: a section over `U` of the dual of a presheaf of modules
-  `P`, namely a family of `O(W)`-linear forms on the sections of `P` over the objects `W`
-  lying over `U`, compatible with restriction.
-* `DCAG.SheafDescent.dual`: the dual presheaf of modules.
-* `DCAG.SheafDescent.ev`: the evaluation morphism `P ⊗ dual P ⟶ O`.
-* `DCAG.SheafDescent.Trivialization`: a *sectionwise* trivialization of `P` over `U`, that
-  is, a compatible family of `O(W)`-linear isomorphisms `P(W) ≅ O(W)` for `W` lying over `U`.
-* `DCAG.SheafDescent.tensorFun`: the sheafified tensor functor, written with the monoidal
-  structure of presheaves of modules over
-  `DCAG.ringPresheaf O`; it is isomorphic to the
-  sheaf tensor bifunctor (`DCAG.SheafDescent.tensorFunIso`), and even equal to it
-  (`DCAG.SheafDescent.tensorFun_eq`).
+* `DCAG.SheafDescent.DualSection`: a section over `U` of the dual of a presheaf of modules `P`: a
+  family of `O(W)`-linear forms on the sections of `P` over the objects `W` lying over `U`,
+  compatible with restriction.
+* `DCAG.SheafDescent.DualSection.restrict`: restriction of a dual section along a morphism of the
+  site.
+* `DCAG.SheafDescent.dual`: the dual of a presheaf of modules: over `U` its sections are the
+  `O`-linear forms on the sections of `P` over the objects lying over `U`.
+* `DCAG.SheafDescent.ev`: the evaluation morphism from `P` tensored with its dual to the monoidal
+  unit: a section is evaluated at the identity of the object over which it lives.
+* `DCAG.SheafDescent.Trivialization`: a sectionwise trivialization of `P` over `U`: `O(W)`-linear
+  isomorphisms from the sections of `P` to those of `O`, for every object `W` lying over `U`,
+  compatible with restriction.
+* `DCAG.SheafDescent.Trivialization.comp`: a trivialization over `U` induces one over any object
+  lying over `U`.
+* `DCAG.SheafDescent.Trivialization.dualSection`: the dual section of `P` over `U` determined by a
+  trivialization.
+* `DCAG.SheafDescent.Trivialization.basis`: the local basis element: the section of `P` over `U`
+  sent to `1` by the trivialization.
+* `DCAG.SheafDescent.Trivialization.basisAt`: the local basis element, restricted to an object lying
+  over `U`.
+* `DCAG.SheafDescent.Trivialization.evAppEquiv`: evaluation on sections over `U` is an isomorphism,
+  as soon as `P` is trivialized over `U`.
+* `DCAG.SheafDescent.Trivialization.ofIso`: a trivialization, read sectionwise, of the restriction
+  of a sheaf of modules to the slice category over an object, from an isomorphism with the
+  restricted structure sheaf.
+* `DCAG.SheafDescent.tensorFun`: the sheafified tensor functor, written with the monoidal structure
+  of presheaves of modules over `structureRingPresheaf O`, with a presheaf as the fixed tensor
+  factor.
+* `DCAG.SheafDescent.tensorFunIso`: tensoring by a sheaf of modules `A` is the sheafified tensor
+  functor of the underlying presheaf of `A`.
+* `DCAG.SheafDescent.sheafifyTensorLeftIso`: sheafifying the second factor does not change the
+  sheafification of a tensor product.
+* `DCAG.SheafDescent.sheafifyTensorRightIso`: sheafifying the first factor does not change the
+  sheafification of a tensor product.
+* `DCAG.SheafDescent.tensorLeftSheafifyUnit`: the sheafification unit, tensored on the left by `B`
+  and sheafified.
+* `DCAG.SheafDescent.tensorLeftSheafifyUnitIso`: tensoring on the left by `B` commutes with
+  sheafification, after sheafification.
+* `DCAG.SheafDescent.tensorRightSheafifyUnit`: the sheafification unit, tensored on the right and
+  sheafified.
+* `DCAG.SheafDescent.tensorRightSheafifyUnitIso`: replacing the tensoring object by its
+  sheafification does not change the sheafified tensor functor.
+* `DCAG.SheafDescent.tensorFunComp`: the composite of two sheafified tensor functors is the
+  sheafified tensor functor of the sheafified tensor product.
+* `DCAG.SheafDescent.tensorFunCompUnitIso`: two tensor functors compose to the identity as soon as
+  the sheafified tensor product of the two objects is the structure sheaf.
+* `DCAG.SheafDescent.tensorDualUnitIso`: the sheafified tensor product of `P` with its dual is the
+  structure sheaf, as soon as `P` is sectionwise trivial on a family covering the terminal object.
 
 ## Main results
 
-* `DCAG.SheafDescent.Trivialization.dualSection_spec`: over an object carrying a sectionwise
-  trivialization, every dual section is the canonical one scaled by its value on the local
-  basis element.
-* `DCAG.SheafDescent.Trivialization.evAppEquiv`: over an object carrying a sectionwise
-  trivialization, evaluation is an isomorphism of modules of sections.
-* `DCAG.SheafDescent.isIso_sheafify_map_ev`: if `P` is sectionwise trivial on a family of
-  objects covering the terminal object, then `ev` becomes an isomorphism after sheafification.
-* `DCAG.SheafDescent.tensorFunComp`: the composite of two sheafified tensor functors is the
-  sheafified tensor functor of the sheafified tensor product.
-* `DCAG.SheafDescent.isInvertible_of_trivialization`: a sheaf of modules which is
-  sectionwise trivial on a family of objects covering the terminal object is invertible, in
-  the sense of the library class `AlgebraicGeometry.SheafOfModules.IsInvertible`.
-* `DCAG.SheafDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one`: a sheaf of modules
-  which is finite locally free of rank one is invertible.
-
-## Implementation notes
-
-The sectionwise dual `U ↦ Hom_{O(U)}(P(U), O(U))` is not a presheaf, since restriction would
-need a map `P(V) → P(U)` for `V` over `U`. A `DualSection` over `U` therefore records a linear
-form over every object lying over `U`, and restriction is reindexing. The dual then lives in
-`Type (max u v w)`, so the module universe throughout is `max u v w`.
-
-The construction uses no descent of objects: the only passage from local to global is that a
-morphism of presheaves of modules which is sectionwise bijective on a covering family becomes
-an isomorphism after sheafification. That local isomorphisms are stable under tensoring
-(`DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerLeft` and
-`DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight`) gives the
-composition of sheafified tensor functors `tensorFunComp`.
-
-Everything is indexed by `structureRingPresheaf O` rather than by
-`(DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj`, and a sheaf of modules
-`L` enters through `L.val`.
+* `DCAG.SheafDescent.DualSection.ext_app`: two dual sections are equal if their linear forms agree
+  on every section.
+* `DCAG.SheafDescent.DualSection.zero_app`: the linear forms of the zero dual section vanish.
+* `DCAG.SheafDescent.DualSection.add_app`: the linear forms of a sum of dual sections are the sums
+  of the linear forms.
+* `DCAG.SheafDescent.DualSection.neg_app`: the linear forms of the negative of a dual section are
+  the negated linear forms.
+* `DCAG.SheafDescent.DualSection.smul_app`: the linear forms of `r • φ` are those of `φ` multiplied
+  by the restrictions of `r`.
+* `DCAG.SheafDescent.DualSection.restrict_app`: the restriction of `φ` along `f` evaluates over `g`
+  as `φ` evaluates over `g ≫ f.unop`.
+* `DCAG.SheafDescent.Trivialization.dualSection_app`: the linear forms of the dual section of a
+  trivialization are its isomorphisms.
+* `DCAG.SheafDescent.Trivialization.θ_basis`: the trivialization over `U` sends the local basis
+  element to `1`.
+* `DCAG.SheafDescent.Trivialization.θ_basisAt`: the trivialization over `W` sends the restricted
+  local basis element to `1`.
+* `DCAG.SheafDescent.Trivialization.naturality_basisAt`: the value of a dual section on the
+  restricted local basis element is the restriction of its value on the local basis element.
+* `DCAG.SheafDescent.Trivialization.eq_smul_basisAt`: every section of `P` over `W` is its image
+  under the trivialization times the restricted local basis element.
+* `DCAG.SheafDescent.Trivialization.dualSection_spec`: every dual section over `U` is the dual
+  section of the trivialization scaled by its value on the local basis element.
+* `DCAG.SheafDescent.Trivialization.evInv_ev_tmul`: on a pure tensor `m ⊗ₜ φ`, the section `(θ U (𝟙
+  U)).symm (φ.app U (𝟙 U) m) ⊗ₜ dualSection` equals `m ⊗ₜ φ`.
+* `DCAG.SheafDescent.Trivialization.bijective_ev_app`: evaluation on sections over `U` is bijective
+  when `P` is trivialized over `U`.
+* `DCAG.SheafDescent.isLocallySurjective_ev`: evaluation is locally surjective as soon as `P` is
+  trivialized on a family of objects covering the terminal object.
+* `DCAG.SheafDescent.isLocallyInjective_ev`: evaluation is locally injective as soon as `P` is
+  trivialized on a family of objects covering the terminal object.
+* `DCAG.SheafDescent.isIso_sheafify_map_ev`: evaluation becomes an isomorphism after sheafification,
+  as soon as `P` is trivialized on a family of objects covering the terminal object.
+* `DCAG.SheafDescent.isIso_tensorLeftSheafifyUnit_app`: each component of `tensorLeftSheafifyUnit`
+  is an isomorphism.
+* `DCAG.SheafDescent.isIso_tensorRightSheafifyUnit_app`: each component of `tensorRightSheafifyUnit`
+  is an isomorphism.
+* `DCAG.SheafDescent.isInvertible_of_trivialization`: a sheaf of modules that is sectionwise trivial
+  on a family of objects covering the terminal object is invertible.
+* `DCAG.SheafDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one`: a sheaf of modules that is
+  finite locally free of rank one is invertible.
 
 ## References
 
@@ -93,18 +133,16 @@ variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v w})
 theorem ringMap_comp_apply {W W' U : C} (h : W ⟶ U) (h' : W' ⟶ W)
     (r : (ringPresheaf O).obj (op U)) :
     (ringPresheaf O).map (h' ≫ h).op r =
-      (ringPresheaf O).map h'.op ((ringPresheaf O).map h.op r) := by
-  rw [op_comp, CategoryTheory.Functor.map_comp]
-  rfl
+      (ringPresheaf O).map h'.op ((ringPresheaf O).map h.op r) :=
+  ConcreteCategory.congr_hom ((ringPresheaf O).map_comp h.op h'.op) r
 
 /-- The restriction map of `O` along an identity is the identity. -/
 theorem ringMap_id_apply {U : C} (r : (ringPresheaf O).obj (op U)) :
-    (ringPresheaf O).map (𝟙 U).op r = r := by
-  rw [op_id, CategoryTheory.Functor.map_id]
-  rfl
+    (ringPresheaf O).map (𝟙 U).op r = r :=
+  ConcreteCategory.congr_hom ((ringPresheaf O).map_id (op U)) r
 
-/-- A section over `U` of the dual of a presheaf of modules `P`: a family of `O(W)`-linear
-forms on the sections of `P` over the objects `W` lying over `U`, compatible with restriction. -/
+/-- A section over `U` of the dual of a presheaf of modules `P`: a family of `O(W)`-linear forms on
+the sections of `P` over the objects `W` lying over `U`, compatible with restriction. -/
 @[ext]
 structure DualSection (U : Cᵒᵖ) where
   /-- The linear form attached to an object `W` lying over `U` by a map `h`. -/
@@ -247,8 +285,6 @@ noncomputable def dual : PresheafOfModules.{max u v w} (ringPresheaf O) where
   map_comp f g := ModuleCat.hom_ext (LinearMap.ext fun φ ↦ DualSection.ext_app fun W h m ↦
     congrArg (fun k ↦ φ.app W k m) (Category.assoc h g.unop f.unop).symm)
 
-set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
-set_option backward.isDefEq.respectTransparency false in
 /-- The evaluation morphism from `P` tensored with its dual to the monoidal unit: a section is
 evaluated at the identity of the object over which it lives. -/
 noncomputable def ev :
@@ -257,7 +293,7 @@ noncomputable def ev :
     (fun (m : P.obj U) (φ : DualSection O P U) ↦ φ.app U.unop (𝟙 U.unop) m)
     (fun m m' _ ↦ map_add _ m m') (fun a m _ ↦ map_smul _ a m) (fun _ _ _ ↦ rfl)
     (fun a m φ ↦ (DualSection.smul_app (O := O) (P := P) a φ U.unop (𝟙 U.unop) m).trans
-      (by rw [ringMap_id_apply]))
+      (congrArg (· • φ.app U.unop (𝟙 U.unop) m) (ringMap_id_apply O a)))
   naturality {U V} f := ModuleCat.MonoidalCategory.tensor_ext
       fun (m : P.obj U) (φ : DualSection O P U) ↦ by
     have h := φ.naturality (𝟙 U.unop) f.unop m
@@ -267,8 +303,8 @@ noncomputable def ev :
     rw [Category.id_comp]
     exact h
 
-/-- A sectionwise trivialization of `P` over `U`: `O(W)`-linear isomorphisms from the sections
-of `P` to those of `O`, for every object `W` lying over `U`, compatible with restriction. -/
+/-- A sectionwise trivialization of `P` over `U`: `O(W)`-linear isomorphisms from the sections of
+`P` to those of `O`, for every object `W` lying over `U`, compatible with restriction. -/
 structure Trivialization (U : C) where
   /-- The isomorphism on sections over an object `W` lying over `U` by a map `h`. -/
   θ (W : C) (h : W ⟶ U) :
@@ -312,22 +348,22 @@ noncomputable def basisAt {W : C} (h : W ⟶ U) : (P.obj (op W) : Type max u v w
 theorem θ_basisAt {W : C} (h : W ⟶ U) : t.θ W h (t.basisAt h) = 1 := by
   simpa [t.θ_basis, basisAt] using t.θ_naturality (𝟙 U) h t.basis
 
-/-- The value of a dual section on the restricted local basis element is the restriction of
-its value on the local basis element. -/
+/-- The value of a dual section on the restricted local basis element is the restriction of its
+value on the local basis element. -/
 theorem naturality_basisAt (φ : DualSection O P (op U)) {W : C} (h : W ⟶ U) :
     φ.app W h (t.basisAt h) =
       (ringPresheaf O).map h.op (φ.app U (𝟙 U) t.basis) := by
   simpa [basisAt] using φ.naturality (𝟙 U) h t.basis
 
-/-- Every section of `P` over `W` is its image under the trivialization times the restricted
-local basis element. -/
+/-- Every section of `P` over `W` is its image under the trivialization times the restricted local
+basis element. -/
 theorem eq_smul_basisAt {W : C} (h : W ⟶ U) (m : P.obj (op W)) :
     m = t.θ W h m • t.basisAt h := by
   apply (t.θ W h).injective
   rw [map_smul, t.θ_basisAt, smul_eq_mul, mul_one]
 
-/-- Every dual section over `U` is the dual section of the trivialization scaled by its value on
-the local basis element. -/
+/-- Every dual section over `U` is the dual section of the trivialization scaled by its value on the
+local basis element. -/
 theorem dualSection_spec (φ : DualSection O P (op U)) :
     φ = φ.app U (𝟙 U) t.basis • t.dualSection := by
   refine DualSection.ext_app fun W h m ↦ ?_
@@ -354,8 +390,6 @@ theorem evInv_ev_tmul (m : P.obj (op U)) (φ : DualSection O P (op U)) :
     map_smul (TensorProduct.mk _ _ _ m) _ t.dualSection
   rw [hsym, ← TensorProduct.smul_tmul', ← hmk, ← hφ]
 
-set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
-set_option backward.isDefEq.respectTransparency false in
 /-- Evaluation on sections over `U` is an isomorphism, as soon as `P` is trivialized over `U`. -/
 noncomputable def evAppEquiv :
     ((P ⊗ dual O P).obj (op U) : Type max u v w)
@@ -366,10 +400,7 @@ noncomputable def evAppEquiv :
       map_add' := fun r s ↦ by rw [map_add]; exact TensorProduct.add_tmul _ _ _
       map_smul' := fun a r ↦ by rw [map_smul]; rfl }
     (LinearMap.ext fun r ↦ by exact (t.θ U (𝟙 U)).apply_symm_apply r)
-    (LinearMap.ext fun x ↦ by
-      induction x using TensorProduct.inductionOn with
-      | tmul m φ => exact t.evInv_ev_tmul m φ
-      | add x y hx hy => rw [map_add, map_add, hx, hy])
+    (by exact TensorProduct.ext' fun m φ ↦ t.evInv_ev_tmul m φ)
 
 include t in
 /-- Evaluation on sections over `U` is bijective when `P` is trivialized over `U`. -/
@@ -382,8 +413,8 @@ section Local
 
 variable {J : GrothendieckTopology C} {I : Type*} {Y : I → C}
 
-/-- Evaluation is locally surjective as soon as `P` is trivialized on a family of objects
-covering the terminal object. -/
+/-- Evaluation is locally surjective as soon as `P` is trivialized on a family of objects covering
+the terminal object. -/
 theorem isLocallySurjective_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O P (Y i)) :
     Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf (ringPresheaf O)).map (ev O P)) where
@@ -392,8 +423,8 @@ theorem isLocallySurjective_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O
     rintro W g ⟨i, ⟨k⟩⟩
     exact ((t i).comp k).bijective_ev_app.surjective _
 
-/-- Evaluation is locally injective as soon as `P` is trivialized on a family of objects
-covering the terminal object. -/
+/-- Evaluation is locally injective as soon as `P` is trivialized on a family of objects covering
+the terminal object. -/
 theorem isLocallyInjective_ev (hY : J.CoversTop Y) (t : ∀ i, Trivialization O P (Y i)) :
     Presheaf.IsLocallyInjective J
       ((PresheafOfModules.toPresheaf (ringPresheaf O)).map (ev O P)) where
@@ -430,7 +461,7 @@ section Assembly
 
 attribute [local implicit_reducible] DCAG.SheafOfModules.TensorSheafification.structureSheaf
 
-open AlgebraicGeometry.SheafOfModules DCAG.InvertibleLocallyFree
+open AlgebraicGeometry.SheafOfModules DCAG.SheafOfModules
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
@@ -453,17 +484,15 @@ noncomputable def Trivialization.ofIso {X : C}
     PresheafOfModules.naturality_apply (M₁ := (L.over X).val) e.hom.val
       (Over.homMk h' (by simp) : Over.mk (h' ≫ h) ⟶ Over.mk h).op m
 
-/-- The sheafified tensor functor, written with the monoidal structure of presheaves of modules
-over `structureRingPresheaf O`, with a presheaf as the fixed tensor factor. -/
+/-- The sheafified tensor functor, written with the monoidal structure of presheaves of modules over
+`structureRingPresheaf O`, with a presheaf as the fixed tensor factor. -/
 noncomputable abbrev tensorFun (A : PresheafOfModules.{max u v w} (ringPresheaf O)) :
     SheafOfModules.{max u v w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ⥤
       SheafOfModules.{max u v w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
   SheafOfModules.forget _ ⋙ tensorLeft A ⋙ DCAG.SheafOfModules.TensorSheafification.sheafify O hO
 
-/-- The sheaf tensor bifunctor applied to a sheaf of modules `A` is isomorphic to the sheafified
-tensor functor `tensorFun` of the underlying presheaf of `A`: the two sheafify the same tensor
-products, through the sealed `DCAG.SheafOfModules.Tensor.sheafification` and through Mathlib's
-sheafification respectively, which `DCAG.SheafOfModules.Tensor.sheafificationIso` compares. -/
+/-- Tensoring by a sheaf of modules `A` is the sheafified tensor functor of the underlying presheaf
+of `A`. -/
 noncomputable def tensorFunIso (A : SheafOfModules.{max u v w}
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, max u v w, max u v w, max u v w}
@@ -589,8 +618,8 @@ noncomputable def tensorFunComp
       (tensorRightSheafifyUnitIso O hO (B ⊗ A))
   exact h1 ≪≫ h2 ≪≫ h3
 
-/-- Two tensor functors compose to the identity as soon as the sheafified tensor product of the
-two objects is the structure sheaf. -/
+/-- Two tensor functors compose to the identity as soon as the sheafified tensor product of the two
+objects is the structure sheaf. -/
 noncomputable def tensorFunCompUnitIso
     (A B : PresheafOfModules.{max u v w} (ringPresheaf O))
     (e : (DCAG.SheafOfModules.TensorSheafification.sheafify O hO).obj (B ⊗ A) ≅
@@ -616,7 +645,7 @@ noncomputable def tensorDualUnitIso (hY : J.CoversTop Y)
       SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
   @asIso _ _ _ _ ((DCAG.SheafOfModules.TensorSheafification.sheafify O hO).map (ev O P))
       (isIso_sheafify_map_ev O P hO hY t) ≪≫
-    (sheafifyForgetIso O hO).app (SheafOfModules.unit
+    (forgetSheafifyIso O hO).app (SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
 
 /-- A sheaf of modules that is sectionwise trivial on a family of objects covering the terminal
@@ -673,7 +702,7 @@ theorem isInvertible_of_isFiniteLocallyFreeOfRank_one
     [IsFiniteLocallyFreeOfRank L 1] :
     IsInvertible O hO L := by
   exact isInvertible_of_exists_coversTop_nonempty_iso_unit O hO L
-    (exists_coversTop_nonempty_iso_unit_of_isFiniteLocallyFreeOfRank_one O hO L)
+    (Invertible.isLocallyTrivial_of_isFiniteLocallyFreeOfRank_one L).exists_trivializing_cover
 
 end Assembly
 

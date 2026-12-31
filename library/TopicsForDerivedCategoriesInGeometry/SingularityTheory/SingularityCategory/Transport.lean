@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Adjoints.ProperProjections
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.CubeComposition
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.BaseChange
@@ -48,8 +50,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -100,8 +100,8 @@ theorem isEquivalence_dsgMap_pull_iso (e : X ≅ Y) :
       (dbCoh_le_and_perf_le_inverseImage_pull_iso e).2).IsEquivalence := by
   have h := dbCoh_le_and_perf_le_inverseImage_pull_iso e
   have h' := dbCoh_le_and_perf_le_inverseImage_pull_iso e.symm
-  let i : 𝟭 _ ≅ pull e.hom ⋙ pull e.symm.hom := (pullEquivalence e).unitIso
-  let j : pull e.symm.hom ⋙ pull e.hom ≅ 𝟭 _ := (pullEquivalence e).counitIso
+  let i : 𝟭 _ ≅ pull e.hom ⋙ pull e.symm.hom := pullHomInvIso e
+  let j : pull e.symm.hom ⋙ pull e.hom ≅ 𝟭 _ := pullInvHomIso e
   exact (CategoryTheory.Equivalence.mk (dsgMap (pull e.hom) h.1 h.2)
     (dsgMap (pull e.symm.hom) h'.1 h'.2)
     ((dsgMapIdIso (fun _ h ↦ h) (fun _ h ↦ h)).symm ≪≫

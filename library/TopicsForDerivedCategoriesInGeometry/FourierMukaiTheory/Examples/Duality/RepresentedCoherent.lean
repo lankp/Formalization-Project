@@ -3,6 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
 import TopicsForDerivedCategoriesInGeometry.Duality.Projective
@@ -62,17 +68,17 @@ base object (whose underlying morphism of schemes `𝟙_S` is proper, `S` Noethe
 `E = 0 ∈ D^+_coh(h_S)` satisfy every hypothesis, and the conclusion holds. -/
 theorem dplusCoh_representedRightAdjoint_nonVacuity
     [IsAffine S] [IsNoetherian S] :
-    ∃ (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+    ∃ (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (_ : IsNoetherian ((BigFppfOver.toScheme B S hS).obj (baseObj B S hS)))
       (_ : IsProper ((BigFppfOver.toScheme B S hS).map (𝟙 (baseObj B S hS)))),
       DCAG.AlgebraicSpace.DplusCoh (AlgebraicSpace.baseSpace B S hS)
         (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
-      haveI := isLeftAdjoint_quasicoherentDerivedPushforward B.contains_terminal
+      haveI := isLeftAdjoint_quasicoherentDerivedPushforward
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) hN.1 hN.2.1 hN.2.1
       DCAG.AlgebraicSpace.DplusCoh (AlgebraicSpace.baseSpace B S hS)
         ((quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS)))
-          (representedSpaceMap_isQuasiCompact B.contains_terminal _ hN.1 hN.2.1)
-          (representedSpaceMap_isQuasiSeparated B.contains_terminal _ hN.2.1)).rightAdjoint.obj
+          (representedSpaceMap_isQuasiCompact _ hN.1 hN.2.1)
+          (representedSpaceMap_isQuasiSeparated _ hN.2.1)).rightAdjoint.obj
             (zeroQc (AlgebraicSpace.baseSpace B S hS))).obj := by
   have hN := isNoetherianSpace_baseSpace B S hS
   have hS₀ : IsNoetherian ((BigFppfOver.toScheme B S hS).obj (baseObj B S hS)) :=
@@ -90,7 +96,7 @@ base `S`, the identity of the base object (of finite type between affine Noether
 `E = 0 ∈ D^+_coh` satisfy every hypothesis, and the conclusion holds. -/
 theorem exists_compactification_dplusCoh_upperShriek_nonVacuity
     [IsAffine S] [IsNoetherian S] :
-    ∃ (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+    ∃ (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj (baseObj B S hS)))
       (_ : IsNoetherian ((BigFppfOver.toScheme B S hS).obj (baseObj B S hS)))
       (_ : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (𝟙 (baseObj B S hS)))),

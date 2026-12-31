@@ -2,127 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/FiberExactLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.Topology.Dimension.Equidimensional
-import Preliminaries.CommutativeAlgebra.Depth.ExactnessCriterion.MinorsAndDepth
-import Preliminaries.CommutativeAlgebra.Depth.ExactnessCriterion.DepthZero
-import Preliminaries.CommutativeAlgebra.Depth.ExactnessCriterion.NumericalConditions
-import Preliminaries.CommutativeAlgebra.Depth.ExactnessCriterion.Converse
-import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
-import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
-import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.RingTheory.TensorProduct.Pi
+public import Preliminaries.CommutativeAlgebra.Depth.ExactnessCriterion.Converse
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
+public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
 public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-import Mathlib.RingTheory.TensorProduct.Pi
 
 /-!
-# Openness of the locus where the fibre of a complex of finite free modules is exact
+# Openness of the locus where the fibre of a complex is exact
 
-Let `R` be Noetherian, let `R → S` be flat of finite type all of whose nonempty fibres
-`S ⊗_R κ(𝔭)` are Cohen–Macaulay and equidimensional of one and the same dimension `d`, and let
-`0 → F_{e+1} →[φ e] ⋯ →[φ 0] F_0` be a finite complex of finite free `S`-modules. This file proves
-that the locus of primes `𝔮` of `S` at which the fibre complex
-`F̄_{•,𝔮} = (S_𝔮/𝔭S_𝔮) ⊗_S F_•`, `𝔭 = R ∩ 𝔮`, is exact is open in `Spec S`.
-
-This is Lemma 00RB with the hypothesis its proof consumes. The source states 00RB for fibres
-Cohen–Macaulay *of dimension `d`* and proves it by an appeal to Lemma 00RA, whose hypothesis is
-that the fibres be Cohen–Macaulay *and equidimensional* of dimension `d` — strictly stronger, as
-`R = k`, `S = k × k[x]`, `d = 1` shows. Closing that step for the source's weaker hypothesis needs
-a shrinking of `Spec S` to a neighbourhood on which the relative dimension is constant, which is
-Lemma 00RH; and 00RH is proved from Theorem 00RC, the openness of the flat locus, whose own proof
-is this lemma applied to a polynomial ring `S = R[x_1, …, x_n]` — whose fibres `κ(𝔭)[x_1, …, x_n]`
-*are* equidimensional. So the equidimensional form proved here is the form on the critical path:
-00RC needs no more. Once 00RC is proved, the source's 00RB follows from it directly, with no
-hypothesis on the fibres: that is
-`Algebra.isOpen_setOf_exact_baseChange_fiber_of_flat_of_isMaximalCohenMacaulay` in
-`StacksFrontier.RingTheory.Flat.FiberExactLocusFlat`, which carries the tag.
+Let `R` be Noetherian, let `R → S` be flat of finite type with Cohen-Macaulay fibres that are
+equidimensional of dimension `d`, and let `0 → F_{e+1} → ⋯ → F_0` be a complex of finite free
+`S`-modules with maps `φ i`.
 
 ## Main results
 
-*
-`Algebra.isOpen_setOf_exact_baseChange_fiber_of_flat_of_isMaximalCohenMacaulay_of_equidimensional`:
-  the set of primes `𝔮` of `S` at which the fibre complex `F_{•,𝔮} ⊗_R κ(𝔭)` is exact is open.
+* `Algebra.isOpen_setOf_exact_baseChange_fiber_of_isMaximalCohenMacaulay`: the set of primes `𝔮` of
+`S` over `𝔭` at which `(S_𝔮/𝔭S_𝔮) ⊗_S F_•` is exact is open.
 
 ## Implementation notes
 
-Openness is local, so the whole content is the source's first sentence: a prime `𝔮` at which the
-fibre complex is exact has a basic open neighbourhood `D(g)` inside the locus. That reduction is
-`exists_basicOpen_subset_setOf_baseChangeExact_fiber`, and
-`Algebra.isOpen_setOf_exact_baseChange_fiber_of_flat_of_isMaximalCohenMacaulay_of_equidimensional`
-is it plus
-`isOpen_iff_forall_mem_open`.
-
-The predicate whose locus is at stake is named `BaseChangeExact T e φ`: injectivity of `φ̄ e` and
-exactness at the `e` intermediate terms, for the complex base-changed along `S → T`. For
-`T = fiberLocalRing R 𝔮 = S_𝔮/𝔭S_𝔮` it is the condition of the statement.
-
-*Base change in two steps.* `baseChangeExact_baseChange_iff` says that `BaseChangeExact T e φ` may
-be read over an intermediate `S`-algebra `A` first: `T ⊗_S F_i = T ⊗_A (A ⊗_S F_i)`, by
-`AlgebraTensorModule.cancelBaseChange`. With `A = S_𝔮` and `T = S_𝔮/𝔭S_𝔮` this is what lets a
-criterion stated over the local ring `S_𝔮` — the local criterion of Lemma 00MI, or the
-Buchsbaum–Eisenbud criterion of Proposition 00N1 — be applied to the fibre complex, which the
-statement presents as a base change from `S`.
-
-*Exactness after a flat base change is a support condition.* `injective_lTensor_iff_subsingleton`
-and `exact_lTensor_iff_subsingleton` express injectivity of `A ⊗ φ_e` and exactness of
-`A ⊗ φ_{k+1}, A ⊗ φ_k`, for `A` flat over `S`, as the vanishing of `A ⊗ H` for the relevant kernel
-resp. homology `H = ker φ_k / im φ_{k+1}`. Taking `A = S_𝔮` and using
-`notMem_support_iff_subsingleton_tensor`, the locus where the *localised* complex `F_{•,𝔮}` is
-exact is the complement of the union of the supports of the finitely many homology modules, hence
-open: this is `isOpen_setOf_baseChangeExact_localization`. It is the step by which exactness at one
-prime spreads to a neighbourhood, the source's "the complex `F_•` becomes exact after localizing by
-an element `g ∈ S`, `g ∉ 𝔮`".
-
-*Lemma 00MI at one index.* `baseChangeExact_localization_of_baseChangeExact_fiber` runs the local
-criterion of Lemma 00MI degree by degree rather than on a chain complex: the per-index form
-`Module.Flat.ker_eq_range_and_flat_quotient_range_of_mem_sup_smul_top` is applied to
-`S_𝔮 ⊗_S F_{k+2} → S_𝔮 ⊗_S F_{k+1} → S_𝔮 ⊗_S F_k` over the local homomorphism `R_𝔭 → S_𝔮`, with
-the zero map in place of the incoming differential at the top index, where the conclusion is
-injectivity. `Ideal.map_maximalIdeal_eq_map_under` identifies the ring the criterion reduces
-modulo with `fiberLocalRing R 𝔮` on the nose, and `mem_sup_range_of_exact_baseChange` is the
-elementwise form of exactness of the reduced complex that the criterion asks for.
-
-*Proposition 00N1 in coordinates.* Proposition 00N1 is stated for complexes of standard free
-modules `Fin (n i) → R`, so the base-changed complex is read in coordinates: `matBaseChange T f` is
-the matrix of `f` with its entries carried into `T`, and `matBaseChange_comp_tensorPiEquiv` is the
-ladder, through `Algebra.TensorProduct.piScalarRight`, that identifies it with
-`LinearMap.baseChange T f`. Minors commute with this: `minorsIdeal_matBaseChange` says that the
-ideal of `r × r` minors over `T` is the image of the ideal of `r × r` minors over `S`, for the same
-`r`, since a minor of a matrix mapped entrywise is the image of that minor.
-
-*The rank condition.* `baseChangeExact_fiber_iff_forall_le_depth` applies Proposition 00N1 twice,
-over `S_𝔮` and over `S_𝔮/𝔭S_𝔮`, and the only difference between the two conditions is the rank
-clause `IsGreatest {j | ⋀^j φ̄_k ≠ 0} r`. Exactness of `F_{•,𝔮}` supplies its upper half: over
-`S_𝔮` the rank of `φ_k` is the expected rank `r`, and a nonzero `j × j` minor over `S_𝔮/𝔭S_𝔮` is
-the image of one over `S_𝔮` (`exteriorPower_map_ne_zero_of_matBaseChange`), so `j ≤ r`. The depth
-bound supplies the lower half: if `⋀^r φ̄_k` vanished the ideal of `r × r` minors would be zero
-(`minorsIdeal_eq_bot_iff`), and the depth along the zero ideal of a nonzero ring is `0`
-(`not_one_le_depth_bot`).
-
-*Lemma 00RA.* `exists_basicOpen_le_depth_map_fiberLocalRing` is the last step. If some element of
-`I` lies outside `𝔮` it is a unit in every `S_{𝔮'}/𝔭'S_{𝔮'}` with `𝔮'` in the basic open it
-defines, so there the depth is `⊤`. Otherwise `I ⊆ 𝔮`, the image of `I` in `S_𝔮/𝔭S_𝔮` is proper
-and the depth bound is witnessed by a regular sequence of length `k` in it
-(`exists_isRegular_length_ge_of_le_depth`, `isRegular_take`), whose terms may be replaced by images
-of elements `x_1, …, x_k` of `I` generating the same ideal
-(`exists_mem_mul_isUnit_of_mem_map`, `exists_list_mem_ofList_eq`): every element of `I S_𝔮` is
-`x/t` with `x ∈ I` and `t ∉ 𝔮`, so the generators only change by units, and over the
-Cohen–Macaulay local ring `S_𝔮/𝔭S_𝔮` regularity of a sequence in the maximal ideal depends only on
-the ideal it generates (Lemma 02JN). Lemma 00RA then makes the locus where `x_1, …, x_k` is regular
-in the fibre open in `V(x_1, …, x_k)`, and outside `V(x_1, …, x_k)` one of the `x_i` is again a
-unit in the fibre; the union of the two loci is the complement of a closed subset of
-`V(x_1, …, x_k)`, hence open, and it contains `𝔮`.
-
-An earlier draft of this file reduced the lemma instead to the openness of the locus where the
-cokernels `F_i/φ_i(F_{i+1})` are flat over `R`, using Lemma 00MI in both directions. That
-equivalence is correct — it is the standard consequence of the local criterion — but the openness
-of the relative flat locus is Theorem 00RC, whose only proof runs through the present lemma applied
-to a finite free resolution, so that reduction is circular here and is not used in this file. The
-route above is the source's. Downstream of 00RC the reduction is no longer circular, and
-`StacksFrontier.RingTheory.Flat.FiberExactLocusFlat` uses it to prove 00RB as the source states it.
+* `BaseChangeExact T e φ` says that the base change of the complex to `T` is exact in degrees
+  `1, …, e + 1`.
+* Stacks 00RB does not ask that the fibres are equidimensional. That form follows from the openness
+  of the flat locus (Stacks 00RC), whose proof uses the form proved here.
 
 ## References
 
@@ -164,7 +73,7 @@ public lemma baseChange_comp_cancelBaseChange {S : Type*} [CommRing S] {M N : Ty
   ext t
   simp
 
-/-- A map of `S`-modules becomes injective after tensoring with a flat `S`-module `A` exactly when
+/-- A map of `S`-modules becomes injective after tensoring with a flat `S`-module `A` if and only if
 `A ⊗ ker` vanishes. -/
 private lemma injective_lTensor_iff_subsingleton {S : Type*} [CommRing S] {N P : Type*}
     [AddCommGroup N] [Module S N] [AddCommGroup P] [Module S P] (A : Type*) [AddCommGroup A]
@@ -174,25 +83,12 @@ private lemma injective_lTensor_iff_subsingleton {S : Type*} [CommRing S] {N P :
     Module.Flat.lTensor_exact _ (LinearMap.exact_subtype_ker_map g)
   have hinj : Function.Injective ((LinearMap.ker g).subtype.lTensor A) :=
     Module.Flat.lTensor_preserves_injective_linearMap _ (Submodule.subtype_injective _)
-  constructor
-  · intro h
-    have ha : ∀ x : A ⊗[S] (LinearMap.ker g), x = 0 := fun x =>
-      hinj
-        (by
-          rw [map_zero];
-          exact
-            h
-              (by
-                rw [map_zero]; exact key.apply_apply_eq_zero x))
-    exact ⟨fun x y => by rw [ha x, ha y]⟩
-  · intro h
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨y, hy⟩ := (key x).mp hx
-    rw [← hy, Subsingleton.elim y 0, map_zero]
+  rw [← LinearMap.ker_eq_bot, LinearMap.exact_iff.mp key, LinearMap.range_eq_bot]
+  refine ⟨fun h ↦ subsingleton_of_forall_eq 0 fun x ↦ hinj ?_, fun h ↦ Subsingleton.elim _ _⟩
+  rw [h, LinearMap.zero_apply, LinearMap.zero_apply]
 
-/-- A two-term complex of `S`-modules becomes exact after tensoring with a flat `S`-module `A`
-exactly when `A ⊗ H` vanishes, `H` its homology `ker g / im f`. -/
+/-- A two-term complex of `S`-modules becomes exact after tensoring with a flat `S`-module `A` if
+and only if `A ⊗ H` vanishes, `H` its homology `ker g / im f`. -/
 private lemma exact_lTensor_iff_subsingleton {S : Type*} [CommRing S] {M N P : Type*}
     [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N] [AddCommGroup P] [Module S P]
     (A : Type*) [AddCommGroup A] [Module S A] [Module.Flat S A] (f : M →ₗ[S] N) (g : N →ₗ[S] P)
@@ -202,41 +98,28 @@ private lemma exact_lTensor_iff_subsingleton {S : Type*} [CommRing S] {M N P : T
         (A ⊗[S]
           (↥(LinearMap.ker g) ⧸
             LinearMap.range (LinearMap.codRestrict (LinearMap.ker g) f hfg))) := by
-  set K := LinearMap.ker g with hK
-  set f' := LinearMap.codRestrict K f hfg with hf'
-  have hcomp : K.subtype ∘ₗ f' = f := rfl
-  have key1 : Function.Exact (K.subtype.lTensor A) (g.lTensor A) :=
+  let K := LinearMap.ker g
+  let f' := LinearMap.codRestrict K f hfg
+  have hK : Function.Exact (K.subtype.lTensor A) (g.lTensor A) :=
     Module.Flat.lTensor_exact _ (LinearMap.exact_subtype_ker_map g)
-  have hinj1 : Function.Injective (K.subtype.lTensor A) :=
-    Module.Flat.lTensor_preserves_injective_linearMap _ (Submodule.subtype_injective _)
-  have key2 : Function.Exact (f'.lTensor A) ((Submodule.mkQ (LinearMap.range f')).lTensor A) :=
+  have hinj : Function.Injective (K.subtype.lTensor A) :=
+    Module.Flat.lTensor_preserves_injective_linearMap _ K.subtype_injective
+  have hf' : Function.Exact (f'.lTensor A) ((LinearMap.range f').mkQ.lTensor A) :=
     Module.Flat.lTensor_exact _ (LinearMap.exact_map_mkQ_range f')
-  have hsurj2 : Function.Surjective ((Submodule.mkQ (LinearMap.range f')).lTensor A) :=
-    LinearMap.lTensor_surjective A (Submodule.mkQ_surjective _)
-  have hfac : ∀ u : A ⊗[S] M, (f.lTensor A) u = (K.subtype.lTensor A) ((f'.lTensor A) u) := by
-    intro u
-    rw [← LinearMap.comp_apply, ← LinearMap.lTensor_comp, hcomp]
-  constructor
-  · intro h
-    have ha : ∀ z : A ⊗[S] (↥K ⧸ LinearMap.range f'), z = 0 := by
-      intro z
-      obtain ⟨w, hw⟩ := hsurj2 z
-      obtain ⟨u, hu⟩ := (h ((K.subtype.lTensor A) w)).mp (key1.apply_apply_eq_zero w)
-      have hwu : w = (f'.lTensor A) u := hinj1 (by rw [← hfac u, hu])
-      rw [← hw, hwu]
-      exact key2.apply_apply_eq_zero u
-    exact ⟨fun x y => by rw [ha x, ha y]⟩
-  · intro h x
-    constructor
-    · intro hx
-      obtain ⟨w, hw⟩ := (key1 x).mp hx
-      obtain ⟨u, hu⟩ := (key2 w).mp (Subsingleton.elim _ _)
-      exact ⟨u, by rw [hfac u, hu, hw]⟩
-    · rintro ⟨u, rfl⟩
-      rw [hfac u]
-      exact key1.apply_apply_eq_zero _
+  have hfac (u) : K.subtype.lTensor A (f'.lTensor A u) = f.lTensor A u :=
+    (LinearMap.lTensor_comp_apply A K.subtype f' u).symm
+  refine ⟨fun h ↦ subsingleton_of_forall_eq 0 fun z ↦ ?_, fun _ x ↦ ⟨fun hx ↦ ?_, ?_⟩⟩
+  · obtain ⟨w, rfl⟩ := LinearMap.lTensor_surjective A (Submodule.mkQ_surjective _) z
+    obtain ⟨u, hu⟩ := (h _).mp (hK.apply_apply_eq_zero w)
+    rw [← hinj ((hfac u).trans hu)]
+    exact hf'.apply_apply_eq_zero u
+  · obtain ⟨w, rfl⟩ := (hK x).mp hx
+    obtain ⟨u, rfl⟩ := (hf' w).mp (Subsingleton.elim _ _)
+    exact ⟨u, (hfac u).symm⟩
+  · rintro ⟨u, rfl⟩
+    exact hfac u ▸ hK.apply_apply_eq_zero _
 
-/-- A prime lies outside the support of an `S`-module exactly when that module dies after
+/-- A prime lies outside the support of an `S`-module if and only if that module dies after
 tensoring with the local ring there. -/
 private lemma notMem_support_iff_subsingleton_tensor {S : Type*} [CommRing S] (X : Type*)
     [AddCommGroup X] [Module S X] (q : PrimeSpectrum S) :
@@ -277,7 +160,7 @@ public theorem isOpen_setOf_baseChangeExact_localization {S : Type*} [CommRing S
   rw [hset]
   exact
     (Module.isClosed_support (R := S)).isOpen_compl.inter
-      (isOpen_iInter_of_finite fun _ => (Module.isClosed_support (R := S)).isOpen_compl)
+      (isOpen_iInter_of_finite fun _ ↦ (Module.isClosed_support (R := S)).isOpen_compl)
 
 /-- The ideal `𝔭S_𝔮` generated in `S_𝔮` by the image of `𝔭 = R ∩ 𝔮` lies in the maximal ideal:
 an element of `𝔭` maps into `𝔮`, hence into `𝔮S_𝔮`. -/
@@ -298,7 +181,7 @@ private lemma map_under_ne_top {R S : Type*} [CommRing R] [CommRing S] [Algebra 
 /-- The fibre local ring `S_𝔮/𝔭S_𝔮` is nonzero: the fibre through `𝔮` is nonempty. -/
 private lemma nontrivial_fiberLocalRing (R : Type*) {S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (q : Ideal S) [q.IsPrime] : Nontrivial (fiberLocalRing R q) := by
-  refine nontrivial_of_ne (0 : fiberLocalRing R q) 1 fun h => map_under_ne_top (R := R) q ?_
+  refine nontrivial_of_ne (0 : fiberLocalRing R q) 1 fun h ↦ map_under_ne_top (R := R) q ?_
   rw [Ideal.eq_top_iff_one]
   exact
     Ideal.Quotient.eq_zero_iff_mem.mp
@@ -320,9 +203,6 @@ private lemma isNoetherianRing_fiberLocalRing (R : Type*) {S : Type*} [CommRing 
 
 attribute [local instance] isNoetherianRing_fiberLocalRing
 
--- The canonical local homomorphism `R_𝔭 → S_𝔮` for `𝔭 = R ∩ 𝔮`, the homomorphism of local rings
--- to which the local criterion of Lemma 00MI is applied, together with the tower over `R` and its
--- locality: `Ideal.algebraLocalizationAtPrimeUnder` and its companions.
 attribute [local instance] Ideal.algebraLocalizationAtPrimeUnder
   Ideal.isScalarTower_localizationAtPrimeUnder
   Ideal.isLocalHom_algebraMap_localizationAtPrimeUnder
@@ -375,28 +255,22 @@ private lemma injective_and_exact_iff_of_ladder {R : Type*} [Semiring R] {M M' :
     (Function.Injective (g e) ∧ ∀ k < e, Function.Exact (g (k + 1)) (g k)) ↔
       (Function.Injective (f e) ∧ ∀ k < e, Function.Exact (f (k + 1)) (f k)) :=
   and_congr (injective_iff_of_ladder_linearEquiv (h e))
-    (forall_congr' fun k =>
-      imp_congr_right fun _ => Function.Exact.iff_of_ladder_linearEquiv (h (k + 1)) (h k))
+    (forall_congr' fun k ↦
+      imp_congr_right fun _ ↦ Function.Exact.iff_of_ladder_linearEquiv (h (k + 1)) (h k))
 
-/-- Exactness of the complex base-changed to `T` may be read off in two steps, first over an
-intermediate `S`-algebra `A` and then over `T`. With `A = S_𝔮` and `T = S_𝔮/𝔭S_𝔮` this is what
-lets a criterion over the local ring `S_𝔮`, such as Lemma 00MI, be applied to the fibre complex,
-which the statement presents as a base change from `S`. -/
+/-- For an `S`-algebra `A` and an `A`-algebra `T`, the base change of the complex to `T` is exact if
+and only if that of its base change to `A` is. -/
 public lemma baseChangeExact_baseChange_iff {S : Type*} [CommRing S] {F : ℕ → Type*}
     [∀ i, AddCommGroup (F i)] [∀ i, Module S (F i)] (A : Type*) [CommRing A] [Algebra S A]
     (T : Type*) [CommRing T] [Algebra S T] [Algebra A T] [IsScalarTower S A T] (e : ℕ)
     (φ : ∀ i, F (i + 1) →ₗ[S] F i) :
-    BaseChangeExact (S := A) (F := fun i => A ⊗[S] F i) T e
-        (fun i => LinearMap.baseChange A (φ i)) ↔
+    BaseChangeExact (S := A) (F := fun i ↦ A ⊗[S] F i) T e
+        (fun i ↦ LinearMap.baseChange A (φ i)) ↔
       BaseChangeExact T e φ :=
-  (injective_and_exact_iff_of_ladder e (fun i => AlgebraTensorModule.cancelBaseChange S A T T (F i))
-    fun i => baseChange_comp_cancelBaseChange A T (φ i)).symm
+  (injective_and_exact_iff_of_ladder e (fun i ↦ AlgebraTensorModule.cancelBaseChange S A T T (F i))
+    fun i ↦ baseChange_comp_cancelBaseChange A T (φ i)).symm
 
-/-- Exactness of the base-changed complex is invariant under an isomorphism of complexes: a family
-of linear equivalences `E i : F i ≃ₗ[S] G i` intertwining the differentials induces one of the
-base-changed complexes. This is what lets a complex of arbitrary finite free `S`-modules be
-replaced by a complex of standard free modules `Fin (n i) → S`, the form in which Proposition 00N1
-is stated. -/
+/-- Exactness of the base change is invariant under isomorphisms of complexes. -/
 private lemma baseChangeExact_congr {S : Type*} [CommRing S] {F G : ℕ → Type*}
     [∀ i, AddCommGroup (F i)] [∀ i, Module S (F i)] [∀ i, AddCommGroup (G i)] [∀ i, Module S (G i)]
     (T : Type*) [CommRing T] [Algebra S T] (e : ℕ) (φ : ∀ i, F (i + 1) →ₗ[S] F i)
@@ -413,7 +287,7 @@ private lemma baseChangeExact_congr {S : Type*} [CommRing S] {F G : ℕ → Type
     intro i
     rw [coe_baseChange_linearEquiv, coe_baseChange_linearEquiv, ← LinearMap.baseChange_comp, ←
       LinearMap.baseChange_comp, h i]
-  exact injective_and_exact_iff_of_ladder e (fun i => (E i).baseChange S T (F i) (G i)) hsq
+  exact injective_and_exact_iff_of_ladder e (fun i ↦ (E i).baseChange S T (F i) (G i)) hsq
 
 /-- A point of an open subset of `Spec S` has a basic open neighbourhood inside it. -/
 public lemma exists_basicOpen_subset_of_isOpen {S : Type*} [CommRing S] {U : Set (PrimeSpectrum S)}
@@ -426,7 +300,7 @@ public lemma exists_basicOpen_subset_of_isOpen {S : Type*} [CommRing S] {U : Set
       rw [hs]; exact (PrimeSpectrum.mem_zeroLocus _ _).mpr h
     exact hmem hq
   obtain ⟨g, hgs, hgq⟩ := Set.not_subset.mp h1
-  refine ⟨g, hgq, fun q' hq' => ?_⟩
+  refine ⟨g, hgq, fun q' hq' ↦ ?_⟩
   by_contra hq'U
   have hmem : q' ∈ PrimeSpectrum.zeroLocus s := by
     rw [← hs]; exact hq'U
@@ -445,8 +319,8 @@ private abbrev minorsIdeal {S : Type*} [CommRing S] {a b : ℕ} (f : (Fin b → 
     {x : S |
       ∃ (ρ : Fin r → Fin a) (γ : Fin r → Fin b), ((LinearMap.toMatrix' f).submatrix ρ γ).det = x}
 
-/-- **Exactness modulo `J` read on elements.** If `X →[g] Y →[f] Z` becomes exact after reducing
-modulo `J` and `f y ∈ JZ`, then `y ∈ JY + g(X)`. -/
+/-- If `X →[g] Y →[f] Z` becomes exact after reducing modulo `J` and `f y ∈ JZ`, then
+`y ∈ JY + g(X)`. -/
 public lemma mem_sup_range_of_exact_baseChange {A : Type*} [CommRing A] (J : Ideal A)
     {X Y Z : Type*} [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y] [AddCommGroup Z]
     [Module A Z] (g : X →ₗ[A] Y) (f : Y →ₗ[A] Z)
@@ -462,10 +336,9 @@ public lemma mem_sup_range_of_exact_baseChange {A : Type*} [CommRing A] (J : Ide
     Submodule.mem_sup.mpr ⟨y - g x, ?_, g x, LinearMap.mem_range_self _ x, sub_add_cancel y (g x)⟩
   rw [← TensorProduct.one_tmul_eq_zero_iff_mem_smul_top, TensorProduct.tmul_sub, ht, sub_self]
 
-/-- **The local criterion 00MI at one index, for a base change.** Let `R → A` be a local
-homomorphism of local rings with `A` Noetherian and flat over `R`, let `J = 𝔪_R A`, and let
-`X →[g] Y →[f] Z` be a complex of `A`-modules with `Y` finite and `Z` flat over `A`. If the complex
-becomes exact at `Y` after reducing modulo `J`, then it is exact at `Y`. -/
+/-- Let `R → A` be a local homomorphism of local rings with `A` Noetherian and flat over `R`, let
+`J = 𝔪_R A`, and let `X →[g] Y →[f] Z` be a complex of `A`-modules with `Y` finite and `Z` flat over
+`A`. If the complex becomes exact at `Y` after reducing modulo `J`, then it is exact at `Y`. -/
 private lemma ker_eq_range_of_exact_baseChange_quotient {R A : Type*} [CommRing R] [CommRing A]
     [IsLocalRing R] [IsLocalRing A] [Algebra R A] [IsLocalHom (algebraMap R A)]
     [IsNoetherianRing A] [Module.Flat R A] {X Y Z : Type*} [AddCommGroup X] [Module A X]
@@ -477,16 +350,15 @@ private lemma ker_eq_range_of_exact_baseChange_quotient {R A : Type*} [CommRing 
   subst hJ
   let _ : Module R Y := Module.compHom _ (algebraMap R A)
   let _ : Module R Z := Module.compHom _ (algebraMap R A)
-  have _ : IsScalarTower R A Y := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have _ : IsScalarTower R A Z := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have _ : IsScalarTower R A Y := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have _ : IsScalarTower R A Z := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have _ : Module.Flat R Z := Module.Flat.trans R A Z
   exact
     (Module.Flat.ker_eq_range_and_flat_quotient_range_of_mem_sup_smul_top g f hfg
-        (fun y hy => mem_sup_range_of_exact_baseChange _ g f h y hy)).1
+        (fun y hy ↦ mem_sup_range_of_exact_baseChange _ g f h y hy)).1
 
-/-- **The local criterion 00MI at the top index, for a base change.** In the situation of
-`ker_eq_range_of_exact_baseChange_quotient`, if `f` becomes injective after reducing modulo `J`
-then `f` is injective. -/
+/-- In the situation of `ker_eq_range_of_exact_baseChange_quotient`, if `f` becomes injective after
+reducing modulo `J` then `f` is injective. -/
 private lemma injective_of_injective_baseChange_quotient {R A : Type*} [CommRing R] [CommRing A]
     [IsLocalRing R] [IsLocalRing A] [Algebra R A] [IsLocalHom (algebraMap R A)]
     [IsNoetherianRing A] [Module.Flat R A] {Y Z : Type*} [AddCommGroup Y] [Module A Y]
@@ -500,14 +372,8 @@ private lemma injective_of_injective_baseChange_quotient {R A : Type*} [CommRing
   rw [LinearMap.exact_iff, LinearMap.baseChange_zero, LinearMap.range_zero, LinearMap.ker_eq_bot]
   exact h
 
-/-- **The source's first step, from Lemma 00MI.** If the fibre complex `F̄_{•,𝔮}` is exact then so
-is the localised complex `F_{•,𝔮}`.
-
-Each `F_i` is free over `S` and `S` is flat over `R`, so `S_𝔮 ⊗_S F_i` is flat over `R` and hence
-over `R_𝔭`; the local homomorphism `R_𝔭 → S_𝔮` of Noetherian local rings and the complex
-`S_𝔮 ⊗_S F_•` therefore satisfy the hypotheses of Lemma 00MI, whose reduction modulo
-`𝔪_{R_𝔭}` is `F̄_{•,𝔮}` by `Ideal.map_maximalIdeal_eq_map_under` and
-`baseChangeExact_baseChange_iff`. -/
+/-- If the fibre complex `(S_𝔮/𝔭S_𝔮) ⊗_S F_•` is exact, then so is the localization
+`S_𝔮 ⊗_S F_•`. -/
 public theorem baseChangeExact_localization_of_baseChangeExact_fiber {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R S] (e : ℕ)
     {F : ℕ → Type*} [∀ i, AddCommGroup (F i)] [∀ i, Module S (F i)] [∀ i, Module.Free S (F i)]
@@ -528,7 +394,7 @@ public theorem baseChangeExact_localization_of_baseChangeExact_fiber {R S : Type
       Ideal.map (algebraMap (Localization.AtPrime (q.under R)) (Localization.AtPrime q))
         (IsLocalRing.maximalIdeal (Localization.AtPrime (q.under R))) :=
     (Ideal.map_maximalIdeal_eq_map_under q).symm
-  refine ⟨injective_of_injective_baseChange_quotient _ hJ _ hqinj, fun k hk => ?_⟩
+  refine ⟨injective_of_injective_baseChange_quotient _ hJ _ hqinj, fun k hk ↦ ?_⟩
   rw [LinearMap.exact_iff]
   exact
     ker_eq_range_of_exact_baseChange_quotient _ hJ _ _
@@ -547,14 +413,14 @@ private noncomputable abbrev tensorPiEquiv (S T : Type*) [CommRing S] [CommRing 
     (m : ℕ) : T ⊗[S] (Fin m → S) ≃ₗ[T] (Fin m → T) :=
   (Algebra.TensorProduct.piScalarRight S T T (Fin m)).toLinearEquiv
 
-/-- **The base change of a map of standard free modules, in coordinates.** Reading
-`T ⊗[S] (Fin m → S)` as `Fin m → T` turns `LinearMap.baseChange T f` into `matBaseChange T f`. -/
+/-- Reading `T ⊗[S] (Fin m → S)` as `Fin m → T` turns `LinearMap.baseChange T f` into
+`matBaseChange T f`. -/
 private lemma matBaseChange_comp_tensorPiEquiv {S : Type*} [CommRing S] (T : Type*) [CommRing T]
     [Algebra S T] {a b : ℕ} (f : (Fin b → S) →ₗ[S] (Fin a → S)) :
     matBaseChange T f ∘ₗ ((tensorPiEquiv S T b) : T ⊗[S] (Fin b → S) →ₗ[T] (Fin b → T)) =
       ((tensorPiEquiv S T a) : T ⊗[S] (Fin a → S) →ₗ[T] (Fin a → T)) ∘ₗ
         LinearMap.baseChange T f := by
-  refine LinearMap.ext fun x => ?_
+  refine LinearMap.ext fun x ↦ ?_
   induction x using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul t v =>
@@ -562,32 +428,32 @@ private lemma matBaseChange_comp_tensorPiEquiv {S : Type*} [CommRing S] (T : Typ
     have hfv : f v i = ∑ j, LinearMap.toMatrix' f i j * v j := by
       rw [LinearMap.pi_apply_eq_sum_univ f v]
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, LinearMap.toMatrix'_apply]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [show (fun j' => if j = j' then (1 : S) else 0) = Pi.single j (1 : S) from by
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [show (fun j' ↦ if j = j' then (1 : S) else 0) = Pi.single j (1 : S) from by
           funext j'; simp [Pi.single_apply, eq_comm]]
       ring
     simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
       AlgEquiv.toLinearEquiv_apply, Algebra.TensorProduct.piScalarRight_tmul_apply,
       LinearMap.baseChange_tmul, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.map_apply,
       hfv, Algebra.smul_def, map_sum, map_mul, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => by ring
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **Exactness of the base-changed complex, in coordinates.** -/
+/-- Exactness of the base-changed complex, in coordinates. -/
 private lemma baseChangeExact_iff_matBaseChange {S : Type*} [CommRing S] (T : Type*) [CommRing T]
     [Algebra S T] (e : ℕ) (n : ℕ → ℕ) (φ : ∀ i, (Fin (n (i + 1)) → S) →ₗ[S] (Fin (n i) → S)) :
-    BaseChangeExact (F := fun i => Fin (n i) → S) T e φ ↔
+    BaseChangeExact (F := fun i ↦ Fin (n i) → S) T e φ ↔
       (Function.Injective (matBaseChange T (φ e)) ∧
         ∀ k < e, Function.Exact (matBaseChange T (φ (k + 1))) (matBaseChange T (φ k))) := by
   exact
-    (injective_and_exact_iff_of_ladder e (fun i => tensorPiEquiv S T (n i))
-      fun i => matBaseChange_comp_tensorPiEquiv T (φ i)).symm
+    (injective_and_exact_iff_of_ladder e (fun i ↦ tensorPiEquiv S T (n i))
+      fun i ↦ matBaseChange_comp_tensorPiEquiv T (φ i)).symm
 
 /-- The coordinate complex over `T` is a complex. -/
 private lemma matBaseChange_comp_eq_zero {S : Type*} [CommRing S] (T : Type*) [CommRing T]
     [Algebra S T] {a b c : ℕ} (f : (Fin b → S) →ₗ[S] (Fin a → S))
     (g : (Fin c → S) →ₗ[S] (Fin b → S)) (h : f ∘ₗ g = 0) :
     matBaseChange T f ∘ₗ matBaseChange T g = 0 := by
-  refine LinearMap.ext fun x => ?_
+  refine LinearMap.ext fun x ↦ ?_
   obtain ⟨y, rfl⟩ := (tensorPiEquiv S T c).surjective x
   have h1 := LinearMap.congr_fun (matBaseChange_comp_tensorPiEquiv T g) y
   have h2 :=
@@ -645,9 +511,9 @@ private lemma not_one_le_depth_bot {T : Type*} [CommRing T] [Nontrivial T] :
   rw [Module.depth, ite_eq_right hne, hzero]
   simp
 
-/-- The ideal of `r × r` minors vanishes exactly when the `r`-th exterior power of the map does:
-the minors are the generators of the ideal, and a nonzero one is exactly what makes `⋀^r f`
-nonzero (Stacks 00MV). -/
+/-- The ideal of `r × r` minors vanishes if and only if the `r`-th exterior power of the map does:
+the minors are the generators of the ideal, and a nonzero one is exactly what makes `⋀^r f` nonzero
+(Stacks 00MV). -/
 private lemma minorsIdeal_eq_bot_iff {S : Type*} [CommRing S] {a b : ℕ}
     (f : (Fin b → S) →ₗ[S] (Fin a → S)) (r : ℕ) :
     minorsIdeal f r = ⊥ ↔ exteriorPower.map r f = 0 := by
@@ -681,23 +547,15 @@ private lemma exteriorPower_map_ne_zero_of_matBaseChange {S : Type*} [CommRing S
   rw [minorsIdeal_matBaseChange, IsScalarTower.algebraMap_eq S A T, ← Ideal.map_map, ←
     minorsIdeal_matBaseChange, hbot, Ideal.map_bot]
 
-/-- **The Buchsbaum–Eisenbud criterion read in the fibre, from Proposition 00N1.** At a prime `𝔮`
-at which the localised complex `F_{•,𝔮}` is already exact, the fibre complex `F̄_{•,𝔮}` is exact
-if and only if for every `k ≤ e` the expected rank `r_k` is a natural number and the ideal of
-`r_k × r_k` minors of `φ_k` has depth at least `k + 1` in `S_𝔮/𝔭S_𝔮`.
-
-Proposition 00N1 over the Noetherian local ring `S_𝔮/𝔭S_𝔮` characterises exactness of `F̄_{•,𝔮}`
-by the rank of `φ̄_k` being `r_k` together with that depth bound. Exactness of `F_{•,𝔮}` is what
-makes the rank condition automatic: Proposition 00N1 over `S_𝔮` gives that `φ_k` has rank `r_k`
-there, hence that `⋀^{r_k + 1} φ_k` vanishes over `S_𝔮` and so over its quotient
-`S_𝔮/𝔭S_𝔮`, while `⋀^{r_k} φ̄_k ≠ 0` follows from the depth bound, the minors ideal of a map of
-rank `< r_k` being zero and the depth of the zero ideal in a nonzero ring being `0`. -/
+/-- Let `S_𝔮 ⊗_S F_•` be exact. The fibre complex at `𝔮` is exact if and only if for every `k ≤ e`
+the expected rank `r_k` of `φ_k` is a natural number and the ideal of its `r_k × r_k` minors has
+depth at least `k + 1` in `S_𝔮/𝔭S_𝔮`. -/
 private theorem baseChangeExact_fiber_iff_forall_le_depth {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] (e : ℕ) (n : ℕ → ℕ)
     (φ : ∀ i, (Fin (n (i + 1)) → S) →ₗ[S] (Fin (n i) → S)) (hφ : ∀ k < e, φ k ∘ₗ φ (k + 1) = 0)
     (q : Ideal S) [q.IsPrime]
-    (hloc : BaseChangeExact (F := fun i => Fin (n i) → S) (Localization.AtPrime q) e φ) :
-    BaseChangeExact (F := fun i => Fin (n i) → S) (fiberLocalRing R q) e φ ↔
+    (hloc : BaseChangeExact (F := fun i ↦ Fin (n i) → S) (Localization.AtPrime q) e φ) :
+    BaseChangeExact (F := fun i ↦ Fin (n i) → S) (fiberLocalRing R q) e φ ↔
       ∀ k ≤ e,
         ∃ r : ℕ,
           (r : ℤ) = expectedRank e n k ∧
@@ -705,53 +563,24 @@ private theorem baseChangeExact_fiber_iff_forall_le_depth {R S : Type*} [CommRin
               Module.depth (fiberLocalRing R q)
                 ((minorsIdeal (φ k) r).map (algebraMap S (fiberLocalRing R q)))
                 (fiberLocalRing R q) := by
-  have _ : IsNoetherianRing (Localization.AtPrime q) :=
-    IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
-  have hcompA :
-    ∀ k < e,
-      matBaseChange (Localization.AtPrime q) (φ k) ∘ₗ
-          matBaseChange (Localization.AtPrime q) (φ (k + 1)) =
-        0 :=
-    fun k hk => matBaseChange_comp_eq_zero _ _ _ (hφ k hk)
-  have hcompT :
-    ∀ k < e,
-      matBaseChange (fiberLocalRing R q) (φ k) ∘ₗ matBaseChange (fiberLocalRing R q) (φ (k + 1)) =
-        0 :=
-    fun k hk => matBaseChange_comp_eq_zero _ _ _ (hφ k hk)
-  -- Proposition 00N1 over `S_𝔮`: exactness there pins the ranks of the `φ_k`
-  have hA :=
-    (LinearMap.injective_and_exact_iff_forall_rank_eq_and_le_depth_minors (R :=
-          Localization.AtPrime q) e n (fun i => matBaseChange (Localization.AtPrime q) (φ i))
-          hcompA).mp
-      ((baseChangeExact_iff_matBaseChange (Localization.AtPrime q) e n φ).mp hloc)
-  -- Proposition 00N1 over the fibre `S_𝔮/𝔭S_𝔮`
-  rw [baseChangeExact_iff_matBaseChange (fiberLocalRing R q) e n φ,
-    LinearMap.injective_and_exact_iff_forall_rank_eq_and_le_depth_minors (R := fiberLocalRing R q)
-      e n (fun i => matBaseChange (fiberLocalRing R q) (φ i)) hcompT]
-  refine forall_congr' fun k => imp_congr_right fun hk => ?_
-  have hdepthEq :
-    ∀ r : ℕ,
-      Module.depth (fiberLocalRing R q) (minorsIdeal (matBaseChange (fiberLocalRing R q) (φ k)) r)
-          (fiberLocalRing R q) =
-        Module.depth (fiberLocalRing R q)
-          ((minorsIdeal (φ k) r).map (algebraMap S (fiberLocalRing R q))) (fiberLocalRing R q) :=
-    fun r => by rw [minorsIdeal_matBaseChange]
-  constructor
-  · rintro ⟨r, hr, -, hd⟩
-    exact ⟨r, hr, hd.trans (le_of_eq (hdepthEq r))⟩
-  · rintro ⟨r, hr, hd⟩
-    obtain ⟨r', hr', hG', -⟩ := hA k hk
-    obtain rfl : r = r' := by exact_mod_cast hr.trans hr'.symm
-    refine ⟨r, hr, ⟨fun h0 => ?_, fun j hj => ?_⟩, hd.trans (le_of_eq (hdepthEq r).symm)⟩
-    · have hbot : (minorsIdeal (φ k) r).map (algebraMap S (fiberLocalRing R q)) = ⊥ := by
-        rw [← minorsIdeal_matBaseChange]
-        exact (minorsIdeal_eq_bot_iff _ r).mpr h0
-      rw [hbot] at hd
-      exact not_one_le_depth_bot (le_trans (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le k)) hd)
-    · exact
-        hG'.2
-          (exteriorPower_map_ne_zero_of_matBaseChange (Localization.AtPrime q) (fiberLocalRing R q)
-            (φ k) j hj)
+  let A := Localization.AtPrime q
+  let T := fiberLocalRing R q
+  have : IsNoetherianRing A := IsLocalization.isNoetherianRing q.primeCompl _ inferInstance
+  have hA := (LinearMap.injective_and_exact_iff_forall_rank_eq_and_le_depth_minors e n
+    (fun i ↦ matBaseChange A (φ i)) fun k hk ↦ matBaseChange_comp_eq_zero _ _ _ (hφ k hk)).mp
+      ((baseChangeExact_iff_matBaseChange A e n φ).mp hloc)
+  rw [baseChangeExact_iff_matBaseChange T e n φ,
+    LinearMap.injective_and_exact_iff_forall_rank_eq_and_le_depth_minors e n
+      (fun i ↦ matBaseChange T (φ i)) fun k hk ↦ matBaseChange_comp_eq_zero _ _ _ (hφ k hk)]
+  refine forall_congr' fun k ↦ imp_congr_right fun hk ↦ ?_
+  simp only [← minorsIdeal_matBaseChange]
+  refine ⟨fun ⟨r, hr, _, hd⟩ ↦ ⟨r, hr, hd⟩, fun ⟨r, hr, hd⟩ ↦ ?_⟩
+  obtain ⟨r', hr', hG, -⟩ := hA k hk
+  obtain rfl : r = r' := by exact_mod_cast hr.trans hr'.symm
+  refine ⟨r, hr, ⟨fun h0 ↦ ?_, fun j hj ↦ hG.2 (exteriorPower_map_ne_zero_of_matBaseChange A T
+    (φ k) j hj)⟩, hd⟩
+  rw [(minorsIdeal_eq_bot_iff _ r).mpr h0] at hd
+  exact not_one_le_depth_bot (le_trans (by exact_mod_cast Nat.succ_le_succ k.zero_le) hd)
 
 /-! ### The depth of the fibre local ring along an ideal of `S` -/
 
@@ -764,7 +593,7 @@ private lemma isUnit_of_isUnit_quotient_mk {A : Type*} [CommRing A] [IsLocalRing
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective v
   rw [← map_mul, ← map_one (Ideal.Quotient.mk J), Ideal.Quotient.mk_eq_mk_iff_sub_mem] at hv
   have hmem : y * z - 1 ∈ IsLocalRing.maximalIdeal A := hJ hv
-  have hnot : y * z ∉ IsLocalRing.maximalIdeal A := fun hc => by
+  have hnot : y * z ∉ IsLocalRing.maximalIdeal A := fun hc ↦ by
     refine (IsLocalRing.maximalIdeal.isMaximal A).ne_top ((Ideal.eq_top_iff_one _).mpr ?_)
     simpa using Ideal.sub_mem _ hc hmem
   exact isUnit_of_mul_isUnit_left (IsLocalRing.notMem_maximalIdeal.mp hnot)
@@ -789,8 +618,8 @@ private lemma algebraMap_mem_maximalIdeal_fiberLocalRing {R S : Type*} [CommRing
     IsLocalRing.notMem_maximalIdeal.mpr h2
       ((IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime q) q x).mpr hxq)
 
-/-- **An element of `I` outside `𝔮` makes the depth `⊤`**: it is a unit in `S_𝔮/𝔭S_𝔮`, so the
-image of `I` there is the unit ideal. -/
+/-- An element of `I` outside `𝔮` makes the depth `⊤`: it is a unit in `S_𝔮/𝔭S_𝔮`, so the image of
+`I` there is the unit ideal. -/
 private lemma depth_map_eq_top_of_notMem {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (I : Ideal S) (q : Ideal S) [q.IsPrime] {x : S} (hxI : x ∈ I) (hxq : x ∉ q) :
     Module.depth (fiberLocalRing R q) (I.map (algebraMap S (fiberLocalRing R q)))
@@ -803,11 +632,10 @@ private lemma map_le_maximalIdeal_fiberLocalRing {R S : Type*} [CommRing R] [Com
     [Algebra R S] (I : Ideal S) (q : Ideal S) [q.IsPrime] (hIq : I ≤ q) :
     I.map (algebraMap S (fiberLocalRing R q)) ≤ IsLocalRing.maximalIdeal (fiberLocalRing R q) := by
   rw [Ideal.map_le_iff_le_comap]
-  exact fun x hx => algebraMap_mem_maximalIdeal_fiberLocalRing q (hIq hx)
+  exact fun x hx ↦ algebraMap_mem_maximalIdeal_fiberLocalRing q (hIq hx)
 
-/-- **Every element of `I·(S_𝔮/𝔭S_𝔮)` is the image of an element of `I` times a unit.** The ideal
-`I S_𝔮` consists of the fractions `x/t` with `x ∈ I` and `t ∉ 𝔮`, and `S_𝔮/𝔭S_𝔮` is a quotient of
-`S_𝔮`. -/
+/-- The ideal `I S_𝔮` consists of the fractions `x/t` with `x ∈ I` and `t ∉ 𝔮`, and `S_𝔮/𝔭S_𝔮` is a
+quotient of `S_𝔮`. -/
 private lemma exists_mem_mul_isUnit_of_mem_map {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (I : Ideal S) (q : Ideal S) [q.IsPrime] {z : fiberLocalRing R q}
     (hz : z ∈ I.map (algebraMap S (fiberLocalRing R q))) :
@@ -840,8 +668,8 @@ private lemma exists_mem_mul_isUnit_of_mem_map {R S : Type*} [CommRing R] [CommR
       w = w * (algebraMap S (Localization.AtPrime q) t * v) := by rw [hv, mul_one]
       _ = algebraMap S (Localization.AtPrime q) x * v := by rw [← mul_assoc, hxt]
 
-/-- **Lifting a list of elements of `I·(S_𝔮/𝔭S_𝔮)`** to elements of `I` generating the same
-ideal: the generators only change by units. -/
+/-- Lifting a list of elements of `I·(S_𝔮/𝔭S_𝔮)` to elements of `I` generating the same ideal: the
+generators only change by units. -/
 private lemma exists_list_mem_ofList_eq {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (I : Ideal S) (q : Ideal S) [q.IsPrime] (rs : List (fiberLocalRing R q))
     (hrs : ∀ z ∈ rs, z ∈ I.map (algebraMap S (fiberLocalRing R q))) :
@@ -853,7 +681,7 @@ private lemma exists_list_mem_ofList_eq {R S : Type*} [CommRing R] [CommRing S] 
   | nil => exact ⟨[], by simp, by simp, by simp⟩
   | cons z t
     ih =>
-    obtain ⟨xs, hxsI, hlen, hideal⟩ := ih fun y hy => hrs y (List.mem_cons_of_mem _ hy)
+    obtain ⟨xs, hxsI, hlen, hideal⟩ := ih fun y hy ↦ hrs y (List.mem_cons_of_mem _ hy)
     obtain ⟨x, hxI, u, hu, hzx⟩ := exists_mem_mul_isUnit_of_mem_map I q (hrs z List.mem_cons_self)
     refine ⟨x :: xs, ?_, by simp [hlen], ?_⟩
     · intro y hy
@@ -864,7 +692,7 @@ private lemma exists_list_mem_ofList_eq {R S : Type*} [CommRing R] [CommRing S] 
       congr 1
       exact (Ideal.span_singleton_mul_right_unit hu _).symm
 
-/-- **A depth bound is witnessed by a regular sequence.** -/
+/-- A depth bound is witnessed by a regular sequence. -/
 private lemma exists_isRegular_length_ge_of_le_depth {T : Type*} [CommRing T] {J : Ideal T}
     (hJ : J ≠ ⊤) {c : ℕ} (hc : (c : ℕ∞) ≤ Module.depth T J T) :
     ∃ rs : List T, (∀ r ∈ rs, r ∈ J) ∧ RingTheory.Sequence.IsRegular T rs ∧ c ≤ rs.length := by
@@ -888,30 +716,67 @@ private lemma exists_isRegular_length_ge_of_le_depth {T : Type*} [CommRing T] {J
     (⨆ rs ∈ {rs : List T | (∀ r ∈ rs, r ∈ J) ∧ RingTheory.Sequence.IsRegular T rs},
         ((rs.length : ℕ) : ℕ∞)) ≤
       ((c - 1 : ℕ) : ℕ∞) := by
-    refine iSup₂_le fun rs hrs => ?_
+    refine iSup₂_le fun rs hrs ↦ ?_
     have h := hcon rs hrs.1 hrs.2
     exact_mod_cast Nat.le_sub_one_of_lt h
   have : (c : ℕ∞) ≤ ((c - 1 : ℕ) : ℕ∞) := hc.trans hle
   have : c ≤ c - 1 := by exact_mod_cast this
-  omega
+  lia
 
-/-- **The source's last step, from Lemma 00RA.** For a fixed ideal `I` of `S`, the set of primes
-`𝔮` at which the depth of `I S_𝔮/𝔭S_𝔮` in `S_𝔮/𝔭S_𝔮` is at least `k` is open.
+/-- Let `I ⊆ 𝔮`. If the depth of the Cohen-Macaulay ring `S_𝔮/𝔭S_𝔮` along `I` is at least `k`, then
+there are `k` elements of `I` whose images form a regular sequence in it. -/
+private theorem exists_list_isRegular_fiberLocalRing {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [IsNoetherianRing S] {I q : Ideal S} [q.IsPrime] (hI : I ≤ q)
+    (hCM : Module.IsMaximalCohenMacaulay (fiberLocalRing R q) (fiberLocalRing R q)) {k : ℕ}
+    (hk : (k : ℕ∞) ≤ Module.depth (fiberLocalRing R q)
+      (I.map (algebraMap S (fiberLocalRing R q))) (fiberLocalRing R q)) :
+    ∃ xs : List S, (∀ x ∈ xs, x ∈ I) ∧ xs.length = k ∧
+      RingTheory.Sequence.IsRegular (fiberLocalRing R q)
+        (xs.map (algebraMap S (fiberLocalRing R q))) := by
+  have hJ := map_le_maximalIdeal_fiberLocalRing (R := R) I q hI
+  obtain ⟨rs, hrsJ, hrs, hlen⟩ := exists_isRegular_length_ge_of_le_depth
+    (ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal _).ne_top hJ) hk
+  -- replace the terms by images of elements of `I`, which generate the same ideal
+  obtain ⟨xs, hxsI, hxslen, hxs⟩ := exists_list_mem_ofList_eq I q (rs.take k)
+    fun z hz ↦ hrsJ z (List.mem_of_mem_take hz)
+  refine ⟨xs, hxsI, by rw [hxslen, List.length_take]; lia, ?_⟩
+  rw [(hCM.isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim _ ?_).1, hxs, List.length_map,
+    hxslen]
+  · exact (hCM.isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim (rs.take k)
+      fun z hz ↦ hJ (hrsJ z (List.mem_of_mem_take hz))).1.mp (isRegular_take rs hrs k)
+  · intro z hz
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
+    exact algebraMap_mem_maximalIdeal_fiberLocalRing q (hI (hxsI x hx))
 
-If `I S_𝔮` is the unit ideal then so is `I S_{𝔮'}` for every `𝔮'` in a basic open neighbourhood
-of `𝔮`, and the depth of the unit ideal is `⊤`. Otherwise `I S_𝔮` contains a sequence
-`f_1, …, f_k` which is regular in `S_𝔮/𝔭S_𝔮`, and after shrinking to a basic open neighbourhood
-`f_1, …, f_k ∈ I`. Outside `V(f_1, …, f_k)` the ideal `I S_{𝔮'}` is the unit ideal, while inside
-it the locus where `f_1, …, f_k` is regular in `S_{𝔮'}/𝔭'S_{𝔮'}` is open by Lemma 00RA; the union
-of the complement of `V(f_1, …, f_k)` and that relatively open set is the complement of a closed
-subset of `V(f_1, …, f_k)`, hence open, and it contains `𝔮`.
+/-- If elements `xs` of `𝔮` form a regular sequence in `S_𝔮/𝔭S_𝔮`, then they form one at all primes
+of `V(xs)` near `𝔮`. -/
+private theorem exists_basicOpen_isRegular_fiberLocalRing {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
+    (d : ℕ)
+    (hfib : ∀ (p : Ideal R) [p.IsPrime], Nontrivial (p.Fiber S) →
+      (∀ (Q : Ideal (p.Fiber S)) [Q.IsPrime],
+          Module.IsMaximalCohenMacaulay (Localization.AtPrime Q) (Localization.AtPrime Q)) ∧
+        TopologicalSpace.Equidimensional (PrimeSpectrum (p.Fiber S)) ∧
+        ringKrullDim (p.Fiber S) = (d : WithBot ℕ∞))
+    (xs : List S) (q : PrimeSpectrum S)
+    (hq : q ∈ PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S))
+    (hxs : RingTheory.Sequence.IsRegular (fiberLocalRing R q.asIdeal)
+      (xs.map (algebraMap S (fiberLocalRing R q.asIdeal)))) :
+    ∃ g ∉ q.asIdeal, ∀ q' ∈ PrimeSpectrum.basicOpen g,
+      q' ∈ PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S) →
+        RingTheory.Sequence.IsRegular (fiberLocalRing R q'.asIdeal)
+          (xs.map (algebraMap S (fiberLocalRing R q'.asIdeal))) := by
+  obtain ⟨V, hV, hVxs⟩ := isOpen_induced_iff.mp
+    (Algebra.isOpen_setOf_isRegular_fiber_of_isMaximalCohenMacaulay_of_equidimensional (R := R)
+      (S := S) d hfib xs)
+  have hiff (q' : PrimeSpectrum S)
+      (hq' : q' ∈ PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S)) :=
+    Set.ext_iff.mp hVxs ⟨q', hq'⟩
+  obtain ⟨g, hgq, hg⟩ := exists_basicOpen_subset_of_isOpen hV ((hiff q hq).mpr hxs)
+  exact ⟨g, hgq, fun q' hq' h ↦ (hiff q' h).mp (hg hq')⟩
 
-Lemma 00RA is stated for a ring map all of whose nonempty fibres are Cohen–Macaulay *and
-equidimensional* of dimension `d`, which is strictly stronger than the hypothesis available here:
-`R = k`, `S = k × k[x]`, `d = 1` has Cohen–Macaulay fibres of dimension `1` that are not
-equidimensional. Applying Lemma 00RA therefore requires first shrinking `Spec S` to a
-neighbourhood of `𝔮` on which the relative dimension is constant, which is possible because the
-relative dimension of a flat ring map of finite type is locally constant. -/
+/-- Let `I` be an ideal of `S`. If the depth of `S_𝔮/𝔭S_𝔮` along `I` is at least `k`, then the same
+holds at all primes of a basic open neighbourhood of `𝔮`. -/
 private theorem exists_basicOpen_le_depth_map_fiberLocalRing {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [IsNoetherianRing R] [Algebra.FiniteType R S] [Module.Flat R S]
     (d : ℕ)
@@ -934,121 +799,34 @@ private theorem exists_basicOpen_le_depth_map_fiberLocalRing {R S : Type*} [Comm
             Module.depth (fiberLocalRing R q'.asIdeal)
               (I.map (algebraMap S (fiberLocalRing R q'.asIdeal)))
               (fiberLocalRing R q'.asIdeal) := by
-  classical
-  have _ : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing R S
+  have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing R S
   -- if `I` is not contained in `𝔮` then `I` is the unit ideal on a neighbourhood of `𝔮`
-  by_cases hIq : ∃ x ∈ I, x ∉ q.asIdeal
-  · obtain ⟨x, hxI, hxq⟩ := hIq
-    refine ⟨x, hxq, fun q' hq' => ?_⟩
+  by_cases hI : I ≤ q.asIdeal
+  swap
+  · obtain ⟨x, hxI, hxq⟩ := IsConcreteLE.not_le_iff_exists.mp hI
+    refine ⟨x, hxq, fun q' hq' ↦ ?_⟩
     rw [depth_map_eq_top_of_notMem I q'.asIdeal hxI ((PrimeSpectrum.mem_basicOpen x q').mp hq')]
     exact le_top
-  push Not at hIq
-  have hIle : I ≤ q.asIdeal := fun x hx => hIq x hx
-  -- the fibre local rings are Cohen–Macaulay
-  have hnt : ∀ q' : PrimeSpectrum S, Nontrivial ((q'.asIdeal.under R).Fiber S) := fun q' =>
+  have hnt : Nontrivial ((q.asIdeal.under R).Fiber S) :=
     (PrimeSpectrum.nontrivial_iff_mem_rangeComap
-          (⟨q'.asIdeal.under R, inferInstance⟩ : PrimeSpectrum R)).mpr
-      ⟨q', rfl⟩
-  have hCM :
-    ∀ q' : PrimeSpectrum S,
-      Module.IsMaximalCohenMacaulay (fiberLocalRing R q'.asIdeal) (fiberLocalRing R q'.asIdeal) :=
-    fun q' =>
-    Algebra.isMaximalCohenMacaulay_quotient_map_under_localizationAtPrime q'.asIdeal
-      (hfib (q'.asIdeal.under R) (hnt q')).1
-  -- the image of `I` in `S_𝔮/𝔭S_𝔮` is a proper ideal, so the depth is a supremum of lengths
-  have hJne : I.map (algebraMap S (fiberLocalRing R q.asIdeal)) ≠ ⊤ :=
-    ne_top_of_le_ne_top (IsLocalRing.maximalIdeal.isMaximal _).ne_top
-      (map_le_maximalIdeal_fiberLocalRing I q.asIdeal hIle)
-  obtain ⟨rs, hrsJ, hrsreg, hrslen⟩ := exists_isRegular_length_ge_of_le_depth hJne hq
-  have hrsmem : ∀ z ∈ rs, z ∈ IsLocalRing.maximalIdeal (fiberLocalRing R q.asIdeal) := fun z hz =>
-    map_le_maximalIdeal_fiberLocalRing I q.asIdeal hIle (hrsJ z hz)
-  have hreg' : RingTheory.Sequence.IsRegular (fiberLocalRing R q.asIdeal) (rs.take k) :=
-    isRegular_take rs hrsreg k
-  -- replace its terms by images of elements of `I`, which generate the same ideal
-  obtain ⟨xs, hxsI, hxslen, hxsideal⟩ :=
-    exists_list_mem_ofList_eq I q.asIdeal (rs.take k)
-      (fun z hz => hrsJ z (List.mem_of_mem_take hz))
-  have hxsk : xs.length = k := by
-    rw [hxslen, List.length_take]; omega
-  have hmemxs :
-    ∀ q' : PrimeSpectrum S,
-      (∀ x ∈ xs, x ∈ q'.asIdeal) →
-        ∀ z ∈ xs.map (algebraMap S (fiberLocalRing R q'.asIdeal)),
-          z ∈ IsLocalRing.maximalIdeal (fiberLocalRing R q'.asIdeal) := by
-    intro q' hq' z hz
-    obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
-    exact algebraMap_mem_maximalIdeal_fiberLocalRing q'.asIdeal (hq' x hx)
-  have hxsq : ∀ x ∈ xs, x ∈ q.asIdeal := fun x hx => hIq x (hxsI x hx)
-  -- the images of `xs` form a regular sequence at `𝔮`: in a Cohen–Macaulay local ring regularity
-  -- of a sequence in the maximal ideal depends only on the ideal it generates (Lemma 02JN)
-  have hxsreg :
-    RingTheory.Sequence.IsRegular (fiberLocalRing R q.asIdeal)
-      (xs.map (algebraMap S (fiberLocalRing R q.asIdeal))) := by
-    have h1 :=
-      (Module.IsMaximalCohenMacaulay.isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim (hCM q)
-          (xs.map (algebraMap S (fiberLocalRing R q.asIdeal))) (hmemxs q hxsq)).1
-    have h2 :=
-      (Module.IsMaximalCohenMacaulay.isRegular_iff_ringKrullDim_add_length_eq_ringKrullDim (hCM q)
-          (rs.take k) (fun z hz => hrsmem z (List.mem_of_mem_take hz))).1
-    refine h1.mpr ?_
-    rw [hxsideal, List.length_map, hxslen]
-    exact h2.mp hreg'
-  -- Lemma 00RA: the locus in `V(xs)` where `xs` is regular in the fibre is open in `V(xs)`
-  obtain ⟨V, hVopen, hVeq⟩ :=
-    isOpen_induced_iff.mp
-      (Algebra.isOpen_setOf_isRegular_fiber_of_isMaximalCohenMacaulay_of_equidimensional (R := R)
-        (S := S) d hfib xs)
-  have hZ : IsClosed (PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S)) :=
-    PrimeSpectrum.isClosed_zeroLocus _
-  have hofList_le : Ideal.ofList xs ≤ I := Ideal.span_le.mpr fun x hx => hxsI x hx
-  have hqZ : q ∈ PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S) :=
-    (PrimeSpectrum.mem_zeroLocus _ _).mpr (Ideal.span_le.mpr hxsq)
-  have hqV : q ∈ V := by
-    have h :
-      (⟨q, hqZ⟩ : ↥(PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S))) ∈ Subtype.val ⁻¹' V := by
-      rw [hVeq]
-      exact hxsreg
-    exact h
-  obtain ⟨g, hgq, hgU⟩ :=
-    exists_basicOpen_subset_of_isOpen (hZ.isOpen_compl.union hVopen) (Set.mem_union_right _ hqV)
-  refine ⟨g, hgq, fun q' hq' => ?_⟩
-  by_cases hq'Z : q' ∈ PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S)
-  · -- inside `V(xs)`: Lemma 00RA makes `xs` regular in the fibre, which bounds the depth
-    have hq'V : q' ∈ V := by
-      rcases hgU hq' with h | h
-      · exact absurd hq'Z h
-      · exact h
-    have hreg :
-      RingTheory.Sequence.IsRegular (fiberLocalRing R q'.asIdeal)
-        (xs.map (algebraMap S (fiberLocalRing R q'.asIdeal))) := by
-      have h :
-        (⟨q', hq'Z⟩ : ↥(PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S))) ∈ Subtype.val ⁻¹' V :=
-        hq'V
-      rw [hVeq] at h
-      exact h
-    have h :=
-      Module.le_depth_of_isRegular (I.map (algebraMap S (fiberLocalRing R q'.asIdeal)))
-        (rs := xs.map (algebraMap S (fiberLocalRing R q'.asIdeal)))
-        (fun z hz => by
-          obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
-          exact Ideal.mem_map_of_mem _ (hxsI x hx))
-        hreg
-    rwa [List.length_map, hxsk] at h
-  · -- outside `V(xs)`: some element of `I` is a unit in the fibre, so the depth is `⊤`
-    rw [PrimeSpectrum.mem_zeroLocus] at hq'Z
-    obtain ⟨z, hzmem, hznot⟩ := Set.not_subset.mp hq'Z
-    rw [depth_map_eq_top_of_notMem I q'.asIdeal (hofList_le hzmem) hznot]
+      (⟨q.asIdeal.under R, inferInstance⟩ : PrimeSpectrum R)).mpr ⟨q, rfl⟩
+  obtain ⟨xs, hxsI, rfl, hxs⟩ := exists_list_isRegular_fiberLocalRing hI
+    (Algebra.isMaximalCohenMacaulay_quotient_map_under_localizationAtPrime q.asIdeal
+      (hfib (q.asIdeal.under R) hnt).1) hq
+  have hle : Ideal.ofList xs ≤ I := Ideal.span_le.mpr hxsI
+  obtain ⟨g, hgq, hg⟩ := exists_basicOpen_isRegular_fiberLocalRing d hfib xs q (hle.trans hI) hxs
+  refine ⟨g, hgq, fun q' hq' ↦ ?_⟩
+  by_cases h : q' ∈ PrimeSpectrum.zeroLocus (Ideal.ofList xs : Set S)
+  · have hd := Module.le_depth_of_isRegular (I.map (algebraMap S (fiberLocalRing R q'.asIdeal)))
+      (List.forall_mem_map.mpr fun x hx ↦ Ideal.mem_map_of_mem _ (hxsI x hx)) (hg q' hq' h)
+    rwa [List.length_map] at hd
+  · -- outside `V(xs)` an element of `I` is a unit in the fibre, so the depth is `⊤`
+    obtain ⟨z, hz, hzq⟩ := Set.not_subset.mp h
+    rw [depth_map_eq_top_of_notMem I q'.asIdeal (hle hz) hzq]
     exact le_top
 
-/-- **The source's reduction for Stacks 00RB, for a complex of standard finite free modules.**
-A prime `𝔮` at which the fibre complex is exact has a basic open neighbourhood inside the locus
-where it is exact.
-
-The three steps are the source's: Lemma 00MI turns exactness of `F̄_{•,𝔮}` into exactness of
-`F_{•,𝔮}`, which by `isOpen_setOf_baseChangeExact_localization` persists on an open neighbourhood
-`U` of `𝔮`; on `U` Proposition 00N1 reduces exactness of the fibre complex to depth bounds on the
-ideals of minors of the `φ_k`, uniformly in the prime; and each of those `e + 1` depth conditions
-holds on a basic open neighbourhood of `𝔮` by Lemma 00RA. -/
+/-- For a complex of modules `S^{n i}`, a prime at which the fibre complex is exact has a basic open
+neighbourhood on which it is exact. -/
 private theorem exists_basicOpen_subset_setOf_baseChangeExact_fiber_std {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [IsNoetherianRing R] [IsNoetherianRing S] [Algebra.FiniteType R S]
     [Module.Flat R S] (d : ℕ)
@@ -1061,69 +839,30 @@ private theorem exists_basicOpen_subset_setOf_baseChangeExact_fiber_std {R S : T
             ringKrullDim (p.Fiber S) = (d : WithBot ℕ∞))
     (e : ℕ) (n : ℕ → ℕ) (φ : ∀ i, (Fin (n (i + 1)) → S) →ₗ[S] (Fin (n i) → S))
     (hφ : ∀ k < e, φ k ∘ₗ φ (k + 1) = 0) (q : PrimeSpectrum S)
-    (hq : BaseChangeExact (F := fun i => Fin (n i) → S) (fiberLocalRing R q.asIdeal) e φ) :
+    (hq : BaseChangeExact (F := fun i ↦ Fin (n i) → S) (fiberLocalRing R q.asIdeal) e φ) :
     ∃ g : S,
       g ∉ q.asIdeal ∧
         ∀ q' ∈ PrimeSpectrum.basicOpen g,
-          BaseChangeExact (F := fun i => Fin (n i) → S) (fiberLocalRing R q'.asIdeal) e φ := by
-  have hUopen :
-    IsOpen
-      {q' : PrimeSpectrum S |
-        BaseChangeExact (F := fun i => Fin (n i) → S) (Localization.AtPrime q'.asIdeal) e φ} :=
-    isOpen_setOf_baseChangeExact_localization (F := fun i => Fin (n i) → S) e φ hφ
-  have hqU : BaseChangeExact (F := fun i => Fin (n i) → S) (Localization.AtPrime q.asIdeal) e φ :=
-    baseChangeExact_localization_of_baseChangeExact_fiber (F := fun i => Fin (n i) → S) e φ hφ
-      q.asIdeal hq
+          BaseChangeExact (F := fun i ↦ Fin (n i) → S) (fiberLocalRing R q'.asIdeal) e φ := by
+  have hU := isOpen_setOf_baseChangeExact_localization (F := fun i ↦ Fin (n i) → S) e φ hφ
+  have hqU := baseChangeExact_localization_of_baseChangeExact_fiber (F := fun i ↦ Fin (n i) → S)
+    e φ hφ q.asIdeal hq
   rw [baseChangeExact_fiber_iff_forall_le_depth e n φ hφ q.asIdeal hqU] at hq
   choose! r hr hdepth using hq
-  have hstep :
-    ∀ k,
-      k ≤ e →
-        ∃ g : S,
-          g ∉ q.asIdeal ∧
-            ∀ q' ∈ PrimeSpectrum.basicOpen g,
-              ((k + 1 : ℕ) : ℕ∞) ≤
-                Module.depth (fiberLocalRing R q'.asIdeal)
-                  ((minorsIdeal (φ k) (r k)).map (algebraMap S (fiberLocalRing R q'.asIdeal)))
-                  (fiberLocalRing R q'.asIdeal) :=
-    fun k hk =>
+  choose! G hGq hG using fun k hk ↦
     exists_basicOpen_le_depth_map_fiberLocalRing d hfib (minorsIdeal (φ k) (r k)) (k + 1) q
       (hdepth k hk)
-  choose! G hGq hG using hstep
-  have hWopen :
-    IsOpen
-      ({q' : PrimeSpectrum S |
-          BaseChangeExact (F := fun i => Fin (n i) → S) (Localization.AtPrime q'.asIdeal) e φ} ∩
-        ⋂ k : Fin (e + 1), ↑(PrimeSpectrum.basicOpen (G k.1))) :=
-    hUopen.inter (isOpen_iInter_of_finite fun k => (PrimeSpectrum.basicOpen (G k.1)).isOpen)
-  have hqW :
-    q ∈
-      ({q' : PrimeSpectrum S |
-          BaseChangeExact (F := fun i => Fin (n i) → S) (Localization.AtPrime q'.asIdeal) e φ} ∩
-        ⋂ k : Fin (e + 1), ↑(PrimeSpectrum.basicOpen (G k.1))) :=
-    ⟨hqU,
-      Set.mem_iInter.mpr fun k =>
-        PrimeSpectrum.mem_basicOpen _ _ |>.mpr (hGq k.1 (Nat.lt_succ_iff.mp k.2))⟩
-  obtain ⟨g, hgq, hgW⟩ := exists_basicOpen_subset_of_isOpen hWopen hqW
-  refine ⟨g, hgq, fun q' hq' => ?_⟩
-  obtain ⟨hq'U, hq'G⟩ := hgW hq'
-  rw [baseChangeExact_fiber_iff_forall_le_depth e n φ hφ q'.asIdeal hq'U]
-  intro k hk
-  exact ⟨r k, hr k hk, hG k hk q' (Set.mem_iInter.mp hq'G ⟨k, Nat.lt_succ_iff.mpr hk⟩)⟩
+  have hW := hU.inter (isOpen_iInter_of_finite fun k : Fin (e + 1) ↦
+    (PrimeSpectrum.basicOpen (G k)).isOpen)
+  obtain ⟨g, hgq, hg⟩ := exists_basicOpen_subset_of_isOpen hW (q := q)
+    ⟨hqU, Set.mem_iInter.mpr fun k ↦ hGq k (Nat.lt_succ_iff.mp k.2)⟩
+  refine ⟨g, hgq, fun q' hq' ↦ ?_⟩
+  obtain ⟨h, hq'G⟩ := hg hq'
+  exact (baseChangeExact_fiber_iff_forall_le_depth e n φ hφ q'.asIdeal h).mpr fun k hk ↦
+    ⟨r k, hr k hk, hG k hk q' (Set.mem_iInter.mp hq'G ⟨k, Nat.lt_succ_iff.mpr hk⟩)⟩
 
-/-- **The source's reduction for Stacks 00RB.** A prime `𝔮` at which the fibre complex
-`F̄_{•,𝔮} = (S_𝔮/𝔭S_𝔮) ⊗_S F_•` is exact has a basic open neighbourhood `D(g)` inside the locus
-where the fibre complex is exact; equivalently, after replacing `S` by `S_g` the locus is all of
-`Spec S`.
-
-Exactness of `F̄_{•,𝔮}` gives, by Lemma 00MI applied to `R_𝔭 → S_𝔮`, exactness of the localised
-complex `F_{•,𝔮}`, hence of `F_•` over `S_g` for some `g ∉ 𝔮`
-(`isOpen_setOf_baseChangeExact_localization`). Over `S_g`, Proposition 00N1 applied at every
-prime bounds the rank of `φ_i` by the expected rank `r_i = n_i - n_{i+1} + ⋯ ± n_e`, and then, for
-`I_i` the ideal of `r_i × r_i` minors of `φ_i`, it says that `F̄_{•,𝔮'}` is exact if and only if
-for each `1 ≤ i ≤ e` either `(I_i)_{𝔮'}` is the unit ideal — an open condition — or it contains a
-sequence which is regular in `S_{𝔮'}/𝔭'S_{𝔮'}`, and outside the zero locus of such a sequence
-`I_i` is already the unit ideal, so that alternative is open by Lemma 00RA. -/
+/-- A prime at which the fibre complex is exact has a basic open neighbourhood on which it is
+exact. -/
 private theorem exists_basicOpen_subset_setOf_baseChangeExact_fiber {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] [IsNoetherianRing R] [Algebra.FiniteType R S] [Module.Flat R S]
     (d : ℕ)
@@ -1144,21 +883,21 @@ private theorem exists_basicOpen_subset_setOf_baseChangeExact_fiber {R S : Type*
   classical
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing R S
   obtain ⟨n, ⟨b⟩⟩ : ∃ n : ℕ → ℕ, Nonempty (∀ i, Module.Basis (Fin (n i)) S (F i)) :=
-    ⟨fun i => Fintype.card (Module.Free.ChooseBasisIndex S (F i)),
-      ⟨fun i => (Module.Free.chooseBasis S (F i)).reindex (Fintype.equivFin _)⟩⟩
-  set E : ∀ i, F i ≃ₗ[S] (Fin (n i) → S) := fun i => (b i).equivFun with hEdef
-  set ψ : ∀ i, (Fin (n (i + 1)) → S) →ₗ[S] (Fin (n i) → S) := fun i =>
+    ⟨fun i ↦ Fintype.card (Module.Free.ChooseBasisIndex S (F i)),
+      ⟨fun i ↦ (Module.Free.chooseBasis S (F i)).reindex (Fintype.equivFin _)⟩⟩
+  set E : ∀ i, F i ≃ₗ[S] (Fin (n i) → S) := fun i ↦ (b i).equivFun with hEdef
+  set ψ : ∀ i, (Fin (n (i + 1)) → S) →ₗ[S] (Fin (n i) → S) := fun i ↦
     (E i).toLinearMap ∘ₗ φ i ∘ₗ (E (i + 1)).symm.toLinearMap with hψdef
   have hsq :
     ∀ i,
       ψ i ∘ₗ (E (i + 1) : F (i + 1) →ₗ[S] (Fin (n (i + 1)) → S)) =
         (E i : F i →ₗ[S] (Fin (n i) → S)) ∘ₗ φ i := by
     intro i
-    refine LinearMap.ext fun x => ?_
+    refine LinearMap.ext fun x ↦ ?_
     simp [hψdef]
   have hψ : ∀ k < e, ψ k ∘ₗ ψ (k + 1) = 0 := by
     intro k hk
-    refine LinearMap.ext fun x => ?_
+    refine LinearMap.ext fun x ↦ ?_
     have h0 := LinearMap.congr_fun (hφ k hk) ((E (k + 1 + 1)).symm x)
     simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.zero_apply] at h0
     simp only [hψdef, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
@@ -1166,26 +905,17 @@ private theorem exists_basicOpen_subset_setOf_baseChangeExact_fiber {R S : Type*
     rw [h0, map_zero]
   obtain ⟨g, hgq, hg⟩ :=
     exists_basicOpen_subset_setOf_baseChangeExact_fiber_std d hfib e n ψ hψ q
-      ((baseChangeExact_congr (G := fun i => Fin (n i) → S) _ e φ ψ E hsq).mpr hq)
+      ((baseChangeExact_congr (G := fun i ↦ Fin (n i) → S) _ e φ ψ E hsq).mpr hq)
   exact
-    ⟨g, hgq, fun q' hq' =>
-      (baseChangeExact_congr (G := fun i => Fin (n i) → S) _ e φ ψ E hsq).mp (hg q' hq')⟩
+    ⟨g, hgq, fun q' hq' ↦
+      (baseChangeExact_congr (G := fun i ↦ Fin (n i) → S) _ e φ ψ E hsq).mp (hg q' hq')⟩
 
-/-- **Stacks 00RB, for equidimensional fibres.** Let `R` be Noetherian, let `R → S` be a flat ring
-map of finite type all of whose nonempty fibres `S ⊗_R κ(𝔭)` are Cohen–Macaulay (each of their
-local rings `A` satisfies `depth_{𝔪_A}(A) = dim A`) and equidimensional of dimension `d`, and let
-`0 → F_{e+1} →[φ e] F_e → ⋯ → F_1 →[φ 0] F_0` be a finite complex of finite free `S`-modules. Then
-the set of primes `𝔮` of `S` at which the fibre complex
-`F̄_{•,𝔮} = F_{•,𝔮} ⊗_R κ(𝔭) = (S_𝔮/𝔭S_𝔮) ⊗_S F_•`, where `𝔭 = R ∩ 𝔮`, is exact at
-`F̄_{e+1}, …, F̄_1` is open in `Spec S`.
-
-Equidimensionality of the fibres is the hypothesis the source's proof consumes, through Lemma
-00RA, and it is what Theorem 00RC needs, where the lemma is applied to a polynomial ring over `R`;
-the source's own statement asks only that the fibres be Cohen–Macaulay of dimension `d`, and is
-`isOpen_setOf_exact_baseChange_fiber_of_flat_of_isMaximalCohenMacaulay`, proved from Theorem 00RC.
-See the module docstring. -/
+/-- Let `R` be Noetherian, let `R → S` be flat of finite type with Cohen-Macaulay fibres that are
+equidimensional of dimension `d`, and let `0 → F_{e+1} → ⋯ → F_0` be a complex of finite free
+`S`-modules. The set of primes `𝔮` of `S` over `𝔭` at which `(S_𝔮/𝔭S_𝔮) ⊗_S F_•` is exact in degrees
+`1, …, e + 1` is open. -/
 public theorem
-  _root_.Algebra.isOpen_setOf_exact_baseChange_fiber_of_flat_of_isMaximalCohenMacaulay_of_equidimensional
+  _root_.Algebra.isOpen_setOf_exact_baseChange_fiber_of_isMaximalCohenMacaulay
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [IsNoetherianRing R]
     [Algebra.FiniteType R S] [Module.Flat R S] (d : ℕ)
     (hfib :
@@ -1219,12 +949,7 @@ public theorem
   intro q hq
   obtain ⟨g, hgq, hg⟩ := exists_basicOpen_subset_setOf_baseChangeExact_fiber d hfib e F φ hφ q hq
   exact
-    ⟨PrimeSpectrum.basicOpen g, fun q' hq' => hg q' hq', (PrimeSpectrum.basicOpen g).isOpen,
+    ⟨PrimeSpectrum.basicOpen g, fun q' hq' ↦ hg q' hq', (PrimeSpectrum.basicOpen g).isOpen,
       (PrimeSpectrum.mem_basicOpen g q).mpr hgq⟩
 
 end DCAG.Flatness.FibreExactnessLocus
-
-namespace Algebra
-open DCAG.RegularSequence.FibrewiseLocus
-
-end Algebra

@@ -2,41 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportTriangles.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubsetBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModuleShriekSupport
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftFiniteColimits
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 
 /-!
 # Supports in exact sequences and in distinguished triangles
 
-Let `X` be an algebraic space over a scheme `S`.  The support of a sheaf on the small étale site of
-`X` (Stacks 04KA) is read on the stalks at geometric points, and the stalk functor at a point of a
-site is exact.  Hence in an exact sequence `A ⟶ B ⟶ C` of sheaves of abelian groups, or of
-`𝒪_X`-modules, the support of `B` lies in the union of the supports of `A` and `C`.  Read on the
-long exact cohomology sequence of a distinguished triangle `E₁ ⟶ E₂ ⟶ E₃ ⟶ E₁[1]` of `D(𝒪_X)`
-this gives
+Let `X` be an algebraic space.  In an exact sequence `A ⟶ B ⟶ C` of abelian sheaves on its small
+étale site, or of `𝒪_X`-modules, the support of `B` lies in the union of the supports of `A` and
+`C`.  Hence in a distinguished triangle `E₁ ⟶ E₂ ⟶ E₃ ⟶ E₁[1]` of `D(𝒪_X)`
 
-* `supp Hⁱ(E₂) ⊆ supp Hⁱ(E₁) ∪ supp Hⁱ(E₃)`, and
+* `supp Hⁱ(E₂) ⊆ supp Hⁱ(E₁) ∪ supp Hⁱ(E₃)`,
 * `supp Hⁱ(E₃) ⊆ supp Hⁱ(E₂) ∪ supp Hⁱ⁺¹(E₁)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.supportOfSheaf_subset_union_of_exact`: the abelian statement.
-* `AlgebraicGeometry.Space.supportOfSheaf_toSheaf_subset_union_of_exact`: the same for modules.
-* `AlgebraicGeometry.Space.cohomologySupportedOn_obj₂_of_distinguished`: in a distinguished
-  triangle the second object is supported on `T` if the other two are.
-* `AlgebraicGeometry.Space.supportOfSheaf_homology_obj₃_subset`: the support of `Hⁱ` of the third
-  object, through the connecting map.
+* `AlgebraicGeometry.Space.supportOfSheaf_subset_union_of_exact`,
+  `AlgebraicGeometry.Space.supportOfSheaf_toSheaf_subset_union_of_exact`
+* `AlgebraicGeometry.Space.supportOfSheaf_homology_obj₂_subset`,
+  `AlgebraicGeometry.Space.supportOfSheaf_homology_obj₃_subset`
+* `AlgebraicGeometry.Space.cohomologySupportedOn_obj₂_of_distinguished`
 
 ## References
 
-* [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 * [Stacks Project, Tag 04FN](https://stacks.math.columbia.edu/tag/04FN)
+* [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
 @[expose] public noncomputable section
@@ -47,8 +51,9 @@ universe u
 
 namespace CategoryTheory
 
-/-- **A support function subadditive on exact sequences, read on the cohomology sequence of a
-distinguished triangle**, at its second object. -/
+/-- Let `supp` assign sets to the objects of an abelian category such that `supp B ⊆ supp A ∪ supp
+C` for exact sequences `A ⟶ B ⟶ C`.  Then `supp Hⁱ(E₂) ⊆ supp Hⁱ(E₁) ∪ supp Hⁱ(E₃)` for a
+distinguished triangle. -/
 theorem subset_union_homology_obj₂_of_distinguished {A : Type*} [Category A] [Abelian A]
     [HasDerivedCategory A] {α : Type*} (supp : A → Set α)
     (hsupp : ∀ Sc : ShortComplex A, Sc.Exact → supp Sc.X₂ ⊆ supp Sc.X₁ ∪ supp Sc.X₃)
@@ -58,8 +63,9 @@ theorem subset_union_homology_obj₂_of_distinguished {A : Type*} [Category A] [
         supp ((DerivedCategory.homologyFunctor A i).obj T.obj₃) :=
   hsupp _ (DerivedCategory.HomologySequence.exact₂ T hT i)
 
-/-- **A support function subadditive on exact sequences, read on the cohomology sequence of a
-distinguished triangle**, at its third object, through the connecting map. -/
+/-- Let `supp` assign sets to the objects of an abelian category such that `supp B ⊆ supp A ∪ supp
+C` for exact sequences `A ⟶ B ⟶ C`.  Then `supp Hⁱ(E₃) ⊆ supp Hⁱ(E₂) ∪ supp Hⁱ⁺¹(E₁)` for a
+distinguished triangle. -/
 theorem subset_union_homology_obj₃_of_distinguished {A : Type*} [Category A] [Abelian A]
     [HasDerivedCategory A] {α : Type*} (supp : A → Set α)
     (hsupp : ∀ Sc : ShortComplex A, Sc.Exact → supp Sc.X₂ ⊆ supp Sc.X₁ ∪ supp Sc.X₃)
@@ -73,15 +79,12 @@ end CategoryTheory
 
 namespace AlgebraicGeometry.Space
 
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
 include hF in
-/-- **The support of the middle term of an exact sequence of abelian sheaves lies in the union of
-the supports of the outer terms.**  At a geometric point outside both outer supports the stalks of
-the outer terms vanish, and the stalk functor at a point of the small étale site is exact, so the
-stalk of the middle term vanishes. -/
+/-- In an exact sequence of abelian sheaves, the support of the middle term lies in the union of the
+supports of the others. -/
 theorem supportOfSheaf_subset_union_of_exact
     (Sc : ShortComplex (Sheaf (SmallEtale.topology B S hS F) AddCommGrpCat.{u})) (hSc : Sc.Exact) :
     supportOfSheaf B S hS F Sc.X₂ ⊆
@@ -99,8 +102,8 @@ theorem supportOfSheaf_subset_union_of_exact
 attribute [local instance] smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective
 
-/-- **The support of the middle term of an exact sequence of `𝒪_X`-modules lies in the union of
-the supports of the outer terms.**  The forgetful functor to abelian sheaves is exact. -/
+/-- In an exact sequence of `𝒪_X`-modules, the support of the middle term lies in the union of the
+supports of the others. -/
 theorem supportOfSheaf_toSheaf_subset_union_of_exact
     (Sc : ShortComplex (Modules.{u, u} B S hS F hF)) (hSc : Sc.Exact) :
     supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
@@ -128,8 +131,7 @@ variable (T : Set (points B S hS F))
   (hTri : Tri ∈ distTriang (DerivedCategory (Modules.{u, u} B S hS F hF)))
 
 include hTri in
-/-- In a distinguished triangle, the support of `Hⁱ` of the second object lies in the union of
-the supports of `Hⁱ` of the first and of the third. -/
+/-- In a distinguished triangle, `supp Hⁱ(E₂) ⊆ supp Hⁱ(E₁) ∪ supp Hⁱ(E₃)`. -/
 theorem supportOfSheaf_homology_obj₂_subset (i : ℤ) :
     supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj
@@ -141,13 +143,12 @@ theorem supportOfSheaf_homology_obj₂_subset (i : ℤ) :
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj
           ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS F hF) i).obj Tri.obj₃)) :=
   subset_union_homology_obj₂_of_distinguished
-    (fun M => supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
+    (fun M ↦ supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj M))
     (supportOfSheaf_toSheaf_subset_union_of_exact B S hS F hF) Tri hTri i
 
 include hTri in
-/-- In a distinguished triangle, the support of `Hⁱ` of the third object lies in the union of the
-supports of `Hⁱ` of the second object and of `Hⁱ⁺¹` of the first. -/
+/-- In a distinguished triangle, `supp Hⁱ(E₃) ⊆ supp Hⁱ(E₂) ∪ supp Hⁱ⁺¹(E₁)`. -/
 theorem supportOfSheaf_homology_obj₃_subset (i : ℤ) :
     supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj
@@ -159,19 +160,17 @@ theorem supportOfSheaf_homology_obj₃_subset (i : ℤ) :
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj
           ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS F hF) (i + 1)).obj Tri.obj₁)) :=
   subset_union_homology_obj₃_of_distinguished
-    (fun M => supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
+    (fun M ↦ supportOfSheaf B S hS F ((SheafOfModules.toSheaf.{u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj M))
     (supportOfSheaf_toSheaf_subset_union_of_exact B S hS F hF) Tri hTri i
 
 include hTri in
-/-- **In a distinguished triangle the second object is supported on `T` if the other two are.** -/
+/-- In a distinguished triangle, the second object is supported on `T` if the other two are. -/
 theorem cohomologySupportedOn_obj₂_of_distinguished
     (h₁ : CohomologySupportedOn B S hS F hF T Tri.obj₁)
     (h₃ : CohomologySupportedOn B S hS F hF T Tri.obj₃) :
-    CohomologySupportedOn B S hS F hF T Tri.obj₂ := fun i =>
+    CohomologySupportedOn B S hS F hF T Tri.obj₂ := fun i ↦
   (supportOfSheaf_homology_obj₂_subset B S hS F hF Tri hTri i).trans
     (Set.union_subset (h₁ i) (h₃ i))
 
 end AlgebraicGeometry.Space
-
-end

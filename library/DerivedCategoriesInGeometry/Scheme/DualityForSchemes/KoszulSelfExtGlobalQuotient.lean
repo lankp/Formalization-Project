@@ -2,56 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulSelfExtGlobalQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtGlobalGeneration
-public import Preliminaries.ModulesOnSites.QuotientRingSheafRecognition
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDescentSitePushforward
 
 /-!
 # The restriction of a quotient of the structure sheaf to the slice site over an open
 
 Let `X` be a ringed space, `𝓘 ⊆ O_X` a sheaf of ideals and `f₁, …, f_r` sections of `O_X` over an
-open `U` generating `𝓘` there.  The gluing of the local statements of [Stacks, Tag 0BQY] asks, at
-each member of its cover, for an identification of the quotient of the slice structure sheaf by
-the sheaf of ideals the `fᵢ` generate with the restriction to the slice site of the global
-quotient `O_X/𝓘`, compatible with the two quotient maps.
-
-This file supplies it.  The restriction of the quotient map to the slice site is locally
-surjective, and its kernel over a slice object is the ideal of sections of `𝓘` over the
-underlying open, which is what the `fᵢ` generate there
-(`DCAG.AlgebraicGeometry.RegularIdealSheaf.sectionIdeal_sliceIdealOfSections_eq_obj`); so
-`DCAG.Sites.quotientRingSheafIso` recognises the restricted quotient as the quotient by that
-sheaf of ideals, and `DCAG.Sites.toQuotientRingSheaf_comp_quotientRingSheafIso_hom` says it
-carries one quotient map to the other.
+open `U` generating `𝓘` there. The quotient of the slice structure sheaf by the ideals the `fᵢ`
+generate is the restriction to `Opens X / U` of `O_X/𝓘`, compatibly with the two quotient maps.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.sliceQuotientHom`: the quotient map
-  `O_X ⟶ O_X/𝓘`, restricted to `Opens X / U`.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.sliceQuotientRingHom`: **the identification `θ`**,
-  as a morphism of the underlying sheaves of rings — the shape the gluing consumes.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.sliceQuotientHom`: the quotient map `O_X ⟶ O_X/𝓘`,
+  restricted to `Opens X / U`.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.sliceQuotientRingHom`: the identification, as a morphism
+  of sheaves of rings.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.RegularIdealSheaf.ker_sliceQuotientHom`: the kernel of the restricted
   quotient map over a slice object is the ideal of sections the `fᵢ` generate there.
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isLocallySurjective_sliceQuotientRingHom` and
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.quotientRingHom_comp_sliceQuotientRingHom`: the two
-  hypotheses the gluing carries alongside `θ`.
-
-## Implementation notes
-
-**The recognition is `CommRingCat`-valued and the gluing is `RingCat`-valued.**
-`DCAG.Sites.quotientRingSheafIso` identifies two sheaves of *commutative* rings, while the
-descent of a sheaf of graded algebras runs over a bare sheaf of rings; the passage between them
-is `CategoryTheory.sheafCompose` along `forget₂ CommRingCat RingCat`, applied to the isomorphism.
-That the restriction to the slice site of the underlying sheaf of rings is the underlying sheaf
-of rings of the restriction is definitional — both are the structure presheaf precomposed with
-`Over.forget U` and postcomposed with the forgetful functor — so the ascriptions below are what
-pin the spelling, and nothing transports along an equality of sheaves of rings.
 
 ## References
 
@@ -102,12 +76,12 @@ theorem ker_sliceQuotientHom (hJ : IsGeneratedByOn X J U f) (V : (Over U)ᵒᵖ)
     RingHom.ker ((sliceQuotientHom U J).hom.app V).hom =
       sectionIdeal (sliceIdealOfSections U f) V := by
   rw [sectionIdeal_sliceIdealOfSections_eq_obj U f J hJ V]
-  refine SetLike.ext fun a => ?_
+  refine SetLike.ext fun a ↦ ?_
   have h := (SheafOfModules.mem_kerIdeal (quotientRingHom J) (op V.unop.left) a).symm
   rw [kerIdeal_quotientRingHom J] at h
   exact Iff.trans (RingHom.mem_ker.trans (Iff.symm RingHom.mem_ker)) h
 
-/-- **The identification of the two quotients of the structure sheaf over `U`.**  The restriction
+/-- The identification of the two quotients of the structure sheaf over `U`.  The restriction
 to the slice site of the global quotient is the quotient of the slice structure sheaf by the
 sheaf of ideals the `fᵢ` generate. -/
 def sliceQuotientIso (hJ : IsGeneratedByOn X J U f) :
@@ -139,8 +113,8 @@ theorem isLocallySurjective_sliceQuotientRingHom (hJ : IsGeneratedByOn X J U f) 
     inferInstanceAs (IsIso ((sheafToPresheaf _ _).map (sliceQuotientRingHom U J f hJ)))
   inferInstance
 
-/-- **The identification carries the quotient map by the generated sheaf of ideals to the
-restriction of the global quotient map.** -/
+/-- The identification carries the quotient map by the generated sheaf of ideals to the
+restriction of the global quotient map. -/
 theorem quotientRingHom_comp_sliceQuotientRingHom (hJ : IsGeneratedByOn X J U f) :
     quotientRingHom (sliceIdealOfSections U f) ≫ sliceQuotientRingHom U J f hJ =
       overRingHom (quotientRingHom J) U := by
@@ -153,9 +127,7 @@ theorem quotientRingHom_comp_sliceQuotientRingHom (hJ : IsGeneratedByOn X J U f)
       (forget₂ CommRingCat.{u} RingCat.{u}))
     (toQuotientRingSheaf (sliceIdealOfSections U f))
     (sliceQuotientIso U J f hJ).hom).symm) ?_
-  rw [h]
-  rfl
+  exact congrArg (fun t ↦ (sheafCompose ((Opens.grothendieckTopology X.carrier).over U)
+    (forget₂ CommRingCat.{u} RingCat.{u})).map t) h
 
 end DCAG.AlgebraicGeometry.RegularIdealSheaf
-
-end

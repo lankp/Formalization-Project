@@ -2,61 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleCohomologyAbelianComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyCollapseUnconditional
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyNaturality
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyAffineCriterion
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomologyFilteredColimits
-public import Preliminaries.CohomologyOnSites.FilteredColimits.SectionsOnALocallySmallSite
-public import Preliminaries.CohomologyOnSites.ObjectSections.DerivedSectionsVanishing
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealCartesian
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesGlobalSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.CompactSections
+public import Preliminaries.CohomologyOnSites.FilteredColimits.CohomologyOverAnObject
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
 public import Preliminaries.SitesAndSheaves.GlobalSections.ConstantSheafCorepresentation
 public import Preliminaries.SitesAndSheaves.GlobalSections.ModuleCohomologyComparisonDef
-public import Preliminaries.SitesAndSheaves.UniverseLiftColimits
 public import Preliminaries.SitesAndSheaves.UniverseLiftInjective
-public import Preliminaries.SitesAndSheaves.UniverseLiftInjectives
-import all AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomologyFilteredColimits
-import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.MorphismsOfSchemes.QuasiAffineSource.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.Varieties.Geometrically.Reduced
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
+import Preliminaries.CohomologyOnSites.ObjectSections.DerivedSectionsVanishing
+import Preliminaries.ModulesOnSites.RingedToposSmallModel
+import Preliminaries.ModulesOnSites.Sheaf.ULiftFiniteColimits
+import Preliminaries.SitesAndSheaves.UniverseLiftColimits
+import Preliminaries.SitesAndSheaves.UniverseLiftInjectives
 
 /-!
-# Cohomology of modules and of abelian sheaves on an algebraic space
+# Cohomology of modules and of sheaves of abelian groups
 
-Let `X` be an algebraic space and `ℱ` an `𝒪_X`-module on the small étale site of `X`.  The
-cohomology `H^n(X, ℱ)` may be computed in the category of `𝒪_X`-modules — the right derived
-functors of the global sections of modules — or in the category of abelian sheaves, after
-forgetting the module structure.  [Stacks, Tag 03FD] says that the two agree.  This file proves
-it for the small étale site of an algebraic space, where the module sections live in the
-universe `u` of the schemes while the objects of the site live in `u + 1`, so that abelian
-sheaves are taken with coefficients in `Ab.{u + 1}`, the universe in which their cohomology is
-studied in this library (for instance by [Stacks, Tag 073E]).
-
-As a consequence, the cohomology of modules on a quasi-compact and quasi-separated algebraic
-space commutes with filtered colimits, which is [Stacks, Tag 073E] read for `𝒪_X`-modules.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.moduleToAbelianSheaf`: the underlying abelian sheaf of an
-  `𝒪_X`-module, with its sections raised to the universe `u + 1`.
-* `AlgebraicGeometry.Space.moduleCohomologyForgetIso`: **[Stacks, Tag 03FD]**,
-  `H^n(X, ℱ) = H^n(X_étale, ℱ)` naturally in the `𝒪_X`-module `ℱ`, as abelian groups.
-
-## Implementation notes
-
-The comparison is the `δ`-functor argument of [Stacks, Tag 03FD],
-`ModuleSheafCohomology.comparisonIso`, applied to the exact functor
-`moduleToAbelianSheaf` and to the global sections of abelian sheaves, corepresented by the
-constant sheaf `ℤ`.  Its acyclicity input — `Ext^{n+1}(ℤ, ℱ) = 0` for the underlying abelian
-sheaf of an injective `𝒪_X`-module `ℱ` — is known with coefficients in `Ab.{u}`
-(`DCAG.Cohomology.ObjectSections.ext_eq_zero_of_isTorsionFree`); it is carried to `Ab.{u + 1}`
-because raising the universe of the coefficients is exact, fully faithful and preserves
-injective objects on the essentially small étale site
-(`CategoryTheory.sheafCompose_preservesInjectiveObjects`,
-`CategoryTheory.Functor.ext_eq_zero_of_forall_ext_eq_zero`).
+The cohomology of a module on an algebraic space is that of its sheaf of abelian groups. An
+injective module is acyclic as a sheaf of abelian groups, since the constant sheaf `ℤ` is torsion
+free. The sections are lifted to the universe of the objects of the small étale site, where the
+constant sheaf `ℤ` represents the global sections.
 
 ## References
 
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
-* [Stacks Project, Tag 073E](https://stacks.math.columbia.edu/tag/073E)
 -/
 
 @[expose] public noncomputable section
@@ -68,14 +74,12 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
-/-! ### Postcomposition preserves injective sheaves on an essentially small site -/
+/-! ### Injective sheaves on an essentially small site -/
 
 namespace CategoryTheory
 
-/-- Postcomposition on a functor category over an essentially small category with a
-limit-preserving functor which preserves injective objects again preserves injective objects.
-The category is replaced by its small model, along which the functor categories are
-equivalent compatibly with postcomposition. -/
+/-- Let `G` preserve small limits and injective objects. Postcomposition with `G` on functors from
+an essentially small category preserves injective objects. -/
 lemma whiskeringRight_preservesInjectiveObjects
     {C : Type*} [Category.{u} C] [EssentiallySmall.{u} C] {A D : Type*} [Category* A]
     [Category* D] [HasLimitsOfSize.{u, u} A] [HasLimitsOfSize.{u, u} D] [EnoughInjectives A]
@@ -94,9 +98,8 @@ lemma whiskeringRight_preservesInjectiveObjects
     E'.toAdjunction.map_injective _ h1
   exact Injective.of_iso (Functor.isoWhiskerRight (E.unitIso.app F).symm G) this
 
-/-- Postcomposition on sheaves over an essentially small site with a limit-preserving functor
-which preserves injective objects again preserves injective objects: an injective sheaf is
-injective as a presheaf, and injectivity of a presheaf is preserved by postcomposition. -/
+/-- Let `G` preserve small limits and injective objects. Postcomposition with `G` on sheaves on an
+essentially small site preserves injective objects. -/
 lemma sheafCompose_preservesInjectiveObjects
     {C : Type*} [Category.{u} C] [EssentiallySmall.{u} C] (J : GrothendieckTopology C)
     {A D : Type*} [Category* A] [Category* D]
@@ -121,16 +124,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 attribute [local instance 5000] SmallEtale.instHasSheafify
 
-set_option synthInstance.maxHeartbeats 400000 in
--- the limits needed for global sections of sheaves on the small étale site take a deep search
-/-- The global sections functor of abelian sheaves with coefficients in `u + 1` on the small
-étale site (instance search times out without this shortcut). -/
+/-- Sheaves of abelian groups on the small étale site have a functor of global sections. -/
 local instance hasGlobalSectionsFunctor_moduleCohomologyAbelianComparison :
     HasGlobalSectionsFunctor (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+  have : Small.{u + 1} (SmallEtale B S hS X.1)ᵒᵖ := small_self _
   hasGlobalSectionsFunctor_of_hasLimitsOfShape _ _
 
-/-- The underlying abelian sheaf of an `𝒪_X`-module, with its sections raised to the universe
-`u + 1` of the objects of the small étale site. -/
+/-- The sheaf of abelian groups of a module, with sections in the universe of the objects of the
+site. -/
 abbrev moduleToAbelianSheaf :
     Modules.{u, u} B S hS X.1 X.2 ⥤ Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
   SheafOfModules.toSheaf
@@ -139,8 +140,7 @@ abbrev moduleToAbelianSheaf :
 
 /-! ### Global sections, as a limit -/
 
-/-- The global sections of an `𝒪_X`-module, read as an abelian group, as a cone over the diagram
-of the sections of its underlying abelian sheaf with sections raised to `u + 1`. -/
+/-- The global sections of a module as a cone over its sections. -/
 def moduleSectionsCone (M : Modules.{u, u} B S hS X.1 X.2) :
     Cone ((moduleToAbelianSheaf B S hS X).obj M).obj where
   pt := (globalSectionsFunctor.{u + 1, u, u, u}
@@ -148,7 +148,7 @@ def moduleSectionsCone (M : Modules.{u, u} B S hS X.1 X.2) :
         forget₂ _ AddCommGrpCat.{u + 1}).obj M
   π :=
     { app U := AddCommGrpCat.ofHom
-        { toFun := fun (s : M.sections) => ULift.up (s.eval U)
+        { toFun := fun (s : M.sections) ↦ ULift.up (s.eval U)
           map_zero' := rfl
           map_add' _ _ := rfl }
       naturality := by
@@ -156,31 +156,29 @@ def moduleSectionsCone (M : Modules.{u, u} B S hS X.1 X.2) :
         ext (s : M.sections)
         exact congrArg ULift.up (M.val.sections_property s f).symm }
 
-/-- `moduleSectionsCone` is a limit cone: a compatible family of sections is a point of the
-limit of the sections over the site. -/
+/-- The global sections of a module are the limit of its sections. -/
 def isLimitModuleSectionsCone (M : Modules.{u, u} B S hS X.1 X.2) :
     IsLimit (moduleSectionsCone B S hS X M) where
   lift c := AddCommGrpCat.ofHom
-    { toFun x := (M.val.sectionsMk (fun U => ULift.down (c.π.app U x))
-        (fun U V f => congrArg ULift.down (ConcreteCategory.congr_hom (c.w f) x)) : M.sections)
-      map_zero' := PresheafOfModules.sections_ext _ _ fun U =>
+    { toFun x := (M.val.sectionsMk (fun U ↦ ULift.down (c.π.app U x))
+        (fun U V f ↦ congrArg ULift.down (ConcreteCategory.congr_hom (c.w f) x)) : M.sections)
+      map_zero' := PresheafOfModules.sections_ext _ _ fun U ↦
         congrArg ULift.down (c.π.app U).hom.map_zero
-      map_add' _ _ := PresheafOfModules.sections_ext _ _ fun U =>
+      map_add' _ _ := PresheafOfModules.sections_ext _ _ fun U ↦
         congrArg ULift.down ((c.π.app U).hom.map_add _ _) }
   fac c U := by ext x; rfl
-  uniq c m hm := AddCommGrpCat.hom_ext <| AddMonoidHom.ext fun x =>
-    PresheafOfModules.sections_ext _ _ fun U =>
+  uniq c m hm := AddCommGrpCat.hom_ext <| AddMonoidHom.ext fun x ↦
+    PresheafOfModules.sections_ext _ _ fun U ↦
       congrArg ULift.down (ConcreteCategory.congr_hom (hm U) x)
 
-/-- **Global sections of `𝒪_X`-modules, read in abelian groups, are the global sections of the
-underlying abelian sheaves.**  Both are limits of the sections over the objects of the site. -/
+/-- The global sections of a module are those of its sheaf of abelian groups. -/
 def globalSectionsForgetIsoModuleToAbelianSheaf :
     globalSectionsFunctor.{u + 1, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
         forget₂ _ AddCommGrpCat.{u + 1} ≅
       moduleToAbelianSheaf B S hS X ⋙
         Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} := by
-  refine NatIso.ofComponents (fun M =>
+  refine NatIso.ofComponents (fun M ↦
     (isLimitModuleSectionsCone B S hS X M).conePointUniqueUpToIso
       (Sheaf.isLimitConeΓ ((moduleToAbelianSheaf B S hS X).obj M))) ?_
   intro M N f
@@ -207,22 +205,20 @@ def globalSectionsForgetIsoModuleToAbelianSheaf :
   let eN := hN.conePointUniqueUpToIso qN
   have e1 : (F.map f ≫ eN.hom) ≫ (Sheaf.coneΓ (T.obj N)).π.app U =
       F.map f ≫ (moduleSectionsCone B S hS X N).π.app U :=
-    (Category.assoc _ _ _).trans (congrArg (fun g => F.map f ≫ g) h1)
+    (Category.assoc _ _ _).trans (congrArg (fun g ↦ F.map f ≫ g) h1)
   have e3 : (moduleSectionsCone B S hS X M).π.app U ≫ (T.map f).hom.app U =
       (eM.hom ≫ (Sheaf.coneΓ (T.obj M)).π.app U) ≫ (T.map f).hom.app U :=
-    congrArg (fun g => g ≫ (T.map f).hom.app U) h2.symm
+    congrArg (fun g ↦ g ≫ (T.map f).hom.app U) h2.symm
   have e4 : (eM.hom ≫ (Sheaf.coneΓ (T.obj M)).π.app U) ≫ (T.map f).hom.app U =
       (eM.hom ≫ (T ⋙ Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).map f) ≫
         (Sheaf.coneΓ (T.obj N)).π.app U :=
     (Category.assoc _ _ _).trans
-      ((congrArg (fun g => eM.hom ≫ g) hnat.symm).trans (Category.assoc _ _ _).symm)
+      ((congrArg (fun g ↦ eM.hom ≫ g) hnat.symm).trans (Category.assoc _ _ _).symm)
   exact e1.trans (h3.trans (e3.trans e4))
 
-/-! ### The homological inputs -/
+/-! ### Injective and exact functors -/
 
-/-- Abelian sheaves on the small étale site of an algebraic space, with coefficients in the
-universe `u` of the structure rings, have enough injectives: the site is essentially small
-there. -/
+/-- There are enough injective sheaves of abelian groups with sections in `Type u`. -/
 local instance enoughInjectives_sheaf_u :
     EnoughInjectives (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
   have : IsGrothendieckAbelian.{u}
@@ -230,77 +226,66 @@ local instance enoughInjectives_sheaf_u :
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
   inferInstance
 
-/-- `Ext` groups in the universe `u + 1` between abelian sheaves on the small étale site with
-coefficients in `u`. -/
+/-- `Ext`-groups of sheaves of abelian groups with sections in `Type u` exist in the next universe.
+-/
 local instance hasExt_sheaf_u :
     HasExt.{u + 1} (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
   HasExt.standard _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- `HasExt` from the Grothendieck abelian structure on étale sheaves takes a deep search
-/-- `Ext` groups in the universe `u + 1` between abelian sheaves on the small étale site with
-coefficients in `u + 1`: the category of these sheaves is Grothendieck abelian, the site being
-essentially small. -/
+/-- `Ext`-groups of sheaves of abelian groups with sections in `Type (u + 1)` exist in that
+universe. -/
 local instance hasExt_sheaf_succ :
     HasExt.{u + 1} (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) :=
+  have : EssentiallySmall.{u + 1} (SmallEtale B S hS X.1) := essentiallySmallSelf.{u} _
   have : IsGrothendieckAbelian.{u + 1}
       (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u + 1} _ _
   inferInstance
 
-/-- The `𝒪_X`-modules on the small étale site of an algebraic space have enough injectives. -/
+/-- There are enough injective modules. -/
 local instance enoughInjectives_modules_u : EnoughInjectives (Modules.{u, u} B S hS X.1 X.2) :=
   enoughInjectives_modules B S hS X.1 X.2
 
-/-- The universe lift of abelian sheaves on the small étale site preserves sheafification. -/
+/-- The lift of abelian groups to the next universe preserves sheafification. -/
 local instance preservesSheafification_ulift :
     (SmallEtale.topology B S hS X.1).PreservesSheafification
       AddCommGrpCat.uliftFunctor.{u + 1, u} :=
-  DCAG.Sheaves.UniverseLift.preservesSheafification_uliftFunctor
+  inferInstance
 
-/-- The universe lift of abelian sheaves on the small étale site preserves finite colimits. -/
+/-- The lift of sheaves of abelian groups to the next universe preserves finite colimits. -/
 local instance uliftSheaf_preservesFiniteColimits :
     PreservesFiniteColimits (sheafCompose (SmallEtale.topology B S hS X.1)
       AddCommGrpCat.uliftFunctor.{u + 1, u}) :=
-  ⟨fun _ _ _ => sheafCompose_preservesColimitsOfShape _ _⟩
+  ⟨fun _ _ _ ↦ sheafCompose_preservesColimitsOfShape _ _⟩
 
-/-- The universe lift of abelian sheaves on the small étale site preserves finite limits. -/
+/-- The lift of sheaves of abelian groups to the next universe preserves finite limits. -/
 local instance uliftSheaf_preservesFiniteLimits :
     PreservesFiniteLimits (sheafCompose (SmallEtale.topology B S hS X.1)
       AddCommGrpCat.uliftFunctor.{u + 1, u}) :=
-  ⟨fun _ _ _ => sheafCompose_preservesLimitsOfShape _ _⟩
+  ⟨fun _ _ _ ↦ sheafCompose_preservesLimitsOfShape _ _⟩
 
-/-- The universe lift of abelian sheaves on the small étale site preserves injective objects. -/
+/-- The lift of sheaves of abelian groups to the next universe preserves injective objects. -/
 local instance uliftSheaf_preservesInjectiveObjects :
     (sheafCompose (SmallEtale.topology B S hS X.1)
       AddCommGrpCat.uliftFunctor.{u + 1, u}).PreservesInjectiveObjects :=
   CategoryTheory.sheafCompose_preservesInjectiveObjects _ _
 
-/-- The underlying abelian sheaf of an `𝒪_X`-module, with sections raised to `u + 1`, preserves
-finite limits. -/
+/-- The functor `moduleToAbelianSheaf` preserves finite limits. -/
 local instance moduleToAbelianSheaf_preservesFiniteLimits :
     PreservesFiniteLimits (moduleToAbelianSheaf B S hS X) :=
-  @comp_preservesFiniteLimits _ _ _ _ _ _
-    (SheafOfModules.toSheaf
-      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+  have := uliftSheaf_preservesFiniteLimits B S hS X
+  comp_preservesFiniteLimits (SheafOfModules.toSheaf _)
     (sheafCompose (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u})
-    inferInstance (uliftSheaf_preservesFiniteLimits B S hS X)
 
-/-- The underlying abelian sheaf of an `𝒪_X`-module, with sections raised to `u + 1`, preserves
-finite colimits. -/
+/-- The functor `moduleToAbelianSheaf` preserves finite colimits. -/
 local instance moduleToAbelianSheaf_preservesFiniteColimits :
     PreservesFiniteColimits (moduleToAbelianSheaf B S hS X) :=
-  @comp_preservesFiniteColimits _ _ _ _ _ _
-    (SheafOfModules.toSheaf
-      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+  have := uliftSheaf_preservesFiniteColimits B S hS X
+  comp_preservesFiniteColimits (SheafOfModules.toSheaf _)
     (sheafCompose (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u})
-    (DCAG.Cohomology.ObjectSections.toSheaf_preservesFiniteColimits
-      (SmallEtale.topology B S hS X.1)
-      (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
-    (uliftSheaf_preservesFiniteColimits B S hS X)
 
-/-- The constant sheaf `ℤ` with coefficients in `u + 1` is the universe lift of the constant
-sheaf `ℤ` with coefficients in `u`. -/
+
+/-- The lift of the constant sheaf `ℤ` to the next universe is the constant sheaf `ℤ`. -/
 def uliftConstantSheafIso :
     (sheafCompose (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u}).obj
         ((constantSheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}).obj
@@ -309,42 +294,39 @@ def uliftConstantSheafIso :
         (AddCommGrpCat.of (ULift.{u + 1} ℤ)) :=
   (sheafComposeNatIso (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u}
       (sheafificationAdjunction _ _) (sheafificationAdjunction _ _)).symm.app _ ≪≫
-    (presheafToSheaf _ _).mapIso (NatIso.ofComponents (fun _ =>
+    (presheafToSheaf _ _).mapIso (NatIso.ofComponents (fun _ ↦
       AddEquiv.toAddCommGrpIso (AddEquiv.ulift.trans
-        (AddEquiv.ulift.trans AddEquiv.ulift.symm))) (fun _ => rfl))
+        (AddEquiv.ulift.trans AddEquiv.ulift.symm))) (fun _ ↦ rfl))
 
-/-- The universe lift of the constant sheaf `ℤ`, which corepresents global sections of abelian
-sheaves with coefficients in `u + 1`. -/
+/-- The lift of the constant sheaf `ℤ` to the next universe. -/
 abbrev liftedConstantSheaf : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
   (sheafCompose (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u}).obj
     ((constantSheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}).obj
       (AddCommGrpCat.of (ULift.{u} ℤ)))
 
-/-- Global sections of abelian sheaves with coefficients in `u + 1` are corepresented by the
-universe lift of the constant sheaf `ℤ`. -/
+/-- The sheaf `liftedConstantSheaf` represents the global sections of sheaves of abelian groups. -/
 def globalSectionsCorepresentation :
     Sheaf.Γ (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ≅
       preadditiveCoyoneda.obj (op (liftedConstantSheaf B S hS X)) :=
   ModuleSheafCohomology.globalSectionsIsoCoyonedaConstantSheaf _ ≪≫
     preadditiveCoyoneda.mapIso (uliftConstantSheafIso B S hS X).op
 
-/-- Global sections of an `𝒪_X`-module, read in abelian groups, are corepresented by the
-structure sheaf. -/
+/-- The structure sheaf represents the global sections of modules. -/
 def unitCorepresentation :
     preadditiveCoyoneda.obj (op (SheafOfModules.unit
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ≅
       globalSectionsFunctor.{u + 1, u, u, u}
           (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
         forget₂ _ AddCommGrpCat.{u + 1} :=
-  NatIso.ofComponents (fun M => AddEquiv.toAddCommGrpIso
+  NatIso.ofComponents (fun M ↦ AddEquiv.toAddCommGrpIso
     { SheafOfModules.unitHomEquiv M with
-      map_add' := fun _ _ => rfl })
-    (fun {M N} f => by
+      map_add' := fun _ _ ↦ rfl })
+    (fun {M N} f ↦ by
       ext g
       exact SheafOfModules.unitHomEquiv_comp_apply g f)
 
-/-- The identification of maps out of the structure sheaf with maps out of the constant sheaf
-`ℤ` after `moduleToAbelianSheaf`: both are global sections. -/
+/-- The morphisms from the structure sheaf to a module are those from `liftedConstantSheaf` to its
+sheaf of abelian groups. -/
 def unitCorepresentationComp :
     preadditiveCoyoneda.obj (op (SheafOfModules.unit
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) ≅
@@ -353,12 +335,8 @@ def unitCorepresentationComp :
   unitCorepresentation B S hS X ≪≫ globalSectionsForgetIsoModuleToAbelianSheaf B S hS X ≪≫
     Functor.isoWhiskerLeft _ (globalSectionsCorepresentation B S hS X)
 
-/-- **The acyclicity input of Stacks 03FD.**  The underlying abelian sheaf of an injective
-`𝒪_X`-module, with sections raised to `u + 1`, has no positive-degree `Ext` out of the constant
-sheaf `ℤ`.  With coefficients in `u` this is
-`DCAG.Cohomology.ObjectSections.ext_eq_zero_of_isTorsionFree`, the constant sheaf `ℤ` being
-sectionwise torsion free; it is carried to `u + 1` by the universe lift, which is exact, fully
-faithful and preserves injective objects. -/
+/-- For an injective module `I`, the groups `Ext^{n+1}` from `liftedConstantSheaf` to the sheaf of
+abelian groups of `I` are zero. -/
 theorem ext_liftedConstantSheaf_moduleToAbelianSheaf_eq_zero
     (I : Modules.{u, u} B S hS X.1 X.2) [Injective I] (n : ℕ)
     (e : Abelian.Ext.{u + 1} (liftedConstantSheaf B S hS X)
@@ -368,31 +346,29 @@ theorem ext_liftedConstantSheaf_moduleToAbelianSheaf_eq_zero
     (SmallEtale.topology B S hS X.1)
   have : L.Full := hL.full
   have : L.Faithful := hL.faithful
-  have : L.Additive := ⟨fun {_ _ _ _} => rfl⟩
-  refine Functor.ext_eq_zero_of_forall_ext_eq_zero.{u + 1} L n (fun e' => ?_) e
-  exact @DCAG.Cohomology.ObjectSections.ext_eq_zero_of_isTorsionFree _ _
+  have : L.Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
+  refine Functor.ext_eq_zero_of_forall_ext_eq_zero.{u + 1} L n (fun e' ↦ ?_) e
+  exact @ModuleSheafCohomology.ext_eq_zero_of_isTorsionFree _ _
     (SmallEtale.topology B S hS X.1) _ _ _ _
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) I
     (by assumption) _
-    (ModuleSheafCohomology.isTorsionFree_sheafify _ _ (fun _ => by
+    (ModuleSheafCohomology.isTorsionFree_sheafify _ _ (fun _ ↦ by
       change Module.IsTorsionFree ℤ (ULift.{u} ℤ)
       exact Module.Flat.isTorsionFree)) n e'
 
-/-- The universe lift of abelian sheaves is additive. -/
+/-- The lift of sheaves of abelian groups to the next universe is additive. -/
 instance uliftSheaf_additive : (sheafCompose (SmallEtale.topology B S hS X.1)
-    AddCommGrpCat.uliftFunctor.{u + 1, u}).Additive := ⟨fun {_ _ _ _} => rfl⟩
+    AddCommGrpCat.uliftFunctor.{u + 1, u}).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
 
-/-- The underlying abelian sheaf of an `𝒪_X`-module depends additively on it. -/
+/-- The functor `moduleToAbelianSheaf` is additive. -/
 instance moduleToAbelianSheaf_additive : (moduleToAbelianSheaf B S hS X).Additive where
   map_add {_M _N f g} :=
     (congrArg (sheafCompose (SmallEtale.topology B S hS X.1)
       AddCommGrpCat.uliftFunctor.{u + 1, u}).map
         (Functor.map_add (SheafOfModules.toSheaf _) (f := f) (g := g))).trans rfl
 
-/-- **Stacks 03FD on the small étale site of an algebraic space.**  The cohomology of an
-`𝒪_X`-module `ℱ`, computed in `𝒪_X`-modules and read in abelian groups, is the cohomology of its
-underlying abelian sheaf (with sections raised to `u + 1`), naturally in `ℱ`. -/
-@[stacks 03FD "on the small étale site of an algebraic space"]
+/-- The cohomology of a module is that of its sheaf of abelian groups. -/
+@[stacks 03FD "on the small étale site"]
 def moduleCohomologyForgetIso (n : ℕ) :
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
     (globalSectionsFunctor.{u + 1, u, u, u}
@@ -412,10 +388,9 @@ def moduleCohomologyForgetIso (n : ℕ) :
       (SheafOfModules.unit
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
       (unitCorepresentationComp B S hS X)
-      (fun I _ n e => ext_liftedConstantSheaf_moduleToAbelianSheaf_eq_zero B S hS X I n e) n
+      (fun I _ n e ↦ ext_liftedConstantSheaf_moduleToAbelianSheaf_eq_zero B S hS X I n e) n
 
-/-- The underlying abelian sheaf of `𝒪_X`-modules, with sections raised to `u + 1`, commutes
-with colimits indexed by a category in the universe `u`. -/
+/-- The functor `moduleToAbelianSheaf` preserves small colimits. -/
 theorem moduleToAbelianSheaf_preservesColimitsOfShape (I : Type u) [SmallCategory I] :
     PreservesColimitsOfShape I (moduleToAbelianSheaf B S hS X) := by
   have hT : PreservesColimitsOfShape I (SheafOfModules.toSheaf
@@ -438,5 +413,3 @@ theorem moduleToAbelianSheaf_preservesColimitsOfShape (I : Type u) [SmallCategor
     hT hL
 
 end AlgebraicGeometry.Space
-
-end

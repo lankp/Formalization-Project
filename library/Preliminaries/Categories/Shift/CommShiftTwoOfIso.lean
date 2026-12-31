@@ -2,54 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/CommShiftTwoOfIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 
 /-!
-# Transporting a two-variable shift commutation along an isomorphism of bifunctors
+# Two-variable commutation with the shift under an isomorphism of bifunctors
 
-Let `G, G' : C₁ ⥤ C₂ ⥤ D` be bifunctors and `e : G ≅ G'` an isomorphism between them.  This file
-transports `CategoryTheory.Functor.CommShift₂` from `G` to `G'`, which is the two-variable
-analogue of Mathlib's one-variable `CategoryTheory.Functor.CommShift.ofIso`.
-
-## Main results
-
-* `CategoryTheory.Functor.CommShift₂.ofIso`: **a bifunctor isomorphic to one which commutes with
-  the shifts in both variables commutes with them too.**
-* `CategoryTheory.Functor.CommShift₂.ofIsoInt`: the same for the standard `ℤ` setup
-  `CategoryTheory.CommShift₂Setup.int`, i.e. `CategoryTheory.Functor.CommShift₂Int`.
-
-## Implementation notes
-
-**Why this is needed at all.**  `CategoryTheory.Functor.CommShift₂` is a class carrying *data* —
-a `CategoryTheory.Functor.CommShift` structure on `G.obj X₁` for each `X₁` and on `G.flip.obj X₂`
-for each `X₂` — so it does not transport along an isomorphism for free.  Mathlib provides the
-one-variable transport `CategoryTheory.Functor.CommShift.ofIso` and the two closure properties
-`CategoryTheory.Functor.CommShift₂.precomp₁`, `precomp₂`, but no transport along an isomorphism of
-bifunctors.  The motivating use is the derived tensor product of [Stacks, Tag 06YU].
-Its canonical structure carries its shift datum as the field
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.commShift₂`; transporting the datum of
-`CochainComplex.KFlatBifunctor.derivedBifunctor` along the comparison isomorphism gives a second
-description of it, `DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int` (equal to
-the field by `DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedTensorProduct_commShift₂_eq`),
-for which the comparison is shift-compatible by construction.  That is what moving a statement
-between the two bifunctors needs.
-
-**Where the content is.**  Four of the five fields are the one-variable transport, twice, and the
-observation that `G'.map f` is the `e`-conjugate of `G.map f`, whose two outer factors commute
-with the shift by `CategoryTheory.Functor.CommShift.ofIso_compatibility` — exactly because the
-transported structure is *defined* to make `e` shift-compatible.
-
-All of the work is in the sign coherence `comm`.  Expanding the four occurrences of
-`commShiftIso` by `CategoryTheory.Functor.CommShift.ofIso_commShiftIso_hom_app` puts an
-`e`-conjugate around each; two adjacent pairs cancel outright, and what remains is `G`'s own
-`comm` with the component `(e.hom.app X₁).app X₂` of `e` pushed from the left of
-`shiftFunctorComm` and of the sign to its right.  That push is the naturality of
-`CategoryTheory.shiftFunctorComm` together with the naturality of `h.ε m n`, which is a morphism
-of the identity functor — the two facts the one-variable transport does not have to confront.
+`CategoryTheory.Functor.CommShift₂` is transported along an isomorphism `G ≅ G'` of bifunctors, as
+`CategoryTheory.Functor.CommShift.ofIso` does in one variable.
 -/
 
 @[expose] public section
@@ -65,23 +28,17 @@ namespace Functor.CommShift₂
 variable {M : Type*} [AddCommMonoid M] [HasShift C₁ M] [HasShift C₂ M] [HasShift D M]
   {G G' : C₁ ⥤ C₂ ⥤ D} (e : G ≅ G') (h : CommShift₂Setup D M) [G.CommShift₂ h]
 
-/-- The isomorphism `e` read in the flipped variables: `G.flip ≅ G'.flip`, with components
-`(e.hom.app X₁).app X₂` in the other order. -/
+/-- The isomorphism `G.flip ≅ G'.flip` given by `e`. -/
 abbrev flipIso : G.flip ≅ G'.flip := (flipFunctor C₁ C₂ D).mapIso e
 
-/-- A functor isomorphic to another acts on a morphism by the conjugate of its action.  This is
-the form in which the two naturality fields of `CategoryTheory.Functor.CommShift₂` are reduced to
-the shift compatibility of the isomorphism. -/
+/-- The action of a functor on a morphism is conjugate to that of an isomorphic functor. -/
 private theorem map_eq_conj {A B : Type*} [Category* A] [Category* B] {F F' : A ⥤ B} (ee : F ≅ F')
     {X Y : A} (f : X ⟶ Y) : F'.map f = (ee.app X).inv ≫ F.map f ≫ (ee.app Y).hom := by
   rw [Iso.app_inv, Iso.app_hom, ee.hom.naturality f, ← Category.assoc, ee.inv_hom_id_app,
     Category.id_comp]
 
-/-- **A bifunctor isomorphic to one which commutes with the shifts in both variables commutes
-with them too.**  The two families of `CategoryTheory.Functor.CommShift` structures are the
-one-variable `CategoryTheory.Functor.CommShift.ofIso` at the components of `e` and of its flip;
-the two naturality fields hold because `G'.map f` is the `e`-conjugate of `G.map f` and `e` is
-shift-compatible for the transported structure; and the sign coherence is `G`'s, conjugated. -/
+/-- A bifunctor isomorphic to one that commutes with the shifts in both variables commutes with
+them. -/
 @[instance_reducible]
 def ofIso : G'.CommShift₂ h where
   commShiftObj X₁ := CommShift.ofIso (e.app X₁) M
@@ -97,17 +54,10 @@ def ofIso : G'.CommShift₂ h where
     rw [map_eq_conj (flipIso e) g]
     infer_instance
   comm X₁ X₂ m n := by
-    -- the components of `e`, and the fact that they cancel after being shifted
-    have key : ∀ (Y : C₁) (Z : C₂), (e.hom.app Y).app Z ≫ (e.inv.app Y).app Z = 𝟙 _ := fun Y Z => by
-      simp
-    have cancel : ∀ (k : M) (Y : C₁) (Z : C₂) {W : D}
-        (g : ((shiftFunctor D k).obj ((G.obj Y).obj Z)) ⟶ W),
-        (shiftFunctor D k).map ((e.hom.app Y).app Z) ≫
-            (shiftFunctor D k).map ((e.inv.app Y).app Z) ≫ g = g := by
-      intro k Y Z W g
-      rw [← Category.assoc, ← Functor.map_comp, key, Functor.map_id, Category.id_comp]
-    -- the two facts the one-variable transport does not meet: `shiftFunctorComm` and the sign
-    -- are natural in the object
+    have cancel (k : M) (Y : C₁) (Z : C₂) {W : D} (g : ((G.obj Y).obj Z)⟦k⟧ ⟶ W) :
+        ((e.hom.app Y).app Z)⟦k⟧' ≫ ((e.inv.app Y).app Z)⟦k⟧' ≫ g = g := by
+      rw [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app_app, Functor.map_id,
+        Category.id_comp]
     have hsc := ((shiftFunctorComm D m n).inv.naturality ((e.hom.app X₁).app X₂)).symm
     have hε := ((h.ε m n).val.naturality
       ((shiftFunctor D n).map ((shiftFunctor D m).map ((e.hom.app X₁).app X₂)))).symm
@@ -118,10 +68,8 @@ def ofIso : G'.CommShift₂ h where
     simp only [Iso.app_inv, Functor.comp_map] at hsc hε ⊢
     rw [hε, reassoc_of% hsc]
 
-/-- **The isomorphism is itself compatible with the shifts in both variables**, for the
-transported structure.  Each half is Mathlib's one-variable
-`CategoryTheory.Functor.CommShift.ofIso_compatibility`, in the second variable at the components
-of `e` and in the first at the components of its flip. -/
+/-- The isomorphism `e` is compatible with the shifts in both variables for the transported
+structure. -/
 theorem ofIso_commShift₂ :
     letI := ofIso e h
     NatTrans.CommShift₂ e.hom h :=
@@ -134,14 +82,12 @@ section Int
 variable [Preadditive D] [HasShift C₁ ℤ] [HasShift C₂ ℤ] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] {G G' : C₁ ⥤ C₂ ⥤ D} (e : G ≅ G') [G.CommShift₂Int]
 
-/-- **A bifunctor isomorphic to one which commutes with the shifts by `ℤ` in both variables
-commutes with them too**, with Mathlib's sign `(-1) ^ (p * q)`.  This is
-`CategoryTheory.Functor.CommShift₂.ofIso` at the standard setup
-`CategoryTheory.CommShift₂Setup.int`. -/
+/-- A bifunctor isomorphic to one that commutes with the shifts by `ℤ` in both variables, with the
+sign `(-1) ^ (p * q)`, commutes with them. -/
 @[instance_reducible]
 noncomputable def ofIsoInt : G'.CommShift₂Int := ofIso e CommShift₂Setup.int
 
-/-- `CategoryTheory.Functor.CommShift₂.ofIso_commShift₂` at the standard `ℤ` setup. -/
+/-- The isomorphism `e` is compatible with the shifts by `ℤ` in both variables. -/
 theorem ofIsoInt_commShift₂ :
     letI := ofIsoInt e
     NatTrans.CommShift₂Int e.hom :=

@@ -2,40 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProperOverField/CohomologyComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
-public import Preliminaries.DerivedCategories.DerivedGlobalSections
-public import SchemeTheory.Varieties.EulerCharIso.Basic
 public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
+public import Preliminaries.DerivedCategories.DerivedGlobalSections
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
+public import SchemeTheory.Varieties.EulerCharIso.Basic
 
 /-!
 # Hypercohomology of a module placed in degree zero, over a field
 
 Let `f : X ⟶ Spec k` be a scheme over a field. For an `𝒪_X`-module `F` the `k`-linear
-hypercohomology `H^n(X, F[0]) = H^n(RΓ(X, F[0]))`, computed on the unbounded derived category, is
-the sheaf cohomology `H^n(X, F)` of `AlgebraicGeometry.cohomologyOverField`, computed from an
-injective resolution, naturally in `F`.
+hypercohomology `H^n(RΓ(X, F[0]))` is the sheaf cohomology `H^n(X, F)`, naturally in `F`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.hypercohomologySingleIsoCohomologyOverField` — the natural isomorphism
-  `H^n(X, F[0]) ≅ H^n(X, F)` of functors to `k`-vector spaces, the right-hand side being
-  `AlgebraicGeometry.cohomologyOverFieldFunctor`.
+* `AlgebraicGeometry.hypercohomologySingleIsoCohomologyOverField`: this isomorphism of functors.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -45,8 +37,8 @@ namespace AlgebraicGeometry
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- `k`-linear global sections, with scalars restricted along `f.appLE ⊤ ⊤`, are `k`-linear global
-sections. -/
+/-- The `k`-linear global sections, as the restriction of scalars of the global sections along
+`f.appLE ⊤ ⊤`. -/
 def globalSectionsOverAppLEIso :
     SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens)) ⋙
         ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ ⊤ (by simp)).hom ≅
@@ -55,10 +47,8 @@ def globalSectionsOverAppLEIso :
     ModuleCat.restrictScalars.{u} ((Scheme.ΓSpecIso (.of k)).inv ≫ φ).hom)
       (Scheme.Hom.app_eq_appLE f (U := ⊤)).symm))
 
-/-- **`H^n(X, F[0]) ≅ H^n(X, F)`, naturally in `F`.** The degree-`n` cohomology of `k`-linear
-unbounded derived global sections of `F` placed in degree zero is the sheaf cohomology of `F`,
-computed from an injective resolution. -/
-@[ega "III 6.2.1" "special case"]
+/-- The degree-`n` cohomology of the `k`-linear derived global sections of `F[0]` is the sheaf
+cohomology `H^n(X, F)`, naturally in `F`. See also [EGA, III 6.2.1]. -/
 def hypercohomologySingleIsoCohomologyOverField (n : ℕ) :
     DerivedCategory.singleFunctor X.Modules 0 ⋙ derivedGlobalSectionsOver f ⋙
         DerivedCategory.homologyFunctor (ModuleCat.{u} k) (n : ℤ) ≅

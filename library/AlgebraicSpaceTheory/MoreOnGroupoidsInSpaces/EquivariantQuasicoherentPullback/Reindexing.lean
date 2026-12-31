@@ -2,10 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EquivariantQuasicoherentPullback/Reindexing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EquivariantPullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackQuasicoherence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
@@ -165,7 +170,7 @@ separate morphism together with an equation identifying it.  Taking the composit
 what makes this usable: a statement that mentions `w ≫ m` inside
 `(AlgebraicGeometry.Space.modulePullback _).obj` forces the elaborator to reconcile
 `w ≫ m ≫ a` with `(w ≫ m) ≫ a` underneath the inverse image, which does not terminate. -/
-theorem modulePullbackReindex_comp' (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
+theorem modulePullbackReindex_comp'
     {U V W W' : AlgebraicSpaces 𝒞 S hS} (w : W' ⟶ W) (m : W ⟶ V) (n : W' ⟶ V)
     (hn : w ≫ m = n) {a b : V ⟶ U} {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
     (α : (modulePullback 𝒞 S hS a).obj M ⟶ (modulePullback 𝒞 S hS b).obj M)
@@ -173,7 +178,7 @@ theorem modulePullbackReindex_comp' (hassoc : ModulePullbackCompIsoAssoc 𝒞 S 
     modulePullbackReindex w (modulePullbackReindex m α) =
       pullbackTransport M e₁ ≫ modulePullbackReindex n α ≫ pullbackTransport M e₂ := by
   subst hn
-  exact (hassoc.modulePullbackReindex_comp w m α).trans (id_comp_comp_id _)
+  exact (modulePullbackReindex_comp 𝒞 S hS w m α).trans (id_comp_comp_id _)
 
 /-! ### Flattening a reindexed conjugated transition morphism -/
 
@@ -197,7 +202,6 @@ private theorem modulePullbackReindex_transport_comp
 /-- Contracting two reindexings inside a transport sandwich, with the composite given as a
 separate morphism `n` together with an equation identifying it. -/
 private theorem pullbackTransport_reindex_reindex_transport
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
     {U V V' W : AlgebraicSpaces 𝒞 S hS} {c d : V' ⟶ U} {a b : V ⟶ U} (m : V' ⟶ V)
     (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -209,7 +213,7 @@ private theorem pullbackTransport_reindex_reindex_transport
       pullbackTransport F E₁ ≫ modulePullbackReindex n α ≫ pullbackTransport F E₂ :=
   have e₃ : w ≫ m ≫ a = n ≫ a := congrArg (· ≫ a) hn
   have e₄ : n ≫ b = w ≫ m ≫ b := congrArg (· ≫ b) hn.symm
-  (comp₃_congr rfl (modulePullbackReindex_comp' hassoc w m n hn α e₃ e₄) rfl).trans
+  (comp₃_congr rfl (modulePullbackReindex_comp' w m n hn α e₃ e₄) rfl).trans
     (comp_transport_merge _ _ _ _ _ _ _ (pullbackTransport_comp F e₁ e₃ E₁)
       (pullbackTransport_comp F e₄ e₂ E₂))
 
@@ -217,7 +221,6 @@ private theorem pullbackTransport_reindex_reindex_transport
 are absorbed into the two ends and the two reindexings contract, with the composite given as a
 separate morphism `n` together with an equation identifying it. -/
 theorem modulePullbackReindex_transport_sandwich
-    (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS)
     {U V V' W : AlgebraicSpaces 𝒞 S hS} {c d : V' ⟶ U} {a b : V ⟶ U} (m : V' ⟶ V)
     (ha : c = m ≫ a) (hb : m ≫ b = d) (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
@@ -228,7 +231,7 @@ theorem modulePullbackReindex_transport_sandwich
       pullbackTransport F E₁ ≫ modulePullbackReindex n α ≫ pullbackTransport F E₂ :=
   (modulePullbackReindex_transport_comp m ha hb F α w (congrArg (w ≫ ·) ha)
       (congrArg (w ≫ ·) hb)).trans
-    (pullbackTransport_reindex_reindex_transport hassoc m F α w n hn _ _ E₁ E₂)
+    (pullbackTransport_reindex_reindex_transport m F α w n hn _ _ E₁ E₂)
 
 /-- **Unflattening a morphism between two inverse images is natural in the module.** -/
 theorem modulePullbackUnflatten_naturality {U U' V : AlgebraicSpaces 𝒞 S hS} (g : U' ⟶ U)

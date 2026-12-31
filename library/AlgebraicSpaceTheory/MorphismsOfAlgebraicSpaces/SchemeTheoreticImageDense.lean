@@ -2,41 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/SchemeTheoreticImageDense.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationFromQuotient
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImagePoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImageSiteOpen
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteMorphismProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDiagonalProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Unramified
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FieldExtension
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandNoSliceSheafify
+public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Preliminaries.Topology.Constructible.MeetConstructible
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.Defs
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.Etale.OpenImmersionCriterion
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import SchemeTheory.PropertiesOfSchemes.Stalk
+public import SchemeTheory.TopologiesOnSchemes.Size.UniversallyClosedCutoff
+public import SchemeTheory.Varieties.NormalizationBaseChange.Basic
 
 /-!
 # The support of the scheme-theoretic image
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`. The scheme-theoretic image of Stacks 082X is a closed subspace of `Y` through which
-`f` factors, so its set of points contains the closure `T` of the image of the point map of
-`f`; that inclusion is unconditional. Equality is the assertion that the scheme-theoretic image
-has no superfluous component, and it holds as soon as the scheme-theoretic image commutes with
-étale base change of the target, which is the content of Stacks 082Z.
-
-The complement of `T` is open, hence carries an open subspace `W` of `Y` with exactly that set
-of points by Stacks 03BZ, and the inclusion of an open subspace is étale. The fibre product
-`X ×_Y W` has no points at all: a point of it is a point of `X` and a point of `W` with a
-common image in `Y`, while the image of the point map of `f` lies in `T`. A morphism whose
-source has no points has the empty closed subspace of `Y` as scheme-theoretic image, so
-compatibility with the base change along the inclusion of `W` forces the inverse image of the
-scheme-theoretic image of `f` along that inclusion to have no points either. By Stacks 03H4
-that inverse image has as point set the preimage of the point set of the scheme-theoretic
-image, so the latter misses the complement of `T`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.range_pointsMap_ι_schemeTheoreticImage_eq_closure`: the set of
-  points of the scheme-theoretic image of a morphism of algebraic spaces is the closure of the
-  image of its point map.
-* `AlgebraicGeometry.Space.denseRange_pointsMap_toSchemeTheoreticImage`: the factorization of a
-  morphism through its scheme-theoretic image is dense on points.
+Let `f` be a morphism of algebraic spaces whose scheme-theoretic image commutes with étale base
+change of the target. The points of the scheme-theoretic image form the closure of the image of `f`.
 
 ## References
 
@@ -59,14 +71,9 @@ attribute [local instance] pointTopology
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The set of points of the scheme-theoretic image of `f : X ⟶ Y` misses the image of the
-point map of a morphism `g : V ⟶ Y` of algebraic spaces whose base change of `f` has no points,
-provided the scheme-theoretic image of `f` is compatible with the base change along `g`.
-
-Indeed that compatibility identifies the inverse image along `g` of the scheme-theoretic image
-of `f` with the scheme-theoretic image of the base change, which is the empty closed subspace
-of `V`; and the point set of an inverse image is the preimage of the point set by Stacks
-03H4. -/
+/-- Let `g : V ⟶ Y` be a morphism such that `X ×_Y V` has no points and the scheme-theoretic image
+of `f : X ⟶ Y` commutes with base change along `g`. No point of `V` maps to a point of the
+scheme-theoretic image of `f`. -/
 private theorem preimage_range_pointsMap_ι_schemeTheoreticImage_eq_empty
     {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (g : V ⟶ Y)
     (hV : IsAlgebraicSpace B S hS V)
@@ -89,18 +96,10 @@ private theorem preimage_range_pointsMap_ι_schemeTheoreticImage_eq_empty
     Set.preimage_univ, Set.image_univ]
   exact range_pointsMap_ι_eq_empty_of_le_sheafify_bot B S hS hle
 
-/-- The set of points of the scheme-theoretic image of a morphism of algebraic spaces over `S`
-is the closure of the image of its point map, provided the scheme-theoretic image is compatible
-with étale base change of the target.
-
-The closure is contained in the point set because the scheme-theoretic image is a closed
-subspace through which the morphism factors. Conversely a point of the image outside the
-closure lies in the open subspace of Stacks 03BZ cut out by the complement of the closure,
-whose fibre product with the morphism has no points; compatibility with the base change along
-its étale inclusion then exhibits that point in the empty point set of an inverse image of the
-scheme-theoretic image. -/
+/-- If the scheme-theoretic image of `f` commutes with étale base change of the target, then its
+points form the closure of the image of `f`. -/
 theorem range_pointsMap_ι_schemeTheoreticImage_eq_closure (f : X ⟶ Y)
-    (_hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
+    (hY : IsAlgebraicSpace B S hS Y)
     (h3 : ∀ (V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : V ⟶ Y),
       IsAlgebraicSpace B S hS V → IsEtale B S hS g →
         schemeTheoreticImageSubfunctor B S hS (pullback.snd f g) =
@@ -110,48 +109,31 @@ theorem range_pointsMap_ι_schemeTheoreticImage_eq_closure (f : X ⟶ Y)
       closure (Set.range (pointsMap B S hS X f)) := by
   refine Set.Subset.antisymm ?_
     (closure_range_pointsMap_subset_range_pointsMap_schemeTheoreticImage B S hS f hY)
-  -- The open subspace of `Y` on the complement of the closure of the image.
+  -- the open subspace of `Y` on the complement of the closure of the image
   set W := openSubspaceOfPoints B S hS Y (closure (Set.range (pointsMap B S hS X f)))ᶜ
   have hW : IsOpenSubspace B S hS W :=
-    isOpenSubspace_openSubspaceOfPoints B S hS hY
-      (closure (Set.range (pointsMap B S hS X f)))ᶜ isClosed_closure.isOpen_compl
+    isOpenSubspace_openSubspaceOfPoints B S hS hY _ isClosed_closure.isOpen_compl
   have hWrange : Set.range (pointsMap B S hS W.toFunctor W.ι) =
       (closure (Set.range (pointsMap B S hS X f)))ᶜ :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS _
-  -- A point of `X ×_Y W` would give a point of `X` whose image lies both in the closure of the
-  -- image of `f` and in its complement.
   have hempty : IsEmpty (points B S hS (pullback f W.ι)) := by
-    refine ⟨fun w => ?_⟩
-    have hmem : pointsMap B S hS W.toFunctor W.ι
-        (pointsMap B S hS (pullback f W.ι) (pullback.snd f W.ι) w) ∈
-          (closure (Set.range (pointsMap B S hS X f)))ᶜ := by
-      rw [← hWrange]
-      exact Set.mem_range_self _
-    have hclosure : pointsMap B S hS X f
-        (pointsMap B S hS (pullback f W.ι) (pullback.fst f W.ι) w) ∈
-          closure (Set.range (pointsMap B S hS X f)) :=
-      subset_closure (Set.mem_range_self _)
-    rw [pointsMap_apply_comm B S hS (pullback.condition (f := f) (g := W.ι)) w] at hclosure
-    exact hmem hclosure
+    refine ⟨fun w ↦ ?_⟩
+    have hmem := hWrange.le (Set.mem_range_self
+      (pointsMap B S hS (pullback f W.ι) (pullback.snd f W.ι) w))
+    rw [← pointsMap_apply_comm B S hS (pullback.condition (f := f) (g := W.ι)) w] at hmem
+    exact hmem (subset_closure (Set.mem_range_self _))
   have hpre := preimage_range_pointsMap_ι_schemeTheoreticImage_eq_empty B S hS f W.ι hW.1 hempty
     (h3 W.toFunctor W.ι hW.1 (isEtale_ι_of_isOpenSubspace hW))
   rw [Set.eq_empty_iff_forall_notMem] at hpre
   intro x hx
   by_contra hxT
-  obtain ⟨w, rfl⟩ : x ∈ Set.range (pointsMap B S hS W.toFunctor W.ι) := by
-    rw [hWrange]
-    exact hxT
+  obtain ⟨w, rfl⟩ := hWrange.ge hxT
   exact hpre w hx
 
-/-- The factorization of a morphism of algebraic spaces over `S` through its scheme-theoretic
-image has dense image on points, provided the scheme-theoretic image is compatible with étale
-base change of the target.
-
-The inclusion of the scheme-theoretic image is a topological embedding on points by Stacks
-0ABJ, so the closure of the image of the factorization is the preimage of the closure of the
-image of the morphism, which is the whole point set of the scheme-theoretic image. -/
+/-- If the scheme-theoretic image of `f` commutes with étale base change of the target, then the
+image of `f` is dense in it. -/
 theorem denseRange_pointsMap_toSchemeTheoreticImage (f : X ⟶ Y)
-    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
+    (hY : IsAlgebraicSpace B S hS Y)
     (h3 : ∀ (V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : V ⟶ Y),
       IsAlgebraicSpace B S hS V → IsEtale B S hS g →
         schemeTheoreticImageSubfunctor B S hS (pullback.snd f g) =
@@ -166,7 +148,7 @@ theorem denseRange_pointsMap_toSchemeTheoreticImage (f : X ⟶ Y)
   refine dense_iff_closure_eq.2 ?_
   rw [hι.toIsInducing.closure_eq_preimage_closure_image, ← Set.range_comp, ← pointsMap_comp,
     toSchemeTheoreticImage_ι,
-    ← range_pointsMap_ι_schemeTheoreticImage_eq_closure B S hS f hX hY h3, Set.preimage_range]
+    ← range_pointsMap_ι_schemeTheoreticImage_eq_closure B S hS f hY h3, Set.preimage_range]
 
 end AlgebraicGeometry.Space
 

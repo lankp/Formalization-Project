@@ -2,79 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/GabrielPopescu.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ModuleEmbedding.GabrielPopescu
-public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
-public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Gabriel--Popescu embedding on unbounded derived categories
+# Derived values of functors on homotopy categories
 
-Let `C` be a Grothendieck abelian category and `G` a separator of `C`. The Gabriel--Popescu
-theorem presents `C` as a localization of the category of right modules over `End G`: the
-functor `Hom(G, -) : C ⥤ Mod (End G)ᵐᵖ` is fully faithful and has an exact left adjoint
-`- ⊗ G`. This file upgrades that presentation to the unbounded derived categories.
+## Main definitions
 
-The embedding `Hom(G, -)`, viewed as a functor from the homotopy category of cochain
-complexes to `D(Mod (End G)ᵐᵖ)`, has a *pointwise* right derived functor
-`R : D(C) ⥤ D(Mod (End G)ᵐᵖ)`: every complex in `C` admits a quasi-isomorphism into a
-K-injective complex, and such a complex computes the derived functor. The left adjoint is
-exact, so it induces a functor `D(Mod (End G)ᵐᵖ) ⥤ D(C)` with no derivation needed, and this
-induced functor is automatically a left derived functor: its value at a complex is computed by
-the constant pro-object, because the functor already inverts quasi-isomorphisms. Feeding these
-two pointwise computations into the derived-adjunction criterion produces an adjunction
-`derivedTensorObj G hG ⊣ R` on derived categories.
+* `DCAG.Injectives.isTerminalUnderKInjective`: a quasi-isomorphism to a K-injective complex is a
+  terminal object of the category of quasi-isomorphisms from its source.
+* `DCAG.Injectives.coneOfInvertedMorphisms`: the cone of a functor that inverts `W` over the
+  morphisms of `W` to an object.
 
-Finally the counit of that adjunction is an isomorphism. It is an isomorphism at a K-injective
-complex `I`, because there the derived unit `β.app I` is invertible and the counit of the
-underlying adjunction of complexes is invertible degreewise; and every object of `D(C)` is
-isomorphic to one of that form, since a complex is quasi-isomorphic to its K-injective
-resolution. An adjunction with invertible counit has fully faithful right adjoint, so `R` is a
-fully faithful embedding of `D(C)` into `D(Mod (End G)ᵐᵖ)`, which is the derived form of
-Gabriel--Popescu.
+## Main results
 
-## Implementation notes
-
-The left-hand functor is pinned to the one induced by `- ⊗ G` rather than left over as an
-arbitrary left derived functor, so that the identification of `(- ⊗ G) ∘ R` with the identity
-can be recorded as invertibility of the counit of a *named* adjunction; this keeps both the
-naturality of that identification and its compatibility with the adjunction, which an equality
-of functors would lose.
+* `DCAG.Injectives.coneOfInvertedMorphisms_isLeftDerivedValueAt`: a functor that inverts `W` is its
+  own left derived functor.
+* `DCAG.Injectives.coconeOfTerminalUnder_isRightDerivedValueAt`: a terminal object of the category
+  of morphisms of `W` from an object computes the right derived functor there.
 
 ## References
 
 * [Stacks Project, Tag 0F5V](https://stacks.math.columbia.edu/tag/0F5V)
-* Serpé, *Resolution of unbounded complexes in Grothendieck categories*, Corollary 4.1
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] HasDerivedCategory.standard
-
-universe v u
-
 namespace DCAG.Injectives
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
-  [IsGrothendieckAbelian.{v} C]
-
-/-- A quasi-isomorphism into a K-injective complex is a terminal object of the category of
-quasi-isomorphisms out of its source: any other quasi-isomorphism out of that source maps to
-it, uniquely up to the relation used in the localization. -/
+/-- A quasi-isomorphism to a K-injective complex is a terminal object of the category of
+quasi-isomorphisms from its source. -/
 noncomputable def isTerminalUnderKInjective
     {A : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
     {K : HomotopyCategory A (ComplexShape.up ℤ)} (I : CochainComplex A ℤ)
@@ -90,9 +54,8 @@ noncomputable def isTerminalUnderKInjective
       ((hI s.hom s.prop).1 ((MorphismProperty.Under.w a).trans
         ((hI s.hom s.prop).2 q).choose_spec.symm)))
 
-/-- For a functor inverting a morphism property `W`, the cone over the category of
-`W`-morphisms into `X` whose vertex is `F X` and whose projections are the inverses of the
-images of those morphisms. -/
+/-- Let `F` invert the morphisms of `W`. The cone with vertex `F(X)` over the morphisms
+`s : Y ⟶ X` of `W`, with projections the inverses of the `F(s)`. -/
 noncomputable def coneOfInvertedMorphisms
     {A : Type*} {B : Type*} [Category A] [Category B]
     (F : CategoryTheory.Functor A B) (W : MorphismProperty A)
@@ -112,16 +75,14 @@ noncomputable def coneOfInvertedMorphisms
         rw [Category.assoc, ← F.map_comp, MorphismProperty.Over.w u,
           IsIso.inv_hom_id, IsIso.inv_hom_id] }
 
-/-- A functor inverting `W` is its own left derived functor: the cone of
-`coneOfInvertedMorphisms` computes the left derived value at every object, the identity
-morphism providing the required initial index. -/
+/-- A functor that inverts `W` is its own left derived functor. -/
 lemma coneOfInvertedMorphisms_isLeftDerivedValueAt
     {A : Type*} {B : Type*} [Category A] [Category B]
     (F : CategoryTheory.Functor A B) (W : MorphismProperty A)
     [W.ContainsIdentities] (hF : W.IsInvertedBy F) (X : A) :
     F.IsLeftDerivedValueAt W X (coneOfInvertedMorphisms F W hF X) := by
   let s₀ : W.Over ⊤ X := MorphismProperty.Over.mk ⊤ (𝟙 X) (MorphismProperty.id_mem W X)
-  let v : ∀ s : W.Over ⊤ X, s ⟶ s₀ := fun s =>
+  let v : ∀ s : W.Over ⊤ X, s ⟶ s₀ := fun s ↦
     MorphismProperty.Over.homMk (A := s) (B := s₀) s.hom (by
       change s.hom ≫ 𝟙 X = s.hom
       simp)
@@ -140,8 +101,8 @@ lemma coneOfInvertedMorphisms_isLeftDerivedValueAt
       _ = F.map (v s).left ≫ F.map s₀.hom ≫ inv (F.map s.hom) := by
         simp only [Functor.map_comp, Category.assoc]
 
-/-- If the category of `W`-morphisms out of `X` has a terminal object, then the cocone it
-determines computes the right derived value of any functor at `X`. -/
+/-- A terminal object of the category of morphisms of `W` from `X` computes the right derived
+functor of every functor at `X`. -/
 lemma coconeOfTerminalUnder_isRightDerivedValueAt
     {A : Type*} {B : Type*} [Category A] [Category B]
     (F : CategoryTheory.Functor A B) (W : MorphismProperty A)
@@ -150,7 +111,7 @@ lemma coconeOfTerminalUnder_isRightDerivedValueAt
     F.IsRightDerivedValueAt W X
       (Limits.coconeOfDiagramTerminal ht
         (MorphismProperty.Under.forget W ⊤ X ⋙ Under.forget X ⋙ F)) := by
-  refine ⟨t₀, 𝟙 _, (Category.id_comp _).trans (by simp), fun s => ?_⟩
+  refine ⟨t₀, 𝟙 _, (Category.id_comp _).trans (by simp), fun s ↦ ?_⟩
   refine ⟨t₀, ht.from s, ht.from t₀, ?_⟩
   change F.map (ht.from s).right =
     F.map (ht.from s).right ≫ 𝟙 _ ≫ F.map (ht.from t₀).right

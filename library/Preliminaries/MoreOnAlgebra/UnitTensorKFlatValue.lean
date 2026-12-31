@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/UnitTensorKFlatValue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,24 +12,8 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsResolution
 /-!
 # The unit of [stacks 0GMT] at a derived tensor product of K-flat classes
 
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_unit_app_eq_of_kFlat`
-pins the unit of [stacks 0GMT] only at `DerivedCategory.Q` of a K-flat complex.  The right-hand
-side of the [stacks 068I] identification carries the unit at the [stacks 0A63] derived tensor
-product `Q K ⊗ᴸ_R Q L`, which is not of that form -- it is not presented as a localization at all.
-
-`…_unit_app_eq_of_model` removes the restriction, at the price of a presentation `φ` of the object
-as a localization of a K-flat complex.  At a K-flat pair the presentation is available and
-canonical: `CochainComplex.DerivedTensor.derivedTensor_comparison` identifies
-`Q K ⊗ᴸ_R Q L` with `Q (K ⊗_R L)`, needing only the *second* complex to be K-flat, and
-`DCAG.DerivedHom.BaseChange.kFlat_tensorComplex` says the total tensor complex `K ⊗_R L` is
-itself K-flat in the spelling the model comparison asks for.  So the unit is pinned there, with
-no hypothesis beyond K-flatness of the two complexes.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  This values one of the
-two sides of the equation that `Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftTranspose` reduces
-the [stacks 068I] identification to; the identification itself stays open, as does the companion
-hypothesis `h` of `Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor`, whose frontier
-is `Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+The unit of [stacks 0GMT] at `Q K ⊗ᴸ_R Q L`, for K-flat complexes `K` and `L`, is computed by the
+termwise unit at `K ⊗_R L`.
 
 ## Main results
 
@@ -71,26 +55,26 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
 include hF in
-/-- **The unit of [stacks 0GMT] at a derived tensor product of K-flat classes.**
+/-- The unit of [stacks 0GMT] at a derived tensor product of K-flat classes.
 
 For K-flat complexes `K` and `L`, the unit of [stacks 0GMT] at the derived tensor product
 `Q K ⊗ᴸ_R Q L` of [stacks 0A63] is the canonical tensor comparison
-`CochainComplex.DerivedTensor.derivedTensor_comparison`, then the degreewise unit of the
+`CochainComplex.DerivedTensor.derivedTensorComparison`, then the degreewise unit of the
 extension--restriction adjunction on cochain complexes read through
 `CategoryTheory.Functor.mapDerivedCategoryFactors` and back along the model comparison, then the
 restriction of `F` applied to the inverse tensor comparison. -/
-public theorem derivedExtensionScalarsAdjunction_unit_app_tensor_kFlat
+theorem derivedExtensionScalarsAdjunction_unit_app_tensor_kFlat
     (K L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
     (hK : IsKFlat.{uR, max uR uA uM} K) (hL : IsKFlat.{uR, max uR uA uM} L) :
     letI : IsIso (comparison.app (tensorComplex.{uR, max uR uA uM} K L)) :=
       isIso_comparison_app_of_kFlat.{uR, uA, uM} f F comparison
         (tensorComplex.{uR, max uR uA uM} K L)
-        (kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
+        (kFlat_tensorComplex.{uR, max uA uM} K L hK hL)
     (derivedExtensionScalarsAdjunction.{uR, uA, uM} f F comparison).unit.app
         ((DCAG.DerivedHom.derivedHomAdjunctionOverRing.{uR, max uR uA uM,
             max uR uA uM + 1} R).tensor.obj
           (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L)) =
-      (derivedTensor_comparison.{uR, max uR uA uM} R K L hL).hom ≫
+      (derivedTensorComparison.{uR, max uR uA uM} R K L hL).hom ≫
         (DerivedCategory.Q.map
             (((ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).mapHomologicalComplex
               (ComplexShape.up ℤ)).unit.app (tensorComplex.{uR, max uR uA uM} K L)) ≫
@@ -100,13 +84,11 @@ public theorem derivedExtensionScalarsAdjunction_unit_app_tensor_kFlat
             (ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).mapDerivedCategory.map
               (inv (comparison.app (tensorComplex.{uR, max uR uA uM} K L)))) ≫
         (ModuleCat.restrictScalars.{max uR uA uM, uR, uA} f).mapDerivedCategory.map
-          (F.map (derivedTensor_comparison.{uR, max uR uA uM} R K L hL).inv) :=
+          (F.map (derivedTensorComparison.{uR, max uR uA uM} R K L hL).inv) :=
   derivedExtensionScalarsAdjunction_unit_app_eq_of_model.{uR, uA, uM} f F comparison
     ((DCAG.DerivedHom.derivedHomAdjunctionOverRing.{uR, max uR uA uM,
         max uR uA uM + 1} R).tensor.obj (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L))
-    (tensorComplex.{uR, max uR uA uM} K L) (kFlat_tensorComplex.{uR, uA, uM} K L hK hL)
-    (derivedTensor_comparison.{uR, max uR uA uM} R K L hL)
+    (tensorComplex.{uR, max uR uA uM} K L) (kFlat_tensorComplex.{uR, max uA uM} K L hK hL)
+    (derivedTensorComparison.{uR, max uR uA uM} R K L hL)
 
 end DCAG.DerivedHom.BaseChange
-
-end

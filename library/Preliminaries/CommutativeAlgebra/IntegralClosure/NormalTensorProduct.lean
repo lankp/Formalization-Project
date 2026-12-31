@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic

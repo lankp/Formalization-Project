@@ -2,68 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveChart/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Away
 public import Mathlib.AlgebraicGeometry.AffineSpace
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
-public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
-public import Mathlib.RingTheory.Polynomial.UniqueFactorization
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Away
 
 /-!
 # The standard charts of projective space are affine spaces
 
-Projective `n`-space over a commutative ring `R` is `Proj` of the polynomial ring
-`R[T₀, …, Tₙ]` with its total-degree grading. The homogeneous coordinates `Tᵢ` cut out the
-standard opens `D₊(Tᵢ)`, and this file proves the two halves of Tag 01NG: the `D₊(Tᵢ)` cover
-`Proj`, and each one is affine `n`-space.
-
-The geometric statement rests on a purely ring-theoretic identification, which is isolated here
-as a named declaration because it is what consumers actually need: the degree-zero homogeneous
-localization `R[T₀, …, Tₙ]_{(Tᵢ)}` is a polynomial ring in `n` variables over `R`. The map sends
-the `j`-th affine coordinate to the ratio `T_{σ j} / Tᵢ`, where `σ = Fin.succAbove i` enumerates
-the coordinates other than the `i`-th in their natural order. Surjectivity is Mathlib's
-`HomogeneousLocalization.Away.adjoin_mk_prod_pow_eq_top` applied to the coordinate variables;
-injectivity comes from an explicit left inverse, dehomogenization, which sets `Tᵢ = 1` and is
-built by `IsLocalization.Away.lift`.
-
-Being a ring isomorphism, that identification transports every property of a polynomial ring to
-the chart ring. The ones recorded here are the three a divisor-theoretic argument needs — domain,
-Noetherian, and unique factorization — both for the chart ring itself and, through Mathlib's
-`Proj.basicOpenIsoAway`, for the sections `Γ(Proj R[T₀, …, Tₙ], D₊(Tᵢ))`. Without them the chart
-ring is not even known to be a domain.
+The standard opens `D₊(Tᵢ)` cover `Proj R[T₀, …, Tₙ]`, and each is an affine `n`-space.  The
+ring `R[T₀, …, Tₙ]_{(Tᵢ)}` is a polynomial ring in the fractions `Tₖ / Tᵢ`, `k ≠ i`.
 
 ## Main definitions
 
-* `DCAG.ProjectiveChart.degreeZeroEquiv`: the degree-zero graded piece of a polynomial ring is
-  its coefficient ring.
-* `DCAG.ProjectiveChart.chartRingEquiv`: **the chart identification** — the `i`-th chart ring
-  of projective `n`-space over `R` is `R[Y₁, …, Yₙ]`.
-* `DCAG.ProjectiveChart.sectionsChartEquiv`: the same identification read on sections of the
-  structure sheaf.
-* `DCAG.ProjectiveChart.chartIsoAffineSpace`: each standard open is affine `n`-space, for any
-  index type equivalent to `Fin n`.
+* `DCAG.ProjectiveChart.degreeZeroEquiv`: the degree-zero part of the polynomial ring is `R`.
+* `DCAG.ProjectiveChart.chartRingEquiv`: the isomorphism `R[Y₁, …, Yₙ] ≅ R[T₀, …, Tₙ]_{(Tᵢ)}`.
+* `DCAG.ProjectiveChart.sectionsChartEquiv`: the same for the sections over `D₊(Tᵢ)`.
+* `DCAG.ProjectiveChart.chartIsoAffineSpace`: the isomorphism of `D₊(Tᵢ)` with affine `n`-space.
 
 ## Main results
 
-* `DCAG.ProjectiveChart.iSup_basicOpen_X_eq_top`: the coordinate standard opens cover
-  projective space.
-
-## Implementation notes
-
-The affine coordinates are indexed by `Fin n` while `AlgebraicGeometry.AffineSpace` wants an
-index type in the same universe as the base. `chartIsoAffineSpace` therefore takes the index type
-and an equivalence to `Fin n` as parameters, so that it covers both `Fin n` over a base in
-`Type 0` and `ULift (Fin n)` over a base in `Type u`;
-`basicOpen_X_iso_affineSpace` is the `Fin n` case.
-
-The three transfer statements are deliberately theorems rather than instances: the grading they
-are stated over is itself only a local instance here, following the convention of the
-neighbouring files, so instance search could not use them in a consumer that had not already
-introduced the grading.
+* `DCAG.ProjectiveChart.iSup_basicOpen_X_eq_top`: the standard opens cover `Proj R[T₀, …, Tₙ]`.
 
 ## References
 
@@ -82,16 +45,16 @@ universe u
 
 variable (R : Type u) [CommRing R]
 
-/-- Each coordinate variable is homogeneous of degree one. -/
+/-- The variables have degree one. -/
 theorem X_mem_degree_one {n : ℕ} (k : Fin (n + 1)) :
     MvPolynomial.X k ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 1 := by
   simpa only [MvPolynomial.mem_homogeneousSubmodule] using
     (MvPolynomial.isHomogeneous_X R k)
 
-/-- Degree-zero homogeneous polynomials are the constants. -/
+/-- The isomorphism of the degree-zero part of `R[T₀, …, Tₙ]` with `R`. -/
 noncomputable def degreeZeroEquiv (n : ℕ) :
     (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0) ≃+* R where
-  toFun x := MvPolynomial.eval (fun _ => 0) x.1
+  toFun x := MvPolynomial.eval (fun _ ↦ 0) x.1
   invFun z := ⟨MvPolynomial.C z,
     (MvPolynomial.mem_homogeneousSubmodule 0 (MvPolynomial.C z)).2
       (MvPolynomial.isHomogeneous_C (Fin (n + 1)) z)⟩
@@ -102,17 +65,17 @@ noncomputable def degreeZeroEquiv (n : ℕ) :
     rw [(MvPolynomial.totalDegree_eq_zero_iff_eq_C).mp hx]
     simp [MvPolynomial.constantCoeff_eq]
   right_inv z := by
-    change MvPolynomial.eval (fun _ => 0) (MvPolynomial.C z) = z
+    change MvPolynomial.eval (fun _ ↦ 0) (MvPolynomial.C z) = z
     simp
   map_mul' x y := by simp
   map_add' x y := by simp
 
-/-- `degreeZeroEquiv` evaluates a degree-zero polynomial at the origin. -/
+/-- The isomorphism `degreeZeroEquiv` is evaluation at the origin. -/
 theorem degreeZeroEquiv_apply {n : ℕ}
     (x : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0) :
-    degreeZeroEquiv R n x = MvPolynomial.eval (fun _ => 0) x.1 := rfl
+    degreeZeroEquiv R n x = MvPolynomial.eval (fun _ ↦ 0) x.1 := rfl
 
-/-- A degree-zero homogeneous polynomial is the constant `degreeZeroEquiv R n x`. -/
+/-- A polynomial of degree zero is the constant `degreeZeroEquiv R n x`. -/
 theorem coe_eq_C_degreeZeroEquiv {n : ℕ}
     (x : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0) :
     (x : MvPolynomial (Fin (n + 1)) R) = MvPolynomial.C (degreeZeroEquiv R n x) := by
@@ -121,25 +84,25 @@ theorem coe_eq_C_degreeZeroEquiv {n : ℕ}
   rw [(MvPolynomial.totalDegree_eq_zero_iff_eq_C).mp hx]
   simp [degreeZeroEquiv_apply, MvPolynomial.constantCoeff_eq]
 
-/-- Notation: the degree-zero part of the polynomial ring. -/
+/-- The degree-zero part of the polynomial ring `R[T₀, …, Tₙ]`. -/
 abbrev Deg0 (n : ℕ) := MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0
 
-/-- The chart ring: degree-zero homogeneous localization at the `i`-th coordinate. -/
+/-- The ring `R[T₀, …, Tₙ]_{(Tᵢ)}`. -/
 abbrev ChartRing (n : ℕ) (i : Fin (n + 1)) :=
   HomogeneousLocalization.Away
     (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X i)
 
-/-- The ratio `X k / X i`, an element of the `i`-th chart ring. -/
+/-- The fraction `Tₖ / Tᵢ` in `R[T₀, …, Tₙ]_{(Tᵢ)}`. -/
 noncomputable def ratio {n : ℕ} (i k : Fin (n + 1)) : ChartRing R n i :=
   HomogeneousLocalization.Away.isLocalizationElem
     (X_mem_degree_one R i) (X_mem_degree_one R k)
 
-/-- The chart comparison: send the `j`-th affine coordinate to `X (i.succAbove j) / X i`. -/
+/-- The map of algebras to `R[T₀, …, Tₙ]_{(Tᵢ)}` that sends `Yⱼ` to `T_{i.succAbove j} / Tᵢ`. -/
 noncomputable def chartHom {n : ℕ} (i : Fin (n + 1)) :
     MvPolynomial (Fin n) (Deg0 R n) →ₐ[Deg0 R n] ChartRing R n i :=
-  MvPolynomial.aeval (fun j => ratio R i (i.succAbove j))
+  MvPolynomial.aeval (fun j ↦ ratio R i (i.succAbove j))
 
-/-- The ratio `X i / X i` is `1`. -/
+/-- The fraction `Tᵢ / Tᵢ` is `1`. -/
 theorem ratio_self {n : ℕ} (i : Fin (n + 1)) : ratio R i i = 1 := by
   apply HomogeneousLocalization.val_injective
   rw [HomogeneousLocalization.val_one]
@@ -151,11 +114,10 @@ theorem ratio_self {n : ℕ} (i : Fin (n + 1)) : ratio R i i = 1 := by
     (S := Localization.Away (MvPolynomial.X i))
     (x := ⟨MvPolynomial.X i, ⟨1, pow_one _⟩⟩)
 
-/-- The ratio `X k / X i` is `1` when `k = i`, and otherwise `chartHom R i (X j)` for the affine
-coordinate `j` with `k = i.succAbove j`. -/
+/-- The fraction `Tₖ / Tᵢ` is `1` for `k = i`, and the image of `Yⱼ` for `k = i.succAbove j`. -/
 theorem ratio_eq {n : ℕ} (i k : Fin (n + 1)) :
     ratio R i k =
-      (finSuccEquiv' i k).elim 1 (fun j => chartHom R i (MvPolynomial.X j)) := by
+      (finSuccEquiv' i k).elim 1 (fun j ↦ chartHom R i (MvPolynomial.X j)) := by
   cases h : finSuccEquiv' i k with
   | none =>
       have hk : k = i := ((finSuccEquiv'_eq_none).mp h).symm
@@ -168,20 +130,21 @@ theorem ratio_eq {n : ℕ} (i k : Fin (n + 1)) :
       subst k
       simp [chartHom]
 
-/-- Dehomogenization on polynomials: set the `i`-th variable to `1`. -/
+/-- The ring map `R[T₀, …, Tₙ] → R[Y₁, …, Yₙ]` that sets `Tᵢ = 1`, with coefficients in the
+degree-zero part. -/
 noncomputable def dehomPolynomial {n : ℕ} (i : Fin (n + 1)) :
     MvPolynomial (Fin (n + 1)) R →+* MvPolynomial (Fin n) (Deg0 R n) :=
   MvPolynomial.eval₂Hom
     ((MvPolynomial.C : Deg0 R n →+* MvPolynomial (Fin n) (Deg0 R n)).comp
       (degreeZeroEquiv R n).symm.toRingHom)
-    (fun k => (finSuccEquiv' i k).elim 1 MvPolynomial.X)
+    (fun k ↦ (finSuccEquiv' i k).elim 1 MvPolynomial.X)
 
-/-- Dehomogenization at `i` sends the `i`-th variable to a unit. -/
+/-- The map `dehomPolynomial R i` sends `Tᵢ` to a unit. -/
 theorem dehomPolynomial_X_self {n : ℕ} (i : Fin (n + 1)) :
     IsUnit (dehomPolynomial R i (MvPolynomial.X i)) := by
   simp [dehomPolynomial, finSuccEquiv']
 
-/-- Dehomogenization on the chart ring, inverse to `chartHom`. -/
+/-- The ring map on `R[T₀, …, Tₙ]_{(Tᵢ)}` that sets `Tᵢ = 1`.  It is the inverse of `chartHom`. -/
 noncomputable def dehom {n : ℕ} (i : Fin (n + 1)) :
     ChartRing R n i →+* MvPolynomial (Fin n) (Deg0 R n) :=
   (IsLocalization.Away.lift
@@ -193,7 +156,17 @@ noncomputable def dehom {n : ℕ} (i : Fin (n + 1)) :
     (algebraMap (ChartRing R n i) (Localization.Away
       (MvPolynomial.X i : MvPolynomial (Fin (n + 1)) R)))
 
-/-- The chart ring is generated by the ratios `X k / X i`, so `chartHom` is surjective. -/
+/-- The value of `chartHom R i` on the monomial with the exponents `ai`, read in the variables other
+than the one of index `i`. -/
+private theorem chartHom_prod_pow {n : ℕ} (i : Fin (n + 1)) (ai : Fin (n + 1) → ℕ) :
+    chartHom R i (∏ k : Fin (n + 1), ((finSuccEquiv' i k).elim 1 MvPolynomial.X) ^ ai k)
+      = ∏ k : Fin (n + 1), ratio R i k ^ ai k := by
+  simp only [map_prod, map_pow]
+  refine Finset.prod_congr rfl fun k _ ↦ ?_
+  rw [ratio_eq R i k]
+  rcases finSuccEquiv' i k with _ | j <;> simp
+
+/-- The map `chartHom` is surjective. -/
 theorem chartHom_surjective {n : ℕ} (i : Fin (n + 1)) :
     Function.Surjective (chartHom R i) := by
   classical
@@ -202,26 +175,19 @@ theorem chartHom_surjective {n : ℕ} (i : Fin (n + 1)) :
   rw [← HomogeneousLocalization.Away.adjoin_mk_prod_pow_eq_top
     (X_mem_degree_one R i) (Fin (n + 1))
     (MvPolynomial.X : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R)
-    (DCAG.AlgebraicGeometry.ProjPolyChart.adjoin_range_X_eq_top R n) (fun _ => 1)
+    (DCAG.AlgebraicGeometry.ProjPolyChart.adjoin_range_X_eq_top R n) (fun _ ↦ 1)
     (X_mem_degree_one R)]
   apply Algebra.adjoin_le_iff.mpr
   rintro z ⟨a, ai, hai, hle, rfl⟩
   refine ⟨∏ k : Fin (n + 1), ((finSuccEquiv' i k).elim 1 MvPolynomial.X) ^ ai k, ?_⟩
-  have hp : chartHom R i (∏ k : Fin (n + 1),
-      ((finSuccEquiv' i k).elim 1 MvPolynomial.X) ^ ai k)
-      = ∏ k : Fin (n + 1), ratio R i k ^ ai k := by
-    simp only [map_prod, map_pow]
-    refine Finset.prod_congr rfl fun k _ => ?_
-    rw [ratio_eq R i k]
-    rcases finSuccEquiv' i k with _ | j <;> simp
   change chartHom R i _ = _
-  rw [hp]
+  rw [chartHom_prod_pow]
   have hai' : ∑ k : Fin (n + 1), ai k = a := by simpa using hai
   apply HomogeneousLocalization.val_injective
   rw [← HomogeneousLocalization.algebraMap_apply]
   rw [map_prod (algebraMap (ChartRing R n i)
       (Localization.Away (MvPolynomial.X i)))
-    (fun k => ratio R i k ^ ai k) Finset.univ]
+    (fun k ↦ ratio R i k ^ ai k) Finset.univ]
   simp only [map_pow, HomogeneousLocalization.algebraMap_apply, ratio,
     HomogeneousLocalization.Away.isLocalizationElem,
     HomogeneousLocalization.Away.val_mk, Localization.mk_pow, Localization.mk_prod]
@@ -230,7 +196,7 @@ theorem chartHom_surjective {n : ℕ} (i : Fin (n + 1)) :
   · apply Subtype.ext
     simp [Finset.prod_pow_eq_pow_sum, hai']
 
-/-- Dehomogenization is a left inverse of `chartHom`. -/
+/-- The map `dehom` is a left inverse of `chartHom`. -/
 theorem dehom_comp_chartHom {n : ℕ} (i : Fin (n + 1)) :
     (dehom R i).comp (chartHom R i).toRingHom = RingHom.id _ := by
   apply MvPolynomial.ringHom_ext
@@ -257,35 +223,30 @@ theorem dehom_comp_chartHom {n : ℕ} (i : Fin (n + 1)) :
       IsLocalization.Away.lift, IsLocalization.lift_mk', IsUnit.liftRight_apply,
       Localization.mk_eq_mk']
 
-/-- `chartHom` is injective, since dehomogenization is a left inverse. -/
+/-- The map `chartHom` is injective. -/
 theorem chartHom_injective {n : ℕ} (i : Fin (n + 1)) :
     Function.Injective (chartHom R i) := by
-  refine Function.LeftInverse.injective (g := dehom R i) fun x => ?_
+  refine Function.LeftInverse.injective (g := dehom R i) fun x ↦ ?_
   exact DFunLike.congr_fun (dehom_comp_chartHom R i) x
 
-/-- `chartHom` is bijective. -/
+/-- The map `chartHom` is bijective. -/
 theorem chartHom_bijective {n : ℕ} (i : Fin (n + 1)) :
     Function.Bijective (chartHom R i) :=
   ⟨chartHom_injective R i, chartHom_surjective R i⟩
 
-/-- The `i`-th chart ring of projective `n`-space over `R`, as a polynomial ring over the
-degree-zero part. -/
+/-- The isomorphism of `R[T₀, …, Tₙ]_{(Tᵢ)}` with a polynomial ring over the degree-zero part of
+`R[T₀, …, Tₙ]`. -/
 noncomputable def chartRingEquivDeg0 {n : ℕ} (i : Fin (n + 1)) :
     MvPolynomial (Fin n) (Deg0 R n) ≃+* ChartRing R n i :=
   RingEquiv.ofBijective (chartHom R i).toRingHom (chartHom_bijective R i)
 
-/-- **The `i`-th standard chart of projective `n`-space over `R` is a polynomial ring in `n`
-variables over `R`.** -/
+/-- The isomorphism `R[Y₁, …, Yₙ] ≅ R[T₀, …, Tₙ]_{(Tᵢ)}`. -/
 noncomputable def chartRingEquiv {n : ℕ} (i : Fin (n + 1)) :
     MvPolynomial (Fin n) R ≃+* ChartRing R n i :=
   (MvPolynomial.mapEquiv (Fin n) (degreeZeroEquiv R n).symm).trans
     (chartRingEquivDeg0 R i)
 
-section Transfer
-
-variable {R}
-
-/-- The sections of projective space over the `i`-th standard open, as a polynomial ring. -/
+/-- The isomorphism of `R[Y₁, …, Yₙ]` with the sections of `Proj R[T₀, …, Tₙ]` over `D₊(Tᵢ)`. -/
 noncomputable def sectionsChartEquiv (R : Type u) [CommRing R] {n : ℕ} (i : Fin (n + 1)) :
     MvPolynomial (Fin n) R ≃+*
       Γ(Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R),
@@ -294,38 +255,30 @@ noncomputable def sectionsChartEquiv (R : Type u) [CommRing R] {n : ℕ} (i : Fi
   (chartRingEquiv R i).trans
     (Proj.basicOpenIsoAway (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.X i) (X_mem_degree_one R i)
-      (by omega)).commRingCatIsoToRingEquiv
+      (by lia)).commRingCatIsoToRingEquiv
 
-end Transfer
-
-section Tags
-
-/-- The homogeneous coordinate standard opens cover projective space. -/
+/-- The standard opens `D₊(Tᵢ)` cover `Proj R[T₀, …, Tₙ]`. -/
 @[stacks 01NG "standard-open covering"]
 theorem iSup_basicOpen_X_eq_top (n : ℕ) :
     (⨆ i : Fin (n + 1),
       Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (MvPolynomial.X i)) = ⊤ := by
   classical
-  exact Proj.iSup_basicOpen_eq_top' _ _ (fun i => ⟨1, MvPolynomial.isHomogeneous_X R i⟩)
+  exact Proj.iSup_basicOpen_eq_top' _ _ (fun i ↦ ⟨1, MvPolynomial.isHomogeneous_X R i⟩)
     (DCAG.AlgebraicGeometry.ProjPolyChart.adjoin_range_X_eq_top R n)
 
-/-- The standard open at a homogeneous coordinate is affine `n`-space over `R`, for any
-index type equivalent to `Fin n`. -/
+/-- The isomorphism of `D₊(Tᵢ)` with affine `n`-space over `R`, for an index type equivalent to
+`Fin n`. -/
 noncomputable def chartIsoAffineSpace (n : ℕ) (i : Fin (n + 1)) {ι : Type u}
     (e : ι ≃ Fin n) :
     (Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
       (MvPolynomial.X i)).toScheme ≅ AffineSpace ι (Spec (.of R)) :=
   (Proj.basicOpenIsoSpec
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X i)
-      (X_mem_degree_one R i) (by omega)).trans
+      (X_mem_degree_one R i) (by lia)).trans
     ((Scheme.Spec.mapIso
         ((MvPolynomial.renameEquiv R e).toRingEquiv.trans
           (chartRingEquiv R i)).toCommRingCatIso.op).trans
       (AffineSpace.SpecIso ι (.of R)).symm)
 
-end Tags
-
 end DCAG.ProjectiveChart
-
-end

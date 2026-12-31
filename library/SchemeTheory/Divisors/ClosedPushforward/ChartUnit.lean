@@ -2,63 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedPushforward/ChartUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic
 public import SchemeTheory.ConstructionsOfSchemes.ClosedPushforward.RestrictUnit
 public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSections
 
 /-!
-# Base change of the restriction `M ⟶ i_* i^* M` along an arbitrary open immersion
+# Restriction of sections to a subscheme on a chart
 
-`library/SchemeTheory/ConstructionsOfSchemes/ClosedPushforward/RestrictUnit.lean` compares the unit
-of
-`i^* ⊣ i_*`, read over the opens of an open `V` of `X`, with the unit of the base change
-`i ∣_ V : i ⁻¹ᵁ V ⟶ V`. That is the comparison for the *inclusion of an open*.
+Let `i : Z ⟶ X` be a morphism and `c : Y ⟶ X` an open immersion. For sections of a module `M` over
+opens in the range of `c`, the unit `M ⟶ i_* i^* M` is the unit for the base change `Z ×_X Y ⟶ Y` of
+`i`. Hence a section vanishes on `Z` if and only if its restriction to `Y` vanishes on `Z ×_X Y`.
 
-A chart of a relative `Proj` is not the inclusion of an open: it is an open immersion
-`c : Y ⟶ Proj_S(𝒜)` out of an abstract scheme, the absolute `Proj` of the section ring over an
-affine open of the base, and the fibre of `i` over it is `pullback.snd i c`. This file carries
-the comparison across, for an arbitrary morphism `i : Z ⟶ X` and an arbitrary open immersion
-`c : Y ⟶ X` — the same proof, with `(i ⁻¹ᵁ V).ι` replaced by `pullback.fst i c`, `V.ι` by `c`
-and `i ∣_ V` by `pullback.snd i c`, the commutativity `morphismRestrict_ι` by
-`CategoryTheory.Limits.pullback.condition` and the range `(i ⁻¹ᵁ V).ι.opensRange = i ⁻¹ᵁ V` by
-`AlgebraicGeometry.Scheme.Hom.opensRange_pullbackFst`.
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.ChartUnit.chartRestrictIso`: pullback along `i` commutes with restriction
+  to the chart.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ChartUnit.unit_chartRestrictIso`: **the comparison, as an equality of
-  morphisms of `𝒪_X`-modules.**
-* `DCAG.AlgebraicGeometry.ChartUnit.app_unit_eq_zero_iff`: a local section of `M` over an open
-  `W` inside the range of `c` restricts to zero on `Z` if and only if its avatar over `c`
-  restricts to zero on `pullback i c`.
-* `DCAG.AlgebraicGeometry.ChartUnit.pullbackGlobalSections_restrict_eq_zero_iff`: **the form the
-  chart comparison of Tag 0801 consumes.** A global section of the restriction of `M` to the
-  chart — that is, a section of `M` over the range of `c` — pulls back to zero along
-  `pullback.snd i c` exactly when it restricts to zero on `Z`.
-
-## Implementation notes
-
-The two adjunctions below have the *same* right adjoint `(pullback.fst i c ≫ i)_*`, and the
-comparison of their left adjoints is `CategoryTheory.Adjunction.leftAdjointUniq`, so the
-comparison of their units is `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` and costs
-nothing. All the work is in reading it on sections, and the two frictions the sibling file
-records apply verbatim: a composite of maps on sections written out by hand is not type-correct
-at `instance` transparency, so each decomposition is reached once as a named equation and used
-only through `CategoryTheory.ConcreteCategory.congr_hom` and
-`CategoryTheory.ConcreteCategory.comp_apply` as terms; and an `IsIso` hypothesis in the local
-context is not found by instance synthesis at these spellings, so everything goes through
-`DCAG.AlgebraicGeometry.RestrictUnit.apply_eq_zero_iff_of_isIso`.
-
-`AlgebraicGeometry.pullbackGlobalSections` is the unit on global sections followed by the
-restriction along `f ⁻¹ᵁ ⊤ = ⊤`, and that restriction is invertible, so the two statements about
-vanishing agree. The index `c ⁻¹ᵁ (c ''ᵁ ⊤)` that the adjunction produces is moved to `⊤` by the
-naturality of the unit together with the invertibility of a restriction map between two opens
-that are equal.
-
-No `@[stacks]` attribute is attached: this is a base-change compatibility of an adjunction unit,
-not a numbered result of the Stacks project.
+* `DCAG.AlgebraicGeometry.ChartUnit.unit_chartRestrictIso`
+* `DCAG.AlgebraicGeometry.ChartUnit.app_unit_eq_zero_iff`
+* `DCAG.AlgebraicGeometry.ChartUnit.pullbackGlobalSections_restrict_eq_zero_iff`
 -/
 
 @[expose] public noncomputable section
@@ -74,8 +43,8 @@ variable {X Y Z : Scheme.{u}} (i : Z ⟶ X) (c : Y ⟶ X) [IsOpenImmersion c]
 
 /-! ### The two adjunctions -/
 
-/-- The adjunction exhibiting `pullback i ⋙ restrictFunctor (pullback.fst i c)` as a left adjoint
-of the direct image along `pullback.fst i c ≫ i`. -/
+/-- Pullback along `i` followed by restriction to `Z ×_X Y` is left adjoint to the direct image
+along `Z ×_X Y ⟶ X`. -/
 def pullbackChartAdjunction :
     Scheme.Modules.pullback i ⋙ Scheme.Modules.restrictFunctor (pullback.fst i c) ⊣
       Scheme.Modules.pushforward (pullback.fst i c ≫ i) :=
@@ -83,8 +52,8 @@ def pullbackChartAdjunction :
       (Scheme.Modules.restrictAdjunction (pullback.fst i c))).ofNatIsoRight
     (Scheme.Modules.pushforwardComp (pullback.fst i c) i)
 
-/-- The adjunction exhibiting `restrictFunctor c ⋙ pullback (pullback.snd i c)` as a left adjoint
-of the direct image along `pullback.snd i c ≫ c`. -/
+/-- Restriction to `Y` followed by pullback to `Z ×_X Y` is left adjoint to the direct image along
+`Z ×_X Y ⟶ X`. -/
 def chartPullbackAdjunction :
     Scheme.Modules.restrictFunctor c ⋙ Scheme.Modules.pullback (pullback.snd i c) ⊣
       Scheme.Modules.pushforward (pullback.snd i c ≫ c) :=
@@ -92,9 +61,8 @@ def chartPullbackAdjunction :
       (Scheme.Modules.pullbackPushforwardAdjunction (pullback.snd i c))).ofNatIsoRight
     (Scheme.Modules.pushforwardComp (pullback.snd i c) c)
 
-/-- Restriction to the fibre over a chart commutes with the inverse image: the restriction to
-`pullback i c` of `i^* M` is the inverse image along `pullback.snd i c` of the restriction of `M`
-to the chart. -/
+/-- The restriction to `Z ×_X Y` of the pullback along `i` is the pullback of the restriction to
+`Y`. -/
 def chartRestrictIso :
     Scheme.Modules.pullback i ⋙ Scheme.Modules.restrictFunctor (pullback.fst i c) ≅
       Scheme.Modules.restrictFunctor c ⋙ Scheme.Modules.pullback (pullback.snd i c) :=
@@ -102,10 +70,7 @@ def chartRestrictIso :
     ((chartPullbackAdjunction i c).ofNatIsoRight
       (Scheme.Modules.pushforwardCongr (pullback.condition (f := i) (g := c)).symm))
 
-/-- **The unit `M ⟶ i_* i^* M`, read over the opens inside the range of a chart, is the unit of
-the base change along the chart.** The two adjunctions have the same right adjoint and
-`chartRestrictIso` is the comparison of their left adjoints, so this is
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app`. -/
+/-- The isomorphism `chartRestrictIso i c` is compatible with the units of the two adjunctions. -/
 theorem unit_chartRestrictIso (M : X.Modules) :
     (pullbackChartAdjunction i c).unit.app M ≫
         (Scheme.Modules.pushforward (pullback.fst i c ≫ i)).map
@@ -117,8 +82,7 @@ theorem unit_chartRestrictIso (M : X.Modules) :
 
 /-! ### The two units on sections -/
 
-/-- The unit of `pullbackChartAdjunction` on sections: the unit of `i^* ⊣ i_*`, the unit of the
-restriction adjunction at `pullback.fst i c`, and the composition law for direct images. -/
+/-- The unit of `pullbackChartAdjunction i c` on sections. -/
 theorem pullbackChartAdjunction_unit_app_app (M : X.Modules) (W : X.Opens) :
     ((pullbackChartAdjunction i c).unit.app M).app W =
       ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M).app W ≫
@@ -133,10 +97,7 @@ theorem pullbackChartAdjunction_unit_app_app (M : X.Modules) (W : X.Opens) :
     Category.assoc]
   rfl
 
-/-- The unit of `chartPullbackAdjunction`, corrected by
-`AlgebraicGeometry.Scheme.Modules.pushforwardCongr`, on sections: restriction of the section
-along the chart, the unit of `(pullback.snd i c)^* ⊣ (pullback.snd i c)_*`, and a transport along
-an equality of morphisms. -/
+/-- The unit of `chartPullbackAdjunction i c` on sections. -/
 theorem chartPullbackAdjunction_unit_app_app (M : X.Modules) (W : X.Opens) :
     (((chartPullbackAdjunction i c).ofNatIsoRight
         (Scheme.Modules.pushforwardCongr
@@ -153,8 +114,8 @@ theorem chartPullbackAdjunction_unit_app_app (M : X.Modules) (W : X.Opens) :
 
 /-! ### The comparison on sections -/
 
-/-- A local section is killed by the unit of `pullbackChartAdjunction` over an open inside the
-range of the chart exactly when it is killed by the unit of `i^* ⊣ i_*`. -/
+/-- The unit of `pullbackChartAdjunction i c` and `M ⟶ i_* i^* M` have the same kernel on sections
+over an open in the range of `c`. -/
 theorem app_pullbackChartAdjunction_unit_eq_zero_iff (M : X.Modules) {W : X.Opens}
     (hW : W ≤ c.opensRange) (a : Γ(M, W)) :
     ((pullbackChartAdjunction i c).unit.app M).app W a = 0 ↔
@@ -162,7 +123,7 @@ theorem app_pullbackChartAdjunction_unit_eq_zero_iff (M : X.Modules) {W : X.Open
   have hη : IsIso (((Scheme.Modules.restrictAdjunction (pullback.fst i c)).unit.app
       ((Scheme.Modules.pullback i).obj M)).app (i ⁻¹ᵁ W)) :=
     RestrictUnit.isIso_restrictAdjunction_unit_app_app (pullback.fst i c) _
-      (by rw [Scheme.Hom.opensRange_pullbackFst]; exact fun x hx => hW hx)
+      (by rw [Scheme.Hom.opensRange_pullbackFst]; exact fun x hx ↦ hW hx)
   have hpc : IsIso (((Scheme.Modules.pushforwardComp (pullback.fst i c) i).hom.app
       ((Scheme.Modules.restrictFunctor (pullback.fst i c)).obj
         ((Scheme.Modules.pullback i).obj M))).app W) :=
@@ -175,9 +136,8 @@ theorem app_pullbackChartAdjunction_unit_eq_zero_iff (M : X.Modules) {W : X.Open
   exact (RestrictUnit.apply_eq_zero_iff_of_isIso _ hpc _).trans
     (RestrictUnit.apply_eq_zero_iff_of_isIso _ hη _)
 
-/-- A local section is killed by the corrected unit of `chartPullbackAdjunction` exactly when its
-avatar over the chart is killed by the unit of
-`(pullback.snd i c)^* ⊣ (pullback.snd i c)_*`. -/
+/-- The unit of `chartPullbackAdjunction i c` vanishes on a section if and only if the restriction
+of the section to `Y` vanishes on `Z ×_X Y`. -/
 theorem app_chartPullbackAdjunction_unit_eq_zero_iff (M : X.Modules) (W : X.Opens)
     (a : Γ(M, W)) :
     (((chartPullbackAdjunction i c).ofNatIsoRight
@@ -199,8 +159,7 @@ theorem app_chartPullbackAdjunction_unit_eq_zero_iff (M : X.Modules) (W : X.Open
   rw [hc]
   exact RestrictUnit.apply_eq_zero_iff_of_isIso _ hτ _
 
-/-- Postcomposing with the direct image of `chartRestrictIso` does not change which local
-sections are killed. -/
+/-- Composition with `chartRestrictIso i c` does not change the kernel on sections. -/
 theorem app_comp_chartRestrictIso_eq_zero_iff (M : X.Modules) (W : X.Opens) (a : Γ(M, W)) :
     ((pullbackChartAdjunction i c).unit.app M ≫
           (Scheme.Modules.pushforward (pullback.fst i c ≫ i)).map
@@ -219,9 +178,8 @@ theorem app_comp_chartRestrictIso_eq_zero_iff (M : X.Modules) (W : X.Opens) (a :
   rw [hc]
   exact RestrictUnit.apply_eq_zero_iff_of_isIso _ hθ _
 
-/-- **The vanishing comparison: a local section of `M` over an open inside the range of the chart
-restricts to zero on `Z` exactly when its avatar over the chart restricts to zero on
-`pullback i c`.** -/
+/-- A section of `M` over an open in the range of `c` vanishes on `Z` if and only if its restriction
+to `Y` vanishes on `Z ×_X Y`. -/
 theorem app_unit_eq_zero_iff (M : X.Modules) {W : X.Opens} (hW : W ≤ c.opensRange)
     (a : Γ(M, W)) :
     ((Scheme.Modules.pullbackPushforwardAdjunction (pullback.snd i c)).unit.app
@@ -232,11 +190,10 @@ theorem app_unit_eq_zero_iff (M : X.Modules) {W : X.Opens} (hW : W ≤ c.opensRa
     ← unit_chartRestrictIso i c M, app_comp_chartRestrictIso_eq_zero_iff i c M W a,
     app_pullbackChartAdjunction_unit_eq_zero_iff i c M hW a]
 
-/-! ### The form the chart comparison consumes -/
+/-! ### Global sections on the chart -/
 
-/-- Pulling back a global section vanishes exactly when the adjunction unit kills it: the
-restriction along `f ⁻¹ᵁ ⊤ = ⊤` that `AlgebraicGeometry.pullbackGlobalSections` composes with is
-invertible. -/
+/-- The pullback of a global section is zero if and only if its image under the unit of the
+adjunction is zero. -/
 theorem pullbackGlobalSections_eq_zero_iff {P T : Scheme.{u}} (p : P ⟶ T) (F : T.Modules)
     (s : Γ(F, ⊤)) :
     pullbackGlobalSections p F s = 0 ↔
@@ -250,10 +207,7 @@ theorem pullbackGlobalSections_eq_zero_iff {P T : Scheme.{u}} (p : P ⟶ T) (F :
   rw [(ConcreteCategory.congr_hom hdef s).trans (ConcreteCategory.comp_apply _ _ s)]
   exact RestrictUnit.apply_eq_zero_iff_of_isIso _ hiso _
 
-/-- The unit of `(pullback.snd i c)^* ⊣ (pullback.snd i c)_*` kills a global section of
-`M.restrict c` exactly when it kills the section's avatar over `c ⁻¹ᵁ (c ''ᵁ ⊤)`, that open being
-the whole space. This is the naturality of the unit, the restriction map between the two equal
-opens being invertible. -/
+/-- The statement on the kernel of the unit over `⊤`, in terms of the open `c ⁻¹ᵁ (c ''ᵁ ⊤)`. -/
 private theorem app_unit_top_eq_zero_iff (M : X.Modules)
     (hle : c ⁻¹ᵁ (c ''ᵁ (⊤ : Y.Opens)) ≤ ⊤) (a : Γ(M, c ''ᵁ ⊤)) :
     ((Scheme.Modules.pullbackPushforwardAdjunction (pullback.snd i c)).unit.app
@@ -278,12 +232,8 @@ private theorem app_unit_top_eq_zero_iff (M : X.Modules)
   exact RestrictUnit.apply_eq_zero_iff_of_isIso _
     (RestrictUnit.isIso_presheaf_map_of_eq _ _ (congrArg op (c.preimage_image_eq ⊤).symm)) _
 
-/-- **The chart comparison on global sections.** A section of `M` over the range of the chart —
-equivalently, a global section of the restriction of `M` to the chart — pulls back to zero along
-`pullback.snd i c` exactly when it restricts to zero on `Z`.
-
-This is `DCAG.AlgebraicGeometry.ChartUnit.app_unit_eq_zero_iff` at the open `c ''ᵁ ⊤`, with the
-index `c ⁻¹ᵁ (c ''ᵁ ⊤)` that the adjunction produces moved to `⊤`. -/
+/-- A section of `M` over the range of `c` pulls back to zero on `Z ×_X Y` if and only if it
+vanishes on `Z`. -/
 theorem pullbackGlobalSections_restrict_eq_zero_iff (M : X.Modules) (a : Γ(M, c ''ᵁ ⊤)) :
     pullbackGlobalSections (pullback.snd i c) (Scheme.Modules.restrict M c) a = 0 ↔
       ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M).app (c ''ᵁ ⊤) a = 0 := by

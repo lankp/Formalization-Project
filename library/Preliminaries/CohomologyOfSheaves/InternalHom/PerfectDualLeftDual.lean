@@ -2,68 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/PerfectDualLeftDual.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.Monoidal.RigidJointlyFaithful
 public import Preliminaries.CohomologyOfSheaves.InternalHom.CompositionApplicationLawGeneral
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationCompositionLaw
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationRightUnitLaw
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedDualEvaluationAsApplication
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSitePerfectnessFromTheSpace
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectnessFromTheRingedSite
-public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDual
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorInternalHom
-public import Preliminaries.CohomologyOnSites.DerivedLocality.InvertibilityOnACovering
-public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
-public import Preliminaries.CohomologyOnSites.InternalHom.EvaluationPerfect
-public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDual
-public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualTensorHom
-public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Preliminaries.SheavesOfModules.LeftDualOnSpace
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
-public import Mathlib.CategoryTheory.Sites.CoversTop.Over
-public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
-public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LeftDualLocalDualBasis
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictColimits
-public import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
-public import Mathlib.Algebra.Homology.Monoidal
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Mathlib.CategoryTheory.GradedObject.Monoidal
-public import Mathlib.CategoryTheory.Monoidal.Preadditive
-public import Preliminaries.Categories.Monoidal.Rigid
-public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
-public import Preliminaries.ModulesOnSites.Sheaf.Invertible
-public import Preliminaries.SheavesOfModules.OnSpace
-public import Mathlib.Algebra.Homology.Single
-public import Mathlib.AlgebraicGeometry.Scheme
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectCoevaluation
 
 /-!
 # The derived dual of a perfect object is a left dual
 
-Let `(X, O_X)` be a ringed space and let `K` be a perfect object of `D(O_X)`, with
-`K^∨ = RSheafHom(K, O_X)`.  The canonical map `K ⊗^L_{O_X} K^∨ ⟶ RSheafHom(K, K)` is an
-isomorphism; let `η : O_X ⟶ K ⊗^L_{O_X} K^∨` be the map sending `1` to the section corresponding
-to `id_K` under it, and `ε : K^∨ ⊗^L_{O_X} K ⟶ O_X` the evaluation map.  Then `K^∨, η, ε` is a
-left dual of `K` (Stacks 0FPC): the two triangle identities
+Let `K` be a perfect object of the derived category of a ringed space `(X, O_X)` with dual
+`K^∨ = RSheafHom(K, O_X)`. The coevaluation `η : O_X ⟶ K ⊗^L K^∨` and the evaluation
+`ε : K^∨ ⊗^L K ⟶ O_X` make `K^∨` a left dual of `K`. The first triangle identity follows from the
+unit law of the evaluation and the evaluation of a composite. The second follows from the first,
+since `ε` detects the identity of `K^∨`.
 
-`(1 ⊗ ε) ∘ (η ⊗ 1) = id_K` and `(ε ⊗ 1) ∘ (1 ⊗ η) = id_{K^∨}`
+## Main definitions
 
-hold.  The first is the composite of the defining property of `η`, the unit law of the
-application morphism, and the composition law
-`DCAG.SheafOfModules.compositionApplicationLaw` at intermediate object `O_X`; the second
-follows from the first because `ε` detects endomorphisms of `K^∨`.
+* `DCAG.SheafOfModules.exactPairingDerivedDual`: the exact pairing of `K` and `K^∨`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.exactPairingDerivedDual`: the exact pairing `(K, K^∨)` with
-  coevaluation `η` and evaluation `ε`.
+* `DCAG.SheafOfModules.derivedDualCoevaluation_triangle`: the first triangle identity.
 
 ## References
 
@@ -89,8 +55,8 @@ attribute [local instance] DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorA
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
-/-- **The composition law at intermediate object the structure sheaf**, in the monoidal spelling
-of Stacks 0FPT and with the inner application written as the evaluation `ε` of `K^∨`. -/
+/-- The composition morphism with middle object `O_X` is compatible with the evaluations
+`RSheafHom(K, K) ⊗^L K ⟶ K` and `K^∨ ⊗^L K ⟶ O_X`. -/
 theorem derivedSheafHomComposition_structureSheaf_whiskerRight_comp_derivedSheafHomCounit
     (K : DerivedCategory (StructureSheafModules Rc)) :
     (letI := derivedMonoidalStructure Rc
@@ -105,23 +71,78 @@ theorem derivedSheafHomComposition_structureSheaf_whiskerRight_comp_derivedSheaf
           derivedDualEvaluation Rc K) ≫
           derivedSheafHomCounit Rc
             (RingedSite.derivedStructureSheaf (ringedSite Rc)) K) := by
-  have h := compositionApplicationLaw Rc K (RingedSite.derivedStructureSheaf (ringedSite Rc)) K
-  unfold CompositionApplicationLaw at h
+  have h := derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit Rc K
+    (RingedSite.derivedStructureSheaf (ringedSite Rc)) K
   rw [derivedSheafHomCounit_structureSheaf_eq_derivedDualEvaluation] at h
   exact h
 
 variable (K : DerivedCategory (StructureSheafModules Rc))
 
-/-- **The left dual of a perfect object.**  For a perfect `K` the coevaluation
-`η = DCAG.SheafOfModules.derivedDualCoevaluation` and the evaluation
-`ε = DCAG.SheafOfModules.derivedDualEvaluation` form an exact pairing of `K` with
-`K^∨ = RSheafHom(K, O_X)`. -/
+/-- The canonical morphism `K ⊗^L K^∨ ⟶ RSheafHom(K, K)` is compatible with the evaluations. -/
+theorem derivedTensorDualToSheafHom_whiskerRight_comp_derivedSheafHomCounit :
+    (letI := derivedMonoidalStructure Rc
+    derivedTensorDualToSheafHom Rc K K ▷ K ≫ derivedSheafHomCounit Rc K K =
+      (α_ K (derivedDual Rc K) K).hom ≫ (K ◁ derivedDualEvaluation Rc K) ≫ (ρ_ K).hom) := by
+  let := derivedMonoidalStructure Rc
+  rw [derivedTensorDualToSheafHom_eq_whiskerRight_composition Rc K K]
+  exact DCAG.Cohomology.DualityDescent.paste_composition_unit _ _ _ _ _
+    (derivedSheafHomComposition_structureSheaf_whiskerRight_comp_derivedSheafHomCounit Rc K)
+    (derivedStructureSheafHomIso_inv_whiskerRight_comp_derivedSheafHomCounit Rc K)
+
+/-- The morphism `O_X ⟶ RSheafHom(K, K)` of the identity corresponds to the identity. -/
+private lemma derivedSheafHomGlobalSectionsEquiv_symm_derivedIdentitySection :
+    RingedSite.derivedSheafHomGlobalSectionsEquiv (ringedSite Rc) K K
+        ((RingedSite.derivedStructureSheafGlobalSectionsEquiv (ringedSite Rc)
+          (((RingedSite.derivedSheafHomBifunctor (ringedSite Rc)).obj (op K)).obj K)).symm
+            (RingedSite.derivedIdentitySection (ringedSite Rc) K)) =
+      𝟙 K := by
+  have key : ∀ L : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)),
+      RingedSite.derivedSheafHomGlobalSectionsEquiv (ringedSite Rc) L L
+          ((RingedSite.derivedStructureSheafGlobalSectionsEquiv (ringedSite Rc)
+            (((RingedSite.derivedSheafHomBifunctor (ringedSite Rc)).obj (op L)).obj L)).symm
+              (RingedSite.derivedIdentitySection (ringedSite Rc) L)) =
+        𝟙 L := fun L ↦ by
+    rw [RingedSite.derivedIdentitySection_eq (ringedSite Rc) L, AddEquiv.symm_apply_apply]
+    exact AddEquiv.apply_symm_apply _ _
+  exact key K
+
+/-- The first triangle identity for the coevaluation and the evaluation of a perfect object `K`. -/
+theorem derivedDualCoevaluation_triangle (hK : (ringedSite Rc).IsPerfect K) :
+    letI := derivedMonoidalStructure Rc
+    derivedDualCoevaluation Rc K hK ▷ K ≫ (α_ K (derivedDual Rc K) K).hom ≫
+        K ◁ derivedDualEvaluation Rc K = (λ_ K).hom ≫ (ρ_ K).inv := by
+  let := derivedMonoidalStructure Rc
+  have hunit : ∀ y : 𝟙_ (DerivedCategory (StructureSheafModules Rc)) ⟶
+        ((derivedSheafHom Rc).obj (op K)).obj K,
+      y ▷ K ≫ derivedSheafHomCounit Rc K K =
+        (λ_ K).hom ≫ RingedSite.derivedSheafHomGlobalSectionsEquiv (ringedSite Rc) K K
+          ((RingedSite.derivedStructureSheafGlobalSectionsEquiv (ringedSite Rc)
+            (((RingedSite.derivedSheafHomBifunctor (ringedSite Rc)).obj (op K)).obj
+              K)).symm y) := fun y ↦
+    (derivedSheafHomCounit_unit_law_monoidal' Rc K K y).trans
+      (whisker_eq _ (DFunLike.congr_arg _ (DFunLike.congr rfl rfl)))
+  have hι : (show 𝟙_ (DerivedCategory (StructureSheafModules Rc)) ⟶
+        ((derivedSheafHom Rc).obj (op K)).obj K from
+      RingedSite.derivedIdentitySection (ringedSite Rc) K) ▷ K ≫
+      derivedSheafHomCounit Rc K K = (λ_ K).hom := by
+    rw [hunit, derivedSheafHomGlobalSectionsEquiv_symm_derivedIdentitySection,
+      Category.comp_id]
+  rw [Iso.eq_comp_inv]
+  simp only [Category.assoc]
+  rw [← derivedTensorDualToSheafHom_whiskerRight_comp_derivedSheafHomCounit Rc K,
+    ← Category.assoc, ← comp_whiskerRight, derivedDualCoevaluation_comp]
+  exact hι
+
+/-- For a perfect object `K` of `D(O_X)`, the coevaluation and the evaluation form an exact pairing
+of `K` and `K^∨ = RSheafHom(K, O_X)`. -/
 @[instance_reducible]
 def exactPairingDerivedDual (hK : (ringedSite Rc).IsPerfect K) :
     (letI := derivedMonoidalStructure Rc
     ExactPairing K (derivedDual Rc K)) :=
-  exactPairingDerivedDualOfCompositionLaw Rc K hK
-    (derivedSheafHomComposition_structureSheaf_whiskerRight_comp_derivedSheafHomCounit Rc K)
+  letI := derivedMonoidalStructure Rc
+  ExactPairing.ofEvaluationCoevaluation (derivedDualCoevaluation Rc K hK)
+    (derivedDualEvaluation Rc K) (derivedDualCoevaluation_triangle Rc K hK) fun c hc ↦
+      eq_id_of_whiskerRight_comp_derivedDualEvaluation Rc K c hc
 
 end DCAG.SheafOfModules
 

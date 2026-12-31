@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/Reseat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,59 +14,12 @@ public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Mathlib.CategoryTheory.Monoidal.Transport
 
 /-!
-# Re-seating a monoidal structure on a prescribed tensor bifunctor
+# A monoidal structure with a given tensor bifunctor
 
-A monoidal category structure on `C` determines its curried tensor product
-`MonoidalCategory.curriedTensor C : C ⥤ C ⥤ C` and its unit `𝟙_ C`, but only as the particular
-terms that were used to build the structure.  It happens that one has a monoidal structure on
-`C` produced by a transport or localization argument, together with an *independently defined*
-bifunctor `T : C ⥤ C ⥤ C` and object `U : C` which are isomorphic to that tensor product and
-that unit.  Statements phrased in terms of `T` and `U` are then unavailable for the monoidal
-structure one has, because `curriedTensor C` is a different term.
-
-This file re-seats the structure: from `e : curriedTensor C ≅ T` and `ε : 𝟙_ C ≅ U` it builds a
-new monoidal structure `reseat e ε` on `C` whose tensor product is `T` and whose unit is `U`
-*definitionally*, so that `curriedTensor C = T` and `𝟙_ C = U` hold by `rfl`
-(`curriedTensor_reseat`, `tensorUnit_reseat`).  The braiding, the symmetry, bilinearity of the
-tensor product on morphisms, and preservation of colimits by the tensor functors are carried
-along with it.
-
-The mechanism is `CategoryTheory.Monoidal.induced` applied to the identity functor.  The data
-part of the new structure is written out by hand from `e` and `ε`, in exactly the shape that
-`Monoidal.InducingFunctorData` expects, so that its three coherence fields hold by `rfl` and
-only the naturality of `e` has to be checked.
-
-## Main definitions
-
-* `CategoryTheory.MonoidalCategory.reseat`: the re-seated monoidal structure.
-* `CategoryTheory.MonoidalCategory.reseatBraided`,
-  `CategoryTheory.MonoidalCategory.reseatSymmetric`: its braiding and its symmetry.
-* `CategoryTheory.MonoidalCategory.reseatMonoidalPreadditive`: bilinearity on morphisms.
-* `CategoryTheory.MonoidalCategory.reseatClosed`: its internal hom.
-* `CategoryTheory.MonoidalCategory.reseat_whiskerLeft'`,
-  `CategoryTheory.MonoidalCategory.reseat_whiskerRight'`: the whiskerings of the given
-  structure read off from `T`, which is how properties of `T` are fed back to the given
-  structure.
-
-## Main results
-
-* `CategoryTheory.MonoidalCategory.curriedTensor_reseat`,
-  `CategoryTheory.MonoidalCategory.tensorUnit_reseat`: the tensor product and the unit of the
-  re-seated structure are the prescribed `T` and `U`.
-* `CategoryTheory.MonoidalCategory.reseat_braiding` and
-  `CategoryTheory.MonoidalCategory.reseat_braiding_aux`: **the braiding of the re-seated
-  structure is the given braiding conjugated by `reseatIso`**, in the conjugated and in the
-  comparison form.
-
-## Implementation notes
-
-`C` carries two monoidal structures throughout, the given one and the re-seated one, so no
-declaration here may leave either to instance synthesis: the re-seated structure is always
-named by `@`-application rather than by a local instance.  For the same reason the component
-isomorphism `reseatIso` and the two whiskering identities `reseat_whiskerLeft`,
-`reseat_whiskerRight` are stated using only the given structure and `T`; the fields of the
-re-seated structure are definitionally equal to their right-hand sides.
--/
+Let `C` be a monoidal category, `T : C ⥤ C ⥤ C` a bifunctor isomorphic to the tensor product and `U`
+an object isomorphic to the unit. Then `C` has a monoidal structure `reseat e ε` whose tensor
+product is `T` and whose unit is `U` by definition. The braiding, the symmetry, the bilinearity of
+the tensor product and the preservation of colimits are carried along. -/
 
 @[expose] public section
 
@@ -119,10 +73,8 @@ lemma reseat_whiskerRight' (e : curriedTensor C ≅ T) {X₁ X₂ : C} (f : X₁
   rw [reseat_whiskerRight e f Y]
   simp
 
-/-- The data of the re-seated monoidal structure: the tensor product is `T`, the unit is `U`,
-and the associator and the unitors are conjugated from those of the given structure.  The
-shape of the associator and of the unitors is dictated by `Monoidal.InducingFunctorData`,
-whose coherence fields then hold by `rfl`. -/
+/-- The data of the monoidal structure with tensor product `T` and unit `U`: the associator and the
+unitors are conjugated from those of the given structure. -/
 @[instance_reducible]
 def reseatStruct (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) : MonoidalCategoryStruct C where
   tensorObj X Y := (T.obj X).obj Y
@@ -135,12 +87,8 @@ def reseatStruct (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) : MonoidalCate
   leftUnitor X := ((reseatIso e U X).symm ≪≫ (ε.symm ⊗ᵢ Iso.refl X)) ≪≫ λ_ X
   rightUnitor X := ((reseatIso e X U).symm ≪≫ (Iso.refl X ⊗ᵢ ε.symm)) ≪≫ ρ_ X
 
-/-- The identity functor, from `C` with the re-seated structure to `C` with the given one,
-preserves all the data of a monoidal structure.
-
-The fields are supplied to the constructor by `@`-application rather than by `where`: the
-structure-instance elaborator re-synthesizes the `MonoidalCategoryStruct C` argument, which
-would silently pick the given structure in place of the re-seated one. -/
+/-- The identity functor, from `C` with the new structure to `C` with the given one, preserves the
+data of a monoidal structure. -/
 def reseatData (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
     @Monoidal.InducingFunctorData C _ _ C _ (reseatStruct e ε) (𝟭 C) :=
   @Monoidal.InducingFunctorData.mk C _ _ C _ (reseatStruct e ε) (𝟭 C) (reseatIso e)
@@ -151,8 +99,7 @@ def reseatData (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
       simp)
     ε (fun _ _ _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
 
-/-- **The re-seated monoidal structure**: a monoidal category structure on `C` whose tensor
-product is the prescribed bifunctor `T` and whose unit is the prescribed object `U`. -/
+/-- The monoidal structure on `C` with tensor product `T` and unit `U`. -/
 @[instance_reducible]
 def reseat (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) : MonoidalCategory C :=
   @Monoidal.induced C _ _ C _ (reseatStruct e ε) (𝟭 C) inferInstance (reseatData e ε)
@@ -174,36 +121,16 @@ lemma curriedTensor_reseat (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
 lemma tensorUnit_reseat (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) :
     @tensorUnit C _ (reseat e ε).toMonoidalCategoryStruct = U := rfl
 
-/-- **The associativity constraint of the re-seated structure is the given one, conjugated by
-`reseatIso`.**  Its three objects are read into the prescribed bifunctor `T` by the component
-isomorphisms of `e` on the source and on the target, and in the middle it is the associator of
-the given structure, untouched.
-
-This is the identity that transfers a computation of the *given* associator to the prescribed
-bifunctor.  It is needed where the given structure is produced by a localization — the
-associator is then computed on the images of objects, and the statement one wants is about `T` —
-and it is recorded here, in a bare monoidal context, rather than at any one such caller. -/
+/-- The associator of `reseat e ε` is the given one, conjugated by `reseatIso`. -/
 lemma reseat_associator (e : curriedTensor C ≅ T) (ε : 𝟙_ C ≅ U) (X Y Z : C) :
     (@associator C _ (reseat e ε).toMonoidalCategoryStruct X Y Z).hom =
       ((reseatIso e ((T.obj X).obj Y) Z).inv ≫ ((reseatIso e X Y).inv ⊗ₘ 𝟙 Z)) ≫
         (α_ X Y Z).hom ≫ (𝟙 X ⊗ₘ (reseatIso e Y Z).hom) ≫
           (reseatIso e X ((T.obj Y).obj Z)).hom := rfl
 
-/-- **A comparison compatible with the associativity constraint of the given structure is
-compatible with that of the re-seated one.**
-
-The setting is the one a localization produces: four isomorphisms identifying the four twofold
-tensor products of `X`, `Y`, `Z` with prescribed objects, and a morphism `a : W ⟶ V` between the
-two threefold ones — in practice the image of an associativity constraint upstairs — satisfying
-the associativity clause for the given structure.  Composing each comparison with `reseatIso`
-turns it into a comparison for the prescribed bifunctor `T`, and the clause for the re-seated
-associator holds with the *same* `a`.
-
-The hypothesis and the conclusion differ only by where the two whiskerings and the associator
-are taken, so the whole content is `reseat_whiskerLeft`, `reseat_whiskerRight` and
-`reseat_associator`.  It is stated here, over an abstract bifunctor, because a caller whose
-category is a derived category pays the `isDefEq` cost of each of those rewrites at objects for
-which it is not cheap. -/
+/-- Let four isomorphisms identify the twofold tensor products of `X`, `Y`, `Z` with prescribed
+objects, and let `a : W ⟶ V` correspond to the associator under them. After composition with
+`reseatIso` the same `a` corresponds to the associator of the structure with the bifunctor `T`. -/
 lemma reseat_associativity (e : curriedTensor C ≅ T) {X Y Z P Q W V : C}
     (cXY : X ⊗ Y ≅ P) (cPZ : P ⊗ Z ≅ W) (cYZ : Y ⊗ Z ≅ Q) (cXQ : X ⊗ Q ≅ V) {a : W ⟶ V}
     {α' : (T.obj ((T.obj X).obj Y)).obj Z ⟶ (T.obj X).obj ((T.obj Y).obj Z)}

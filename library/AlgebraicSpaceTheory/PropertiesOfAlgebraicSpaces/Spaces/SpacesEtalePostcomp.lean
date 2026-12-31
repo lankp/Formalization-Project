@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SpacesEtalePostcomp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
@@ -10,55 +11,22 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcomp
 
 /-!
-# Postcomposition of spaces-étale sites along an étale morphism
+# Composition with an étale morphism on the spaces-étale sites
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`.  If `W ⟶ X` is étale then so is `W ⟶ X ⟶ Y`, by Stacks 03FT, so
-postcomposition with `f` is a functor
-
-`j_{spaces} : X_{spaces, étale} ⥤ Y_{spaces, étale}`, `(φ : W ⟶ X) ↦ (φ ≫ f : W ⟶ Y)`,
-
-leaving the underlying algebraic space of every object and of every morphism unchanged.  This
-file constructs that functor and shows it is continuous, so that restriction along it carries
-spaces-étale sheaves on `Y` to spaces-étale sheaves on `X`.
-
-This is the spaces-étale counterpart of `AlgebraicGeometry.Space.smallEtalePostcomp`, the
-functor `j` of Stacks 03LP, which it becomes after restriction to the étale *scheme* charts:
-`AlgebraicGeometry.Space.comparisonFunctor_comp_spacesEtalePostcomp`.
+An étale morphism `f : X ⟶ Y` of algebraic spaces over `S` gives a functor from the spaces-étale
+site of `X` to that of `Y`, which sends `W ⟶ X` to its composite with `f`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.spacesEtalePostcomp` is the postcomposition functor.
+* `AlgebraicGeometry.Space.spacesEtalePostcomp`: this functor.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isContinuous_spacesEtalePostcomp`: postcomposition is continuous for
-  the spaces-étale topologies.
-
-## Implementation notes
-
-Both the covering condition and the fibre products of a spaces-étale site are detected on the
-underlying algebraic spaces — `AlgebraicGeometry.Space.SpacesEtale.IsCovering` is joint
-surjectivity on points of `AlgebraicGeometry.Space.SpacesEtale.toSpaces`, and
-`AlgebraicGeometry.Space.SpacesEtale.instPreservesPullbacksToSpaces` together with the fact that
-the inclusion into the slice creates fibre products — so both inputs to continuity follow from
-`spacesEtalePostcomp_comp_toSpaces` without any computation, exactly as in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtalePostcomp.lean`.  In
-particular no base-change
-stability of the chosen covering families is needed, which is why
-`DCAG.Sites.isContinuous_toGrothendieck_of_le_comap` is used rather than
-`CategoryTheory.Functor.isContinuous_toGrothendieck_of_pullbacksPreservedBy`.
-
-Cocontinuity of `j_{spaces}` is *not* proved here.  Its small étale analogue,
-`AlgebraicGeometry.Space.smallEtalePostcomp_isCocontinuous`, rests on the comparison of the two
-slices `AlgebraicGeometry.Space.SmallEtale.postcompOverEquivalence`, and the corresponding
-comparison of the slice of `X_{spaces, étale}` at `W` with the slice of `Y_{spaces, étale}` at
-`jW` has not been constructed.
+* `AlgebraicGeometry.Space.isContinuous_spacesEtalePostcomp`: it is continuous.
 
 ## References
 
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
-* [Stacks Project, Tag 03G0](https://stacks.math.columbia.edu/tag/03G0)
 * [Stacks Project, Tag 03FT](https://stacks.math.columbia.edu/tag/03FT)
 -/
 
@@ -73,17 +41,13 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- Postcomposition of an object étale over `X` with an étale morphism `f : X ⟶ Y`, as a
-functor between the spaces-étale sites.  The underlying algebraic space and the underlying
-morphisms of algebraic spaces are unchanged. -/
+/-- The functor between the spaces-étale sites given by composition with an étale morphism `f`. -/
 noncomputable def spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     SpacesEtale B S hS X ⥤ SpacesEtale B S hS Y :=
   (IsEtaleOver B S hS Y).lift (SpacesEtale.inclusion B S hS X ⋙ Over.map f)
     (fun W ↦ isEtale_comp B S hS W.property hf)
 
-/-- Postcomposition preserves fibre products of spaces-étale sites: fibre products are created
-by the inclusion into the slice and computed on the underlying algebraic spaces, which
-postcomposition leaves unchanged. -/
+/-- Composition with an étale morphism preserves fibre products. -/
 instance preservesPullbacks_spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     PreservesLimitsOfShape WalkingCospan (spacesEtalePostcomp B S hS f hf) :=
   have : ReflectsLimitsOfShape WalkingCospan (SpacesEtale.toSpaces B S hS Y) := inferInstance
@@ -93,10 +57,7 @@ instance preservesPullbacks_spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S 
     infer_instance
   preservesLimitsOfShape_of_reflects_of_preserves _ (SpacesEtale.toSpaces B S hS Y)
 
-/-- A jointly point-surjective family of algebraic spaces étale over `X` is carried by
-postcomposition to a jointly point-surjective family of algebraic spaces étale over `Y`: the
-covering condition only sees the underlying algebraic spaces and their points, which
-postcomposition leaves unchanged. -/
+/-- Composition with an étale morphism maps coverings to coverings. -/
 theorem precoverage_le_comap_spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     SpacesEtale.precoverage B S hS X ≤
       (SpacesEtale.topology B S hS Y).toPrecoverage.comap
@@ -108,9 +69,7 @@ theorem precoverage_le_comap_spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S
   exact Precoverage.generate_mem_toGrothendieck
     ⟨E.map (spacesEtalePostcomp B S hS f hf), rfl, hE⟩
 
-/-- Postcomposition along an étale morphism of algebraic spaces is continuous for the
-spaces-étale topologies, so restriction along it carries sheaves on the spaces-étale site of
-`Y` to sheaves on that of `X`. -/
+/-- Composition with an étale morphism is continuous for the spaces-étale topologies. -/
 instance isContinuous_spacesEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (spacesEtalePostcomp B S hS f hf).IsContinuous
       (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) :=

@@ -2,49 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistBaseChange/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.TwistBaseChange.Fibre
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistBaseChange.Fibre
 
 /-!
-# The comparison on sections of the twists, for a graded localization away from degree zero
+# Sections of the twists under localization at an element of degree zero
 
-Let `ψ : 𝒜 →+*ᵍ ℬ` exhibit `B` as a localization of `A` away from an element `g` of degree `0`,
-let `U(ψ) ⊆ Proj ℬ` be the domain of definition of the induced morphism and
-`mapHom : U(ψ) ⟶ Proj 𝒜` that morphism. This file treats
-`DCAG.AlgebraicGeometry.ProjTwistCompare.twistSection`, the comparison on sections of the
-`n`-th twists, over an open of `Proj 𝒜`: it is injective when the open lies inside the range of
-`mapHom`, and it is surjective near every point of the image.
+Let `ψ : 𝒜 →+*ᵍ ℬ` exhibit `B` as the localization of `A` at an element of degree zero, and let
+`U(ψ) ⟶ Proj 𝒜` be the induced morphism. The comparison map on sections of the `n`-th twists is
+injective over opens in its image, and it is surjective near every point of the image.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TwistBaseChange.FractionLift`: the property that homogeneous
-  fractions lift along `ψ` at every point of `U(ψ)`.
+* `FractionLift`: at every point of `U(ψ)`, a homogeneous fraction `b / s` of a twist over `ℬ` whose
+  denominator does not vanish there is the image of a homogeneous fraction `β / c` of the same
+  degree over `𝒜` whose denominator does not vanish there.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistBaseChange.exists_fractionSection_eq`: near the image of a point
-  of `U(ψ)`, a section of the `n`-th twist on `Proj ℬ` is the comparison of a section of the
-  `n`-th twist on `Proj 𝒜`.
-
-## Implementation notes
-
-Sections of a twisting sheaf over an open are families of homogeneous fractions indexed by the
-points of that open, so the comparison on sections is the fibre comparison applied pointwise
-after the reindexing `indexMap`. The fibre at a point depends on the point, so a value cannot be
-transported along an equality of points by `congrArg`; instead `Function.Surjective.forall`
-turns a statement about every point of the open into one about every point of `U(ψ)` over it,
-where both sides are indexed by the same term.
-
-The opens are spelled `Opens (ProjectiveSpectrum.top 𝒜)` in `exists_fractionSection_eq` and
-`(AlgebraicGeometry.Proj 𝒜).Opens` in the others: the two are interchangeable only through the
-local `implicit_reducible` attributes, and
-`DCAG.AlgebraicGeometry.ProjTwistEpi.fractionSection_val` rewrites only at the first. For the
-same reason the conclusion of `exists_fractionSection_eq` is written with the anonymous
-constructor `⟨basePoint …, liftPt_mem …⟩` rather than with `indexMap`.
+* `exists_fractionSection_eq`: let fractions lift along `ψ` and let `U(ψ) ⟶ Proj 𝒜` be inducing.
+  Near the image of every point of `U(ψ)`, a section of the `n`-th twist on `Proj ℬ` is the image of
+  a section of the `n`-th twist on `Proj 𝒜`.
 
 ## References
 
@@ -75,20 +59,20 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
 
 /-! ### Local surjectivity on sections -/
 
-/-- At every point of `U(ψ)`, a homogeneous fraction `b / s` of twisted degree `K` over `ℬ` whose
-denominator does not vanish at that point is the `ψ`-image of a homogeneous fraction `β / c` of
-the same twisted degree `K` over `𝒜` whose denominator does not vanish there either. -/
-public def FractionLift (ψ : 𝒜 →+*ᵍ ℬ) : Prop :=
+/-- At every point of `U(ψ)`, a homogeneous fraction `b / s` of a twist over `ℬ` whose denominator
+does not vanish there is the image of a homogeneous fraction `β / c` of the same degree over `𝒜`
+whose denominator does not vanish there. -/
+def FractionLift (ψ : 𝒜 →+*ᵍ ℬ) : Prop :=
   ∀ (y : (mapDomain 𝒜 ℬ ψ).toScheme) (m : ℤ) (K : ℕ) (b s : B),
     b ∈ twistGrading (S := B) ℬ m (K : ℤ) → s ∈ ℬ K →
     s ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal →
     ∃ β c : A, β ∈ twistGrading (S := A) 𝒜 m (K : ℤ) ∧ c ∈ 𝒜 K ∧
       ψ c ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal ∧ s * ψ β = ψ c * b
 
-/-- If fractions lift along `ψ` and `mapHom` is inducing, then near the image of any point of
-`U(ψ)`, a section of the `n`-th twist on `Proj ℬ` over the image of `mapHom ⁻¹ᵁ U` is the
-comparison of a section of the `n`-th twist on `Proj 𝒜`. -/
-public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) (hlift : FractionLift 𝒜 ℬ ψ)
+/-- Let fractions lift along `ψ` and let `U(ψ) ⟶ Proj 𝒜` be inducing. Near the image of every point
+of `U(ψ)`, a section of the `n`-th twist on `Proj ℬ` is the image of a section of the `n`-th twist
+on `Proj 𝒜`. -/
+theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) (hlift : FractionLift 𝒜 ℬ ψ)
     (hind : Topology.IsInducing (mapHom 𝒜 ℬ ψ).base) (n : ℤ)
     (U : Opens (ProjectiveSpectrum.top 𝒜))
     (t : (twistingSheaf ℬ n).val.obj
@@ -113,10 +97,10 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) (hlift : Fract
     ((mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀)
   have hyW₀ : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ W₀ := by rw [hW₀]; exact hz₀V₀
   have hnv : ∀ w : (W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c : Opens (ProjectiveSpectrum.top 𝒜)),
-      c ∉ w.1.asHomogeneousIdeal := fun w => (Proj.mem_basicOpen 𝒜 c w.1).mp w.2.2
+      c ∉ w.1.asHomogeneousIdeal := fun w ↦ (Proj.mem_basicOpen 𝒜 c w.1).mp w.2.2
   refine ⟨W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c, inf_le_left.trans inf_le_right,
     ⟨⟨hyW₀, hyU⟩, (Proj.mem_basicOpen 𝒜 c _).mpr hcnm⟩,
-    fractionSection 𝒜 n hβ hc hnv, fun z hz => ?_⟩
+    fractionSection 𝒜 n hβ hc hnv, fun z hz ↦ ?_⟩
   have hzV₀ : (z.1 : AlgebraicGeometry.Proj ℬ) ∈ V₀ := by
     obtain ⟨wz, hwz, hwe⟩ := z.2
     have hw : wz ∈ (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀ := by rw [← hW₀]; exact hwz.1.1

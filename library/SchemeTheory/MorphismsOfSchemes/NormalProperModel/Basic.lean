@@ -2,80 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalProperModel/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.FiniteType
-public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Japanese
+public import Preliminaries.CommutativeAlgebra.Noetherian.Spec
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.Data.List.TFAE
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.Nagata
 public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
-public import SchemeTheory.Varieties.Defs.Basic
 public import Preliminaries.CommutativeAlgebra.Nagata.MonogenicN1
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.FiniteType
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Japanese
+public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
+public import SchemeTheory.Varieties.Defs.Basic
 
 /-!
-# Replacing a variety by its normalization
-
-Let `k` be a field and let `f : Xbar ⟶ Spec k` be a variety over `k`. Its normalization
-`ν : Xbar^ν ⟶ Xbar` is a finite morphism from a normal variety, so composing with `f` presents
-`Xbar^ν` as a variety over `k` which is proper whenever `Xbar` is. Moreover `ν` is an isomorphism
-over any normal open of `Xbar`, so an open subscheme of `Xbar` which is normal is also an open
-subscheme of `Xbar^ν`. This is Tag 0BXR (4) for an irreducible base together with the detail the
-source omits, and it is what lets an argument about a normal open of a proper variety assume that
-the ambient proper variety is itself normal.
+# The normalization of a variety
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.isIso_normalization_restrict_of_isNormalRing`: the normalization
-  morphism restricted to an affine open with normal ring of sections is an isomorphism.
-* `AlgebraicGeometry.Scheme.isIso_normalization_restrict_of_isNormal`: hence the normalization
-  morphism is an isomorphism over any open subscheme which is normal, with no reducedness
-  hypothesis on the ambient scheme.
-* `AlgebraicGeometry.Scheme.exists_isOpenImmersion_normalization_of_isNormal`: a normal open
-  subscheme of `Xbar` is an open subscheme of the normalization of `Xbar`, compatibly with `ν`.
-* `AlgebraicGeometry.isJapaneseScheme_of_isNagataScheme`: an integral Nagata scheme is Japanese.
-* `AlgebraicGeometry.Scheme.isIntegral_normalizationScheme` (stated in
-  `SchemeTheory.MorphismsOfSchemes.Normalization.Scheme`): the normalization of an
-  integral
-  scheme is integral.
-* `AlgebraicGeometry.exists_normal_properVariety_model`: a normal open subscheme of a proper
-  variety is an open subscheme of a *normal* proper variety, compatibly with the structure
-  morphisms.
-
-## Implementation notes
-
-The affine case is the inclusion of a normal ring into its integral closure in its total ring of
-fractions, which is bijective by Tag 034M; this is the computation already carried out for the
-global statement `AlgebraicGeometry.Scheme.isIso_normalization_of_isNormal`, isolated here for one
-affine open so that it can be used over a proper open. Passing from affine opens to a normal open
-is `AlgebraicGeometry.IsZariskiLocalAtTarget` for the isomorphism property, with
-`AlgebraicGeometry.morphismRestrictRestrict` identifying the two successive restrictions; the
-affine opens used are those of the open subscheme, whose images are affine opens of the ambient
-scheme because the inclusion is an open immersion, and whose rings of sections are *equal* to the
-rings of sections on those images.
-
-Finiteness of the normalization is `AlgebraicGeometry.normalization_isFinite`, which asks for the
-Japanese condition; for a scheme locally of finite type over a field that comes from Tag 035B
-through `AlgebraicGeometry.isNagataScheme_of_locallyOfFiniteType_over_field` and the ring-level
-implication `MonogenicN1.isJapaneseRing_of_isNagataRing`. Integrality of the normalization is
-Mathlib's instance for the relative normalization of a morphism with integral source, the source
-here being the coproduct of the residue fields at the generic points, which for an irreducible
-scheme has exactly one summand.
+* `AlgebraicGeometry.Scheme.isIso_normalization_restrict_of_isNormal`: the normalization of a scheme
+  is an isomorphism over every normal open.
+* `AlgebraicGeometry.exists_normal_properVariety_model`: a normal scheme that is open in a proper
+  variety is open in a normal proper variety.
 
 ## References
 
-* [Stacks Project, Tag 035N](https://stacks.math.columbia.edu/tag/035N)
-* [Stacks Project, Tag 035R](https://stacks.math.columbia.edu/tag/035R)
 * [Stacks Project, Tag 0BXR](https://stacks.math.columbia.edu/tag/0BXR)
-* [Stacks Project, Tag 034M](https://stacks.math.columbia.edu/tag/034M)
+* [Stacks Project, Tag 035B](https://stacks.math.columbia.edu/tag/035B)
 -/
 
 @[expose] public section
@@ -86,14 +45,10 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### The normalization morphism over a normal open -/
-
 namespace Scheme
 
-/-- The normalization morphism of a reduced scheme, restricted over an affine open whose ring of
-sections is a normal ring, is an isomorphism: over that open it is the inclusion of the ring of
-sections into its integral closure in its total ring of fractions, which is bijective because a
-normal ring is integrally closed in its total ring of fractions (Tag 034M). -/
+/-- The normalization of a reduced scheme is an isomorphism over an affine open whose ring is
+normal. -/
 theorem isIso_normalization_restrict_of_isNormalRing (X : Scheme.{u}) [IsReduced X]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     {U : X.Opens} (hU : IsAffineOpen U) (hnorm : IsNormalRing Γ(X, U)) :
@@ -120,13 +75,12 @@ theorem isIso_normalization_restrict_of_isNormalRing (X : Scheme.{u}) [IsReduced
   rw [heq]
   infer_instance
 
-/-- The ring of sections of a normal scheme on an affine open is a normal ring. -/
+/-- The ring of an affine open of a normal scheme is normal. -/
 private theorem isNormalRing_of_isNormal_of_affineOpen (X : Scheme.{u}) (hX : IsNormal X)
     (V : X.affineOpens) : IsNormalRing Γ(X, V.1) :=
   (((isNormal_tfae X).out 1 2).mp hX : ∀ V : X.affineOpens, IsNormalRing Γ(X, V.1)) V
 
-/-- The normalization morphism of a reduced scheme is an isomorphism over every open subscheme
-which is a normal scheme. -/
+/-- The normalization of a reduced scheme is an isomorphism over every normal open. -/
 private theorem isIso_normalization_restrict_of_isNormal_of_isReduced (X : Scheme.{u})
     [IsReduced X]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
@@ -142,14 +96,7 @@ private theorem isIso_normalization_restrict_of_isNormal_of_isReduced (X : Schem
   exact X.isIso_normalization_restrict_of_isNormalRing hX (hV.image_of_isOpenImmersion W.ι)
     (isNormalRing_of_isNormal_of_affineOpen W.toScheme hW ⟨V, hV⟩)
 
-/-- **The normalization morphism is an isomorphism over every normal open subscheme.** The
-scheme `X` is *not* assumed reduced.
-
-The normalization only sees the reduction: the closed immersion `X_red ⟶ X` is surjective, so
-it induces an isomorphism of normalizations compatible with the two normalization morphisms
-(Tag 035O). A normal open `W ⊆ X` is in particular reduced, so the surjective closed immersion
-`X_red ⟶ X` restricted over `W` is an isomorphism; its source is therefore a normal open of
-`X_red`, over which the reduced case applies. -/
+/-- The normalization of a scheme is an isomorphism over every normal open. -/
 theorem isIso_normalization_restrict_of_isNormal (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (W : X.Opens) (hW : IsNormal W.toScheme) :
@@ -176,9 +123,8 @@ theorem isIso_normalization_restrict_of_isNormal (X : Scheme.{u})
   rw [← he, morphismRestrict_comp, morphismRestrict_comp]
   exact IsIso.comp_isIso' h1 (IsIso.comp_isIso' h2 h3)
 
-/-- A normal open subscheme of a scheme `Y` is an open subscheme of the normalization of `Y`,
-compatibly with the normalization morphism. This is the detail omitted in the source of
-Tag 04L4: the normalization is an isomorphism over a normal open. -/
+/-- An open immersion `X ⟶ Y` of a normal scheme `X` factors through an open immersion of `X` into
+the normalization of `Y`. -/
 theorem exists_isOpenImmersion_normalization_of_isNormal {X Y : Scheme.{u}}
     (hY : ∀ U : Y.Opens, IsCompact (U : Set Y) → (irreducibleComponents U).Finite)
     (i : X ⟶ Y) [IsOpenImmersion i] [IsNormal X] :
@@ -195,10 +141,7 @@ theorem exists_isOpenImmersion_normalization_of_isNormal {X Y : Scheme.{u}}
 
 end Scheme
 
-/-! ### The Japanese condition for a variety -/
-
-/-- An integral Nagata scheme is Japanese: the ring of sections on a nonempty affine open is a
-Nagata domain, and a Nagata domain is N-2. -/
+/-- An integral Nagata scheme is Japanese. -/
 theorem isJapaneseScheme_of_isNagataScheme (X : Scheme.{u}) [IsIntegral X]
     (hX : IsNagataScheme X) : IsJapaneseScheme X := by
   intro x
@@ -206,26 +149,21 @@ theorem isJapaneseScheme_of_isNagataScheme (X : Scheme.{u}) [IsIntegral X]
   refine ⟨U, hxU, ?_⟩
   have : IsDomain Γ(X, (U : X.Opens)) :=
     @IsIntegral.component_integral X _ (U : X.Opens) ⟨⟨x, hxU⟩⟩
-  exact MonogenicN1.isJapaneseRing_of_isNagataRing hU
+  exact hU.isJapaneseRing
 
-/-- **Stacks Project, Tag 035B (variety case).** A variety over a field is Japanese: it is
-locally of finite type over the field, hence Nagata, and it is integral. -/
+/-- A variety over a field is Japanese. -/
 theorem isJapaneseScheme_of_isVariety (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsVariety k f] : IsJapaneseScheme X :=
   isJapaneseScheme_of_isNagataScheme X (isNagataScheme_of_locallyOfFiniteType_over_field k f)
 
-/-! ### The normalization of a variety -/
-
-/-- **Stacks Project, Tag 0BXR (1), irreducible case.** The normalization morphism of a variety
-over a field is finite. -/
+/-- The normalization of a variety over a field is finite ([Stacks, Tag 0BXR], part (1)). -/
 theorem isFinite_normalization_of_isVariety (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsVariety k f]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
     IsFinite (X.normalization hX) :=
   normalization_isFinite X (isJapaneseScheme_of_isVariety k f)
 
-/-- Every open of an integral scheme has finitely many irreducible components: it has at
-most one. -/
+/-- The opens of an integral scheme have finitely many irreducible components. -/
 theorem finite_irreducibleComponents_of_isIntegral (X : Scheme.{u}) [IsIntegral X] :
     ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite := by
   intro U _
@@ -239,15 +177,8 @@ theorem finite_irreducibleComponents_of_isIntegral (X : Scheme.{u}) [IsIntegral 
       rw [irreducibleComponents_eq_singleton]
       exact Set.finite_singleton _
 
-/-- **Stacks Project, Tag 0BXR (4), irreducible case, with the detail the source omits.** Let `k`
-be a field, let `f : Xbar ⟶ Spec k` be a proper variety over `k` and let `i : X ⟶ Xbar` be a
-normal open subscheme of it. Then `X` is an open subscheme of a proper variety over `k` all of
-whose rings of sections on affine opens are integrally closed, compatibly with the structure
-morphisms.
-
-The model is the normalization `Xbar^ν` of `Xbar`: it is integral, normal, and finite over
-`Xbar`, hence proper over `k`; and the normalization morphism is an isomorphism over the normal
-open `X`. -/
+/-- Let `X` be a normal scheme that is open in a proper variety over a field `k`. Then `X` is open
+in a normal proper variety over `k` ([Stacks, Tag 0BXR], part (4)). -/
 theorem exists_normal_properVariety_model (k : Type u) [Field k] {X Xbar : Scheme.{u}}
     (f : Xbar ⟶ Spec (.of k)) [IsProperVariety k f] (i : X ⟶ Xbar) [IsOpenImmersion i]
     [IsNormal X] :
@@ -266,5 +197,3 @@ theorem exists_normal_properVariety_model (k : Type u) [Field k] {X Xbar : Schem
   · rw [← Category.assoc, hjν]
 
 end AlgebraicGeometry
-
-end

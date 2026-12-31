@@ -2,68 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/DescendingTypesOfMorphisms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import SchemeTheory.Descent.EffectivityAlongCoproduct
 public import SchemeTheory.Descent.EffectivityAlongFpqcCovering
 public import SchemeTheory.Descent.FamilyEffectivityComparison
-public import SchemeTheory.Descent.Topologies.StandardCoveringDisjointUnion
-public import SchemeTheory.EtaleCohomology.Topologies.StandardRefinement
 
 /-!
 # Descending types of morphisms over an affine base
 
-Let `P` be a property of morphisms of schemes over a base which is stable under any base change
-and preserved by finite disjoint unions, and let `τ` be one of fpqc, fppf, étale, smooth and
-syntomic. If every descent datum relative to a surjective morphism of affine schemes which is
-flat, flat of finite presentation, étale, smooth or syntomic according to `τ`, and whose member
-has `P`, is effective, then every descent datum relative to a `τ`-covering of an *affine* scheme
-whose members have `P` is effective.
+Let `P` be a property of morphisms of schemes which is stable under base change and under nonempty
+finite disjoint unions.  If descent data with component in `P` are effective for surjective flat
+morphisms of affine schemes, then descent data with components in `P` are effective for all fpqc
+coverings of affine schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.isFamilyEffective_of_isEmpty`: a descent datum relative to an
-  empty family is effective.
-* `AlgebraicGeometry.DescentData.isFamilyEffective_of_finiteAffine`: effectivity along a finite
-  covering by affine schemes, from effectivity along the single morphism out of its disjoint
-  union.
-* `AlgebraicGeometry.DescentData.isFamilyEffective_affineBase_fpqc_of_affineSingleton`: the
-  affine case of Stacks 02W3 for the fpqc coverings.
-
-## Implementation notes
-
-The three hypotheses of the source appear as the instance `P.IsStableUnderBaseChange`, as the
-hypothesis on disjoint unions — stated for a nonempty finite family, as in the source, the empty
-case being handled separately — and as the hypothesis on a single surjective morphism of affine
-schemes, stated through `AlgebraicGeometry.DescentData.IsEffective`, the effectivity of a
-descent datum relative to one morphism.
-
-The four topologies other than fpqc are quantified over uniformly by
-`AlgebraicGeometry.CoveringTopology`, whose associated morphism property
-`AlgebraicGeometry.coveringMorphismProperty` is exactly the property the source attaches to `τ`
-in its third hypothesis; the covering families are those of
-`AlgebraicGeometry.Scheme.precoverage` of that property, which for the fppf and the étale case
-is `AlgebraicGeometry.Scheme.fppfPrecoverage`, respectively
-`AlgebraicGeometry.Scheme.etalePrecoverage`. The fpqc case is stated separately because the
-fpqc coverings carry a quasi-compactness condition and so are not of that form, and because the
-standard fpqc refinement is a separate theorem, Stacks 022E.
-
-The reduction has two steps. The given covering of the affine base is refined by a standard
-`τ`-covering, Stacks 03XA respectively Stacks 022E, and effectivity comes back along that
-refinement because the refining family is an fpqc covering; the refined datum still has `P` on
-its members, these being base changes of the original ones. Then the finite covering by affine
-schemes is replaced by the single morphism out of its disjoint union, Stacks 023X: the disjoint
-union of finitely many affine schemes is affine, the morphism out of it is surjective and has
-the property attached to `τ`, and its member is the disjoint union of the original members, so
-it has `P` by the disjoint-union hypothesis.
-
-The case of a general base is deduced from these two statements in
-`SchemeTheory.Descent.DescendingTypesOfMorphismsGeneralBase`: the covering and
-the datum are restricted to each affine open `V` of the base, the affine case gives a scheme
-`X_V` over `V`, the restriction morphisms `X_{V'} ⟶ X_V` for `V' ⊆ V` come from the full
-faithfulness of Stacks 02W0, and the `X_V` are glued by Stacks 01LH.
+* `AlgebraicGeometry.DescentData.isFamilyEffective_of_finiteAffine`: finite coverings by affine
+  schemes.
+* `AlgebraicGeometry.DescentData.isFamilyEffective_affineBase_fpqc_of_affineSingleton`: fpqc
+  coverings of an affine scheme.
 
 ## References
 
@@ -85,7 +47,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace DescentData
 
-/-- A descent datum relative to an empty family of morphisms with fixed target is effective. -/
+/-- A descent datum for an empty family is effective. -/
 theorem isFamilyEffective_of_isEmpty {ι : Type v} [IsEmpty ι] {S : Scheme.{u}}
     {X : ι → Scheme.{u}} {f : ∀ i, X i ⟶ S} (D : DescentData f) : D.IsFamilyEffective :=
   ⟨Over.mk (𝟙 S), ⟨{ hom := { hom := fun i ↦ isEmptyElim i, comm := fun i ↦ isEmptyElim i }
@@ -93,12 +55,10 @@ theorem isFamilyEffective_of_isEmpty {ι : Type v} [IsEmpty ι] {S : Scheme.{u}}
                      hom_inv_id := DescentData.hom_ext fun i ↦ isEmptyElim i
                      inv_hom_id := DescentData.hom_ext fun i ↦ isEmptyElim i }⟩⟩
 
-/-- **Effectivity along a finite covering by affine schemes reduces to the morphism out of its
-disjoint union.** Let `P` be stable under base change and preserved by nonempty finite disjoint
-unions, and suppose every descent datum with `P` on its member, relative to a surjective
-`Q`-morphism of affine schemes, is effective. Then every descent datum with `P` on its members,
-relative to a finite family of affine schemes over an affine base whose disjoint union maps
-surjectively and with `Q` to the base, is effective. -/
+/-- Let `P` be stable under base change and nonempty finite disjoint unions. If descent data with
+component in `P` are effective for surjective morphisms of affine schemes with the property `Q`,
+then a descent datum with components in `P` is effective for a finite family of affine schemes
+over an affine scheme such that the morphism from the disjoint union is surjective and has `Q`. -/
 theorem isFamilyEffective_of_finiteAffine
     {P Q : MorphismProperty Scheme.{u}} [P.IsStableUnderBaseChange]
     (hcoprod : ∀ {J : Type u} [Finite J] [Nonempty J] {Y Z : J → Scheme.{u}}
@@ -122,25 +82,10 @@ theorem isFamilyEffective_of_finiteAffine
     P.cancel_left_of_respectsIso]
   exact hcoprod _ hP
 
-/-- The members of the descent datum pulled back along a refinement still have `P`, being base
-changes of the original ones. -/
-private theorem property_pullbackFunctor_ofRefinement
-    {P : MorphismProperty Scheme.{u}} [P.IsStableUnderBaseChange] {S : Scheme.{u}}
-    {𝒱 𝒰 : PreZeroHypercover.{u} S} (α : 𝒱.HomOver 𝒰 (𝟙 S)) (D : DescentData 𝒰.f)
-    (hP : ∀ i, P (D.obj i).hom) (k : 𝒱.I₀) :
-    P (((MorphismOfSchemeFamilies.pullbackFunctor
-      (MorphismOfSchemeFamilies.ofRefinement α)).functor.obj D).obj k).hom := by
-  rw [(MorphismOfSchemeFamilies.pullbackFunctor
-    (MorphismOfSchemeFamilies.ofRefinement α)).obj_eq D]
-  exact MorphismProperty.baseChange_obj (α.h₀ k) (D.obj (α.s₀ k)) (hP _)
-
-/-- **Stacks Project, Tag 02W3, the case of an affine base, for the fpqc coverings.** Let `P` be
-a property of morphisms of schemes over a base which is stable under any base change and such
-that a nonempty finite disjoint union of morphisms with `P` again has `P`. Suppose that for
-every surjective flat morphism of affine schemes, every descent datum relative to it whose
-member has `P` is effective. Then every descent datum relative to an fpqc covering of an affine
-scheme whose members have `P` is effective. -/
-@[stacks 02W3 "the case of an affine base, for τ = fpqc"]
+/-- Let `P` be stable under base change and nonempty finite disjoint unions. If descent data with
+component in `P` are effective for surjective flat morphisms of affine schemes, then descent data
+with components in `P` are effective for fpqc coverings of an affine scheme. -/
+@[stacks 02W3 "affine base"]
 theorem isFamilyEffective_affineBase_fpqc_of_affineSingleton
     {P : MorphismProperty Scheme.{u}} [P.IsStableUnderBaseChange]
     (hcoprod : ∀ {J : Type u} [Finite J] [Nonempty J] {Y Z : J → Scheme.{u}}
@@ -150,20 +95,15 @@ theorem isFamilyEffective_affineBase_fpqc_of_affineSingleton
     {S : Scheme.{u}} [IsAffine S] (𝒰 : PreZeroHypercover.{u} S)
     (h𝒰 : 𝒰.presieve₀ ∈ Scheme.fpqcPrecoverage S)
     (D : DescentData 𝒰.f) (hP : ∀ i, P (D.obj i).hom) :
-    D.IsFamilyEffective := by
-  obtain ⟨𝒱, φ, hfin, hfpqc, -⟩ :=
-    exists_finite_affineCover_flat_hom_of_mem_fpqcPrecoverage 𝒰 h𝒰
-  let W : PreZeroHypercover.{u} S := 𝒱.cover.toPreZeroHypercover
-  have : Finite W.I₀ := hfin
-  have : ∀ k, Flat (W.f k) := fun k ↦ 𝒱.map_prop k
-  let α : W.HomOver 𝒰 (𝟙 S) := (PreZeroHypercover.homOverIdEquivHom W 𝒰).symm φ
-  refine isFamilyEffective_of_refinement_of_fpqcRefiningFamily α hfpqc
-    (isFamilyEffective_of_finiteAffine (𝒱 := W) hcoprod haffine
-      (fun k ↦ show IsAffine (Spec (𝒱.X k)) from inferInstance)
-      (Surjective.sigmaDesc_of_union_range_eq_univ
-        (Set.iUnion_eq_univ_iff.mpr fun x ↦ ⟨𝒱.idx x, 𝒱.covers x⟩))
-      inferInstance _ fun k ↦ ?_)
-  exact property_pullbackFunctor_ofRefinement α D hP k
+    D.IsFamilyEffective :=
+  isFamilyEffective_of_finiteAffineFlat h𝒰
+    (fun _ hfin haff hflat hcov E hE ↦
+      have := hfin
+      have := hflat
+      isFamilyEffective_of_finiteAffine hcoprod haffine haff
+        (Surjective.sigmaDesc_of_union_range_eq_univ (Set.iUnion_eq_univ_iff.mpr
+          ((Scheme.ofArrows_mem_precoverage_iff _).1 hcov.2).1))
+        inferInstance E hE) D hP
 
 end DescentData
 

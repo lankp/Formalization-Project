@@ -2,23 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleProjectionFormulaSnd.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
 public import Preliminaries.Categories.Adjunction.ProjectionFormulaMapSndBaseChange
 
 /-!
-# The projection formula for algebraic spaces, with the factors exchanged
+# The projection formula for algebraic spaces with the factors exchanged
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces,
-`K ∈ D_QCoh(𝒪_Y)` and `E ∈ D_QCoh(𝒪_X)`.  The map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)`, the
-transpose of the isomorphism of Stacks 07A4 followed by the counit in the second factor
-(`DCAG.ProjectionFormula.adjunctionTensorMapSnd`), is an isomorphism.  This is Stacks 08IN with
-the two tensor factors exchanged, proved by the same argument: étale locally on `Y` through the
-mirror image of the hexagon of Stacks 0E48, and over an affine target by dévissage from `𝒪_Y`.
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces.  For
+`K ∈ D_QCoh(𝒪_Y)` and `E ∈ D_QCoh(𝒪_X)` the map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` is an isomorphism.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.smallEtaleProjectionFormulaMapSnd`
 
 ## Main results
 
@@ -40,8 +40,6 @@ open DCAG.Cohomology.DerivedPushforward (derivedPushforward)
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -58,13 +56,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 abbrev smallEtaleProjectionFormulaMapSnd (f : X ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :=
-  DCAG.ProjectionFormula.adjunctionTensorMapSnd (smallEtaleDerivedModuleAdjunction B S hS f)
+  CategoryTheory.adjunctionTensorMapSnd (smallEtaleDerivedModuleAdjunction B S hS f)
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
     (smallEtaleDerivedPullbackTensorIso f).hom K E
 
-/-- **The projection formula map with the factors exchanged is invertible at a shift of the
-structure sheaf**, for every morphism `f`. -/
+/-- For every morphism `f`, the map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` is an isomorphism if `K` is
+isomorphic to a shift of `𝒪_Y`. -/
 theorem isIso_smallEtaleProjectionFormulaMapSnd_of_iso (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     {K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))} (q : ℤ)
@@ -80,14 +78,13 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd_of_iso (f : X ⟶ Y)
         (smallEtaleRingedToposHom B S hS f) q)
   have := isEquivalence_curry_uncurry_obj (smallEtaleDerivedTensor B S hS Y) K
   have := isEquivalence_curry_uncurry_obj (smallEtaleDerivedTensor B S hS X) (L.obj K)
-  exact DCAG.ProjectionFormula.isIso_adjunctionTensorMapSnd_of_isEquivalence
+  exact CategoryTheory.isIso_adjunctionTensorMapSnd_of_isEquivalence
     (smallEtaleDerivedModuleAdjunction B S hS f)
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
     (smallEtaleDerivedPullbackTensorIso f).hom K E
 
-/-- The projection formula map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` as a natural transformation
-in `K`. -/
+/-- The map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)`, natural in `K`. -/
 def smallEtaleProjectionFormulaSndNatTrans (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedTensor B S hS Y).flip.obj
@@ -98,7 +95,7 @@ def smallEtaleProjectionFormulaSndNatTrans (f : X ⟶ Y)
           (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f) where
   app K := smallEtaleProjectionFormulaMapSnd f K E
   naturality _ _ k := by
-    have h := DCAG.ProjectionFormula.adjunctionTensorMapSnd_natural
+    have h := CategoryTheory.adjunctionTensorMapSnd_natural
       (smallEtaleDerivedModuleAdjunction B S hS f)
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
@@ -107,9 +104,8 @@ def smallEtaleProjectionFormulaSndNatTrans (f : X ⟶ Y)
       Category.comp_id] at h
     exact h
 
-/-- **The projection formula with the factors exchanged over an affine target.** Let
-`f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces with `Y` affine,
-`K ∈ D_QCoh(𝒪_Y)` and `E ∈ D_QCoh(𝒪_X)`. Then `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` is an
+/-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces with `Y`
+affine. For `K ∈ D_QCoh(𝒪_Y)` and `E ∈ D_QCoh(𝒪_X)` the map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` is an
 isomorphism. -/
 theorem isIso_smallEtaleProjectionFormulaMapSnd_of_isAffineSpace (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -119,91 +115,36 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd_of_isAffineSpace (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E) :
     IsIso (smallEtaleProjectionFormulaMapSnd f K E) := by
-  let P := QcohDerived B S hS Y
-  let DY := DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
-  let DX := DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-  let ι : P.FullSubcategory ⥤ DY := P.ι
-  let : ι.CommShift ℤ := (inferInstance : P.ι.CommShift ℤ)
-  let : ι.IsTriangulated := (inferInstance : P.ι.IsTriangulated)
-  let L : DY ⥤ DX := smallEtaleDerivedModulePullback B S hS f
-  let R : DX ⥤ DY := derivedModulePushforward B S hS f
-  let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
-  let : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS f
-  have hcl : ∀ I : Type u, P.IsClosedUnderColimitsOfShape (Discrete I) :=
-    isClosedUnderColimitsOfShape_qcohDerived B S hS Y
-  have : HasCoproducts.{u} P.FullSubcategory := fun I => by
-    have := hcl I
-    infer_instance
-  have : LocallySmall.{u} P.FullSubcategory := inferInstance
   let TY := smallEtaleDerivedTensorProduct B S hS Y
   let TX := smallEtaleDerivedTensorProduct B S hS X
-  let T₁ : DY ⥤ DY := (smallEtaleDerivedTensor B S hS Y).flip.obj (R.obj E)
-  let T₂ : DX ⥤ DX := (smallEtaleDerivedTensor B S hS X).flip.obj E
+  let T₁ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ⥤
+    DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :=
+    (smallEtaleDerivedTensor B S hS Y).flip.obj ((derivedModulePushforward B S hS f).obj E)
+  let T₂ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ⥤
+    DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
+    (smallEtaleDerivedTensor B S hS X).flip.obj E
   let : T₁.CommShift ℤ := TY.commShift_left _
   let : T₁.IsTriangulated := TY.exact_left _
   let : T₂.CommShift ℤ := TX.commShift_left _
   let : T₂.IsTriangulated := TX.exact_left _
-  let τ : ι ⋙ T₁ ⟶ ι ⋙ L ⋙ T₂ ⋙ R :=
-    Functor.whiskerLeft P.ι (smallEtaleProjectionFormulaSndNatTrans f E)
-  have hι : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) ι := fun I => by
-    have := hcl I
-    exact (inferInstance : PreservesColimitsOfShape (Discrete I) P.ι)
-  have : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (ι ⋙ T₁) :=
-    fun I => by
-      have : PreservesColimitsOfShape (Discrete I) T₁ :=
-        DCAG.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj TY _ I
-      infer_instance
-  have : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (ι ⋙ L ⋙ T₂ ⋙ R) := fun I => by
-    have : PreservesColimitsOfShape (Discrete I) L :=
-      (smallEtaleDerivedModuleAdjunction B S hS f).leftAdjoint_preservesColimits
-        |>.preservesColimitsOfShape
-    have : PreservesColimitsOfShape (Discrete I) T₂ :=
-      DCAG.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj TX _ I
-    let G : P.FullSubcategory ⥤ DX := ι ⋙ L ⋙ T₂
-    have hG : PreservesColimitsOfShape (Discrete I) G := inferInstance
-    have hGq : ∀ K' : P.FullSubcategory, QcohDerived B S hS X (G.obj K') := fun K' =>
-      qcohDerived_smallEtaleDerivedTensor X _ E
-        (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f K'.obj K'.property) hE
-    suffices key : PreservesColimitsOfShape (Discrete I) (G ⋙ R) from key
-    refine ⟨fun {J} => ?_⟩
-    suffices ∀ F : I → P.FullSubcategory,
-        PreservesColimit (Discrete.functor F) (G ⋙ R) from
-      preservesColimit_of_iso_diagram _ Discrete.natIsoFunctor.symm
-    intro F
-    have : PreservesColimit (Discrete.functor (G.obj ∘ F)) R :=
-      preservesColimit_derivedModulePushforward B S hS f hfqc hfqs _ fun i => hGq (F i)
-    have : PreservesColimit (Discrete.functor F ⋙ G) R :=
-      preservesColimit_of_iso_diagram _ (Discrete.compNatIsoDiscrete F G).symm
-    exact comp_preservesColimit G R
-  obtain ⟨hc, hg⟩ :=
-    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := Y.1) (hX := Y.2) hY
-  have hb : ∀ n : ℤ, IsIso (τ.app ((unitQuasicoherent Y.2)⟦n⟧)) := fun n => by
-    have e : P.ι.obj ((unitQuasicoherent Y.2)⟦n⟧) ≅ DerivedCategory.Q.obj
-        (DCAG.SheafOfModules.singleUnitComplex (smallEtaleRingedTopos B S hS Y).O (-n)) :=
-      ((QcohDerived B S hS Y).ι.commShiftIso n).app _ ≪≫ structureDerivedShiftIso Y n
-    exact isIso_smallEtaleProjectionFormulaMapSnd_of_iso f E (-n) e
-  exact
-    DCAG.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
-      τ (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.2) (fun _ => hc)
-      (fun Z hZ => hg Z (by
-        have : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.2) =
-            ObjectProperty.singleton (unitQuasicoherent Y.2) := by
-          ext Z
-          rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
-          exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨PUnit.unit, h⟩⟩
-        rwa [← this]))
-      (fun _ n => hb n)
-      ⟨K, hK⟩
+  have (I : Type u) : PreservesColimitsOfShape (Discrete I) T₁ :=
+    DCAG.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj TY _ I
+  have (I : Type u) : PreservesColimitsOfShape (Discrete I) T₂ :=
+    DCAG.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj TX _ I
+  exact isIso_app_of_forall_isIso_app_of_isAffineSpace f hfqc hfqs hY (T₁ := T₁) (T₂ := T₂)
+    (fun E' hE' ↦ qcohDerived_smallEtaleDerivedTensor X E' E hE' hE)
+    (smallEtaleProjectionFormulaSndNatTrans f E)
+    (fun q _ e ↦ isIso_smallEtaleProjectionFormulaMapSnd_of_iso f E q e) K hK
 
 end Affine
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
 
-/-- **The projection formula map with the factors exchanged is compatible with étale base
-change.**  For a cartesian square whose bottom arrow `g` is étale and representable, the pullback
-along `g` of the map of `f` at `(K, E)` is invertible if and only if the map of `f'` at
-`(Lg^*K, L(g')^*E)` is. -/
+/-- Let `f' : X' ⟶ Y'` be the base change of `f` along a representable étale morphism `g : Y' ⟶ Y`,
+with projection `g' : X' ⟶ X`.  The pullback along `g` of the projection formula map of `f` at `(K,
+E)` is an isomorphism if and only if the projection formula map of `f'` at `(Lg^*K, L(g')^*E)` is.
+-/
 theorem isIso_map_smallEtaleProjectionFormulaMapSnd_iff (sq : IsPullback g' f' f g)
     (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
@@ -228,30 +169,22 @@ theorem isIso_map_smallEtaleProjectionFormulaMapSnd_iff (sq : IsPullback g' f' f
   have h₂ := isIso_smallEtaleDerivedBaseChangeMap_of_isEtale B S hS f g f' g' sq hg hrep
     (((smallEtaleDerivedTensor B S hS X).obj
       ((smallEtaleDerivedModulePullback B S hS f).obj K)).obj E)
-  unfold smallEtaleDerivedModuleBaseChangeMap at h₁ h₂
-  have h₃ : IsIso (𝟙 ((smallEtaleDerivedModulePullback B S hS g).obj K) ×ₘ
-      DCAG.CategoryTheory.BaseChange.map
-      (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
-      (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
-      (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w) E) :=
+  let β := DCAG.CategoryTheory.BaseChange.map
+    (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
+    (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
+    (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
+  have h₃ : IsIso (𝟙 ((smallEtaleDerivedModulePullback B S hS g).obj K) ×ₘ β E) :=
     (isIso_prod_iff _ _).mpr ⟨inferInstance, h₁⟩
   have h₄ : IsIso ((DCAG.AffineProjectionFormula.squareCompositeIso
         (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
         (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)).inv.app K ×ₘ
       𝟙 ((smallEtaleDerivedModulePullback B S hS g').obj E)) :=
     (isIso_prod_iff _ _).mpr ⟨inferInstance, inferInstance⟩
-  have h₅ : IsIso (DCAG.CategoryTheory.BaseChange.map
-      (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
-      (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
-      (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
-      ((Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X)).obj
-        ((smallEtaleDerivedModulePullback B S hS f).obj K, E))) := h₂
   exact DCAG.CategoryTheory.isIso_iff_isIso_of_comp₃_eq hex inferInstance
-    (Functor.map_isIso _ _) h₅ (Functor.map_isIso _ _)
+    (Functor.map_isIso _ _) h₂ (Functor.map_isIso _ _)
 
-/-- **Stacks 08IN with the tensor factors exchanged.**  Let `f : X ⟶ Y` be a quasi-compact and
-quasi-separated morphism of algebraic spaces, `K ∈ D_QCoh(𝒪_Y)` and `E ∈ D_QCoh(𝒪_X)`.  Then
-`K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` is an isomorphism. -/
+/-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces.  For `K ∈
+D_QCoh(𝒪_Y)` and `E ∈ D_QCoh(𝒪_X)` the map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)` is an isomorphism. -/
 theorem isIso_smallEtaleProjectionFormulaMapSnd (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
@@ -260,7 +193,7 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd (hfqc : IsQuasiCompact B S hS f.
     (hE : QcohDerived B S hS X E) :
     IsIso (smallEtaleProjectionFormulaMapSnd f K E) := by
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun V => ?_
+    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun V ↦ ?_
   have sq := isPullback_chartBaseChangeInclusion B S hS f V.1
   refine (isIso_map_smallEtaleProjectionFormulaMapSnd_iff B S hS f (chartToSpace B S hS Y V.1)
     (chartBaseChangeProjection B S hS f V.1) (chartBaseChangeInclusion B S hS f V.1) sq
@@ -276,5 +209,3 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd (hfqc : IsQuasiCompact B S hS f.
       (chartBaseChangeInclusion B S hS f V.1) E hE)
 
 end AlgebraicGeometry.Space
-
-end

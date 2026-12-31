@@ -2,101 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorCommShiftTwo.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorCommShiftTwo
-public import Preliminaries.Categories.Shift.CommShiftTwoPostcomp
-public import Preliminaries.Categories.Shift.CommShiftTwoOfIso
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The four bifunctors of Tag 079U commute with the shifts in both variables
+# Derived pullback, tensor products and shifts in both variables
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  [Stacks, Tag 079U] compares the two
-bifunctors
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is one of bifunctors on `D(O_Y)`. Both are given in curried
+form, with their commutation with the shifts in each variable, and so are their restrictions to
+K-flat complexes.
 
-`(K, L) ↦ Lf^*(K ⊗^L_{𝒪_Y} L)` and `(K, L) ↦ Lf^*K ⊗^L_{𝒪_X} Lf^*L`
+## Main definitions
 
-on `D(𝒪_Y) × D(𝒪_Y)`, which this development writes as
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackOfTensor` and `tensorOfPullbacks`, and their
-restrictions along the K-flat localization `kFlatQPair`.  This file equips all four, in curried
-form, with `CategoryTheory.Functor.CommShift₂Int`.
-
-That is what makes a `CategoryTheory.NatTrans.CommShift₂` *statable* for the comparison: Mathlib's
-`CategoryTheory.NatTrans.CommShift₂` takes `CommShift₂` structures on the source and target
-bifunctors as instance arguments, and it is a class on *curried* bifunctors `C₁ ⥤ C₂ ⥤ D`, while
-the comparison of Tag 079U is a transformation of functors on a product.
-
-## Main results
-
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedTensorCommShift₂Int`: the derived tensor product
-  of a ringed space commutes with the shifts in both variables.
-* `DCAG.Cohomology.DerivedPullbackTensor.curriedPullbackOfTensor` and
-  `curriedTensorOfPullbacks`, with `…_commShift₂Int`: the two sides of Tag 079U written in curried
-  form at the spelling the shift closure properties match, each with its datum.
-* `DCAG.Cohomology.DerivedPullbackTensor.curryPullbackOfTensorIso` and
-  `curryTensorOfPullbacksIso`: those curried forms are the curryings of `pullbackOfTensor` and
-  `tensorOfPullbacks`.
-* `DCAG.Cohomology.DerivedPullbackTensor.curryPullbackOfTensor_commShift₂Int`,
-  `curryTensorOfPullbacks_commShift₂Int`, `curryModelsPullbackOfTensor_commShift₂Int`,
-  `curryModelsTensorOfPullbacks_commShift₂Int`: **the four data**, the last two over the K-flat
-  models, which are the ones `modelsComparison` is a transformation between.
-* `DCAG.Cohomology.DerivedPullbackTensor.ModelsComparisonCommShift₂`: **the resulting
-  statement** — that `modelsComparison`, curried, is compatible with the shifts in each variable.
-  It is stated and *not* proved; the last implementation note says what its proof still owes.
+* `DCAG.Cohomology.DerivedPullbackTensor.curriedPullbackOfTensor`,
+  `DCAG.Cohomology.DerivedPullbackTensor.curriedTensorOfPullbacks`: the bifunctors `Lf^*(K ⊗^L L)`
+  and `Lf^* K ⊗^L Lf^* L`.
+* `DCAG.Cohomology.DerivedPullbackTensor.curriedModelsPullbackOfTensor`,
+  `DCAG.Cohomology.DerivedPullbackTensor.curriedModelsTensorOfPullbacks`: their restrictions to
+  K-flat complexes.
+* `DCAG.Cohomology.DerivedPullbackTensor.ModelsComparisonCommShift₂`: the condition that the
+  isomorphism on K-flat complexes commutes with the shifts.
 
 ## Implementation notes
 
-**Three obstacles, none of them about signs.**
-
-*The datum the chain reads is the transported one, seated by hand.*  The derived tensor product
-carries its datum as the structure field
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.commShift₂`, an instance, whose halves are
-`commShift_left`/`commShift_right`.  The chain reads instead
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int`, which transports
-`CochainComplex.KFlatBifunctor.derivedBifunctor`'s datum along the comparison of the two
-bifunctors, so that the comparison is shift-compatible by construction; the two data are equal by
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedTensorProduct_commShift₂_eq`, but not
-definitionally.  `canonicalTensor_commShift₂Int` is a `def`, not an instance, so
-`derivedTensorCommShift₂Int` seats it by hand.
-
-*The two structure-sheaf spellings.*  The pullback development names `𝒪_Y` by
-`structureSheafRing` and the tensor development by
-`DCAG.SheafOfModules.Tensor.ringSheaf`; the two are the same sheaf by `rfl` but not at
-`implicit` transparency.  Every statement here mixes them, since the derived pullback comes from
-one development and the derived tensor product from the other.  The cure, found by a predecessor
-of this file, is `attribute [local instance_reducible]` on the first *together with* offering
-`DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift` as a **local** instance: a
-local instance is selected by class name alone and never consulted in the discrimination tree, so
-the candidate is always tried and only `isDefEq` — which the reducibility attribute governs — has
-to succeed.  The attribute is `local` and local reducibility is not exported, so a consumer of
-this file has to repeat the line.
-
-*Currying is not the identity.*  `pullbackOfTensor` is
-`CategoryTheory.Functor.uncurry.obj (⊗^L) ⋙ Lf^*`, a functor on a product, and
-`CategoryTheory.Functor.curry.obj` of it is *not* syntactically
-`⊗^L ⋙ (whiskeringRight _ _ _).obj Lf^*` — the two differ by a `Functor.map_id` and a
-`Functor.map_comp`, so they agree only up to an isomorphism which is the identity on every
-object.  `curryPullbackOfTensorIso` and `curryTensorOfPullbacksIso` are those isomorphisms and
-`CategoryTheory.Functor.CommShift₂.ofIsoInt` transports the data across them.  The same applies
-to the restriction along `kFlatQPair`, which is a product functor: there the identity-component
-isomorphism absorbs `CategoryTheory.Functor.curryObjProdComp` as well.
-
-**What is pinned in a `def`, and why.**  `curriedPullbackOfTensor` and `curriedTensorOfPullbacks`
-are ascribed `def`s rather than inlined terms.  Written inline, the composite of whiskerings
-carries its three categories as implicit arguments elaborated afresh at each occurrence, and the
-mixed spellings above then make two occurrences of the same bifunctor fail to be recognised as
-the same; pinning the spelling once is the standard cure in this chapter (compare
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexMu`).
+The derived pullback uses the sheaf of rings `structureSheafRing Y`, and the derived tensor product
+uses `DCAG.SheafOfModules.Tensor.ringSheaf Y.sheaf`. The two are equal by definition. The local
+reducibility attributes of this file identify them in instance search.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
 @[expose] public noncomputable section
@@ -112,43 +54,20 @@ attribute [local instance] HasDerivedCategory.standard
 
 open AlgebraicGeometry.RingedSpace.KFlatDerivedPullback (Modules)
 
-/-! ### The two data that have to be seated before the spellings are bridged
-
-`structureSheafRing` is `@[instance_reducible]`, which is what lets the pullback development's
-spelling of `𝒪_Y` meet the tensor development's at instance transparency; that is needed below.
-`attribute [local implicit_reducible] structureSheafRing` raises it further and changes the
-discrimination-tree keys under that name, and *additivity of the derived pullback*, which
-instance search finds unaided, is then no longer found.  So the two inputs that do not need the
-further unfolding are seated first, in this section, and the attribute is turned on
-afterwards.
-
-`DCAG.SheafOfModules.Tensor.ringSheaf` stands on the same attribute line for the same reason,
-and it is the one name there whose own reducibility is not what it looks like: it is a plain,
-semireducible `def`, so the tensor development's spelling of `𝒪_Y` does not reach
-`Y.presheaf ⋙ forget₂ _ _` on its own and the two developments' spellings never meet.  Raising it
-locally is enough, and it is enough for both of the failures that otherwise appear below:
-`implicit_reducible` sits above `instance_reducible`, so it mends discrimination-key retrieval as
-well as `isDefEq`, and the two `CommShift₂` data that search cannot otherwise assemble and the
-eight naturality `simp`s of the four currying isomorphisms — which otherwise make no progress at
-all, their two sides being separated by exactly this definition — clear together. -/
-
-/-- **The derived pullback is additive.**  Found by instance search here, before the local
-reducibility attribute below changes the keys under `structureSheafRing`. -/
+/-- The derived pullback is an additive functor. -/
 theorem derivedPullbackAdditive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).Additive :=
   inferInstance
 
 /-! ### The derived tensor product of a ringed space -/
 
-/-- **The derived tensor product of a ringed space commutes with the shifts in both variables.**
-This is `DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int` at the structure
-sheaf of a ringed space, seated by hand because that datum is a `def`, not an instance. -/
+/-- The derived tensor product on a ringed space commutes with the shifts in both variables. -/
 @[instance_reducible]
 def derivedTensorCommShift₂Int (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] :
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Z.sheaf).CommShift₂Int :=
-  DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int Z.sheaf
+  DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int Z.sheaf
 
 attribute [local implicit_reducible] structureSheafRing
   DCAG.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
@@ -162,8 +81,7 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-! ### `Lf^*(- ⊗^L -)`, curried -/
 
-/-- `(K, L) ↦ Lf^*(K ⊗^L_{𝒪_Y} L)` in curried form, with its three categories pinned: the derived
-tensor product of `Y` postcomposed with the derived pullback. -/
+/-- The bifunctor `(K, L) ↦ Lf^*(K ⊗^L L)` on `D(O_Y)`, in curried form. -/
 def curriedPullbackOfTensor :
     DerivedCategory (Modules Y) ⥤ DerivedCategory (Modules Y) ⥤ DerivedCategory (Modules X) :=
   DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf ⋙
@@ -171,12 +89,9 @@ def curriedPullbackOfTensor :
       (DerivedCategory (Modules X))).obj
         (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
 
-/-- `Lf^*(- ⊗^L -)` commutes with the shifts in both variables: this is
-`CategoryTheory.Functor.CommShift₂.postcompInt` at `derivedTensorCommShift₂Int` and
-`DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift`, the latter offered as a local
-instance so that the two structure-sheaf spellings are compared at `instance` transparency. -/
+/-- The bifunctor `Lf^*(- ⊗^L -)` commutes with the shifts in both variables. -/
 @[instance_reducible]
-def curriedPullbackOfTensor_commShift₂Int : (curriedPullbackOfTensor f).CommShift₂Int :=
+def curriedPullbackOfTensorCommShift₂Int : (curriedPullbackOfTensor f).CommShift₂Int :=
   haveI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
   haveI := derivedPullbackAdditive f
   haveI := derivedTensorCommShift₂Int Y
@@ -184,21 +99,16 @@ def curriedPullbackOfTensor_commShift₂Int : (curriedPullbackOfTensor f).CommSh
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
 
-/-- **The pinned curried form is the currying of `pullbackOfTensor`.**  Both are
-`Lf^*((K ⊗^L L))` on objects, by `Iso.refl`; the content is the two naturality squares, where the
-difference between `CategoryTheory.Functor.curry.obj` of a composite and the whiskered composite
-— a `Functor.map_id` in the first variable and a `Functor.map_comp` in the second — is
-discharged. -/
+/-- The bifunctor `curriedPullbackOfTensor f` is the curried form of `pullbackOfTensor f`. -/
 def curryPullbackOfTensorIso :
     curriedPullbackOfTensor f ≅ Functor.curry.obj (pullbackOfTensor f) :=
   NatIso.ofComponents
-    (fun _ => NatIso.ofComponents (fun _ => Iso.refl _) (by simp [curriedPullbackOfTensor]))
-    (fun _ => by ext; simp [curriedPullbackOfTensor])
+    (fun _ ↦ NatIso.ofComponents (fun _ ↦ Iso.refl _) (by simp [curriedPullbackOfTensor]))
+    (fun _ ↦ by ext; simp [curriedPullbackOfTensor])
 
 /-! ### `Lf^*(-) ⊗^L Lf^*(-)`, curried -/
 
-/-- `(K, L) ↦ Lf^*K ⊗^L_{𝒪_X} Lf^*L` in curried form, with its categories pinned: the derived
-tensor product of `X` precomposed with the derived pullback in both variables. -/
+/-- The bifunctor `(K, L) ↦ Lf^* K ⊗^L Lf^* L` on `D(O_Y)`, in curried form. -/
 def curriedTensorOfPullbacks :
     DerivedCategory (Modules Y) ⥤ DerivedCategory (Modules Y) ⥤ DerivedCategory (Modules X) :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ⋙
@@ -207,11 +117,9 @@ def curriedTensorOfPullbacks :
         (DerivedCategory (Modules X))).obj
           (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f))
 
-/-- `Lf^*(-) ⊗^L Lf^*(-)` commutes with the shifts in both variables: this is
-`CategoryTheory.Functor.CommShift₂.precomp₁` after `precomp₂` at `derivedTensorCommShift₂Int`
-for `X`. -/
+/-- The bifunctor `Lf^*(-) ⊗^L Lf^*(-)` commutes with the shifts in both variables. -/
 @[instance_reducible]
-def curriedTensorOfPullbacks_commShift₂Int : (curriedTensorOfPullbacks f).CommShift₂Int :=
+def curriedTensorOfPullbacksCommShift₂Int : (curriedTensorOfPullbacks f).CommShift₂Int :=
   haveI := DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift f
   haveI := derivedPullbackAdditive f
   haveI := derivedTensorCommShift₂Int X
@@ -223,24 +131,16 @@ def curriedTensorOfPullbacks_commShift₂Int : (curriedTensorOfPullbacks f).Comm
           (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f))
     CommShift₂Setup.int
 
-/-- **The pinned curried form is the currying of `tensorOfPullbacks`.** -/
+/-- The bifunctor `curriedTensorOfPullbacks f` is the curried form of `tensorOfPullbacks f`. -/
 def curryTensorOfPullbacksIso :
     curriedTensorOfPullbacks f ≅ Functor.curry.obj (tensorOfPullbacks f) :=
   NatIso.ofComponents
-    (fun _ => NatIso.ofComponents (fun _ => Iso.refl _) (by simp [curriedTensorOfPullbacks]))
-    (fun _ => by ext; simp [curriedTensorOfPullbacks])
+    (fun _ ↦ NatIso.ofComponents (fun _ ↦ Iso.refl _) (by simp [curriedTensorOfPullbacks]))
+    (fun _ ↦ by ext; simp [curriedTensorOfPullbacks])
 
-/-! ### The same two bifunctors over the K-flat models
+/-! ### The restrictions to K-flat complexes -/
 
-`modelsComparison` is a transformation between `kFlatQPair ⋙ pullbackOfTensor f` and
-`kFlatQPair ⋙ tensorOfPullbacks f`, so these are the two bifunctors whose data
-`CategoryTheory.NatTrans.CommShift₂` consumes.  `kFlatQPair` is `kFlatQY.prod kFlatQY`, so in
-curried form the restriction is a precomposition in each variable, which is
-`CategoryTheory.Functor.CommShift₂.precomp₁` and `precomp₂`; the shift on the models and
-`kFlatQY.CommShift ℤ` are what `library/Preliminaries/MoreOnAlgebra/KFlat/BifunctorShift.lean`
-registers. -/
-
-/-- `(M₁, M₂) ↦ Lf^*(QM₁ ⊗^L_{𝒪_Y} QM₂)` on pairs of K-flat models, in curried form. -/
+/-- The bifunctor `(K, L) ↦ Lf^*(K ⊗^L L)` on the K-flat objects of the homotopy category. -/
 def curriedModelsPullbackOfTensor :
     (CochainComplex.KFlatBifunctor.kFlatObjects
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory ⥤
@@ -251,7 +151,7 @@ def curriedModelsPullbackOfTensor :
     (Functor.whiskeringLeft _ (DerivedCategory (Modules Y)) (DerivedCategory (Modules X))).obj
       (kFlatQY (Y := Y)))
 
-/-- `(M₁, M₂) ↦ Lf^*(QM₁) ⊗^L_{𝒪_X} Lf^*(QM₂)` on pairs of K-flat models, in curried form. -/
+/-- The bifunctor `(K, L) ↦ Lf^* K ⊗^L Lf^* L` on the K-flat objects of the homotopy category. -/
 def curriedModelsTensorOfPullbacks :
     (CochainComplex.KFlatBifunctor.kFlatObjects
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory ⥤
@@ -262,141 +162,72 @@ def curriedModelsTensorOfPullbacks :
     (Functor.whiskeringLeft _ (DerivedCategory (Modules Y)) (DerivedCategory (Modules X))).obj
       (kFlatQY (Y := Y)))
 
-/-- The restriction of `Lf^*(- ⊗^L -)` to the K-flat models commutes with the shifts in both
-variables. -/
+/-- The bifunctor `Lf^*(- ⊗^L -)` on K-flat objects commutes with the shifts in both variables. -/
 @[instance_reducible]
-def curriedModelsPullbackOfTensor_commShift₂Int :
+def curriedModelsPullbackOfTensorCommShift₂Int :
     (curriedModelsPullbackOfTensor f).CommShift₂Int :=
-  haveI := curriedPullbackOfTensor_commShift₂Int f
+  haveI := curriedPullbackOfTensorCommShift₂Int f
   inferInstanceAs (((kFlatQY (Y := Y)) ⋙ (curriedPullbackOfTensor f ⋙
     (Functor.whiskeringLeft _ (DerivedCategory (Modules Y))
       (DerivedCategory (Modules X))).obj (kFlatQY (Y := Y)))).CommShift₂Int)
 
-/-- The restriction of `Lf^*(-) ⊗^L Lf^*(-)` to the K-flat models commutes with the shifts in
-both variables. -/
+/-- The bifunctor `Lf^*(-) ⊗^L Lf^*(-)` on K-flat objects commutes with the shifts in both
+variables. -/
 @[instance_reducible]
-def curriedModelsTensorOfPullbacks_commShift₂Int :
+def curriedModelsTensorOfPullbacksCommShift₂Int :
     (curriedModelsTensorOfPullbacks f).CommShift₂Int :=
-  haveI := curriedTensorOfPullbacks_commShift₂Int f
+  haveI := curriedTensorOfPullbacksCommShift₂Int f
   inferInstanceAs (((kFlatQY (Y := Y)) ⋙ (curriedTensorOfPullbacks f ⋙
     (Functor.whiskeringLeft _ (DerivedCategory (Modules Y))
       (DerivedCategory (Modules X))).obj (kFlatQY (Y := Y)))).CommShift₂Int)
 
-/-- **The pinned models form is the currying of `kFlatQPair ⋙ pullbackOfTensor f`.** -/
+/-- The bifunctor `curriedModelsPullbackOfTensor f` is the curried form of
+`kFlatQPair ⋙ pullbackOfTensor f`. -/
 def curryModelsPullbackOfTensorIso :
     curriedModelsPullbackOfTensor f ≅
       Functor.curry.obj (kFlatQPair (Y := Y) ⋙ pullbackOfTensor f) :=
   NatIso.ofComponents
-    (fun _ => NatIso.ofComponents (fun _ => Iso.refl _)
+    (fun _ ↦ NatIso.ofComponents (fun _ ↦ Iso.refl _)
       (by simp [curriedModelsPullbackOfTensor, curriedPullbackOfTensor]))
-    (fun _ => by
+    (fun _ ↦ by
       ext
       simp [curriedModelsPullbackOfTensor, curriedPullbackOfTensor])
 
-/-- **The pinned models form is the currying of `kFlatQPair ⋙ tensorOfPullbacks f`.** -/
+/-- The bifunctor `curriedModelsTensorOfPullbacks f` is the curried form of
+`kFlatQPair ⋙ tensorOfPullbacks f`. -/
 def curryModelsTensorOfPullbacksIso :
     curriedModelsTensorOfPullbacks f ≅
       Functor.curry.obj (kFlatQPair (Y := Y) ⋙ tensorOfPullbacks f) :=
   NatIso.ofComponents
-    (fun _ => NatIso.ofComponents (fun _ => Iso.refl _)
+    (fun _ ↦ NatIso.ofComponents (fun _ ↦ Iso.refl _)
       (by simp [curriedModelsTensorOfPullbacks, curriedTensorOfPullbacks]))
-    (fun _ => by
+    (fun _ ↦ by
       ext
       simp [curriedModelsTensorOfPullbacks, curriedTensorOfPullbacks])
 
-/-- **The source bifunctor of `modelsComparison`, curried, commutes with the shifts in both
-variables.** -/
+/-- The curried form of `kFlatQPair ⋙ pullbackOfTensor f` commutes with the shifts in both
+variables. -/
 @[instance_reducible]
-def curryModelsPullbackOfTensor_commShift₂Int :
+def curryModelsPullbackOfTensorCommShift₂Int :
     (Functor.curry.obj (kFlatQPair (Y := Y) ⋙ pullbackOfTensor f)).CommShift₂Int :=
-  haveI := curriedModelsPullbackOfTensor_commShift₂Int f
+  haveI := curriedModelsPullbackOfTensorCommShift₂Int f
   Functor.CommShift₂.ofIsoInt (curryModelsPullbackOfTensorIso f)
 
-/-- **The target bifunctor of `modelsComparison`, curried, commutes with the shifts in both
-variables.** -/
+/-- The curried form of `kFlatQPair ⋙ tensorOfPullbacks f` commutes with the shifts in both
+variables. -/
 @[instance_reducible]
-def curryModelsTensorOfPullbacks_commShift₂Int :
+def curryModelsTensorOfPullbacksCommShift₂Int :
     (Functor.curry.obj (kFlatQPair (Y := Y) ⋙ tensorOfPullbacks f)).CommShift₂Int :=
-  haveI := curriedModelsTensorOfPullbacks_commShift₂Int f
+  haveI := curriedModelsTensorOfPullbacksCommShift₂Int f
   Functor.CommShift₂.ofIsoInt (curryModelsTensorOfPullbacksIso f)
 
-/-! ### What the proof of the statement below still needs
+/-! ### The condition on the comparison -/
 
-`modelsComparison` is built from three transformations — `derivedPullbackNatTrans`,
-`derivedToTensorNatTrans` and `pullbackTensorComplexNatIso` — and the shift compatibility of each
-is a separate obligation.  This file does not discharge any of them; what it records, because it
-is not visible from the goal, is how close the first one is.
-
-*The first leg, `derivedPullbackNatTrans`, needs no new mathematics.*  Every ingredient is in
-place and found by instance search once the two structure-sheaf spellings are bridged: Mathlib's
-`CategoryTheory.Functor.commShiftMapCochainComplex` gives `(pullbackComplex f).CommShift ℤ`, the
-`Q` versus `Qh ∘ quotient` bridge `DerivedCategory.quotientCompQhIso` and
-`CategoryTheory.Functor.mapHomotopyCategoryFactors` both carry a `NatTrans.CommShift`, and
-`DCAG.Cohomology.KFlatDerivedPullback.derivedPullbackComparison_commShift` is the counit half of
-the total-left-derived shift datum.  Three of the four whiskered factors of the composite
-synthesize in isolation.  What blocks the composite is cost, not content: assembled in one search
-it exceeds the default `synthInstance` heartbeat budget of 20000, and budget overrides are not
-used in this development, so the four factors have to be seated one at a time — and the seat for
-`Lf^*`'s own commutation has to sit in the *statement*, since `NatTrans.CommShift` takes the two
-functors' structures as instance arguments and they are synthesized before any `haveI` in the
-proof is in scope.  The remaining difficulty is that each seat has itself to be stated at a
-spelling the next one accepts.
-
-*The second and third legs are where the mathematics is.*  `derivedToTensorNatTrans` is the
-`toTensor` field of the canonical derived tensor product, and the `CommShift₂` supplied above is
-transported from `CochainComplex.KFlatBifunctor.derivedBifunctor` along
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorIso`, whose components at a K-flat pair are
-`comparisonRight ≫ (comparison)⁻¹`; so the obligation is the shift compatibility of
-`comparisonRight`, the K-flat comparison, which is a statement about the total tensor complex.
-`pullbackTensorComplexNatIso` is `totalComplexPairTransport`, i.e.
-`CategoryTheory.Functor.mapBifunctorTotalIso`, and its obligation is that the transport of a total
-complex along `f^*` commutes with `CochainComplex.mapBifunctorShift₂Iso` — the Koszul sign
-`(p * y).negOnePow` of `CochainComplex.ι_mapBifunctorShift₂Iso_hom_f`.
-
-*That third leg is now proved*, in
-`library/Preliminaries/MoreOnAlgebra/TotalComplexTransportShift.lean`, at the
-generality `mapBifunctorTotalIso` is stated in — any additive `Φ : D ⥤ D'` carrying a bifunctor
-`F` to `F'` and preserving the antidiagonal coproducts, so in particular `f^*` and the sheaf
-tensor products of `Y` and `X`.  Both variables are covered
-(`CategoryTheory.Functor.mapBifunctorTotalIso_commShift₁` and `…_commShift₂`), and
-`CategoryTheory.Functor.mapBifunctorTotalBifunctorIso_commShift₂` packages the pair as the
-`CategoryTheory.NatTrans.CommShift₂Int` of the curried comparison, which is the shape the
-statement below consumes.  The sign is not an obstruction: it is the same unit on both sides of
-the square and passes through `Φ.map` because `Φ` is additive.
-
-What `ModelsComparisonCommShift₂` still owes is therefore not a leg but the *assembly*:
-`modelsComparison` is not the composite of the three legs but a `NatIso.ofComponents` whose
-components conjugate `modelComparison` — itself `leftComparison` followed by the inverse of
-`rightComparison` at a K-flat pair — by `kFlatQPairIso`.
-
-*How much of that assembly is done.*
-`library/Preliminaries/CohomologyOfSheaves/DerivedPullback/PullbackTensorCommShiftReduction.lean`
-carries it as far as it goes without new mathematics.  Restricting *both* variables along the
-homotopy quotient from the K-flat **complexes** to the K-flat objects — which is essentially
-surjective and shift-compatible, so `CategoryTheory.NatTrans.CommShift₂.of_essSurj` tests both
-halves of `CategoryTheory.NatTrans.CommShift₂` after it — replaces the chosen cochain
-representative by the complex itself, and `kFlatQPairIso` becomes a component of the isomorphism
-of *functors* `CochainComplex.KFlatBifunctor.kFlatQuotientCompQIso`.  The identification of
-`modelsComparison` there with the conjugate of `leftComparison` and the inverse of
-`rightComparison` is then `rfl`.  The passage from an everywhere-invertible transformation to
-the compatibility of its inverse is `CategoryTheory.NatTrans.CommShift₂.of_iso_invInt`, which
-exists already; the earlier claim here that it was missing was wrong.  What is left is the shift
-compatibility of `leftComparison` and of `rightComparison` in each variable, in curried form. -/
-
-/-! ### The statement that the four data make possible -/
-
-/-- **The shift compatibility of the comparison of [Stacks, Tag 079U] on K-flat
-representatives**, as a proposition: `DCAG.Cohomology.DerivedPullbackTensor.modelsComparison`,
-curried, is compatible with the shifts in each variable separately.
-
-This is the hypothesis that
-`CategoryTheory.Localization.lift₂NatIso_hom_commShift₂` consumes, in a *statable* form:
-`CategoryTheory.NatTrans.CommShift₂` takes `CommShift₂` data on the
-source and target as instance arguments, and those are the six `def`s above.  It is stated here
-and **not proved**; see the implementation note below for the obligations it reduces to. -/
+/-- The condition that the isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` on K-flat objects, in
+curried form, commutes with the shifts in both variables. -/
 def ModelsComparisonCommShift₂ : Prop :=
-  haveI := curryModelsPullbackOfTensor_commShift₂Int f
-  haveI := curryModelsTensorOfPullbacks_commShift₂Int f
+  haveI := curryModelsPullbackOfTensorCommShift₂Int f
+  haveI := curryModelsTensorOfPullbacksCommShift₂Int f
   NatTrans.CommShift₂Int (Functor.curry.map (modelsComparison f).hom)
 
 end DCAG.Cohomology.DerivedPullbackTensor

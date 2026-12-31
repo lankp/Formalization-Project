@@ -2,60 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/FinProductPeel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.FibrePowerSite
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
-# Peeling one factor off a finite product
-
-An induction on the number of factors of a `Fin n`-fold product needs the product to be
-presented as a binary product of its zeroth factor with the product of the remaining ones, and
-needs that presentation with *named* projections, so that the two sides of an induction step can
-be compared componentwise. This file supplies it: `DCAG.FinProd.piTail` is the morphism which
-forgets the zeroth factor, and `DCAG.FinProd.isLimitBinaryFanPiSucc` says that the zeroth
-projection together with it exhibit the `Fin (n + 1)`-fold product as a binary product.
-
-The second half of the file identifies `AlgebraicGeometry.Space.overProdObj` — the finite fibre
-power over the base, as an object of the big fppf category over `S` — as the `Fin n`-indexed
-*product* in that category, and transports that through the Yoneda embedding. This is what makes
-a morphism into the fibre power over the base checkable one component at a time, both inside the
-site and on the presheaves it represents.
+# Finite products as iterated binary products
 
 ## Main definitions
 
-* `DCAG.FinProd.piTail`: the morphism `∏ᶜ A ⟶ ∏ᶜ (fun i ↦ A i.succ)` forgetting the zeroth
-  factor.
-* `DCAG.FinProd.isLimitBinaryFanPiSucc`: the zeroth projection and `DCAG.FinProd.piTail`
-  exhibit a `Fin (n + 1)`-fold product as a binary product.
-* `AlgebraicGeometry.Space.isLimitFanOverProdObj`: the fibre power over the base is the
-  `Fin n`-indexed product in the big fppf category over `S`.
-* `AlgebraicGeometry.Space.yonedaOverProdObjIso`: the presheaf represented by the fibre power
-  over the base is the product of the presheaves represented by the factors.
-
-## Main results
-
-* `DCAG.FinProd.isIso_pi_π_fin_one`: a `Fin 1`-fold product is its unique factor.
-* `AlgebraicGeometry.Space.overProdObj_hom_ext`: a morphism of the big fppf category over `S`
-  into the fibre power over the base is determined by its components.
-* `AlgebraicGeometry.Space.yonedaOverProdObjIso_hom_comp_π`: the identification of the
-  represented presheaf with the product is compatible with the projections.
-
-## What is and is not proved
-
-Nothing here carries a Stacks attribute: the first half is pure category theory about finite
-products, and the second half is the universal property of `DCAG.Chow.overProd`, which is a
-chosen limit and carries no tag, transported into the big fppf category over `S` and then along
-Yoneda.
-
-Nothing is said about *when* the big fppf category over `S` has all finite products; what is
-proved is that the particular cone `AlgebraicGeometry.Space.overProdObj` with its projections is
-a limit cone, which is all an induction on the number of factors consumes.
+* `DCAG.FinProd.isLimitBinaryFanPiSucc`: a product of `n + 1` objects is the product of the first
+  and the product of the others.
+* `AlgebraicGeometry.Space.isLimitFanOverProdObj`: the fibre product over `S` of finitely many
+  schemes is their product in the big fppf site over `S`.
+* `AlgebraicGeometry.Space.yonedaOverProdObjIso`: the presheaf it represents is the product of the
+  represented presheaves.
 
 ## References
 
@@ -72,22 +35,20 @@ namespace DCAG.FinProd
 
 variable {C : Type u} [Category.{v} C]
 
-/-- **The morphism forgetting the zeroth factor of a `Fin (n + 1)`-fold product.** -/
+/-- The projection of a product of `n + 1` objects that forgets the first factor. -/
 def piTail {n : ℕ} (A : Fin (n + 1) → C) [HasProduct A]
     [HasProduct fun i : Fin n ↦ A i.succ] :
     ∏ᶜ A ⟶ ∏ᶜ fun i : Fin n ↦ A i.succ :=
   Pi.lift fun i : Fin n ↦ Pi.π A i.succ
 
-/-- Composing `DCAG.FinProd.piTail` with the `i`-th projection is the `(i + 1)`-st projection. -/
+/-- The projection `piTail` is compatible with the projections to the factors. -/
 @[simp]
 theorem piTail_comp_π {n : ℕ} (A : Fin (n + 1) → C) [HasProduct A]
     [HasProduct fun i : Fin n ↦ A i.succ] (i : Fin n) :
     piTail A ≫ Pi.π (fun i : Fin n ↦ A i.succ) i = Pi.π A i.succ :=
   Pi.lift_comp_π _ i
 
-/-- **A `Fin (n + 1)`-fold product is the binary product of its zeroth factor with the
-`Fin n`-fold product of the remaining factors.** The two legs are the zeroth projection and
-`DCAG.FinProd.piTail`. -/
+/-- A product of `n + 1` objects is the product of the first and the product of the others. -/
 def isLimitBinaryFanPiSucc {n : ℕ} (A : Fin (n + 1) → C) [HasProduct A]
     [HasProduct fun i : Fin n ↦ A i.succ] :
     IsLimit (BinaryFan.mk (Pi.π A 0) (piTail A)) := by
@@ -104,7 +65,7 @@ def isLimitBinaryFanPiSucc {n : ℕ} (A : Fin (n + 1) → C) [HasProduct A]
     | zero => simpa using h₁
     | succ i => rw [Fin.cases_succ, ← piTail_comp_π A i, ← Category.assoc, h₂]
 
-/-- **A `Fin 1`-fold product is its unique factor**, through the only projection. -/
+/-- The projection of a product of one object is an isomorphism. -/
 instance isIso_pi_π_fin_one (A : Fin 1 → C) [HasProduct A] : IsIso (Pi.π A 0) := by
   refine ⟨Pi.lift fun j ↦ Fin.cases (motive := fun j ↦ A 0 ⟶ A j) (𝟙 (A 0))
     (fun i ↦ i.elim0) j, ?_, ?_⟩
@@ -120,8 +81,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A morphism of the big fppf category over `S` into the finite fibre power over the base is
-determined by its components.** -/
+/-- A morphism to a finite fibre product over `S` is determined by its components. -/
 theorem overProdObj_hom_ext {n : ℕ} (Y : Fin n → BigFppfOver B S hS)
     {T : BigFppfOver B S hS} {f g : T ⟶ overProdObj B S hS Y}
     (h : ∀ i, f ≫ overProdObjπ B S hS Y i = g ≫ overProdObjπ B S hS Y i) : f = g := by
@@ -139,9 +99,8 @@ theorem overProdObj_hom_ext {n : ℕ} (Y : Fin n → BigFppfOver B S hS)
     rw [Functor.map_comp, Functor.map_comp, overProdObjπ_toScheme] at hi
     exact hi
 
-/-- **The finite fibre power over the base is the `Fin n`-indexed product in the big fppf
-category over `S`.** The lift is `AlgebraicGeometry.Space.overProdObjLift` and uniqueness is
-`AlgebraicGeometry.Space.overProdObj_hom_ext`. -/
+/-- The fibre product over `S` of finitely many schemes is their product in the big fppf site over
+`S`. -/
 def isLimitFanOverProdObj {n : ℕ} (Y : Fin n → BigFppfOver B S hS) :
     IsLimit (Fan.mk (overProdObj B S hS Y) (overProdObjπ B S hS Y)) :=
   Fan.IsLimit.mk _ (fun s ↦ overProdObjLift B S hS Y s.pt fun i ↦ s.proj i)
@@ -150,16 +109,14 @@ def isLimitFanOverProdObj {n : ℕ} (Y : Fin n → BigFppfOver B S hS) :
       rw [overProdObjLift_comp_π]
       exact hm i
 
-/-- **The presheaf represented by the finite fibre power over the base is the product of the
-presheaves represented by the factors.** -/
+/-- The presheaf represented by a finite fibre product over `S` is the product of the presheaves
+represented by the factors. -/
 def yonedaOverProdObjIso {n : ℕ} (Y : Fin n → BigFppfOver B S hS) :
     (∏ᶜ fun i ↦ yoneda.obj (Y i)) ≅ yoneda.obj (overProdObj B S hS Y) :=
   (productIsProduct fun i ↦ yoneda.obj (Y i)).conePointUniqueUpToIso
     (isLimitFanMkObjOfIsLimit yoneda Y _ (isLimitFanOverProdObj B S hS Y))
 
-/-- The isomorphism `AlgebraicGeometry.Space.yonedaOverProdObjIso` is compatible with the
-projections: its forward map followed by the image of the `i`-th projection under `yoneda` is the
-`i`-th product projection. -/
+/-- The isomorphism is compatible with the projections. -/
 @[simp]
 theorem yonedaOverProdObjIso_hom_comp_π {n : ℕ} (Y : Fin n → BigFppfOver B S hS) (i : Fin n) :
     (yonedaOverProdObjIso B S hS Y).hom ≫ yoneda.map (overProdObjπ B S hS Y i) =

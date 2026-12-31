@@ -3,15 +3,39 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
+import SchemeTheory.AlgebraicCurves.PlaneCubic.Basic
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Composition
+import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalDegreeFibreBound
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleCharts
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PrimeResidueFieldSite
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.MonomorphismPoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.OverAField
+import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+import Preliminaries.MoreOnAlgebra.BaseChange
+import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 import Preliminaries.SetTheory.Cutoff
+import Preliminaries.Topology.Specialization.Lifting
+import SchemeTheory.Descent.AffineFlatChartCandidate
+import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+import SchemeTheory.GroupoidSchemes.InvariantSubobject
 import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
+import SchemeTheory.Schemes.IdealSheafComapMul
+import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
 import SchemeTheory.Varieties.Defs.Fibre
 import SchemeTheory.Varieties.Smooth.Regular
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreScheme
@@ -65,14 +89,14 @@ fibrations with nonempty base exist in every big fppf site.
 * **Noetherian base**: `AlgebraicSpace.isNoetherianSpace_baseSpace` (`Spec ℚ` affine and
   Noetherian).
 * **Noetherian source**: `E` is quasi-compact, quasi-separated and locally Noetherian, being
-  proper over `Spec ℚ` (`Weierstrass.isProper_projectionOf`, Stacks 072S); AxiomMath's
+  proper over `Spec ℚ` (`WeierstrassCurve.isProper_planeCubicToSpec`, Stacks 072S); AxiomMath's
   `isQuasiCompactSpace_yoneda_obj`, `isAbsolutelyQuasiSeparated_yoneda_obj` and
   `hasEtaleLocalProperty_of_representable` transfer these to `h_E`.
 * **Proper**: the projection is proper, and `Elliptic.isProper_yoneda_map_iff` (AxiomMath's
   comparison, Stacks 03ZM for representable morphisms).
 * **Gorenstein** (Stacks 0E14): AxiomMath's `isGorenstein_yoneda_map_iff` reduces it to the
   projection being flat with Gorenstein fibres.  The projection is smooth (the discriminant `64`
-  is a unit, `Weierstrass.smoothOfRelativeDimension_projectionOf`), hence flat, and `E` is
+  is a unit, `WeierstrassCurve.smoothOfRelativeDimension_planeCubicToSpec`), hence flat, and `E` is
   regular (`isRegular_of_smooth_over_field`), hence Gorenstein (`isGorenstein_of_isRegular`),
   which over a field is the statement on the fibres (`isGorenstein_iff_forall_fiber_of_field`).
 * **Fibres.** `|h_{Spec ℚ}|` is a single point (`subsingleton_points_yoneda_of_isoSpec_toScheme`),
@@ -92,7 +116,6 @@ fibrations with nonempty base exist in every big fppf site.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-  AlgebraicGeometry.ModuliEllipticCurves
 
 namespace DCAG.Examples
 
@@ -106,19 +129,20 @@ theorem contains_specRat : B.Contains (Spec (.of ℚ)) :=
 
 /-- The projection of the plane cubic `y² = x³ - x` to `Spec ℚ`. -/
 abbrev curveProjection :
-    Weierstrass.projOf curveXCubedMinusX ⟶ Spec (.of ℚ) :=
-  Weierstrass.projectionOf curveXCubedMinusX
+    WeierstrassCurve.planeCubic curveXCubedMinusX ⟶ Spec (.of ℚ) :=
+  WeierstrassCurve.planeCubicToSpec curveXCubedMinusX
 
-instance : IsProper curveProjection := Weierstrass.isProper_projectionOf _
+instance : IsProper curveProjection := WeierstrassCurve.isProper_planeCubicToSpec _
 
 instance : SmoothOfRelativeDimension 1 curveProjection :=
-  Weierstrass.smoothOfRelativeDimension_projectionOf curveXCubedMinusX isUnit_Δ_curveXCubedMinusX
+  WeierstrassCurve.smoothOfRelativeDimension_planeCubicToSpec curveXCubedMinusX
+    isUnit_Δ_curveXCubedMinusX
 
 instance : Smooth curveProjection := SmoothOfRelativeDimension.smooth 1 _
 
 /-- The plane cubic `y² = x³ - x` lies in every big fppf site: it is of finite type over
 `Spec ℚ`. -/
-theorem contains_curve : B.Contains (Weierstrass.projOf curveXCubedMinusX) :=
+theorem contains_curve : B.Contains (WeierstrassCurve.planeCubic curveXCubedMinusX) :=
   Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact curveProjection (contains_specRat B)
 
 /-- The plane cubic `y² = x³ - x`, with its projection to `Spec ℚ`, as an object of the big fppf
@@ -156,14 +180,14 @@ theorem ratPoint_hom : (ratPoint B).hom = 𝟙 _ := by
 /-- The algebraic space of the plane cubic `y² = x³ - x` is Noetherian. -/
 theorem isNoetherianSpace_curveObj :
     IsNoetherianSpace (yonedaSpace B (Spec (.of ℚ)) (contains_specRat B) (curveObj B)) := by
-  have h₁ : CompactSpace (Weierstrass.projOf curveXCubedMinusX) :=
+  have h₁ : CompactSpace (WeierstrassCurve.planeCubic curveXCubedMinusX) :=
     AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace curveProjection
-  have h₂ : QuasiSeparatedSpace (Weierstrass.projOf curveXCubedMinusX) :=
+  have h₂ : QuasiSeparatedSpace (WeierstrassCurve.planeCubic curveXCubedMinusX) :=
     AlgebraicGeometry.quasiSeparatedSpace_of_quasiSeparated curveProjection
-  have h₃ : IsLocallyNoetherian (Weierstrass.projOf curveXCubedMinusX) :=
+  have h₃ : IsLocallyNoetherian (WeierstrassCurve.planeCubic curveXCubedMinusX) :=
     AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian curveProjection
   exact ⟨isQuasiCompactSpace_yoneda_obj B _ _ (U := curveObj B) h₁,
-    isAbsolutelyQuasiSeparated_yoneda_obj B _ _ B.contains_terminal (curveObj B) h₂,
+    isAbsolutelyQuasiSeparated_yoneda_obj B _ _ (curveObj B) h₂,
     hasEtaleLocalProperty_of_representable B _ _ _
       (fun X : Scheme.{0} ↦ IsLocallyNoetherian X) (curveObj B) (Iso.refl _) h₃⟩
 
@@ -175,7 +199,7 @@ theorem isGorensteinHom_ellipticFibrationXCubedMinusX :
     fun y ↦ isLocallyNoetherian_fiber_of_locallyOfFiniteType curveProjection y
   refine (isGorenstein_yoneda_map_iff B _ _ _ _ (curveHom B) hf).2 ⟨?_, ?_⟩
   · exact inferInstanceAs (Flat curveProjection)
-  · have : AlgebraicGeometry.IsGorenstein (Weierstrass.projOf curveXCubedMinusX) :=
+  · have : AlgebraicGeometry.IsGorenstein (WeierstrassCurve.planeCubic curveXCubedMinusX) :=
       isGorenstein_of_isRegular _ (isRegular_of_smooth_over_field curveProjection)
     exact (isGorenstein_iff_forall_fiber_of_field ℚ curveProjection).2 this
 

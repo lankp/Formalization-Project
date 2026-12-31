@@ -2,28 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedModulePushforwardLeftTExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardBoundedBelow
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
 
 /-!
-# Left t-exactness of the derived direct image of algebraic spaces
+# The derived direct image preserves lower bounds
 
-The canonical derived direct image `AlgebraicGeometry.Space.derivedModulePushforward` of a
-morphism `f : X ⟶ Y` of algebraic spaces and the total right derived functor of
-`AlgebraicGeometry.Space.modulePushforward` are both right derived functors of the direct image
-of modules along the quasi-isomorphisms, so they are isomorphic. The second is left t-exact by
-`AlgebraicGeometry.Space.isGE_derivedModulePushforward_obj`; hence so is the first.
+## Main definitions
+
+* `AlgebraicGeometry.Space.derivedModulePushforwardIsoTotalRightDerived`: the derived direct image
+  is the total right derived functor of the direct image of modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.derivedModulePushforwardIsoTotalRightDerived`: `Rf_*` is the total
-  right derived functor of `modulePushforward`.
-* `AlgebraicGeometry.Space.isGE_derivedModulePushforward_obj_of_isGE`: if `K ∈ D^{≥ n}(𝒪_X)`
-  then `Rf_*K ∈ D^{≥ n}(𝒪_Y)`.
+* `AlgebraicGeometry.Space.isGE_derivedModulePushforward_obj_of_isGE`: if `K` is in degrees `≥ n`,
+  then so is `Rf_* K`.
 -/
 
 @[expose] public noncomputable section
@@ -44,8 +58,8 @@ attribute [local instance] isGrothendieckAbelian_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
 
-/-- **`Rf_*` is the total right derived functor of the direct image of modules**
-`modulePushforward`, up to a canonical isomorphism. -/
+/-- The derived direct image is isomorphic to the total right derived functor of the direct image of
+modules. -/
 def derivedModulePushforwardIsoTotalRightDerived (f : X ⟶ Y) :
     derivedModulePushforward B S hS f ≅
       DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f) :=
@@ -54,8 +68,8 @@ def derivedModulePushforwardIsoTotalRightDerived (f : X ⟶ Y) :
       DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)))
     (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
 
-/-- **`Rf_*` is left t-exact** for every morphism `f : X ⟶ Y` of algebraic spaces: if `K` has no
-cohomology below degree `n`, neither has `Rf_*K`. -/
+/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces. If `K` is in degrees `≥ n`, then so is `Rf_*
+K`. -/
 theorem isGE_derivedModulePushforward_obj_of_isGE (f : X ⟶ Y)
     (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hK : K.IsGE n) :
     ((derivedModulePushforward B S hS f).obj K).IsGE n :=

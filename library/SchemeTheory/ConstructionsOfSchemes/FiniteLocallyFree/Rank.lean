@@ -2,77 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/Rank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
-public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Local
 
 /-!
 # The rank of a finite locally free sheaf and of a finite locally free morphism
 
-Finite local freeness of a fixed rank is transported along isomorphisms, both for sheaves of
-modules and for morphisms of schemes. A free sheaf on an index type of cardinality `r` has
-rank `r`, the structure sheaf has rank `1`, and an isomorphism of schemes is finite locally
-free of rank `1`.
-
-On a ringed space whose structure sheaf has nonzero stalks the rank of a locally free sheaf of
-modules is moreover a single locally constant function, not merely a rank at each point:
-`LocallyFreeRank.locallyFreeRank` bundles the witness of [Stacks, Tag 01C9] as a `LocallyConstant`
-function.
+Finite local freeness of a fixed rank is invariant under isomorphisms, for sheaves of modules and
+for morphisms of schemes. A free sheaf on `r` generators has rank `r`, and an isomorphism of schemes
+is finite locally free of rank `1`. On a ringed space with nonzero stalks the rank of a finite
+locally free module is a locally constant function ([Stacks, Tag 01C9]).
 
 ## Main definitions
 
-* `LocallyFreeRank.locallyFreeRank`: the bundled locally constant rank function of a locally
-  free sheaf of modules.
-* `LocallyFreeRank.trivializationOfLocalGenerators`: the trivialisation carried by a member of
-  the local-generator data of a locally free sheaf of modules.
+* `LocallyFreeRank.locallyFreeRank`: The rank of a locally free sheaf of modules on a ringed space
+  with nonzero stalks, as a locally constant function with values in the cardinals.
+* `LocallyFreeRank.trivializationOfLocalGenerators`: The trivialisation carried by a member of the
+  local-generator data of a locally free sheaf of modules: on `q.X i` the restriction of `F` is
+  isomorphic to the free sheaf on the index type of the `i`-th family of generators.
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free_of_equiv`: a free sheaf on an
-  index type equivalent to `Fin r` is finite locally free of rank `r`.
-* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_unit`: the structure sheaf is
-  finite locally free of rank `1`.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_one_of_isIso`: an isomorphism of schemes is
-  finite locally free of rank `1`.
-* `LocallyFreeRank.isLocallyFree_on_openNeighborhoods`: the site-theoretic notion of local freeness
-  of [Stacks, Tag 01C6] provides local trivialisations on open neighbourhoods.
-* `LocallyFreeRank.trivialization_rank_eq_locallyFreeRank`: the index set of any local
+* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free_of_equiv`: The free sheaf of
+  modules on an index type of cardinality `r` is finite locally free of rank `r`.
+* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_unit`: The structure sheaf of a
+  scheme, viewed as a module over itself, is finite locally free of rank `1`: it is the free module
+  on a one-element index type.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_one_of_isIso`: An isomorphism of schemes is finite
+  locally free of rank `1`.
+* `LocallyFreeRank.isLocallyFree_on_openNeighborhoods`: The site-theoretic notion of a locally free
+  sheaf of modules provides local trivialisations on open neighbourhoods.
+* `LocallyFreeRank.trivialization_rank_eq_locallyFreeRank`: The index set of any local
   trivialisation through a point has cardinality the rank at that point.
-* `LocallyFreeRank.locallyFreeRank_eq_mk_generators`: the same identification stated for a
-  member of a local-generator presentation.
-* `LocallyFreeRank.scheme_stalksNontrivial`: the structure sheaf of a scheme has nonzero
-  stalks, so the rank of a locally free sheaf of modules on a scheme is always defined.
-
-## Implementation notes
-
-The informal codomain "a natural number or infinity" of the rank function is represented by
-`Cardinal`, which retains the exact cardinality of an infinite local basis; the full-support
-hypothesis of the source is expressed equivalently as nontriviality of every stalk of the
-structure sheaf, `LocallyFreeRank.StalksNontrivial`.
-
-The rank function is obtained from the existential `LocallyFreeRank.exists_locallyConstant_rank`,
-so it is `Classical.choice` of a witness and only its specification is available. That
-specification is `trivialization_rank_eq_locallyFreeRank`, which pins the value at every point
-against every trivialisation through it, and is therefore enough to characterise the function
-uniquely.
-
-`restrictIsoFreeOfGeneratingSections` takes the generating sections themselves rather than an
-index into a presentation. Phrasing it that way keeps the open a genuine variable, so each of
-the three isomorphisms it composes can be ascribed its own type and elaborated on its own; the
-same construction stated against the member `q.X i` of a presentation needs an auxiliary
-equation and a substitution, and then elaborates as one block whose unifier cost is large.
-
-`hasSheafify_overOpens` and `wEqualsLocallyBijective_overOpens` are stated for a variable open and
-applied by name: the site `Over W` has its objects and its morphisms in different universes, so the
-instances are found through essential smallness, and instance search for them at a *compound* open
-— a member `q.X i` of a local-generator presentation — exhausts the synthesis budget. With the open
-a genuine variable the same search succeeds at once, and the result then transports to any open.
+* `LocallyFreeRank.locallyFreeRank_eq_mk_generators`: On a member of a local-generator presentation
+  of a locally free sheaf of modules, the rank is the cardinality of that member's index set.
+* `LocallyFreeRank.scheme_stalksNontrivial`: The structure sheaf of a scheme has nonzero stalks, so
+  the rank of a locally free sheaf of modules on a scheme is always defined.
 
 ## References
 
@@ -166,9 +136,8 @@ theorem isLocallyFree_on_openNeighborhoods
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hxcover
   exact ⟨q.X i, hi, ⟨trivializationOfLocalGenerators F q hq i⟩⟩
 
-/-- The rank of a locally free sheaf of modules on a ringed space whose structure sheaf has nonzero
-stalks, as a locally constant `Cardinal`-valued function. Its value at a point is the cardinality
-of the index set of any local trivialisation through that point. -/
+/-- The rank of a locally free sheaf of modules on a ringed space with nonzero stalks, as a locally
+constant function with values in the cardinals. -/
 @[ega "0 5.4.1", sga "6 I 6.0"]
 noncomputable def locallyFreeRank (F : _root_.SheafOfModules.{u} (toRingSheaf X O))
     (hO : StalksNontrivial X O) [F.IsLocallyFree] :
@@ -205,5 +174,3 @@ theorem scheme_stalksNontrivial (S : Scheme.{u}) : StalksNontrivial S.toTopCat S
   infer_instance
 
 end LocallyFreeRank
-
-end

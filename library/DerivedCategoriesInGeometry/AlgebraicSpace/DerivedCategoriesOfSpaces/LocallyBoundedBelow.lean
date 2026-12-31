@@ -2,28 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/LocallyBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqsPseudoCoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineTorAmplitude
 public import Preliminaries.ModulesOnSites.Sheaf.TrivialRingSheafModules
 
 /-!
-# Locally bounded below objects of `D(𝒪_X)` for an algebraic space
-
-An object `E` of `D(𝒪_X)` on an algebraic space `X` is *locally bounded below* when every point
-of `|X|` lies in the image of an étale chart `V` of `X` over which the cohomology sheaves `H^i(E)`
-vanish for all `i` below some bound. This is the condition of Stacks 0GFK (2), the étale-local
-form of the condition of the same name on a ringed space. On a quasi-compact algebraic space
-finitely many such charts suffice, so a locally bounded below object is bounded below.
+# Cohomology sheaves and derived sections over an affine scheme
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isZero_homology_iff_representedAffineDerivedSections`: on an affine
-  represented algebraic space the cohomology sheaves of `E ∈ D_QCoh` vanish in a degree exactly
-  when the cohomology of `RΓ(E)` does.
+* `AlgebraicGeometry.Space.isZero_homology_iff_representedAffineDerivedSections`: over an affine
+  scheme, a cohomology sheaf of `E` in `D_QCoh` vanishes if and only if the cohomology of `RΓ(E)` in
+  this degree does.
 
 ## References
 
@@ -48,9 +55,8 @@ section Affine
 
 variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
-/-- On an affine represented algebraic space, the `i`-th cohomology sheaf of `E ∈ D_QCoh` vanishes
-exactly when the `i`-th cohomology module of `RΓ(E)` does: `E` is the associated object of
-`RΓ(E)`, and the associated-module functor is exact and reflects zero objects. -/
+/-- Let `E` be a complex with quasi-coherent cohomology on the algebraic space of an affine scheme.
+The `i`-th cohomology sheaf of `E` vanishes if and only if the `i`-th cohomology of `RΓ(E)` does. -/
 theorem isZero_homology_iff_representedAffineDerivedSections
     (E : DerivedCategory (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U)))

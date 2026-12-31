@@ -2,99 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnFlatness.Devissage.OneStep
 
 /-!
 # Complete dévissage of a module
 
-A *complete dévissage* of a finite-type quasi-coherent `𝒪_X`-module `F` along `f : X ⟶ S` over
-a point `s : S` is a finite succession of one-step dévissages. At each stage a finite
-free module on the smooth scheme `Y` maps to the direct image of the module on the closed
-subscheme, and that map becomes an isomorphism over the residue field of the generic point of
-the fibre of `Y ⟶ S` over `s`. The next stage is a complete dévissage of the cokernel of that
-map, along the structure morphism `Y ⟶ S`, and the last cokernel is zero. Stacks' notion
-(Tag 05HH) has at least one stage, since its first condition asks for a one-step dévissage of
-`F` itself; it is `AlgebraicGeometry.NonemptyCompleteDevissage`. The variant
-`AlgebraicGeometry.CompleteDevissage` also admits, for the zero module, the empty succession with
-no stages and no conditions imposed.
-
-A complete dévissage *at a point* `x : X` is a complete dévissage over `f x` whose successive
-one-step dévissages are pointed: the first at `x`, and each later one at the distinguished
-point of the preceding smooth scheme. This is the notion of the source; it can only exist when
-`x` lies in the support of the fibre module, so the zero module has none. The convenience notion
-`AlgebraicGeometry.CompleteDevissageAt` adds the empty dévissage of the zero module at `x`, and
-coincides with it for a nonzero module.
+A complete dévissage of `F/X/S` over a point `s` of `S` is a finite chain of one-step dévissages.
+Each has a map from a finite free module on its smooth scheme `Y` to the direct image of its module
+that is an isomorphism at the generic point of `Y_s`; the next one-step dévissage is one of the
+cokernel, and the last cokernel is zero.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DevissageStage`: one stage of a complete dévissage — a one-step dévissage
-  together with its free-module map and the generic-fibre isomorphism.
-* `AlgebraicGeometry.DevissageStage.coker`: the cokernel of a stage's free-module map, the
-  module dévissed by the next stage.
-* `AlgebraicGeometry.DevissageChain`: the recursively indexed data of a finite nonempty chain
-  of stages, including vanishing of the final cokernel.
-* `AlgebraicGeometry.NonemptyCompleteDevissage`: a complete dévissage of `F/X/S` over `s` in
-  the sense of Stacks, with at least one stage.
-* `AlgebraicGeometry.PointedDevissageStage`: a stage identified with a one-step dévissage at a
-  chosen point.
-* `AlgebraicGeometry.PointedDevissageChain`: the compatible distinguished points at every stage
-  of a chain.
-* `AlgebraicGeometry.NonemptyCompleteDevissageAt`: a complete dévissage of `F/X/S` at `x`, as
-  in the source: a nonempty chain of pointed stages.
-* `AlgebraicGeometry.CompleteDevissageAt`: a complete dévissage of `F/X/S` at `x` under the
-  zero-module convention, allowing also the empty dévissage of the zero module.
-
-## Main results
-
-The vanishing consequences (`AlgebraicGeometry.NonemptyCompleteDevissageAt.not_isZero` and
-`AlgebraicGeometry.nonempty_nonemptyCompleteDevissageAt_iff`) are in
-`StacksFrontier.AlgebraicGeometry.Flatness.Devissage.Complete.Support`.
-
-## Implementation notes
-
-The chain is inductive rather than indexed by `1, …, n`: `DevissageChain.last` represents its
-final stage and `DevissageChain.more` appends the dévissage of the previous cokernel. A point of
-the fibre is stored together with its generic-point property; its image in the lower scheme is
-the source's `ξₖ`. Pulling the free-module map back to the spectrum of that point's residue
-field expresses exactly the displayed isomorphism of residue-field fibres. The
-quasi-coherence, finite-type and local finite-type witnesses needed to form the next one-step
-dévissage are stored as proof data; they are consequences of the preceding stage, not extra
-conditions.
-
-The module dévissed by the next stage is named `AlgebraicGeometry.DevissageStage.coker`, a
-reducible abbreviation for `CategoryTheory.Limits.cokernel stage.alpha`. The name is needed
-rather than cosmetic: with the cokernel written out, the recursive occurrence of
-`AlgebraicGeometry.DevissageChain` carries a `HasCokernel` instance argument among its indices,
-and the automatic `SizeOf` instance for the family then fails to elaborate. Naming the index
-makes it elaborate, and `coker` is reducible, so every statement below is the one obtained by
-writing the cokernel out.
-
-For a pointed chain, heterogeneous equality identifies the one-step dévissage at the current
-point with the stage's underlying one-step dévissage, and likewise their distinguished target
-points. This lets the next stage be indexed directly by that target point without changing the
-common base point of the complete dévissage. The two constructors of
-`AlgebraicGeometry.PointedDevissageChain` are the introduction API for the final and the
-nonfinal stages.
-
-The empty dévissage is a separate constructor of `AlgebraicGeometry.CompleteDevissage` and of
-`AlgebraicGeometry.CompleteDevissageAt`, with the chain data factored out into
-`AlgebraicGeometry.NonemptyCompleteDevissage` and
-`AlgebraicGeometry.NonemptyCompleteDevissageAt`. Every statement about a dévissage that
-mentions its stages — base change of a chain, restriction of a chain, the distinguished points
-— is a statement about the nonempty notion, and is phrased there; the empty case carries no
-stages to speak about. `Module.CompleteDevissageAt` is split the same way.
-
-This is the geometric form of the dévissage. Its ring-theoretic counterpart ([Stacks, Tag 05HX] and
-[Stacks, Tag 05HZ]) is `Module.CompleteDevissage`; the two are distinct notions and neither is
-formulated in terms of the other.
+* `AlgebraicGeometry.DevissageStage`: a one-step dévissage with its map from a free module
+* `AlgebraicGeometry.DevissageChain`: a finite nonempty chain of stages
+* `AlgebraicGeometry.NonemptyCompleteDevissage`: a complete dévissage of `F/X/S` over `s`
+* `AlgebraicGeometry.PointedDevissageStage`, `AlgebraicGeometry.PointedDevissageChain`: a stage and
+  a chain with distinguished points
+* `AlgebraicGeometry.NonemptyCompleteDevissageAt`: a complete dévissage of `F/X/S` at `x`
+* `AlgebraicGeometry.CompleteDevissageAt`: the same, with the empty chain for the zero module
 
 ## References
 
@@ -129,13 +60,14 @@ structure DevissageStage {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s : S
   genericFiber_isIso : IsIso ((Scheme.Modules.pullback
     (oneStep.Y.fromSpecResidueField (oneStep.g.fiberι s genericPoint))).map alpha)
 
-/-- The cokernel of the free-module map of a stage. It is a module on the stage's smooth
-scheme, and is the module dévissed by the next stage. -/
+/-- The cokernel of the map from the free module of a stage, a module on the smooth scheme of the
+stage. It is reducible, so that it is the cokernel in the indices of `DevissageChain`. -/
 abbrev DevissageStage.coker {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {s : S}
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
     (stage : DevissageStage f F s) : stage.oneStep.Y.Modules := cokernel stage.alpha
 
-/-- The recursively indexed data of a finite nonempty dévissage. -/
+/-- A finite nonempty chain of stages, each of the cokernel of the one before, with zero as the last
+cokernel. -/
 inductive DevissageChain {S : Scheme.{u}} (s : S) :
     (X : Scheme.{u}) → (f : X ⟶ S) → (F : X.Modules) → LocallyOfFiniteType f →
       F.IsQuasicoherent → F.IsFiniteType → Type (u + 1) where
@@ -208,12 +140,9 @@ inductive PointedDevissageChain {S : Scheme.{u}} (s : S) :
       PointedDevissageChain s X f F hl hq ht x
         (.more stage cokernel_quasicoherent cokernel_finiteType base_locallyFiniteType chain)
 
-/-- A complete dévissage of `F/X/S` at `x`, as in the source: a nonempty complete dévissage
-over the image of `x` whose first stage is a one-step dévissage at `x` and each later stage a
-one-step dévissage at the distinguished point of the preceding smooth scheme. Its first stage
-places `x` in the support of the fibre module
-(`AlgebraicGeometry.NonemptyCompleteDevissageAt.mem_fiber_support`), so the zero module has
-none. -/
+/-- A complete dévissage of `F/X/S` at `x`: a complete dévissage over the image of `x` whose first
+stage is a one-step dévissage at `x` and whose later stages are one-step dévissages at the
+distinguished point of the smooth scheme before. The module is not zero. -/
 @[stacks 05HI]
 structure NonemptyCompleteDevissageAt {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [hl : LocallyOfFiniteType f] [hq : F.IsQuasicoherent] [ht : F.IsFiniteType] where
@@ -222,15 +151,11 @@ structure NonemptyCompleteDevissageAt {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Mo
   /-- The sequence of compatible distinguished points. -/
   pointed : PointedDevissageChain (f x) X f F hl hq ht x toNonemptyCompleteDevissage.chain
 
-/-- A complete dévissage of `F/X/S` at `x` under the zero-module convention: either the empty
-dévissage, which exists precisely for the zero module and at every point, or a complete
-dévissage at `x` in the sense of the source (`AlgebraicGeometry.NonemptyCompleteDevissageAt`).
-The source has no empty dévissage; for a nonzero module the two notions agree
-(`AlgebraicGeometry.nonempty_nonemptyCompleteDevissageAt_iff`). -/
+/-- A complete dévissage of `F/X/S` at `x`, or the empty dévissage if the module is zero. For a
+module different from zero this is `AlgebraicGeometry.NonemptyCompleteDevissageAt`. -/
 inductive CompleteDevissageAt {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [hl : LocallyOfFiniteType f] [hq : F.IsQuasicoherent] [ht : F.IsFiniteType] where
-  /-- The empty dévissage, with no stages and no conditions imposed. It exists precisely for
-  the zero module. -/
+  /-- The empty dévissage of the zero module. -/
   | empty (isZero : IsZero F)
   /-- A nonempty chain of stages with compatible distinguished points. -/
   | nonempty (data : NonemptyCompleteDevissageAt f F x)

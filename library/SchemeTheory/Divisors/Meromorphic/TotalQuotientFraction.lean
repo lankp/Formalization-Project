@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/TotalQuotientFraction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
@@ -10,20 +11,12 @@ public import Mathlib.Topology.Sheaves.Sheafify
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
 
 /-!
-# Fractions in the sheaf of total quotient rings
-
-Let `O` be a sheaf of commutative rings on a topological space. Its sheaf of total quotient
-rings `K` is the sheafification of the presheaf which localizes the sections over an open set
-at those sections whose germs are everywhere nonzerodivisors. Three consequences of that
-description are proved here, for an arbitrary space: such a section becomes a unit of `K`,
-every section of `K` is locally a fraction of sections of `O` with such a denominator, and
-`O` embeds in `K` on the sections over every open set.
+# Functions as meromorphic functions
 
 ## Main results
 
-* `DCAG.SheafifyMono.injective_toTotalQuotientSheaf_app`: the canonical map from the
-  structure sheaf to the sheaf of total quotient rings is injective on sections over every open
-  set.
+* `DCAG.SheafifyMono.injective_toTotalQuotientSheaf_app`: a sheaf of commutative rings maps
+  injectively to its sheaf of meromorphic functions.
 
 ## References
 
@@ -43,8 +36,8 @@ open AlgebraicGeometry
 
 variable {X : TopCat.{u}} (O : TopCat.Sheaf CommRingCat.{u} X)
 
-/-- **A sheaf of rings embeds in its sheaf of total quotient rings, on sections.** The canonical
-map from `O` to its sheaf of total quotient rings is injective on sections over every open set. -/
+/-- The canonical map from `O` to its sheaf of total quotient rings is injective on sections over
+every open set. -/
 theorem injective_toTotalQuotientSheaf_app (U : Opens X) :
     Function.Injective (((toTotalQuotientSheaf O).hom.app (op U)).hom) := by
   have hstalk : ∀ x : X, Function.Injective (((TopCat.Presheaf.stalkFunctor CommRingCat x).map
@@ -66,9 +59,8 @@ theorem injective_toTotalQuotientSheaf_app (U : Opens X) :
         (TopCat.Presheaf.stalkFunctor CommRingCat x).map O.presheaf.toTotalQuotientPresheaf ≫
           (TopCat.Presheaf.stalkFunctor CommRingCat x).map
             (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-              O.presheaf.totalQuotientPresheaf) := by
-      rw [← Functor.map_comp]
-      rfl
+              O.presheaf.totalQuotientPresheaf) :=
+      (TopCat.Presheaf.stalkFunctor CommRingCat x).map_comp _ _
     have h₁m : Mono ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
         O.presheaf.toTotalQuotientPresheaf) := ConcreteCategory.mono_of_injective _ h₁
     rw [hfac]

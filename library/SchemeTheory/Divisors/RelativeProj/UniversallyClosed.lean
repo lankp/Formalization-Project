@@ -2,57 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/UniversallyClosed.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Integral
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.LocalAtBase
 public import SchemeTheory.Divisors.WeilDivisorClass.RelativeProjQuasiCompact
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Universal closedness of the relative homogeneous spectrum
+# Universal closedness of a relative `Proj`
 
-Let `S` be a scheme carrying a quasi-coherent, commutative, nonnegatively graded `𝒪_S`-algebra
-`𝒜`. If `𝒪_S → 𝒜_0` is integral and `𝒜` is of finite type over `𝒜_0`, then the structure
-morphism of `Proj_S(𝒜)` is universally closed.
-
-Over an affine open `U` of the base the chart structure morphism factors as
-`Proj (𝒜(U)) ⟶ Spec (𝒜_0(U)) ⟶ U`. The first leg is universally closed because `𝒜(U)` is a
-finite type algebra over its degree-zero part, the second because `Γ(S, U) → 𝒜_0(U)` is
-integral. Universal closedness is stable under composition and Zariski-local at the target, so
-it passes from the charts to the structure morphism.
+Let `𝒜` be a quasi-coherent graded algebra on a scheme `S`, with `𝒜₀` integral over `𝒪_S` and `𝒜` of
+finite type over `𝒜₀`. Then the relative `Proj` of `𝒜` is universally closed over `S`.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation.IsIntegralInDegreeZero` — over every affine open of the base
-  the degree-zero piece of the graded ring of sections is integral over the sections of the
-  structure sheaf.
+* `DCAG.RelativeProj.Situation.IsIntegralInDegreeZero`: the degree zero part is integral over the
+  base.
 
 ## Main results
 
 * `DCAG.RelativeProj.Situation.universallyClosed_relativeProjToBase_of_isIntegralInDegreeZero`
-  — **Stacks 07ZZ**: the structure morphism of the relative homogeneous spectrum is universally
-  closed.
-
-## Implementation notes
-
-`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/SectionRings.lean` carries an untagged
-`universallyClosed_relativeProjToBase` in this same namespace which assumes `sectionRingZeroMap`
-is an isomorphism.  That is a special case: an isomorphism of rings is in particular integral, so
-the hypothesis here — the degree-zero map is integral, which is what Stacks 07ZZ asks — is
-strictly weaker, and the name is qualified by it to keep the two apart.
-
-Both hypotheses are read over every affine open of the base, as the sibling predicate
-`DCAG.RelativeProj.Situation.IsFiniteTypeOverDegreeZero` of Stacks 07ZX already is. That is
-the affine-local reading the source's own proof uses — it begins by reducing to an affine base —
-and it is the shape the chart transfer `DCAG.RelativeProj.Data.prop_toBase_of_comp` consumes.
-
-The source quotes the existence part of the valuative criterion for
-`Proj (𝒜(U)) ⟶ Spec (𝒜_0(U))`. Here that leg is Mathlib's `AlgebraicGeometry.Proj.toSpecZero`,
-which is proper, hence universally closed, under exactly the finite type hypothesis. The other
-leg is universally closed because an integral morphism of schemes is, which is Stacks 01WM.
 
 ## References
 
@@ -71,18 +43,13 @@ namespace DCAG.RelativeProj.Situation
 
 variable (s : Situation.{u})
 
-/-- The degree-zero part of the graded algebra of a relative `Proj` situation is integral over
-the structure sheaf: over every affine open `U` of the base, the degree-zero piece of the graded
-ring of sections is integral over `Γ(S, U)` along
-`DCAG.RelativeProj.Situation.sectionRingZeroMap`. This is the first hypothesis of
-Stacks 07ZZ. -/
+/-- Over every affine open `U` of the base, the degree zero part of the section ring is integral
+over the functions on `U`. -/
 def IsIntegralInDegreeZero : Prop :=
   ∀ U : s.base.Opens, IsAffineOpen U → (s.sectionRingZeroMap U).hom.IsIntegral
 
-/-- **Stacks 07ZZ.** If the degree-zero part of the graded algebra of a relative `Proj`
-situation is integral over the structure sheaf and the graded algebra is of finite type over its
-degree-zero part, then the structure morphism of the relative homogeneous spectrum is
-universally closed. -/
+/-- If the degree zero part of the graded algebra is integral over the base and the algebra is of
+finite type over it, then the relative `Proj` is universally closed. -/
 @[stacks 07ZZ]
 theorem universallyClosed_relativeProjToBase_of_isIntegralInDegreeZero
     (hint : s.IsIntegralInDegreeZero)

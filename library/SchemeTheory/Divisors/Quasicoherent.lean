@@ -2,72 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/StrictTransform/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.Divisors.SupportedSections.Basic
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Divisors.ExceptionalCartier
-public import SchemeTheory.Divisors.LocallyPrincipalComplementAffine
 public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
+public import SchemeTheory.Divisors.ExceptionalCartier
+public import SchemeTheory.Divisors.LocallyPrincipalAffineComplement
+public import SchemeTheory.PropertiesOfSchemes.Divisors.SupportedSections.Basic
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# The strict transform of a quasi-coherent module is quasi-coherent
+# Strict transforms of quasi-coherent modules
 
-Let `f : X ⟶ S` be a morphism of schemes, let `b : S' ⟶ S` be a second morphism and let `E` be a
-quasi-coherent ideal sheaf on `S'`. The strict transform
-`DCAG.StrictTransform.sheaf f b E F` of a quasi-coherent module `F` on `X` is again
-quasi-coherent, provided the open complement of the support of `E` has quasi-compact inclusion
-into `S'`.
-
-That proviso is automatic in the case the Stacks Project states, namely `b` the blowup of `S` in
-a quasi-coherent ideal `I` and `E` its exceptional ideal: the exceptional ideal is an effective
-Cartier divisor, so the complement of its support is affine over the blowup and in particular
-quasi-compact.
-
-So the strict transform can be transformed again along a second blowup, which is what the
-comparison of iterated strict transforms needs.
+Let `f : X ⟶ S` and `b : S' ⟶ S` be morphisms of schemes and `E` an ideal sheaf on `S'` such that
+the inclusion of the complement of its support is quasi-compact. The strict transform of a
+quasi-coherent module on `X` is quasi-coherent. The condition holds for the exceptional divisor of a
+blowup.
 
 ## Main results
 
-* `DCAG.StrictTransform.isRetrocompact_of_quasiCompact_ι`: an open with quasi-compact
-  inclusion is retrocompact. The converse is
-  `DCAG.StrictTransform.quasiCompact_ι_of_isRetrocompact`.
-* `DCAG.StrictTransform.isClosed_exceptionalPreimage` and
-  `DCAG.StrictTransform.isRetrocompact_compl_exceptionalPreimage`: the two hypotheses of
-  [Stacks, Tag 07ZP] for the inverse image of the support of `E`.
-* `DCAG.StrictTransform.isQuasicoherent_sheaf`: the strict transform of a quasi-coherent
-  module is quasi-coherent.
-* `DCAG.StrictTransform.quasiCompact_ι_compl_support_exceptionalIdeal`: the proviso holds for
-  the exceptional ideal of a blowup, unconditionally.
-
-## Implementation notes
-
-Quasi-coherence of the quotient comes from the two closure properties already in the
-repository: the submodule of sections supported in a closed subset with retrocompact complement
-is quasi-coherent, which is [Stacks, Tag 07ZP]
-(`AlgebraicGeometry.supportedSectionsSubmodule_isQuasicoherent`), and quasi-coherent modules on
-a scheme are closed under cokernels
-(`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel`). The pullback of a
-quasi-coherent module along the projection is quasi-coherent by
-`DCAG.Modules.instIsQuasicoherentPullbackObj`, which is [Stacks, Tag 01BG] for schemes.
-
-Retrocompactness of the complement is traded against quasi-compactness of the inclusion
-morphism, which is the form the base-change instance
-`DCAG.StrictTransform.quasiCompact_exceptionalComplement_ι` produces and the form in which the
-hypothesis descends from the base: `IsRetrocompact_iff_isSpectralMap_subtypeVal` and
-`AlgebraicGeometry.quasiCompact_iff_isSpectralMap` identify the two through the same spectral-map
-condition. Carrying it as the instance hypothesis `QuasiCompact (exceptionalComplement f b E).ι`
-rather than as retrocompactness of a set is what makes the blowup case discharge by instance
-search.
-
-For the blowup case the input is [Stacks, Tag 02OS],
-`DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal`, together with the affineness half of
-[Stacks, Tag 07ZU], `DCAG.Divisors.isAffineHom_compl_of_isEffectiveCartierDivisor`; an affine
-morphism is quasi-compact. Both are unconditional, so the blowup statement carries no hypothesis
-beyond quasi-coherence of `F`.
+* `DCAG.StrictTransform.isQuasicoherent_sheaf`
+* `DCAG.StrictTransform.quasiCompact_ι_compl_support_exceptionalIdeal`
 
 ## References
 
@@ -87,32 +44,29 @@ universe u
 
 namespace DCAG.StrictTransform
 
-/-- An open whose inclusion is quasi-compact is retrocompact. The converse is
-`DCAG.StrictTransform.quasiCompact_ι_of_isRetrocompact`. -/
-public theorem isRetrocompact_of_quasiCompact_ι {T : Scheme.{u}} (V : T.Opens)
+/-- An open whose inclusion is quasi-compact is retrocompact. -/
+theorem isRetrocompact_of_quasiCompact_ι {T : Scheme.{u}} (V : T.Opens)
     [QuasiCompact V.ι] : IsRetrocompact (V : Set T) :=
   IsRetrocompact_iff_isSpectralMap_subtypeVal.mpr
     (AlgebraicGeometry.quasiCompact_iff_isSpectralMap.mp ‹_›)
 
 variable {X S S' : Scheme.{u}} (f : X ⟶ S) (b : S' ⟶ S) (E : S'.IdealSheafData)
 
-/-- The inverse image of the support of `E` in the base change is closed: the support of an
-ideal sheaf is closed and the projection is continuous. -/
-public theorem isClosed_exceptionalPreimage : IsClosed (exceptionalPreimage f b E) :=
+/-- The inverse image of the support of `E` in `X ×_S S'` is closed. -/
+theorem isClosed_exceptionalPreimage : IsClosed (exceptionalPreimage f b E) :=
   E.support.2.preimage (pullback.snd f b).base.hom.2
 
-/-- The complement of the inverse image of the support of `E` is retrocompact as soon as its
-inclusion is quasi-compact, which `DCAG.StrictTransform.quasiCompact_exceptionalComplement_ι`
-inherits from the base. -/
-public theorem isRetrocompact_compl_exceptionalPreimage
+/-- If its inclusion is quasi-compact, then the complement of the inverse image of the support of
+`E` is retrocompact. -/
+theorem isRetrocompact_compl_exceptionalPreimage
     [QuasiCompact (exceptionalComplement f b E).ι] :
     IsRetrocompact (exceptionalPreimage f b E)ᶜ := by
   rw [exceptionalPreimage_eq_compl, compl_compl]
   exact isRetrocompact_of_quasiCompact_ι _
 
-/-- **Stacks Project, Tag 07ZP** for the inverse image of the support of `E`: the sections of a
-quasi-coherent module supported there form a quasi-coherent submodule. -/
-public instance isQuasicoherent_supportedSectionsObj
+/-- The sections of a quasi-coherent module with support in the inverse image of the support of `E`
+form a quasi-coherent module. -/
+instance isQuasicoherent_supportedSectionsObj
     [QuasiCompact (exceptionalComplement f b E).ι] (G : (baseChange f b).Modules)
     [G.IsQuasicoherent] :
     (Scheme.Modules.supportedSectionsObj (exceptionalPreimage f b E) G).IsQuasicoherent :=
@@ -120,7 +74,7 @@ public instance isQuasicoherent_supportedSectionsObj
     (isClosed_exceptionalPreimage f b E) (isRetrocompact_compl_exceptionalPreimage f b E) G
 
 /-- The strict transform of a quasi-coherent module is quasi-coherent. -/
-public instance isQuasicoherent_sheaf [QuasiCompact (exceptionalComplement f b E).ι]
+instance isQuasicoherent_sheaf [QuasiCompact (exceptionalComplement f b E).ι]
     (F : X.Modules) [F.IsQuasicoherent] : (sheaf f b E F).IsQuasicoherent :=
   DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel
     (Scheme.Modules.supportedSectionsι (exceptionalPreimage f b E)
@@ -130,11 +84,8 @@ section Blowup
 
 variable {Y : Scheme.{u}} (g : X ⟶ Y) (I : Y.IdealSheafData)
 
-/-- The complement of the support of the exceptional ideal of a blowup has quasi-compact
-inclusion: by **Stacks Project, Tag 02OS** the exceptional ideal is an effective Cartier
-divisor, so by the affineness half of **Stacks Project, Tag 07ZU** that inclusion is an affine
-morphism, and an affine morphism is quasi-compact. -/
-public instance quasiCompact_ι_compl_support_exceptionalIdeal :
+/-- The inclusion of the complement of the exceptional divisor of a blowup is quasi-compact. -/
+instance quasiCompact_ι_compl_support_exceptionalIdeal :
     QuasiCompact (Scheme.Opens.ι (AlgebraicGeometry.exceptionalIdeal I).support.compl) := by
   have := DCAG.Divisors.isAffineHom_compl_of_isEffectiveCartierDivisor
     (AlgebraicGeometry.exceptionalIdeal I)

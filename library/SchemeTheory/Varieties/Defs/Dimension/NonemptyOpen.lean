@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Defs/Dimension/NonemptyOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.LocalDimension
 public import Preliminaries.Tags.StacksAttribute
@@ -15,23 +19,17 @@ public import Preliminaries.Topology.Dimension.LocalKrullDim
 /-!
 # Dimension of a nonempty open subscheme
 
-Let `X` be an irreducible scheme locally of finite type over a field. Every nonempty open subset
-of `X` has the same Krull dimension as `X`, and consequently the dimension of `X` is also its
-dimension at every one of its points.
+Let `X` be an irreducible scheme locally of finite type over a field. Every nonempty open subset of
+`X` has the same Krull dimension as `X`, and `X` has this dimension at each of its points.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDim_eq_of_isOpen` identifies the dimension of `X` with that
-  of any nonempty open subset.
-* `AlgebraicGeometry.topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible` identifies the
-  dimension of `X` with its dimension at any point.
-
-## Implementation notes
-
-A locally algebraic `k`-scheme is represented by its structure morphism to `Spec k`, equipped
-with Mathlib's `LocallyOfFiniteType` instance. An open subset is viewed with its subspace
-topology when it occurs as the type argument of `topologicalKrullDim`. Both the global and the
-pointwise dimension are Krull dimensions of the underlying topological space.
+* `AlgebraicGeometry.exists_isOpenImmersion_Spec_finiteType`: a scheme locally of finite type over a
+  field is covered by the spectra of algebras of finite type.
+* `AlgebraicGeometry.topologicalKrullDim_eq_of_isOpen`: the dimension of `X` is that of each
+  nonempty open subset.
+* `AlgebraicGeometry.topologicalKrullDim_eq_topologicalKrullDimAt_of_irreducible`: the dimension of
+  `X` is its dimension at each point.
 
 ## References
 
@@ -40,87 +38,67 @@ pointwise dimension are Krull dimensions of the underlying topological space.
 
 @[expose] public section
 
-open CategoryTheory
+open CategoryTheory TopologicalSpace
 
 universe u
 
 namespace AlgebraicGeometry
 
-/-- On an irreducible scheme locally of finite type over a field, the local dimension at a point
-of an affine open is the dimension of that affine open. -/
-@[sga "3 VIB 1.5" "partial"]
-private theorem topologicalKrullDimAt_eq_dim_affineOpen
-    (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
-    [LocallyOfFiniteType f] [IrreducibleSpace X] (V : X.affineOpens) (x : V.1) :
-    topologicalKrullDimAt X x.1 = topologicalKrullDim (V.1 : Set X) := by
-  let e := V.2.isoSpec.hom.homeomorph
-  let q : PrimeSpectrum Γ(X, V.1) := e x
-  let g := (f.appLE ⊤ V.1 (by simp)).hom
-  let : Algebra k Γ(X, V.1) :=
-    (g.comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
-  let : Algebra.FiniteType k Γ(X, V.1) := by
-    apply RingHom.FiniteType.comp
-      (f.finiteType_appLE (isAffineOpen_top (Spec (.of k))) V.2 (by simp))
-    exact RingHom.FiniteType.of_surjective _
-      (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm.surjective
-  let : Nonempty (V : Set X) := ⟨x⟩
-  let : IrreducibleSpace (V : Set X) :=
-    V.1.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
-  let : IrreducibleSpace V.1 := by
-    change IrreducibleSpace (V : Set X)
-    infer_instance
-  let : IrreducibleSpace (PrimeSpectrum Γ(X, V.1)) :=
-    e.irreducibleSpace_iff.mp inferInstance
-  have hdim :
-      topologicalKrullDimAt (PrimeSpectrum Γ(X, V.1)) q =
-        topologicalKrullDim (PrimeSpectrum Γ(X, V.1)) := by
-    have h := PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height
-      k q
-    rw [h.1, irreducibleComponents_eq_singleton]
-    have hUniv :
-        topologicalKrullDim (Set.univ : Set (PrimeSpectrum Γ(X, V.1))) =
-          topologicalKrullDim (PrimeSpectrum Γ(X, V.1)) :=
-      IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ _).isHomeomorph
-    calc
-      (⨆ Z, ⨆ (_ : Z = Set.univ ∧ q ∈ Z), topologicalKrullDim Z) =
-          topologicalKrullDim (Set.univ : Set (PrimeSpectrum Γ(X, V.1))) := by
-        apply le_antisymm
-        · refine iSup_le fun Z => iSup_le fun hZ => ?_
-          rcases hZ with ⟨rfl, _⟩
-          exact le_rfl
-        · refine le_iSup_of_le Set.univ ?_
-          exact le_iSup_of_le ⟨rfl, Set.mem_univ q⟩ le_rfl
-      _ = topologicalKrullDim (PrimeSpectrum Γ(X, V.1)) := hUniv
-  calc
-    topologicalKrullDimAt X x.1 =
-        topologicalKrullDimAt (V.1 : Set X) x :=
-      V.1.isOpen.isOpenEmbedding_subtypeVal.topologicalKrullDimAt_eq x
-    _ = topologicalKrullDimAt (PrimeSpectrum Γ(X, V.1)) q :=
-      (e.isOpenEmbedding.topologicalKrullDimAt_eq x).symm
-    _ = topologicalKrullDim (PrimeSpectrum Γ(X, V.1)) := hdim
-    _ = topologicalKrullDim (V.1 : Set X) :=
-      (IsHomeomorph.topologicalKrullDim_eq _ e.isHomeomorph).symm
+/-- Each point of a scheme locally of finite type over a field `k` lies in an affine open that is
+the spectrum of a `k`-algebra of finite type. -/
+theorem exists_isOpenImmersion_Spec_finiteType {k : Type u} [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : X) :
+    ∃ (R : CommRingCat.{u}) (φ : .of k ⟶ R) (i : Spec R ⟶ X) (y : Spec R),
+      IsOpenImmersion i ∧ φ.hom.FiniteType ∧ i ≫ f = Spec.map φ ∧ i y = x := by
+  obtain ⟨R, i, hi, y, hy⟩ := X.exists_Spec_apply_eq x
+  obtain ⟨φ, hφ⟩ := Spec.map_surjective (i ≫ f)
+  have : LocallyOfFiniteType (Spec.map φ) := hφ ▸ inferInstance
+  exact ⟨R, φ, i, y, hi, HasRingHomProperty.Spec_iff.mp this, hφ.symm, hy⟩
 
-/-- Any two nonempty affine opens of an irreducible scheme locally of finite type over a field
-have the same dimension. -/
+/-- If the spectrum of an algebra of finite type over a field is irreducible, then it has the same
+dimension at each of its points. -/
+private theorem topologicalKrullDimAt_primeSpectrum_eq (k : Type u) [Field k] {R : Type u}
+    [CommRing R] [Algebra k R] [Algebra.FiniteType k R] [IrreducibleSpace (PrimeSpectrum R)]
+    (y : PrimeSpectrum R) :
+    topologicalKrullDimAt (PrimeSpectrum R) y = topologicalKrullDim (PrimeSpectrum R) := by
+  have hy : {Z ∈ irreducibleComponents (PrimeSpectrum R) | y ∈ Z} = {Set.univ} := by
+    ext Z
+    simp only [irreducibleComponents_eq_singleton, Set.mem_singleton_iff, Set.mem_ofPred_eq,
+      and_iff_left_iff_imp]
+    rintro rfl
+    exact Set.mem_univ y
+  rw [(PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k y).1,
+    hy, iSup_singleton]
+  exact (Homeomorph.Set.univ _).isHomeomorph.topologicalKrullDim_eq
+
+/-- Let `X` be an irreducible scheme over a field and `Spec R` an affine open of `X` that is of
+finite type over the field. The dimension of `X` at each point of `Spec R` is that of `Spec R`. -/
+@[sga "3 VIB 1.5" "partial"]
+private theorem topologicalKrullDimAt_eq_topologicalKrullDim_Spec {k : Type u} [Field k]
+    {X : Scheme.{u}} [IrreducibleSpace X] {R : CommRingCat.{u}} (φ : .of k ⟶ R)
+    (hφ : φ.hom.FiniteType) (i : Spec R ⟶ X) [IsOpenImmersion i] (y : Spec R) :
+    topologicalKrullDimAt X (i y) = topologicalKrullDim (Spec R) := by
+  let _ : Algebra k R := φ.hom.toAlgebra
+  have : Algebra.FiniteType k R := hφ
+  have : Nonempty (Spec R) := ⟨y⟩
+  have : IrreducibleSpace (PrimeSpectrum R) := i.isOpenEmbedding.irreducibleSpace
+  exact (i.isOpenEmbedding.topologicalKrullDimAt_eq y).trans
+    (topologicalKrullDimAt_primeSpectrum_eq k y)
+
+/-- An irreducible scheme locally of finite type over a field has the same dimension at any two
+points. -/
 @[sga "3 VIB 1.5" "special case"]
-private theorem dim_affineOpen_eq_of_nonempty
-    (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
-    [LocallyOfFiniteType f] [IrreducibleSpace X]
-    (V W : X.affineOpens) (hV : (V : Set X).Nonempty) (hW : (W : Set X).Nonempty) :
-    topologicalKrullDim (V.1 : Set X) = topologicalKrullDim (W.1 : Set X) := by
-  have hint : ((V.1 : Set X) ∩ (W.1 : Set X)).Nonempty := by
-    have hV' : (Set.univ ∩ (V : Set X)).Nonempty := by simpa using hV
-    have hW' : (Set.univ ∩ (W : Set X)).Nonempty := by simpa using hW
-    have hI := (IrreducibleSpace.isIrreducible_univ X).2
-      (V : Set X) (W : Set X) V.1.isOpen W.1.isOpen hV' hW'
-    simpa using hI
-  obtain ⟨x, hx⟩ := hint
-  calc
-    topologicalKrullDim (V.1 : Set X) = topologicalKrullDimAt X x :=
-      (topologicalKrullDimAt_eq_dim_affineOpen k X f V ⟨x, hx.1⟩).symm
-    _ = topologicalKrullDim (W.1 : Set X) :=
-      topologicalKrullDimAt_eq_dim_affineOpen k X f W ⟨x, hx.2⟩
+private theorem topologicalKrullDimAt_eq_topologicalKrullDimAt {k : Type u} [Field k]
+    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] [IrreducibleSpace X]
+    (x x' : X) : topologicalKrullDimAt X x = topologicalKrullDimAt X x' := by
+  obtain ⟨R, φ, i, y, _, hφ, -, rfl⟩ := exists_isOpenImmersion_Spec_finiteType f x
+  obtain ⟨S, ψ, j, z, _, hψ, -, rfl⟩ := exists_isOpenImmersion_Spec_finiteType f x'
+  obtain ⟨_, ⟨a, rfl⟩, b, hb⟩ := nonempty_preirreducible_inter
+    i.isOpenEmbedding.isOpen_range j.isOpenEmbedding.isOpen_range ⟨_, y, rfl⟩ ⟨_, z, rfl⟩
+  rw [topologicalKrullDimAt_eq_topologicalKrullDim_Spec φ hφ i y,
+    ← topologicalKrullDimAt_eq_topologicalKrullDim_Spec φ hφ i a, ← hb,
+    topologicalKrullDimAt_eq_topologicalKrullDim_Spec ψ hψ j b,
+    topologicalKrullDimAt_eq_topologicalKrullDim_Spec ψ hψ j z]
 
 /-- A nonempty open subset of an irreducible scheme locally of finite type over a field has the
 same Krull dimension as the whole scheme. -/
@@ -130,38 +108,12 @@ theorem topologicalKrullDim_eq_of_isOpen
     [LocallyOfFiniteType f] [IrreducibleSpace X] (U : Set X) (hU : IsOpen U)
     (hne : U.Nonempty) :
     topologicalKrullDim X = topologicalKrullDim U := by
-  obtain ⟨x₀, hx₀⟩ := hne
-  obtain ⟨_, ⟨V₀, hV₀aff, rfl⟩, hxV₀, hV₀U⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx₀ hU
-  let V₀ : X.affineOpens := ⟨V₀, hV₀aff⟩
-  have hV₀ : (V₀.1 : Set X).Nonempty := ⟨x₀, hxV₀⟩
-  let d := topologicalKrullDim (V₀.1 : Set X)
-  have hlocalX : ∀ x : X, topologicalKrullDimAt X x = d := by
-    intro x
-    obtain ⟨_, ⟨Vopen, hVopen, rfl⟩, hxV, _⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-    let V : X.affineOpens := ⟨Vopen, hVopen⟩
-    have hVne : (V.1 : Set X).Nonempty := ⟨x, hxV⟩
-    calc
-      topologicalKrullDimAt X x = topologicalKrullDim (V.1 : Set X) :=
-        topologicalKrullDimAt_eq_dim_affineOpen k X f V ⟨x, hxV⟩
-      _ = d := dim_affineOpen_eq_of_nonempty k X f V V₀ hVne hV₀
-  have hlocalU : ∀ y : U, topologicalKrullDimAt U y = d := by
-    intro y
-    calc
-      topologicalKrullDimAt U y = topologicalKrullDimAt X y.1 :=
-        (hU.isOpenEmbedding_subtypeVal.topologicalKrullDimAt_eq y).symm
-      _ = d := hlocalX y.1
-  have : Nonempty X := ⟨x₀⟩
-  have : Nonempty U := ⟨⟨x₀, hx₀⟩⟩
-  calc
-    topologicalKrullDim X = ⨆ x : X, topologicalKrullDimAt X x :=
-      TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt X
-    _ = d := by rw [iSup_congr hlocalX, iSup_const]
-    _ = ⨆ y : U, topologicalKrullDimAt U y := by
-      rw [iSup_congr hlocalU, iSup_const]
-    _ = topologicalKrullDim U :=
-      (TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt U).symm
+  obtain ⟨x, hx⟩ := hne
+  have : Nonempty U := ⟨⟨x, hx⟩⟩
+  rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt X,
+    topologicalKrullDim_eq_iSup_topologicalKrullDimAt U]
+  simp_rw [← hU.isOpenEmbedding_subtypeVal.topologicalKrullDimAt_eq,
+    topologicalKrullDimAt_eq_topologicalKrullDimAt f _ x, iSup_const]
 
 /-- The dimension of an irreducible scheme locally of finite type over a field equals its
 dimension at every point. -/

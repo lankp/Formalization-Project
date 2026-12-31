@@ -2,34 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/ExtendScalars/DerivedHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.IndependentUniverses
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.KFlat.ChosenResolution
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsHomology
 
 /-!
-# Flat derived extension of scalars and cohomology
+# Cohomology and derived extension of scalars
 
-Let `f : R →+* S` be a flat homomorphism of commutative rings, whose source and target may live
-in different universes. Derived extension of scalars along `f` is then computed by termwise
-extension of scalars on any complex, and termwise extension of scalars is exact, so the
-cohomology of `K ⊗ᴸ_R S` is the extension of scalars of the cohomology of `K`. In particular a
-module placed in degree zero is carried to its base change placed in degree zero. Without
-flatness, the regular module placed in degree zero is carried to the regular module placed in
-degree zero.
+Let `f : R →+* S` be a homomorphism of commutative rings, in any universes. If `f` is flat, then the
+cohomology of `K ⊗ᴸ_R S` is the extension of scalars of the cohomology of `K`. For every `f`, the
+module `R` in degree zero goes to `S` in degree zero.
 
 ## Main definitions
 
-* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsHomologyIso`: flat derived
-  extension of scalars commutes with the cohomology of an object of the derived category.
-* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsULiftIso` and
-  `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsRegularIso`: derived extension
-  of scalars of the regular module, universe-lifted and in a common universe.
+* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsHomologyIso`: `Hⁱ(K ⊗ᴸ_R S) ≅ S ⊗_R
+  Hⁱ(K)` for `f` flat.
+* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsULiftIso`,
+  `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsRegularIso`: `R ⊗ᴸ_R S ≅ S`.
 -/
 
 @[expose] public noncomputable section
@@ -42,8 +39,8 @@ universe u v w
 
 namespace CochainComplex.DerivedExtensionScalars
 
-/-- For a flat ring map `f : R →+* S` and an object `X` of `D(R)`, the `i`-th cohomology of
-`X ⊗ᴸ_R S` is the extension of scalars of the `i`-th cohomology of `X`. -/
+/-- For `f : R →+* S` flat and `X ∈ D(R)`, the `i`-th cohomology of `X ⊗ᴸ_R S` is the extension of
+scalars of that of `X`. -/
 def derivedExtensionScalarsHomologyIso
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) (hf : f.Flat)
     (X : DerivedCategory (ModuleCat.{max u v w} R)) (i : ℤ) :
@@ -69,8 +66,8 @@ def derivedExtensionScalarsHomologyIso
     (ModuleCat.extendScalars.{u, v, max u v w} f).mapIso
       ((DerivedCategory.homologyFunctor (ModuleCat.{max u v w} R) i).mapIso e)
 
-/-- Derived extension of scalars along any `f : R →+* S` carries the universe-lifted regular
-`R`-module, placed in degree zero, to the regular `S`-module in degree zero. -/
+/-- Derived extension of scalars along `f : R →+* S` carries the `R`-module `R`, lifted to the
+universe of `S`, to the `S`-module `S`, both in degree zero. -/
 def derivedExtensionScalarsULiftIso
     {R : Type u} {S : Type (max u v)} [CommRing R] [CommRing S] (f : R →+* S) :
     (derivedExtensionScalarsGeneral.{u, max u v, max u v} f).functor.obj
@@ -103,8 +100,7 @@ def derivedExtensionScalarsULiftIso
     (DerivedCategory.singleFunctor (ModuleCat.{max u v} S) 0).mapIso
       (ModuleCat.extendScalarsULiftIso.{u, v} f))
 
-/-- When the two rings share a universe, derived extension of scalars along `f : R →+* S`
-carries the regular `R`-module in degree zero to the regular `S`-module in degree zero. -/
+/-- Derived extension of scalars along `f : R →+* S` carries `R` to `S`, both in degree zero. -/
 def derivedExtensionScalarsRegularIso {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S) :
     (derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj
         ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅
@@ -115,5 +111,3 @@ def derivedExtensionScalarsRegularIso {R S : Type u} [CommRing R] [CommRing S] (
     derivedExtensionScalarsULiftIso.{u, u} f
 
 end CochainComplex.DerivedExtensionScalars
-
-end

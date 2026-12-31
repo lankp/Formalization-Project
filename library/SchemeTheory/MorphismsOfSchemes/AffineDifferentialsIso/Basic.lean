@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineDifferentialsIso/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,94 +11,29 @@ public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Vanishing
 public import SchemeTheory.MorphismsOfSchemes.DifferentialsAffine.Basic
 
 /-!
-# Relative derivations out of ring data on an affine open
+# Derivations given on an affine open
 
-Let `f : X ⟶ S` be a morphism of schemes, let `V` be an affine open of `S` and let
-`U ≤ f ⁻¹ᵁ V` be an affine open of `X`. This file constructs, from a single additive Leibniz
-map on the coordinate ring of `U` annihilating the image of `Γ(S, V)`, a relative derivation
-of `𝒪_X` over `f⁻¹ 𝒪_S` — the global-sections form of Stacks 01UO relative to a base — and
-hence a morphism out of the sheaf of relative differentials of `f`.
+Let `f : X ⟶ S` be a morphism of schemes, `V` an affine open of `S` and `U ⊆ f⁻¹(V)` an affine open
+of `X`. A derivation of `Γ(X, U)` over `Γ(S, V)` with values in the global sections of a module `T`
+on `Spec Γ(X, U)` gives a morphism from the sheaf of relative differentials of `f` to the direct
+image of `T`.
 
 ## Main definitions
 
-* `pushforwardDerivation`: a Leibniz, restriction-compatible family of additive maps on a
-  scheme `Z` over `X`, read through the comorphism of `Z ⟶ X` as a derivation of `𝒪_X` along
-  the comorphism of `f`, with values in the pushforward.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.pushforwardDerivation`: the derivation of `𝒪_X`
+  with values in a direct image given by derivations on sections.
 
 ## Main results
 
-* `d_comorphism_eq_zero`: over an affine base open, a Leibniz, restriction-compatible family
-  annihilating the sections pulled back from `Γ(S, V)` annihilates the sections pulled back
-  from every open of `S`.
-* `appLE_base_eq_zero` is the restriction-stable form of the hypothesis of the previous result.
-* `fromSpec_comp_preimage_base`: the canonical morphism from `Spec Γ(X, U)` composed with `f`
-  lands in `V`.
-* `exists_relativeDifferentials_hom_of_affine`: the global-sections form of Stacks 01UO
-  relative to the base, as stated above.
-
-## Implementation notes
-
-Two inputs are not formal, and the file is organised around them.
-
-The first is that the sections of `𝒪_S` on an arbitrary open are not restrictions of global
-sections, so a family annihilating only the image of `Γ(S, V)` is not visibly a derivation
-relative to the comorphism. Affineness of `V` replaces the missing computation: the basic
-opens of `V` form a basis of its topology, on a basic open the sections of `𝒪_S` are a
-localization of `Γ(S, V)`, and an additive Leibniz map out of a localization is determined by
-its restriction along the structure map of that localization. So on each basic open the family
-annihilates everything pulled back from `𝒪_S`, and since the coefficient sheaf of modules is
-separated, annihilating on a cover is annihilating. This uses
-`DifferentialsAffine.addMonoidHom_eq_of_isLocalization` with the zero map as one of the two
-competing maps, which is why no inversion of the localizing element is needed anywhere.
-
-The second is the comparison of the two vanishing conditions, which is
-`AffineDifferentialsIso.toStructuralDerivation`.
-
-With both in hand the construction is: transport the single Leibniz map on `Γ(Spec Γ(X, U), ⊤)`
-to a family on all opens of `Spec Γ(X, U)` by the affine-open form of Stacks 01UO (which
-applies to `⊤`, since the spectrum is affine), read that family on `X` through the comorphism
-of `hU.fromSpec`, which is a morphism of schemes with image `U` and whose pushforward has
-`Γ(k_* T, W) = Γ(T, k ⁻¹ᵁ W)` on the nose, and then apply the universal property of the sheaf
-of relative differentials. The scheme `Spec Γ(X, U)` rather than `U` as an open subscheme is
-used on purpose: `hU.fromSpec` makes the coordinate ring literally `Γ(X, U)`, so the Kähler
-differentials of `f.appLE V U hUV` need no transport along a comparison of rings, and
-`hU.fromSpec_preimage_self` makes the preimage of `U` the whole spectrum.
-
-Reading the family through the comorphism rather than through the intersection with `U` is
-also deliberate. A family indexed by the opens of `X` contained in `U` extends to all opens
-only after identifying `Γ(k_* T, W)` with `Γ(k_* T, W ⊓ U)`, which is a comparison between
-sections over two different (if equal) opens; composing with the comorphism of `k` gives the
-components of the derivation on the nose, with no comparison at all.
-
-Everything is in a single universe. The schemes are in `Scheme.{u}` and `X.Modules` is
-`SheafOfModules.{u} X.ringCatSheaf`, so the universe parameters of the sheaf-theoretic module
-of relative differentials are all `u` and no universe side condition arises.
-
-Three transparency points. The restriction-compatibility hypothesis is
-stated for an arbitrary morphism of opens rather than for `homOfLE`, since the comorphism of
-`k` is natural for the morphisms produced by `Opens.map`, and the two forms are interchangeable
-only by proof irrelevance in a poset. The Leibniz and naturality fields of
-`pushforwardDerivation` are discharged by `congrArg` and `Eq.trans` on named intermediate
-equalities rather than by `rw`: a goal mentioning the underlying presheaf of a sheaf of modules
-is not type-correct at implicit transparency, `TopCat.Sheaf` and `Scheme.Modules` both being
-definitions, and `rw [map_mul]` fails to find a pattern the goal displays. For the same reason
-the restriction of a section of `𝒪_S` along `appLE` is rewritten by first proving the
-corresponding equality of ring morphisms and then applying `congrArg`.
-
-## What is not done here
-
-The sheaf of relative differentials is not computed: nothing here says that the morphism out
-of it produced by `exists_relativeDifferentials_hom_of_affine` is an isomorphism for any
-particular coefficient sheaf. The companion file
-`SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Kaehler` specializes it to the
-quasi-coherent sheaf attached to the Kähler differentials and gets one half of Stacks 01UT; the
-other half is not proved. No tag attribute is attached to any declaration here.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.d_comorphism_eq_zero`: derivations on sections that
+  are zero on `Γ(S, V)` are zero on all sections that come from `S`.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.exists_relativeDifferentials_hom_of_affine`: the
+  morphism from the sheaf of relative differentials.
 
 ## References
 
 * [Stacks Project, Tag 01UO](https://stacks.math.columbia.edu/tag/01UO)
 * [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
-* [Stacks Project, Tag 08RM](https://stacks.math.columbia.edu/tag/08RM)
 -/
 
 @[expose] public section
@@ -120,8 +56,8 @@ variable {Z S : Scheme.{u}} {T : Z.Modules} (h : Z ⟶ S) {V : S.Opens} (hV : Is
   (hbase : ∀ r : Γ(S, V), E ⊤ (h.appLE V ⊤ (le_of_eq htop.symm) r) = 0)
 
 include htop hres hbase in
-/-- A Leibniz, restriction-compatible family annihilating the sections pulled back from the
-affine open `V` annihilates their restrictions to every smaller open. -/
+/-- A compatible family of derivations on sections that is zero on the sections from an open `V` of
+`S` over the whole scheme is zero on them over every open. -/
 theorem appLE_base_eq_zero {W : Z.Opens} (e : W ≤ h ⁻¹ᵁ V) (r : Γ(S, V)) :
     E W (h.appLE V W e r) = 0 := by
   have hsplit : h.appLE V W e =
@@ -132,18 +68,33 @@ theorem appLE_base_eq_zero {W : Z.Opens} (e : W ≤ h ⁻¹ᵁ V) (r : Γ(S, V))
         (h.appLE V ⊤ (le_of_eq htop.symm) r)) :=
     congrArg (E W) (ConcreteCategory.congr_hom hsplit r)
   rw [h1, hres _ _ (homOfLE (le_top : W ≤ ⊤)), hbase r, map_zero]
-
 include hV htop hmul hres hbase in
-/-- **The vanishing condition, over an affine base open.** Let `h : Z ⟶ S` be a morphism of
-schemes whose image lies in an affine open `V` of `S`. A Leibniz, restriction-compatible
-family of additive maps into a sheaf of `𝒪_Z`-modules that annihilates the sections of `𝒪_Z`
-pulled back from `Γ(S, V)` annihilates the sections pulled back from *every* open of `S`.
-
-This is the step that a sections-level computation of the inverse image sheaf would be needed
-for if the family were only known on `Γ(S, V)`: the sections of `𝒪_S` on an arbitrary open
-are not restrictions of global ones. Affineness of `V` replaces that computation, because the
-basic opens of `V` form a basis and on a basic open the sections of `𝒪_S` are a localization
-of `Γ(S, V)`, where a derivation is determined by its restriction to the base ring. -/
+/-- The statement of `d_comorphism_eq_zero` for the basic open of a function on `V`. -/
+private theorem d_appLE_basicOpen_eq_zero (s : Γ(S, V)) (b : Γ(S, S.basicOpen s)) :
+    E (h ⁻¹ᵁ S.basicOpen s) (h.appLE (S.basicOpen s) (h ⁻¹ᵁ S.basicOpen s) le_rfl b) = 0 := by
+  have hsV : S.basicOpen s ≤ V := S.basicOpen_le s
+  have := hV.isLocalization_basicOpen s
+  have key := DifferentialsAffine.addMonoidHom_eq_of_isLocalization
+    (A := Γ(S, V)) (S := Γ(S, S.basicOpen s)) (Submonoid.powers s)
+    (N := Γ(T, h ⁻¹ᵁ S.basicOpen s)) (h.appLE (S.basicOpen s) (h ⁻¹ᵁ S.basicOpen s) le_rfl).hom
+    ((E (h ⁻¹ᵁ S.basicOpen s)).comp
+      (h.appLE (S.basicOpen s) (h ⁻¹ᵁ S.basicOpen s) le_rfl).hom.toAddMonoidHom)
+    0
+    (fun y y' => by
+      change E _ ((h.appLE (S.basicOpen s) (h ⁻¹ᵁ S.basicOpen s) _) (y * y')) = _
+      rw [map_mul, hmul]
+      rfl)
+    (fun _ _ => by simp)
+    (fun a => by
+      have halg : (h.appLE (S.basicOpen s) (h ⁻¹ᵁ S.basicOpen s) le_rfl)
+          (S.presheaf.map (homOfLE hsV).op a) = h.appLE V _ (fun _ hy => hsV hy) a := by
+        rw [← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
+      exact (congrArg (E _) halg).trans (appLE_base_eq_zero h htop E hres hbase _ a))
+  exact DFunLike.congr_fun key b
+include hV htop hmul hres hbase in
+/-- Let `h : Z ⟶ S` be a morphism with image in an affine open `V` of `S`. A compatible family of
+derivations on the sections of `𝒪_Z` that is zero on the sections that come from `Γ(S, V)` is zero
+on the sections that come from any open of `S`. -/
 theorem d_comorphism_eq_zero (V' : S.Opens) (b : Γ(S, V')) :
     E (h ⁻¹ᵁ V') ((h.app V').hom b) = 0 := by
   refine TopCat.Presheaf.IsSheaf.section_ext T.isSheaf ?_
@@ -154,45 +105,14 @@ theorem d_comorphism_eq_zero (V' : S.Opens) (b : Γ(S, V')) :
   obtain ⟨s, hs1, hs2⟩ :=
     hV.exists_basicOpen_le (V := V' ⊓ V) ⟨h.base x, ⟨hx, hxV⟩⟩ hxV
   have hsV' : S.basicOpen s ≤ V' := le_trans hs1 inf_le_left
-  have hsV : S.basicOpen s ≤ V := S.basicOpen_le s
   refine ⟨h ⁻¹ᵁ S.basicOpen s, fun y hy => hsV' hy, hs2, ?_⟩
-  set W' : Z.Opens := h ⁻¹ᵁ S.basicOpen s with hW'
-  have hle : W' ≤ h ⁻¹ᵁ V' := fun y hy => hsV' hy
-  have hleV : W' ≤ h ⁻¹ᵁ V := fun y hy => hsV hy
-  rw [← hres _ _ (homOfLE hle)]
+  have hle : h ⁻¹ᵁ S.basicOpen s ≤ h ⁻¹ᵁ V' := fun y hy => hsV' hy
   have emor : h.app V' ≫ Z.presheaf.map (homOfLE hle).op =
-      S.presheaf.map (homOfLE hsV').op ≫
-        h.appLE (S.basicOpen s) W' (fun y hy => hy) := by
+      S.presheaf.map (homOfLE hsV').op ≫ h.appLE (S.basicOpen s) _ le_rfl := by
     rw [Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
-  have hcast : Z.presheaf.map (homOfLE hle).op ((h.app V').hom b) =
-      (h.appLE (S.basicOpen s) W' (fun y hy => hy))
-        (S.presheaf.map (homOfLE hsV').op b) :=
-    ConcreteCategory.congr_hom emor b
-  rw [hcast]
-  have := hV.isLocalization_basicOpen s
-  have key := DifferentialsAffine.addMonoidHom_eq_of_isLocalization
-    (A := Γ(S, V)) (S := Γ(S, S.basicOpen s)) (Submonoid.powers s)
-    (N := Γ(T, W')) (h.appLE (S.basicOpen s) W' (fun y hy => hy)).hom
-    (AddMonoidHom.mk' (fun y => E W' ((h.appLE (S.basicOpen s) W' (fun y hy => hy)) y))
-      (fun y y' => by rw [map_add, map_add]))
-    0
-    (fun y y' => by
-      change E W' ((h.appLE (S.basicOpen s) W' _) (y * y')) = _
-      rw [map_mul, hmul]
-      rfl)
-    (fun _ _ => by simp)
-    (fun a => by
-      change E W' ((h.appLE (S.basicOpen s) W' _)
-        (algebraMap Γ(S, V) Γ(S, S.basicOpen s) a)) = (0 : Γ(T, W'))
-      have halg : (h.appLE (S.basicOpen s) W' (fun y hy => hy))
-            (algebraMap Γ(S, V) Γ(S, S.basicOpen s) a) =
-          h.appLE V W' hleV a := by
-        rw [show algebraMap Γ(S, V) Γ(S, S.basicOpen s) a =
-            S.presheaf.map (homOfLE hsV).op a from rfl,
-          ← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
-      rw [halg, appLE_base_eq_zero h htop E hres hbase hleV a])
-  have hfin := DFunLike.congr_fun key (S.presheaf.map (homOfLE hsV').op b)
-  simpa using hfin
+  rw [← hres _ _ (homOfLE hle)]
+  exact (congrArg (E _) (ConcreteCategory.congr_hom emor b)).trans
+    ((d_appLE_basicOpen_eq_zero h hV htop E hmul hres hbase s _).trans (map_zero _).symm)
 
 end AffineBase
 
@@ -209,9 +129,9 @@ variable {Z X S : Scheme.{u}} (k : Z ⟶ X) (f : X ⟶ S) {T : Z.Modules}
 
 include hmul hres hzero
 
-/-- A Leibniz, restriction-compatible family of additive maps on `Z`, annihilating the
-sections pulled back from `S` along `k ≫ f`, read on the pushforward along `k` as a
-derivation of the structure sheaf of `X` along the comorphism of `f`. -/
+/-- Let `k : Z ⟶ X` and `f : X ⟶ S` be morphisms and `T` a module on `Z`. A compatible family of
+derivations on the sections of `𝒪_Z` with values in `T` that is zero on sections from `S` gives a
+derivation of `𝒪_X` over `S` with values in `k_* T`. -/
 noncomputable def pushforwardDerivation :
     PresheafOfModulesOfCommRing.Derivation ((Scheme.Modules.pushforward k).obj T).val f.c where
   d {W} := (E (k ⁻¹ᵁ W.unop)).comp (k.app W.unop).hom.toAddMonoidHom
@@ -249,7 +169,7 @@ section Affine
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
 
-/-- The spectrum of `Γ(X, U)` maps onto the affine open `U`, hence into `V`. -/
+/-- The morphism `Spec Γ(X, U) ⟶ X ⟶ S` has image in `V` if `U ⊆ f⁻¹(V)`. -/
 theorem fromSpec_comp_preimage_base (hUV : U ≤ f ⁻¹ᵁ V) :
     (hU.fromSpec ≫ f) ⁻¹ᵁ V = ⊤ := by
   rw [eq_top_iff]
@@ -257,19 +177,10 @@ theorem fromSpec_comp_preimage_base (hUV : U ≤ f ⁻¹ᵁ V) :
   have h1 : x ∈ hU.fromSpec ⁻¹ᵁ U := by rw [hU.fromSpec_preimage_self]; trivial
   exact hUV h1
 
-/-- **Stacks 01UO, relative global-sections form.** Let `f : X ⟶ S` be a morphism of schemes,
-let `V` be an affine open of `S` and let `U ≤ f ⁻¹ᵁ V` be an affine open of `X`, and let `T` be
-a sheaf of modules on `Spec Γ(X, U)`. A single additive Leibniz map
-`Γ(Spec Γ(X, U), ⊤) → Γ(T, ⊤)` annihilating the image of `Γ(S, V)` is the value on `⊤` of a
-relative derivation of `𝒪_X` over `f⁻¹ 𝒪_S` with values in the pushforward of `T` to `X`, and
-that relative derivation therefore factors the universal relative derivation of `f`, giving a
-morphism out of the sheaf of relative differentials.
-
-The two inputs that are not formal are both discharged here: the sections of `𝒪_S` on an
-arbitrary open are not restrictions of global ones, which is handled by
-`d_comorphism_eq_zero` using affineness of `V`; and the vanishing condition of a relative
-derivation is stated on the inverse image sheaf rather than on the comorphism, which is
-handled by `toStructuralDerivation`. -/
+/-- Let `V` be an affine open of `S`, `U ⊆ f⁻¹(V)` an affine open of `X` and `T` a module on `Spec
+Γ(X, U)`. A derivation on the global sections of `Spec Γ(X, U)` with values in `Γ(T, ⊤)` that is
+zero on `Γ(S, V)` extends to a compatible family of derivations, and these are given by a morphism
+from the sheaf of relative differentials of `f` to the direct image of `T` (compare Stacks 01UO). -/
 theorem exists_relativeDifferentials_hom_of_affine (hV : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V)
     {T : (Spec Γ(X, U)).Modules}
     (D : Γ(Spec Γ(X, U), ⊤) →+ Γ(T, ⊤))
@@ -303,11 +214,7 @@ theorem exists_relativeDifferentials_hom_of_affine (hV : IsAffineOpen V) (hUV : 
   have hbase : ∀ r : Γ(S, V),
       E₀ ⊤ le_top ((hU.fromSpec ≫ f).appLE V ⊤ (le_of_eq htop.symm) r) = 0 := by
     intro r
-    rw [show E₀ ⊤ le_top = D from hd3,
-      show (hU.fromSpec ≫ f).appLE V ⊤ (le_of_eq htop.symm) r =
-        hU.fromSpec.appLE U ⊤ (le_of_eq hU.fromSpec_preimage_self.symm)
-          (f.appLE V U hUV r) from
-        (ConcreteCategory.congr_hom hsplit r).symm]
+    rw [show E₀ ⊤ le_top = D from hd3, ← hsplit]
     exact hDbase r
   have hzero := d_comorphism_eq_zero (hU.fromSpec ≫ f) hV htop
     (fun W => E₀ W le_top) hmul hres hbase

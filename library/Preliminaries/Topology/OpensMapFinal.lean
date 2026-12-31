@@ -2,29 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/OpensMapFinal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Functor.Flat
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 
 /-!
-# Finality of the inverse-image functor on opens
-
-For a continuous map `f : X ⟶ Y` of topological spaces the inverse-image functor
-`TopologicalSpace.Opens.map f` between the lattices of opens is final: the opens of `Y` whose
-preimage contains a fixed open of `X` are closed under intersection, so each comma category is
-cofiltered and in particular connected.
-
-Mathlib has both halves of this — the instance `RepresentablyFlat (Opens.map f)` and the lemma
-`CategoryTheory.final_of_representablyFlat` — but states finality as a lemma rather than an
-instance, so a development that needs `(Opens.map f).Final` has to name it. This module names it
-once.
+# Preimages of open subsets form a final functor
 
 ## Main results
 
-* `DCAG.Topology.final_opensMap`: `(TopologicalSpace.Opens.map f).Final`.
+* `DCAG.Topology.final_opensMap`: the functor `V ↦ f⁻¹(V)` between the open subsets, for a
+  continuous map `f`, is final.
 -/
 
 @[expose] public section
@@ -35,9 +25,8 @@ universe u
 
 namespace DCAG.Topology
 
-/-- The inverse-image functor on opens of a continuous map is final: it is representably flat,
-the opens of the target whose preimage contains a fixed open of the source being closed under
-intersection. -/
+/-- The functor `V ↦ f⁻¹(V)` from the open subsets of `Y` to those of `X` is final, for a continuous
+map `f : X ⟶ Y`. -/
 theorem final_opensMap {X Y : TopCat.{u}} (f : X ⟶ Y) : (Opens.map f).Final :=
   final_of_representablyFlat _
 

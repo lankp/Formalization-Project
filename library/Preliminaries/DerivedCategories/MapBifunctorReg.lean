@@ -2,37 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/MapBifunctorReg.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Homology.BifunctorShift
 
 /-!
-# The total complex of a bifunctor, with regular kernel reducibility hints
+# The total complex of a bifunctor, unfolded later by the kernel
 
 Mathlib's `HomologicalComplex.HasMapBifunctor` and `HomologicalComplex.mapBifunctor` are
-`abbrev`s, so the kernel gives them `abbrev` reducibility hints. When it compares two
-applications of one constant, the kernel compares their arguments first only if that constant
-has a *regular* hint. Two applications of these `abbrev`s whose arguments are spelled
-differently are therefore unfolded on both sides. When the bifunctor is the tensor product of
-sheaves of modules, the kernel then evaluates the sheafification inside it.
-
-This file gives the four constants copies that are `@[reducible] def`s. The elaborator unfolds
-a reducible definition exactly as it unfolds an `abbrev`, so instance search, `simp` and `dsimp`
-see through the copies; the kernel sees regular hints. A copy only helps when it meets another
-copy: compared with Mathlib's `abbrev`, it is unfolded as before.
+abbreviations. The kernel unfolds two applications of an abbreviation before it compares the
+arguments, which is slow for tensor products of sheaves. The copies of this file are reducible
+definitions: the elaborator treats them like abbreviations, and the kernel compares their arguments
+first.
 
 ## Main definitions
 
-* `HomologicalComplex.HasMapBifunctorReg`, `HomologicalComplex.mapBifunctorReg` and
-  `HomologicalComplex.mapBifunctorMapReg`: copies of `HasMapBifunctor`, `mapBifunctor` and
-  `mapBifunctorMap`, the last one typed between copies.
-* `CategoryTheory.Functor.map₂HomologicalComplexReg`: `Functor.map₂HomologicalComplex`, with
-  objects `mapBifunctorReg` and morphisms `mapBifunctorMapReg`.
-* The `CommShift` instances of Mathlib's `Functor.map₂CochainComplex`, read at
-  `map₂HomologicalComplexReg`. The copy is a different constant, so instance search does not
-  find Mathlib's instances for it.
+* `HomologicalComplex.HasMapBifunctorReg`, `HomologicalComplex.mapBifunctorReg`,
+  `HomologicalComplex.mapBifunctorMapReg`: the copies of `HasMapBifunctor`, `mapBifunctor` and
+  `mapBifunctorMap`.
+* `CategoryTheory.Functor.map₂HomologicalComplexReg`: the copy of `Functor.map₂HomologicalComplex`,
+  with the shift structures of `Functor.map₂CochainComplex`.
 -/
 
 @[expose] public noncomputable section
@@ -49,17 +40,17 @@ variable {C₁ C₂ D I₁ I₂ J : Type*} [Category* C₁] [Category* C₂] [Ca
   (F : C₁ ⥤ C₂ ⥤ D) [F.PreservesZeroMorphisms] [∀ X₁, (F.obj X₁).PreservesZeroMorphisms]
   (c : ComplexShape J) [TotalComplexShape c₁ c₂ c]
 
-/-- `HasMapBifunctor`, with a regular kernel reducibility hint. -/
+/-- `HasMapBifunctor`, as a reducible definition. -/
 @[reducible] def HasMapBifunctorReg : Prop := HasMapBifunctor K₁ K₂ F c
 
 variable [HasMapBifunctorReg K₁ K₂ F c] [HasMapBifunctorReg L₁ L₂ F c] [DecidableEq J]
 
-/-- `mapBifunctor`, with a regular kernel reducibility hint. -/
+/-- `mapBifunctor`, as a reducible definition. -/
 @[reducible] def mapBifunctorReg : HomologicalComplex D c := mapBifunctor K₁ K₂ F c
 
 variable {K₁ K₂ L₁ L₂}
 
-/-- `mapBifunctorMap`, typed between the `mapBifunctorReg` copies. -/
+/-- `mapBifunctorMap`, as a reducible definition. -/
 @[reducible] def mapBifunctorMapReg : mapBifunctorReg K₁ K₂ F c ⟶ mapBifunctorReg L₁ L₂ F c :=
   mapBifunctorMap f₁ f₂ F c
 
@@ -75,7 +66,7 @@ variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
 
 open HomologicalComplex
 
-/-- `Functor.map₂HomologicalComplex`, with objects `mapBifunctorReg` and morphisms
+/-- `Functor.map₂HomologicalComplex`, with the objects `mapBifunctorReg` and the morphisms
 `mapBifunctorMapReg`. -/
 @[simps]
 def map₂HomologicalComplexReg
@@ -95,8 +86,6 @@ def map₂HomologicalComplexReg
 
 end CategoryTheory.Functor
 
-/-! ### Shifts -/
-
 namespace CategoryTheory.Functor
 
 variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
@@ -105,28 +94,28 @@ variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
   [∀ (K₁ : CochainComplex C₁ ℤ) (K₂ : CochainComplex C₂ ℤ),
     HomologicalComplex.HasMapBifunctorReg K₁ K₂ F (.up ℤ)]
 
-/-- Mathlib's shift on `F.map₂CochainComplex.obj K₁`, read at the copy. -/
+/-- Mathlib's shift on `F.map₂CochainComplex.obj K₁`, for the copy. -/
 instance map₂HomologicalComplexReg_obj_commShift (K₁ : CochainComplex C₁ ℤ) :
     ((F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).obj K₁).CommShift ℤ :=
   inferInstanceAs ((F.map₂CochainComplex.obj K₁).CommShift ℤ)
 
-/-- Mathlib's shift compatibility of `F.map₂CochainComplex.map f`, read at the copy. -/
+/-- Mathlib's shift compatibility of `F.map₂CochainComplex.map f`, for the copy. -/
 instance map₂HomologicalComplexReg_map_commShift {K₁ L₁ : CochainComplex C₁ ℤ} (f : K₁ ⟶ L₁) :
     NatTrans.CommShift ((F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).map f) ℤ :=
   inferInstanceAs (NatTrans.CommShift (F.map₂CochainComplex.map f) ℤ)
 
-/-- Mathlib's shift on `F.map₂CochainComplex.flip.obj K₂`, read at the copy. -/
+/-- Mathlib's shift on `F.map₂CochainComplex.flip.obj K₂`, for the copy. -/
 instance map₂HomologicalComplexReg_flip_obj_commShift (K₂ : CochainComplex C₂ ℤ) :
     ((F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).flip.obj K₂).CommShift ℤ :=
   inferInstanceAs ((F.map₂CochainComplex.flip.obj K₂).CommShift ℤ)
 
-/-- Mathlib's shift compatibility of `F.map₂CochainComplex.flip.map g`, read at the copy. -/
+/-- Mathlib's shift compatibility of `F.map₂CochainComplex.flip.map g`, for the copy. -/
 instance map₂HomologicalComplexReg_flip_map_commShift {K₂ L₂ : CochainComplex C₂ ℤ}
     (g : K₂ ⟶ L₂) :
     NatTrans.CommShift ((F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).flip.map g) ℤ :=
   inferInstanceAs (NatTrans.CommShift (F.map₂CochainComplex.flip.map g) ℤ)
 
-/-- Mathlib's `CommShift₂Int` structure on `F.map₂CochainComplex`, read at the copy. -/
+/-- Mathlib's `CommShift₂Int` structure on `F.map₂CochainComplex`, for the copy. -/
 instance map₂HomologicalComplexReg_commShift₂Int :
     (F.map₂HomologicalComplexReg (.up ℤ) (.up ℤ) (.up ℤ)).CommShift₂Int :=
   inferInstanceAs F.map₂CochainComplex.CommShift₂Int

@@ -2,52 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/SeparatedFiniteTypeCategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.CategoryTheory.MorphismProperty.Comma
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Schemes separated and of finite type over a base
 
-The schemes `X` over a scheme `S` whose structure morphism is separated and of finite type
-form a category, with all morphisms of schemes over `S` between them. This is the category
-written `FTS_S` in [Stacks, Tag 0F42], the setting in which the upper shriek functors are
-constructed. There the base is assumed Noetherian; the category itself does not need that
-hypothesis, so it is not imposed here and its users carry it as `[IsNoetherian S]`.
+The schemes over `S` whose structure morphism is separated and of finite type form the category
+`FTS S` of [Stacks, Tag 0F42].  The source assumes `S` Noetherian; this is assumed where it is
+used.
 
 ## Main definitions
 
-* `AlgebraicGeometry.isSeparatedFiniteType` is the property of a morphism of schemes of
-  being separated and of finite type.
-* `AlgebraicGeometry.FTS` is the category of schemes separated and of finite type over a
-  base, with morphisms over that base.
-
-## Implementation notes
-
-Following the convention of `AlgebraicGeometry.LocallyOfFiniteType`, a morphism of finite
-type is the two conditions `LocallyOfFiniteType` and `QuasiCompact` rather than a bundled
-predicate, so `isSeparatedFiniteType` is the infimum of three Mathlib properties. It is an
-`abbrev` so that the infimum unfolds reducibly, which is what lets the projections
-`FTS.isSeparated_hom`, `FTS.locallyOfFiniteType_hom` and `FTS.quasiCompact_hom` and the
-constructor `FTS.mk` be given by the anonymous-constructor terms below.
-
-Note that typeclass synthesis does *not* see Mathlib's closure instances for an infimum
-(`MorphismProperty.IsStableUnderComposition.inf` and friends) through this infimum: a goal
-such as `isSeparatedFiniteType.IsMultiplicative` fails to synthesize even though each of
-the three components has the instance. None of the material here needs those closure
-properties -- the category structure on `FTS S` comes from `⊤` on the morphisms, not from
-closure of the object property -- so they are not established; a consumer that needs one
-must supply it.
-
-`FTS S` is `CategoryTheory.MorphismProperty.Over` for that property with `⊤` on morphisms:
-Mathlib's subcategory of `Over S` whose objects satisfy a property of the structure
-morphism and whose morphisms satisfy a property of the underlying map, and `⊤` there is the
-source's "morphisms of schemes over `S`" with no further condition.
+* `AlgebraicGeometry.isSeparatedFiniteType`: morphisms that are separated and of finite type.
+* `AlgebraicGeometry.FTS`: the category.
 
 ## References
 
@@ -62,15 +35,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is separated and of finite type when it is separated, locally of
-finite type and quasi-compact. -/
+/-- The morphisms of schemes that are separated and of finite type. -/
 @[stacks 0F42 "the condition on the objects", sga "4 Vbis 5.3.1", sga "4 XVII 7.0.1"]
 abbrev isSeparatedFiniteType : MorphismProperty Scheme.{u} :=
   @IsSeparated ⊓ @LocallyOfFiniteType ⊓ @QuasiCompact
 
-/-- The category of schemes separated and of finite type over `S`: its objects are the
-schemes over `S` whose structure morphism is separated and of finite type, and its
-morphisms are the morphisms of schemes over `S` between them. -/
+/-- The category of schemes separated and of finite type over `S`, with all morphisms over `S`. -/
 @[stacks 0F42 "the category", sga "4 Vbis 5.3.1"]
 abbrev FTS (S : Scheme.{u}) : Type (u + 1) :=
   isSeparatedFiniteType.Over ⊤ S
@@ -88,7 +58,7 @@ instance locallyOfFiniteType_hom (X : FTS S) : LocallyOfFiniteType X.hom := X.pr
 /-- The structure morphism of an object of `FTS S` is quasi-compact. -/
 instance quasiCompact_hom (X : FTS S) : QuasiCompact X.hom := X.prop.2
 
-/-- An object of `FTS S` is a scheme over `S` separated and of finite type over it. -/
+/-- A scheme separated and of finite type over `S`, as an object of `FTS S`. -/
 @[sga "4 Vbis 5.3.1"]
 abbrev mk {X : Scheme.{u}} (f : X ⟶ S) [IsSeparated f] [LocallyOfFiniteType f]
     [QuasiCompact f] : FTS S :=

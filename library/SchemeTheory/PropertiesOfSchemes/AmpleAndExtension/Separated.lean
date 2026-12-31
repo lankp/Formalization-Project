@@ -2,57 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/AmpleAndExtension/Separated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.AlgebraicGeometry.ValuativeCriterion
-public import Mathlib.Topology.Sets.OpenCover
 public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Separated
-public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Basic
-public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
-public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
-public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.TensorPower
 
 /-!
 # Separatedness from affine nonvanishing opens
 
-Let `L` be an invertible sheaf of modules on a scheme `X` and assume that every point of `X`
-lies in the nonvanishing open of a global section of some positive tensor power of `L`, and that
-this nonvanishing open is affine. Then `X` is separated. In particular a scheme carrying an
-ample invertible sheaf is separated.
+Let `L` be an invertible module on a scheme `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.isSeparated_of_exists_affine_nonvanishingOpen`: the separatedness criterion.
-* `AlgebraicGeometry.Scheme.Modules.IsAmple.isSeparated`: a scheme with an ample invertible
-  sheaf is separated.
-* `AlgebraicGeometry.quasiSeparatedSpace_of_exists_affine_nonvanishingOpen`: the
-  quasi-separatedness half of the criterion.
-
-## Implementation notes
-
-Quasi-separatedness comes from the cover by the affine nonvanishing opens together with Tag
-01PV, `AlgebraicGeometry.Scheme.Modules.isAffineOpen_inf_nonvanishingOpen`, which makes every
-pairwise intersection affine, hence compact.
-
-Separatedness itself is the uniqueness half of the valuative criterion. Given a valuation ring
-`R` with fraction field `K` and two morphisms `f, g : Spec R ⟶ X` agreeing on `Spec K`, the
-closed point of `Spec R` lands in an affine nonvanishing open for `f` and in one for `g`; after
-replacing the two exponents by their product — which does not change the nonvanishing opens, by
-`AlgebraicGeometry.exists_sections_tensorPower_nonvanishingOpen_eq` — the two sections live in
-the same tensor power, and the ratio of two sections of an invertible sheaf on the nonvanishing
-open of either is a function whose basic open is where the other is nonvanishing. That ratio is
-a unit after pulling back along `g`, because it is one after pulling back further to `Spec K` and
-`Spec K ⟶ Spec R` is injective on global sections. So the image of `g` also lies in the
-nonvanishing open of the first section, and two morphisms into an affine open which agree on a
-dominant subscheme agree.
-
-The ratio of two sections is extracted from
-`DCAG.SheafOfModules.bijective_smul_eval_of_le_nonvanishingOpen`: on an open inside the
-nonvanishing open of `s`, multiplication by `s` is a bijection from functions to sections.
+* `AlgebraicGeometry.isSeparated_of_exists_affine_nonvanishingOpen`: if every point lies in the
+  nonvanishing open of a section of a positive power of `L`, and this open is affine, then `X` is
+  separated.
+* `AlgebraicGeometry.Scheme.Modules.IsAmple.isSeparated`: a scheme with an ample invertible module
+  is separated.
 
 ## References
 
@@ -84,8 +53,7 @@ noncomputable local instance (X : Scheme.{u}) :
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 
-/-- The stalk of a sheaf of modules on a scheme, as a module over the stalk of the structure
-sheaf, in the spelling typeclass search needs for the sheaves of modules of a scheme. -/
+/-- The stalk of a module on a scheme, as a module over the stalk of the structure sheaf. -/
 noncomputable local instance stalkModuleOfSchemeModules' {X : Scheme.{u}} (F : X.Modules)
     (x : X) : Module (ringStalk X.toRingedSpace x) (grpStalk X.toRingedSpace F.val x) :=
   stalkModule X.toRingedSpace F.val x
@@ -96,11 +64,9 @@ variable {X : Scheme.{u}} (L : X.Modules)
   [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L]
 
-/-! ### The germ of a global section -/
-
 omit [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
   (structureSheafRing X.toRingedSpace).property L] in
-/-- The germ of a global section at a point can be computed over any neighbourhood. -/
+/-- The germ of a global section at a point can be computed on any neighbourhood. -/
 private theorem grpGerm_eval_eq (s : L.sections) (U : X.Opens) (x : X) (hx : x ∈ U) :
     grpGerm X.toRingedSpace L.val x U hx (s.eval (op U)) =
       grpGerm X.toRingedSpace L.val x ⊤ (Opens.mem_top x) (s.eval (op ⊤)) := by
@@ -112,9 +78,7 @@ private theorem grpGerm_eval_eq (s : L.sections) (U : X.Opens) (x : X) (hx : x �
     _ = grpGerm X.toRingedSpace L.val x ⊤ (Opens.mem_top x) (s.eval (op ⊤)) :=
         TopCat.Presheaf.germ_res_apply L.val.presheaf (homOfLE (le_top : U ≤ ⊤)) x hx _
 
-/-! ### Ratios of global sections -/
-
-/-- On the nonvanishing open of `s`, every other global section is a function times `s`. -/
+/-- On the nonvanishing open of `s`, every global section is a function times `s`. -/
 private theorem exists_section_ratio (s t : L.sections) :
     ∃ r : Γ(X, nonvanishingOpen (X := X.toRingedSpace) L s),
       ∀ (W : X.Opens) (hW : W ≤ nonvanishingOpen (X := X.toRingedSpace) L s),
@@ -123,15 +87,15 @@ private theorem exists_section_ratio (s t : L.sections) :
   set U := nonvanishingOpen (X := X.toRingedSpace) L s with hUdef
   obtain ⟨r, hr⟩ := (bijective_smul_eval_of_le_nonvanishingOpen (X := X.toRingedSpace) L s
     U le_rfl).surjective (t.eval (op U))
-  refine ⟨r, fun W hW => ?_⟩
+  refine ⟨r, fun W hW ↦ ?_⟩
   have hrU : r • (show Γ(L, U) from s.eval (op U)) = (show Γ(L, U) from t.eval (op U)) := hr
   have hsec (u : L.sections) : L.presheaf.map (homOfLE hW).op (show Γ(L, U) from u.eval (op U)) =
       (show Γ(L, W) from u.eval (op W)) := PresheafOfModules.sections_property u (homOfLE hW).op
   rw [← hsec s, ← hsec t, ← hrU]
   exact (Scheme.Modules.map_smul (M := L) (homOfLE hW) r _).symm
 
-/-- If `t` is `r` times `s` on an open inside the nonvanishing open of `s`, then `t` is
-nonvanishing exactly on the basic open of `r`. -/
+/-- If `t = r • s` on an open inside the nonvanishing open of `s`, then `t` does not vanish on the
+basic open of `r`. -/
 private theorem basicOpen_le_nonvanishingOpen_of_smul_eq (s t : L.sections) (U : X.Opens)
     (hU : U ≤ nonvanishingOpen (X := X.toRingedSpace) L s) (r : Γ(X, U))
     (hr : r • (show Γ(L, U) from s.eval (op U)) = (show Γ(L, U) from t.eval (op U))) :
@@ -156,88 +120,82 @@ private theorem basicOpen_le_nonvanishingOpen_of_smul_eq (s t : L.sections) (U :
       (grpStalk X.toRingedSpace L.val x))).smul_mem (↑u⁻¹ : ringStalk X.toRingedSpace x) hm
   simpa only [smul_smul, Units.inv_mul, one_smul] using hm'
 
-/-! ### Comparing the images of two morphisms -/
-
-/-- A morphism out of the spectrum of a local ring lands inside any open containing the image of
-the closed point. -/
+/-- A morphism from the spectrum of a local ring has its image in every open that contains the image
+of the closed point. -/
 private theorem forall_mem_of_closedPoint_mem (A : Type u) [CommRing A] [IsLocalRing A]
     (f : Spec (.of A) ⟶ X) (U : X.Opens) (hx : f (IsLocalRing.closedPoint A) ∈ U) :
-    ∀ x : Spec (.of A), f x ∈ U := fun x =>
+    ∀ x : Spec (.of A), f x ∈ U := fun x ↦
   show x ∈ f ⁻¹ᵁ U by rw [Scheme.preimage_eq_top_of_closedPoint_mem f hx]; trivial
 
-/-- If `f` and `g` agree after composing with a morphism injective on global sections, and the
-image of `f` lies in the nonvanishing open of `s` while the image of `g` lies in that of `t`,
-then the image of `g` lies in the nonvanishing open of `s` as well.
+/-- On the intersection of the nonvanishing opens of `s` and `t`, the function `a` with `t = a • s`
+is inverse to the function `b` with `s = b • t`. -/
+private theorem exists_section_ratio_mul_eq_one (s t : L.sections) :
+    ∃ (a : Γ(X, nonvanishingOpen (X := X.toRingedSpace) L s))
+      (b : Γ(X, nonvanishingOpen (X := X.toRingedSpace) L t)),
+      X.basicOpen b ≤ nonvanishingOpen (X := X.toRingedSpace) L s ∧
+      X.presheaf.map (homOfLE inf_le_right : nonvanishingOpen (X := X.toRingedSpace) L s ⊓
+          nonvanishingOpen (X := X.toRingedSpace) L t ⟶ _).op b *
+        X.presheaf.map (homOfLE inf_le_left).op a = 1 := by
+  obtain ⟨a, ha⟩ := exists_section_ratio L s t
+  obtain ⟨b, hb⟩ := exists_section_ratio L t s
+  refine ⟨a, b, basicOpen_le_nonvanishingOpen_of_smul_eq L t s _ le_rfl b ?_, ?_⟩
+  · have h := hb _ le_rfl
+    rwa [show (homOfLE (le_refl (nonvanishingOpen (X := X.toRingedSpace) L t))).op =
+      𝟙 (op _) from Subsingleton.elim _ _, X.presheaf.map_id] at h
+  · refine (bijective_smul_eval_of_le_nonvanishingOpen (X := X.toRingedSpace) L s _
+      inf_le_left).injective ?_
+    exact (mul_smul _ _ _).trans ((congrArg (_ • ·) (ha _ inf_le_left)).trans
+      ((hb _ inf_le_right).trans (one_smul _ _).symm))
 
-The ratio of `t` and `s` is a unit after pulling back along `g`, because its inverse is the
-ratio of `s` and `t`, and that identity can be checked after the further composition. -/
+omit [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+  (structureSheafRing X.toRingedSpace).property L] in
+/-- Pullback of functions along `h : Y ⟶ X` and then along `k : Z ⟶ Y` is pullback along the
+composite, for functions on an open `W` that contains the image of `h`. -/
+private theorem appTop_appLE_apply {Y Z : Scheme.{u}} (k : Z ⟶ Y) (h : Y ⟶ X) {e : Z ⟶ X}
+    (he : k ≫ h = e) {W W' : X.Opens} (hW : ⊤ ≤ h ⁻¹ᵁ W) (hle : W' ≤ W) (hW' : ⊤ ≤ e ⁻¹ᵁ W')
+    (c : Γ(X, W)) :
+    k.appTop (h.appLE W ⊤ hW c) = e.appLE W' ⊤ hW' (X.presheaf.map (homOfLE hle).op c) := by
+  subst he
+  have hk : k.appLE ⊤ ⊤ (by simp) = k.appTop :=
+    (congrArg (k.appTop ≫ ·) (Z.presheaf.map_id (op ⊤))).trans (Category.comp_id _)
+  have H := Scheme.Hom.appLE_comp_appLE k h W ⊤ ⊤ hW (by simp)
+  rw [hk] at H
+  exact (congrArg (fun e ↦ e c) H).trans
+    (congrArg (fun e ↦ e c) ((k ≫ h).map_appLE hW' (homOfLE hle).op)).symm
+
+/-- Let `f` and `g` agree after composition with a morphism that is injective on global sections. If
+the image of `f` lies in the nonvanishing open of `s` and that of `g` in that of `t`, then the image
+of `g` lies in the nonvanishing open of `s`. -/
 private theorem forall_mem_nonvanishingOpen_of_appTop_injective {Y Z : Scheme.{u}} (k : Z ⟶ Y)
     (hk : Function.Injective k.appTop) (f g : Y ⟶ X) (hfg : k ≫ f = k ≫ g) (s t : L.sections)
     (hf : ∀ y, f y ∈ nonvanishingOpen (X := X.toRingedSpace) L s)
     (hg : ∀ y, g y ∈ nonvanishingOpen (X := X.toRingedSpace) L t) :
     ∀ y, g y ∈ nonvanishingOpen (X := X.toRingedSpace) L s := by
-  set U := nonvanishingOpen (X := X.toRingedSpace) L s with hUdef
-  set V := nonvanishingOpen (X := X.toRingedSpace) L t with hVdef
-  obtain ⟨a, ha⟩ := exists_section_ratio L s t
-  obtain ⟨b, hb⟩ := exists_section_ratio L t s
-  let aW := X.presheaf.map (homOfLE (inf_le_left : U ⊓ V ≤ U)).op a
-  let bW := X.presheaf.map (homOfLE (inf_le_right : U ⊓ V ≤ V)).op b
-  have hab : bW * aW = 1 := by
-    refine (bijective_smul_eval_of_le_nonvanishingOpen (X := X.toRingedSpace) L s (U ⊓ V)
-      inf_le_left).injective ?_
-    change (bW * aW) • (show Γ(L, U ⊓ V) from s.eval (op (U ⊓ V))) =
-      (1 : Γ(X, U ⊓ V)) • (show Γ(L, U ⊓ V) from s.eval (op (U ⊓ V)))
-    calc (bW * aW) • (show Γ(L, U ⊓ V) from s.eval (op (U ⊓ V)))
-        = bW • (aW • (show Γ(L, U ⊓ V) from s.eval (op (U ⊓ V)))) := mul_smul _ _ _
-      _ = bW • (show Γ(L, U ⊓ V) from t.eval (op (U ⊓ V))) :=
-          congrArg (bW • ·) (ha (U ⊓ V) inf_le_left)
-      _ = (show Γ(L, U ⊓ V) from s.eval (op (U ⊓ V))) := hb (U ⊓ V) inf_le_right
-      _ = (1 : Γ(X, U ⊓ V)) • (show Γ(L, U ⊓ V) from s.eval (op (U ⊓ V))) :=
-          (one_smul _ _).symm
-  have hfU : (⊤ : Y.Opens) ≤ f ⁻¹ᵁ U := fun y _ => hf y
-  have hgV : (⊤ : Y.Opens) ≤ g ⁻¹ᵁ V := fun y _ => hg y
-  have hkU : (⊤ : Z.Opens) ≤ (k ≫ f) ⁻¹ᵁ U := fun z _ => hf (k z)
-  have hkV : (⊤ : Z.Opens) ≤ (k ≫ f) ⁻¹ᵁ V := by
-    intro z _
-    change (k ≫ f) z ∈ V
-    rw [hfg]
-    exact hg (k z)
-  have hkW : (⊤ : Z.Opens) ≤ (k ≫ f) ⁻¹ᵁ (U ⊓ V) := fun z hz => ⟨hkU hz, hkV hz⟩
-  have hktop : k.appLE ⊤ ⊤ (by simp) = k.appTop :=
-    (congrArg (k.appTop ≫ ·) (Z.presheaf.map_id (op ⊤))).trans (Category.comp_id _)
-  have key : ∀ (h : Y ⟶ X) (e : Z ⟶ X), k ≫ h = e → ∀ (W : X.Opens) (hW : ⊤ ≤ h ⁻¹ᵁ W)
-      (hle : U ⊓ V ≤ W) (hkW : ⊤ ≤ e ⁻¹ᵁ (U ⊓ V)) (c : Γ(X, W)),
-      k.appTop (h.appLE W ⊤ hW c) = e.appLE (U ⊓ V) ⊤ hkW (X.presheaf.map (homOfLE hle).op c) := by
-    rintro h _ rfl W hW hle hkW c
-    have H := Scheme.Hom.appLE_comp_appLE k h W ⊤ ⊤ hW (by simp)
-    rw [hktop] at H
-    exact (congrArg (fun e => e c) H).trans
-      (congrArg (fun e => e c) ((k ≫ h).map_appLE hkW (homOfLE hle).op)).symm
-  have hbaY : g.appLE V ⊤ hgV b * f.appLE U ⊤ hfU a = 1 := by
+  obtain ⟨a, b, hbs, hab⟩ := exists_section_ratio_mul_eq_one L s t
+  have hfU : ⊤ ≤ f ⁻¹ᵁ nonvanishingOpen (X := X.toRingedSpace) L s := fun y _ ↦ hf y
+  have hgV : ⊤ ≤ g ⁻¹ᵁ nonvanishingOpen (X := X.toRingedSpace) L t := fun y _ ↦ hg y
+  have hkW : ⊤ ≤ (k ≫ f) ⁻¹ᵁ (nonvanishingOpen (X := X.toRingedSpace) L s ⊓
+      nonvanishingOpen (X := X.toRingedSpace) L t) := fun z _ ↦
+    ⟨hf (k z), show (k ≫ f) z ∈ _ by rw [hfg]; exact hg (k z)⟩
+  have hba : g.appLE _ ⊤ hgV b * f.appLE _ ⊤ hfU a = 1 := by
     refine hk ?_
-    rw [map_mul, map_one, key g _ hfg.symm V hgV inf_le_right hkW,
-      key f _ rfl U hfU inf_le_left hkW, ← map_mul, hab, map_one]
+    rw [map_mul, map_one, appTop_appLE_apply k g hfg.symm hgV inf_le_right hkW,
+      appTop_appLE_apply k f rfl hfU inf_le_left hkW, ← map_mul, hab, map_one]
   have hbasic : g ⁻¹ᵁ X.basicOpen b = ⊤ := by
-    have H := Scheme.basicOpen_appLE g ⊤ V hgV b
-    rw [Y.basicOpen_of_isUnit (isUnit_iff_exists_inv.mpr ⟨_, hbaY⟩), top_inf_eq] at H
+    have H := Scheme.basicOpen_appLE g ⊤ _ hgV b
+    rw [Y.basicOpen_of_isUnit (isUnit_iff_exists_inv.mpr ⟨_, hba⟩), top_inf_eq] at H
     exact H.symm
-  have hbs := basicOpen_le_nonvanishingOpen_of_smul_eq L t s V le_rfl b (by
-    have H := hb V le_rfl
-    rwa [show (homOfLE (le_refl V)).op = 𝟙 (op V) from Subsingleton.elim _ _,
-      X.presheaf.map_id] at H)
-  exact fun y => hbs (show y ∈ g ⁻¹ᵁ X.basicOpen b by rw [hbasic]; trivial)
+  exact fun y ↦ hbs (show y ∈ g ⁻¹ᵁ X.basicOpen b by rw [hbasic]; trivial)
 
-/-! ### The fraction field of a valuation ring -/
-
-/-- Two morphisms from the spectrum of a domain into an affine open which agree after passing to
-the fraction field are equal. -/
+/-- Two morphisms from the spectrum of a domain to an affine open are equal if they agree on the
+spectrum of the fraction field. -/
 private theorem eq_of_specMap_algebraMap_comp_eq (A K : Type u) [CommRing A] [IsDomain A]
     [Field K] [Algebra A K] [IsFractionRing A K] (U : X.Opens) (hU : IsAffineOpen U)
     (f g : Spec (.of A) ⟶ X) (hf : ∀ x : Spec (.of A), f x ∈ U) (hg : ∀ x : Spec (.of A), g x ∈ U)
     (hfg : Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ f =
       Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ g) : f = g := by
   have hr : ∀ h : Spec (.of A) ⟶ X, (∀ x, h x ∈ U) → Set.range h.base ⊆ Set.range U.ι.base :=
-    fun h hh => by simpa [Set.range_subset_iff, Scheme.Opens.range_ι] using hh
+    fun h hh ↦ by simpa [Set.range_subset_iff, Scheme.Opens.range_ι] using hh
   have hfr := hr f hf
   have hgr := hr g hg
   have : IsDominant (Spec.map (CommRingCat.ofHom (algebraMap A K))) :=
@@ -257,61 +215,79 @@ end Ratios
 section Criterion
 
 variable {X : Scheme.{u}} (L : X.Modules)
-  [SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+  [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L]
 
-/-! ### The criterion -/
-
-/-- **A scheme covered by affine nonvanishing opens of sections of positive tensor powers of an
-invertible sheaf is quasi-separated.** -/
+/-- A scheme is quasi-separated if every point lies in an affine nonvanishing open of a section of a
+positive power of an invertible module. -/
 theorem quasiSeparatedSpace_of_exists_affine_nonvanishingOpen
     (h : ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧
-      ∃ s : (Invertible.tensorPower X.toRingedSpace.presheaf
+      ∃ s : (TensorPower.tensorPower X.toRingedSpace.presheaf
         (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         x ∈ nonvanishingOpen (X := X.toRingedSpace)
-            (Invertible.tensorPower X.toRingedSpace.presheaf
+            (TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s ∧
           IsAffineOpen (nonvanishingOpen (X := X.toRingedSpace)
-            (Invertible.tensorPower X.toRingedSpace.presheaf
+            (TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s)) :
     QuasiSeparatedSpace X := by
-  let I := {p : Σ n : ℕ, (Invertible.tensorPower X.toRingedSpace.presheaf
+  let I := {p : Σ n : ℕ, (TensorPower.tensorPower X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections //
       1 ≤ p.1 ∧ IsAffineOpen (nonvanishingOpen (X := X.toRingedSpace)
-        (Invertible.tensorPower X.toRingedSpace.presheaf
+        (TensorPower.tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (p.1 : ℤ)) p.2)}
-  let U : I → X.Opens := fun j => nonvanishingOpen (X := X.toRingedSpace)
-    (Invertible.tensorPower X.toRingedSpace.presheaf
+  let U : I → X.Opens := fun j ↦ nonvanishingOpen (X := X.toRingedSpace)
+    (TensorPower.tensorPower X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property L (j.1.1 : ℤ)) j.1.2
   have hcov : IsOpenCover U := by
     refine IsOpenCover.mk ?_
     ext x
-    refine ⟨fun _ => trivial, fun _ => ?_⟩
+    refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
     obtain ⟨n, hn, s, hxs, haff⟩ := h x
     exact Opens.mem_iSup.mpr ⟨⟨⟨n, s⟩, hn, haff⟩, hxs⟩
-  refine Scheme.quasiSeparatedSpace_of_isOpenCover U hcov (fun j => j.2.2) fun j j' => ?_
+  refine Scheme.quasiSeparatedSpace_of_isOpenCover U hcov (fun j ↦ j.2.2) fun j j' ↦ ?_
   have hjj' : IsAffineOpen (U j ⊓ U j') := by
     rw [inf_comm]
     exact Scheme.Modules.isAffineOpen_inf_nonvanishingOpen _ j.1.2 (U j') j'.2.2
   exact hjj'.isCompact
 
-/-- A scheme is separated as soon as every point lies in an affine nonvanishing open of a global
-section of some positive tensor power of an invertible sheaf. -/
+/-- For sections `s` and `t` of positive powers of an invertible module there are sections of one
+positive power with the same nonvanishing opens. -/
+private theorem exists_sections_same_degree (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
+    (s : (TensorPower.tensorPower X.toRingedSpace.presheaf
+      (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections)
+    (t : (TensorPower.tensorPower X.toRingedSpace.presheaf
+      (structureSheafRing X.toRingedSpace).property L (m : ℤ)).sections) :
+    ∃ s' t' : (TensorPower.tensorPower X.toRingedSpace.presheaf
+      (structureSheafRing X.toRingedSpace).property L ((n * m : ℕ) : ℤ)).sections,
+      nonvanishingOpen (X := X.toRingedSpace) _ s' = nonvanishingOpen (X := X.toRingedSpace) _ s ∧
+      nonvanishingOpen (X := X.toRingedSpace) _ t' =
+        nonvanishingOpen (X := X.toRingedSpace) _ t := by
+  obtain ⟨s', hs'⟩ := exists_section_power_nonvanishingOpen_eq L n s m hm
+  obtain ⟨t', ht'⟩ := exists_section_power_nonvanishingOpen_eq L m t n hn
+  let e := TensorPower.tensorPowerReindex X.toRingedSpace.presheaf
+    (structureSheafRing X.toRingedSpace).property L
+    (show ((m * n : ℕ) : ℤ) = ((n * m : ℕ) : ℤ) by rw [Nat.mul_comm])
+  exact ⟨s', _root_.SheafOfModules.sectionsMap e.hom t', hs',
+    (Opens.ext (nonvanishingLocus_sectionsMap X.toRingedSpace e t')).trans ht'⟩
+
+/-- A scheme is separated if every point lies in an affine nonvanishing open of a section of a
+positive power of an invertible module. -/
 @[stacks 01PY]
 theorem isSeparated_of_exists_affine_nonvanishingOpen
     (h : ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧
-      ∃ s : (Invertible.tensorPower X.toRingedSpace.presheaf
+      ∃ s : (TensorPower.tensorPower X.toRingedSpace.presheaf
         (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         x ∈ nonvanishingOpen (X := X.toRingedSpace)
-            (Invertible.tensorPower X.toRingedSpace.presheaf
+            (TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s ∧
           IsAffineOpen (nonvanishingOpen (X := X.toRingedSpace)
-            (Invertible.tensorPower X.toRingedSpace.presheaf
+            (TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s)) :
     Scheme.IsSeparated X := by
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_exists_affine_nonvanishingOpen L h
   refine Scheme.IsSeparated.mk ?_
-  refine IsSeparated.of_valuativeCriterion _ fun S => ?_
+  refine IsSeparated.of_valuativeCriterion _ fun S ↦ ?_
   constructor
   rintro ⟨f, hf₁, _⟩ ⟨g, hg₁, _⟩
   ext : 1
@@ -319,31 +295,19 @@ theorem isSeparated_of_exists_affine_nonvanishingOpen
       Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)) ≫ g := hf₁.trans hg₁.symm
   obtain ⟨n, hn, s, hfs, hUs⟩ := h (f (IsLocalRing.closedPoint S.R))
   obtain ⟨m, hm, t, hgt, _⟩ := h (g (IsLocalRing.closedPoint S.R))
-  obtain ⟨s', hs'⟩ := exists_sections_tensorPower_nonvanishingOpen_eq X L n s m hm
-  obtain ⟨t', ht'⟩ := exists_sections_tensorPower_nonvanishingOpen_eq X L m t n hn
-  let P := Invertible.tensorPower X.toRingedSpace.presheaf
-    (structureSheafRing X.toRingedSpace).property L ((n * m : ℕ) : ℤ)
-  let e : Invertible.tensorPower X.toRingedSpace.presheaf
-      (structureSheafRing X.toRingedSpace).property L ((m * n : ℕ) : ℤ) ≅ P :=
-    Invertible.tensorPowerReindex X.toRingedSpace.presheaf
-      (structureSheafRing X.toRingedSpace).property L (by rw [Nat.mul_comm])
-  let t'' : P.sections := _root_.SheafOfModules.sectionsMap e.hom t'
-  have ht'' : nonvanishingOpen (X := X.toRingedSpace) P t'' =
-      nonvanishingOpen (X := X.toRingedSpace) _ t :=
-    (Opens.ext (nonvanishingLocus_sectionsMap X.toRingedSpace e t')).trans ht'
-  have hf : ∀ y, f y ∈ nonvanishingOpen (X := X.toRingedSpace) P s' := by
+  obtain ⟨s', t', hs', ht'⟩ := exists_sections_same_degree L n m hn hm s t
+  have hf : ∀ y, f y ∈ nonvanishingOpen (X := X.toRingedSpace) _ s' := by
     rw [hs']
     exact forall_mem_of_closedPoint_mem S.R f _ hfs
-  have hg : ∀ y, g y ∈ nonvanishingOpen (X := X.toRingedSpace) P t'' := by
-    rw [ht'']
+  have hg : ∀ y, g y ∈ nonvanishingOpen (X := X.toRingedSpace) _ t' := by
+    rw [ht']
     exact forall_mem_of_closedPoint_mem S.R g _ hgt
-  have hg' := forall_mem_nonvanishingOpen_of_appTop_injective P
+  have hg' := forall_mem_nonvanishingOpen_of_appTop_injective _
     (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K)))
-    (AlgebraicGeometry.Scheme.Modules.fraction_appTop_injective S.R S.K) f g hfg s' t'' hf hg
-  exact eq_of_specMap_algebraMap_comp_eq S.R S.K
-    (nonvanishingOpen (X := X.toRingedSpace) P s') (by rw [hs']; exact hUs) f g hf hg' hfg
+    (AlgebraicGeometry.Scheme.Modules.fraction_appTop_injective S.R S.K) f g hfg s' t' hf hg
+  exact eq_of_specMap_algebraMap_comp_eq S.R S.K _ (hs' ▸ hUs) f g hf hg' hfg
 
-/-- **A scheme carrying an ample invertible sheaf is separated.** -/
+/-- A scheme with an ample invertible module is separated. -/
 @[stacks 09MP]
 theorem Scheme.Modules.IsAmple.isSeparated (hL : Scheme.Modules.IsAmple X L) :
     Scheme.IsSeparated X :=
@@ -352,5 +316,3 @@ theorem Scheme.Modules.IsAmple.isSeparated (hL : Scheme.Modules.IsAmple X L) :
 end Criterion
 
 end AlgebraicGeometry
-
-end

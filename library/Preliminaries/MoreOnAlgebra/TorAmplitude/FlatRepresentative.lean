@@ -2,100 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/FlatRepresentative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
-public import Mathlib.Algebra.Homology.HomotopyCategory.MappingCone
-public import Mathlib.LinearAlgebra.TensorProduct.Prod
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.RingTheory.Flat.Equalizer
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.LocalRing.Module
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.EpiResData
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
 public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
-public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
-public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
-public import Mathlib.CategoryTheory.Abelian.Pseudoelements
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
-public import Mathlib.Algebra.Order.Star.Int
-public import Mathlib.Order.SuccPred.Int
-public import Mathlib.Tactic.Ring.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.LinearAlgebra.TensorProduct.Prod
+public import Mathlib.RingTheory.Flat.Equalizer
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
+public import Preliminaries.MoreOnAlgebra.KFlat.Bifunctor
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Termwise
 import Preliminaries.Tags.EgaSgaAttribute
 
-@[expose] public section
-
--- The mixed-universe tensor functor is built directly out of `TensorProduct`, so recognizing its
--- action on a sum of morphisms means seeing through `ModuleCat.ofHom`; this needs the pre-4.x
--- defeq transparency behaviour.
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Termwise Tor amplitude with independent ring and module universes
 
-Let `R` be a ring. For a cochain complex `K` of `R`-modules and a single `R`-module `M`, the
-termwise tensor product `K ⊗ M` computes the derived tensor product `K ⊗^L M` as soon as `K` is a
-bounded above complex of flat modules. This module records that termwise construction and the
-resulting Tor-amplitude condition in the form that allows the carrier universe of the modules to
-be independent of the universe of the ring, and proves that Tor amplitude in `[a, b]` forces the
-cokernel of the differential `K^{a-1} → K^a` to be flat.
+Let `K` be a complex of flat `R`-modules with `H^i(K ⊗ M) = 0` for every module `M` and
+`i ∉ [a, b]`.  Then `Coker(d_K^{a-1})` is flat.  The ring and the modules are in independent
+universes.
 
 ## Main definitions
 
 * `DCAG.TorAmplitude.tensorRightMixed`: tensoring by a module whose carrier universe is
   unrelated to that of its argument.
 * `DCAG.TorAmplitude.tensorComplex`: the termwise tensor product `K ⊗ M`.
-* `DCAG.TorAmplitude.BoundedAbove`: vanishing of a complex in all large degrees.
 * `DCAG.TorAmplitude.IsComplexOfFlats`: termwise flatness of a complex.
 * `DCAG.TorAmplitude.HasTorAmplitudeIn`: vanishing of `Hⁱ(K ⊗ M)` outside `[a, b]`, for
   every test module in a universe containing both the ring and the carriers of `K`.
@@ -104,24 +39,9 @@ cokernel of the differential `K^{a-1} → K^a` to be flat.
 
 * `DCAG.TorAmplitude.cokernel_flat_of_termwise_torAmplitude`: a complex of flat modules
   with termwise Tor amplitude in `[a, b]` has flat cokernel in degree `a`.
-
-## Implementation notes
-
-Mathlib's monoidal structure on `ModuleCat` requires the modules and the ring to share a universe,
-so tensoring a module of `ModuleCat.{v} R` with a module of `ModuleCat.{w} R` is implemented
-directly as `TensorProduct`, valued in `ModuleCat.{max v w} R`; this is `tensorRightMixed`.
-The test modules in `HasTorAmplitudeIn` range over `ModuleCat.{max u v} R`, which is large enough
-to contain both the ring and the carriers of `K`, and therefore large enough to contain the
-quotients used by Mathlib's flatness criterion.
-
-Mathlib has no usable `Tor` API, so the classical argument "Tor amplitude in `[a, b]` gives
-`Tor₁(Coker d^{a-1}, M) = 0` for all `M`, hence flatness" is reformulated as injectivity of
-tensored maps: exactness of `K^{a-2} ⊗ M → K^{a-1} ⊗ M → K^a ⊗ M` gives injectivity of
-`(Im d^{a-1}) ⊗ M → K^a ⊗ M`, and a four-lemma chase upgrades that to flatness of the quotient.
-
-This module carries the content of Stacks tag 0653, whose tag is attached to
-another module of the library and not here.
 -/
+
+@[expose] public section
 
 open CategoryTheory MonoidalCategory Limits
 
@@ -147,10 +67,7 @@ def tensorRightMixed (M : ModuleCat.{w} R) :
 
 /-- The functor `tensorRightMixed M`, given by `X ↦ X ⊗[R] M`, is additive. -/
 instance tensorRightMixed_additive (M : ModuleCat.{w} R) : (tensorRightMixed M).Additive where
-  map_add := by
-    intro X Y f g
-    ext
-    simp [tensorRightMixed, ModuleCat.hom_add, LinearMap.rTensor_add]
+  map_add {_ _ f g} := congrArg ModuleCat.ofHom (LinearMap.rTensor_add M f.hom g.hom)
 
 /-- The termwise derived tensor product of a bounded above complex of flat modules
 `K` with a module `M`: the complex with terms `K^n ⊗ M` and differentials
@@ -177,15 +94,7 @@ def HasTorAmplitudeIn (K : CochainComplex (ModuleCat.{v} R) ℤ) (a b : ℤ) : P
 (`rTensor M Z.subtype` injective). Then the cokernel
 `coker g = D ⧸ range g` is flat. This is the Tor-free form of: from the SES
 `0 → Z → D → D/Z → 0` with `D` flat, `D/Z` is flat iff `Z⊗M → D⊗M` is injective for
-all `M` (Stacks Tag 00M5).
-
-Note: `hinj` is quantified over `M : Type (max u w)`. In Lean a hypothesis
-`∀ (M : Type*), …` introduces a *single fixed* universe parameter, which cannot be
-applied at the universe `max u w` that the flatness criterion's test module
-`N' ⧸ range α` lives in. We therefore pin `hinj`'s universe to exactly `max u w`
-(`u`, `w` = universes of `R`, `D`). This helper_0653 lemma is declared with its own local
-universe parameters `{u, v, w}` so that it does not perturb the protected declarations'
-auto-bound universe signatures. -/
+all `M` (Stacks Tag 00M5). -/
 private theorem flat_quotient_range_of_rTensor_subtype_injective
     {R : Type u} [CommRing R]
     {B : Type v} {D : Type w} [AddCommGroup B] [AddCommGroup D]
@@ -203,66 +112,33 @@ private theorem flat_quotient_range_of_rTensor_subtype_injective
     (hinj (N' ⧸ LinearMap.range α))
     (Module.Flat.lTensor_preserves_injective_linearMap α hα)
 
--- Flat-cokernel argument for the auxiliary termwise condition.
-
 /-- If the terms of `K` are flat and all termwise tensor products have vanishing
-homology outside `[a, b]`, then the cokernel of `d_K^(a-1)` is flat. This version
-works with independent ring and module universes and does not need boundedness. -/
+homology outside `[a, b]`, then the cokernel of `d_K^(a-1)` is flat. -/
 theorem cokernel_flat_of_termwise_torAmplitude
     (K : CochainComplex (ModuleCat.{v} R) ℤ) (a b : ℤ)
     (hflat : IsComplexOfFlats K)
     (htor : HasTorAmplitudeIn K a b) :
     Module.Flat R (cokernel (K.d (a - 1) a) : ModuleCat.{v} R) := by
-  -- Abbreviations: `g := (K.d (a-1) a).hom`, `f := (K.d (a-2) (a-1)).hom`.
   set g : (K.X (a - 1) : Type _) →ₗ[R] (K.X a : Type _) := (K.d (a - 1) a).hom with hg
-  -- `K^a` is flat (from `hflat`).
   have hKa : Module.Flat R (K.X a : Type _) := hflat a
-  -- S1: for every module `M`, the tensored sequence is exact in the middle, i.e.
-  -- `Function.Exact (rTensor M (K.d (a-2) (a-1)).hom) (rTensor M g)`.
-  -- From `htor _ (a-1) (Or.inl (by omega))`, `exactAt_iff_isZero_homology`,
-  -- `HomologicalComplex.exactAt_iff`, the `shortComplexFunctor` accessors
-  -- (`prev (a-1) = a-2`, `next (a-1) = a`), `Functor.mapHomologicalComplex_obj_d`,
-  -- `ModuleCat.hom_whiskerRight` (= `rTensor`), and
-  -- `ShortExact.moduleCat_exact_iff_function_exact`.
-  -- (S1 is a definitional/categorical unfolding of the hypothesis `htor`; no
-  --  independent mathematical content, so no separate counterexample risk.)
-  -- S3 ⟹ for every `M`, `rTensor M (range g).subtype` is injective.
-  -- (Apply `Termwise.rTensor_range_subtype_injective_of_exact` with the S1 exactness and
-  --  `(K.d (a-1) a).hom ∘ₗ (K.d (a-2) (a-1)).hom = 0`, i.e.
-  --  `(K.d (a-2) (a-1) ≫ K.d (a-1) a).hom = 0` from `K.d_comp_d` + `ModuleCat.hom_zero`.)
   have hinj : ∀ (M : Type _) [AddCommGroup M] [Module R M],
       Function.Injective (LinearMap.rTensor M (LinearMap.range g).subtype) := by
     intro M _ _
-    have hz := htor (ModuleCat.of R M) (a - 1) (Or.inl (by omega))
-    have hexactAt : (tensorComplex K (ModuleCat.of R M)).ExactAt (a - 1) := by
-      rw [HomologicalComplex.exactAt_iff_isZero_homology]
-      exact hz
-    rw [HomologicalComplex.exactAt_iff] at hexactAt
-    rw [CategoryTheory.ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hexactAt
-    -- `hexactAt : Function.Exact (hom S.f) (hom S.g)` where
-    -- `S.f = (tensorComplex K M).d (prev (a-1)) (a-1)` and
-    -- `S.g = (tensorComplex K M).d (a-1) (next (a-1))`, and the underlying linear
-    -- maps are the corresponding `rTensor`s (definitionally).
+    have key := (HomologicalComplex.exactAt_iff_isZero_homology _ _).mpr
+      (htor (ModuleCat.of R M) (a - 1) (Or.inl (by lia)))
+    rw [HomologicalComplex.exactAt_iff,
+      CategoryTheory.ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at key
     change Function.Exact
         (LinearMap.rTensor M (K.d ((ComplexShape.up ℤ).prev (a - 1)) (a - 1)).hom)
-        (LinearMap.rTensor M (K.d (a - 1) ((ComplexShape.up ℤ).next (a - 1))).hom)
-      at hexactAt
-    have key : Function.Exact
-        (LinearMap.rTensor M (K.d ((ComplexShape.up ℤ).prev (a - 1)) (a - 1)).hom)
-        (LinearMap.rTensor M (K.d (a - 1) ((ComplexShape.up ℤ).next (a - 1))).hom) := hexactAt
+        (LinearMap.rTensor M (K.d (a - 1) ((ComplexShape.up ℤ).next (a - 1))).hom) at key
     have hnext : ((ComplexShape.up ℤ).next (a - 1)) = a := by rw [CochainComplex.next]; ring
     rw [hnext] at key
     refine Termwise.rTensor_range_subtype_injective_of_exact
       (K.d ((ComplexShape.up ℤ).prev (a - 1)) (a - 1)).hom g ?_ M key
-    -- `g ∘ₗ (K.d (prev (a-1)) (a-1)).hom = 0` from `d_comp_d`.
     have hdd := K.d_comp_d ((ComplexShape.up ℤ).prev (a - 1)) (a - 1) a
     rw [hg, ← ModuleCat.hom_comp, hdd, ModuleCat.hom_zero]
-  -- S4 ⟹ `(K.X a) ⧸ range g` is flat.
   have hflatQ : Module.Flat R ((K.X a : Type _) ⧸ LinearMap.range g) :=
     flat_quotient_range_of_rTensor_subtype_injective g hinj
-  -- Bridge: `cokernel (K.d (a-1) a) ≅ ModuleCat.of R ((K.X a) ⧸ range g)`,
-  -- transport flatness via `Module.Flat.of_linearEquiv` /
-  -- `ModuleCat.cokernelIsoRangeQuotient` (its `toLinearEquiv`).
   exact Module.Flat.of_linearEquiv
     (ModuleCat.cokernelIsoRangeQuotient (K.d (a - 1) a)).toLinearEquiv
 
@@ -303,117 +179,132 @@ private theorem flat_of_flat_of_flat_quotient
 
 /-! ### Acyclicity is preserved by termwise tensoring -/
 
-/-- **A bounded above acyclic complex of flat modules stays acyclic after termwise tensoring.**
-This is the flat analogue of K-projectivity, and it is the only input needed to compare the
-termwise tensor product of two representatives of the same object of the derived category.
-
-The proof splits `C` into the short exact sequences `0 → Zⁿ → Cⁿ → Zⁿ⁺¹ → 0` of cocycles, which
-are exact precisely because `C` is acyclic. Descending induction from the degree above which `C`
-vanishes makes every `Zⁿ` flat, so every `Zⁿ` is pure in `Cⁿ`; right exactness of the tensor
-product then identifies the kernel of `Cⁿ⁺¹ ⊗ M → Cⁿ⁺² ⊗ M` with the image of
-`Zⁿ⁺¹ ⊗ M → Cⁿ⁺¹ ⊗ M`, which is the image of `Cⁿ ⊗ M → Cⁿ⁺¹ ⊗ M`. -/
-@[ega "IV 2.1.10" "special case", sga "4 V 1.2" "special case"]
-theorem isZero_homology_tensorComplex_of_acyclic
-    (C : CochainComplex (ModuleCat.{v} R) ℤ) (d : ℤ) (hd : C.IsStrictlyLE d)
-    (hflat : IsComplexOfFlats C) (hC : ∀ m : ℤ, IsZero (C.homology m))
-    (M : ModuleCat.{w} R) (n : ℤ) :
-    IsZero ((tensorComplex C M).homology n) := by
-  have := hd
-  -- Exactness of `C` in every degree, read off as an equality of a range and a kernel.
-  have hex : ∀ m : ℤ, LinearMap.range (C.d m (m + 1)).hom
-      = LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom := by
-    intro m
-    have h : C.ExactAt (m + 1) :=
-      (HomologicalComplex.exactAt_iff_isZero_homology C (m + 1)).2 (hC (m + 1))
-    rw [HomologicalComplex.exactAt_iff' C m (m + 1) (m + 1 + 1)
-        (ComplexShape.prev_eq' _ rfl) (ComplexShape.next_eq' _ rfl),
-      ShortComplex.moduleCat_exact_iff_range_eq_ker] at h
-    exact h
-  -- The corestriction of a differential to the cocycles in the next degree.
-  have hmem : ∀ (m : ℤ) (x : (C.X m : Type v)),
-      (C.d m (m + 1)).hom x ∈ LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom :=
-    fun m x => hex m ▸ LinearMap.mem_range_self _ x
-  set q : ∀ m : ℤ, (C.X m : Type v) →ₗ[R] LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom :=
-    fun m => ((C.d m (m + 1)).hom).codRestrict _ (hmem m) with hq
-  have hqsurj : ∀ m : ℤ, Function.Surjective (q m) := by
-    intro m y
-    obtain ⟨x, hx⟩ : (y : (C.X (m + 1) : Type v)) ∈ LinearMap.range (C.d m (m + 1)).hom :=
-      (hex m).symm ▸ y.2
-    exact ⟨x, Subtype.ext hx⟩
-  have hqexact : ∀ m : ℤ,
-      Function.Exact (LinearMap.ker (C.d m (m + 1)).hom).subtype (q m) := by
-    intro m
-    rw [LinearMap.exact_iff, hq]
-    simp only [LinearMap.ker_codRestrict, Submodule.range_subtype]
-  -- Every module of cocycles is flat, by descending induction on the degree.
-  have hZflat : ∀ m : ℤ, Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) := by
-    have hvanish : ∀ m : ℤ, d < m →
-        Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) := by
-      intro m hm
-      have : Subsingleton (C.X m) :=
-        ModuleCat.isZero_iff_subsingleton.mp (C.isZero_of_isStrictlyLE d m hm)
-      have : Subsingleton (LinearMap.ker (C.d m (m + 1)).hom) :=
-        ⟨fun _ _ => Subtype.ext (Subsingleton.elim _ _)⟩
-      infer_instance
-    have key : ∀ (k : ℕ) (m : ℤ), d + 1 - m ≤ (k : ℤ) →
-        Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) := by
-      intro k
-      induction k with
-      | zero => exact fun m hm => hvanish m (by omega)
-      | succ k ih =>
-          intro m hm
-          by_cases hdm : d < m
-          · exact hvanish m hdm
-          · have hQ : Module.Flat R (LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom) :=
-              ih (m + 1) (by omega)
-            have hB : Module.Flat R (C.X m : Type v) := hflat m
-            exact flat_of_flat_of_flat_quotient _ Subtype.val_injective (q m)
-              (hqsurj m) (hqexact m)
-    exact fun m => key (d + 1 - m).toNat m (by omega)
-  -- Flatness of the cocycles makes them pure: they stay a submodule after tensoring.
-  have hpure : ∀ m : ℤ, Function.Injective
-      (LinearMap.rTensor (M : Type w) (LinearMap.ker (C.d m (m + 1)).hom).subtype) := by
-    intro m
-    have := hZflat (m + 1)
-    exact rTensor_injective_of_exact_of_flat_quotient _ Subtype.val_injective (q m)
-      (hqsurj m) (hqexact m) (M : Type w)
-  -- The tensored complex is exact in every degree.
-  have hExT : ∀ m : ℤ, Function.Exact
-      (LinearMap.rTensor (M : Type w) (C.d m (m + 1)).hom)
-      (LinearMap.rTensor (M : Type w) (C.d (m + 1) (m + 1 + 1)).hom) := by
-    intro m
-    rw [LinearMap.exact_iff]
-    have hfac : ∀ k : ℤ, (C.d k (k + 1)).hom
-        = (LinearMap.ker (C.d (k + 1) (k + 1 + 1)).hom).subtype ∘ₗ q k := fun k => rfl
-    -- The kernel of the outgoing map is the kernel of its corestriction.
-    have hker : LinearMap.ker
-        (LinearMap.rTensor (M : Type w) (C.d (m + 1) (m + 1 + 1)).hom)
-        = LinearMap.ker (LinearMap.rTensor (M : Type w) (q (m + 1))) := by
-      rw [hfac (m + 1), LinearMap.rTensor_comp]
-      exact LinearMap.ker_comp_of_ker_eq_bot _
-        (LinearMap.ker_eq_bot.2 (hpure (m + 1 + 1)))
-    -- Right exactness identifies that kernel with the image of the cocycles.
-    have hright : Function.Exact
-        (LinearMap.rTensor (M : Type w)
-          (LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom).subtype)
-        (LinearMap.rTensor (M : Type w) (q (m + 1))) :=
-      rTensor_exact (M : Type w) (hqexact (m + 1)) (hqsurj (m + 1))
-    -- The image of the incoming map is the image of the cocycles.
-    have hrange : LinearMap.range (LinearMap.rTensor (M : Type w) (C.d m (m + 1)).hom)
-        = LinearMap.range (LinearMap.rTensor (M : Type w)
-          (LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom).subtype) := by
-      rw [hfac m, LinearMap.rTensor_comp]
-      exact LinearMap.range_comp_of_range_eq_top _
-        (LinearMap.range_eq_top.2 (LinearMap.rTensor_surjective _ (hqsurj m)))
-    rw [hker, hrange, ← LinearMap.exact_iff]
-    exact hright
-  -- Transport the exactness statement back to the vanishing of homology.
+/-- Exactness of the tensored complex gives vanishing of its homology. -/
+private theorem homology_tensorComplex_isZero_of_exact {C : CochainComplex (ModuleCat.{v} R) ℤ}
+    {M : ModuleCat.{w} R} {n : ℤ}
+    (hExT : ∀ m : ℤ, Function.Exact (LinearMap.rTensor (M : Type w) (C.d m (m + 1)).hom)
+      (LinearMap.rTensor (M : Type w) (C.d (m + 1) (m + 1 + 1)).hom)) :
+    IsZero (HomologicalComplex.homology (tensorComplex C M) n) := by
   obtain ⟨m, rfl⟩ : ∃ m : ℤ, n = m + 1 := ⟨n - 1, by ring⟩
   rw [← HomologicalComplex.exactAt_iff_isZero_homology,
     HomologicalComplex.exactAt_iff' (tensorComplex C M) m (m + 1) (m + 1 + 1)
       (ComplexShape.prev_eq' _ rfl) (ComplexShape.next_eq' _ rfl),
     ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
   exact hExT m
+
+/-- Tensoring with the module keeps the complex exact. -/
+private theorem exact_rTensor_d {C : CochainComplex (ModuleCat.{v} R) ℤ} {M : ModuleCat.{w} R}
+    (hmem : ∀ (m : ℤ) (x : (C.X m : Type v)), (C.d m (m + 1)).hom x ∈ LinearMap.ker (C.d (m + 1)
+      (m + 1 + 1)).hom)
+    (hqsurj : ∀ m : ℤ, Function.Surjective ((fun m ↦ ((C.d m (m + 1)).hom).codRestrict _ (hmem m))
+      m))
+    (hqexact : ∀ m : ℤ, Function.Exact (LinearMap.ker (C.d m (m + 1)).hom).subtype ((fun m ↦ ((C.d
+      m (m + 1)).hom).codRestrict _ (hmem m)) m))
+    (hpure : ∀ m : ℤ, Function.Injective (LinearMap.rTensor (M : Type w) (LinearMap.ker (C.d m (m
+      + 1)).hom).subtype)) (m : ℤ) :
+    Function.Exact (LinearMap.rTensor (M : Type w) (C.d m (m + 1)).hom)
+      (LinearMap.rTensor (M : Type w) (C.d (m + 1) (m + 1 + 1)).hom) := by
+  let q : ∀ m : ℤ, (C.X m : Type v) →ₗ[R] LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom := fun m ↦
+    ((C.d m (m + 1)).hom).codRestrict _ (hmem m)
+  rw [LinearMap.exact_iff]
+  have hfac : ∀ k : ℤ, (C.d k (k + 1)).hom
+      = (LinearMap.ker (C.d (k + 1) (k + 1 + 1)).hom).subtype ∘ₗ q k := fun k ↦ rfl
+  have hker : LinearMap.ker
+      (LinearMap.rTensor (M : Type w) (C.d (m + 1) (m + 1 + 1)).hom)
+      = LinearMap.ker (LinearMap.rTensor (M : Type w) (q (m + 1))) := by
+    rw [hfac (m + 1), LinearMap.rTensor_comp]
+    exact LinearMap.ker_comp_of_ker_eq_bot _
+      (LinearMap.ker_eq_bot.2 (hpure (m + 1 + 1)))
+  have hright : Function.Exact
+      (LinearMap.rTensor (M : Type w)
+        (LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom).subtype)
+      (LinearMap.rTensor (M : Type w) (q (m + 1))) :=
+    rTensor_exact (M : Type w) (hqexact (m + 1)) (hqsurj (m + 1))
+  have hrange : LinearMap.range (LinearMap.rTensor (M : Type w) (C.d m (m + 1)).hom)
+      = LinearMap.range (LinearMap.rTensor (M : Type w)
+        (LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom).subtype) := by
+    rw [hfac m, LinearMap.rTensor_comp]
+    exact LinearMap.range_comp_of_range_eq_top _
+      (LinearMap.range_eq_top.2 (LinearMap.rTensor_surjective _ (hqsurj m)))
+  rw [hker, hrange, ← LinearMap.exact_iff]
+  exact hright
+
+/-- The kernels of the differentials are flat. -/
+private theorem flat_ker_d_of_acyclic {C : CochainComplex (ModuleCat.{v} R) ℤ} (d : ℤ)
+    (hflat : IsComplexOfFlats C) [C.IsStrictlyLE d]
+    {q : ∀ m : ℤ, (C.X m : Type v) →ₗ[R] LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom}
+    (hqsurj : ∀ m : ℤ, Function.Surjective (q m))
+    (hqexact : ∀ m : ℤ, Function.Exact (LinearMap.ker (C.d m (m + 1)).hom).subtype (q m)) :
+    ∀ m : ℤ, Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) := by
+  have hvanish : ∀ m : ℤ, d < m →
+      Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) := by
+    intro m hm
+    have : Subsingleton (C.X m) :=
+      ModuleCat.isZero_iff_subsingleton.mp (C.isZero_of_isStrictlyLE d m hm)
+    have : Subsingleton (LinearMap.ker (C.d m (m + 1)).hom) :=
+      ⟨fun _ _ ↦ Subtype.ext (Subsingleton.elim _ _)⟩
+    infer_instance
+  have key : ∀ (k : ℕ) (m : ℤ), d + 1 - m ≤ (k : ℤ) →
+      Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) := by
+    intro k
+    induction k with
+    | zero => exact fun m hm ↦ hvanish m (by lia)
+    | succ k ih =>
+        intro m hm
+        by_cases hdm : d < m
+        · exact hvanish m hdm
+        · have hQ : Module.Flat R (LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom) :=
+            ih (m + 1) (by lia)
+          have hB : Module.Flat R (C.X m : Type v) := hflat m
+          exact flat_of_flat_of_flat_quotient _ Subtype.val_injective (q m)
+            (hqsurj m) (hqexact m)
+  exact fun m ↦ key (d + 1 - m).toNat m (by lia)
+
+/-- The complex is exact. -/
+private theorem range_d_eq_ker_d {C : CochainComplex (ModuleCat.{v} R) ℤ}
+    (hC : ∀ m : ℤ, IsZero (C.homology m)) (m : ℤ) :
+    LinearMap.range (C.d m (m + 1)).hom = LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom := by
+  have h : C.ExactAt (m + 1) :=
+    (HomologicalComplex.exactAt_iff_isZero_homology C (m + 1)).2 (hC (m + 1))
+  rw [HomologicalComplex.exactAt_iff' C m (m + 1) (m + 1 + 1)
+      (ComplexShape.prev_eq' _ rfl) (ComplexShape.next_eq' _ rfl),
+    ShortComplex.moduleCat_exact_iff_range_eq_ker] at h
+  exact h
+
+/-- A bounded above acyclic complex of flat modules stays acyclic after termwise tensoring.
+This is the flat analogue of K-projectivity, and it is the only input needed to compare the
+termwise tensor product of two representatives of the same object of the derived category. See also
+[EGA, IV 2.1.10], [SGA, 4 V 1.2]. -/
+theorem isZero_homology_tensorComplex_of_acyclic
+    (C : CochainComplex (ModuleCat.{v} R) ℤ) (d : ℤ) (hd : C.IsStrictlyLE d)
+    (hflat : IsComplexOfFlats C) (hC : ∀ m : ℤ, IsZero (C.homology m))
+    (M : ModuleCat.{w} R) (n : ℤ) :
+    IsZero ((tensorComplex C M).homology n) := by
+  have := hd
+  have hmem : ∀ (m : ℤ) (x : (C.X m : Type v)),
+      (C.d m (m + 1)).hom x ∈ LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom :=
+    fun m x ↦ (range_d_eq_ker_d hC) m ▸ LinearMap.mem_range_self _ x
+  set q : ∀ m : ℤ, (C.X m : Type v) →ₗ[R] LinearMap.ker (C.d (m + 1) (m + 1 + 1)).hom :=
+    fun m ↦ ((C.d m (m + 1)).hom).codRestrict _ (hmem m) with hq
+  have hqsurj : ∀ m : ℤ, Function.Surjective (q m) := by
+    intro m y
+    obtain ⟨x, hx⟩ : (y : (C.X (m + 1) : Type v)) ∈ LinearMap.range (C.d m (m + 1)).hom :=
+      ((range_d_eq_ker_d hC) m).symm ▸ y.2
+    exact ⟨x, Subtype.ext hx⟩
+  have hqexact : ∀ m : ℤ,
+      Function.Exact (LinearMap.ker (C.d m (m + 1)).hom).subtype (q m) := by
+    intro m
+    rw [LinearMap.exact_iff, hq]
+    simp only [LinearMap.ker_codRestrict, Submodule.range_subtype]
+  have hZflat : ∀ m : ℤ, Module.Flat R (LinearMap.ker (C.d m (m + 1)).hom) :=
+    flat_ker_d_of_acyclic d hflat hqsurj hqexact
+  have hpure : ∀ m : ℤ, Function.Injective
+      (LinearMap.rTensor (M : Type w) (LinearMap.ker (C.d m (m + 1)).hom).subtype) := by
+    intro m
+    have := hZflat (m + 1)
+    exact rTensor_injective_of_exact_of_flat_quotient _ Subtype.val_injective (q m)
+      (hqsurj m) (hqexact m) (M : Type w)
+  exact homology_tensorComplex_isZero_of_exact (exact_rTensor_d hmem hqsurj hqexact hpure)
 
 /-! ### Comparison of two bounded above flat representatives -/
 
@@ -431,7 +322,7 @@ private theorem flat_prod {A B : Type*} [AddCommGroup A] [Module R A]
         LinearMap.rTensor (A × B) α
       = (LinearMap.rTensor A α).prodMap (LinearMap.rTensor B α) ∘ₗ
         (TensorProduct.prodRight R R N A B).toLinearMap := by
-    refine TensorProduct.ext' fun n ab => ?_
+    refine TensorProduct.ext' fun n ab ↦ ?_
     simp
   intro x y hxy
   have hx := LinearMap.congr_fun hcomm x
@@ -449,41 +340,12 @@ private theorem flat_prod {A B : Type*} [AddCommGroup A] [Module R A]
   · exact Module.Flat.rTensor_preserves_injective_linearMap (M := B) α hα
       (congrArg Prod.snd key)
 
-/-- A morphism of cochain complexes is a quasi-isomorphism exactly when its mapping cone is
-acyclic: the mapping cone triangle is distinguished in the homotopy category, where the
-quasi-isomorphisms are the morphisms whose third vertex is acyclic. -/
-private theorem quasiIso_iff_acyclic_mappingCone {A : Type*} [Category* A] [Abelian A]
-    {F G : CochainComplex A ℤ} (f : F ⟶ G) :
-    QuasiIso f ↔ (CochainComplex.mappingCone f).Acyclic := by
-  rw [← HomologicalComplex.mem_quasiIso_iff, ← HomotopyCategory.quotient_map_mem_quasiIso_iff,
-    HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic,
-    ← HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic]
-  exact ObjectProperty.trW_iff_of_distinguished _ _
-    (HomotopyCategory.mappingCone_triangleh_distinguished f)
-
-/-- Lift a morphism of the derived category out of a K-projective complex to an actual morphism
-of complexes. -/
-private lemma exists_chainMap_of_isKProjective {A : Type*} [Category* A] [Abelian A]
-    (P G : CochainComplex A ℤ) [P.IsKProjective]
-    (ψ : DerivedCategory.Q.obj P ⟶ DerivedCategory.Q.obj G) :
-    ∃ γ : P ⟶ G, DerivedCategory.Q.map γ = ψ := by
-  have hbij := (Iso.homCongr
-      ((DerivedCategory.quotientCompQhIso A).app P)
-      ((DerivedCategory.quotientCompQhIso A).app G)).bijective.comp
-    (CochainComplex.IsKProjective.Qh_map_bijective P
-      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj G))
-  obtain ⟨f, hf⟩ := hbij.surjective ψ
-  obtain ⟨γ, hγ⟩ := (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map_surjective f
-  refine ⟨γ, ?_⟩
-  rw [← hf, ← hγ]
-  simp only [Function.comp_apply, Iso.homCongr_apply, Iso.app_hom, Iso.app_inv,
-    DerivedCategory.quotientCompQhIso_hom_naturality, Iso.inv_hom_id_app_assoc]
-
-/-- **Termwise tensoring preserves quasi-isomorphisms of bounded above complexes of flat
-modules.** The mapping cone of such a quasi-isomorphism is a bounded above acyclic complex of
+/-- Termwise tensoring preserves quasi-isomorphisms of bounded above complexes of flat
+modules. The mapping cone of such a quasi-isomorphism is a bounded above acyclic complex of
 flat modules, hence stays acyclic after tensoring; since an additive functor commutes with
-mapping cones, the tensored morphism has an acyclic mapping cone as well. -/
-@[ega "0 11.9.3" "(i), special case", ega "III 6.10.3" "Remark 6.10.3(ii)"]
+mapping cones, the tensored morphism has an acyclic mapping cone as well. See also
+[EGA, 0 11.9.3]. -/
+@[ega "III 6.10.3" "Remark 6.10.3(ii)"]
 theorem quasiIso_mapHomologicalComplex_map_of_flat
     {F G : CochainComplex (ModuleCat.{v} R) ℤ} (dF dG : ℤ)
     (hF : F.IsStrictlyLE dF) (hG : G.IsStrictlyLE dG)
@@ -493,13 +355,13 @@ theorem quasiIso_mapHomologicalComplex_map_of_flat
   have := hF
   have := hG
   have hCacyclic : (CochainComplex.mappingCone f).Acyclic :=
-    (quasiIso_iff_acyclic_mappingCone f).1 hf
+    (CochainComplex.KFlatBifunctor.quasiIso_iff_acyclic_mappingCone f).1 hf
   have hCle : (CochainComplex.mappingCone f).IsStrictlyLE (max (dF - 1) dG) := by
     rw [CochainComplex.isStrictlyLE_iff]
     intro i hi
     rw [CochainComplex.mappingCone.isZero_X_iff]
-    exact ⟨F.isZero_of_isStrictlyLE dF (i + 1) (by omega),
-      G.isZero_of_isStrictlyLE dG i (by omega)⟩
+    exact ⟨F.isZero_of_isStrictlyLE dF (i + 1) (by lia),
+      G.isZero_of_isStrictlyLE dG i (by lia)⟩
   have hCflat : IsComplexOfFlats (CochainComplex.mappingCone f) := by
     intro i
     have h1 : Module.Flat R (F.X (i + 1) : Type v) := hFflat (i + 1)
@@ -509,24 +371,52 @@ theorem quasiIso_mapHomologicalComplex_map_of_flat
       (HomologicalComplex.homotopyCofiber.XIsoBiprod f i (i + 1) (by simp) ≪≫
         ModuleCat.biprodIsoProd _ _).toLinearEquiv
   have hTacyclic : ∀ n : ℤ,
-      IsZero ((tensorComplex (CochainComplex.mappingCone f) M).homology n) := fun n =>
+      IsZero ((tensorComplex (CochainComplex.mappingCone f) M).homology n) := fun n ↦
     isZero_homology_tensorComplex_of_acyclic _ _ hCle hCflat
-      (fun m => (hCacyclic m).isZero_homology) M n
+      (fun m ↦ (hCacyclic m).isZero_homology) M n
   have hiso : ((tensorRightMixed M).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (CochainComplex.mappingCone f) ≅ CochainComplex.mappingCone
         (((tensorRightMixed M).mapHomologicalComplex (ComplexShape.up ℤ)).map f) :=
     HomologicalComplex.homotopyCofiber.mapHomologicalComplexObjIso f (tensorRightMixed M)
-  rw [quasiIso_iff_acyclic_mappingCone]
+  rw [CochainComplex.KFlatBifunctor.quasiIso_iff_acyclic_mappingCone]
   intro n
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
   exact (hTacyclic n).of_iso (HomologicalComplex.homologyMapIso hiso n).symm
 
-/-- **Tor amplitude from a flat representative.** A bounded above complex of flat modules whose
+/-- A complex of flat modules in degrees from `a` to `b` has Tor amplitude in that range. -/
+private theorem hasTorAmplitudeIn_of_flat_representative {K E : CochainComplex (ModuleCat.{v} R) ℤ}
+    {a b : ℤ} (hflat : IsComplexOfFlats K) (hEflat : IsComplexOfFlats E) (hGE : E.IsStrictlyGE a)
+    (hLE : E.IsStrictlyLE b) {d : ℤ} (hKle : K.IsStrictlyLE d)
+    {P : CochainComplex.ProjectiveResolutionLE K d}
+    (hPle : P.complex.IsStrictlyLE d) (hPflat : IsComplexOfFlats P.complex) (hPqi : QuasiIso P.α)
+    {g : P.complex ⟶ E} (hgqi : QuasiIso g) : HasTorAmplitudeIn K a b := by
+  have hLE' := hLE
+  intro M i hi
+  have hEamp : IsZero ((tensorComplex E M).homology i) := by
+    have := hGE
+    have hz : IsZero (E.X i) := by
+      rcases hi with hi | hi
+      · exact CochainComplex.isZero_of_isStrictlyGE E a i hi
+      · exact CochainComplex.isZero_of_isStrictlyLE E b i hi
+    exact ShortComplex.isZero_homology_of_isZero_X₂ _ ((tensorRightMixed M).map_isZero hz)
+  have hgT := quasiIso_mapHomologicalComplex_map_of_flat d b hPle hLE' hPflat hEflat g hgqi M
+  have hαT := quasiIso_mapHomologicalComplex_map_of_flat d d hPle hKle hPflat hflat P.α hPqi M
+  have hpull : ∀ {X Y : CochainComplex (ModuleCat.{v} R) ℤ} (φ : X ⟶ Y),
+      QuasiIso (((tensorRightMixed M).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) →
+      (IsZero ((tensorComplex X M).homology i) ↔ IsZero ((tensorComplex Y M).homology i)) := by
+    exact fun φ hφ ↦ by
+      have := (quasiIsoAt_iff_isIso_homologyMap _ i).1 (hφ.quasiIsoAt i)
+      let e := asIso (HomologicalComplex.homologyMap
+        (((tensorRightMixed M).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) i)
+      exact ⟨fun h ↦ h.of_iso e.symm, fun h ↦ h.of_iso e⟩
+  exact (hpull P.α hαT).1 ((hpull g hgT).2 hEamp)
+
+/-- Tor amplitude from a flat representative. A bounded above complex of flat modules whose
 image in the derived category is isomorphic to a complex of flat modules concentrated in degrees
 `[a, b]` has termwise Tor amplitude in `[a, b]`. The comparison goes through a bounded above
 projective resolution of the complex, which is K-projective, so the given isomorphism of the
-derived category is realized by an actual morphism of complexes. -/
-@[sga "4 XVII 4.1.9" "special case", sga "6 I 5.1" "(i) ⇒ (ii)"]
+derived category is realized by an actual morphism of complexes. See also [SGA, 4 XVII 4.1.9]. -/
+@[sga "6 I 5.1" "(i) ⇒ (ii)"]
 theorem termwise_torAmplitude_of_flat_representative [Small.{v} R]
     (K E : CochainComplex (ModuleCat.{v} R) ℤ) (a b : ℤ)
     (hbounded : BoundedAbove K) (hflat : IsComplexOfFlats K)
@@ -535,7 +425,7 @@ theorem termwise_torAmplitude_of_flat_representative [Small.{v} R]
     HasTorAmplitudeIn K a b := by
   obtain ⟨d, hd⟩ := hbounded
   have hKle : K.IsStrictlyLE d := (CochainComplex.isStrictlyLE_iff K d).2 hd
-  obtain ⟨P, -⟩ := ProjectiveResolutionLemma.statement3 d K hKle
+  obtain ⟨P, -⟩ := CochainComplex.exists_projectiveResolutionLE_epi d K hKle
   have hPle := P.boundedAbove
   have hPproj : ∀ n : ℤ, Projective (P.complex.X n) := P.projective
   have hPflat : IsComplexOfFlats P.complex := by
@@ -545,36 +435,16 @@ theorem termwise_torAmplitude_of_flat_representative [Small.{v} R]
   have hPqi : QuasiIso P.α := P.quasiIso
   have : P.complex.IsKProjective := CochainComplex.isKProjective_of_projective P.complex d
   obtain ⟨g, hg⟩ :=
-    exists_chainMap_of_isKProjective P.complex E (DerivedCategory.Q.map P.α ≫ e.hom)
+    PseudoCoherence.exists_chainMap_of_isKProjective P.complex E
+      (DerivedCategory.Q.map P.α ≫ e.hom)
   have hPαiso : IsIso (DerivedCategory.Q.map P.α) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ P.α).2 hPqi
   have hgqi : QuasiIso g := by
     rw [← DerivedCategory.isIso_Q_map_iff_quasiIso, hg]
     infer_instance
-  have hLE' := hLE
-  intro M i hi
-  -- `E` vanishes outside `[a, b]`, hence so does its termwise tensor product with `M`.
-  have hEamp : IsZero ((tensorComplex E M).homology i) := by
-    have := hGE
-    have hz : IsZero (E.X i) := by
-      rcases hi with hi | hi
-      · exact CochainComplex.isZero_of_isStrictlyGE E a i hi
-      · exact CochainComplex.isZero_of_isStrictlyLE E b i hi
-    exact ShortComplex.isZero_homology_of_isZero_X₂ _ ((tensorRightMixed M).map_isZero hz)
-  -- Both comparison morphisms stay quasi-isomorphisms after tensoring.
-  have hgT := quasiIso_mapHomologicalComplex_map_of_flat d b hPle hLE' hPflat hEflat g hgqi M
-  have hαT := quasiIso_mapHomologicalComplex_map_of_flat d d hPle hKle hPflat hflat P.α hPqi M
-  have hpull : ∀ {X Y : CochainComplex (ModuleCat.{v} R) ℤ} (φ : X ⟶ Y),
-      QuasiIso (((tensorRightMixed M).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) →
-      (IsZero ((tensorComplex X M).homology i) ↔ IsZero ((tensorComplex Y M).homology i)) :=
-    fun φ hφ => by
-      have := (quasiIsoAt_iff_isIso_homologyMap _ i).1 (hφ.quasiIsoAt i)
-      let e := asIso (HomologicalComplex.homologyMap
-        (((tensorRightMixed M).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) i)
-      exact ⟨fun h => h.of_iso e.symm, fun h => h.of_iso e⟩
-  exact (hpull P.α hαT).1 ((hpull g hgT).2 hEamp)
+  exact hasTorAmplitudeIn_of_flat_representative hflat hEflat hGE hLE hKle hPle hPflat hPqi hgqi
 
-/-- **The flat-cokernel conclusion from a bounded flat representative.** If a bounded above
+/-- The flat-cokernel conclusion from a bounded flat representative. If a bounded above
 complex `K` of flat modules is isomorphic in the derived category to a complex of flat modules
 concentrated in degrees `[a, b]`, then the cokernel of `d_K^{a-1}` is flat. -/
 theorem cokernel_flat_of_flat_representative [Small.{v} R]

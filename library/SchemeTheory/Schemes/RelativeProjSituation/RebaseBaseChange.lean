@@ -2,29 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjSituation/RebaseBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.RingTheory.IsTensorProduct
 
 /-!
-# Re-basing a base change along a pushout of the base rings
+# Base change along a pushout of rings
 
-Let `R → S` and `R → C` be ring maps with `D = S ⊗_R C`, let `M` be a `C`-module and `N` a
-`D`-module, and let `f : M ⟶ N` be `C`-linear. If `f` exhibits `N` as the base change of `M`
-along `R → S`, then it exhibits `N` as the base change of `M` along `C → D`:
-
-  `N = S ⊗_R M = (S ⊗_R C) ⊗_C M = D ⊗_C M`.
+Let `D = S ⊗_R C`. If a `C`-linear map `M ⟶ N` exhibits the `D`-module `N` as `S ⊗_R M`, then it
+exhibits `N` as `D ⊗_C M`.
 
 ## Main results
 
-* `DCAG.RelativeProj.isBaseChange_of_isPushout`: the re-basing above.
-
-## References
-
-* [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
-* [Stacks Project, Tag 01N2](https://stacks.math.columbia.edu/tag/01N2)
+* `DCAG.RelativeProj.isBaseChange_of_isPushout`
 -/
 
 @[expose] public section
@@ -33,9 +26,9 @@ open TensorProduct
 
 namespace DCAG.RelativeProj
 
-/-- **Re-basing a base change along a pushout of the base rings.** If `D = S ⊗_R C` and the
+/-- If `D = S ⊗_R C` and the
 `C`-linear map `f : M ⟶ N` exhibits `N` as `S ⊗_R M`, then it exhibits `N` as `D ⊗_C M`. -/
-public theorem isBaseChange_of_isPushout
+theorem isBaseChange_of_isPushout
     {R S C D M N : Type*} [CommRing R] [CommRing S] [CommRing C] [CommRing D]
     [Algebra R S] [Algebra R C] [Algebra R D] [Algebra S D] [Algebra C D]
     [IsScalarTower R S D] [IsScalarTower R C D] [Algebra.IsPushout R S C D]
@@ -59,5 +52,3 @@ public theorem isBaseChange_of_isPushout
     (LinearMap.liftBaseChange_one_tmul D f)
 
 end DCAG.RelativeProj
-
-end

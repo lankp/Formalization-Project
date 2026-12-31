@@ -24,7 +24,7 @@ public import Preliminaries.Tags.Attribute
 /-!
 # The definitions of the categorical preliminaries that the statements of [GL26] use
 
-The vocabulary of the results of [GL26] stated in `Preprints/GL26.lean` from this subject:
+The vocabulary of the results of [GL26] stated in `preprints/GL26.lean` from this subject:
 mates of adjunctions, the conditions of Lemma 7.4, equivalences and representable full
 faithfulness in a bicategory, essentially dense functors, trinatural and transnatural
 transformations, transadjunctions, and the adjoint pseudofunctors and base-change morphisms of
@@ -103,7 +103,7 @@ their subjects, which import this one.
 ## Implementation notes
 
 The bicategory `Adj Cat` and the locally discrete bicategory are imported for the statement of
-Remark 7.23 (1) in `Preprints/GL26.lean`.
+Remark 7.23 (1) in `preprints/GL26.lean`.
 
 ## References
 

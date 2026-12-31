@@ -7,9 +7,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
 public import SchemeTheory.Varieties.EulerCharIso.Basic
 public import SchemeTheory.Varieties.EulerCharIso.SchemeIso
-public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -74,8 +74,8 @@ def pushforwardUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f] :
     (Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf) ≅
       SheafOfModules.unit Y.ringCatSheaf :=
   have : IsIso (SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom) :=
-    (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_unitToPushforwardObjUnit f).1
-      ((DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_app f).2 fun _ =>
+    (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_unitToPushforwardObjUnit f).1
+      ((AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_app f).2 fun _ =>
         inferInstance)
   (asIso (SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom)).symm
 

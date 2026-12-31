@@ -2,95 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularImmersion/ConormalLocallyFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.ConormalAlgebra.AffineIdentification
-public import SchemeTheory.MoreOnMorphisms.Thickenings
-public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison
-public import SchemeTheory.MorphismsOfSchemes.Thickenings.ConormalSheaf
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.Morphisms.FormallyUnramified
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Module.CharacterModule
-public import Mathlib.Algebra.TrivSqZeroExt.Basic
-public import Mathlib.RingTheory.Extension.Cotangent.Basic
-public import Mathlib.RingTheory.Ideal.Cotangent
-public import Mathlib.RingTheory.Unramified.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Module.Torsion.Basic
-public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentExistence
-public import SchemeTheory.Schemes.Smooth.TildeTransport
-public import Mathlib.AlgebraicGeometry.Gluing
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import SchemeTheory.MorphismsOfSchemes.ConormalAlgebra.Factorization
-public import SchemeTheory.MorphismsOfSchemes.ConormalAlgebra.Sheaf
-public import SchemeTheory.Divisors.Descent.LocalOnTarget.RegularImmersion
+public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.QuasiRegular.SpanIdeal
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Restriction
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
-public import Preliminaries.CommutativeAlgebra.FiniteLocallyFree.Module
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
-public import SchemeTheory.LimitsOfSchemes.IndexHomUniverse
+public import SchemeTheory.Divisors.ConormalAlgebra.ReesPullback
+public import SchemeTheory.Divisors.Descent.LocalOnTarget.RegularImmersion
+public import SchemeTheory.Divisors.FlatBaseChange
+public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
 public import SchemeTheory.LimitsOfSchemes.AffineTilde
-public import Mathlib.LinearAlgebra.TensorProduct.Pi
-public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
-public import Preliminaries.CommutativeAlgebra.Module.DirectLimit.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.FiniteProjective
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.MoreOnAlgebra.QuasiRegular.SpanIdeal
-public import SchemeTheory.Divisors.Immersion
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.IndexHomUniverse
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.ConormalAlgebra.Factorization
+public import SchemeTheory.MorphismsOfSchemes.Thickenings.ConormalSheaf
 public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The conormal sheaf of a quasi-regular immersion is finite locally free
+# The conormal sheaf of a quasi-regular immersion
 
-A quasi-coherent sheaf of modules on a scheme is finite locally free as soon as every point
-lies in an affine open over which its sections are a finite locally free module of sections of
-the structure sheaf.  No rank is fixed: the index types of the local free presentations are
-allowed to vary over the covering.
-
-Consequently the conormal sheaf of a quasi-regular immersion `i : Z ⟶ X` is finite locally
-free, which is condition (2) of [Stacks, Tag 063M] in the direction out of quasi-regularity.
+A quasi-coherent module on a scheme is finite locally free if every point has an affine neighborhood
+over which its sections form a finite locally free module. This holds for the conormal sheaf of a
+quasi-regular immersion.
 
 ## Main results
 
-* `finite_projective_of_ringEquiv`: finiteness and projectivity of a module transfer along a
-  ring isomorphism together with a compatible additive isomorphism.
-* `DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion'`: a trivialisation found after
-  restricting along an open immersion is a trivialisation over an open of the ambient scheme.
-* `DCAG.Modules.isFiniteLocallyFree_restrict_fromSpec`: [Stacks, Tag 05JM] for a quasi-coherent
-  sheaf over one affine open.
-* `DCAG.Modules.isFiniteLocallyFree_of_module_affineOpens`: **the affine-local criterion**.
-* `…RegularIdealSheaf.exists_affineOpen_isFiniteLocallyFree_sections_conormalSheaf`: **the
-  sections of the conormal sheaf of a quasi-regular immersion over a suitable affine chart are a
-  finite locally free module**.
-* `…RegularIdealSheaf.isFiniteLocallyFree_conormalSheaf_of_isQuasiRegularImmersion`: **the
-  conormal sheaf of a quasi-regular immersion is finite locally free**.
-
-## Implementation notes
-
-The affine-local criterion is the rank-free counterpart of
-`DCAG.Modules.isFiniteLocallyFreeOfRank_of_module_affineOpens`.
-
-The conormal sheaf is named by an abbreviation whose module structure over the sections of the
-structure sheaf is not in the syntactic shape the notation `Γ(C, U)` expects, so the finite local
-freeness of its sections is proved for a sheaf of modules given together with an equation
-identifying it with the conormal sheaf, and the equation is used at the end.
+* `DCAG.Modules.isFiniteLocallyFree_of_module_affineOpens`
+* `isFiniteLocallyFree_conormalSheaf_of_isQuasiRegularImmersion`
 
 ## References
 
 * [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
 * [Stacks Project, Tag 05JM](https://stacks.math.columbia.edu/tag/05JM)
-* [Stacks Project, Lemma 31.20.5 (Tag 063M)](https://stacks.math.columbia.edu/tag/063M)
-* [Stacks Project, Lemma 31.20.2 (Tag 063G)](https://stacks.math.columbia.edu/tag/063G)
-* [Stacks Project, Lemma 29.2.1 (Tag 01R3)](https://stacks.math.columbia.edu/tag/01R3)
-* [Stacks Project, Lemma 10.69.5 (Tag 08RK)](https://stacks.math.columbia.edu/tag/08RK)
+* [Stacks Project, Tag 063M](https://stacks.math.columbia.edu/tag/063M)
+* [Stacks Project, Tag 063G](https://stacks.math.columbia.edu/tag/063G)
+* [Stacks Project, Tag 01R3](https://stacks.math.columbia.edu/tag/01R3)
+* [Stacks Project, Tag 08RK](https://stacks.math.columbia.edu/tag/08RK)
 -/
 
 @[expose] public section
@@ -101,10 +58,8 @@ open AlgebraicGeometry.Scheme.Modules (restrictFunctor restrictFunctorComp restr
 
 universe u
 
-/-! ### Transport of finiteness and projectivity along a ring isomorphism -/
-
-/-- **Finiteness and projectivity transfer along a ring isomorphism** together with a compatible
-additive isomorphism of modules. -/
+/-- Let `φ : N ≃ N'` be an isomorphism of modules over an isomorphism of rings. If `N` is finite and
+projective, then so is `N'`. -/
 theorem finite_projective_of_ringEquiv {A B : Type u} [CommRing A] [CommRing B] (σ : A ≃+* B)
     {N : Type u} [AddCommGroup N] [Module A N] {N' : Type u} [AddCommGroup N'] [Module B N']
     (φ : N ≃+ N') (hφ : ∀ (a : A) (x : N), φ (a • x) = σ a • φ x)
@@ -125,7 +80,7 @@ theorem finite_projective_of_ringEquiv {A B : Type u} [CommRing A] [CommRing B] 
     | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
     | smul a x _ hx => rw [hφ]; exact Submodule.smul_mem _ _ hx
   rw [Submodule.fg_def]
-  refine ⟨φ '' s, hsfin.image _, le_antisymm le_top fun y _ => ?_⟩
+  refine ⟨φ '' s, hsfin.image _, le_antisymm le_top fun y _ ↦ ?_⟩
   obtain ⟨x, rfl⟩ := φ.surjective y
   exact key x (by rw [hs]; trivial)
 
@@ -133,12 +88,10 @@ namespace DCAG.Modules
 
 variable {X : Scheme.{u}}
 
-/-! ### The affine-local criterion -/
+/-! ### Finite locally free modules on affine opens -/
 
-/-- **A trivialisation found after restricting along an open immersion is a trivialisation over
-an open of the ambient scheme.**  If `F` restricted along an open immersion `g` is finite locally
-free, then every point of the image of `g` has an open neighbourhood in `X` over which `F` is
-free on a finite index type. -/
+/-- Let `g` be an open immersion. If the restriction of `F` along `g` is finite locally free, then
+`F` is free of finite rank near every point of the image of `g`. -/
 theorem exists_restrict_iso_free_of_isOpenImmersion' {Y : Scheme.{u}} (g : Y ⟶ X)
     [IsOpenImmersion g] (F : X.Modules) (y : Y)
     (h : Scheme.Modules.IsFiniteLocallyFree (F.restrict g)) :
@@ -154,23 +107,21 @@ theorem exists_restrict_iso_free_of_isOpenImmersion' {Y : Scheme.{u}} (g : Y ⟶
     (restrictFunctor e₀.inv).mapIso ((restrictImageIso g W F).symm ≪≫ e) ≪≫
     (freeRestrictIso e₀.inv I).symm
 
-/-- **The sections of a quasi-coherent module on an affine open determine its local freeness.**
-If `Γ(F, U)` is a finite locally free `Γ(X, U)`-module, the restriction of `F` to `Spec Γ(X, U)`
-is a finite locally free sheaf of modules. -/
+/-- If the sections of a quasi-coherent module `F` over an affine open `U` form a finite locally
+free module, then the restriction of `F` to `U` is finite locally free. -/
 theorem isFiniteLocallyFree_restrict_fromSpec (F : X.Modules) [F.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U) (h : Module.IsFiniteLocallyFree Γ(X, U) Γ(F, U)) :
     Scheme.Modules.IsFiniteLocallyFree (F.restrict hU.fromSpec) :=
   Scheme.Modules.IsFiniteLocallyFree.of_iso (tildeIsoRestrictFromSpec F hU)
-    ((tilde_isFiniteLocallyFree_iff Γ(X, U) Γ(F, U)).mpr h)
+    ((AlgebraicGeometry.isFiniteLocallyFree_tilde_iff Γ(X, U) Γ(F, U)).mpr h)
 
-/-- **Finite local freeness is affine-local on sections.**  A quasi-coherent `𝒪_X`-module each of
-whose points lies in an affine open `U` with `Γ(F, U)` a finite locally free `Γ(X, U)`-module is
-a finite locally free `𝒪_X`-module. -/
+/-- A quasi-coherent module is finite locally free if every point has an affine neighborhood over
+which its sections form a finite locally free module. -/
 theorem isFiniteLocallyFree_of_module_affineOpens (F : X.Modules) [F.IsQuasicoherent]
     (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
       Module.IsFiniteLocallyFree Γ(X, U.1) Γ(F, U.1)) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F := by
-  refine (Scheme.Modules.isFiniteLocallyFree_iff F).mp fun x => ?_
+  refine (Scheme.Modules.isFiniteLocallyFree_iff F).mp fun x ↦ ?_
   obtain ⟨U, hxU, hmod⟩ := h x
   have hU : IsAffineOpen U.1 := U.2
   have hx : x ∈ Set.range hU.fromSpec.base := by
@@ -185,15 +136,12 @@ end DCAG.Modules
 
 namespace DCAG.AlgebraicGeometry.RegularIdealSheaf
 
-/-! ### The conormal module of a quasi-regular chart -/
+/-! ### The conormal sheaf -/
 
 variable {Z X : Scheme.{u}}
 
-/-- **The conormal module of a quasi-regular immersion over a suitable affine chart is finite
-locally free.**  Every point of the source of a quasi-regular immersion `i : Z ⟶ X` lies in an
-affine open `U` of `Z` over which the sections of the conormal sheaf are a finite locally free
-module over the functions on `U`. The conormal sheaf is given as a sheaf of modules `C` together
-with an equation `hC` identifying it with `DCAG.Conormal.conormalSheaf i`. -/
+/-- Let `i : Z ⟶ X` be a quasi-regular immersion. Every point of `Z` has an affine neighborhood over
+which the sections of the conormal sheaf form a finite locally free module. -/
 @[ega "IV 19.1.3" "partial", sga "3 III 4.22" "partial", sga "3 III 4.6.2" "partial"]
 theorem exists_affineOpen_isFiniteLocallyFree_sections_conormalSheaf (i : Z ⟶ X) [IsImmersion i]
     (h : IsQuasiRegularImmersion i) (C : Z.Modules)
@@ -225,15 +173,10 @@ theorem exists_affineOpen_isFiniteLocallyFree_sections_conormalSheaf (i : Z ⟶ 
       (RingHom.quotientKerEquivOfSurjective hsurj) hc.toLinearEquiv.symm.toAddEquiv ?_ hfin hproj)
   intro a x
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-  have hsmul : (Ideal.Quotient.mk (RingHom.ker (i.liftCoborder.app V.1).hom) a) • x = a • x :=
-    (IsScalarTower.algebraMap_smul _ a x).symm
-  change hc.toLinearEquiv.symm _ = _
-  rw [hsmul, hc.toLinearEquiv.symm.map_smul]
-  rfl
+  exact (congrArg hc.toLinearEquiv.symm (IsScalarTower.algebraMap_smul _ a x)).trans
+    (hc.toLinearEquiv.symm.map_smul a x)
 
-/-! ### Finite local freeness of the conormal sheaf -/
-
-/-- **The conormal sheaf of a quasi-regular immersion of schemes is finite locally free.** -/
+/-- The conormal sheaf of a quasi-regular immersion is finite locally free. -/
 @[ega "IV 19.1.3",
   sga "3 III 4.22" "partial",
   sga "3 III 4.6.2" "more general",
@@ -248,7 +191,7 @@ theorem isFiniteLocallyFree_conormalSheaf_of_isQuasiRegularImmersion (i : Z ⟶ 
     subst hC
     exact DCAG.Conormal.conormalSheaf_isQuasicoherent i
   have key := DCAG.Modules.isFiniteLocallyFree_of_module_affineOpens C
-    fun z => exists_affineOpen_isFiniteLocallyFree_sections_conormalSheaf i h C hC z
+    fun z ↦ exists_affineOpen_isFiniteLocallyFree_sections_conormalSheaf i h C hC z
   rwa [hC] at key
 
 end DCAG.AlgebraicGeometry.RegularIdealSheaf

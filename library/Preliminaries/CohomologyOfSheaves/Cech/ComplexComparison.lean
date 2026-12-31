@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/ComplexComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Homology.QuasiIso
-public import Mathlib.Algebra.Homology.ShortComplex.Abelian
-public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplex
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingHomotopyEquivalence
 
 /-!
@@ -58,28 +57,6 @@ that identification to an isomorphism of complexes.
 * `DCAG.Cech.quasiIso_alternatingCechInclusion_comp`: that inclusion is in particular a
   quasi-isomorphism.
 
-## Implementation notes
-
-Both complexes are assembled from the same restriction maps, so every component identity below
-comes down to the fact that `TopologicalSpace.Opens X` is a partial order: two morphisms of
-opens with the same source and target are equal, hence so are their images under `ℱ`. This is
-what `Subsingleton.elim` discharges, and it is why no transport along
-`DCAG.Cech.cechComplexInter_eq` has to be computed.
-
-The comparison of the differentials is factored through the face maps: the degree-`p`
-differential of Mathlib's Čech complex is the alternating sum of
-`DCAG.CategoryTheory.CechComplex.face` and the explicit one is the alternating sum of
-`cochainFace`, and the two face maps are identified one at a time, so that no sum has to be
-carried across the comparison isomorphism.
-
-As for the degreewise identification, the ambient universe of abelian groups must contain the
-indexing universe, since the products in `CategoryTheory.cechComplexFunctor` do.
-
-Tag 01FM is proved for the inclusion into the *explicit* complex, in
-`Preliminaries.CohomologyOfSheaves.Cech.AlternatingHomotopyEquivalence`; being a homotopy
-equivalence is stable under composition with an isomorphism of complexes, so the chain-level
-comparison transports it to Mathlib's complex without redoing the homotopy.
-
 ## References
 
 * [Stacks Project, Tag 01FG](https://stacks.math.columbia.edu/tag/01FG)
@@ -96,17 +73,6 @@ universe u v w
 namespace DCAG.Cech
 
 open CechCochains
-
-/-- The underlying additive map of a finite sum of morphisms of abelian groups is the sum of
-their underlying additive maps. -/
-private theorem hom_finset_sum {A B : Ab.{w}} {κ : Type*} (G : Finset κ) (f : κ → (A ⟶ B)) :
-    (∑ i ∈ G, f i).hom = ∑ i ∈ G, (f i).hom := by
-  classical
-  induction G using Finset.induction with
-  | empty => simp
-  | insert a G ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, ← ih]
-    rfl
 
 variable {X : TopCat.{u}} {I : Type v} (U : I → Opens X) (ℱ : TopCat.Presheaf Ab.{max v w} X)
 
@@ -187,8 +153,9 @@ theorem ofHom_cechD_eq_sum (p : ℕ) :
       ∑ i : Fin (p + 2), ((-1 : ℤ) ^ (i : ℕ)) •
         AddCommGrpCat.ofHom (cochainFace U ℱ p i) := by
   apply AddCommGrpCat.hom_ext
-  rw [AddCommGrpCat.hom_ofHom, hom_finset_sum, cechD_eq_sum_cochainFace]
-  exact Finset.sum_congr rfl fun i _ ↦ rfl
+  rw [AddCommGrpCat.hom_ofHom, cechD_eq_sum_cochainFace]
+  exact (map_sum (AddCommGrpCat.homAddEquiv (M := AddCommGrpCat.of (Cochain U ℱ p))
+    (N := AddCommGrpCat.of (Cochain U ℱ (p + 1)))) _ _).symm
 
 /-- The degreewise identification of Tag 01FH is compatible with the face maps. -/
 theorem cechComplexObjIso_hom_comp_face (p : ℕ) (i : Fin (p + 2)) :
@@ -207,15 +174,14 @@ theorem cechComplexObjIso_hom_comp_face (p : ℕ) (i : Fin (p + 2)) :
           AddCommGrpCat.ofHom (restr ℱ (inter_le_omit U y i)) := by
         rw [_root_.DCAG.CategoryTheory.CechComplex.face_comp_π, Category.assoc,
           interMap_comp_interSectionsIso, cechπ_eq]
-        simp only [Category.assoc]
-        rfl
+        exact congrArg _ (Category.assoc _ _ _).symm
     _ = cochainEval U ℱ p (y ∘ i.succAbove) ≫
           AddCommGrpCat.ofHom (restr ℱ (inter_le_omit U y i)) := by
         rw [← Category.assoc, cechComplexObjIso_hom_comp_cechπ_eval]
     _ = (AddCommGrpCat.ofHom (cochainFace U ℱ p i) ≫
           (cechComplexObjIso U ℱ (p + 1)).hom) ≫ cechπ U ℱ (p + 1) y := by
         rw [Category.assoc, cechComplexObjIso_hom_comp_cechπ_eval]
-        rfl
+        exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun _ ↦ rfl)
 
 /-- The degreewise identification of Tag 01FH is compatible with the Čech differentials. -/
 theorem cechComplexObjIso_hom_comm (p : ℕ) :
@@ -272,11 +238,7 @@ variable [LinearOrder I]
 
 /-- **Stacks 01FM for Mathlib's Čech complex, as a chosen homotopy equivalence.** The
 alternating Čech complex is homotopy equivalent to Mathlib's Čech complex: a homotopy inverse
-of the inclusion of the alternating subcomplex, composed with
-`DCAG.Cech.cechComplexIso`. Unlike
-`DCAG.Cech.alternatingCechInclusionToCechComplexFunctor_homotopyEquivalence`, which only
-asserts that such an equivalence exists, this is the equivalence itself, so that the induced
-isomorphism on cohomology can be named. -/
+of the inclusion of the alternating subcomplex, composed with `DCAG.Cech.cechComplexIso`. -/
 noncomputable def alternatingCechHomotopyEquiv :
     HomotopyEquiv (alternatingCechComplex U ℱ)
       ((CategoryTheory.cechComplexFunctor U).obj ℱ) :=
@@ -288,14 +250,12 @@ inclusion followed by the comparison isomorphism. -/
 theorem alternatingCechHomotopyEquiv_hom :
     (alternatingCechHomotopyEquiv U ℱ).hom =
       alternatingCechInclusion U ℱ ≫ (cechComplexIso U ℱ).hom :=
-  congrArg (fun f : alternatingCechComplex U ℱ ⟶ cechComplex U ℱ =>
+  congrArg (fun f : alternatingCechComplex U ℱ ⟶ cechComplex U ℱ ↦
       f ≫ (cechComplexIso U ℱ).hom)
     (alternatingCechInclusion_homotopyEquivalence U ℱ).choose_spec
 
 /-- The canonical inclusion of the alternating Čech complex into Mathlib's Čech complex is a
-homotopy equivalence, stated for the composite
-`alternatingCechInclusion U ℱ ≫ (cechComplexIso U ℱ).hom` rather than for the abbreviation
-`DCAG.Cech.alternatingCechInclusionToCechComplexFunctor`. -/
+homotopy equivalence. -/
 theorem alternatingCechInclusion_comp_homotopyEquivalence :
     (HomologicalComplex.homotopyEquivalences AddCommGrpCat (ComplexShape.up ℕ))
       (alternatingCechInclusion U ℱ ≫ (cechComplexIso U ℱ).hom) :=

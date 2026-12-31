@@ -2,40 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleQuasicoherentAbelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCounit
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleExactAssociatedModule
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Schemes.QcohLimits.ClosedUnderCokernels
 public import SchemeTheory.Schemes.QcohLimits.ClosedUnderKernels
 
 /-!
 # Colimits and kernels of quasi-coherent modules on the small étale site
 
-Let `S` be a scheme contained in a big étale site.  The quasi-coherent `𝒪`-modules on the small
-étale site of `S` are closed, inside all `𝒪`-modules, under colimits and under kernels.  These
-are the colimit and kernel clauses of Descent, Lemma 0GNB, and the proof is the one of the
-source: the functor `𝓕 ↦ 𝓕^a` is an equivalence `QCoh(𝒪_S) ≌ QCoh(S_étale, 𝒪)` (Stacks 03DX
-(2) at `τ = étale`, unconditional in this library), the corresponding closure properties hold
-for quasi-coherent modules on the scheme `S`, and `𝓕 ↦ 𝓕^a` commutes with colimits, being a
-left adjoint, and with finite limits, being the pullback along a flat morphism of ringed sites.
+The quasi-coherent modules on the small étale site of a scheme are closed under colimits and kernels
+in the category of all sheaves of modules.
 
 ## Main results
 
 * `CategoryTheory.ObjectProperty.isClosedUnderColimitsOfShape_of_equivalence` and
-  `CategoryTheory.ObjectProperty.isClosedUnderLimitsOfShape_of_equivalence`: a property of
-  objects closed under isomorphisms whose full subcategory is equivalent to one with colimits
-  (resp. limits) of a shape is closed under them, as soon as the equivalence followed by the
-  inclusion preserves them.
+  `CategoryTheory.ObjectProperty.isClosedUnderKernels_of_equivalence`: closure under colimits and
+  under kernels passes along an equivalence of full subcategories.
 * `AlgebraicGeometry.SmallEtale.isClosedUnderColimitsOfShape_isQuasicoherentOnSite`: a colimit
   of quasi-coherent modules on the small étale site is quasi-coherent.
 * `AlgebraicGeometry.SmallEtale.isClosedUnderKernels_isQuasicoherentOnSite` and
-  `AlgebraicGeometry.SmallEtale.isClosedUnderCokernels_isQuasicoherentOnSite`: so are a kernel
-  and a cokernel of a morphism of quasi-coherent modules.
+  `AlgebraicGeometry.SmallEtale.isClosedUnderCokernels_isQuasicoherentOnSite`: so are the kernel
+  and the cokernel of a morphism of quasi-coherent modules.
 
 ## References
 
@@ -53,11 +45,10 @@ namespace CategoryTheory.ObjectProperty
 
 variable {C D : Type*} [Category* C] [Category* D] {P : ObjectProperty C} {Q : ObjectProperty D}
 
-/-- A property of objects closed under isomorphisms is closed under colimits of shape `K` as soon
-as its full subcategory is equivalent to one with colimits of shape `K`, by an equivalence whose
-composite with the inclusion preserves them: the inclusion then preserves them as well, and the
-colimit of a diagram of objects with the property is the image of a colimit in the full
-subcategory. -/
+/-- Let `P` and `Q` be properties of objects with equivalent full subcategories, `Q` closed under
+isomorphisms. If the full subcategory of `P` has colimits of shape `K` and the equivalence
+followed by the inclusion of the full subcategory of `Q` preserves them, then `Q` is closed under
+colimits of shape `K`. -/
 theorem isClosedUnderColimitsOfShape_of_equivalence
     (e : P.FullSubcategory ≌ Q.FullSubcategory) [Q.IsClosedUnderIsomorphisms]
     (K : Type*) [Category* K] [HasColimitsOfShape K P.FullSubcategory]
@@ -67,7 +58,7 @@ theorem isClosedUnderColimitsOfShape_of_equivalence
     preservesColimitsOfShape_of_natIso (e.invFunIdAssoc Q.ι)
   have : HasColimitsOfShape K Q.FullSubcategory :=
     Adjunction.hasColimitsOfShape_of_equivalence e.inverse
-  refine ⟨fun X ⟨h⟩ => ?_⟩
+  refine ⟨fun X ⟨h⟩ ↦ ?_⟩
   let F := Q.lift h.diag h.prop_diag_obj
   exact Q.prop_of_iso
     ((isColimitOfPreserves Q.ι (colimit.isColimit F)).coconePointUniqueUpToIso h.isColimit)
@@ -82,10 +73,9 @@ theorem isClosedUnderCokernels_of_isClosedUnderColimitsOfShape
     rintro _ ⟨_, _, hk, hX, hY⟩
     exact Q.prop_of_isColimit hk (by rintro (_ | _) <;> assumption)
 
-/-- A property of objects closed under isomorphisms is closed under kernels as soon as its full
-subcategory is equivalent to the full subcategory of a property closed under kernels, by an
-equivalence which, followed by the inclusion, is the inclusion followed by a functor preserving
-kernels. -/
+/-- Let `P` and `Q` be properties of objects with equivalent full subcategories, `P` closed under
+kernels and `Q` closed under isomorphisms. If the equivalence is the restriction of a functor
+preserving kernels, then `Q` is closed under kernels. -/
 theorem isClosedUnderKernels_of_equivalence
     (e : P.FullSubcategory ≌ Q.FullSubcategory) [Q.IsClosedUnderIsomorphisms]
     [P.IsClosedUnderKernels] [HasKernels C] (a : C ⥤ D) [a.PreservesZeroMorphisms]
@@ -122,11 +112,8 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Colimits of quasi-coherent modules on the small étale site are quasi-coherent** (Descent,
-Lemma 0GNB, the colimit clause), for every shape along which modules over a ring and modules on
-`S` have colimits.  The quasi-coherent modules on `S` are closed under such colimits, the
-associated-module functor `𝓕 ↦ 𝓕^a` preserves them, and it is an equivalence onto the
-quasi-coherent modules on the small étale site. -/
+/-- A colimit of quasi-coherent modules on the small étale site is quasi-coherent, for every
+shape for which modules over a ring and sheaves of modules on `S` have colimits. -/
 theorem isClosedUnderColimitsOfShape_isQuasicoherentOnSite (K : Type*) [Category* K]
     [∀ R : CommRingCat.{u}, HasColimitsOfShape K (ModuleCat.{u} R)]
     [HasColimitsOfShape K (SheafOfModules.{u} S.ringCatSheaf)] :
@@ -142,18 +129,15 @@ theorem isClosedUnderColimitsOfShape_isQuasicoherentOnSite (K : Type*) [Category
   exact ObjectProperty.isClosedUnderColimitsOfShape_of_equivalence
     (associatedModuleEquivalence' B S hS) K
 
-/-- **Cokernels of quasi-coherent modules on the small étale site are quasi-coherent.** -/
+/-- The cokernel of a morphism of quasi-coherent modules on the small étale site is
+quasi-coherent. -/
 instance isClosedUnderCokernels_isQuasicoherentOnSite :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureSheaf B S hS)).IsClosedUnderCokernels :=
   have := isClosedUnderColimitsOfShape_isQuasicoherentOnSite B S hS WalkingParallelPair
   ObjectProperty.isClosedUnderCokernels_of_isClosedUnderColimitsOfShape
 
-/-- **Kernels of quasi-coherent modules on the small étale site are quasi-coherent** (Descent,
-Lemma 0GNB, the kernel clause).  The quasi-coherent modules on `S` are closed under kernels, the
-associated-module functor is left exact, being the pullback along a flat morphism of ringed
-sites (Stacks 08H8), and it is an equivalence onto the quasi-coherent modules on the small étale
-site. -/
+/-- The kernel of a morphism of quasi-coherent modules on the small étale site is quasi-coherent. -/
 instance isClosedUnderKernels_isQuasicoherentOnSite :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureSheaf B S hS)).IsClosedUnderKernels :=

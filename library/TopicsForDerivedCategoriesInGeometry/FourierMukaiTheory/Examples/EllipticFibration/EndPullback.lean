@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackStructureSheaf
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.IdealSheaf
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.StructureCone
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Basic
@@ -127,8 +127,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] smallEtale_hasSheafCompose_forget_ringCat
   smallEtale_hasSheafCompose_forget₂_commRingCat smallEtale_hasSheafCompose_forget_addCommGrpCat
   smallEtale_hasWeakSheafify_addCommGrpCat smallEtale_wEqualsLocallyBijective_addCommGrpCat
@@ -164,8 +162,14 @@ theorem conj_pull_single_map {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Cont
     (DerivedCategory.singleFunctor _ 0) φ.toModulesHom.pullbackModules η
     (DCAG.Sheaves.RingedToposModules.pullbackModulesObjUnitIso φ.toModulesHom).symm
     (pullStructureIso g) ?_ s₀ ?_
-  · simp only [η, Iso.trans_hom, Category.assoc]
-    rfl
+  · refine (derivedPullbackUnitIsoGeneral_hom φ).trans ?_
+    simp only [η, pullbackSingleUnitIso, DerivedCategory.singleFunctorIsoCompQ, Iso.app_hom,
+      Iso.app_inv, Iso.symm_hom, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Iso.trans_hom,
+      Functor.mapIso_hom, Functor.map_comp, Category.assoc]
+    refine Eq.trans ?_ (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm)
+    refine Eq.trans ?_ (Category.id_comp _).symm
+    refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)
+    exact (Category.id_comp _).symm
   · exact map_comp_hom_eq (pull g) (DerivedCategory.singleFunctor _ 0)
       (HomologicalComplex.single _ (ComplexShape.up ℤ) 0) DerivedCategory.Q
       (DerivedCategory.singleFunctorIsoCompQ _ 0) (DerivedCategory.singleFunctor _ 0)

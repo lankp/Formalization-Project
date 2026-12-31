@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DistinguishedTrianglesGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -20,7 +21,7 @@ sheaf lie in three independent universes.  The statements of
 the registrations of Stacks 08G9, are at `RingedSite.{u, u, 0}`, where the small étale site of an
 algebraic space, a `RingedSite.{u + 1, u, u}`, is not reached; the proofs are the same, with
 Stacks 08FR (1) read at independent universes
-(`AlgebraicGeometry.RingedSite.exists_coveringSieve_complexMap_general`).
+(`SheafOfModules.exists_coveringSieve_Q_map`).
 
 ## Main results
 
@@ -73,7 +74,7 @@ theorem exists_strictlyPerfect_model_restrict_general
   obtain ⟨P, hP, q, hq⟩ := h
   let HC := (SheafOfModules.overMap.{w}
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f).mapHomologicalComplex (ComplexShape.up ℤ)
-  exact ⟨HC.obj P, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general _ f hP,
+  exact ⟨HC.obj P, SheafOfModules.isStrictlyPerfect_overMap _ f hP,
     HC.map q ≫ ((DCAG.SheafOfModules.overFunctorMapComplexIso
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f).app E).hom, inferInstance⟩
 
@@ -115,17 +116,10 @@ theorem modelSieve_covering_of_iso_general
     (hP : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) P)
     (e : DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj (X.restrictComplex E U)) :
     modelSieve_general X E U ∈ X.J U := by
-  obtain ⟨S, hS, hm⟩ := exists_coveringSieve_complexMap_general X U hP e.hom
+  obtain ⟨S, hS, hm⟩ := SheafOfModules.exists_coveringSieve_quasiIso hP e
   refine X.J.superset_covering (fun V f hf => ?_) hS
-  obtain ⟨_, _, _, _, _, β, hβ⟩ := hm f hf
-  let H := SheafOfModules.overMap.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f
-  have hi : IsIso (H.mapDerivedCategoryFactors.hom.app P ≫ DerivedCategory.Q.map β) := by
-    rw [← hβ]
-    infer_instance
-  have : IsIso (DerivedCategory.Q.map β) :=
-    IsIso.of_isIso_comp_left (H.mapDerivedCategoryFactors.hom.app P) _
-  have : QuasiIso β := (DerivedCategory.isIso_Q_map_iff_quasiIso _ β).mp inferInstance
-  exact ⟨_, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general _ f hP,
+  obtain ⟨β, _⟩ := hm f hf
+  exact ⟨_, SheafOfModules.isStrictlyPerfect_overMap _ f hP,
     β ≫ ((DCAG.SheafOfModules.overFunctorMapComplexIso
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f).app E).hom, inferInstance⟩
 
@@ -174,17 +168,17 @@ theorem isPerfect_obj₃_of_distinguished_general
     asIso (DerivedCategory.Q.map q) ≪≫ (R.mapDerivedCategoryFactors.app B).symm ≪≫
       R.mapDerivedCategory.mapIso b
   obtain ⟨S, hS, hm⟩ :=
-    exists_coveringSieve_complexMap_general X V hP (eP.hom ≫ T'.mor₁ ≫ eQ.inv)
+    SheafOfModules.exists_coveringSieve_Q_map hP (eP.hom ≫ T'.mor₁ ≫ eQ.inv)
   refine X.J.transitive hS (modelSieve_general X E V) fun {W} g hg => ?_
   change modelSieve_general X E W ∈ X.J W
-  obtain ⟨_, _, _, _, _, β, hβ⟩ := hm g hg
+  obtain ⟨β, hβ⟩ := hm g hg
   let H := SheafOfModules.overMap.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
   obtain ⟨c⟩ := exists_cone_iso H T' (R.mapDerivedCategory.map_distinguished T hT) eP eQ β hβ
   refine modelSieve_covering_of_iso_general X E W (mappingCone_isStrictlyPerfect
     ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W) β
-    (DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+    (SheafOfModules.isStrictlyPerfect_overMap
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP)
-    (DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+    (SheafOfModules.isStrictlyPerfect_overMap
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hQ)) ?_
   exact c ≪≫ H.mapDerivedCategory.mapIso (R.mapDerivedCategory.mapIso e.symm) ≪≫
     H.mapDerivedCategory.mapIso (R.mapDerivedCategoryFactors.app E) ≪≫

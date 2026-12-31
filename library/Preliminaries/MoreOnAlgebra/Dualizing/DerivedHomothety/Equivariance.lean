@@ -2,81 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomothety/Equivariance.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Dualizing.AdjunctionCoherence
 public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
 public import Preliminaries.MoreOnAlgebra.Dualizing.LocalizationCriterion
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexChangeOfRings
-import all Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelRestrictScalars
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.BaseChangeMap
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ProjectionFormula
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexAdjunction
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelCriterion
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeExtendScalarsLift
+import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
+import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeMap
+import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomComplexChangeOfRings
+import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 
 /-!
-# Naturality of the derived-Hom comparisons of [stacks 0A63] and [stacks 0A7C]
+# Naturality of the derived Hom isomorphisms
 
-The Hom computation behind [stacks 0AX0] identifies `End_{D(B)}(RHom_A(B, ω))` with `B` for a
-finite ring map `f : A → B` and a dualizing complex `ω` over `A`. An identification of additive
-groups is not enough: the statement that is needed downstream is `B`-linear, and a `B`-algebra
-`E` carrying an `A`-linear isomorphism `E ≃ₗ[A] B` need not satisfy `B ≃ E` — take `A = k`,
-`B = k[x]/(x²)`, `E = k[y]/(y²)` with `x ↦ 0`. So the `B`-action has to be *tracked* along the
-chain of identifications rather than inferred at the end, and tracking it means knowing that each
-link is natural in the variable the action moves.
+Let `R` be a commutative ring and `ω` an object of `D(R)`. The morphisms `X ⟶ ω` are the morphisms
+from the unit to `RHom_R(X, ω)`, naturally in `X`. If `ω` is represented by a bounded below complex
+`I` of injectives and `X` by `L`, the isomorphism of `RHom_R(X, ω)` with the Hom complex of `L` and
+`I` is natural in `L`.
 
-Two of the links carry no naturality statement in the library, and this file supplies them; the
-third, naturality of the biduality morphism of [stacks 0A7C], is already available as
-`Dualizing.bidualityMor_naturality`.
+## Main definitions
 
-* `Dualizing.derivedInternalHomModelIso₂` computes `RHom_R(X, -)` on a bounded-below complex of
-  injectives. `Dualizing.derivedInternalHomModelIso₂_naturality_left` says it is natural in the
-  first variable: a chain map `g : L' ⟶ L` between the chosen models of `X` and `X'` goes to
-  precomposition `g^*` on the Hom complexes.
-* The identification of `Hom_{D(R)}(X, ω)` with `H⁰(RHom_R(X, ω))` is replaced here by the
-  adjunction-level `Dualizing.homUnitAddEquiv`, which identifies `Hom_{D(R)}(X, ω)` with
-  `Hom_{D(R)}(1, RHom_R(X, ω))`; `Dualizing.homUnitAddEquiv_naturality` turns precomposition in
-  the first variable into postcomposition with the derived dual. This is a cleaner carrier of the
-  same information than a compatibility statement for
-  `Dualizing.extAddEquivHomologyDerivedInternalHom`, whose construction passes through a choice of
-  model for the first variable and therefore has no naturality in an arbitrary morphism of the
-  derived category.
+* `Dualizing.homUnitAddEquiv`: the first isomorphism.
 
 ## Main results
 
-* `Dualizing.homUnitAddEquiv`, `Dualizing.homUnitAddEquiv_naturality` — morphisms into `ω` are
-  morphisms out of the tensor unit into the derived dual, naturally.
-* `Dualizing.derivedInternalHomModelIso₂_naturality_left` — the two-variable K-injective model is
-  natural in its first variable.
-
-Three auxiliary naturality statements that the last of these rests on are proved on the way:
-`Dualizing.homComplexCongrIso₂_naturality_left`,
-`Dualizing.homComplexRestrictScalarsIso₂_naturality_left` and
-`Dualizing.precomp_postcomp_comm`.
-
-## Implementation notes
-
-The model comparison `Dualizing.derivedInternalHomModelIso₂` is a composite of four isomorphisms:
-the K-injective Hom model over the lifted ring `ULift R`, the factorization of restriction of
-scalars through the localization, the compatibility of the Hom complex with restriction along a
-ring isomorphism, and conjugation by the unit of the scalar equivalence. Each of the four is
-natural, and `Dualizing.paste₄` pastes the four squares.
-
-The naturality of the first factor is `DCAG.DerivedHom.BaseChange.homModelIso_naturality`, which
-is `private`; this module reaches it with `import all` rather than re-proving it.
-
-Two transparency hazards shape the proofs. `DCAG.DerivedHom.derivedHomAdjunction` is
-`@[no_expose]`, so a `rw` or `simp` whose motive crosses between the
-`DCAG.DerivedHom.ScalarTransportedInternalHom.hom` spelling and the
-`DerivedInternalHom.Model.hom` spelling fails its type-correctness check even though the two sides
-are `rfl`-equal. The proof of
-`Dualizing.derivedInternalHomModelIso₂_naturality_left` therefore runs entirely in the unfolded
-spelling and crosses back once, in term mode, at the closing `exact`. Separately, the carrier of a
-Hom complex is a `Cochain` type only up to unfolding `CochainComplex.HomComplexR`, so the
-degreewise computations are stated by `change` and closed by `exact` rather than by `simp`.
+* `Dualizing.homUnitAddEquiv_naturality`: it is natural.
+* `Dualizing.derivedInternalHomModelIso₂_naturality_left`: the second isomorphism is natural.
 
 ## References
 
@@ -96,50 +50,29 @@ namespace Dualizing
 
 universe u v w
 
-/-! ### Pasting commuting squares -/
-
-/-- Pasting four commuting squares in a row: a chain of four horizontal isomorphisms, each
-compatible with a vertical map, is compatible with the first and last vertical maps. -/
-theorem paste₄ {𝒞 : Type*} [Category 𝒞] {A₀ A₁ A₂ A₃ A₄ B₀ B₁ B₂ B₃ B₄ : 𝒞}
-    {p₀ : A₀ ⟶ B₀} {p₁ : A₁ ⟶ B₁} {p₂ : A₂ ⟶ B₂} {p₃ : A₃ ⟶ B₃} {p₄ : A₄ ⟶ B₄}
-    {i₁ : A₀ ⟶ A₁} {i₂ : A₁ ⟶ A₂} {i₃ : A₂ ⟶ A₃} {i₄ : A₃ ⟶ A₄}
-    {j₁ : B₀ ⟶ B₁} {j₂ : B₁ ⟶ B₂} {j₃ : B₂ ⟶ B₃} {j₄ : B₃ ⟶ B₄}
-    (h₁ : p₀ ≫ j₁ = i₁ ≫ p₁) (h₂ : p₁ ≫ j₂ = i₂ ≫ p₂)
-    (h₃ : p₂ ≫ j₃ = i₃ ≫ p₃) (h₄ : p₃ ≫ j₄ = i₄ ≫ p₄) :
-    p₀ ≫ j₁ ≫ j₂ ≫ j₃ ≫ j₄ = (i₁ ≫ i₂ ≫ i₃ ≫ i₄) ≫ p₄ := by
-  rw [← Category.assoc p₀, h₁, Category.assoc, ← Category.assoc p₁, h₂, Category.assoc,
-    ← Category.assoc p₂, h₃, Category.assoc, h₄]
-  simp only [Category.assoc]
-
-/-! ### Morphisms into `ω` as morphisms out of the tensor unit -/
-
 section Unit
 
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
     (d : DCAG.DerivedHom.DerivedHomAdjunction R)
 
-/-- Precomposition with an isomorphism, as an additive equivalence of morphism groups. -/
+/-- The composition with an isomorphism of the source, as an additive isomorphism. -/
 def precompAddEquiv {C : Type*} [Category C] [Preadditive C] {X Y : C} (e : X ≅ Y) (Z : C) :
     (Y ⟶ Z) ≃+ (X ⟶ Z) where
   toFun f := e.hom ≫ f
   invFun g := e.inv ≫ g
-  left_inv f := by simp
-  right_inv g := by simp
-  map_add' f g := Preadditive.comp_add _ _ _ _ _ _
+  left_inv _ := by simp
+  right_inv _ := by simp
+  map_add' _ _ := Preadditive.comp_add _ _ _ _ _ _
 
 variable (one : DerivedCategory (ModuleCat.{v} R))
     (lam : ∀ K : DerivedCategory (ModuleCat.{v} R), d.tensor.obj (one, K) ≅ K)
 
-/-- **Morphisms into `ω` are morphisms out of the tensor unit into the derived dual.** The
-transpose of a morphism `1 ⟶ RHom(X, ω)` under the tensor--Hom adjunction is a morphism
-`1 ⊗ X ⟶ ω`, and the left unitor turns that into a morphism `X ⟶ ω`. -/
+/-- The morphisms `X ⟶ ω` are the morphisms from the unit to `RHom(X, ω)`. -/
 def homUnitAddEquiv (ω X : DerivedCategory (ModuleCat.{v} R)) :
     (one ⟶ d.hom.obj (Opposite.op X, ω)) ≃+ (X ⟶ ω) :=
   (d.homEquiv one X ω).trans (precompAddEquiv (lam X).symm ω)
 
-/-- **`Dualizing.homUnitAddEquiv` is natural in `X`:** precomposition with `ψ` on morphisms into
-`ω` corresponds to postcomposition with the derived dual of `ψ`. Only naturality of the left
-unitor is used. -/
+/-- The isomorphism `homUnitAddEquiv` is natural in `X`. -/
 theorem homUnitAddEquiv_naturality
     (hlam : DCAG.DerivedHom.DerivedHomAdjunction.IsUnitorNatural d one lam)
     (ω : DerivedCategory (ModuleCat.{v} R))
@@ -153,25 +86,23 @@ theorem homUnitAddEquiv_naturality
   have hn' : (lam X').inv ≫ d.tensor.map ((𝟙 one, ψ) : (one, X') ⟶ (one, X)) =
       ψ ≫ (lam X).inv :=
     (CommSq.vert_inv ⟨hn⟩).w.symm
-  change (lam X').inv ≫ d.homEquiv one X' ω _ = _
+  change (lam X').inv ≫ d.homEquiv one X' ω _ = ψ ≫ (lam X).inv ≫ d.homEquiv one X ω α
   rw [d.homEquiv_dinaturality ψ α, ← Category.assoc, hn', Category.assoc]
-  rfl
 
 end Unit
-
-/-! ### Naturality of pre- and postcomposition on Hom complexes -/
 
 section PreComp
 
 variable (Rr : Type*) [Ring Rr] {C : Type*} [Category C] [Preadditive C] [Linear Rr C]
 
-/-- Pre- and postcomposition on Hom complexes commute. -/
+/-- The compositions with a morphism of the source and with one of the target of a Hom complex
+commute. -/
 theorem precomp_postcomp_comm (L' L M M' : CochainComplex C ℤ) (g : L' ⟶ L) (h : M ⟶ M') :
     DCAG.HomComplex.TensorHomMap.postcomp Rr L M M' h ≫
         DCAG.HomComplex.TensorHomMap.precomp Rr L' L M' g =
       DCAG.HomComplex.TensorHomMap.precomp Rr L' L M g ≫
         DCAG.HomComplex.TensorHomMap.postcomp Rr L' M M' h := by
-  refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.hom_ext <| LinearMap.ext fun z => ?_
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ ModuleCat.hom_ext <| LinearMap.ext fun z ↦ ?_
   change Cochain.comp (Cochain.ofHom g)
       (Cochain.comp z (Cochain.ofHom h) (add_zero n)) (zero_add n) =
     Cochain.comp (Cochain.comp (Cochain.ofHom g) z (zero_add n)) (Cochain.ofHom h) (add_zero n)
@@ -184,7 +115,8 @@ section Congr
 
 variable {R : Type u} [CommRing R]
 
-/-- **`Dualizing.homComplexCongrIso₂` is natural in the first variable.** -/
+/-- The isomorphism of Hom complexes given by isomorphisms of both variables is natural in the
+first. -/
 theorem homComplexCongrIso₂_naturality_left
     {I₁ I₁' J₁ J₁' I₂ J₂ : CochainComplex (ModuleCat.{v} R) ℤ}
     (e₁ : I₁ ≅ J₁) (e₁' : I₁' ≅ J₁') (e₂ : I₂ ≅ J₂)
@@ -204,7 +136,8 @@ section RestrictNat
 
 variable {R : Type u} [CommRing R]
 
-/-- **`Dualizing.homComplexRestrictScalarsIso₂` is natural in the first variable.** -/
+/-- The isomorphism of a Hom complex with that of the restrictions of scalars along an isomorphism
+of rings is natural in the first variable. -/
 theorem homComplexRestrictScalarsIso₂_naturality_left
     {S : Type w} [CommRing S] (e : S ≃+* R) {I I' J : CochainComplex (ModuleCat.{v} R) ℤ}
     (a : I' ⟶ I) :
@@ -221,7 +154,7 @@ theorem homComplexRestrictScalarsIso₂_naturality_left
             (ComplexShape.up ℤ)).obj J)
           (((ModuleCat.restrictScalars.{v} e.toRingHom).mapHomologicalComplex
             (ComplexShape.up ℤ)).map a) := by
-  refine HomologicalComplex.hom_ext _ _ fun n => ModuleCat.hom_ext <| LinearMap.ext fun z => ?_
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ ModuleCat.hom_ext <| LinearMap.ext fun z ↦ ?_
   dsimp only [homComplexRestrictScalarsIso₂]
   change Cochain.map (Cochain.comp (Cochain.ofHom a) z (zero_add n))
       (ModuleCat.restrictScalars.{v} e.toRingHom) =
@@ -235,18 +168,17 @@ theorem homComplexRestrictScalarsIso₂_naturality_left
     Cochain.map_ofHom I' I a (ModuleCat.restrictScalars.{v} e.toRingHom)
   exact (Cochain.map_comp J (Cochain.ofHom a) z (zero_add n)
       (ModuleCat.restrictScalars.{v} e.toRingHom)).trans
-    (congrArg (fun w => Cochain.comp w
+    (congrArg (fun w ↦ Cochain.comp w
       (Cochain.map z (ModuleCat.restrictScalars.{v} e.toRingHom)) (zero_add n)) h1)
 
 end RestrictNat
-
-/-! ### Naturality of the two-variable K-injective model -/
 
 section Model
 
 variable {R : Type u} [CommRing R]
 
-/-- The bifunctor underlying the ordinary Hom complex, applied to a precomposition pair. -/
+/-- The Hom complex as a functor of two variables sends a morphism of the first variable to the
+composition with it. -/
 theorem homComplexFunctorMapPair {S : Type w} [CommRing S]
     (LS LS' J : CochainComplex (ModuleCat.{w} S) ℤ) (a : LS' ⟶ LS) :
     (DCAG.DerivedHom.Model.homComplexFunctor S).map
@@ -258,19 +190,78 @@ theorem homComplexFunctorMapPair {S : Type w} [CommRing S]
 
 variable (R)
 
-/-- Restriction of scalars along the inverse of `ULift R ≃+* R`: a `ULift R`-module read as an
-`R`-module. -/
+/-- The restriction of scalars from `ULift R` to `R`. It is an abbreviation, since it is a case of
+`ModuleCat.restrictScalars`. -/
 abbrev scalarsDown : ModuleCat.{max u v} (ULift.{max u v} R) ⥤ ModuleCat.{max u v} R :=
   ModuleCat.restrictScalars.{max u v}
     (ULift.ringEquiv : ULift.{max u v} R ≃+* R).symm.toRingHom
 
 variable {R}
 
-/-- **The two-variable K-injective model for derived internal Hom is natural in its first
-variable.** If `g : L' ⟶ L` is a chain map and `φ : X' ⟶ X` a morphism of the derived category
-compatible with `g` through the chosen models, then
-`Dualizing.derivedInternalHomModelIso₂` carries `RHom_R(φ, ω)` to precomposition with `g` on the
-Hom complexes. -/
+/-- The lift of scalars from `R` to `ULift R`, on complexes. It is an abbreviation, since it is a
+functor of Mathlib. -/
+private abbrev liftComplexes (R : Type u) [CommRing R] :
+    CochainComplex (ModuleCat.{max u v} R) ℤ ⥤
+      CochainComplex (ModuleCat.{max u v} (ULift.{max u v} R)) ℤ :=
+  (scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)
+
+/-- The lift of scalars of a bounded below complex of injectives is K-injective. -/
+private theorem isKInjective_liftComplexes (I : CochainComplex (ModuleCat.{max u v} R) ℤ) (a : ℤ)
+    (hGE : I.IsStrictlyGE a) (hInj : ∀ i, Injective (I.X i)) :
+    ((liftComplexes.{u, v} R).obj I).IsKInjective := by
+  have : ((liftComplexes.{u, v} R).obj I).IsStrictlyGE a := by
+    rw [CochainComplex.isStrictlyGE_iff]
+    exact fun i hi ↦ Functor.map_isZero (scalarLiftFunctor.{u, v} R)
+      ((CochainComplex.isStrictlyGE_iff I a).mp hGE i hi)
+  have (i : ℤ) : Injective (((liftComplexes.{u, v} R).obj I).X i) :=
+    inferInstanceAs (Injective ((scalarLiftFunctor.{u, v} R).obj (I.X i)))
+  exact CochainComplex.isKInjective_of_injective _ a
+
+/-- The isomorphism of derived Hom over `ULift R` with the Hom complex is natural in the first
+variable. -/
+private theorem homModelIso_liftComplexes_naturality
+    {X X' : DerivedCategory (ModuleCat.{max u v} R)}
+    {L L' : CochainComplex (ModuleCat.{max u v} R) ℤ}
+    (eL : X ≅ DerivedCategory.Q.obj L) (eL' : X' ≅ DerivedCategory.Q.obj L')
+    (g : L' ⟶ L) (φ : X' ⟶ X) (hφ : φ ≫ eL.hom = eL'.hom ≫ DerivedCategory.Q.map g)
+    (I : CochainComplex (ModuleCat.{max u v} R) ℤ)
+    [((liftComplexes.{u, v} R).obj I).IsKInjective] :
+    let Λ := scalarLiftFunctor.{u, v} R
+    (DCAG.DerivedHom.DerivedInternalHom.Model.hom (ULift.{max u v} R)).map
+          (CategoryTheory.Prod.mkHom (Λ.mapDerivedCategory.map φ).op
+            (Λ.mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)))) ≫
+        (DCAG.DerivedHom.BaseChange.homModelIso _ _
+          (Λ.mapDerivedCategory.mapIso eL' ≪≫ Λ.mapDerivedCategoryFactors.app L')
+          (Λ.mapDerivedCategoryFactors.app I)).hom =
+      (DCAG.DerivedHom.BaseChange.homModelIso _ _
+          (Λ.mapDerivedCategory.mapIso eL ≪≫ Λ.mapDerivedCategoryFactors.app L)
+          (Λ.mapDerivedCategoryFactors.app I)).hom ≫
+        DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.precomp (ULift.{max u v} R) _ _ _
+          ((liftComplexes.{u, v} R).map g)) := by
+  intro Λ
+  have hg : Λ.mapDerivedCategory.map φ ≫
+        (Λ.mapDerivedCategory.map eL.hom ≫ (Λ.mapDerivedCategoryFactors.app L).hom) =
+      (Λ.mapDerivedCategory.map eL'.hom ≫ (Λ.mapDerivedCategoryFactors.app L').hom) ≫
+        DerivedCategory.Q.map ((liftComplexes.{u, v} R).map g) := by
+    rw [← Category.assoc, ← Functor.map_comp, hφ, Functor.map_comp, Category.assoc, Category.assoc]
+    exact congrArg (Λ.mapDerivedCategory.map eL'.hom ≫ ·)
+      (Λ.mapDerivedCategoryFactors.hom.naturality g)
+  have hh : Λ.mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)) ≫
+        (Λ.mapDerivedCategoryFactors.app I).hom =
+      (Λ.mapDerivedCategoryFactors.app I).hom ≫
+        DerivedCategory.Q.map (𝟙 ((liftComplexes.{u, v} R).obj I)) := by
+    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
+    exact (Category.comp_id _).symm
+  have h := DCAG.DerivedHom.BaseChange.homModelIso_naturality
+    (Λ.mapDerivedCategory.mapIso eL ≪≫ Λ.mapDerivedCategoryFactors.app L)
+    (Λ.mapDerivedCategory.mapIso eL' ≪≫ Λ.mapDerivedCategoryFactors.app L')
+    (Λ.mapDerivedCategoryFactors.app I) (Λ.mapDerivedCategoryFactors.app I)
+    ((liftComplexes.{u, v} R).map g) (𝟙 _) (Λ.mapDerivedCategory.map φ) _ hg hh
+  rwa [homComplexFunctorMapPair] at h
+
+/-- Let the bounded below complex `I` of injectives represent `ω`, let `L` and `L'` represent `X`
+and `X'`, and let `g : L' ⟶ L` represent `φ : X' ⟶ X`. The isomorphisms of `RHom_R(X, ω)` and
+`RHom_R(X', ω)` with the Hom complexes carry the map given by `φ` to the composition with `g`. -/
 theorem derivedInternalHomModelIso₂_naturality_left
     {X X' : DerivedCategory (ModuleCat.{max u v} R)}
     {L L' : CochainComplex (ModuleCat.{max u v} R) ℤ}
@@ -285,105 +276,31 @@ theorem derivedInternalHomModelIso₂_naturality_left
         (derivedInternalHomModelIso₂.{u, v} L' eL' I a hGE hInj).hom =
       (derivedInternalHomModelIso₂.{u, v} L eL I a hGE hInj).hom ≫
         DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.precomp R L' L I g) := by
-  have hJGE : CochainComplex.IsStrictlyGE
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) a := by
-    rw [CochainComplex.isStrictlyGE_iff]
-    intro i hi
-    exact Functor.map_isZero (scalarLiftFunctor.{u, v} R)
-      ((CochainComplex.isStrictlyGE_iff I a).mp hGE i hi)
-  have hJinj : ∀ i, Injective ((((scalarLiftFunctor.{u, v} R).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj I).X i) := by
-    intro i
-    change Injective ((scalarLiftFunctor.{u, v} R).obj (I.X i))
-    let : Injective (I.X i) := hInj i
-    infer_instance
-  have hJ : CochainComplex.IsKInjective
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
-    CochainComplex.isKInjective_of_injective _ a
-  -- square 1 : the K-injective Hom model is natural in the source complex
-  have hg : (scalarLiftFunctor.{u, v} R).mapDerivedCategory.map φ ≫
-        ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map eL.hom ≫
-          ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L).hom) =
-      ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map eL'.hom ≫
-          ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L').hom) ≫
-        DerivedCategory.Q.map
-          (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g) := by
-    rw [← Category.assoc, ← Functor.map_comp, hφ, Functor.map_comp, Category.assoc,
-      Category.assoc]
-    exact congrArg (fun z => (scalarLiftFunctor.{u, v} R).mapDerivedCategory.map eL'.hom ≫ z)
-      ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.hom.naturality g)
-  have hh : (scalarLiftFunctor.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)) ≫
-        ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I).hom =
-      ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I).hom ≫
-        DerivedCategory.Q.map (𝟙 (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj I)) := by
-    simp
-  have hnat := DCAG.DerivedHom.BaseChange.homModelIso_naturality
-    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL ≪≫
-      (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L)
-    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL' ≪≫
-      (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L')
-    ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)
-    ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)
-    (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g)
-    (𝟙 (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))
-    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map φ)
-    ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I))) hg hh
-  rw [homComplexFunctorMapPair] at hnat
-  have h₁ : (scalarsDown.{u, v} R).mapDerivedCategory.map
-          ((DCAG.DerivedHom.DerivedInternalHom.Model.hom (ULift.{max u v} R)).map
-            (CategoryTheory.Prod.mkHom ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map φ).op
-              ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.map (𝟙 (DerivedCategory.Q.obj I)))))
-                  ≫
-        (scalarsDown.{u, v} R).mapDerivedCategory.map
-          (DCAG.DerivedHom.BaseChange.homModelIso _ _
-            ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL' ≪≫
-              (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L')
-            ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)).hom =
-      (scalarsDown.{u, v} R).mapDerivedCategory.map
-          (DCAG.DerivedHom.BaseChange.homModelIso _ _
-            ((scalarLiftFunctor.{u, v} R).mapDerivedCategory.mapIso eL ≪≫
-              (scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app L)
-            ((scalarLiftFunctor.{u, v} R).mapDerivedCategoryFactors.app I)).hom ≫
-        (scalarsDown.{u, v} R).mapDerivedCategory.map (DerivedCategory.Q.map
-          (DCAG.HomComplex.TensorHomMap.precomp (ULift.{max u v} R) _ _ _
-            (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))) := by
-    rw [← Functor.map_comp, hnat]
-    exact Functor.map_comp _ _ _
-  -- square 2 : restriction of scalars factors through the localization, naturally
+  have := isKInjective_liftComplexes.{u, v} I a hGE hInj
+  have h₁ := congrArg (scalarsDown.{u, v} R).mapDerivedCategory.map
+    (homModelIso_liftComplexes_naturality.{u, v} eL eL' g φ hφ I)
+  simp only [Functor.map_comp] at h₁
   have h₂ := (scalarsDown.{u, v} R).mapDerivedCategoryFactors.hom.naturality
     (DCAG.HomComplex.TensorHomMap.precomp (ULift.{max u v} R)
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj L')
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj L)
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
-  -- square 3 : the Hom complex commutes with restriction along a ring isomorphism
+      ((liftComplexes.{u, v} R).obj L')
+      ((liftComplexes.{u, v} R).obj L)
+      ((liftComplexes.{u, v} R).obj I)
+      ((liftComplexes.{u, v} R).map g))
   have h₃ := congrArg DerivedCategory.Q.map
     (homComplexRestrictScalarsIso₂_naturality_left
       (ULift.ringEquiv : ULift.{max u v} R ≃+* R).symm
-      (J := ((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
-      (((scalarLiftFunctor.{u, v} R).mapHomologicalComplex (ComplexShape.up ℤ)).map g))
+      (J := (liftComplexes.{u, v} R).obj I)
+      ((liftComplexes.{u, v} R).map g))
   simp only [Functor.map_comp] at h₃
-  -- square 4 : conjugation by the unit of the scalar equivalence
+  let E := (ModuleCat.restrictScalarsEquivalenceOfRingEquiv
+    (ULift.ringEquiv : ULift.{max u v} R ≃+* R)).mapHomologicalComplex (ComplexShape.up ℤ)
   have h₄ := congrArg DerivedCategory.Q.map
-    (homComplexCongrIso₂_naturality_left
-      (((ModuleCat.restrictScalarsEquivalenceOfRingEquiv
-        (ULift.ringEquiv : ULift.{max u v} R ≃+* R)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).unitIso.app L).symm
-      (((ModuleCat.restrictScalarsEquivalenceOfRingEquiv
-        (ULift.ringEquiv : ULift.{max u v} R ≃+* R)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).unitIso.app L').symm
-      (((ModuleCat.restrictScalarsEquivalenceOfRingEquiv
-        (ULift.ringEquiv : ULift.{max u v} R ≃+* R)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).unitIso.app I).symm
-      _ g ((((ModuleCat.restrictScalarsEquivalenceOfRingEquiv
-        (ULift.ringEquiv : ULift.{max u v} R ≃+* R)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).unitIso.inv.naturality g).symm))
+    (homComplexCongrIso₂_naturality_left (E.unitIso.app L).symm (E.unitIso.app L').symm
+      (E.unitIso.app I).symm _ g (E.unitIso.inv.naturality g).symm)
   simp only [Functor.map_comp] at h₄
-  exact paste₄ h₁ h₂ h₃ h₄
+  exact ((CommSq.mk h₁.symm).horiz_comp (.horiz_comp ⟨h₂.symm⟩
+    (.horiz_comp ⟨h₃.symm⟩ ⟨h₄.symm⟩))).w.symm
 
 end Model
 
 end Dualizing
-
-end

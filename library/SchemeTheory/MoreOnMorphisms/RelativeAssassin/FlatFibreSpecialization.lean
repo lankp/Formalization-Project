@@ -2,15 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RelativeAssassin/FlatFibreSpecialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Quasicoherent
 public import SchemeTheory.Divisors.MorphismAssociatedPoints.BaseChange
 public import SchemeTheory.MoreOnMorphisms.RelativeAssassin.ValuationBaseChange
 public import SchemeTheory.MoreOnMorphisms.RelativeAssassin.ValuationClosedFibre
-public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.Support.Pullback
 import Preliminaries.Tags.EgaSgaAttribute
@@ -18,47 +17,21 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Relative associated points at generic points of the fibres of a closure
 
-Let `f : X ⟶ S` be a morphism of schemes locally of finite type and `F` a quasi-coherent
-`𝒪_X`-module of finite type. Let `y` be a point of `Ass_{X/S}(F)` and `Y` the reduced closed
-subscheme supported on the closure of `y`. For `s` a point of `S` and `ξ` a generic point of an
-irreducible component of the fibre of `Y` over `s`, if `F` is flat over `S` at the image `x` of
-`ξ` in `X`, then `x` again lies in `Ass_{X/S}(F)`.
-
-The point is reduced to the case of a valuation base: a base change along the spectrum of a
-valuation ring reproduces the whole configuration with the image of `y` over the generic point
-and the image of `ξ` over the closed point, and there
-`DCAG.RelativeAssassin.mem_relativeAssassin_of_isGenericPoint_closedFibre` applies.
-
-Applied to a component of the fibre of that closure over a point `s` whose fibre `X_s` the
-closure meets, this is the criterion for purity of Tag 05L3: a relative associated point which
-specializes into `X_s`, along which `F` is flat over `S`, specializes to a point of `X_s`
-associated to the restriction `F_s`.
+Let `f : X ⟶ S` be locally of finite type and `F` a quasi-coherent `𝒪_X`-module of finite type.  Let
+`y` be in the relative assassin of `F`, and `Y` the reduced closed subscheme on the closure of `y`.
 
 ## Main results
 
-* `DCAG.RelativeAssassin.exists_valuation_base_change_associated_flat`
-* `DCAG.RelativeAssassin.mem_relativeAssassin_of_isGenericPoint_fibre_closure`
-* `DCAG.RelativeAssassin.exists_specializes_mem_associatedPoints_fibre`
-
-## Implementation notes
-
-The base change is the one of `ValuationBaseChange.lean`; what is added to it here is that the
-two conditions carried by the original configuration survive it. Flatness ascends because it is
-stable under arbitrary base change of modules. For the relative assassin the criterion of Tag
-05DC asks, beyond membership of the image, that the point of the residue-field tensor product
-attached to the lift be a generic point of an irreducible component of its spectrum; that is
-checked by showing the corresponding prime is minimal, which comes from the lift being a generic
-point of a component of the generic fibre of the base-changed closure — a generalization of it
-inside that spectrum is carried into the closure and must therefore be the point itself.
-
-The descent at the end is the other direction of the same criterion, which needs no genericity:
-a relative associated point of the pulled-back module has its image in `Ass_{X/S}(F)`.
+* `DCAG.RelativeAssassin.mem_relativeAssassin_of_isGenericPoint_fibre_closure`: a generic point of a
+  fibre of `Y` is in the relative assassin of `F` if `F` is flat over `S` there.
+* `DCAG.RelativeAssassin.exists_specializes_mem_associatedPoints_fibre`: if `F` is flat over `S`
+  along the fibre over `s` and `y` specializes to a point of it, then `y` specializes to an
+  associated point of `F` in this fibre.
 
 ## References
 
-* [Stacks Project, Tag 0GSI](https://stacks.math.columbia.edu/tag/0GSI)
-* [Stacks Project, Tag 05L3](https://stacks.math.columbia.edu/tag/05L3)
-* [Stacks Project, Tag 05DC](https://stacks.math.columbia.edu/tag/05DC)
+* [Stacks Project, Tag 0GSI](0GSI)
+* [Stacks Project, Tag 05L3](05L3)
 * [EGA IV, Proposition 12.1.1.5]
 -/
 
@@ -71,18 +44,47 @@ universe u
 
 namespace DCAG.RelativeAssassin
 
-/-- The pullback of a quasi-coherent module along a morphism of schemes is quasi-coherent, at
-the spelling `Scheme.Modules.pullback` rather than the ringed-space `modulePullback`. -/
+/-- The inverse image of a quasi-coherent module along a morphism of schemes is quasi-coherent. -/
 theorem isQuasicoherent_pullbackObj {X Z : Scheme.{u}} (p : Z ⟶ X) (F : X.Modules)
     [F.IsQuasicoherent] : ((Scheme.Modules.pullback p).obj F).IsQuasicoherent := by
-  have hF : F.IsQuasicoherent := inferInstance
   change ((modulePullback p.toLRSHom.toShHom).obj F).IsQuasicoherent
+  have hF : F.IsQuasicoherent := inferInstance
   exact @SheafOfModules.modulePullback_isQuasicoherent _ _ p.toLRSHom.toShHom F hF
 
-/-- If `η` is a generic point of an irreducible component of the fibre over `t` of the pullback
-`Y ×_X (X ×_S W) ⟶ W` of a closed subscheme `Y` of `X`, and the image of `η` in `X` lies in `Y`,
-then the point of the residue-field tensor product attached to the image `y'` of `η` in
-`X ×_S W` is a generic point of an irreducible component of its spectrum. -/
+/-- A point of a quasi-sober space without other generalizations is a generic point of an
+irreducible component. -/
+theorem mem_genericPoints_of_forall_specializes {A : Type*} [TopologicalSpace A]
+    [QuasiSober A] (a : A) (h : ∀ b : A, b ⤳ a → b = a) : a ∈ genericPoints A := by
+  let Z : irreducibleComponents A :=
+    ⟨irreducibleComponent a, irreducibleComponent_mem_irreducibleComponents a⟩
+  have hηa : (genericPoints.ofComponent Z : A) ⤳ a :=
+    (genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent
+  rw [← h _ hηa]
+  exact (genericPoints.ofComponent Z).2
+
+/-- Let `y` be a point of `X ×_S W` with images `x` and `w`, without other generalizations over `x`
+and `w`.  Then `y` corresponds to a generic point of a component of `Spec (κ(x) ⊗ κ(w))`. -/
+private theorem exists_isGenericPoint_specOfPoint {X S W : Scheme.{u}} {f : X ⟶ S} {g : W ⟶ S}
+    (y : ↥(pullback f g)) (h : ∀ z, z ⤳ y → pullback.fst f g z = pullback.fst f g y →
+      pullback.snd f g z = pullback.snd f g y → z = y) :
+    ∃ C ∈ irreducibleComponents (Spec (Scheme.Pullback.Triplet.ofPoint y).tensor),
+      IsGenericPoint (Scheme.Pullback.SpecOfPoint y) C := by
+  let T := Scheme.Pullback.Triplet.ofPoint y
+  let P : Spec T.tensor := Scheme.Pullback.SpecOfPoint y
+  have hP : T.SpecTensorTo P = y := Scheme.Pullback.SpecTensorTo_SpecOfPoint y
+  have hmin (r : Spec T.tensor) (hr : r ⤳ P) : r = P := by
+    have hry : T.SpecTensorTo r = T.SpecTensorTo P :=
+      (h _ (hP ▸ hr.map T.SpecTensorTo.continuous) (T.fst_SpecTensorTo_apply r)
+        (T.snd_SpecTensorTo_apply r)).trans hP.symm
+    exact eq_of_heq (Sigma.mk.inj_iff.mp
+      ((Scheme.Pullback.carrierEquiv (f := f) (g := g)).symm.injective
+        (a₁ := ⟨T, r⟩) (a₂ := ⟨T, P⟩) hry)).2
+  exact ⟨closure {P}, mem_genericPoints_of_forall_specializes P hmin, isGenericPoint_closure⟩
+
+/-- Let `Y` be a closed subscheme of `X`, and `η` a generic point of a component of the fibre over
+`t` of the inverse image of `Y` in `X ×_S W`.  Then the image `y'` of `η` in `X ×_S W` corresponds
+to a generic point of a component of the spectrum of the tensor product of the residue fields of the
+images of `y'`. -/
 theorem exists_isGenericPoint_specOfPoint_of_fibre_comap
     {X S W : Scheme.{u}} (f : X ⟶ S) (g : W ⟶ S) (Y : X.IdealSheafData) (t : W)
     (η : ((Y.comap (pullback.fst f g)).subschemeι ≫ pullback.snd f g).fiber t)
@@ -97,65 +99,28 @@ theorem exists_isGenericPoint_specOfPoint_of_fibre_comap
           (((Y.comap (pullback.fst f g)).subschemeι ≫ pullback.snd f g).fiberι t η))).tensor),
       IsGenericPoint (Scheme.Pullback.SpecOfPoint ((Y.comap (pullback.fst f g)).subschemeι
         (((Y.comap (pullback.fst f g)).subschemeι ≫ pullback.snd f g).fiberι t η))) C := by
-  let p := pullback.fst f g
+  let j := (Y.comap (pullback.fst f g)).subschemeι
   let q := pullback.snd f g
-  let Z : (pullback f g).IdealSheafData := Y.comap p
-  let j : Z.subscheme ⟶ pullback f g := Z.subschemeι
-  let y' := j ((j ≫ q).fiberι t η)
-  let T : Scheme.Pullback.Triplet f g := Scheme.Pullback.Triplet.ofPoint y'
-  let P : Spec T.tensor := Scheme.Pullback.SpecOfPoint y'
-  have hxSupport (r : Spec T.tensor) : T.SpecTensorTo r ∈ Z.support := by
+  refine exists_isGenericPoint_specOfPoint _ fun z hz hzx hzt ↦ ?_
+  have hmem : z ∈ (Y.comap (pullback.fst f g)).support := by
     rw [Scheme.IdealSheafData.support_comap]
-    change p (T.SpecTensorTo r) ∈ Y.support
-    rw [T.fst_SpecTensorTo_apply]
-    exact hy
-  have hηNoGen {w : (j ≫ q).fiber t} (hw : w ⤳ η) : w = η :=
-    (hw.antisymm (specializes_iff_closure_subset.2
-      (hη.2 isIrreducible_singleton.closure hw.closure_subset))).eq
-  have hmin : P.asIdeal ∈ minimalPrimes T.tensor := by
-    refine ⟨⟨P.2, bot_le⟩, fun Q hQ hQP => ?_⟩
-    let r : Spec T.tensor := ⟨Q, hQ.1⟩
-    have hrP : r ⤳ P := (PrimeSpectrum.le_iff_specializes r P).mp hQP
-    let xr := T.SpecTensorTo r
-    obtain ⟨zr, hzr⟩ : xr ∈ Set.range j := by
-      rw [Scheme.IdealSheafData.range_subschemeι]
-      exact hxSupport r
-    have hpoint : T.SpecTensorTo P = y' := Scheme.Pullback.SpecTensorTo_SpecOfPoint y'
-    have hxrspec : xr ⤳ y' := by simpa [xr, hpoint] using hrP.map T.SpecTensorTo.continuous
-    have hzrspec : zr ⤳ (j ≫ q).fiberι t η := by
-      apply j.isEmbedding.isInducing.specializes_iff.mp
-      simpa [hzr] using hxrspec
-    have hzrbase : (j ≫ q) zr = t := by
-      rw [Scheme.Hom.comp_apply, hzr]
-      exact (T.snd_SpecTensorTo_apply r).trans
-        (DCAG.ClosedFibreGenericPoint.apply_fiberι_comp q j t η)
-    obtain ⟨w, hwι⟩ : zr ∈ Set.range ((j ≫ q).fiberι t) :=
-      ((j ≫ q).range_fiberι t).ge hzrbase
-    have hwη : w ⤳ η :=
-      ((j ≫ q).fiberι t).isEmbedding.isInducing.specializes_iff.mp (by rw [hwι]; exact hzrspec)
-    have hxrEq : xr = y' := by rw [← hzr, ← hwι, hηNoGen hwη]
-    have hrEq : r = P := by
-      have hpair : (⟨T, r⟩ : Σ T : Scheme.Pullback.Triplet f g, Spec T.tensor) = ⟨T, P⟩ :=
-        (Scheme.Pullback.carrierEquiv (f := f) (g := g)).symm.injective
-          (hxrEq.trans hpoint.symm)
-      exact eq_of_heq (Sigma.mk.inj_iff.mp hpair).2
-    exact (congrArg PrimeSpectrum.asIdeal hrEq).ge
-  have hcomp : closure ({P} : Set (Spec T.tensor)) ∈ irreducibleComponents (Spec T.tensor) := by
-    let P' : PrimeSpectrum T.tensor := P
-    change closure ({P'} : Set (PrimeSpectrum T.tensor)) ∈
-      irreducibleComponents (PrimeSpectrum T.tensor)
-    rw [PrimeSpectrum.closure_singleton]
-    refine PrimeSpectrum.zeroLocus_ideal_mem_irreducibleComponents.mpr ?_
-    rw [P'.2.radical]
-    exact hmin
-  exact ⟨closure ({P} : Set (Spec T.tensor)), hcomp, isGenericPoint_closure⟩
+    change pullback.fst f g z ∈ Y.support
+    rwa [hzx]
+  obtain ⟨z, rfl⟩ : z ∈ Set.range j := by
+    rw [Scheme.IdealSheafData.range_subschemeι]
+    exact hmem
+  obtain ⟨w, rfl⟩ : z ∈ Set.range ((j ≫ q).fiberι t) := ((j ≫ q).range_fiberι t).ge
+    (hzt.trans (DCAG.ClosedFibreGenericPoint.apply_fiberι_comp q j t η))
+  have hw : w ⤳ η := ((j ≫ q).fiberι t).isEmbedding.isInducing.specializes_iff.mp
+    (j.isEmbedding.isInducing.specializes_iff.mp hz)
+  exact congrArg (fun w ↦ j ((j ≫ q).fiberι t w)) (hw.antisymm (specializes_iff_closure_subset.2
+    (hη.2 isIrreducible_singleton.closure hw.closure_subset))).eq
 
-/-- **A valuation-ring base change preserving a relative associated point and flatness.** In the
-configuration of a point `y` of `Ass_{X/S}(F)`, the reduced closed subscheme `Y` supported on
-its closure, and a generic point `ξ` of an irreducible component of the fibre of `Y` over `s`
-whose image `x` is a point of flatness of `F` over `S`, the valuation-ring base change through
-`ξ` carries `y` to a point of the relative assassin of the pulled-back module and `x` to a point
-of flatness of it. -/
+/-- Let `ξ` be a generic point of a component of the fibre of `Y` over `s`, with `F` flat over `S`
+at its image `x`.  Then there are a valuation ring `A` and `g : Spec A ⟶ S` with the generic point
+over `f y` and the closed point over `s`, such that the base change of `F` has a relative associated
+point `y'` over `y`, and is flat over `A` at the image, over `x`, of a generic point of a component
+of the closed fibre of the closure of `y'`. -/
 theorem exists_valuation_base_change_associated_flat
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (F : X.Modules) [F.IsQuasicoherent]
@@ -196,7 +161,7 @@ theorem exists_valuation_base_change_associated_flat
   obtain ⟨A, hA, hDom, hVal, g, hg, hgs, η, hη, hpy, hInt, ξ', hξ', hpx⟩ :=
     DCAG.RelativeAssassin.exists_valuation_base_change_generic_component f y Y hY s x ξ hξ hx
   let : CommRing A := hA
-  let : IsDomain A := hDom
+  have : IsDomain A := hDom
   let : ValuationRing A := hVal
   let X' := pullback f g
   let p : X' ⟶ X := pullback.fst f g
@@ -222,12 +187,9 @@ theorem exists_valuation_base_change_associated_flat
     (Y'.subschemeι ((Y'.subschemeι ≫ q).fiberι (closedPoint A) ξ')) (by rw [hpx]; exact hflat)
   exact ⟨A, hA, hDom, hVal, g, hg, hgs, η, hη, hpy, hInt, hAssoc, ξ', hξ', hpx, hflat''⟩
 
-/-- **Relative associated points at generic points of the fibres of a closure.** Let
-`f : X ⟶ S` be locally of finite type, `F` a quasi-coherent finite type `𝒪_X`-module and `y` a
-point of `Ass_{X/S}(F)`. Let `Y` be the reduced closed subscheme supported on the closure of `y`
-and let `ξ` be a generic point of an irreducible component of the fibre of `Y` over a point `s`
-of `S`. If `F` is flat over `S` at the image of `ξ` in `X`, that image lies in
-`Ass_{X/S}(F)`. -/
+/-- Let `y` be in the relative assassin of `F`, let `Y` be the reduced closed subscheme on the
+closure of `y`, and let `ξ` be a generic point of a component of the fibre of `Y` over `s`.  If `F`
+is flat over `S` at the image of `ξ` in `X`, then this image is in the relative assassin of `F`. -/
 @[stacks 0GSI "the relative assassin conclusion",
   ega "IV 12.1.1.4" "z ∈ Ass(F_y)",
   ega "IV 12.1.1.5" "z ∈ Ass(F_y)"]
@@ -248,7 +210,7 @@ theorem mem_relativeAssassin_of_isGenericPoint_fibre_closure
     exists_valuation_base_change_associated_flat f F y hy Y hY s
       (Y.subschemeι ((Y.subschemeι ≫ f).fiberι s ξ)) ξ hξ rfl hflat
   let : CommRing A := hAcomm
-  let : IsDomain A := hAdomain
+  have : IsDomain A := hAdomain
   let : ValuationRing A := hAvaluation
   obtain ⟨η, hηcomp, hpy, hrest⟩ := hdata
   let X' := pullback f g
@@ -271,10 +233,9 @@ theorem mem_relativeAssassin_of_isGenericPoint_fibre_closure
   rw [hpx] at hbase
   exact hbase.1
 
-/-- **Stacks Project, Tag 05L3: a criterion for purity.** Let `f : X ⟶ S` be locally of finite
-type and `F` a quasi-coherent `𝒪_X`-module of finite type which is flat over `S` at every point
-of the fibre `X_s`. A point of `Ass_{X/S}(F)` which specializes to some point of `X_s`
-specializes to a point of `X_s` associated to the restriction of `F` to `X_s`. -/
+/-- Let `F` be flat over `S` at the points of the fibre over `s`.  Then a point of the relative
+assassin of `F` that specializes to a point of this fibre specializes to an associated point of `F`
+in this fibre. -/
 @[stacks 05L3]
 theorem exists_specializes_mem_associatedPoints_fibre
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
@@ -285,36 +246,25 @@ theorem exists_specializes_mem_associatedPoints_fibre
     ∃ x : f.fiber s, x' ⤳ f.fiberι s x ∧
       x ∈ DCAG.Divisors.associatedPoints
         ((Scheme.Modules.pullback (f.fiberι s)).obj F) := by
-  classical
-  have hover : ∀ w : f.fiber s, f (f.fiberι s w) = s := fun w => (f.range_fiberι s).le ⟨w, rfl⟩
   obtain ⟨t, ht⟩ := hmeets
-  obtain ⟨Y, hY⟩ : ∃ Y : X.IdealSheafData,
-      Y = Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x'} : Set X)) := ⟨_, rfl⟩
-  -- The reduced closed subscheme `Y` on the closure of `x'` has that closure as its points.
+  let Y : X.IdealSheafData :=
+    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x'} : Set X))
   have hrange : Set.range Y.subschemeι = closure ({x'} : Set X) :=
-    Y.range_subschemeι.trans (by rw [hY]; exact Scheme.IdealSheafData.coe_support_vanishingIdeal _)
-  -- The fibre of `Y ⟶ S` over `s` is nonempty, since the closure of `x'` meets `X_s`.
-  obtain ⟨y, hy⟩ : f.fiberι s t ∈ Set.range Y.subschemeι := by
-    rw [hrange]
-    exact ht.mem_closure
-  have hgy : (Y.subschemeι ≫ f) y = s := by
-    rw [Scheme.Hom.comp_apply, hy]
-    exact hover t
-  -- Take the generic point of a component of that fibre through the meeting point.
-  obtain ⟨C, hC, -⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-    (closure ({((Y.subschemeι ≫ f).fiberHomeo s).symm ⟨y, hgy⟩} :
-      Set ((Y.subschemeι ≫ f).fiber s))) isIrreducible_singleton.closure
+    Y.range_subschemeι.trans (Scheme.IdealSheafData.coe_support_vanishingIdeal _)
+  obtain ⟨y, hy⟩ : f.fiberι s t ∈ Set.range Y.subschemeι := hrange.ge ht.mem_closure
+  have hgy : (Y.subschemeι ≫ f) y = s := (congrArg f hy).trans (f.apply_fiberι s t)
+  have hC := irreducibleComponent_mem_irreducibleComponents
+    (((Y.subschemeι ≫ f).fiberHomeo s).symm ⟨y, hgy⟩)
   have hcomp : closure ({hC.1.genericPoint} : Set ((Y.subschemeι ≫ f).fiber s)) ∈
       irreducibleComponents ((Y.subschemeι ≫ f).fiber s) := by
     rwa [hC.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ hC)]
-  -- Its image in `X` is a point of `X_s`, at which `F` is flat over `S` by hypothesis.
   have hfs : f (Y.subschemeι ((Y.subschemeι ≫ f).fiberι s hC.1.genericPoint)) = s :=
     DCAG.ClosedFibreGenericPoint.apply_fiberι_comp f Y.subschemeι s _
   obtain ⟨x, hx⟩ : Y.subschemeι ((Y.subschemeι ≫ f).fiberι s hC.1.genericPoint) ∈
       Set.range (f.fiberι s) := (f.range_fiberι s).ge hfs
   have hηrel : Y.subschemeι ((Y.subschemeι ≫ f).fiberι s hC.1.genericPoint)
       ∈ DCAG.Divisors.relativeAssassin f F :=
-    mem_relativeAssassin_of_isGenericPoint_fibre_closure f F x' hx' Y hY s
+    mem_relativeAssassin_of_isGenericPoint_fibre_closure f F x' hx' Y rfl s
       hC.1.genericPoint hcomp (by rw [← hx]; exact hflat x)
   refine ⟨x, specializes_iff_mem_closure.mpr ?_, ?_⟩
   · rw [hx, ← hrange]
@@ -323,5 +273,3 @@ theorem exists_specializes_mem_associatedPoints_fibre
       (by rw [hx]; exact hηrel)
 
 end DCAG.RelativeAssassin
-
-end

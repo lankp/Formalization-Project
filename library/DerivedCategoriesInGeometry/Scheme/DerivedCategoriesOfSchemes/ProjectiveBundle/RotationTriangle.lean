@@ -7,6 +7,7 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedCoherentComplexes
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveBundle.DivisorOfDegreeOne
+public import SchemeTheory.Varieties.Curves.LargeDegreeVanishing
 public import TriangulatedCategories.DivisorAdjunction
 
 /-!

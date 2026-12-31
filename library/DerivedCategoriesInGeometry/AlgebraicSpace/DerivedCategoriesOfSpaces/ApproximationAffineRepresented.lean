@@ -2,59 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationAffineRepresented.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ModulesAtSchemeUniverse
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtalePerfectForward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsAlgebra
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedOpenSubspaceAffine
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Approximation
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ModulesAtSchemeUniverse
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedPerfectPseudoCoherentTransport
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtalePseudoCoherentDescent
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.AffineScheme
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.DerivedRestrictCounit
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.UniformBound
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedCohomologicalDimension
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDirectImage
-public import SchemeTheory.CohomologyOfSchemes.AffineCoverVanishing.Basic
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.OpenPushforwardAdjunction
-public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSitePerfectnessFromTheSpace
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparisonConverse
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparison
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PushforwardStructureSheaf
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
 
 /-!
-# Approximation on an algebraic space representable by an affine scheme
+# Approximation on an algebraic space represented by an affine scheme
 
-Let `S` be a scheme and let `X = h_U = yoneda.obj U` be the algebraic space represented by an
-object `U` of the big fppf site over `S` whose underlying scheme `T` is affine. Then
-approximation holds for every triple `(Z, E, m)` for which there is an integer `r ≥ 0` with
-
-1. `E` is `m`-pseudo-coherent,
-2. `Hⁱ(E)` is supported on `Z` for `i ≥ m - r + 1`,
-3. `X ∖ Z` is the union of `r` affine opens,
-
-and in particular approximation by perfect complexes holds for `X`. Both are deduced from the
-corresponding statements on `T` by pulling back along the comparison `ε : X_étale ⟶ T_Zar`,
-whose pullback is `AlgebraicGeometry.Space.representedDerivedAssociatedModule`.
+Let `U` be an object of the big fppf site over `S` with affine underlying scheme.  Approximation by
+perfect complexes holds on the algebraic space `h_U`.  Here `ε^*` is the functor
+`AlgebraicGeometry.Space.representedDerivedAssociatedModule` from the derived category of modules on
+the scheme to that of the algebraic space.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isAffine_represented`:
-  approximation by perfect complexes holds at `X = h_U`.
+* `AlgebraicGeometry.Space.approximationHolds_of_approximationHolds_scheme`
+* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isAffine_represented`
 
 ## References
 
-* [Stacks Project, Tag 08HM](https://stacks.math.columbia.edu/tag/08HM)
-* [Stacks Project, Tag 08HI](https://stacks.math.columbia.edu/tag/08HI)
-* [Stacks Project, Tag 08HJ](https://stacks.math.columbia.edu/tag/08HJ)
-* [Stacks Project, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
-* [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
-* [Stacks Project, Tag 08HG](https://stacks.math.columbia.edu/tag/08HG)
+* [Stacks Project, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
+* [Stacks Project, Tag 08HJ](https://stacks.math.columbia.edu/tag/08HJ)
+* [Stacks Project, Tag 08HM](https://stacks.math.columbia.edu/tag/08HM)
 -/
 
 @[expose] public noncomputable section
@@ -66,8 +55,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -82,8 +69,8 @@ attribute [local instance 10000] SmallEtale.hasSheafify_smallEtale
 attribute [local instance 10000] smallEtaleModulesAbelianAtSchemeUniverse
   smallEtaleModulesHasDerivedCategory
 
-/-- The support of a cohomology sheaf of `ε^*K`, for `K` with quasi-coherent cohomology in that
-degree, is the preimage of the support of the corresponding cohomology sheaf of `K`. -/
+/-- Let `Hⁱ(K)` be quasi-coherent.  The support of `Hⁱ(ε^*K)` is the preimage of the support of
+`Hⁱ(K)`. -/
 theorem mem_supportOfSheaf_homology_representedDerivedAssociatedModule_iff
     (K : DerivedCategory.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).Modules) (i : ℤ)
     (hK : ((DerivedCategory.homologyFunctor _ i).obj K).IsQuasicoherent)
@@ -104,8 +91,8 @@ theorem mem_supportOfSheaf_homology_representedDerivedAssociatedModule_iff
         (isAlgebraicSpace_yoneda B S hS U)).mapDerivedCategoryHomologyIso i).app K))) p).trans
     (mem_supportOfSheaf_representedAssociatedModule_iff B S hS U _ hK p)
 
-/-- Let `ε^*E₀ ≅ E`. If the support of `Hⁱ(E)` lies in `Z`, then `Hⁱ(E₀)` vanishes at every point
-of `T` outside the image of `Z`. -/
+/-- Let `ε^*E₀ ≅ E`.  If the support of `Hⁱ(E)` lies in `Z`, then the stalk of `Hⁱ(E₀)` vanishes at
+each point outside the image of `Z`. -/
 theorem isZero_stalk_homology_of_supportOfSheaf_subset
     (E : QuasicoherentDerivedCategory.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
@@ -146,15 +133,15 @@ private theorem isPseudoCoherentFrom_of_iso_represented
   exact isPseudoCoherentFrom_of_representedDerivedAssociatedModule B S hS U E₀ m
     ⟨K, hK, ⟨f ≪≫ eE.symm⟩⟩
 
-/-- If approximation holds on `T` for the triple `(ρ(Z), E₀, m)` and `ε^*E₀ ≅ E`, then
-approximation holds on `h_U` for `(Z, E, m)`. -/
+/-- Let `ε^*E₀ ≅ E`.  If approximation holds on the scheme for `E₀`, `m` and the image of `Z`, then
+it holds on `h_U` for `(Z, E, m)`. -/
 theorem approximationHolds_of_approximationHolds_scheme
     (Z : Set (points B S hS (yoneda.obj U)))
     (E : QuasicoherentDerivedCategory.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U)) (m : ℤ)
     (E₀ : DerivedCategory.{u + 1} ((BigFppfOver.toScheme B S hS).obj U).Modules)
     (eE : (representedDerivedAssociatedModule B S hS U).obj E₀ ≅ E.obj)
-    (h : PerfectApproximation.ApproximationHolds ((BigFppfOver.toScheme B S hS).obj U)
+    (h : HasPerfectApproximation ((BigFppfOver.toScheme B S hS).obj U)
       (schemePointsHomeomorph B S hS U '' Z) E₀ m) :
     ApproximationHolds B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) Z E m := by
   obtain ⟨P₀, hP₀, hsupp₀, α₀, hiso, hepi⟩ := h
@@ -165,7 +152,7 @@ theorem approximationHolds_of_approximationHolds_scheme
     rw [mem_supportOfSheaf_homology_representedDerivedAssociatedModule_iff B S hS U P₀ i
       (PerfectApproximation.isQuasicoherent_homology_of_isPerfect _ P₀ hP₀ i)] at hp
     by_contra hpZ
-    exact hp (hsupp₀ i _ fun hmem =>
+    exact hp (hsupp₀ i _ fun hmem ↦
       hpZ (((schemePointsHomeomorph B S hS U).injective.mem_set_image).1 hmem))
   · intro i hi
     have h₁ := (representedAssociatedModule B S hS U
@@ -184,7 +171,7 @@ theorem approximationHolds_of_approximationHolds_scheme
 
 /-! ### Approximation at a represented algebraic space -/
 
-/-- Approximation by perfect complexes holds on `h_U` for `U` with affine underlying scheme. -/
+/-- Approximation by perfect complexes holds on `h_U`, for `U` with affine underlying scheme. -/
 theorem approximationByPerfectComplexes_of_isAffine_represented
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] :
     ApproximationByPerfectComplexes.{u, u} B S hS (yoneda.obj U)
@@ -192,15 +179,13 @@ theorem approximationByPerfectComplexes_of_isAffine_represented
   intro Z hZ hqc
   obtain ⟨hcl, hret⟩ := isClosed_image_and_isRetrocompact_compl B S hS U
     (isAlgebraicSpace_yoneda B S hS U) Z hZ hqc
-  obtain ⟨r, hr⟩ := PerfectApproximation.approximationByPerfectComplexes_of_isAffine
+  obtain ⟨r, hr⟩ := PerfectApproximation.hasApproximationByPerfectComplexes_of_isAffine
     ((BigFppfOver.toScheme B S hS).obj U) _ hcl hret
-  refine ⟨r, fun E m hpc hsupp => ?_⟩
+  refine ⟨r, fun E m hpc hsupp ↦ ?_⟩
   obtain ⟨E₀, hqc₀, ⟨eE⟩⟩ := exists_representedDerivedAssociatedModule_iso B S hS U E.obj E.property
   exact approximationHolds_of_approximationHolds_scheme B S hS U Z E m E₀ eE
     (hr E₀ m hqc₀ (isPseudoCoherentFrom_of_iso_represented B S hS U E E₀ eE _ hpc)
-      fun i x hi hx => isZero_stalk_homology_of_supportOfSheaf_subset B S hS U E E₀ eE hqc₀ Z i
+      fun i x hi hx ↦ isZero_stalk_homology_of_supportOfSheaf_subset B S hS U E E₀ eE hqc₀ Z i
         (hsupp i hi) x hx)
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,53 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjSituation/MorphismSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Schemes.AffineOpenSectionsBaseChange.Basic
 
 /-!
-# Base change of the sections of a quasi-coherent module along a morphism of schemes
+# Base change of the sections of a quasi-coherent module
 
-Let `f : Y ⟶ X` be a morphism of schemes, `F` a quasi-coherent `𝒪_X`-module, `U ⊆ X` and
-`V ⊆ Y` affine opens with `V ≤ f⁻¹U`. Pulling a section back,
-
-  `Γ(F, U) ⟶ Γ(f^*F, V)`,
-
-exhibits the sections of the pullback over `V` as the base change of the sections of `F` over
-`U`:
-
-  `Γ(f^*F, V) = Γ(Y, V) ⊗_{Γ(X, U)} Γ(F, U)`.
-
-An affine open of `Y` need not map into any one affine open of `X`, so the pair `(U, V)` is an
-explicit datum rather than an inclusion.
+Let `f : Y ⟶ X` be a morphism of schemes, `F` a quasi-coherent `𝒪_X`-module, and `U ⊆ X`, `V ⊆ Y`
+affine opens with `V ≤ f⁻¹U`. Then `Γ(f^*F, V) = Γ(F, U) ⊗_{Γ(X, U)} Γ(Y, V)`, and likewise for
+sheaves of algebras.
 
 ## Main results
 
-* `AlgebraicGeometry.isBaseChange_pullbackSection_of_isAffineOpen`: **the module form.** Pulling
-  sections back exhibits `Γ(f^*F, V)` as the base change of `Γ(F, U)`.
-* `AlgebraicGeometry.isPushout_pullbackSections_of_isAffineOpen` and
-  `AlgebraicGeometry.isPushout_commRingCat_pullbackSections_of_isAffineOpen`: **the algebra
-  form.** For commutative rings `A`, `B` identified with the two section groups as modules, with
-  `A ⟶ B` the pullback of sections, the square `Γ(X, U) → A`, `Γ(Y, V) → B` is a pushout of
-  commutative rings.
-
-## Implementation notes
-
-`Algebra.IsPushout R S A B` is defined as a base change of modules, so an identification of
-sections normalized on `1 ⊗ a` is already an isomorphism of rings and no multiplicativity has to
-be checked.
-
-The `Γ(X, U)`-algebra structure on `Γ(Y, V)` and the `Γ(X, U)`-module structure on
-`Γ(f^*F, V)` are restriction of scalars along `AlgebraicGeometry.Scheme.Hom.appLE`, which depends
-on the inclusion `V ≤ f⁻¹U`; that inclusion does not appear in the type of an `Algebra` or
-`Module`, so these cannot be instances and are taken as instance-implicit hypotheses together
-with the equations pinning them down.
-
-The rings `A` and `B` of the algebra form are taken abstractly and related to the section groups
-by linear equivalences, because the section groups of a sheaf of modules carry no ring structure
-as an instance.
+* `isBaseChange_pullbackSection_of_isAffineOpen`: for affine opens `U ⊆ X` and `V ⊆ Y` with `V ≤
+  f⁻¹U`, the pullback of sections exhibits `Γ(f^*F, V)` as the base change of `Γ(F, U)` along `Γ(X,
+  U) ⟶ Γ(Y, V)`.
+* `isPushout_pullbackSections_of_isAffineOpen`: let `U ⊆ X` and `V ⊆ Y` be affine opens with `V ≤
+  f⁻¹U`, and let `A` and `B` be commutative rings isomorphic as modules to `Γ(F, U)` and `Γ(f^*F,
+  V)` such that `A ⟶ B` is the pullback of sections. Then `B = A ⊗_{Γ(X, U)} Γ(Y, V)`.
 
 ## References
 
@@ -68,11 +43,9 @@ namespace AlgebraicGeometry
 variable {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules) [F.IsQuasicoherent]
   {U : X.Opens} {V : Y.Opens}
 
-/-- **The sections of the pullback of a quasi-coherent module over a compatible pair of affine
-opens, as a base change.** For `U ⊆ X` and `V ⊆ Y` affine with `V ≤ f⁻¹U` and `F`
-quasi-coherent, extending the scalars of `Γ(F, U)` along `f.appLE U V` gives the sections of
-`f^*F` over `V`. -/
-public theorem isBaseChange_pullbackSection_of_isAffineOpen
+/-- For affine opens `U ⊆ X` and `V ⊆ Y` with `V ≤ f⁻¹U`, the pullback of sections exhibits `Γ(f^*F,
+V)` as the base change of `Γ(F, U)` along `Γ(X, U) ⟶ Γ(Y, V)`. -/
+theorem isBaseChange_pullbackSection_of_isAffineOpen
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
     [inst : Algebra Γ(X, U) Γ(Y, V)]
     (halg : ∀ r : Γ(X, U), algebraMap Γ(X, U) Γ(Y, V) r = (f.appLE U V hVU).hom r)
@@ -84,22 +57,12 @@ public theorem isBaseChange_pullbackSection_of_isAffineOpen
   ModuleCat.isBaseChange_of_extendScalarsIso (f.appLE U V hVU).hom
     (Algebra.algebra_ext _ _ halg)
     (affinePullbackSectionsBaseChangeIso f F hU hV hVU) ρ
-    (fun a => (affinePullbackSectionsBaseChangeIso_one_tmul f F hU hV hVU a).trans (hρ a).symm)
+    (fun a ↦ (affinePullbackSectionsBaseChangeIso_one_tmul f F hU hV hVU a).trans (hρ a).symm)
 
-/-- **The sections of a quasi-coherent sheaf of algebras base change along a morphism.** For
-affine opens `U ⊆ X`, `V ⊆ Y` with `V ≤ f⁻¹U` and commutative rings `A`, `B` identified with
-`Γ(F, U)` and `Γ(f^*F, V)` as modules in such a way that `A ⟶ B` is the pullback of sections,
-the square
-
-```
-Γ(X, U) ⟶ A
-   |        |
-   v        v
-Γ(Y, V) ⟶ B
-```
-
-is a pushout of commutative rings. -/
-public theorem isPushout_pullbackSections_of_isAffineOpen
+/-- Let `U ⊆ X` and `V ⊆ Y` be affine opens with `V ≤ f⁻¹U`, and let `A` and `B` be commutative
+rings isomorphic as modules to `Γ(F, U)` and `Γ(f^*F, V)` such that `A ⟶ B` is the pullback of
+sections. Then `B = A ⊗_{Γ(X, U)} Γ(Y, V)`. -/
+theorem isPushout_pullbackSections_of_isAffineOpen
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
     [inst : Algebra Γ(X, U) Γ(Y, V)]
     (halg : ∀ r : Γ(X, U), algebraMap Γ(X, U) Γ(Y, V) r = (f.appLE U V hVU).hom r)
@@ -116,7 +79,7 @@ public theorem isPushout_pullbackSections_of_isAffineOpen
   ⟨IsBaseChange.of_linearEquiv
     (isBaseChange_pullbackSection_of_isAffineOpen f F hU hV hVU halg ρ hρ) eA eB
     (IsScalarTower.toAlgHom Γ(X, U) A B).toLinearMap
-    (fun a => by rw [AlgHom.toLinearMap_apply, IsScalarTower.coe_toAlgHom', he a, hρ])⟩
+    (fun a ↦ by rw [AlgHom.toLinearMap_apply, IsScalarTower.coe_toAlgHom', he a, hρ])⟩
 
 end AlgebraicGeometry
 

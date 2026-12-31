@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Defs
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.LocalReduction.Defs
@@ -60,8 +64,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : AlgebraicSpaces B S hS}
@@ -166,9 +168,11 @@ private theorem hasFibreIndexOne_of_adicCompletion (e : (toScheme B S hS).obj T 
       rw [← hr]
       exact congrArg (fun v ↦ (show Representative (yonedaSpace B S hS T) from
         { r with value := v }).point) hd
-  have h' := h r' hrs hm
-  rw [eulerIndex_pullback_snd_pullback_snd hg, ← hrd] at h'
-  exact ⟨r, hr, hr', h'⟩
+  have h' (q : _ ⟶ yonedaSpace B S hS T) (hq : q = r'.hom ≫ c) :
+      eulerIndex (hk := r.contained) (σ := r.toBase) (pullback.snd g q) = 1 := by
+    subst hq
+    exact (eulerIndex_pullback_snd_pullback_snd hg _ _).symm.trans (h r' hrs hm)
+  exact ⟨r, hr, hr', h' _ hrd⟩
 
 /-- **Lemma 11.4** (`lem:index-eq`): let `A` be a Noetherian local ring whose completion has
 property (EQ), and let `g : Y ⟶ Spec A` be a proper morphism from a regular algebraic space with

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Fppf/Continuous.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,29 +13,16 @@ public import SchemeTheory.TopologiesOnSchemes.Fppf.Subcanonical
 /-!
 # The inclusion of a big fppf site into all schemes is continuous
 
-A functor between sites is *continuous* when restriction along it preserves sheaves. This
-file proves that the inclusion `Sch_κ ⥤ Sch` of the underlying category of a big fppf site
-into all schemes is continuous for the chosen fppf covering families and the fppf topology,
-and deduces the same for the induced functor `Sch_κ/S ⥤ Sch/S` on slices. Consequently the
-restriction to the big fppf site of `S` of the functor of points of an arbitrary `S`-scheme is
-a sheaf.
+Let `Sch_κ` be the category of a big fppf site. The inclusion `Sch_κ ⥤ Sch` is continuous for the
+fppf topologies, and so is `Sch_κ/S ⥤ Sch/S`. So the functor of points of any `S`-scheme is a sheaf
+on the big fppf site of `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.BigFppfSite.isContinuous_inclusion`: the inclusion of the underlying
-  category of a big fppf site into all schemes is continuous.
-* `AlgebraicGeometry.BigFppfOver.isContinuous_post_inclusion`: the induced functor on
-  slices over a contained scheme is continuous for the localized topologies.
-* `AlgebraicGeometry.BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj`: the restricted
-  functor of points of an arbitrary `S`-scheme is a sheaf on the big fppf site of `S`.
-
-## References
-
-* [Stacks Project, Tag 021R](https://stacks.math.columbia.edu/tag/021R)
-* [Stacks Project, Tag 021S](https://stacks.math.columbia.edu/tag/021S)
-* [Stacks Project, Tag 021U](https://stacks.math.columbia.edu/tag/021U)
-* [Stacks Project, Tag 00WW](https://stacks.math.columbia.edu/tag/00WW)
-* [Stacks Project, Tag 0265](https://stacks.math.columbia.edu/tag/0265)
+* `AlgebraicGeometry.BigFppfSite.isContinuous_inclusion`: the inclusion is continuous.
+* `AlgebraicGeometry.BigFppfOver.isContinuous_post_inclusion`: the functor on slices is continuous.
+* `AlgebraicGeometry.BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj`: the functor of points
+  of an `S`-scheme is a sheaf.
 -/
 
 @[expose] public section
@@ -55,9 +43,7 @@ theorem precoverage_le_comap_fppfTopology (B : BigFppfSite.{u}) :
   rw [Precoverage.mem_comap_iff, GrothendieckTopology.mem_toPrecoverage_iff]
   exact Precoverage.generate_mem_toGrothendieck hE.1
 
-/-- The inclusion of the underlying category of a big fppf site into all schemes is
-continuous: restriction along it takes a sheaf for the fppf topology on schemes to a sheaf
-for the chosen fppf covering families. -/
+/-- The inclusion of the category of a big fppf site into all schemes is continuous. -/
 instance isContinuous_inclusion (B : BigFppfSite.{u}) :
     B.inclusion.IsContinuous B.topology Scheme.fppfTopology := by
   have hcomap : B.inclusion.IsContinuous
@@ -111,5 +97,3 @@ end BigFppfOver
 end Over
 
 end AlgebraicGeometry
-
-end

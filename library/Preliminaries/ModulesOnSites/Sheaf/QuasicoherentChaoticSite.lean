@@ -2,19 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/QuasicoherentChaoticSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
 public import Mathlib.Algebra.Module.ULift
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
+public import Mathlib.CategoryTheory.Sites.Abelian
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
 public import Mathlib.CategoryTheory.Sites.Over
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
-public import Preliminaries.ModulesOnSites.Colimits
-public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -79,7 +84,7 @@ variable (X : RingedSite.{u, v, w})
     (F : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
 
 /-- A covering family for the bottom topology contains a split epimorphism. -/
-public theorem splitArrow_of_bot_cover {C : Type u} [Category.{v} C]
+theorem splitArrow_of_bot_cover {C : Type u} [Category.{v} C]
     {J : GrothendieckTopology C} {U : C} {I : Type*} (V : I → C)
     (f : ∀ i, V i ⟶ U) (hJ : J = ⊥)
     (hc : Sieve.ofArrows V f ∈ J U) :
@@ -92,7 +97,7 @@ public theorem splitArrow_of_bot_cover {C : Type u} [Category.{v} C]
   exact ⟨i, s, hs.symm⟩
 
 /-- The topology induced on a slice by the bottom topology is again the bottom topology. -/
-public theorem botTopologyOver {C : Type u} [Category.{v} C] (V : C) :
+theorem botTopologyOver {C : Type u} [Category.{v} C] (V : C) :
     (⊥ : GrothendieckTopology C).over V = ⊥ := by
   apply GrothendieckTopology.ext
   funext Y
@@ -101,7 +106,7 @@ public theorem botTopologyOver {C : Type u} [Category.{v} C] (V : C) :
 
 /-- Quasi-coherence on the bottom topology supplies a global presentation after a
 split epimorphism over each object. -/
-public theorem splitPresentation_of_isQuasicoherent
+theorem splitPresentation_of_isQuasicoherent
     (hX : X.J = ⊥) (hF : F.IsQuasicoherentOnSite) (V : X.C) :
     ∃ (W : X.C) (f : W ⟶ V) (s : V ⟶ W),
       s ≫ f = 𝟙 V ∧ (F.over W).HasGlobalPresentation := by
@@ -111,7 +116,7 @@ public theorem splitPresentation_of_isQuasicoherent
 
 /-- The maps inverted by sheafification on the bottom topology are precisely the
 locally bijective maps, at every additive-group universe. -/
-public theorem botWEqualsLocallyBijective
+theorem botWEqualsLocallyBijective
     {C : Type u} [Category.{v} C] :
     (⊥ : GrothendieckTopology C).WEqualsLocallyBijective AddCommGrpCat.{m} := by
   let J : GrothendieckTopology C := ⊥
@@ -123,9 +128,9 @@ public theorem botWEqualsLocallyBijective
     have e : P ≅ (sheafToPresheaf J AddCommGrpCat.{m}).obj S := Iso.refl P
     Adjunction.isIso_unit_app_of_iso (sheafificationAdjunction J AddCommGrpCat) e
   let : ∀ P : Cᵒᵖ ⥤ AddCommGrpCat.{m}, Presheaf.IsLocallyInjective J (toSheafify J P) :=
-    fun P => have := hiso P; inferInstance
+    fun P ↦ have := hiso P; inferInstance
   let : ∀ P : Cᵒᵖ ⥤ AddCommGrpCat.{m}, Presheaf.IsLocallySurjective J (toSheafify J P) :=
-    fun P => have := hiso P; inferInstance
+    fun P ↦ have := hiso P; inferInstance
   exact GrothendieckTopology.WEqualsLocallyBijective.mk'
     (C := C) (J := J) (A := AddCommGrpCat.{m})
 
@@ -200,7 +205,7 @@ private noncomputable def moduleEvaluationPreservesCokernelOfBot
   exact moduleEvaluationPreservesCokernelBot R U a b hab hc
 
 /-- The canonical extension-of-scalars map on sections along `f`. -/
-public noncomputable def canonicalMap {U V : X.C} (f : U ⟶ V) :
+noncomputable def canonicalMap {U V : X.C} (f : U ⟶ V) :
     (ModuleCat.extendScalars (X.O.obj.map f.op).hom).obj
       (F.val.obj (Opposite.op V)) ⟶ F.val.obj (Opposite.op U) :=
   ((ModuleCat.extendRestrictScalarsAdj (X.O.obj.map f.op).hom).homEquiv _ _).symm
@@ -292,38 +297,36 @@ private theorem isIso_homEquiv_symm_of_ulift {R S : Type k} [CommRing R] [CommRi
   let := φ.toAlgebra
   let d' : ULift.{t} S →ₗ[S]
       (ModuleCat.extendScalars φ).obj (ModuleCat.of R (ULift.{t} R)) := {
-    toFun := fun s => s.down ⊗ₜ (ULift.up (1 : R))
-    map_add' := fun s t => TensorProduct.add_tmul _ _ _
-    map_smul' := fun a s => rfl }
+    toFun := fun s ↦ s.down ⊗ₜ (ULift.up (1 : R))
+    map_add' := fun s t ↦ TensorProduct.add_tmul _ _ _
+    map_smul' := fun a s ↦ rfl }
   have hR : ∀ s : ULift.{t} S,
       (((ModuleCat.extendRestrictScalarsAdj φ).homEquiv
         (ModuleCat.of R (ULift.{t} R)) (ModuleCat.of S (ULift.{t} S))).symm g)
-          (s.down ⊗ₜ (ULift.up (1 : R))) = s := by
-    intro s
+          (s.down ⊗ₜ (ULift.up (1 : R))) = s := fun s ↦ by
     refine (extendRestrictScalarsAdj_homEquiv_symm_tmul φ _ _ g s.down
       (ULift.up (1 : R))).trans ?_
     apply ULift.down_injective
     exact (congrArg (s.down * ·)
       ((hg (ULift.up (1 : R))).trans (map_one φ))).trans (mul_one s.down)
   have hL : ∀ z, d' ((((ModuleCat.extendRestrictScalarsAdj φ).homEquiv
-      (ModuleCat.of R (ULift.{t} R)) (ModuleCat.of S (ULift.{t} S))).symm g) z) = z := by
-    intro z
+      (ModuleCat.of R (ULift.{t} R)) (ModuleCat.of S (ULift.{t} S))).symm g) z) = z := fun z ↦ by
     induction z using TensorProduct.inductionOn with
     | add x y hx hy =>
       exact (congrArg (d' ·) (map_add _ x y)).trans
         ((map_add d' _ _).trans (congrArg₂ _ hx hy))
     | tmul a x =>
-      have key : ∀ b : S, ((b • g.hom x).down : S) = x.down • b := fun b =>
+      have key : ∀ b : S, ((b • g.hom x).down : S) = x.down • b := fun b ↦
         (congrArg (b * ·) (hg x)).trans (mul_comm b (φ x.down))
       have hx1 : x.down • (ULift.up (1 : R) : ULift.{t} R) = x :=
         ULift.down_injective (mul_one x.down)
       exact (congrArg (d' ·)
           (extendRestrictScalarsAdj_homEquiv_symm_tmul φ _ _ g a x)).trans
-        ((congrArg (fun y => d' (ULift.up y)) (key a)).trans
+        ((congrArg (fun y ↦ d' (ULift.up y)) (key a)).trans
           ((TensorProduct.smul_tmul x.down a (ULift.up (1 : R))).trans
             (congrArg (a ⊗ₜ ·) hx1)))
   exact (ConcreteCategory.isIso_iff_bijective _).mpr
-    (Function.bijective_iff_has_inverse.mpr ⟨fun y => d' y, hL, hR⟩)
+    (Function.bijective_iff_has_inverse.mpr ⟨fun y ↦ d' y, hL, hR⟩)
 
 private theorem baseChangeNat_isIso_unit {U V : X.C} (f : U ⟶ V) :
     IsIso ((baseChangeNat.{u,v,w,m} X f).app
@@ -332,7 +335,7 @@ private theorem baseChangeNat_isIso_unit {U V : X.C} (f : U ⟶ V) :
   isIso_homEquiv_symm_of_ulift.{w,m} (X.O.obj.map f.op).hom
     ((_root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).val.map f.op)
-    fun _ => rfl
+    fun _ ↦ rfl
 
 private theorem siteEvaluation_preservesColimits_of_bot (hX : X.J = ⊥) (U : X.Cᵒᵖ) :
     PreservesColimitsOfSize.{max w m, max w m}
@@ -356,19 +359,19 @@ private theorem baseChangeNat_isIso_coproduct (hX : X.J = ⊥)
   let := siteEvaluation_preservesColimits_of_bot.{u,v,w,m} X hX (Opposite.op V)
   let := siteEvaluation_preservesColimits_of_bot.{u,v,w,m} X hX (Opposite.op U)
   let : IsIso (Functor.whiskerLeft
-      (Discrete.functor (fun _ : I => _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+      (Discrete.functor (fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
         (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
       (baseChangeNat X f)) := by
     let : ∀ i : Discrete I, IsIso ((Functor.whiskerLeft
-        (Discrete.functor (fun _ : I => _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (Discrete.functor (fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
           (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
         (baseChangeNat X f)).app i) :=
-      fun _ => baseChangeNat_isIso_unit X f
+      fun _ ↦ baseChangeNat_isIso_unit X f
     exact NatIso.isIso_of_isIso_app _
   exact isIso_app_coconePt_of_preservesColimit
     (L := siteEvaluation X (Opposite.op V) ⋙ ModuleCat.extendScalars (X.O.obj.map f.op).hom)
     (L' := siteEvaluation X (Opposite.op U))
-    (Discrete.functor (fun _ : I => _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+    (Discrete.functor (fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
     (baseChangeNat X f) (Cofan.mk P ι) hP
 
@@ -396,7 +399,6 @@ private theorem baseChangeNat_isIso_cokernel (hX : X.J = ⊥)
     (L := siteEvaluation X (Opposite.op V) ⋙ ModuleCat.extendScalars (X.O.obj.map f.op).hom)
     (L' := siteEvaluation X (Opposite.op U))
     (parallelPair a 0) (baseChangeNat X f) (CokernelCofork.ofπ b hab) hc
-
 
 private theorem baseChangeNat_isIso_ulift_iff
     (M : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
@@ -426,30 +428,9 @@ private theorem baseChangeNat_isIso_ulift_iff
         (congrArg ULift.down (baseChangeNat_apply_tmul X f
           (_root_.SheafOfModules.uliftForPresentation.{u,v,w,max w m,k} M) s a)).symm
   rw [ConcreteCategory.isIso_iff_bijective, ConcreteCategory.isIso_iff_bijective]
-  constructor
-  · rintro ⟨hi, hs⟩
-    constructor
-    · intro x y h
-      apply e.symm.injective
-      apply hi
-      apply ULift.down_injective
-      exact (he (e.symm x)).symm.trans
-        ((congrArg (c ·) (e.apply_symm_apply x)).trans
-          (h.trans ((congrArg (c ·) (e.apply_symm_apply y)).symm.trans (he (e.symm y)))))
-    · intro y
-      obtain ⟨z, hz⟩ := hs (ULift.up y)
-      exact ⟨e z, (he z).trans (congrArg ULift.down hz)⟩
-  · rintro ⟨hi, hs⟩
-    constructor
-    · intro x y h
-      apply e.injective
-      apply hi
-      exact (he x).trans ((congrArg ULift.down h).trans (he y).symm)
-    · intro y
-      obtain ⟨z, hz⟩ := hs y.down
-      refine ⟨e.symm z, ULift.down_injective ?_⟩
-      exact (he (e.symm z)).symm.trans
-        ((congrArg (c ·) (e.apply_symm_apply z)).trans hz)
+  exact (Equiv.comp_bijective _ Equiv.ulift).symm.trans
+    ((iff_of_eq (congrArg Function.Bijective (funext he).symm)).trans
+      (Equiv.bijective_comp e.toEquiv _))
 
 private theorem baseChangeNat_isIso_of_globalPresentation
     (hX : X.J = ⊥) (M : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
@@ -482,19 +463,18 @@ private theorem canonicalMap_isIso_of_isQuasicoherent
   let g : Over.mk (f ≫ s) ⟶ Over.mk s := Over.homMk f rfl
   exact baseChangeNat_isIso_of_globalPresentation Y hY (F.over W) hW g
 
-
 private noncomputable def terminalSectionHom (T : X.C) (hT : IsTerminal T)
     (M : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (x : M.val.obj (Opposite.op T)) :
     _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ M where
   val := {
-    app := fun Y => ModuleCat.ofHom (show
+    app := fun Y ↦ ModuleCat.ofHom (show
       ULift.{m} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj Y)
         →ₗ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj Y] M.val.obj Y from {
-      toFun := fun a => a.down • M.val.map (hT.from Y.unop).op x
-      map_add' := fun a b => add_smul a.down b.down _
-      map_smul' := fun a b => by
+      toFun := fun a ↦ a.down • M.val.map (hT.from Y.unop).op x
+      map_add' := fun a b ↦ add_smul a.down b.down _
+      map_smul' := fun a b ↦ by
         change (a * b.down) • _ = a • (b.down • _)
         exact mul_smul _ _ _ })
     naturality := by
@@ -537,11 +517,11 @@ private theorem terminalSectionHom_comp (T : X.C) (hT : IsTerminal T)
   ext Y a
   have key : ∀ r : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj Y,
       (ConcreteCategory.hom (g.val.app Y)) (r • M.val.map (hT.from Y.unop).op x)
-        = r • N.val.map (hT.from Y.unop).op (g.val.app (Opposite.op T) x) := fun r =>
+        = r • N.val.map (hT.from Y.unop).op (g.val.app (Opposite.op T) x) := fun r ↦
     (map_smul (ConcreteCategory.hom (g.val.app Y)) r
         (M.val.map (hT.from Y.unop).op x)).trans
       (congrArg (r • ·) (PresheafOfModules.naturality_apply g.val (hT.from Y.unop).op x))
-  exact ((congrArg (fun z => (ConcreteCategory.hom (g.val.app Y)) z)
+  exact ((congrArg (fun z ↦ (ConcreteCategory.hom (g.val.app Y)) z)
         (terminalSectionHom_val_app_up X T hT M x Y a.down)).trans (key a.down)).trans
     (terminalSectionHom_val_app_up X T hT N (g.val.app (Opposite.op T) x) Y a.down).symm
 
@@ -550,10 +530,9 @@ private theorem terminalSectionHom_zero (T : X.C) (hT : IsTerminal T)
     terminalSectionHom X T hT M 0 = 0 := by
   ext Y a
   have key : ∀ r : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj Y,
-      r • M.val.map (hT.from Y.unop).op (0 : M.val.obj (Opposite.op T)) = 0 := fun r =>
+      r • M.val.map (hT.from Y.unop).op (0 : M.val.obj (Opposite.op T)) = 0 := fun r ↦
     (congrArg (r • ·) (map_zero _)).trans (smul_zero r)
   exact (terminalSectionHom_val_app_up X T hT M 0 Y a.down).trans (key a.down)
-
 
 /-- Sections of a morphism of sheaves of modules over a smaller object of the site are
 recovered from sections over a larger one by extension of scalars, as soon as the comparison
@@ -571,15 +550,13 @@ private theorem isIso_siteEvaluation_map_of_isIso_baseChangeNat
     infer_instance
   exact IsIso.of_isIso_comp_left ((baseChangeNat X f).app N) _
 
-/-- A morphism of sheaves of modules that is an isomorphism on the sections over every object
-of the site is an isomorphism, the forgetful functor to presheaves of modules reflecting
-isomorphisms and isomorphisms of presheaves being detected objectwise. -/
+/-- A morphism of sheaves of modules that is an isomorphism on sections is an isomorphism. -/
 private theorem isIso_of_isIso_siteEvaluation_map
     {M N : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (g : N ⟶ M)
     (hg : ∀ U : X.C, IsIso ((siteEvaluation X (Opposite.op U)).map g)) : IsIso g := by
-  let e := PresheafOfModules.isoMk (fun U => by
+  let e := PresheafOfModules.isoMk (fun U ↦ by
     have : IsIso (g.val.app U) := hg U.unop
-    exact asIso (g.val.app U)) (fun _ _ f => g.val.naturality f)
+    exact asIso (g.val.app U)) (fun _ _ f ↦ g.val.naturality f)
   have : IsIso g.val := show IsIso e.hom from inferInstance
   have : IsIso
       ((_root_.SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).map g) := by
@@ -587,6 +564,73 @@ private theorem isIso_of_isIso_siteEvaluation_map
     infer_instance
   exact (_root_.SheafOfModules.fullyFaithfulForget
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).isIso_of_isIso_map g
+
+/-- If the sequence `O^K ⟶ O^I ⟶ M ⟶ 0` is exact on the sections over the terminal object, then `M`
+is the cokernel of `O^K ⟶ O^I`. -/
+private theorem isIso_cokernelDesc_of_exact (hX : X.J = ⊥) {T : X.C} (hT : IsTerminal T)
+    [HasWeakSheafify X.J AddCommGrpCat.{max w m}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{max w m}]
+    {M : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
+    (hM : ∀ (U : X.C), IsIso ((baseChangeNat X (hT.from U)).app M)) {I K : Type (max w m)}
+    [HasCoproduct fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+      (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+    [HasCoproduct fun _ : K ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+      (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+    (a : (∐ fun _ : K ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶
+      ∐ fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    (b : (∐ fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⟶ M)
+    (hab : a ≫ b = 0)
+    (hex : Function.Exact ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map a).hom
+      ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map b).hom)
+    (hb : Function.Surjective ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map b).hom) :
+    IsIso (cokernel.desc a b hab) := by
+  let E := siteEvaluation.{u,v,w,m} X (Opposite.op T)
+  let g : cokernel a ⟶ M := cokernel.desc a b hab
+  have hg : cokernel.π a ≫ g = b := cokernel.π_desc a b hab
+  have hEc : IsColimit (CokernelCofork.ofπ (E.map (cokernel.π a))
+      (by rw [← Functor.map_comp, cokernel.condition, Functor.map_zero])) :=
+    moduleEvaluationPreservesCokernelOfBot hX (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+      (Opposite.op T) a (cokernel.π a) (cokernel.condition a) (cokernelIsCokernel a)
+  have hEb := ModuleCat.isColimitCokernelCofork (E.map a) (E.map b) hex hb
+  have : IsIso (E.map g) := by
+    have he : E.map g = (hEc.coconePointUniqueUpToIso hEb).hom := by
+      apply Cofork.IsColimit.hom_ext hEc
+      change E.map (cokernel.π a) ≫ E.map g = _
+      rw [← Functor.map_comp, hg]
+      exact (hEc.comp_coconePointUniqueUpToIso_hom hEb WalkingParallelPair.one).symm
+    rw [he]
+    infer_instance
+  have hgU (U : X.C) : IsIso ((siteEvaluation X (Opposite.op U)).map g) := by
+    let f := hT.from U
+    have := baseChangeNat_isIso_coproduct X hX f I _ _ (coproductIsCoproduct _)
+    have := baseChangeNat_isIso_coproduct X hX f K _ _ (coproductIsCoproduct _)
+    have := baseChangeNat_isIso_cokernel X hX f a (cokernel.π a)
+      (cokernel.condition a) (cokernelIsCokernel a)
+    have := hM U
+    exact isIso_siteEvaluation_map_of_isIso_baseChangeNat X g f
+  exact isIso_of_isIso_siteEvaluation_map X g hgU
+
+/-- The morphism `O^I ⟶ M` of sections `s i` over the terminal object takes the `i`-th generator to
+`s i`. -/
+private theorem map_sigmaDesc_terminalSectionHom (T : X.C) (hT : IsTerminal T)
+    (M : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    {I : Type (max w m)}
+    [HasCoproduct fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+      (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+    (s : I → M.val.obj (Opposite.op T)) (i : I) :
+    ((siteEvaluation.{u,v,w,m} X (Opposite.op T)).map
+        (Sigma.desc fun i ↦ terminalSectionHom X T hT M (s i))).hom
+      ((Sigma.ι (fun _ : I ↦ _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+        (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) i).val.app
+          (Opposite.op T) (ULift.up (1 : X.O.obj.obj (Opposite.op T)))) = s i :=
+  (congrArg (fun h : _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
+      (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⟶ M ↦
+        (h.val.app (Opposite.op T)).hom (ULift.up (1 : X.O.obj.obj (Opposite.op T))))
+    (Sigma.ι_comp_desc (fun i ↦ terminalSectionHom X T hT M (s i)) i)).trans
+      (terminalSectionHom_app X T hT M (s i))
 
 private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
     (T : X.C) (hT : IsTerminal T)
@@ -608,90 +652,53 @@ private theorem presentation_of_baseChange_isIso (hX : X.J = ⊥)
     exact botWEqualsLocallyBijective
   have : ∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
       (PresheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :=
-    fun J => PresheafOfModules.hasColimitsOfShape _ _
+    fun J ↦ PresheafOfModules.hasColimitsOfShape _ _
   have : ∀ J : Type (max m w), HasColimitsOfShape (Discrete J)
       (_root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
-    fun J =>
+    fun J ↦
       SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _
   let A := _root_.SheafOfModules.uliftForPresentation.{u,v,w,w,m}
     (_root_.SheafOfModules.unit (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
   let I := M.val.obj (Opposite.op T)
   let P : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) :=
-    ∐ (fun _ : I => A)
-  let b : P ⟶ M := Sigma.desc (fun x => terminalSectionHom X T hT M x)
+    ∐ (fun _ : I ↦ A)
+  let b : P ⟶ M := Sigma.desc (fun x ↦ terminalSectionHom X T hT M x)
   let K := {x : P.val.obj (Opposite.op T) // b.val.app (Opposite.op T) x = 0}
   let Q : _root_.SheafOfModules.{max w m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) :=
-    ∐ (fun _ : K => A)
-  let a : Q ⟶ P := Sigma.desc (fun x => terminalSectionHom X T hT P x.1)
+    ∐ (fun _ : K ↦ A)
+  let a : Q ⟶ P := Sigma.desc (fun x ↦ terminalSectionHom X T hT P x.1)
   have hab : a ≫ b = 0 := by
     apply Sigma.hom_ext
     intro x
     rw [Sigma.ι_comp_desc_assoc, terminalSectionHom_comp, x.2, terminalSectionHom_zero, comp_zero]
   let E := siteEvaluation.{u,v,w,m} X (Opposite.op T)
-  have hb : Function.Surjective (E.map b).hom := by
-    intro x
-    refine ⟨(Sigma.ι (fun _ : I => A) x).val.app (Opposite.op T)
-      (ULift.up (1 : X.O.obj.obj (Opposite.op T))), ?_⟩
-    change ((Sigma.ι (fun _ : I => A) x ≫ b).val.app (Opposite.op T)).hom _ = x
-    exact (congrArg (fun h : A ⟶ M => (h.val.app (Opposite.op T)).hom
-        (ULift.up (1 : X.O.obj.obj (Opposite.op T))))
-      (Sigma.ι_comp_desc (fun x => terminalSectionHom X T hT M x) x)).trans
-      (terminalSectionHom_app X T hT M x)
+  have hb : Function.Surjective (E.map b).hom := fun x ↦
+    ⟨_, map_sigmaDesc_terminalSectionHom X T hT M (fun x : I ↦ x) x⟩
   have hex : Function.Exact (E.map a).hom (E.map b).hom := by
-    intro x
-    constructor
-    · intro hx
-      let k : K := ⟨x, hx⟩
-      refine ⟨(Sigma.ι (fun _ : K => A) k).val.app (Opposite.op T)
-        (ULift.up (1 : X.O.obj.obj (Opposite.op T))), ?_⟩
-      change ((Sigma.ι (fun _ : K => A) k ≫ a).val.app (Opposite.op T)).hom _ = x
-      rw [Sigma.ι_comp_desc]
-      exact terminalSectionHom_app X T hT P x
-    · rintro ⟨y, rfl⟩
-      exact congrArg (fun g : Q ⟶ M => (E.map g).hom y) hab
-  let N := cokernel a
-  let g : N ⟶ M := cokernel.desc a b hab
-  have hg : cokernel.π a ≫ g = b := cokernel.π_desc a b hab
-  have hEc : IsColimit (CokernelCofork.ofπ (E.map (cokernel.π a))
-      (by rw [← Functor.map_comp, cokernel.condition, Functor.map_zero])) :=
-    moduleEvaluationPreservesCokernelOfBot hX (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-      (Opposite.op T) a (cokernel.π a) (cokernel.condition a) (cokernelIsCokernel a)
-  have hEb := ModuleCat.isColimitCokernelCofork (E.map a) (E.map b) hex hb
-  have : IsIso (E.map g) := by
-    have he : E.map g = (hEc.coconePointUniqueUpToIso hEb).hom := by
-      apply Cofork.IsColimit.hom_ext hEc
-      change E.map (cokernel.π a) ≫ E.map g = _
-      rw [← Functor.map_comp, hg]
-      exact (hEc.comp_coconePointUniqueUpToIso_hom hEb WalkingParallelPair.one).symm
-    rw [he]
-    infer_instance
-  have hgU (U : X.C) : IsIso ((siteEvaluation X (Opposite.op U)).map g) := by
-    let f := hT.from U
-    have := baseChangeNat_isIso_coproduct X hX f I P _ (coproductIsCoproduct _)
-    have := baseChangeNat_isIso_coproduct X hX f K Q _ (coproductIsCoproduct _)
-    have := baseChangeNat_isIso_cokernel X hX f a (cokernel.π a)
-      (cokernel.condition a) (cokernelIsCokernel a)
-    have := hM U
-    exact isIso_siteEvaluation_map_of_isIso_baseChangeNat X g f
-  have : IsIso g := isIso_of_isIso_siteEvaluation_map X g hgU
+    refine fun x ↦ ⟨fun hx ↦
+      ⟨_, map_sigmaDesc_terminalSectionHom X T hT P (fun x : K ↦ x.1) ⟨x, hx⟩⟩, ?_⟩
+    rintro ⟨y, rfl⟩
+    exact congrArg (fun g : Q ⟶ M ↦ (E.map g).hom y) hab
+  have := isIso_cokernelDesc_of_exact X hX hT hM a b hab hex hb
   have hc : IsColimit (CokernelCofork.ofπ b hab) :=
-    Cofork.isColimitOfIsos _ (cokernelIsCokernel a) _ (Iso.refl _) (Iso.refl _) (asIso g)
+    Cofork.isColimitOfIsos _ (cokernelIsCokernel a) _ (Iso.refl _) (Iso.refl _)
+      (asIso (cokernel.desc a b hab))
   exact ⟨I, K, P, Q, Sigma.ι _, Sigma.ι _, ⟨coproductIsCoproduct _⟩,
     ⟨coproductIsCoproduct _⟩, a, b, hab, ⟨hc⟩⟩
 
 /-- A module sheaf on a chaotic site is quasi-coherent precisely when its
 canonical base-change maps are isomorphisms. -/
 @[stacks 0GZN]
-public theorem isQuasicoherent_iff_canonicalMap_isIso
+theorem isQuasicoherent_iff_canonicalMap_isIso
     (hX : X.J = ⊥) :
     F.IsQuasicoherentOnSite ↔
       ∀ ⦃U V : X.C⦄ (f : U ⟶ V), IsIso (canonicalMap X F f) := by
   constructor
-  · exact fun h _ _ f => canonicalMap_isIso_of_isQuasicoherent X F hX h f
+  · exact fun h _ _ f ↦ canonicalMap_isIso_of_isQuasicoherent X F hX h f
   · intro h
     constructor
     intro V
-    refine ⟨PUnit.{max u v + 1}, fun _ => V, fun _ => 𝟙 V, ?_, ?_⟩
+    refine ⟨PUnit.{max u v + 1}, fun _ ↦ V, fun _ ↦ 𝟙 V, ?_, ?_⟩
     · rw [hX, GrothendieckTopology.bot_covering]
       apply top_unique
       intro U f _
@@ -708,5 +715,3 @@ public theorem isQuasicoherent_iff_canonicalMap_isIso
         Y hY (Over.mk (𝟙 V)) Over.mkIdTerminal M hM
 
 end DCAG.SheafOfModules
-
-end

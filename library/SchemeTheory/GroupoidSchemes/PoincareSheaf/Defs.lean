@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.AssemblyCubeRelation
-public import SchemeTheory.PicardSchemesOfCurves.DiagonalFibreDivisor
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.Section
 
 /-!
 # The definition of the Poincaré sheaf of a one-dimensional abelian variety

@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/RegularBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.RingTheory.EssentialFiniteness
 public import Mathlib.RingTheory.TensorProduct.Finite
@@ -16,27 +18,15 @@ public import SchemeTheory.Varieties.Geometrically.Regular
 public import SchemeTheory.Varieties.Geometrically.RegularNoetherian
 
 /-!
-# Geometric regularity after a finitely generated field extension
+# Geometric regularity after a field extension
 
-For a locally Noetherian scheme over a field, geometric regularity at a point can be
-checked at any point lying above it after a finitely generated extension of the field.
-Consequently, geometric regularity of the entire scheme is invariant under such base change.
+A locally Noetherian scheme over a field is geometrically regular, at a point or everywhere, if and
+only if its base change along a finitely generated field extension is.
 
 ## Main results
 
-* `AlgebraicGeometry.geometricallyRegularAt_baseChange_iff` gives the pointwise equivalence.
-* `AlgebraicGeometry.geometricallyRegular_baseChange_iff` gives the equivalence for schemes.
-
-## Implementation notes
-
-Base change is the categorical pullback of the structure morphism along the morphism of
-spectra induced by the field extension. The base-changed scheme is viewed over the larger
-field using the second pullback projection. The first projection identifies a point lying
-above the original point. The comparison between base changing twice and base changing once
-along a composite is `AlgebraicGeometry.iteratedBaseChangeIso`.
-
-The two directions of the pointwise equivalence are carried by separate lemmas, so that neither
-proof has to be elaborated as part of the other.
+* `AlgebraicGeometry.geometricallyRegularAt_baseChange_iff`: the statement at a point.
+* `AlgebraicGeometry.geometricallyRegular_baseChange_iff`: the global statement.
 
 ## References
 
@@ -45,7 +35,7 @@ proof has to be elaborated as part of the other.
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits CommRingCat
+open CategoryTheory Limits CommRingCat
 
 namespace AlgebraicGeometry
 
@@ -55,8 +45,8 @@ universe u
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- Two extensions of a field admit a common extension which is finitely generated over the
-first one, when the second is finite. -/
+/-- Two extensions `k'` and `E` of a field `k`, the second finite, have a common extension that is
+finitely generated over `k'`. -/
 private lemma exists_common_extension_essFiniteType
     (k k' E : Type u) [Field k] [Field k'] [Field E]
     [Algebra k k'] [Algebra k E] [Module.Finite k E] :
@@ -71,8 +61,8 @@ private lemma exists_common_extension_essFiniteType
   exact ⟨T ⧸ m, Ideal.Quotient.field m, inferInstance, inferInstance, inferInstance,
     Algebra.EssFiniteType.of_finiteType k' _, inferInstance, inferInstance⟩
 
-/-- Geometric regularity at a point passes to any point above it after a finitely generated
-base change. -/
+/-- If a scheme is geometrically regular at `x`, then its base change along a finitely generated
+field extension is geometrically regular at every point above `x`. -/
 private lemma isGeometricallyRegularAt_baseChange_of_isGeometricallyRegularAt
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     [Algebra.EssFiniteType k k']
@@ -85,7 +75,7 @@ private lemma isGeometricallyRegularAt_baseChange_of_isGeometricallyRegularAt
       (pullback.snd f (Spec.map (ofHom (algebraMap k k')))) x' := by
   let φ : Spec (.of k') ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k k'))
   intro L _ _ hL ψ z hz
-  let : Algebra k L := RingHom.toAlgebra ((algebraMap k' L).comp (algebraMap k k'))
+  let : Algebra k L := ((algebraMap k' L).comp (algebraMap k k')).toAlgebra
   have : IsScalarTower k k' L := .of_algebraMap_eq' rfl
   have : Algebra.EssFiniteType k L := Algebra.EssFiniteType.comp k k' L
   let μ : Spec (.of L) ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k L))
@@ -97,7 +87,8 @@ private lemma isGeometricallyRegularAt_baseChange_of_isGeometricallyRegularAt
   have : IsRegularLocalRing ((pullback f μ).presheaf.stalk (e.hom z)) := h L (e.hom z) hz'
   exact IsRegularLocalRing.of_ringEquiv (asIso (e.hom.stalkMap z)).commRingCatIsoToRingEquiv
 
-/-- Geometric regularity at a point of a base change descends to the point below it. -/
+/-- If the base change of a scheme along a finitely generated field extension is geometrically
+regular at a point above `x`, then the scheme is geometrically regular at `x`. -/
 private lemma isGeometricallyRegularAt_of_baseChange
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     [Algebra.EssFiniteType k k']
@@ -108,50 +99,34 @@ private lemma isGeometricallyRegularAt_of_baseChange
     (h : IsGeometricallyRegularAt
       (pullback.snd f (Spec.map (ofHom (algebraMap k k')))) x') :
     IsGeometricallyRegularAt f x := by
-  let φ : Spec (.of k') ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k k'))
   apply ((geometricallyRegularAt_tfae k X f x).out 2 1).mp
-  intro E _ _ _ _ xE hxE
-  have : Algebra.EssFiniteType k E := Algebra.EssFiniteType.of_finiteType k E
+  intro E _ _ _ _ y hy
   let ψ : Spec (.of E) ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k E))
   have : UniversallyInjective ψ := universallyInjective_specMap_of_isPurelyInseparable k E
-  have : UniversallyInjective (pullback.fst f ψ) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (IsPullback.of_hasPullback f ψ).flip inferInstance
   obtain ⟨M, _, _, _, _, _, _, _⟩ := exists_common_extension_essFiniteType k k' E
-  let χK : Spec (.of M) ⟶ Spec (.of k') := Spec.map (ofHom (algebraMap k' M))
-  let χE : Spec (.of M) ⟶ Spec (.of E) := Spec.map (ofHom (algebraMap E M))
-  let μ : Spec (.of M) ⟶ Spec (.of k) := Spec.map (ofHom (algebraMap k M))
-  have hcompK : χK ≫ φ = μ := specMap_algebraMap_comp k k' M
-  have hcompE : χE ≫ ψ = μ := specMap_algebraMap_comp k E M
-  let A : Scheme.{u} := pullback (pullback.snd f φ) χK
-  obtain ⟨z, hz⟩ := (pullback.fst (pullback.snd f φ) χK).surjective x'
-  have : IsRegularLocalRing (A.presheaf.stalk z) := h M z hz
-  let r : A ⟶ pullback f ψ := iteratedBaseChangeComparison f φ ψ χK χE μ hcompK hcompE
-  have : Flat r := by
-    dsimp [r, iteratedBaseChangeComparison]
-    infer_instance
-  have hrx : (pullback.fst f ψ) (r z) = x := by
-    calc
-      (pullback.fst f ψ) (r z) = (r ≫ pullback.fst f ψ) z := rfl
-      _ = ((pullback.fst (pullback.snd f φ) χK) ≫ pullback.fst f φ) z :=
-        congrArg (fun g ↦ g.base.hom z)
-          (iteratedBaseChangeComparison_fst f φ ψ χK χE μ hcompK hcompE)
-      _ = x := by rw [Scheme.Hom.comp_apply, hz, hx']
-  obtain rfl : r z = xE := (pullback.fst f ψ).injective (hrx.trans hxE.symm)
+  let χ : Spec (.of M) ⟶ Spec (.of k') := Spec.map (ofHom (algebraMap k' M))
+  let χ' : Spec (.of M) ⟶ Spec (.of E) := Spec.map (ofHom (algebraMap E M))
+  have hχ := specMap_algebraMap_comp k k' M
+  have hχ' := specMap_algebraMap_comp k E M
+  obtain ⟨z, hz, rfl⟩ :=
+    exists_iteratedBaseChangeComparison_eq f _ ψ χ χ' _ hχ hχ' x' y (hx'.trans hy.symm)
+  let r := iteratedBaseChangeComparison f _ ψ χ χ' _ hχ hχ'
+  have : Flat r := flat_iteratedBaseChangeComparison f _ ψ χ χ' _ hχ hχ'
+  have : IsRegularLocalRing ((pullback _ χ).presheaf.stalk z) := h M z hz
+  have : Algebra.EssFiniteType k E := .of_finiteType k E
   have : IsLocallyNoetherian (pullback f ψ) :=
     (isLocallyNoetherian_baseChange_iff k E X f).mp inferInstance
-  let R := (pullback f ψ).presheaf.stalk (r z)
-  let S := A.presheaf.stalk z
-  let : Algebra R S := (r.stalkMap z).hom.toAlgebra
-  have : Module.Flat R S := Flat.stalkMap r z
-  have : IsLocalHom (algebraMap R S) := r.toLRSHom.prop z
-  exact IsRegularLocalRing.of_flat_of_isLocalHom (R := R) S
+  algebraize [(r.stalkMap z).hom]
+  have : Module.Flat _ _ := Flat.stalkMap r z
+  have : IsLocalHom (algebraMap ((pullback f ψ).presheaf.stalk (r z)) _) := r.toLRSHom.prop z
+  exact .of_flat_of_isLocalHom (R := (pullback f ψ).presheaf.stalk (r z))
+    ((pullback _ χ).presheaf.stalk z)
 
-/-- **Stacks Project, Tag 038W, pointwise assertion.** Geometric regularity at a point
-is equivalent to geometric regularity at any point above it after a finitely generated
-extension of the ground field. -/
+/-- Let `x'` be a point above `x` in the base change of a locally Noetherian scheme along a finitely
+generated field extension. The scheme is geometrically regular at `x` if and only if the base change
+is so at `x'`. -/
 @[stacks 038W "pointwise equivalence"]
-public theorem geometricallyRegularAt_baseChange_iff
+theorem geometricallyRegularAt_baseChange_iff
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     [Algebra.EssFiniteType k k']
     (X : Scheme.{u}) [IsLocallyNoetherian X]
@@ -166,10 +141,10 @@ public theorem geometricallyRegularAt_baseChange_iff
   exact ⟨isGeometricallyRegularAt_baseChange_of_isGeometricallyRegularAt k k' X f x x' hx',
     isGeometricallyRegularAt_of_baseChange k k' X f x x' hx'⟩
 
-/-- **Stacks Project, Tag 038W, global assertion.** Geometric regularity is invariant
-under finitely generated extension of the ground field. -/
+/-- A locally Noetherian scheme over a field is geometrically regular if and only if its base change
+along a finitely generated field extension is. -/
 @[stacks 038W "global equivalence"]
-public theorem geometricallyRegular_baseChange_iff
+theorem geometricallyRegular_baseChange_iff
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     [Algebra.EssFiniteType k k']
     (X : Scheme.{u}) [IsLocallyNoetherian X]
@@ -178,13 +153,10 @@ public theorem geometricallyRegular_baseChange_iff
       Spec.map (ofHom (algebraMap k k'))
     IsGeometricallyRegular f ↔
       IsGeometricallyRegular (pullback.snd f g) := by
-  change (∀ x : X, IsGeometricallyRegularAt f x) ↔
-    (∀ (x' : (pullback f (Spec.map (ofHom (algebraMap k k'))) : Scheme.{u})),
-      IsGeometricallyRegularAt
-        (pullback.snd f (Spec.map (ofHom (algebraMap k k')))) x')
+  intro g
   refine ⟨fun h x' ↦ (geometricallyRegularAt_baseChange_iff k k' X f _ x' rfl).mp (h _),
     fun h x ↦ ?_⟩
-  obtain ⟨x', hx'⟩ := (pullback.fst f (Spec.map (ofHom (algebraMap k k')))).surjective x
+  obtain ⟨x', hx'⟩ := (pullback.fst f g).surjective x
   exact (geometricallyRegularAt_baseChange_iff k k' X f x x' hx').mpr (h x')
 
 end AlgebraicGeometry

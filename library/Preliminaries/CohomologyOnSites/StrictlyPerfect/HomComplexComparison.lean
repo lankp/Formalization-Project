@@ -1,123 +1,74 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/HomComplexComparison.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/HomComplexComparison.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/StrictlyPerfect/HomComplexComparisonNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; the comparison and its naturality
+in one file; docstrings; shorter proofs.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedInternalHom
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The comparison from the internal Hom complex to derived internal Hom
+# The derived internal Hom out of a strictly perfect complex
 
-Let `(C, O)` be a ringed site and let `E` and `F` be complexes of `O`-modules. Stacks 08JH
-asserts that for `E` strictly perfect the derived internal Hom `RSheafHom(E, F)` is represented
-by the ordinary internal Hom complex `SheafHom(E, F)` of Stacks 0A8Z. This file constructs the
-canonical comparison
+Let `(C, O)` be a ringed site and `E`, `F` complexes of `O`-modules. There is a natural morphism
+`Q(SheafHom(E, F)) ⟶ RSheafHom(E, F)`. It is an isomorphism if `F` is K-injective, and also if `E`
+is bounded with terms that are direct summands of finite free modules (Tag 08JH).
 
-`Q(SheafHom(E, F)) ⟶ RSheafHom(E, F)`
-
-whose invertibility is that assertion, and reduces the assertion to a single statement about
-the internal Hom complex.
-
-The comparison is built the way the source builds it: choose the K-injective resolution
-`F ⟶ I` of the target, use that a K-injective target computes derived internal Hom
-(`DerivedInternalHom.homComparison`), and invert the map induced on derived internal Hom by the
-resolution. Only the first of the three factors can fail to be invertible, so the content of
-Stacks 08JH is exactly that the induced map of internal Hom complexes
-
-`SheafHom(E, F) ⟶ SheafHom(E, I)`
-
-is a quasi-isomorphism. That reduction is `strictlyPerfectHomComparison_isIso_iff` below, and it
-holds for arbitrary `E` — no hypothesis on `E` is used in it. The quasi-isomorphy itself is
-`AlgebraicGeometry.RingedSite.homMap_quasiIso_of_isFiniteFreeSummand`, proved by the stupid
-filtration of `E`, so Stacks 08JH follows: `strictlyPerfectHomComparison_isIso`.
+The derived internal Hom is a variable `D` of type
+`AlgebraicGeometry.RingedSite.DerivedInternalHom`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison`: the canonical comparison from
-  the class of the internal Hom complex to derived internal Hom.
+* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison`: the comparison.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso_iff`: the comparison is an
-  isomorphism precisely when the internal Hom complex map induced by the K-injective
-  augmentation of the target is a quasi-isomorphism.
-* `AlgebraicGeometry.RingedSite.isIso_strictlyPerfectHomComparison_of_isKInjective`: the
-  comparison is an isomorphism whenever the target is already K-injective. This is the case the
-  derived internal Hom is defined by, and it is recorded here to pin down that the comparison is
-  the intended morphism rather than a formally invertible one.
-* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso`: **Stacks 08JH.** The
-  comparison is an isomorphism for a strictly perfect source.
-
-## Implementation notes
-
-The statements are taken over an arbitrary `AlgebraicGeometry.RingedSite.DerivedInternalHom X`
-rather than over the chosen `canonicalDerivedInternalHom X`. That choice is
-`Classical.choice` of a *proved* `Nonempty`, so there is nothing wrong with it; but it is
-opaque, so a statement about it cannot be related to the explicit bifunctor
-`derivedSheafHomBifunctor` that realizes it. Quantifying over the structure instead keeps the
-results usable from either side, and instantiating at `canonicalDerivedInternalHom X` recovers
-the form Stacks 08JH states.
-
-Strict perfectness is spelled as boundedness together with
-`AlgebraicGeometry.RingedSite.IsFiniteFreeSummand` on every term, rather than through the
-predicate `IsStrictlyPerfect`, which cannot be mentioned at these
-universes. Those are exactly the two clauses of Stacks 08FL; the reasons and the comparison
-between the two spellings are in the implementation notes of
-`AlgebraicGeometry.RingedSite.homMap_quasiIso_of_isFiniteFreeSummand` and of
-`AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso_of_isStrictlyPerfect`.
-
-The neighbouring `AlgebraicGeometry.RingedSite.homMap_quasiIso` (Stacks 0A95) proves
-quasi-isomorphy of `homMap` but requires **both** targets to be K-injective, so it does not
-apply: in Stacks 08JH the source target `F` is arbitrary and only its resolution is
-K-injective.
-
-## The two parts of Stacks 08JH
-
-Stacks 08JH has two assertions, and they are tagged in two files.
-
-* The degreewise direct-sum formula `H^n = ⨁_{n = p + q} SheafHom(E^{-q}, F^p)` together with
-  its Hom-complex differential is
-  `AlgebraicGeometry.RingedSite.strictlyPerfectHomDegreeIso`, tagged
-  `@[stacks 08JH "finite direct-sum terms and Hom differential"]`.
-* That this complex represents the derived internal Hom is
-  `strictlyPerfectHomComparison_isIso` below, tagged
-  `@[stacks 08JH "representation by the finite direct-sum Hom complex"]`.
-
-Together those two cover the clause; nothing of Stacks 08JH is left unformalised.
+* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso`: Tag 08JH.
+* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_naturality`: the naturality.
+* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_eq_homComparison_inv`: the case of a
+  K-injective target.
 
 ## References
 
 * [Stacks Project, Tag 08JH](https://stacks.math.columbia.edu/tag/08JH)
 * [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u d
 
 namespace AlgebraicGeometry.RingedSite
 
+/-- Two commutative squares and the inverse of a third one give a commutative square. -/
+private lemma paste_inv_square {C : Type*} [Category C] {S S' P P' T T' U U' : C}
+    (h : S ⟶ S') (c : S ⟶ P) (c' : S' ⟶ P') (cc : P ⟶ T) (cc' : P' ⟶ T')
+    (m : U ⟶ T) (m' : U' ⟶ T') [IsIso m] [IsIso m']
+    (hm : P ⟶ P') (uI : T ⟶ T') (u : U ⟶ U')
+    (h1 : h ≫ c' = c ≫ hm) (h2 : hm ≫ cc' = cc ≫ uI) (h3 : m ≫ uI = u ≫ m') :
+    h ≫ (c' ≫ cc' ≫ inv m') = (c ≫ cc ≫ inv m) ≫ u := by
+  have key : uI ≫ inv m' = inv m ≫ u := by
+    rw [IsIso.eq_inv_comp, ← Category.assoc, h3, Category.assoc, IsIso.hom_inv_id,
+      Category.comp_id]
+  simp only [Category.assoc]
+  rw [reassoc_of% h1, reassoc_of% h2, key]
+
 variable (X : RingedSite.{u, u, u})
-  [HasDerivedCategory.{d} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+  [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]
   (D : DerivedInternalHom.{u, d} X)
-  (E F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+  (E F : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
-/-- The canonical comparison from the class of the internal Hom complex `SheafHom(E, F)` of
-Stacks 0A8Z to the derived internal Hom `RSheafHom(E, F)`.
-
-It is the composite of three maps: the map of internal Hom complexes induced by the K-injective
-augmentation `F ⟶ I`, the inverse of the comparison identifying derived internal Hom with the
-internal Hom complex at the K-injective target `I`, and the inverse of the map induced on
-derived internal Hom by `F ⟶ I`, which is invertible because that augmentation is a
-quasi-isomorphism. -/
+/-- The comparison `Q(SheafHom(E, F)) ⟶ RSheafHom(E, F)`: the morphism to `SheafHom(E, I)` for the
+K-injective resolution `F ⟶ I`, followed by the isomorphisms
+`Q(SheafHom(E, I)) ≅ RSheafHom(E, I) ≅ RSheafHom(E, F)`. -/
 def strictlyPerfectHomComparison :
     DerivedCategory.Q.obj (sheafHomComplex X E F).obj ⟶
       (D.hom.obj (op (DerivedCategory.Q.obj E))).obj (DerivedCategory.Q.obj F) :=
@@ -126,13 +77,8 @@ def strictlyPerfectHomComparison :
     inv ((D.hom.obj (op (DerivedCategory.Q.obj E))).map
       (DerivedCategory.Q.map ((kInjectiveAugmentation X).app F)))
 
-/-- **The content of Stacks 08JH, isolated.** The comparison to derived internal Hom is an
-isomorphism exactly when the map of internal Hom complexes induced by the K-injective
-augmentation of the target is a quasi-isomorphism.
-
-The last two factors of the comparison are invertible by construction, so this is the
-cancellation of an isomorphism. No hypothesis on `E` enters; the strict perfectness of `E` in
-Stacks 08JH is needed only for the right-hand side. -/
+/-- The comparison is an isomorphism if and only if `SheafHom(E, F) ⟶ SheafHom(E, I)` is a
+quasi-isomorphism for the K-injective resolution `F ⟶ I`. -/
 theorem strictlyPerfectHomComparison_isIso_iff :
     IsIso (strictlyPerfectHomComparison X D E F) ↔
       QuasiIso (homMap X (𝟙 E) ((kInjectiveAugmentation X).app F)) := by
@@ -140,27 +86,15 @@ theorem strictlyPerfectHomComparison_isIso_iff :
   unfold strictlyPerfectHomComparison
   exact isIso_comp_right_iff _ _
 
-/-- A K-injective target computes derived internal Hom through the ordinary internal Hom
-complex, so the comparison is an isomorphism there. This is the defining case of derived
-internal Hom; Stacks 08JH extends it to an arbitrary target at the cost of assuming the source
-strictly perfect. -/
+/-- The comparison is an isomorphism if `F` is K-injective. -/
 instance isIso_strictlyPerfectHomComparison_of_isKInjective [F.IsKInjective] :
     IsIso (strictlyPerfectHomComparison X D E F) :=
   (strictlyPerfectHomComparison_isIso_iff X D E F).2
     ((DerivedCategory.isIso_Q_map_iff_quasiIso _ _).1
       (isIso_Q_map_homMap_kInjectiveAugmentation X E F))
 
-/-- **Stacks 08JH**, the representation statement. For `E` strictly perfect — bounded, with
-every term a direct summand of a finite free `O`-module — the derived internal Hom
-`RSheafHom(E, F)` is represented by the ordinary internal Hom complex `SheafHom(E, F)` of
-Stacks 0A8Z, the comparison being the canonical one.
-
-By `strictlyPerfectHomComparison_isIso_iff` this is the quasi-isomorphy of the map of internal
-Hom complexes induced by the K-injective augmentation of the target, which is
-`homMap_quasiIso_of_isFiniteFreeSummand`.
-
-The degreewise direct-sum description of that complex, the other half of Stacks 08JH, is
-`strictlyPerfectHomDegreeIso`. -/
+/-- **Tag 08JH.** Let `E` be a bounded complex whose terms are direct summands of finite free
+modules. Then the comparison `Q(SheafHom(E, F)) ⟶ RSheafHom(E, F)` is an isomorphism. -/
 @[stacks 08JH "representation by the finite direct-sum Hom complex"]
 theorem strictlyPerfectHomComparison_isIso
     (hbdd : {i : ℤ | ¬ IsZero (E.X i)}.Finite)
@@ -168,6 +102,49 @@ theorem strictlyPerfectHomComparison_isIso
     IsIso (strictlyPerfectHomComparison X D E F) :=
   (strictlyPerfectHomComparison_isIso_iff X D E F).2
     (homMap_quasiIso_of_isFiniteFreeSummand X ((kInjectiveAugmentation X).app F) E hbdd hterm)
+
+/-! ### Naturality -/
+
+/-- The comparison `Q(SheafHom(E, F)) ⟶ RSheafHom(E, F)` is natural in `E` and in `F`. -/
+theorem strictlyPerfectHomComparison_naturality
+    (E E' F F' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    (e : E' ⟶ E) (g : F ⟶ F') :
+    DerivedCategory.Q.map (homMap X e g) ≫ strictlyPerfectHomComparison X D E' F' =
+      strictlyPerfectHomComparison X D E F ≫
+        ((D.hom.map (DerivedCategory.Q.map e).op).app (DerivedCategory.Q.obj F) ≫
+          (D.hom.obj (op (DerivedCategory.Q.obj E'))).map (DerivedCategory.Q.map g)) := by
+  let I := kInjectiveResolution X
+  let ι := kInjectiveAugmentation X
+  have hnat : g ≫ ι.app F' = ι.app F ≫ I.map g := ι.naturality g
+  have h1 : DerivedCategory.Q.map (homMap X e g) ≫
+        DerivedCategory.Q.map (homMap X (𝟙 E') (ι.app F')) =
+      DerivedCategory.Q.map (homMap X (𝟙 E) (ι.app F)) ≫
+        DerivedCategory.Q.map (homMap X e (I.map g)) := by
+    rw [← Functor.map_comp, ← Functor.map_comp, homMap_comp, homMap_comp, Category.id_comp,
+      Category.comp_id, hnat]
+  have h2 := (CommSq.vert_inv (g := D.homComparison E (I.obj F))
+    (h := D.homComparison E' (I.obj F'))
+    ⟨(Category.assoc _ _ _).trans (D.homComparison_natural e (I.map g))⟩).w
+  refine paste_inv_square _ _ _ _ _ _ _ _ _ _ h1 h2 ?_
+  rw [← Category.assoc, (D.hom.map (DerivedCategory.Q.map e).op).naturality
+      (DerivedCategory.Q.map (ι.app F)), Category.assoc, Category.assoc, ← Functor.map_comp,
+    ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, ← hnat]
+  exact congrArg _ rfl
+
+/-- For a K-injective complex `I` the comparison is the inverse of the isomorphism
+`RSheafHom(E, I) ≅ Q(SheafHom(E, I))` that belongs to the derived internal Hom. -/
+theorem strictlyPerfectHomComparison_eq_homComparison_inv
+    (E I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [I.IsKInjective] :
+    strictlyPerfectHomComparison X D E I = (D.homComparison E I).inv := by
+  have hKI : ((Functor.id
+      (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)).obj
+        I).IsKInjective := inferInstanceAs I.IsKInjective
+  have hnat := D.homComparison_natural (𝟙 E) ((kInjectiveAugmentation X).app I)
+  simp only [Functor.id_obj] at hnat
+  refine (cancel_epi (D.homComparison E I).hom).mp ?_
+  rw [Iso.hom_inv_id, strictlyPerfectHomComparison, ← Category.assoc, ← hnat]
+  simp
 
 end AlgebraicGeometry.RingedSite
 

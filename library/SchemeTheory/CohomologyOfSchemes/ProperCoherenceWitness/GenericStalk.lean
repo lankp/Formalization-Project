@@ -2,11 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperCoherenceWitness/GenericStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.GenericAnnihilator
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
 public import SchemeTheory.CohomologyOfSchemes.StalkBridge.Basic
 
 /-!
@@ -23,7 +25,7 @@ For every `𝒪_Z`-module `N`, the stalk of `i_* N` at `i ξ` is annihilated by 
   the statement above, for the predicate `DCAG.ClosedImmersion.StalkKilledByMaximalIdeal`.
 * `DCAG.AlgebraicGeometry.ProperCoherenceWitnessStalk.isMaximalIdealAnnihilated_pushforward`:
   the same for the predicate
-  `DCAG.AlgebraicGeometry.GenericStalkIdeal.IsMaximalIdealAnnihilated`.
+  `DCAG.ClosedImmersion.StalkKilledByMaximalIdeal`.
 
 ## References
 
@@ -56,10 +58,10 @@ annihilated by the maximal ideal**, for every `𝒪_Z`-module `N`. -/
 theorem isMaximalIdealAnnihilated_pushforward {Z X : _root_.AlgebraicGeometry.Scheme.{u}}
     (i : Z ⟶ X) [IsClosedImmersion i] [IsIntegral Z] (ξ : Z)
     (hξ : IsGenericPoint ξ (Set.univ : Set Z)) (N : Z.Modules) :
-    GenericStalkIdeal.IsMaximalIdealAnnihilated
+    DCAG.ClosedImmersion.StalkKilledByMaximalIdeal
       ((Scheme.Modules.pushforward i).obj N) (i.base ξ) :=
-  GenericStalkIdeal.isMaximalIdealAnnihilated_of_app_killed i ξ hξ _
-    fun V b hb m => smul_pushforward_eq_zero_of_app_eq_zero i N V.1 b hb m
+  GenericStalkIdeal.stalkKilledByMaximalIdeal_of_app_killed i ξ hξ _
+    fun V b hb m ↦ smul_pushforward_eq_zero_of_app_eq_zero i N V.1 b hb m
 
 /-- **The stalk of `i_* N` at the image of the generic point of an integral closed subscheme is
 annihilated by the maximal ideal**, for every `𝒪_Z`-module `N`, stated with
@@ -72,5 +74,3 @@ theorem stalkKilledByMaximalIdeal_pushforward {Z X : _root_.AlgebraicGeometry.Sc
   isMaximalIdealAnnihilated_pushforward i ξ hξ N
 
 end DCAG.AlgebraicGeometry.ProperCoherenceWitnessStalk
-
-end

@@ -2,43 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Localization/RestrictionPreservesInjectives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Mathlib.CategoryTheory.Sites.Pullback
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
+public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Restriction of sheaves of modules to a localized site preserves injectives
+/-!
+# The restriction of an injective sheaf of modules to a slice is injective
 
-Let `(C, J)` be a site, `R` a sheaf of rings on it and `U` an object of `C`. Restriction along
-`Over.forget U` sends a sheaf of `R`-modules to a sheaf of `R_U`-modules on the localized site
-`C/U`; it is Mathlib's `SheafOfModules.overFunctor R U`, written `j_U^{-1}` in Stacks 03DH, and
-its left adjoint is extension by zero `j_{U!}`. Extension by zero is exact (Stacks 03DJ,
-`DCAG.Sites.ExtensionByZero.extensionByZero_exact`), so a right adjoint whose left adjoint
-preserves monomorphisms preserves injective objects (Stacks 015Z). That is part (1) of Stacks
-03F3: the restriction `I|_U` of an injective `R`-module `I` is an injective `R_U`-module.
+Let `R` be a sheaf of rings on a site `(C, J)` and `U` an object of `C`. The restriction of sheaves
+of `R`-modules to `C/U` has an exact left adjoint, the extension by zero. So the restriction `I|_U`
+of an injective sheaf of `R`-modules is injective.
 
 ## Main results
 
-* `DCAG.Cohomology.Localization.preservesInjectiveObjects_overFunctor`: **Stacks 03F3 (1)**.
-* `DCAG.Cohomology.Localization.injective_over`: the same statement for one injective module.
-
-## Implementation notes
-
-The sections of the modules, the rings and the site all lie in one universe. That is the
-restriction carried by `DCAG.Sites.ExtensionByZero.extensionByZero_preservesMonomorphisms`,
-whose proof identifies the sections of the extension-by-zero presheaf with a direct sum over
-`Hom(V, U)` and uses Grothendieck's axiom AB4 for `ModuleCat` in that universe; nothing here adds
-a restriction of its own. The two sheafification hypotheses are the ones that make `j_{U!}`
-available at all, and they are likewise inherited.
+* `DCAG.Cohomology.Localization.preservesInjectiveObjects_overFunctor`: restriction to `C/U`
+  preserves injective objects.
+* `DCAG.Cohomology.Localization.injective_over`: the statement for one sheaf of modules.
 
 ## References
 
 * [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
-* [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
-* [Stacks Project, Tag 015Z](https://stacks.math.columbia.edu/tag/015Z)
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +49,8 @@ variable {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
   [HasWeakSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Stacks 03F3 (1).** Restriction of sheaves of modules to the site localized at an object
-preserves injective objects: its left adjoint, extension by zero, is exact. -/
+/-- The restriction of sheaves of modules to `C/U` preserves injective objects. This is [Stacks, Tag
+03F3 (1)]. -/
 @[stacks 03F3 "part (1)", sga "4 V 4.11" "1) injective case", sga "4 V 2.2" "special case"]
 theorem preservesInjectiveObjects_overFunctor :
     (SheafOfModules.overFunctor.{u} R U).PreservesInjectiveObjects :=
@@ -64,8 +59,8 @@ theorem preservesInjectiveObjects_overFunctor :
     (SheafOfModules.pullbackPushforwardAdjunction
       (F := Over.forget U) (𝟙 (R.over U) : (R.over U) ⟶ (R.over U)))
 
-/-- **Stacks 03F3 (1)**, for one module: the restriction `I|_U` of an injective sheaf of
-`R`-modules is an injective sheaf of `R_U`-modules. -/
+/-- The restriction `I|_U` of an injective sheaf of `R`-modules is an injective sheaf of
+`R|_U`-modules. -/
 @[stacks 03F3 "part (1), for one module", sga "4 V 4.11" "1) injective case"]
 theorem injective_over (I : SheafOfModules.{u} R) [Injective I] : Injective (I.over U) :=
   have := preservesInjectiveObjects_overFunctor J R U

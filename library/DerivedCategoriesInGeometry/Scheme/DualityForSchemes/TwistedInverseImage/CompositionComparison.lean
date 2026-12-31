@@ -2,26 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/CompositionComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BaseChangeTrace
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.Composition
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange
 public import Preliminaries.Categories.Monoidal.ComparisonMapComp
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 
 /-!
-# Equation 48.8.0.1 for a composite
+# Counits for a composite of morphisms
 
-For composable morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of quasi-compact and quasi-separated
-schemes with `h = f ≫ g` and right adjoints `a`, `b`, `c` of `Rf_*`, `Rg_*`, `Rh_*` on `D_QCoh`,
-the maps `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` of Equation 48.8.0.1 for `f`, `g` and `h` are compatible with
-`Lh^* = Lf^* ∘ Lg^*` and `c = a ∘ b` ([Stacks, Tag 0B6R]).
+For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of quasi-compact and quasi-separated schemes, the
+isomorphisms `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`, `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` and `a_{f ≫ g} ≅ a_g ⋙ a_f` on
+`D_QCoh` are compatible with the counits of the adjunctions `L^* ⊣ R_*` and `R_* ⊣ a`.
+
+## Main results
+
+* `DCAG.Duality.map_quasiCoherentDerivedPushforwardCompIso_comp_counit`: the counits of `L^* ⊣ R_*`.
+* `DCAG.Duality.map_twistedInverseImageCompIso_inv_comp_counit`: the counits of `R_* ⊣ a`.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -35,9 +43,9 @@ namespace DCAG.Duality
 variable {X Y Z : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y]
   [QuasiSeparatedSpace Y] [CompactSpace Z] [QuasiSeparatedSpace Z] (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- The composite of the derived adjunctions of `g` and `f` on `D_QCoh`, read through the
-composition formulas for derived pullback and derived direct image, has the counit of the derived
-adjunction of `f ≫ g`. -/
+/-- The counit of `L(f ≫ g)^* ⊣ R(f ≫ g)_*` on `D_QCoh` is the one of the composite of the
+adjunctions of `g` and `f`, under the isomorphisms `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` and
+`Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`. -/
 theorem map_quasiCoherentDerivedPushforwardCompIso_comp_counit
     (M : quasiCoherentDerivedCategory X) :
     (quasiCoherentDerivedPullback' (f ≫ g)).map
@@ -64,8 +72,8 @@ theorem map_quasiCoherentDerivedPushforwardCompIso_comp_counit
     quasiCoherentDerivedPushforwardCompIso_hom_app_hom]
   exact h
 
-/-- The twisted inverse image of `f ≫ g` is that of `g` followed by that of `f`, compatibly with
-the counits through the composition formula for derived direct image. -/
+/-- The counit of `R(f ≫ g)_* ⊣ a_{f ≫ g}` is the one of the composite of the adjunctions of `f` and
+`g`, under the isomorphisms `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` and `a_{f ≫ g} ≅ a_g ⋙ a_f`. -/
 theorem map_twistedInverseImageCompIso_inv_comp_counit (L : quasiCoherentDerivedCategory Z) :
     (quasiCoherentDerivedPushforward (f ≫ g)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs (f ≫ g))).map
@@ -83,8 +91,8 @@ theorem map_twistedInverseImageCompIso_inv_comp_counit (L : quasiCoherentDerived
         (twistedInverseImageAdjunction g
           (isQuasicoherent_homology_derivedPushforward_of_qcqs g))).counit.app L := by
   rw [twistedInverseImageCompIso, Iso.symm_hom, Adjunction.rightAdjointUniq_inv_app,
-    Adjunction.rightAdjointUniq_hom_app_counit, Adjunction.ofNatIsoLeft_counit]
-  rfl
+    Adjunction.rightAdjointUniq_hom_app_counit]
+  exact congrArg (NatTrans.app · L) (Adjunction.ofNatIsoLeft_counit _ _)
 
 end DCAG.Duality
 

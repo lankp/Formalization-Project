@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import TopicsForDerivedCategoriesInGeometry.Duality.Characterizations
 public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekBaseChange
 public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.TorDimensionLocus
@@ -44,7 +47,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -68,8 +70,8 @@ Tor-dimension; here it is the inclusion of an open subspace `W₀`.  The printed
 pulling back further along `U ⟶ W₀`, since that set is open by [Nee23, Corollary 5.15]. -/
 @[paper Nee23 "11.13" "(i), Noetherian algebraic spaces"]
 theorem isIso_pullQc_map_shriekBaseChange_app_of_hasFiniteTorDimension {W₀ : AlgebraicSpaces B S hS}
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hX'N :
-      IsNoetherian B S hS B.contains_terminal X'.1)
+    (hXN : IsNoetherian B S hS X.1) (hX'N :
+      IsNoetherian B S hS X'.1)
     (hvf : IsFlat B S hS v.hom) (ι : W₀ ⟶ Y') (hι : IsOpenImmersion B S hS ι.hom)
     (hιf : HasFiniteTorDimension (ι ≫ f')) (E : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((pullQc ι).map ((shriekBaseChange sq c hXN hX'N hvf).app E)) := by
@@ -100,8 +102,8 @@ Remark 4.2 (4)], by
 `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`. -/
 @[paper GL26 "lem:neeman188" "(first part, (1))"]
 theorem isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hX'N :
-      IsNoetherian B S hS B.contains_terminal X'.1)
+    (hXN : IsNoetherian B S hS X.1) (hX'N :
+      IsNoetherian B S hS X'.1)
     (hvf : IsFlat B S hS v.hom) (hftd : HasFiniteTorDimension f')
     (E : (AlgebraicSpace.Dqc X).FullSubcategory) :
     IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=

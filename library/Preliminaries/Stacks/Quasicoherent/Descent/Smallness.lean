@@ -2,10 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/Descent/Smallness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import Preliminaries.SitesAndSheaves.CoproductUniversality
+public import SchemeTheory.LimitsOfSchemes.LimitUniverse.AffineTransitionLimit
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.CategoryTheory.Comma.CardinalArrow

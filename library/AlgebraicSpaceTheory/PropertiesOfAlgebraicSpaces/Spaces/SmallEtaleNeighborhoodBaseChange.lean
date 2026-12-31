@@ -2,81 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleNeighborhoodBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionChartLocalFullness
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionEtaleLocalRing
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkPullback
 
 /-!
-# Base change of pointed étale charts along a closed immersion
-
-Let `f : X ⟶ Y` be a closed immersion of algebraic spaces over a scheme `S` and let `x̄` be a
-geometric point of `X`. Base change along `f` of étale scheme charts, which is
-`AlgebraicGeometry.Space.smallBaseChange` of Stacks 03G2, part (4), carries a *pointed* chart
-of `Y` to a pointed chart of `X`: the lift of `x̄` into `X ×_Y V` is read off the bijection
-`AlgebraicGeometry.Space.smallBaseChangeFiberMap_bijective` between the lifts of `x̄` into
-`X ×_Y V` and the lifts of `f(x̄)` into `V`. This file builds the resulting functor on small
-étale neighbourhoods of Stacks 04JY and proves that it is **initial**.
-
-Initiality is the cofinality statement which makes a colimit over the small étale
-neighbourhoods of `f(x̄)` of sections over base-changed charts agree with the colimit over all
-small étale neighbourhoods of `x̄`. It is the geometric input of Stacks 0EE3 for algebraic
-spaces; `library/AlgebraicSpaceTheory/ChowGroupsOfSpaces/Spaces/ClosedImmersionGeometricLength.lean`
-consumes it.
+# Base change of étale neighbourhoods
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallBaseChangeFiberInv` is the inverse of the bijection
-  `AlgebraicGeometry.Space.smallBaseChangeFiberMap` on lifts of a geometric point: it carries a
-  lift of `f(x̄)` into an étale chart `V` of `Y` to the lift of `x̄` into `X ×_Y V`.
-* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.baseChange` is the induced functor from the
-  small étale neighbourhoods of `f(x̄)` to those of `x̄`.
+* `AlgebraicGeometry.Space.smallBaseChangeFiberInv`: the lift of a geometric point `x` of `X` to `X
+  ×_Y V` given by a lift of `f(x)` to `V`.
+* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.baseChange`: the base change along `f` of the
+  étale neighbourhoods of `f(x)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.exists_baseChange_hom`: every small étale
-  neighbourhood of `x̄` is refined by a base-changed one. This is cover density of base change,
-  Stacks 04E5, part (1), read at the point of the small étale site of Stacks 04K0.
-* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.exists_baseChange_factorization`: a morphism
-  between two base-changed pointed neighbourhoods is, after a further refinement by a pointed
-  neighbourhood of `f(x̄)`, the base change of a morphism of pointed neighbourhoods of `f(x̄)`.
-  This is local fullness of base change, Stacks 04E5, part (1) again, in the sharp form
-  Stacks 04FV gives it: the refining chart may be chosen with *invertible* base change, so the
-  lift of `x̄` transports to it and no covering family has to be lifted through.
-
-## Implementation notes
-
-The two hypotheses of `CategoryTheory.Functor.initial_of_exists_of_isCofiltered` are exactly
-the two results above, in that order. For the second one, cofilteredness of the small étale
-neighbourhoods of `x̄` first equalizes the two given morphisms by a neighbourhood of `x̄`, that
-neighbourhood is then refined by a base-changed one, and the resulting morphism between two
-base-changed charts is fed to Stacks 04FV. Without the invertibility clause of Stacks 04FV the
-lift of `x̄` could not be moved onto the refining chart of `Y`, and the pointed statement would
-need a covering family instead.
-
-Pointedness is never constructed by hand. `AlgebraicGeometry.Space.smallBaseChangeFiberInv` is
-the inverse of a bijection, its compatibility with a morphism of charts of `Y`
-(`AlgebraicGeometry.Space.smallBaseChangeFiberInv_map`) is the naturality of
-`AlgebraicGeometry.Space.smallBaseChangeFiberMap` together with its injectivity, and
-`AlgebraicGeometry.Space.geometricFiber_map_smallBaseChangeFiberMap` converts a compatibility
-of lifts *upstairs* into the compatibility of the corresponding lifts downstairs, which is what
-a morphism of neighbourhoods of `f(x̄)` asks for.
-
-Representability of `f` is all that the functor itself needs, so it is stated for a
-`CategoryTheory.Functor.relativelyRepresentable` morphism; the closed-immersion hypothesis
-enters only with cover density and local fullness.
+* `AlgebraicGeometry.Space.smallBaseChangeFiberMap_smallBaseChangeFiberInv`: the lift
+  `smallBaseChangeFiberInv` lies over the given lift to `V`.
+* `AlgebraicGeometry.Space.smallBaseChangeFiberInv_map`: the lifts `smallBaseChangeFiberInv` are
+  compatible with morphisms of charts.
+* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.exists_baseChange_factorization`: for a closed
+  immersion, a morphism of base changes of étale neighbourhoods comes from one of étale
+  neighbourhoods of `f(x)` after a refinement.
 
 ## References
 
-* [Stacks Project, Tag 04E5](https://stacks.math.columbia.edu/tag/04E5)
 * [Stacks Project, Tag 04FV](https://stacks.math.columbia.edu/tag/04FV)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 04JY](https://stacks.math.columbia.edu/tag/04JY)
 * [Stacks Project, Tag 04K0](https://stacks.math.columbia.edu/tag/04K0)
-* [Stacks Project, Tag 0EE3](https://stacks.math.columbia.edu/tag/0EE3)
 -/
 
 @[expose] public section
@@ -90,9 +47,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- The lift of a geometric point `x̄` of `X` into the base change `X ×_Y V` of an étale chart
-`V` of `Y` determined by a lift of `f(x̄)` into `V`: the inverse of the bijection
-`AlgebraicGeometry.Space.smallBaseChangeFiberMap` on lifts. -/
+/-- The lift of a geometric point `x` of `X` to `X ×_Y V` given by a lift of `f(x)` to `V`. -/
 noncomputable def smallBaseChangeFiberInv (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
     (V : SmallEtale B S hS Y.1)
@@ -100,8 +55,7 @@ noncomputable def smallBaseChangeFiberInv (f : X ⟶ Y)
     GeometricFiber B S hS X.1 x ((smallBaseChange B S hS f hf).obj V) :=
   (Equiv.ofBijective _ (smallBaseChangeFiberMap_bijective B S hS f hf x V)).symm q
 
-/-- Composing the lift of `x̄` into `X ×_Y V` with the cartesian projection returns the given
-lift of `f(x̄)` into `V`. -/
+/-- The lift `smallBaseChangeFiberInv` lies over the given lift to `V`. -/
 theorem smallBaseChangeFiberMap_smallBaseChangeFiberInv (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
     (V : SmallEtale B S hS Y.1)
@@ -110,7 +64,7 @@ theorem smallBaseChangeFiberMap_smallBaseChangeFiberInv (f : X ⟶ Y)
         (smallBaseChangeFiberInv B S hS f hf x V q) = q :=
   (Equiv.ofBijective _ (smallBaseChangeFiberMap_bijective B S hS f hf x V)).apply_symm_apply q
 
-/-- The bijection on lifts of `x̄` is natural in the étale chart of `Y`. -/
+/-- The map `smallBaseChangeFiberMap` is natural in the chart. -/
 private theorem geometricFiber_map_smallBaseChangeFiberMap_app (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
     {V W : SmallEtale B S hS Y.1} (k : V ⟶ W)
@@ -119,10 +73,9 @@ private theorem geometricFiber_map_smallBaseChangeFiberMap_app (f : X ⟶ Y)
         ((smallBaseChangeFiberMap B S hS f hf x).app V p) =
       (smallBaseChangeFiberMap B S hS f hf x).app W
         ((geometricFiber B S hS X.1 x).map ((smallBaseChange B S hS f hf).map k) p) :=
-  (congrArg (fun φ => φ p) ((smallBaseChangeFiberMap B S hS f hf x).naturality k)).symm
+  (congrArg (fun φ ↦ φ p) ((smallBaseChangeFiberMap B S hS f hf x).naturality k)).symm
 
-/-- The lifts of `x̄` into the base-changed charts are compatible with morphisms of charts of
-`Y`: the bijection on lifts is natural, and injective. -/
+/-- The lifts `smallBaseChangeFiberInv` are compatible with morphisms of charts. -/
 theorem smallBaseChangeFiberInv_map (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
     {V W : SmallEtale B S hS Y.1} (k : V ⟶ W)
@@ -136,10 +89,7 @@ theorem smallBaseChangeFiberInv_map (f : X ⟶ Y)
   rw [smallBaseChangeFiberMap_smallBaseChangeFiberInv]
   exact (smallBaseChangeFiberMap_smallBaseChangeFiberInv B S hS f hf x W _).symm
 
-/-- **Base change of pointed étale charts.** For a representable morphism `f : X ⟶ Y` of
-algebraic spaces and a geometric point `x̄` of `X`, the functor from the small étale
-neighbourhoods of `f(x̄)` to those of `x̄` sending `V` to `X ×_Y V` with the lift of `x̄`
-determined by the lift of `f(x̄)` carried by `V`. -/
+/-- The base change along `f` of the étale neighbourhoods of `f(x)`. -/
 noncomputable def SmallEtaleNeighborhood.baseChange (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1) :
     SmallEtaleNeighborhood (geometricPointMap f.hom x) ⥤ SmallEtaleNeighborhood x where
@@ -160,9 +110,8 @@ noncomputable def SmallEtaleNeighborhood.baseChange (f : X ⟶ Y)
   map_comp k l := SmallEtaleNeighborhood.Hom.ext
     ((smallBaseChange B S hS f hf).map_comp k.hom l.hom)
 
-/-- A lift of `x̄` into a base-changed chart `X ×_Y W` whose image in `X ×_Y V` is the lift
-determined by a lift `q` of `f(x̄)` into `V` has image `q` under the cartesian projection: a
-compatibility of lifts upstairs becomes a compatibility of lifts downstairs. -/
+/-- A morphism of charts of `Y` maps the lift to `W` below a lift `p` to `X ×_Y W` to `q` if its
+base change maps `p` to the lift of `q`. -/
 theorem geometricFiber_map_smallBaseChangeFiberMap (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
     {W V : SmallEtale B S hS Y.1} (a : W ⟶ V)
@@ -175,14 +124,8 @@ theorem geometricFiber_map_smallBaseChangeFiberMap (f : X ⟶ Y)
   refine (geometricFiber_map_smallBaseChangeFiberMap_app B S hS f hf x a pW).trans ?_
   rw [h, smallBaseChangeFiberMap_smallBaseChangeFiberInv]
 
-/-- **Base-changed pointed charts refine every pointed chart.** For a closed immersion
-`f : X ⟶ Y` of algebraic spaces, a geometric point `x̄` of `X` and a small étale neighbourhood
-`U` of `x̄`, there is a small étale neighbourhood `V` of `f(x̄)` whose base change maps to `U`.
-
-Base changes of étale charts of `Y` are cover dense among étale charts of `X` by Stacks 04E5,
-part (1), and `AlgebraicGeometry.Space.exists_hom_of_isCoverDense` turns cover density into
-cofinality among *pointed* charts; the lift of `x̄` it produces makes the chart of `Y` a
-pointed chart through the bijection on lifts. -/
+/-- For a closed immersion, every étale neighbourhood of `x` is refined by the base change of one of
+`f(x)`. -/
 theorem SmallEtaleNeighborhood.exists_baseChange_hom (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
     (U : SmallEtaleNeighborhood x) :
@@ -203,16 +146,8 @@ theorem SmallEtaleNeighborhood.exists_baseChange_hom (f : X ⟶ Y)
     ((smallBaseChange B S hS f hf.rep).obj Vc) =>
       z.1 ≫ (SmallEtale.toOver B S hS X.1).map g) hp) hg
 
-/-- **Local fullness of base change on pointed charts.** Let `f : X ⟶ Y` be a closed immersion
-of algebraic spaces, let `x̄` be a geometric point of `X` and let `φ` be a morphism between the
-base changes of two small étale neighbourhoods `V`, `V'` of `f(x̄)`. Then there are a small
-étale neighbourhood `W` of `f(x̄)` and morphisms `a : W ⟶ V`, `b : W ⟶ V'` with
-`baseChange a ≫ φ = baseChange b`.
-
-Stacks 04FV provides the chart `W` together with `a` and `b` on charts, *and* the fact that the
-base change of `a` is an isomorphism. That is what carries the lift of `x̄` from `X ×_Y V` back
-to `X ×_Y W`, making `W` a pointed chart with `a` and `b` morphisms of pointed charts, by
-`AlgebraicGeometry.Space.geometricFiber_map_smallBaseChangeFiberMap`. -/
+/-- For a closed immersion, a morphism of base changes of étale neighbourhoods comes from one of
+étale neighbourhoods of `f(x)` after a refinement. -/
 theorem SmallEtaleNeighborhood.exists_baseChange_factorization (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
     (V V' : SmallEtaleNeighborhood (geometricPointMap f.hom x))
@@ -236,7 +171,7 @@ theorem SmallEtaleNeighborhood.exists_baseChange_factorization (f : X ⟶ Y)
         (geometricFiber B S hS X.1 x).map z pW) hab).trans
       ((ConcreteCategory.congr_hom ((geometricFiber B S hS X.1 x).map_comp
           ((smallBaseChange B S hS f hf.rep).map a) φ.hom) pW).trans
-        ((congrArg (fun z => (geometricFiber B S hS X.1 x).map φ.hom z) hA).trans
+        ((congrArg (fun z ↦ (geometricFiber B S hS X.1 x).map φ.hom z) hA).trans
           (Subtype.ext φ.point_comp)))
   refine ⟨⟨Wc, ((smallBaseChangeFiberMap B S hS f hf.rep x).app Wc pW).1,
       ((smallBaseChangeFiberMap B S hS f hf.rep x).app Wc pW).2⟩,

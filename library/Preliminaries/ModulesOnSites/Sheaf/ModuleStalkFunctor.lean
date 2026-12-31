@@ -2,96 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ModuleStalkFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.Algebra.Category.ModuleCat.AB
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Mathlib.Algebra.Category.Ring.Colimits
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
 public import Mathlib.CategoryTheory.Sites.Point.Conservative
 public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
+public import Mathlib.RingTheory.Flat.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The stalk of a sheaf of modules at a point of a site, as a functor
+# The stalk of a sheaf of modules at a point of a site
 
-Let `(C, J)` be a site, `Φ` a point of it with fibre functor `Φ.fiber : C ⥤ Type w`, and `R` a
-presheaf of rings on `C`. Mathlib's `GrothendieckTopology.Point.presheafFiber` computes the
-stalk at `Φ` of a presheaf with values in any suitable category as the filtered colimit over
-`Φ.fiber.Elementsᵒᵖ`, the opposite of the category of neighbourhoods of `Φ`. This file assembles
-the corresponding construction for presheaves and sheaves of *modules*: the stalk `M_Φ` of a
-presheaf of `R`-modules is a module over the stalk `R_Φ` of `R`, and the assignment `M ↦ M_Φ` is
-a functor which is exact.
-
-The stalk functor is the composite of the pushforward along the projection
-`Φ.fiber.Elements ⥤ C` with `PresheafOfModules.colimitFunctor` for the colimit cocone
-`Φ.presheafFiberCocone R` of the ring presheaf. On underlying abelian groups it is Mathlib's
-`presheafFiber` by definition; it is exact, it inverts locally bijective morphisms (so the stalk
-of a presheaf agrees with the stalk of its sheafification), and it restricts to a left exact
-functor on sheaves of modules.
+Let `Φ` be a point of a site with a sheaf of rings.
 
 ## Main definitions
 
-* `DCAG.presheafModuleFiber Φ R` is the stalk functor
-  `PresheafOfModules R ⥤ ModuleCat (Φ.presheafFiber.obj R)` at a point `Φ` of a site.
-* `DCAG.toPresheafModuleFiber` is the canonical additive map `M(U) →+ M_Φ` attached to a
-  neighbourhood `(U, x)` of `Φ` — the germ map.
-* `DCAG.sheafModuleFiber Φ R` is the stalk functor on sheaves of modules over a sheaf of
-  rings `R`.
-* `DCAG.commRingPresheafFiberIso` and `DCAG.commRingSheafFiberIso` identify the
-  `RingCat`-valued stalk of the ring presheaf underlying a presheaf, respectively sheaf, of
-  commutative rings with the underlying ring of its `CommRingCat`-valued stalk.
-* `DCAG.sheafModuleFiberOfCommRing Φ O` is the stalk functor on sheaves of modules over the
-  ring sheaf of a sheaf of commutative rings `O`, valued in modules over the `CommRingCat`-valued
-  stalk of `O`; `DCAG.moduleStalk` is its value on an object, and
-  `DCAG.IsFlatModuleStalk` says that value is a flat module over the stalk of `O`.
+* `DCAG.presheafModuleFiber`, `DCAG.sheafModuleFiber`: the stalk at `Φ` as a functor from presheaves
+  and sheaves of modules to modules over the stalk of the rings.
+* `DCAG.toPresheafModuleFiber`: the germ of a section.
+* `DCAG.IsFlatModuleStalk`: the stalk of a sheaf of modules is flat.
 
 ## Main results
 
-* `DCAG.presheafModuleFiberCompForget₂` and `DCAG.sheafModuleFiberCompForget₂` : the stalk of
-  a presheaf (respectively sheaf) of modules has, as its underlying abelian group, the stalk of
-  the underlying presheaf (respectively sheaf) of abelian groups. Both hold by definition
-  (`Iso.refl`).
-* `DCAG.toPresheafModuleFiber_smul`, `DCAG.toPresheafModuleFiber_w`,
-  `DCAG.toPresheafModuleFiber_naturality`,
-  `DCAG.toPresheafModuleFiber_jointly_surjective`,
-  `DCAG.toPresheafModuleFiber_eq_iff` : the germ API. The germ map is additive, it is
-  compatible with scalars and with restriction, it is natural in the presheaf of modules, every
-  element of the stalk is a germ, and two germs over the same neighbourhood agree iff they agree
-  after restriction to a smaller neighbourhood.
-* `DCAG.instPreservesFiniteLimitsPresheafModuleFiber` and
-  `DCAG.instPreservesFiniteColimitsPresheafModuleFiber` : the stalk functor on presheaves of
-  modules is exact.
-* `DCAG.isIso_presheafModuleFiber_map` : the stalk functor inverts a morphism of presheaves of
-  modules which is locally injective and locally surjective. In particular
-  `DCAG.isIso_presheafModuleFiber_map_sheafificationAdjunction_unit` : the stalk of a presheaf
-  of modules agrees with the stalk of its sheafification.
-* `DCAG.instPreservesFiniteLimitsSheafModuleFiber` and
-  `DCAG.preservesFiniteLimits_sheafModuleFiberOfCommRing` : the stalk functor on sheaves of
-  modules preserves finite limits.
-* `DCAG.isIso_of_isIso_sheafModuleFiber`, `DCAG.mono_of_mono_sheafModuleFiber` and
-  `DCAG.epi_of_epi_sheafModuleFiber` : the stalks at a conservative family of points detect
-  isomorphisms, monomorphisms and epimorphisms of sheaves of modules.
-
-## Implementation notes
-
-The module universe is forced to equal the ring universe and the fibre universe `w`, because
-`PresheafOfModules.colimitFunctor` is stated for a presheaf of rings `R : Cᵒᵖ ⥤ RingCat.{w}` on a
-category which is `LocallySmall.{w}`, `IsCofiltered` and `InitiallySmall.{w}`, and produces
-modules in `ModuleCat.{w}`. The site's object and morphism universes `u` and `v` stay free
-throughout, except where a cited Mathlib result fixes them.
-
-Right exactness of the stalk functor on *sheaves* of modules is not proved here:
-`SheafOfModules.forget` is a right adjoint and does not preserve colimits, so such an argument
-has to go through sheafification, via
-`isIso_presheafModuleFiber_map_sheafificationAdjunction_unit`.
+* `DCAG.isIso_of_isIso_sheafModuleFiber`: a morphism of sheaves of modules is an isomorphism if it
+  is one on the stalks at a conservative family of points.
 
 ## References
 
@@ -117,18 +54,15 @@ section Presheaf
 
 variable (Φ : J.Point.{w}) (R : Cᵒᵖ ⥤ RingCat.{w})
 
-/-- The stalk at a point `Φ` of a site of a presheaf of `R`-modules, as a functor to modules
-over the stalk `Φ.presheafFiber.obj R` of the presheaf of rings `R`. It is the composite of the
-pushforward along the projection `Φ.fiber.Elements ⥤ C` from the category of neighbourhoods of
-`Φ` with the colimit-module functor for the colimit cocone computing the stalk of `R`. -/
+/-- The stalk at a point `Φ` of a site of a presheaf of `R`-modules, as a functor to modules over
+the stalk `Φ.presheafFiber.obj R` of the presheaf of rings `R`. -/
 noncomputable def presheafModuleFiber :
     PresheafOfModules.{w} R ⥤ ModuleCat.{w} ((Φ.presheafFiber (A := RingCat.{w})).obj R) :=
   PresheafOfModules.pushforward (F := Functor.Elements.π Φ.fiber) (𝟙 _) ⋙
     PresheafOfModules.colimitFunctor (Φ.isColimitPresheafFiberCocone R)
 
 /-- The underlying abelian group of the stalk of a presheaf of modules is the stalk of the
-underlying presheaf of abelian groups. This is an equality of functors, not merely an
-isomorphism. -/
+underlying presheaf of abelian groups. -/
 noncomputable def presheafModuleFiberCompForget₂ :
     presheafModuleFiber Φ R ⋙
         forget₂ (ModuleCat.{w} ((Φ.presheafFiber (A := RingCat.{w})).obj R)) AddCommGrpCat.{w} ≅
@@ -137,14 +71,13 @@ noncomputable def presheafModuleFiberCompForget₂ :
 
 variable {R}
 
-/-- The germ map `M(U) →+ M_Φ` attached to a neighbourhood `(U, x)` of the point `Φ`. On
-underlying abelian groups it is Mathlib's `Point.toPresheafFiber`. -/
+/-- The germ map `M(U) →+ M_Φ` attached to a neighbourhood `(U, x)` of the point `Φ`. -/
 noncomputable def toPresheafModuleFiber (M : PresheafOfModules.{w} R) (U : C)
     (x : Φ.fiber.obj U) : M.obj (op U) →+ (presheafModuleFiber Φ R).obj M :=
   (Φ.toPresheafFiber U x M.presheaf).hom
 
-/-- On elements, the germ map `DCAG.toPresheafModuleFiber` is Mathlib's
-`Point.toPresheafFiber`. -/
+/-- The germ of a section of a presheaf of modules is its germ as a section of the abelian presheaf.
+-/
 @[simp]
 lemma toPresheafModuleFiber_apply (M : PresheafOfModules.{w} R) (U : C) (x : Φ.fiber.obj U)
     (m : M.obj (op U)) :
@@ -187,7 +120,7 @@ lemma toPresheafModuleFiber_jointly_surjective (M : PresheafOfModules.{w} R)
   obtain ⟨U, x, s, h⟩ := Φ.toPresheafFiber_jointly_surjective (P := M.presheaf) m
   exact ⟨U, x, s, h⟩
 
-/-- Two sections over the same neighbourhood have the same germ exactly when they agree after
+/-- Two sections over the same neighbourhood have the same germ if and only if they agree after
 restriction to a smaller neighbourhood. -/
 lemma toPresheafModuleFiber_eq_iff (M : PresheafOfModules.{w} R) (U : C) (x : Φ.fiber.obj U)
     (s t : M.obj (op U)) :
@@ -259,9 +192,7 @@ noncomputable instance instPreservesFiniteLimitsSheafModuleFiber
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- The stalk of a presheaf of modules agrees with the stalk of its sheafification: the
-sheafification functor followed by the stalk functor on sheaves of modules is the stalk functor
-on presheaves of modules. -/
+/-- The stalk of a presheaf of modules is the stalk of its sheafification. -/
 lemma isIso_presheafModuleFiber_map_sheafificationAdjunction_unit
     (M : PresheafOfModules.{w} R.obj) :
     IsIso ((presheafModuleFiber Φ R.obj).map
@@ -275,8 +206,7 @@ lemma isIso_presheafModuleFiber_map_sheafificationAdjunction_unit
 
 end Sheaf
 
-/-! ### Stalks at a conservative family of points detect isomorphisms, monomorphisms and
-epimorphisms of sheaves of modules -/
+/-! ### Conservative families of points -/
 
 section Conservative
 
@@ -371,7 +301,7 @@ noncomputable def sheafModuleFiberOfCommRing :
     ModuleCat.restrictScalars.{w} (commRingSheafFiberIso Φ O).inv.hom
 
 /-- The stalk of a sheaf of modules at a point, as a module over the stalk of the sheaf of
-commutative rings. This is the object part of `DCAG.sheafModuleFiberOfCommRing`. -/
+commutative rings. -/
 noncomputable abbrev moduleStalk (F : SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
     ModuleCat.{w} ((Φ.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
   (sheafModuleFiberOfCommRing Φ O).obj F

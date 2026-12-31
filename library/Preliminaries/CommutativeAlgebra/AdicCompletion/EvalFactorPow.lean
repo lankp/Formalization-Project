@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/EvalFactorPow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,12 +11,8 @@ public import Mathlib.RingTheory.AdicCompletion.Algebra
 /-!
 # The transition maps between the quotients by the powers of an ideal
 
-For an ideal `I` of a ring `R`, the algebra maps `AdicCompletion.evalₐ I n` onto the truncations
-`R ⧸ I ^ n` form a compatible family for the transition maps `Ideal.Quotient.factorPow`: this is
-the ring-level counterpart of Mathlib's module-level `AdicCompletion.transitionMap_comp_eval`.
-`evalₐ_eq_mk` and `val_eq_mk` read an evaluation off a representative and back, and
-`Ideal.Quotient.factorPow_comp_quotientMap` is the square relating the transition maps to the
-maps induced by a ring homomorphism.
+The maps `AdicCompletion.evalₐ I n` onto the quotients `R ⧸ I ^ n` are compatible with the
+transition maps `Ideal.Quotient.factorPow`.
 -/
 
 @[expose] public section

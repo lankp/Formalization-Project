@@ -2,50 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjStandardOpenCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjBasicOpen
 
 /-!
 # Standard open coverings of the homogeneous spectrum
 
-Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring. A *standard open covering* of a projective standard
-open `D₊(f)` is a finite family of standard opens `D₊(gᵢ)` whose union is `D₊(f)`, where `f` and
-all the `gᵢ` are homogeneous of positive degree.
-
-A quasi-compact open of `Proj 𝒜` can always be covered by finitely many standard opens whose
-defining elements share one positive degree: the standard opens of all positive-degree
-homogeneous elements cover `Proj 𝒜`, so quasi-compactness extracts a finite subfamily, and
-raising each member to a suitable power — which does not change its standard open — makes the
-degrees equal to their product.
+Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring. A standard open covering of `D₊(f)` is a finite family of
+standard opens `D₊(gᵢ)` with union `D₊(f)`, where `f` and all `gᵢ` are homogeneous of positive
+degree. A quasi-compact open of `Proj 𝒜` is a finite union of standard opens of elements of one
+positive degree.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Proj.CommonDegreeCover`: a positive degree, a finite family of homogeneous
-  elements of that degree, and the resulting cover of a given open.
+* `AlgebraicGeometry.Proj.CommonDegreeCover`: A finite standard-open cover of an open `Y ⊆ Proj 𝒜`
+  defined by homogeneous elements of one common positive degree.
 
 ## Main results
 
-* `AlgebraicGeometry.Proj.exists_common_degree_finite_basicOpen_cover`: a quasi-compact open of
-  `Proj 𝒜` has a finite standard-open cover whose defining homogeneous elements all have the
-  same positive degree.
-
-## Implementation notes
-
-In `IsStandardOpenCover` the finite family is indexed by `Fin n`, positive-degree homogeneity is
-expressed by the existence of a positive degree, and the covering condition is an equality of
-opens of `Proj 𝒜`; the definition is an `abbrev` so that clients see those three clauses
-directly.
-
-In `CommonDegreeCover` the finite family is instead a `Finset` of elements of the graded ring,
-since the construction produces it as the image of a finite subcover and the indexing is
-immaterial. Intersecting each standard open with the given open `Y` records the cover as an
-equality of opens of `Proj 𝒜`, which is the form its consumers use. The bundled version exposes
-the chosen degree and its positivity, the family and its homogeneity, and the covering equality
-as structure projections.
+* `AlgebraicGeometry.Proj.exists_common_degree_finite_basicOpen_cover`: A quasi-compact open of
+  `Proj 𝒜` has a finite cover by standard opens defined by homogeneous elements of one common
+  positive degree.
 
 ## References
 
@@ -64,7 +46,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 /-- A finite standard-open cover of an open `Y ⊆ Proj 𝒜` defined by homogeneous elements of one
 common positive degree. -/
-public structure CommonDegreeCover (Y : (Proj 𝒜).Opens) where
+structure CommonDegreeCover (Y : (Proj 𝒜).Opens) where
   /-- The common degree of the defining elements. -/
   degree : ℕ
   /-- The common degree is positive. -/
@@ -78,46 +60,27 @@ public structure CommonDegreeCover (Y : (Proj 𝒜).Opens) where
     (⨆ f ∈ sections, Proj.basicOpen 𝒜 f ⊓ Y) = Y
 
 /-- A quasi-compact open of `Proj 𝒜` has a finite cover by standard opens defined by homogeneous
-elements of one common positive degree. -/
-@[ega "IV 18.12.17" "partial"]
-public theorem exists_common_degree_finite_basicOpen_cover
+elements of one common positive degree. See also [EGA, IV 18.12.17]. -/
+theorem exists_common_degree_finite_basicOpen_cover
     (Y : (Proj 𝒜).Opens) (hY : IsCompact (Y : Set (Proj 𝒜))) :
     ∃ d : ℕ, 0 < d ∧ ∃ s : Finset A,
       (∀ f ∈ s, f ∈ 𝒜 d) ∧
         Y = ⨆ f ∈ s, Proj.basicOpen 𝒜 f ⊓ Y := by
   classical
-  let I := Σ i : PNat, 𝒜 i
-  let U : I → (Proj 𝒜).Opens := fun i ↦ Proj.basicOpen 𝒜 i.2
-  have hU : (⨆ i, U i) = ⊤ := by
-    apply Proj.iSup_basicOpen_eq_top
-    intro z hz
-    rw [← DirectSum.sum_support_decompose 𝒜 z]
-    refine Ideal.sum_mem _ fun c hc ↦ if hc0 : c = 0 then ?_ else
-      Ideal.subset_span ⟨⟨⟨c, Nat.pos_iff_ne_zero.mpr hc0⟩, _⟩, rfl⟩
-    · convert Ideal.zero_mem _
-      subst hc0
-      exact hz
-  have hYU : (Y : Set (Proj 𝒜)) ⊆ ⋃ i, (U i : Set (Proj 𝒜)) := by
-    intro x hx
-    have hx' : x ∈ ⨆ i, U i := hU.symm ▸ Set.mem_univ x
-    exact Set.mem_iUnion.mpr (TopologicalSpace.Opens.mem_iSup.mp hx')
-  obtain ⟨t, ht⟩ := hY.elim_finite_subcover
-    (fun i ↦ (U i : Set (Proj 𝒜))) (fun i ↦ (U i).isOpen) hYU
-  let d : ℕ := ∏ i ∈ t, (i.1 : ℕ)
-  have hd : 0 < d := Nat.pos_of_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ ↦ i.1.ne_zero)
-  have hdvd : ∀ i ∈ t, (i.1 : ℕ) ∣ d := fun i hi ↦
-    Finset.dvd_prod_of_mem (fun j : I ↦ (j.1 : ℕ)) hi
-  let F : I → A := fun i ↦ (i.2 : A) ^ (d / (i.1 : ℕ))
-  refine ⟨d, hd, t.image F, ?_, le_antisymm ?_ (iSup_le fun _ ↦ iSup_le fun _ ↦ inf_le_right)⟩
-  · intro f hf
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hf
-    simpa [F, Nat.div_mul_cancel (hdvd i hi)] using
-      SetLike.pow_mem_graded (A := 𝒜) (d / (i.1 : ℕ)) i.2.property
-  · intro x hx
-    obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (ht hx)
-    have hpow : 0 < d / (i.1 : ℕ) := Nat.div_pos (Nat.le_of_dvd hd (hdvd i hi)) i.1.2
+  choose n g hn hg hxg _ using fun x : Y ↦
+    ProjectiveSpectrum.exists_homogeneous_basicOpen_le 𝒜 x.2
+  obtain ⟨t, ht⟩ := hY.elim_finite_subcover (fun x ↦ (Proj.basicOpen 𝒜 (g x) : Set (Proj 𝒜)))
+    (fun x ↦ (Proj.basicOpen 𝒜 (g x)).isOpen) fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxg ⟨x, hx⟩⟩
+  have hd : 0 < ∏ x ∈ t, n x := Finset.prod_pos fun x _ ↦ hn x
+  have hdvd : ∀ x ∈ t, n x ∣ ∏ x ∈ t, n x := fun x hx ↦ Finset.dvd_prod_of_mem n hx
+  refine ⟨∏ x ∈ t, n x, hd, t.image fun x ↦ g x ^ ((∏ x ∈ t, n x) / n x), fun f hf ↦ ?_,
+    le_antisymm (fun x hx ↦ ?_) (iSup_le fun _ ↦ iSup_le fun _ ↦ inf_le_right)⟩
+  · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hf
+    simpa [Nat.div_mul_cancel (hdvd x hx)] using
+      SetLike.pow_mem_graded ((∏ x ∈ t, n x) / n x) (hg x)
+  · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (ht hx)
     simp only [TopologicalSpace.Opens.mem_iSup]
-    refine ⟨F i, Finset.mem_image.mpr ⟨i, hi, rfl⟩, ?_, hx⟩
-    simpa [U, F, Proj.basicOpen_pow 𝒜 (i.2 : A) _ hpow] using hxi
+    refine ⟨_, Finset.mem_image.mpr ⟨y, hy, rfl⟩, ?_, hx⟩
+    rwa [Proj.basicOpen_pow 𝒜 _ _ (Nat.div_pos (Nat.le_of_dvd hd (hdvd y hy)) (hn y))]
 
 end AlgebraicGeometry.Proj

@@ -2,146 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicSurjectiveFinite/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import SchemeTheory.Divisors.Norm.Basic
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Basic
 public import Preliminaries.SheavesOfModules.PicardGroup.Descent
 public import Preliminaries.SheavesOnSpaces.Glueing.MapGluing
+public import SchemeTheory.ConstructionsOfSchemes.RestrictIso
 public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
 public import SchemeTheory.Divisors.NormInvertible.Basic
 public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
 public import SchemeTheory.PropertiesOfSchemes.PullbackInvertible.Basic
 
 /-!
-# Descending an invertible module along a finite morphism
+# Invertible modules along a finite morphism that is an isomorphism off a discrete set
 
-Let `f : X ⟶ Y` be a finite morphism of schemes, let `V : Y.Opens` be an open over which `f` is
-an isomorphism, assume `Y \ V` is a discrete space, and let `L` be an invertible `𝒪_X`-module.
-[Stacks, Tag 0C0T] asserts that `L` is the pullback of an invertible `𝒪_Y`-module. This file
-constructs that module, proves it invertible, and identifies its pullback with `L`.
+Let `f : X ⟶ Y` be a finite morphism of schemes that is an isomorphism over an open `V` whose
+complement is discrete. Then every invertible module `L` on `X` is the pullback of an invertible
+module on `Y`.
 
-## The construction
-
-[Stacks, Tag 0BUT], `DCAG.Divisors.hasTrivializingTargetCover_of_isFinite`, gives
-every point `y` of `Y` an open neighbourhood over which `L` is trivial on the inverse image.
-Shrinking that neighbourhood produces a cover of `Y` by opens `W y` with the extra property
-that **two distinct charts meet only inside `V`**: for `y ∈ V` take the neighbourhood
-intersected with `V`, and for `y ∉ V` use discreteness of the complement to find an open
-meeting `Y \ V` only in `y`. That is `ChartData`.
-
-The ratio of two chart generators of `L` therefore always lives over an open contained in `V`,
-where `f` is an isomorphism and so `f.app` is invertible on sections — `isIso_app_of_le`. Each
-such ratio consequently descends to a unit on the target (`descendUnit`), the descended units
-inherit the restriction, inverse and cocycle laws, and `ChartData.transitionCocycle` packages
-them as a `DCAG.SheafOfModules.UnitTransitionCocycle` on `Y`. Gluing that cocycle gives
-`LiftedChartData.descend`, an invertible `𝒪_Y`-module.
-
-On the diagonal `i = j` the chart need not lie in `V`, so the transition there is set to `1`
-directly; the case split is harmless because a transition between *distinct* charts is always
-over an open inside `V`, which is exactly `ChartData.eq_of_not_le`.
-
-## The comparison with `L`, for transition units from any source
-
-The comparison does not use the isomorphism over `V` at all. Its input is `LiftedChartData`: a
-cover by charts with a generator of `L` over the inverse image of each, a unit cocycle on the
-charts, and the single compatibility that **each transition unit pulls back to the ratio of the
-two chart generators**. Tag 0C0T's chart data supplies one, `ChartData.toLiftedChartData`, and
-that is the only place the isomorphism over `V` is used below, and only through the
-invertibility of `f.app` over the opens inside `V`, `ChartData.toLiftedChartDataOfIsIsoApp`.
-A *chosen* lift of the ratios serves equally well, which is what a closed immersion with
-nilpotent ideal provides and what Tag 09NY needs.
-
-A section of `LiftedChartData.descend` over `W` is a compatible family of coordinates
-`s i ∈ Γ(𝒪_Y, W ⊓ chart i)` — the sections of
-`DCAG.SheafOfModules.UnitTransitionCocycle.sectionsSubmodule`. Over an open inside a single
-chart the `i`-th coordinate carries all of that data
-(`DCAG.SheafOfModules.UnitTransitionCocycle.chartLinearEquiv`), and
-`LiftedChartData.localSection` sends it to the section `f^#(s i) • σ i` of `L`, with `σ i` the
-`i`-th chart generator. Two charts assign the same section,
-`LiftedChartData.localSection_eq`, exactly because of the compatibility above. So
-[Stacks, Tag 04TN] — `TopCat.Sheaf.existsUnique_hom_of_localHom` — glues the chart-local
-assignments into a map of sheaves of sets, and additivity, semilinearity and naturality are
-checked chart by chart against the sheaf condition. That is
-`LiftedChartData.pushforwardComparison : descend ⟶ f_*L`, and
-`LiftedChartData.pullbackComparison` is its adjunct under
-`Scheme.Modules.pullbackPushforwardAdjunction`.
-
-The adjunct is an isomorphism, `LiftedChartData.isIso_pullbackComparison`. The chart section
-whose `i`-th coordinate is one is sent to the `i`-th chart generator,
-`LiftedChartData.pushforwardComparison_chartSection`, so the adjunct is **surjective** on the
-sections over every open inside `f⁻¹(chart i)`. The pullback `f^*(descend)` is invertible by
-`DCAG.Modules.isInvertible_pullback`, so on a refinement of the chart cover both sides are
-free of rank one, and a surjective map between modules each freely generated by one section is
-bijective — it is multiplication by a scalar which surjectivity forces to be a unit. The sheaf
-condition, `DCAG.SheafOfModules.bijective_app_of_bijective_on_cover`, propagates bijectivity
-to every open. That argument is isolated as `bijective_app_of_generator_images`, for an
-arbitrary morphism out of an invertible module, and no description of the sections of the
-pullback functor is needed anywhere.
+There is a cover of `Y` by charts over which `L` is trivial, such that two distinct charts meet
+inside `V`. The ratios of the generators of `L` descend to a unit cocycle on `Y`, which glues to an
+invertible module. Its pullback is `L` for every unit cocycle on `Y` that pulls back to the ratios
+of generators.
 
 ## Main definitions
 
-* `DCAG.PicFinite.descendUnitOfIsIsoApp`: a unit upstairs over an open inside `V`, descended
-  to the target, for `f` invertible on the sections over every open inside `V`;
-  `DCAG.PicFinite.descendUnit` is the case of an isomorphism over `V`.
-* `DCAG.PicFinite.ChartData`: a cover of `Y` by trivializing charts meeting pairwise inside
-  `V`, together with the chart generators of `L`.
-* `DCAG.PicFinite.presheafHomOfFamily`: a morphism of presheaves of modules from a family of
-  additive, semilinear maps compatible with restriction.
-* `DCAG.PicFinite.typeSheafOfModules`: a sheaf of modules on a scheme read as a sheaf of sets.
-* `DCAG.PicFinite.pull`: `f^#` on sections, as a ring map into the section ring in the
-  spelling that acts on modules.
-* `DCAG.PicFinite.LiftedChartData`: chart data together with a unit cocycle on the charts
-  whose transitions pull back to the ratios of the chart generators — the input of the
-  comparison, and all of it.
-* `DCAG.PicFinite.ChartData.toLiftedChartDataOfIsIsoApp`: chart data, read as that input,
-  for `f` invertible on the sections over every open inside `V`;
-  `DCAG.PicFinite.ChartData.toLiftedChartData` is Tag 0C0T's case of an isomorphism over `V`.
-* `DCAG.PicFinite.LiftedChartData.descend`: the glued `𝒪_Y`-module.
-* `DCAG.PicFinite.LiftedChartData.chartGen`: a chart generator restricted to the preimage of a
-  smaller open.
-* `DCAG.PicFinite.LiftedChartData.localSection`: the section of `L` a compatible family of
-  coordinates determines over an open inside one chart.
-* `DCAG.PicFinite.LiftedChartData.pushforwardComparison` and
-  `DCAG.PicFinite.LiftedChartData.pullbackComparison`: the comparison morphism and its
-  adjunct.
-* `DCAG.PicFinite.LiftedChartData.pullbackIso`: the adjunct as an isomorphism.
+* `DCAG.PicFinite.ChartData`: a cover of `Y` by charts that meet inside `V`, with generators of `L`.
+* `DCAG.PicFinite.LiftedChartData`: a cover of `Y` with generators of `L` and a unit cocycle that
+  pulls back to their ratios.
+* `DCAG.PicFinite.LiftedChartData.descend`: the module on `Y` given by the cocycle.
+* `DCAG.PicFinite.LiftedChartData.pullbackIso`: the isomorphism of its pullback with `L`.
 
 ## Main results
 
-* `DCAG.PicFinite.isIso_morphismRestrict_of_le` and `DCAG.PicFinite.isIso_app_of_le`: a
-  morphism which is an isomorphism over `V` is one over every smaller open, and is then
-  invertible on sections there.
-* `DCAG.PicFinite.nonempty_chartData`: the chart data exist. This is where Tag 0BUT and the
-  discreteness of the complement of `V` are used, and the only place.
-* `DCAG.PicFinite.LiftedChartData.isInvertible_descend`: the glued module is invertible.
-* `DCAG.PicFinite.bijective_app_of_generator_images`: a morphism out of an invertible module
-  which hits a local generator over each member of an open cover is bijective on the sections
-  over every open.
-* `DCAG.PicFinite.LiftedChartData.localSection_eq`: the chart-local sections agree on
-  overlaps.
-* `DCAG.PicFinite.LiftedChartData.isIso_pullbackComparison`: the adjunct is an isomorphism.
-* `DCAG.PicFinite.exists_isInvertible_modulePullback_iso`: **Tag 0C0T.**
-
-## Implementation notes
-
-**Which `IsInvertible`.** The construction runs in `DCAG.SheafOfModules.IsInvertible`, the
-class in which Tag 0BUT and the gluing step are stated. Tag 0C0T itself is stated in the
-definitionally identical `AlgebraicGeometry.SheafOfModules.IsInvertible`, the class of Tag 01CS;
-the two are crossed once, by `DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry`.
-
-The index set of the cover is the carrier of `Y` itself, with `chart y` a neighbourhood of `y`;
-this avoids threading a separate indexing type and makes the pairwise condition a statement
-about two points.
+* `DCAG.PicFinite.nonempty_chartData`: chart data exist.
+* `DCAG.PicFinite.bijective_app_of_generator_images`: a morphism from an invertible module that has
+  generators in its image on an open cover is bijective on sections.
+* `DCAG.PicFinite.exists_isInvertible_modulePullback_iso`: every invertible module on `X` is a
+  pullback.
 
 ## References
 
 * [Stacks Project, Tag 0C0T](https://stacks.math.columbia.edu/tag/0C0T)
 * [Stacks Project, Tag 0BUT](https://stacks.math.columbia.edu/tag/0BUT)
-* [Stacks Project, Tag 0BCY](https://stacks.math.columbia.edu/tag/0BCY)
-* [Stacks Project, Tag 04TN](https://stacks.math.columbia.edu/tag/04TN)
-* [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
 -/
 
 @[expose] public section
@@ -156,97 +66,68 @@ namespace DCAG.PicFinite
 
 variable {X Y : Scheme.{u}}
 
-/-! ### A morphism which is an isomorphism over an open is one over every smaller open -/
-
-/-- A morphism which is an isomorphism over `V` is an isomorphism over every open `W ≤ V`. -/
-theorem isIso_morphismRestrict_of_le (f : X ⟶ Y) {V W : Y.Opens} [IsIso (f ∣_ V)] (h : W ≤ V) :
-    IsIso (f ∣_ W) := by
-  have hImage : V.ι ''ᵁ (V.ι ⁻¹ᵁ W) = W := by
-    rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, inf_eq_right.2 h]
-  have h1 := (MorphismProperty.arrow_mk_iso_iff (MorphismProperty.isomorphisms Scheme)
-    (morphismRestrictRestrict f V (V.ι ⁻¹ᵁ W))).1
-      (show IsIso (f ∣_ V ∣_ (V.ι ⁻¹ᵁ W)) from inferInstance)
-  rw [hImage] at h1
-  exact h1
-
-/-- A morphism which is an isomorphism over `V` induces an isomorphism `f.app W` on the
-sections over every open `W ≤ V`. -/
+/-- A morphism that is an isomorphism over `V` is an isomorphism on the sections over every open
+`W ≤ V`. -/
 theorem isIso_app_of_le (f : X ⟶ Y) {V W : Y.Opens} [IsIso (f ∣_ V)] (h : W ≤ V) :
     IsIso (f.app W) := by
-  have := isIso_morphismRestrict_of_le f h
-  have h3 : IsIso (f.app (W.ι ''ᵁ ⊤) ≫
+  have := RestrictIso.isIso_morphismRestrict_of_le f h ‹_›
+  have hW : IsIso (f.app (W.ι ''ᵁ ⊤) ≫
       X.presheaf.map (eqToHom (image_morphismRestrict_preimage f W ⊤)).op) := by
     rw [← morphismRestrict_appTop f W]
     exact inferInstanceAs (IsIso ((f ∣_ W).app ⊤))
-  have h4 : IsIso (f.app (W.ι ''ᵁ ⊤)) :=
+  have hW' : IsIso (f.app (W.ι ''ᵁ ⊤)) :=
     IsIso.of_isIso_comp_right _
       (X.presheaf.map (eqToHom (image_morphismRestrict_preimage f W ⊤)).op)
-  rw [Scheme.Opens.ι_image_top] at h4
-  exact h4
+  rwa [Scheme.Opens.ι_image_top] at hW'
 
-/-- A morphism which is an isomorphism over `V` is invertible on the sections over every open
-inside `V`. -/
-instance fact_isIso_app_of_isIso_morphismRestrict (f : X ⟶ Y) {V : Y.Opens} [IsIso (f ∣_ V)] :
-    Fact (∀ W : Y.Opens, W ≤ V → IsIso (f.app W)) :=
-  ⟨fun _ h => isIso_app_of_le f h⟩
+/-! ### Units over opens in `V` -/
 
-/-! ### Descending functions and units through an isomorphism on sections over `V` -/
-
-/-- A unit upstairs over the preimage of an open `W ≤ V`, descended to the target through the
-inverse of `f.app W`, for `f` invertible on the sections over every open inside `V`. -/
-noncomputable def descendUnitOfIsIsoApp (f : X ⟶ Y) {V : Y.Opens}
-    [hV : Fact (∀ W : Y.Opens, W ≤ V → IsIso (f.app W))] {W : Y.Opens}
+/-- For an open `W ≤ V` the homomorphism from the units over `f ⁻¹ᵁ W` to those over `W`, inverse to
+`f.app W`. -/
+noncomputable def descendUnit (f : X ⟶ Y) {V : Y.Opens}
+    [IsIso (f ∣_ V)] {W : Y.Opens}
     (h : W ≤ V) : (Γ(X, f ⁻¹ᵁ W))ˣ →* (Γ(Y, W))ˣ :=
-  have := hV.out W h
+  have := isIso_app_of_le f h
   Units.map (inv (f.app W)).hom
 
-/-- The descended unit pulls back to the unit it came from. -/
-theorem map_descendUnitOfIsIsoApp (f : X ⟶ Y) {V : Y.Opens}
-    [hV : Fact (∀ W : Y.Opens, W ≤ V → IsIso (f.app W))] {W : Y.Opens}
+/-- The pullback of `descendUnit f h x` is `x`. -/
+theorem map_descendUnit (f : X ⟶ Y) {V : Y.Opens}
+    [IsIso (f ∣_ V)] {W : Y.Opens}
     (h : W ≤ V) (x : (Γ(X, f ⁻¹ᵁ W))ˣ) :
-    Units.map (f.app W).hom (descendUnitOfIsIsoApp f h x) = x := by
-  have := hV.out W h
+    Units.map (f.app W).hom (descendUnit f h x) = x := by
+  have := isIso_app_of_le f h
   refine Units.ext ?_
-  exact congrArg (fun q => (CommRingCat.Hom.hom q) x.val) (IsIso.inv_hom_id (f.app W))
+  exact congrArg (fun q ↦ (CommRingCat.Hom.hom q) x.val) (IsIso.inv_hom_id (f.app W))
 
-/-- Descending a unit commutes with restriction to a smaller open. -/
-theorem descendUnitOfIsIsoApp_naturality (f : X ⟶ Y) {V : Y.Opens}
-    [hV : Fact (∀ W : Y.Opens, W ≤ V → IsIso (f.app W))] {A B : Y.Opens}
+/-- The homomorphism `descendUnit` commutes with restriction to a smaller open. -/
+theorem descendUnit_naturality (f : X ⟶ Y) {V : Y.Opens}
+    [IsIso (f ∣_ V)] {A B : Y.Opens}
     (hA : A ≤ V) (h : B ≤ A) (x : (Γ(X, f ⁻¹ᵁ A))ˣ) :
-    descendUnitOfIsIsoApp f (h.trans hA)
+    descendUnit f (h.trans hA)
         (Units.map (X.presheaf.map ((Opens.map f.base).map (homOfLE h)).op).hom x) =
-      Units.map (Y.presheaf.map (homOfLE h).op).hom (descendUnitOfIsIsoApp f hA x) := by
-  have i1 := hV.out A hA
-  have i2 := hV.out B (h.trans hA)
+      Units.map (Y.presheaf.map (homOfLE h).op).hom (descendUnit f hA x) := by
+  have i1 := isIso_app_of_le f hA
+  have i2 := isIso_app_of_le f (h.trans hA)
   have nat : Y.presheaf.map (homOfLE h).op ≫ f.app B =
       f.app A ≫ X.presheaf.map ((Opens.map f.base).map (homOfLE h)).op :=
     f.naturality (homOfLE h).op
   have key : X.presheaf.map ((Opens.map f.base).map (homOfLE h)).op ≫ inv (f.app B) =
       inv (f.app A) ≫ Y.presheaf.map (homOfLE h).op := by
     rw [IsIso.comp_inv_eq, Category.assoc, nat, IsIso.inv_hom_id_assoc]
-  exact Units.ext (congrArg (fun q => (CommRingCat.Hom.hom q) x.val) key)
+  exact Units.ext (congrArg (fun q ↦ (CommRingCat.Hom.hom q) x.val) key)
 
-/-! ### The V-separated trivializing cover -/
+/-! ### Charts that meet inside `V` -/
 
-/-- If `Vᶜ` is discrete, every point `t ∉ V` has an open neighbourhood meeting `Vᶜ` only in
-`t`. -/
+/-- If the complement of `V` is discrete, then every point `t` outside `V` has an open neighbourhood
+that meets the complement in `t` only. -/
 theorem exists_isolating_open (V : Y.Opens) [DiscreteTopology (Vᶜ : Set Y)] {t : Y}
     (ht : t ∉ V) : ∃ O : Y.Opens, t ∈ O ∧ ∀ z ∈ O, z ≠ t → z ∈ V := by
-  have hmem : t ∈ (Vᶜ : Set Y) := ht
-  obtain ⟨O, hO, hOeq⟩ :=
-    isOpen_induced_iff.mp (isOpen_discrete ({(⟨t, hmem⟩ : (Vᶜ : Set Y))} : Set _))
-  refine ⟨⟨O, hO⟩, ?_, ?_⟩
-  · change (⟨t, hmem⟩ : (Vᶜ : Set Y)).1 ∈ O
-    have : (⟨t, hmem⟩ : (Vᶜ : Set Y)) ∈ Subtype.val ⁻¹' O := by rw [hOeq]; rfl
-    exact this
-  · intro z hz hzt
-    by_contra hzV
-    have hz' : (⟨z, hzV⟩ : (Vᶜ : Set Y)) ∈ Subtype.val ⁻¹' O := hz
-    rw [hOeq] at hz'
-    exact hzt (congrArg Subtype.val hz')
+  obtain ⟨O, hO, hOt⟩ := discreteTopology_subtype_iff'.mp ‹DiscreteTopology (Vᶜ : Set Y)› t ht
+  exact ⟨⟨O, hO⟩, (hOt.ge rfl).1, fun z hz hzt ↦ by_contra fun hzV ↦ hzt (hOt.le ⟨hz, hzV⟩)⟩
 
-/-- A point of the target has a chart which is trivializing for `L` and meets `Vᶜ` at most in
-the point itself, as soon as `L` is trivial above some neighbourhood of every point. -/
+/-- Let `L` be trivial over the preimage of a neighbourhood of every point of `Y`, and let the
+complement of `V` be discrete. Then every point `y` has such a neighbourhood that meets the
+complement of `V` in `y` at most. -/
 theorem exists_separated_chart_of_hasTrivializingTargetCover (f : X ⟶ Y) (V : Y.Opens)
     [DiscreteTopology (Vᶜ : Set Y)] (L : X.Modules)
     (hL : DCAG.Divisors.HasTrivializingTargetCover f L) (y : Y) :
@@ -256,39 +137,38 @@ theorem exists_separated_chart_of_hasTrivializingTargetCover (f : X ⟶ Y) (V : 
   obtain ⟨W₀, hyW₀, e₀⟩ := hL y
   obtain ⟨O, hyO, hOsep⟩ : ∃ O : Y.Opens, y ∈ O ∧ ∀ z ∈ O, z ≠ y → z ∈ V := by
     by_cases hyV : y ∈ V
-    · exact ⟨V, hyV, fun z hz _ => hz⟩
+    · exact ⟨V, hyV, fun z hz _ ↦ hz⟩
     · exact exists_isolating_open V hyV
-  exact ⟨W₀ ⊓ O, ⟨hyW₀, hyO⟩, fun z hz hzy => hOsep z hz.2 hzy,
-    ⟨restrictIsoUnitOfLE L (P := f ⁻¹ᵁ (W₀ ⊓ O)) (A := f ⁻¹ᵁ W₀) (fun _ hx => hx.1) e₀.some⟩⟩
+  exact ⟨W₀ ⊓ O, ⟨hyW₀, hyO⟩, fun z hz hzy ↦ hOsep z hz.2 hzy,
+    ⟨restrictIsoUnitOfLE L (P := f ⁻¹ᵁ (W₀ ⊓ O)) (A := f ⁻¹ᵁ W₀) (fun _ hx ↦ hx.1) e₀.some⟩⟩
 
-/-- A cover of `Y` by charts, one around each point, any two distinct ones meeting only inside
-`V`, together with a generator of `L` over the inverse image of each chart: the chart data of
-Tag 0C0T. -/
+/-- A cover of `Y` by a chart around each point such that two distinct charts meet inside `V`, with
+a generator of `L` over the preimage of each chart. -/
 structure ChartData (f : X ⟶ Y) (V : Y.Opens) (L : X.Modules) where
-  /-- The chart around a point of the target. -/
+  /-- The chart around a point of `Y`. -/
   chart : Y → Y.Opens
-  /-- Each chart contains the point it is indexed by, so the charts cover. -/
+  /-- Each chart contains its point. -/
   mem_chart : ∀ y, y ∈ chart y
   /-- Two distinct charts meet only inside `V`. -/
   inf_chart_le : ∀ y z, y ≠ z → chart y ⊓ chart z ≤ V
-  /-- A generator of `L` over the inverse image of each chart. -/
+  /-- A generator of `L` over the preimage of each chart. -/
   generator : ∀ y, GeneratorSections X.toRingedSpace L (f ⁻¹ᵁ chart y)
 
-/-- Chart data exist as soon as `L` is trivial above some neighbourhood of every point of the
-target. -/
+/-- Chart data exist if `L` is trivial over the preimage of a neighbourhood of every point of `Y`.
+-/
 theorem nonempty_chartData_of_hasTrivializingTargetCover (f : X ⟶ Y) (V : Y.Opens)
     [DiscreteTopology (Vᶜ : Set Y)] (L : X.Modules)
     (hL : DCAG.Divisors.HasTrivializingTargetCover f L) :
     Nonempty (ChartData f V L) := by
   choose W hmem hsep htriv using exists_separated_chart_of_hasTrivializingTargetCover f V L hL
-  refine ⟨⟨W, hmem, ?_, fun y => DCAG.Divisors.normChartSourceGenerator f L ⟨W y, htriv y⟩⟩⟩
+  refine ⟨⟨W, hmem, ?_, fun y ↦ DCAG.Divisors.normChartSourceGenerator f L ⟨W y, htriv y⟩⟩⟩
   intro y z hyz p hp
   rcases eq_or_ne p y with rfl | hpy
-  · exact hsep z p hp.2 fun hc => hyz (hc ▸ rfl)
+  · exact hsep z p hp.2 fun hc ↦ hyz (hc ▸ rfl)
   · exact hsep y p hp.1 hpy
 
-/-- Chart data exist for a finite morphism `f`, an open `V` with discrete complement, and an
-invertible module `L`. -/
+/-- Chart data exist for a finite morphism, an open `V` with discrete complement and an invertible
+module. -/
 theorem nonempty_chartData (f : X ⟶ Y) [IsFinite f] (V : Y.Opens)
     [DiscreteTopology (Vᶜ : Set Y)] (L : X.Modules)
     [IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property L] :
@@ -296,7 +176,7 @@ theorem nonempty_chartData (f : X ⟶ Y) [IsFinite f] (V : Y.Opens)
   nonempty_chartData_of_hasTrivializingTargetCover f V L
     (DCAG.Divisors.hasTrivializingTargetCover_of_isFinite f L)
 
-/-- Two charts containing an open not contained in `V` are the same chart. -/
+/-- Two charts that contain a common open not contained in `V` are equal. -/
 theorem ChartData.eq_of_not_le {f : X ⟶ Y} {V : Y.Opens} {L : X.Modules} (D : ChartData f V L)
     {i j : Y} {A : Y.Opens} (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) (h : ¬ A ≤ V) : i = j := by
   by_contra hij
@@ -304,9 +184,9 @@ theorem ChartData.eq_of_not_le {f : X ⟶ Y} {V : Y.Opens} {L : X.Modules} (D : 
 
 variable {f : X ⟶ Y} {V : Y.Opens} {L : X.Modules}
 
-/-! ### The transition cocycle on the target -/
+/-! ### The cocycle on `Y` -/
 
-/-- The transition unit of two chart generators, upstairs. -/
+/-- The ratio of the generators of two charts over the preimage of an open in both. -/
 noncomputable def ChartData.ratio (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) : (Γ(X, f ⁻¹ᵁ A))ˣ :=
   generatorRatioUnit (X := X.toRingedSpace) L (f ⁻¹ᵁ A)
@@ -326,7 +206,7 @@ theorem ChartData.ratio_symm (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     D.ratio j i A hj hi = (D.ratio i j A hi hj)⁻¹ :=
   generatorRatioUnit_symm (X := X.toRingedSpace) L (f ⁻¹ᵁ A) _ _
 
-/-- The ratios of chart generators are multiplicative over three charts. -/
+/-- The ratios of generators satisfy the cocycle condition. -/
 theorem ChartData.ratio_comp (D : ChartData f V L) (i j k : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) (hk : A ≤ D.chart k) :
     D.ratio i j A hi hj * D.ratio j k A hj hk = D.ratio i k A hi hk :=
@@ -348,89 +228,86 @@ theorem ChartData.ratio_restrict (D : ChartData f V L) (i j : Y) {A B : Y.Opens}
     (generatorRatioUnit_restrict (X := X.toRingedSpace) L
       ((Opens.map f.base).map (homOfLE h)).le _ _)
 
-section DescendOfIsIsoApp
-variable [Fact (∀ W : Y.Opens, W ≤ V → IsIso (f.app W))]
+section Cocycle
+
+variable [IsIso (f ∣_ V)]
 
 open Classical in
-/-- The descended transition unit: the ratio of the chart generators upstairs, pushed down
-through the inverse of `f.app` over opens inside `V`. Two distinct charts meet inside `V`, so
-the descent is available; on the diagonal the transition is one. -/
-noncomputable def ChartData.transitionOfIsIsoApp (D : ChartData f V L) (i j : Y) (A : Y.Opens)
+/-- The unit on `Y` over an open in two charts: the ratio of the generators, descended to `Y`, if
+the open lies in `V`, and `1` otherwise. -/
+noncomputable def ChartData.transition (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) : (Γ(Y, A))ˣ :=
-  if h : A ≤ V then descendUnitOfIsIsoApp f h (D.ratio i j A hi hj) else 1
+  if h : A ≤ V then descendUnit f h (D.ratio i j A hi hj) else 1
 
-open Classical in
-/-- Over an open inside `V`, the transition unit is the descended ratio. -/
-theorem ChartData.transitionOfIsIsoApp_of_le (D : ChartData f V L) (i j : Y) (A : Y.Opens)
+/-- Over an open in `V` the transition unit is the descended ratio. -/
+theorem ChartData.transition_of_le (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) (h : A ≤ V) :
-    D.transitionOfIsIsoApp i j A hi hj = descendUnitOfIsIsoApp f h (D.ratio i j A hi hj) :=
+    D.transition i j A hi hj = descendUnit f h (D.ratio i j A hi hj) :=
   dite_eq_left h
 
-open Classical in
-/-- Over an open not inside `V`, the transition unit is one. -/
-theorem ChartData.transitionOfIsIsoApp_of_not_le (D : ChartData f V L) (i j : Y) (A : Y.Opens)
+/-- Over an open not in `V` the transition unit is one. -/
+theorem ChartData.transition_of_not_le (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) (h : ¬ A ≤ V) :
-    D.transitionOfIsIsoApp i j A hi hj = 1 :=
+    D.transition i j A hi hj = 1 :=
   dite_eq_right h
 
 /-- The transition unit from a chart to itself is one. -/
-theorem ChartData.transitionOfIsIsoApp_self (D : ChartData f V L) (i : Y) (A : Y.Opens)
-    (hi hj : A ≤ D.chart i) : D.transitionOfIsIsoApp i i A hi hj = 1 := by
+theorem ChartData.transition_self (D : ChartData f V L) (i : Y) (A : Y.Opens)
+    (hi hj : A ≤ D.chart i) : D.transition i i A hi hj = 1 := by
   by_cases h : A ≤ V
-  · rw [D.transitionOfIsIsoApp_of_le i i A hi hj h, D.ratio_self i A hi hj, map_one]
-  · exact D.transitionOfIsIsoApp_of_not_le i i A hi hj h
+  · rw [D.transition_of_le i i A hi hj h, D.ratio_self i A hi hj, map_one]
+  · exact D.transition_of_not_le i i A hi hj h
 
 /-- Exchanging the two charts inverts the transition unit. -/
-theorem ChartData.transitionOfIsIsoApp_symm (D : ChartData f V L) (i j : Y) (A : Y.Opens)
+theorem ChartData.transition_symm (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) :
-    D.transitionOfIsIsoApp j i A hj hi = (D.transitionOfIsIsoApp i j A hi hj)⁻¹ := by
+    D.transition j i A hj hi = (D.transition i j A hi hj)⁻¹ := by
   by_cases h : A ≤ V
-  · rw [D.transitionOfIsIsoApp_of_le j i A hj hi h, D.transitionOfIsIsoApp_of_le i j A hi hj h,
+  · rw [D.transition_of_le j i A hj hi h, D.transition_of_le i j A hi hj h,
       D.ratio_symm i j A hi hj, map_inv]
   · obtain rfl := D.eq_of_not_le hi hj h
-    rw [D.transitionOfIsIsoApp_self i A hj hi, inv_one]
+    rw [D.transition_self i A hj hi, inv_one]
 
 /-- The transition units satisfy the cocycle condition. -/
-theorem ChartData.transitionOfIsIsoApp_cocycle (D : ChartData f V L) (i j k : Y) (A : Y.Opens)
+theorem ChartData.transition_cocycle (D : ChartData f V L) (i j k : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) (hk : A ≤ D.chart k) :
-    D.transitionOfIsIsoApp j k A hj hk * D.transitionOfIsIsoApp i j A hi hj =
-      D.transitionOfIsIsoApp i k A hi hk := by
+    D.transition j k A hj hk * D.transition i j A hi hj =
+      D.transition i k A hi hk := by
   by_cases h : A ≤ V
-  · rw [D.transitionOfIsIsoApp_of_le j k A hj hk h, D.transitionOfIsIsoApp_of_le i j A hi hj h,
-      D.transitionOfIsIsoApp_of_le i k A hi hk h, ← map_mul, mul_comm,
+  · rw [D.transition_of_le j k A hj hk h, D.transition_of_le i j A hi hj h,
+      D.transition_of_le i k A hi hk h, ← map_mul, mul_comm,
       D.ratio_comp i j k A hi hj hk]
   · obtain rfl := D.eq_of_not_le hi hj h
     obtain rfl := D.eq_of_not_le hj hk h
-    rw [D.transitionOfIsIsoApp_self i A hj hk, one_mul]
+    rw [D.transition_self i A hj hk, one_mul]
 
 /-- The transition unit over a smaller open is the restriction of the transition unit. -/
-theorem ChartData.transitionOfIsIsoApp_restrict (D : ChartData f V L) (i j : Y) {A B : Y.Opens}
+theorem ChartData.transition_restrict (D : ChartData f V L) (i j : Y) {A B : Y.Opens}
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) (h : B ≤ A) :
-    Units.map (Y.presheaf.map (homOfLE h).op).hom (D.transitionOfIsIsoApp i j A hi hj) =
-      D.transitionOfIsIsoApp i j B (h.trans hi) (h.trans hj) := by
+    Units.map (Y.presheaf.map (homOfLE h).op).hom (D.transition i j A hi hj) =
+      D.transition i j B (h.trans hi) (h.trans hj) := by
   by_cases hA : A ≤ V
-  · rw [D.transitionOfIsIsoApp_of_le i j A hi hj hA,
-      D.transitionOfIsIsoApp_of_le i j B (h.trans hi) (h.trans hj) (h.trans hA),
-      D.ratio_restrict i j hi hj h, descendUnitOfIsIsoApp_naturality f hA h]
+  · rw [D.transition_of_le i j A hi hj hA,
+      D.transition_of_le i j B (h.trans hi) (h.trans hj) (h.trans hA),
+      D.ratio_restrict i j hi hj h, descendUnit_naturality f hA h]
   · obtain rfl := D.eq_of_not_le hi hj hA
-    rw [D.transitionOfIsIsoApp_self i A hi hj,
-      D.transitionOfIsIsoApp_self i B (h.trans hi) (h.trans hj), map_one]
+    rw [D.transition_self i A hi hj,
+      D.transition_self i B (h.trans hi) (h.trans hj), map_one]
 
-/-- The descended transition units form a unit cocycle on the target. -/
-noncomputable def ChartData.transitionCocycleOfIsIsoApp (D : ChartData f V L) :
+/-- The transition units form a unit cocycle on `Y`. -/
+noncomputable def ChartData.transitionCocycle (D : ChartData f V L) :
     UnitTransitionCocycle Y.toRingedSpace D.chart where
-  transition i j A hi hj := D.transitionOfIsIsoApp i j A hi hj
-  restrict hi hj h := D.transitionOfIsIsoApp_restrict _ _ hi hj h
-  symm i j A hi hj := D.transitionOfIsIsoApp_symm i j A hi hj
-  cocycle i j k A hi hj hk := D.transitionOfIsIsoApp_cocycle i j k A hi hj hk
+  transition i j A hi hj := D.transition i j A hi hj
+  restrict hi hj h := D.transition_restrict _ _ hi hj h
+  symm i j A hi hj := D.transition_symm i j A hi hj
+  cocycle i j k A hi hj hk := D.transition_cocycle i j k A hi hj hk
 
-end DescendOfIsIsoApp
+end Cocycle
 
 /-! ### Morphisms of presheaves of modules, and bijectivity on a cover -/
 
-/-- A morphism of presheaves of modules assembled from a family of additive, semilinear maps
-compatible with restriction. The family is given at the presheaves' own objects, so no
-instance search over the two spellings of the section ring is involved. -/
+/-- A morphism of presheaves of modules given by additive, semilinear maps that commute with
+restriction. -/
 noncomputable def presheafHomOfFamily {C : Type*} [Category C] {R : Cᵒᵖ ⥤ RingCat.{u}}
     (M N : PresheafOfModules.{u} R) (g : ∀ A : Cᵒᵖ, M.obj A → N.obj A)
     (hadd : ∀ (A : Cᵒᵖ) (s t : M.obj A), g A (s + t) = g A s + g A t)
@@ -438,34 +315,38 @@ noncomputable def presheafHomOfFamily {C : Type*} [Category C] {R : Cᵒᵖ ⥤ 
     (hnat : ∀ {A B : Cᵒᵖ} (i : A ⟶ B) (s : M.obj A), g B (M.map i s) = N.map i (g A s)) :
     M ⟶ N where
   app A := ModuleCat.ofHom { toFun := g A, map_add' := hadd A, map_smul' := hsmul A }
-  naturality i := ModuleCat.hom_ext (LinearMap.ext fun s => hnat i s)
+  naturality i := ModuleCat.hom_ext (LinearMap.ext fun s ↦ hnat i s)
 
-/-- A sheaf of modules on a scheme, read as a sheaf of sets. -/
+/-- The sheaf of sets underlying a sheaf of modules on a scheme. -/
 noncomputable def typeSheafOfModules {Z : Scheme.{u}} (M : Z.Modules) :
     TopCat.Sheaf (Type u) Z.toPresheafedSpace :=
   ⟨M.val.presheaf ⋙ forget AddCommGrpCat,
     (TopCat.Presheaf.isSheaf_iff_isSheaf_comp (forget AddCommGrpCat) M.val.presheaf).mp
       (SheafOfModules.isSheaf M)⟩
 
+/-- Scalar multiplication along a ring homomorphism is additive in the scalar. -/
 private theorem smul_of_add {R S : Type*} [CommRing R] [Ring S] {M : Type*}
     [AddCommGroup M] [Module S M] (φ : R →+* S) (a b c : R) (hc : c = a + b) (g : M) :
     φ c • g = φ a • g + φ b • g := by
   rw [hc, map_add, add_smul]
 
+/-- Scalar multiplication along a ring homomorphism is multiplicative in the scalar. -/
 private theorem smul_of_mul {R S : Type*} [CommRing R] [Ring S] {M : Type*}
     [AddCommGroup M] [Module S M] (φ : R →+* S) (a b c : R) (hc : c = a * b) (g : M) :
     φ c • g = φ a • (φ b • g) := by
   rw [hc, map_mul, mul_smul]
 
+/-- If `g' = φ u • g` and `x = u * c`, then `φ c • g' = φ x • g`. -/
 private theorem smul_eq_smul_of_mul_eq {R S : Type*} [CommRing R] [Ring S] {M : Type*}
     [AddCommGroup M] [Module S M] (φ : R →+* S) (c u x : R) (g g' : M)
     (hg : g' = φ u • g) (hx : x = u * c) : φ c • g' = φ x • g := by
   rw [hg, hx, smul_smul, ← map_mul, mul_comm c u]
 
+/-- A surjective linear map between modules that are free on one element is bijective. -/
 private theorem bijective_of_generators {R : Type*} [CommRing R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    (b : M) (hb : Function.Bijective fun c : R => c • b)
-    (t : N) (ht : Function.Bijective fun c : R => c • t)
+    (b : M) (hb : Function.Bijective fun c : R ↦ c • b)
+    (t : N) (ht : Function.Bijective fun c : R ↦ c • t)
     (g : M → N) (hg : ∀ (c : R) (x : M), g (c • x) = c • g x)
     (hsurj : Function.Surjective g) : Function.Bijective g := by
   obtain ⟨lam, hlam⟩ := ht.surjective (g b)
@@ -476,7 +357,7 @@ private theorem bijective_of_generators {R : Type*} [CommRing R] {M N : Type*}
   have hu : d * lam = 1 := by
     refine ht.injective (show (d * lam) • t = (1 : R) • t from ?_)
     rw [mul_smul, hlam', ← hg, hd', hc₀, one_smul]
-  refine ⟨fun x y hxy => ?_, hsurj⟩
+  refine ⟨fun x y hxy ↦ ?_, hsurj⟩
   obtain ⟨cx, hcx⟩ := hb.surjective x
   obtain ⟨cy, hcy⟩ := hb.surjective y
   have hcx' : cx • b = x := hcx
@@ -488,10 +369,9 @@ private theorem bijective_of_generators {R : Type*} [CommRing R] {M N : Type*}
   rw [mul_comm lam d, hu, mul_one, mul_one] at e1
   rw [e1]
 
-/-- **A morphism out of an invertible module which hits a local generator over each member of
-an open cover is bijective on the sections over every open.** Over an open on which both
-modules are free of rank one the morphism is multiplication by a scalar, which surjectivity
-forces to be a unit; the sheaf condition propagates bijectivity to every open. -/
+/-- Let `φ : N ⟶ M` be a morphism from an invertible module. Suppose that `M` is generated by one
+section over each member of an open cover, and that these sections are in the image of `φ`. Then `φ`
+is bijective on the sections over every open. -/
 theorem bijective_app_of_generator_images {Z : Scheme.{u}}
     {N M : _root_.SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)}
     [IsInvertible Z.presheaf (structureSheafRing Z.toRingedSpace).property N]
@@ -499,13 +379,12 @@ theorem bijective_app_of_generator_images {Z : Scheme.{u}}
     (gen : ∀ i, GeneratorSections Z.toRingedSpace M (K i))
     (hτ : ∀ i, ∃ τ : N.val.obj (op (K i)), φ.val.app (op (K i)) τ = (gen i).val)
     (A : Z.Opens) : Function.Bijective (φ.val.app (op A)).hom := by
-  classical
   have hlocal : ∀ x : Z.toRingedSpace.carrier, IsLocalRing (ringStalk Z.toRingedSpace x) :=
     Z.isLocalRing
   choose P hxP b hb using
     DCAG.SheafOfModules.exists_bijective_smul_of_isInvertible (X := Z.toRingedSpace) N
-  refine bijective_app_of_bijective_on_cover φ (fun p : ι × Z.carrier => K p.1 ⊓ P p.2) ?_ ?_ A
-  · refine IsOpenCover.mk (top_le_iff.1 fun x _ => ?_)
+  refine bijective_app_of_bijective_on_cover φ (fun p : ι × Z.carrier ↦ K p.1 ⊓ P p.2) ?_ ?_ A
+  · refine IsOpenCover.mk (top_le_iff.1 fun x _ ↦ ?_)
     have hx : x ∈ (⨆ i, K i) := by rw [hK]; exact Opens.mem_top x
     obtain ⟨i, hi⟩ := Opens.mem_iSup.1 hx
     exact Opens.mem_iSup.2 ⟨(i, x), ⟨hi, hxP x⟩⟩
@@ -513,12 +392,12 @@ theorem bijective_app_of_generator_images {Z : Scheme.{u}}
     obtain ⟨τ, hτi⟩ := hτ i
     have hBK : B ≤ K i := hB.trans inf_le_left
     have hBP : B ≤ P x := hB.trans inf_le_right
-    have hbB : Function.Bijective (fun c : Z.presheaf.obj (op B) =>
+    have hbB : Function.Bijective (fun c : Z.presheaf.obj (op B) ↦
         c • N.val.restrictₛₗ (homOfLE hBP).op (b x)) := hb x B hBP
-    have htB : Function.Bijective (fun c : Z.presheaf.obj (op B) =>
+    have htB : Function.Bijective (fun c : Z.presheaf.obj (op B) ↦
         c • M.val.restrictₛₗ (homOfLE hBK).op (gen i).val) := (gen i).property B hBK
     refine bijective_of_generators _ hbB _ htB (φ.val.app (op B)).hom
-      (fun c y => (φ.val.app (op B)).hom.map_smul c y) ?_
+      (fun c y ↦ (φ.val.app (op B)).hom.map_smul c y) ?_
     intro y
     obtain ⟨c, hc⟩ := htB.surjective y
     have hc' : c • M.val.restrictₛₗ (homOfLE hBK).op (gen i).val = y := hc
@@ -531,40 +410,31 @@ theorem bijective_app_of_generator_images {Z : Scheme.{u}}
 
 /-! ### Pulling sections back along `f` -/
 
-/-- Pulling a section of the structure sheaf back along `f`, as a ring map into the section
-ring in the spelling that acts on modules. -/
+/-- The pullback of sections of the structure sheaf along `f`, with values in the ring that acts on
+modules. -/
 noncomputable def pull (f : X ⟶ Y) (W : Y.Opens) :
     Γ(Y, W) →+* (structureSheaf X.sheaf).obj.obj (op (f ⁻¹ᵁ W)) := (f.app W).hom
 
-/-- Pulling back along `f` commutes with restriction to a smaller open. -/
+/-- The pullback of sections along `f` commutes with restriction to a smaller open. -/
 theorem pull_restrict (f : X ⟶ Y) {W W' : Y.Opens} (h : W' ≤ W) (c : Γ(Y, W)) :
     X.ringCatSheaf.obj.map ((Opens.map f.base).map (homOfLE h)).op (pull f W c) =
       pull f W' (Y.presheaf.map (homOfLE h).op c) :=
-  (congrArg (fun q => (CommRingCat.Hom.hom q) c) (f.naturality (homOfLE h).op)).symm
+  (congrArg (fun q ↦ (CommRingCat.Hom.hom q) c) (f.naturality (homOfLE h).op)).symm
 
-/-! ### Chart data with a lifted cocycle of transition units -/
+/-! ### Chart data with a unit cocycle on `Y` -/
 
-/-- **Chart data together with a cocycle of transition units on the target.** A cover of `Y` by
-charts, a generator of `L` over the inverse image of each chart, and a unit cocycle on those
-charts whose transitions pull back along `f` to the ratios of those generators.
-
-This is what the comparison with `L` needs, and all it needs. The hypothesis that makes Tag
-0C0T's transition units available — that `f` is an isomorphism over an open containing every
-overlap of two distinct charts, so that a ratio upstairs has a canonical descent — enters only
-in producing the cocycle, which is `DCAG.PicFinite.ChartData.toLiftedChartData`. Any other
-source of transition units lifting the ratios gives the same comparison, and in particular a
-*chosen* lift, which is what a closed immersion with nilpotent ideal provides and what Tag 09NY
-needs. -/
+/-- A cover of `Y` by a chart around each point, with a generator of `L` over the preimage of each
+chart and a unit cocycle on `Y` that pulls back to the ratios of the generators. -/
 structure LiftedChartData (f : X ⟶ Y) (L : X.Modules) where
-  /-- The chart around a point of the target. -/
+  /-- The chart around a point of `Y`. -/
   chart : Y → Y.Opens
-  /-- Each chart contains the point it is indexed by, so the charts cover. -/
+  /-- Each chart contains its point. -/
   mem_chart : ∀ y, y ∈ chart y
-  /-- A generator of `L` over the inverse image of each chart. -/
+  /-- A generator of `L` over the preimage of each chart. -/
   generator : ∀ y, GeneratorSections X.toRingedSpace L (f ⁻¹ᵁ chart y)
-  /-- The transition units on the target. -/
+  /-- The unit cocycle on `Y`. -/
   cocycle : UnitTransitionCocycle Y.toRingedSpace chart
-  /-- Each transition unit pulls back to the ratio of the two chart generators. -/
+  /-- The cocycle pulls back to the ratios of the generators. -/
   pull_transition : ∀ (i j : Y) (A : Y.Opens) (hi : A ≤ chart i) (hj : A ≤ chart j),
     pull f A (cocycle.transition i j A hi hj).val =
       generatorRatio (X := X.toRingedSpace) L (f ⁻¹ᵁ A)
@@ -577,16 +447,13 @@ namespace LiftedChartData
 
 variable (D : LiftedChartData f L)
 
-/-! ### The chart generators of `L` -/
-
-/-- The chart generator of `L`, restricted to the preimage of a smaller open. -/
+/-- The generator of `L` over the preimage of an open in the `i`-th chart. -/
 noncomputable def chartGen (i : Y) {W : Y.Opens} (hW : W ≤ D.chart i) :
     GeneratorSections X.toRingedSpace L (f ⁻¹ᵁ W) :=
   generatorRestrict (X := X.toRingedSpace) L
     ((Opens.map f.base).map (homOfLE hW)).le (D.generator i)
 
-/-- Restricting a restricted chart generator to a smaller open gives the chart generator
-restricted to that open. -/
+/-- The restriction of `chartGen` to a smaller open is `chartGen`. -/
 theorem chartGen_restrict (i : Y) {W W' : Y.Opens} (hW : W ≤ D.chart i) (h : W' ≤ W) :
     L.val.map ((Opens.map f.base).map (homOfLE h)).op (D.chartGen i hW).val =
       (D.chartGen i (h.trans hW)).val :=
@@ -594,40 +461,38 @@ theorem chartGen_restrict (i : Y) {W W' : Y.Opens} (hW : W ≤ D.chart i) (h : W
     ((Opens.map f.base).map (homOfLE hW)).le ((Opens.map f.base).map (homOfLE h)).le
     (D.generator i))
 
-/-- The transition units pull back to the ratios of the chart generators, in the `chartGen`
-spelling. -/
+/-- The cocycle pulls back to the ratios of the sections `chartGen`. -/
 theorem pull_transition_chartGen (i j : Y) (A : Y.Opens) (hi : A ≤ D.chart i)
     (hj : A ≤ D.chart j) :
     pull f A (D.cocycle.transition i j A hi hj).val =
       generatorRatio (X := X.toRingedSpace) L (f ⁻¹ᵁ A) (D.chartGen j hj) (D.chartGen i hi) :=
   D.pull_transition i j A hi hj
 
-/-- The charts cover the target. -/
+/-- The charts cover `Y`. -/
 theorem cover : (⊤ : Y.Opens) ≤ ⨆ y, D.chart y :=
-  fun y _ => Opens.mem_iSup.2 ⟨y, D.mem_chart y⟩
+  fun y _ ↦ Opens.mem_iSup.2 ⟨y, D.mem_chart y⟩
 
-/-- The charts cover the target. -/
+/-- The supremum of the charts is `Y`. -/
 theorem chart_iSup : ⨆ y, D.chart y = ⊤ := top_le_iff.1 D.cover
 
-/-- The preimages of the charts cover the source. -/
+/-- The preimages of the charts cover `X`. -/
 theorem preimage_chart_iSup : (⨆ i : Y, f ⁻¹ᵁ D.chart i) = ⊤ :=
-  top_le_iff.1 fun x _ => Opens.mem_iSup.2 ⟨f.base x, D.mem_chart (f.base x)⟩
+  top_le_iff.1 fun x _ ↦ Opens.mem_iSup.2 ⟨f.base x, D.mem_chart (f.base x)⟩
 
-/-- **The lifted invertible module on the target.** -/
+/-- The module on `Y` given by the cocycle. -/
 noncomputable def descend : Y.Modules := D.cocycle.glue
 
-/-- The lifted module is invertible. -/
+/-- The module `descend` is invertible. -/
 theorem isInvertible_descend :
     IsInvertible Y.presheaf (structureSheaf Y.sheaf).property D.descend :=
   D.cocycle.isInvertible_glue D.cover
 
-/-- A transition from a chart to itself is one. This is the cocycle identity at `i = j = k`,
-where it reads `t * t = t` in a group of units. -/
+/-- The transition unit of a chart with itself is one. -/
 theorem transition_self (i : Y) (A : Y.Opens) (hi hj : A ≤ D.chart i) :
     D.cocycle.transition i i A hi hj = 1 :=
   right_eq_mul.mp (D.cocycle.cocycle i i i A hi hi hi).symm
 
-/-- Sections of the pushforward of `L` agreeing on the chart cover are equal. -/
+/-- Sections of `f_* L` that agree on the charts are equal. -/
 theorem ext_of_restrict_charts (W : Y.Opens)
     (x y : ((Scheme.Modules.pushforward f).obj L).val.obj (op W))
     (hxy : ∀ i, ((Scheme.Modules.pushforward f).obj L).val.map
@@ -637,12 +502,12 @@ theorem ext_of_restrict_charts (W : Y.Opens)
     x = y := by
   refine TopCat.Sheaf.eq_of_locally_eq'
     (typeSheafOfModules ((Scheme.Modules.pushforward f).obj L))
-    (fun i => W ⊓ D.chart i) W (fun i => homOfLE inf_le_left) ?_ x y hxy
+    (fun i ↦ W ⊓ D.chart i) W (fun i ↦ homOfLE inf_le_left) ?_ x y hxy
   have hc : W ⊓ (⨆ i, D.chart i) = ⨆ i, W ⊓ D.chart i := inf_iSup_eq W D.chart
   rw [D.chart_iSup, inf_top_eq] at hc
   exact hc ▸ le_refl _
 
-/-- Two chart generators differ by the pullback of the transition unit. -/
+/-- The generators of two charts differ by the pullback of the transition unit. -/
 theorem chartGen_eq_smul (i j : Y) (A : Y.Opens) (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) :
     (D.chartGen i hi).val =
       pull f A (D.cocycle.transition i j A hi hj).val • (D.chartGen j hj).val := by
@@ -650,16 +515,15 @@ theorem chartGen_eq_smul (i j : Y) (A : Y.Opens) (hi : A ≤ D.chart i) (hj : A 
   exact generatorRatio_spec (X := X.toRingedSpace) L (f ⁻¹ᵁ A)
     (D.chartGen j hj) (D.chartGen i hi)
 
-/-! ### The comparison with the pushforward -/
+/-! ### The morphism to `f_* L` -/
 
-/-- The section of `L` determined by a compatible family of coordinates of
-`LiftedChartData.descend` over an open inside a single chart: the `i`-th coordinate pulled
-back, times the `i`-th chart generator. -/
+/-- The section of `L` over the preimage of an open in the `i`-th chart given by a section of
+`descend`: the pullback of the `i`-th coordinate times the generator. -/
 noncomputable def localSection (i : Y) {W : Y.Opens} (hW : W ≤ D.chart i)
     (s : D.descend.val.obj (op W)) : L.val.obj (op (f ⁻¹ᵁ W)) :=
   pull f W (D.cocycle.chartLinearEquiv i hW s) • (D.chartGen i hW).val
 
-/-- **The local sections agree on overlaps**, by the cocycle condition. -/
+/-- The sections of `L` given by two charts agree. -/
 theorem localSection_eq (i j : Y) {A : Y.Opens} (hi : A ≤ D.chart i) (hj : A ≤ D.chart j)
     (s : D.descend.val.obj (op A)) : D.localSection i hi s = D.localSection j hj s :=
   smul_eq_smul_of_mul_eq (pull f A) (D.cocycle.chartLinearEquiv i hi s)
@@ -667,14 +531,14 @@ theorem localSection_eq (i j : Y) {A : Y.Opens} (hi : A ≤ D.chart i) (hj : A �
     (D.chartGen j hj).val (D.chartGen i hi).val (D.chartGen_eq_smul i j A hi hj)
     (TopCat.Sheaf.GlueData.trans_sectionsEquiv D.cocycle.toGlueData i j hi hj s).symm
 
-/-- `localSection` is additive. -/
+/-- The map `localSection` is additive. -/
 theorem localSection_add (i : Y) {W : Y.Opens} (hW : W ≤ D.chart i)
     (s t : D.descend.val.obj (op W)) :
     D.localSection i hW (s + t) = D.localSection i hW s + D.localSection i hW t :=
   smul_of_add (pull f W) _ _ _
     ((D.cocycle.chartLinearEquiv i hW).map_add s t) (D.chartGen i hW).val
 
-/-- `localSection` is semilinear along `pull f`. -/
+/-- The map `localSection` is semilinear for the pullback of functions. -/
 theorem localSection_smul (i : Y) {W : Y.Opens} (hW : W ≤ D.chart i)
     (r : Y.ringCatSheaf.obj.obj (op W)) (s : D.descend.val.obj (op W)) :
     D.localSection i hW (r • s) = pull f W r • D.localSection i hW s :=
@@ -682,7 +546,7 @@ theorem localSection_smul (i : Y) {W : Y.Opens} (hW : W ≤ D.chart i)
     (((D.cocycle.chartLinearEquiv i hW).map_smul r s).trans (smul_eq_mul ..))
     (D.chartGen i hW).val
 
-/-- `localSection` commutes with restriction to a smaller open. -/
+/-- The map `localSection` commutes with restriction to a smaller open. -/
 theorem localSection_restrict (i : Y) {W W' : Y.Opens} (hW : W ≤ D.chart i) (h : W' ≤ W)
     (s : D.descend.val.obj (op W)) :
     L.val.map ((Opens.map f.base).map (homOfLE h)).op (D.localSection i hW s) =
@@ -697,91 +561,75 @@ theorem localSection_restrict (i : Y) {W W' : Y.Opens} (hW : W ≤ D.chart i) (h
     ← D.cocycle.chartLinearEquiv_restrict i hW h s] at key
   exact key
 
-/-- The chart comparison, as local data for gluing a map of sheaves of sets. -/
+/-- The maps `localSection` of the `i`-th chart as a morphism of sheaves of sets over that chart. -/
 noncomputable def localHom (i : Y) :
     TopCat.Sheaf.LocalSheafHom (typeSheafOfModules D.descend)
       (typeSheafOfModules ((Scheme.Modules.pushforward f).obj L)) (D.chart i) where
   app _W hW s := D.localSection i hW s
   naturality _ _ hW _ j s := D.localSection_restrict i hW j.le s
 
-/-- The glued comparison, as a map of sheaves of sets. -/
+/-- The morphism of sheaves of sets `descend ⟶ f_* L` glued from the maps `localSection`. -/
 noncomputable def typeComparison :
     typeSheafOfModules D.descend ⟶
       typeSheafOfModules ((Scheme.Modules.pushforward f).obj L) :=
   (TopCat.Sheaf.existsUnique_hom_of_localHom D.chart D.chart_iSup _ _ D.localHom
-    (fun i j _A hAi hAj => funext fun s => D.localSection_eq i j hAi hAj s)).choose
+    (fun i j _A hAi hAj ↦ funext fun s ↦ D.localSection_eq i j hAi hAj s)).choose
 
-/-- Over an open inside a chart, the glued comparison is `localSection`. -/
-theorem typeComparison_app (i : Y) (W : Y.Opens) (hW : W ≤ D.chart i)
-    (s : D.descend.val.obj (op W)) :
-    D.typeComparison.1.app (op W) s = D.localSection i hW s :=
-  congrFun ((TopCat.Sheaf.existsUnique_hom_of_localHom D.chart D.chart_iSup _ _ D.localHom
-    (fun i j _A hAi hAj => funext fun s => D.localSection_eq i j hAi hAj s)).choose_spec.1
-      i W hW) s
-
-/-- The glued comparison commutes with restriction. -/
-theorem typeComparison_restrict {A B : (Y.Opens)ᵒᵖ} (j : A ⟶ B) (s : D.descend.val.obj A) :
-    D.typeComparison.1.app B (D.descend.val.map j s) =
-      ((Scheme.Modules.pushforward f).obj L).val.map j (D.typeComparison.1.app A s) :=
-  NatTrans.naturality_apply D.typeComparison.1 j s
-
-/-- The glued comparison, read as a map into the sections of the pushforward. -/
+/-- The morphism `typeComparison` on sections. -/
 noncomputable def comparisonFun (A : (Y.Opens)ᵒᵖ) (s : D.descend.val.obj A) :
     ((Scheme.Modules.pushforward f).obj L).val.obj A :=
   D.typeComparison.1.app A s
 
-/-- Over an open inside a chart, `comparisonFun` is `localSection`. -/
+/-- Over an open in the `i`-th chart the map `comparisonFun` is `localSection`. -/
 theorem comparisonFun_of_le (i : Y) (W : Y.Opens) (hW : W ≤ D.chart i)
     (s : D.descend.val.obj (op W)) : D.comparisonFun (op W) s = D.localSection i hW s :=
-  D.typeComparison_app i W hW s
+  congrFun ((TopCat.Sheaf.existsUnique_hom_of_localHom D.chart D.chart_iSup _ _ D.localHom
+    (fun i j _A hAi hAj ↦ funext fun s ↦ D.localSection_eq i j hAi hAj s)).choose_spec.1
+      i W hW) s
 
-/-- `comparisonFun` commutes with restriction. -/
+/-- The map `comparisonFun` commutes with restriction. -/
 theorem comparisonFun_restrict {A B : (Y.Opens)ᵒᵖ} (j : A ⟶ B) (s : D.descend.val.obj A) :
     D.comparisonFun B (D.descend.val.map j s) =
       ((Scheme.Modules.pushforward f).obj L).val.map j (D.comparisonFun A s) :=
-  D.typeComparison_restrict j s
+  NatTrans.naturality_apply D.typeComparison.1 j s
 
-/-- A section of the lifted module has the given image once its restrictions to the opens
-`A ⊓ chart i` are sent by `localSection` to the restrictions of that image. -/
-private theorem comparisonFun_eq_of_localSection (A : (Y.Opens)ᵒᵖ) (x : D.descend.val.obj A)
-    (y : ((Scheme.Modules.pushforward f).obj L).val.obj A)
-    (h : ∀ i, D.localSection i (inf_le_right : A.unop ⊓ D.chart i ≤ D.chart i)
+/-- Over the part of an open `A` in the `i`-th chart the map `localSection` is the restriction of
+`comparisonFun`. -/
+private theorem localSection_map (A : (Y.Opens)ᵒᵖ) (i : Y) (x : D.descend.val.obj A) :
+    D.localSection i (inf_le_right : A.unop ⊓ D.chart i ≤ D.chart i)
         (D.descend.val.map (homOfLE (inf_le_left : A.unop ⊓ D.chart i ≤ A.unop)).op x) =
       ((Scheme.Modules.pushforward f).obj L).val.map
-        (homOfLE (inf_le_left : A.unop ⊓ D.chart i ≤ A.unop)).op y) :
-    D.comparisonFun A x = y := by
-  refine D.ext_of_restrict_charts A.unop _ _ fun i => ?_
-  rw [← D.comparisonFun_restrict]
-  exact (D.comparisonFun_of_le i (A.unop ⊓ D.chart i) inf_le_right _).trans (h i)
+        (homOfLE (inf_le_left : A.unop ⊓ D.chart i ≤ A.unop)).op (D.comparisonFun A x) :=
+  (D.comparisonFun_of_le i _ inf_le_right _).symm.trans (D.comparisonFun_restrict _ x)
 
-/-- `comparisonFun` is additive. -/
+/-- The map `comparisonFun` is additive. -/
 theorem comparisonFun_add (A : (Y.Opens)ᵒᵖ) (s t : D.descend.val.obj A) :
     D.comparisonFun A (s + t) = D.comparisonFun A s + D.comparisonFun A t := by
-  refine D.comparisonFun_eq_of_localSection A _ _ fun i => ?_
-  erw [(D.descend.val.map _).hom.map_add, D.localSection_add,
-    (((Scheme.Modules.pushforward f).obj L).val.map _).hom.map_add,
-    ← D.comparisonFun_restrict, ← D.comparisonFun_restrict,
-    D.comparisonFun_of_le i (A.unop ⊓ D.chart i) inf_le_right,
-    D.comparisonFun_of_le i (A.unop ⊓ D.chart i) inf_le_right]
-  rfl
+  refine D.ext_of_restrict_charts A.unop _ _ fun i ↦ (D.localSection_map A i _).symm.trans ?_
+  refine (congrArg (D.localSection i inf_le_right) (map_add (D.descend.val.map _).hom s t)).trans ?_
+  exact (D.localSection_add i inf_le_right _ _).trans ((congrArg₂ (· + ·) (D.localSection_map A i s)
+    (D.localSection_map A i t)).trans
+      (map_add (((Scheme.Modules.pushforward f).obj L).val.map _).hom _ _).symm)
 
-/-- `comparisonFun` is semilinear over the structure sheaf of `Y`. -/
+/-- The map `comparisonFun` is linear over the structure sheaf of `Y`. -/
 theorem comparisonFun_smul (A : (Y.Opens)ᵒᵖ) (r : Y.ringCatSheaf.obj.obj A)
     (s : D.descend.val.obj A) : D.comparisonFun A (r • s) = r • D.comparisonFun A s := by
-  refine D.comparisonFun_eq_of_localSection A _ _ fun i => ?_
-  erw [PresheafOfModules.map_smul, D.localSection_smul,
-    PresheafOfModules.map_smul ((Scheme.Modules.pushforward f).obj L).val,
-    ← D.comparisonFun_restrict, D.comparisonFun_of_le i (A.unop ⊓ D.chart i) inf_le_right]
-  rfl
+  refine D.ext_of_restrict_charts A.unop _ _ fun i ↦ (D.localSection_map A i _).symm.trans ?_
+  refine (congrArg (D.localSection i inf_le_right)
+    (PresheafOfModules.map_smul D.descend.val _ r s)).trans ?_
+  exact (D.localSection_smul i inf_le_right _ _).trans ((congrArg (_ • ·)
+    (D.localSection_map A i s)).trans
+      (PresheafOfModules.map_smul ((Scheme.Modules.pushforward f).obj L).val _ _ _).symm)
 
-/-- **The comparison morphism from the lifted module to the pushforward of `L`.** -/
+/-- The morphism `descend ⟶ f_* L` given by the maps `localSection`. -/
 noncomputable def pushforwardComparison :
     D.descend ⟶ (Scheme.Modules.pushforward f).obj L :=
   ⟨presheafHomOfFamily D.descend.val ((Scheme.Modules.pushforward f).obj L).val
     D.comparisonFun D.comparisonFun_add D.comparisonFun_smul
-    fun {_ _} j s => D.comparisonFun_restrict j s⟩
+    fun {_ _} j s ↦ D.comparisonFun_restrict j s⟩
 
-/-- The comparison sends the chart section of the `i`-th chart to the `i`-th chart generator. -/
+/-- The morphism `pushforwardComparison` takes the section of `descend` with `i`-th coordinate one
+to the generator of the `i`-th chart. -/
 theorem pushforwardComparison_chartSection (i : Y) :
     D.pushforwardComparison.val.app (op (D.chart i)) (D.cocycle.chartSection i) =
       (D.chartGen i le_rfl).val := by
@@ -796,13 +644,13 @@ theorem pushforwardComparison_chartSection (i : Y) :
     (D.cocycle.chartSection i)) • (D.chartGen i le_rfl).val = _
   rw [h2, map_one, one_smul]
 
-/-- The adjunct of the comparison: a morphism from the pullback of the lifted module. -/
+/-- The morphism `f^* descend ⟶ L` adjoint to `pushforwardComparison`. -/
 noncomputable def pullbackComparison : (Scheme.Modules.pullback f).obj D.descend ⟶ L :=
   ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv D.descend L).symm
     D.pushforwardComparison
 
-/-- The adjunct of the comparison, composed with the unit of the adjunction, is the
-comparison. -/
+/-- The composite of the unit `descend ⟶ f_* f^* descend` with `pullbackComparison` is
+`pushforwardComparison`. -/
 theorem pullbackComparison_unit (U : Y.Opens) (a : D.descend.val.obj (op U)) :
     D.pullbackComparison.val.app (op (f ⁻¹ᵁ U))
         (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app
@@ -812,9 +660,9 @@ theorem pullbackComparison_unit (U : Y.Opens) (a : D.descend.val.obj (op U)) :
     (f := D.pullbackComparison)
   have h2 : (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv D.descend L
       D.pullbackComparison = D.pushforwardComparison := Equiv.apply_symm_apply _ _
-  exact congrArg (fun q => q.val.app (op U) a) (h.symm.trans h2)
+  exact congrArg (fun q ↦ q.val.app (op U) a) (h.symm.trans h2)
 
-/-- The adjunct of the comparison is an isomorphism. -/
+/-- The morphism `pullbackComparison` is an isomorphism. -/
 theorem isIso_pullbackComparison : IsIso D.pullbackComparison := by
   have hdesc : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property D.descend :=
     D.isInvertible_descend
@@ -824,87 +672,74 @@ theorem isIso_pullbackComparison : IsIso D.pullbackComparison := by
   have hτ : ∀ i : Y, ∃ τ : ((Scheme.Modules.pullback f).obj D.descend).val.obj
         (op (f ⁻¹ᵁ D.chart i)),
       D.pullbackComparison.val.app (op (f ⁻¹ᵁ D.chart i)) τ = (D.chartGen i le_rfl).val :=
-    fun i => ⟨_, (D.pullbackComparison_unit (D.chart i)
+    fun i ↦ ⟨_, (D.pullbackComparison_unit (D.chart i)
       (D.cocycle.chartSection i)).trans (D.pushforwardComparison_chartSection i)⟩
-  refine Scheme.Modules.Hom.isIso_iff_isIso_app.mpr fun A => ?_
+  refine Scheme.Modules.Hom.isIso_iff_isIso_app.mpr fun A ↦ ?_
   exact (ConcreteCategory.isIso_iff_bijective (D.pullbackComparison.app A)).mpr
     (bijective_app_of_generator_images D.pullbackComparison _ D.preimage_chart_iSup
-      (fun i => D.chartGen i le_rfl) hτ A)
+      (fun i ↦ D.chartGen i le_rfl) hτ A)
 
-/-- **The pullback of the lifted module is `L`.** -/
+/-- The pullback of `descend` is `L`. -/
 noncomputable def pullbackIso : (Scheme.Modules.pullback f).obj D.descend ≅ L :=
   haveI := D.isIso_pullbackComparison
   asIso D.pullbackComparison
 
 end LiftedChartData
 
-/-! ### Tag 0C0T's chart data, read as lifted chart data -/
+/-! ### The descended module -/
 
-section ComparisonOfIsIsoApp
-variable [Fact (∀ W : Y.Opens, W ≤ V → IsIso (f.app W))]
+section Comparison
 
-/-- The descended transition unit pulls back to the ratio of the two chart generators. -/
-theorem ChartData.pull_transitionOfIsIsoApp_val (D : ChartData f V L) (i j : Y) (A : Y.Opens)
+variable [IsIso (f ∣_ V)]
+
+/-- The pullback of the transition unit is the ratio of the generators. -/
+theorem ChartData.pull_transition_val (D : ChartData f V L) (i j : Y) (A : Y.Opens)
     (hi : A ≤ D.chart i) (hj : A ≤ D.chart j) :
-    pull f A (D.transitionOfIsIsoApp i j A hi hj).val =
+    pull f A (D.transition i j A hi hj).val =
       generatorRatio (X := X.toRingedSpace) L (f ⁻¹ᵁ A)
         (generatorRestrict (X := X.toRingedSpace) L
           ((Opens.map f.base).map (homOfLE hj)).le (D.generator j))
         (generatorRestrict (X := X.toRingedSpace) L
           ((Opens.map f.base).map (homOfLE hi)).le (D.generator i)) := by
-  have h : Units.map (f.app A).hom (D.transitionOfIsIsoApp i j A hi hj) = D.ratio i j A hi hj := by
+  have h : Units.map (f.app A).hom (D.transition i j A hi hj) = D.ratio i j A hi hj := by
     by_cases hV : A ≤ V
-    · rw [D.transitionOfIsIsoApp_of_le i j A hi hj hV, map_descendUnitOfIsIsoApp f hV]
+    · rw [D.transition_of_le i j A hi hj hV, map_descendUnit f hV]
     · obtain rfl := D.eq_of_not_le hi hj hV
-      rw [D.transitionOfIsIsoApp_self i A hi hj, D.ratio_self i A hi hj, map_one]
+      rw [D.transition_self i A hi hj, D.ratio_self i A hi hj, map_one]
   exact (congrArg Units.val h).trans
     (generatorRatioUnit_val (X := X.toRingedSpace) L (f ⁻¹ᵁ A) _ _)
 
-/-- **Chart data as lifted chart data, along a morphism invertible on sections over `V`.** The
-transition units are the ratios of the chart generators descended through the inverse of
-`f.app`, which is available because two distinct charts meet only inside `V`. -/
-noncomputable def ChartData.toLiftedChartDataOfIsIsoApp (D : ChartData f V L) :
+/-- The cover and the generators of chart data, with the cocycle of the transition units. -/
+noncomputable def ChartData.toLiftedChartData (D : ChartData f V L) :
     LiftedChartData f L where
   chart := D.chart
   mem_chart := D.mem_chart
   generator := D.generator
-  cocycle := D.transitionCocycleOfIsIsoApp
-  pull_transition i j A hi hj := D.pull_transitionOfIsIsoApp_val i j A hi hj
-
-end ComparisonOfIsIsoApp
-
-section Comparison
-variable [IsIso (f ∣_ V)]
-
-/-- **Tag 0C0T's chart data as lifted chart data.** The transition units are the ratios of the
-chart generators descended through the isomorphism over `V`, which is available because two
-distinct charts meet only inside `V`. -/
-noncomputable def ChartData.toLiftedChartData (D : ChartData f V L) : LiftedChartData f L :=
-  D.toLiftedChartDataOfIsIsoApp
+  cocycle := D.transitionCocycle
+  pull_transition i j A hi hj := D.pull_transition_val i j A hi hj
 
 end Comparison
 
-/-- **An invertible module descends along a finite morphism that is an isomorphism away
-from a discrete closed subset.** -/
+/-- Let `f : X ⟶ Y` be a finite morphism that is an isomorphism over an open with discrete
+complement. Then every invertible module on `X` is isomorphic to the pullback of an invertible
+module on `Y`. -/
 @[stacks 0C0T]
 theorem exists_isInvertible_modulePullback_iso
     {X Y : AlgebraicGeometry.Scheme.{u}} (f : X ⟶ Y) [AlgebraicGeometry.IsFinite f]
     (V : Y.Opens) [IsIso (f ∣_ V)] [DiscreteTopology (Vᶜ : Set Y)]
     (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+    (hL : DCAG.SheafOfModules.IsInvertible X.presheaf
       ((Presheaf.isSheaf_iff_isSheaf_comp _ X.presheaf
         (forget₂ CommRingCat RingCat)).mp X.IsSheaf) L) :
     ∃ M : Y.Modules,
-      AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf
+      DCAG.SheafOfModules.IsInvertible Y.presheaf
           ((Presheaf.isSheaf_iff_isSheaf_comp _ Y.presheaf
             (forget₂ CommRingCat RingCat)).mp Y.IsSheaf) M ∧
         Nonempty ((AlgebraicGeometry.Scheme.Modules.pullback f).obj M ≅ L) := by
-  have hL' : IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property L :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry X.presheaf _ L).mpr hL
+  have hL' : IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property L := hL
   obtain ⟨D⟩ := nonempty_chartData f V L
   exact ⟨D.toLiftedChartData.descend,
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry Y.presheaf _ _).mp
-      D.toLiftedChartData.isInvertible_descend,
+    D.toLiftedChartData.isInvertible_descend,
     ⟨D.toLiftedChartData.pullbackIso⟩⟩
 
 end DCAG.PicFinite

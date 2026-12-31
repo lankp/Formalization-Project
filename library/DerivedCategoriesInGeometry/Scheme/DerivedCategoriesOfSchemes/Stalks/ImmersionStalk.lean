@@ -6,8 +6,7 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedStalk
-
+public import Preliminaries.CohomologyOfSheaves.BaseChange.DerivedStalk
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductWithGenerator
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso

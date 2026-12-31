@@ -2,142 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisPushforwardTag.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
 
 /-!
-# Stacks 08GW, with nothing assumed and with the canonical triangle
+# The Mayer–Vietoris triangle of direct images
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S`, let `P = U ×_X V` be its intersection, write `(-)|_Y` for restriction of modules
-along the étale morphism `j_Y : Y ⟶ X` and `j_{Y,*}` for the direct image.  Stacks 08GW says
-that
+Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme `S`,
+let `P = U ×_X V`, and let `(-)|_Y` and `j_{Y,*}` be restriction and direct image of modules along
+`j_Y : Y ⟶ X`.  An `𝒪_X`-module `F` has a short exact sequence
 
-1. every sheaf of `𝒪_X`-modules `F` sits in a short exact sequence
+`0 ⟶ F ⟶ j_{U,*}F|_U ⊕ j_{V,*}F|_V ⟶ j_{P,*}F|_P ⟶ 0`,
 
-   `0 ⟶ F ⟶ j_{U,*}F|_U ⊕ j_{V,*}F|_V ⟶ j_{P,*}F|_P ⟶ 0`,
+and an object `E` of `D(𝒪_X)` has a distinguished triangle
 
-2. every object `E` of the unbounded derived category `D(𝒪_X)` sits in a distinguished triangle
-
-   `E ⟶ Rj_{U,*}E|_U ⊕ Rj_{V,*}E|_V ⟶ Rj_{P,*}E|_P ⟶ E[1]`.
-
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward` proves
-both for an
-arbitrary choice of the extension-by-zero data `j_{Y!}` and, in part (2), of the right derived
-functors `R_Y` of `j_{Y,*}((-)|_Y)`.  This module removes every one of those choices, so that
-the two statements carrying the tag depend on nothing but the square itself:
-
-* extension by zero is the one the library constructs,
-  `AlgebraicGeometry.Space.etaleModuleLowerShriek`, with its adjunction
-  `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction` — exactly as Stacks 08GV is stated
-  in `AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag`;
-* the three derived functors are the chosen total right derived functors
-  `CategoryTheory.Functor.totalRightDerived` of the three `j_{Y,*}((-)|_Y)`, which exist by
-  `AlgebraicGeometry.Space.hasRightDerivedFunctor_mapHomotopyCategory_modules`, with their
-  canonical units `CategoryTheory.Functor.totalRightDerivedUnit`;
-* and the maps of the triangle of part (2) are **not existentially quantified**: they are the
-  derived unit `E ⟶ Rj_{Y,*}E|_Y` of the adjunction `(-)|_Y ⊣ j_{Y,*}` and the derived
-  transformation of the comparison `j_{Y,*}F|_Y ⟶ j_{P,*}F|_P` of part (1).
+`E ⟶ Rj_{U,*}E|_U ⊕ Rj_{V,*}E|_V ⟶ Rj_{P,*}E|_P ⟶ E[1]`.
 
 ## Main definitions
 
-* `CategoryTheory.PushforwardMayerVietoris.rightDerivedCochainComparison`: Stacks 070K as a
-  natural transformation `Q(Φ K) ⟶ RΦ(Q K)` of functors on cochain complexes, and
-  `…rightDerivedCochainComparisonIso`: the isomorphism it is at a K-injective complex.
-* `CategoryTheory.PushforwardMayerVietoris.derivedUnitOfNatTrans`: the natural map
-  `𝟭 D(A) ⟶ RΦ` that a natural map `η : 𝟭 ⟶ Φ` induces on the derived category, for `RΦ` a
-  right derived functor of `Φ`.  *No exactness of `Φ` is assumed*, which is exactly why this
-  construction is needed: a non-exact `Φ` has no functor on derived categories, so `η` has no
-  image under `CategoryTheory.NatTrans.mapDerivedCategory`.
-* `AlgebraicGeometry.Space.edsLowerShriekAdjOpen`, `…Etale`, `…Inter`: the three adjunctions
-  `j_{Y!} ⊣ (-)|_Y` of the square, for the extension by zero the library constructs.
-* `AlgebraicGeometry.Space.edsDerivedRestrictPushOpen`, `…Etale`, `…Inter`: the three
-  `Rj_{Y,*}((-)|_Y)`, and `…edsTotalRightDerivedUnitOpen`, `…Etale`, `…Inter` the canonical
-  comparisons exhibiting them as right derived functors.  The four maps of the triangle of
-  part (2) are `derivedUnitOfNatTrans` and `CategoryTheory.Functor.rightDerivedNatTrans` at
-  these, and are written out in the statement rather than abbreviated; see the implementation
-  notes.
+* `CategoryTheory.PushforwardMayerVietoris.rightDerivedCochainComparison`: the comparison
+  `Q(Φ K) ⟶ RΦ(Q K)`, natural in the complex `K`
+* `CategoryTheory.PushforwardMayerVietoris.derivedUnitOfNatTrans`: the map `𝟭 ⟶ RΦ` that a natural
+  map `𝟭 ⟶ Φ` induces, for an additive functor `Φ` that need not be exact
+* `AlgebraicGeometry.Space.edsDerivedRestrictPushOpen`,
+  `AlgebraicGeometry.Space.edsDerivedRestrictPushEtale`,
+  `AlgebraicGeometry.Space.edsDerivedRestrictPushInter`: the functors `Rj_{Y,*}((-)|_Y)`
 
 ## Main results
 
-* `CategoryTheory.PushforwardMayerVietoris.exists_mem_distTriang_derivedUnitBiprod`: the
-  abstract passage from part (1) to part (2) **with the canonical maps**.  A natural short exact
-  sequence `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0` of additive endofunctors of an abelian category
-  with K-injective resolutions gives, at every object `E` of `D(A)`, a distinguished triangle
-  whose first two maps are the derived units of `η_U`, `η_V` and the derived transformations of
-  the two comparisons.
-* `AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietorisLowerShriek`: **Stacks 08GW
-  part (1)**, with nothing assumed.
-* `AlgebraicGeometry.Space.exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek`:
-  **Stacks 08GW part (2)**, with nothing assumed and with the canonical triangle.
+* `CategoryTheory.PushforwardMayerVietoris.exists_mem_distTriang_derivedUnitBiprod`
+* `AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietorisLowerShriek`
+* `AlgebraicGeometry.Space.exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek`
 
 ## Implementation notes
 
-*Why the canonical maps can be written down at all.*  The triangle of part (2) is produced from
-a short exact sequence of cochain complexes on a K-injective representative `I` of `E`, so the
-maps the construction hands over are attached to `I` and to the chosen isomorphism `Q(I) ≅ E`;
-they are not formulas in `E`.  What identifies them with canonical maps is that both kinds of
-map are *natural in `E`* and that their values at `Q(I)` are computed by Stacks 070K.  For the
-second map the construction is Mathlib's `CategoryTheory.Functor.rightDerivedNatTrans` and the
-computation is `rightDerivedCochainComparison_comp_rightDerivedNatTrans` below — the square
-saying that the comparison of Stacks 070K is natural in the functor as well as in the complex.
-For the first map there is nothing to use, because `Φ_Y` is not exact; `derivedUnitOfNatTrans`
-is that missing construction, the unique lift along the localization `DerivedCategory.Q` of the
-degreewise `η` followed by the comparison of Stacks 070K, and `derivedUnitOfNatTrans_app_Q` is
-its value at `Q(K)`.
-
-*Only the connecting map stays existentially quantified.*  The library attaches a connecting map
-to a short exact sequence of cochain complexes, `DerivedCategory.triangleOfSESδ`, but not to an
-object of `D(𝒪_X)`: transporting it to `E` uses the chosen representative, and no canonical
-`Rj_{P,*}E|_P ⟶ E[1]` is constructed anywhere in this development, nor is one asserted by the
-source, which says only that the triangle is distinguished.  So part (2) reads `∃ δ, …` and
-everything else in it is a named map.  The same `δ` is existential in Stacks 08GV part (2),
-`AlgebraicGeometry.Space.mayerVietoris_shortExact_and_mem_distTriang`.
-
-*Where the sheafification hypotheses go.*  Stacks 08GV, and with it part (1) of Stacks 08GW,
-needs abelian presheaves on the small étale site of `X` to be sheafifiable and the local
-isomorphisms there to be the locally bijective maps.  Both are theorems,
-`AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_addCommGrpCat` and
-`AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat`, and they
-are installed as local instances here, exactly as in
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag`.  The derived
-category is fixed
-to `HasDerivedCategory.standard`, again as there, so that it is not a parameter either.
-
-*Why the four maps are written out rather than abbreviated.*  A definition for any of them —
-for the conjugate comparison `j_{U,*}F|_U ⟶ j_{P,*}F|_P` of part (1), or for the derived unit
-and the derived comparison of part (2) — makes the unification of these statements against the
-theorems of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward` exceed
-the
-heartbeat limit, while the same statements with the terms written out elaborate at once.  That
-is the same hazard the implementation notes of that module record for an `abbrev` of the
-conjugate comparison, and the same resolution.
-
-*Why the comparison of Stacks 070K is repeated here.*
-`CategoryTheory.PushforwardMayerVietoris.kinjIso` of
-`StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietorisSections` is the same isomorphism,
-and `…kinjIso_trans_hom_rightDerivedNatTrans` there is the same square.  That module cannot be
-imported: its own imports break the synthesis of `Abelian` for the `𝒪_X`-modules at the
-spelling `AlgebraicGeometry.Space.Modules.{u, u}` used throughout this chapter — the search
-reaches a `CategoryTheory.SheafOfModules` instance whose module universe is a `max` and stops
-at the universe constraint.  The repetition is of the statements only; the proofs are the same
-two diagram chases.
+The maps in the statements are written out: a definition for them makes unification exceed the
+heartbeat limit.
 
 ## References
 
 * [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 * [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
-* [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 * [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
-* [Stacks Project, Tag 0152](https://stacks.math.columbia.edu/tag/0152)
 -/
 
 @[expose] public noncomputable section
@@ -148,18 +64,15 @@ universe w v u
 
 namespace CategoryTheory.PushforwardMayerVietoris
 
-/-! ### The comparison of Stacks 070K, naturally in the complex -/
+/-! ### The comparison `Q(Φ K) ⟶ RΦ(Q K)` -/
 
 section Comparison
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   {Φ Ψ : A ⥤ A} [Φ.Additive] [Ψ.Additive]
 
-/-- **Stacks 070K as a natural transformation.**  For `RΦ` a right derived functor of an
-additive endofunctor `Φ`, with comparison `α`, the composite of `α` with the two structural
-isomorphisms relating `DerivedCategory.Q` to `DerivedCategory.Qh` is a natural transformation
-`Q(Φ K) ⟶ RΦ(Q K)`.  Stacks 070K is the statement that it is invertible at a K-injective
-complex, which is `rightDerivedCochainComparisonIso` below. -/
+/-- For a right derived functor `RΦ` of an additive functor `Φ`, the comparison `Q(Φ K) ⟶ RΦ(Q K)`,
+natural in the complex `K`. -/
 def rightDerivedCochainComparison (Φ : A ⥤ A) [Φ.Additive]
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -173,10 +86,7 @@ def rightDerivedCochainComparison (Φ : A ⥤ A) [Φ.Additive]
     Functor.whiskerLeft (HomotopyCategory.quotient A (ComplexShape.up ℤ)) α ≫
     Functor.whiskerRight (DerivedCategory.quotientCompQhIso A).hom RΦ
 
-/-- The component of `rightDerivedCochainComparison` at a complex `K` is the composite of the
-inverse of `DerivedCategory.quotientCompQhIso`, the inverse of `mapHomotopyCategoryFactors`,
-the component of `α` at the image of `K`, and `RΦ` applied to `DerivedCategory.quotientCompQhIso`.
--/
+/-- The component of `rightDerivedCochainComparison` at a complex `K`, in terms of `α`. -/
 lemma rightDerivedCochainComparison_app (Φ : A ⥤ A) [Φ.Additive]
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -190,12 +100,8 @@ lemma rightDerivedCochainComparison_app (Φ : A ⥤ A) [Φ.Additive]
             RΦ.map ((DerivedCategory.quotientCompQhIso A).hom.app K) :=
   rfl
 
-/-- **Stacks 070K.**  A right derived functor of `Φ` is computed on a K-injective complex by `Φ`
-itself: there the comparison `rightDerivedCochainComparison` is an isomorphism.
-
-The hypothesis is phrased as invertibility of `α` on the image of the complex in the homotopy
-category, which is the form in which Stacks 070K produces it
-(`isIso_rightDerivedComparison_app_of_isKInjective`). -/
+/-- The isomorphism `Q(Φ I) ≅ RΦ(Q I)` at a complex `I` where the comparison `α` is an isomorphism,
+for example a K-injective one. -/
 def rightDerivedCochainComparisonIso (Φ : A ⥤ A) [Φ.Additive]
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -210,7 +116,7 @@ def rightDerivedCochainComparisonIso (Φ : A ⥤ A) [Φ.Additive]
     @asIso _ _ _ _ (α.app ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)) hI ≪≫
     RΦ.mapIso ((DerivedCategory.quotientCompQhIso A).app I)
 
-/-- The forward map of `rightDerivedCochainComparisonIso` at `I` is the component at `I` of
+/-- The forward map of `rightDerivedCochainComparisonIso` is the component of
 `rightDerivedCochainComparison`. -/
 lemma rightDerivedCochainComparisonIso_hom (Φ : A ⥤ A) [Φ.Additive]
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
@@ -221,9 +127,8 @@ lemma rightDerivedCochainComparisonIso_hom (Φ : A ⥤ A) [Φ.Additive]
       (rightDerivedCochainComparison Φ RΦ α).app I :=
   rfl
 
-/-- **Stacks 070K, in the form the triangle of part (2) consumes it.**  The comparison `α` of a
-right derived functor is invertible at the image in the homotopy category of a K-injective
-complex, as soon as K-injective resolutions exist. -/
+/-- If K-injective resolutions exist, the comparison of a right derived functor is an isomorphism at
+a K-injective complex. -/
 lemma isIso_rightDerivedComparison_app_of_isKInjective
     (hres : ∀ K : CochainComplex A ℤ,
       ∃ (J : CochainComplex A ℤ) (i : K ⟶ J), J.IsKInjective ∧ QuasiIso i)
@@ -240,9 +145,8 @@ lemma isIso_rightDerivedComparison_app_of_isKInjective
     DerivedCategory.Qh RΦ α I inferInstance
 
 omit [HasDerivedCategory A] in
-/-- The square relating the two ways of reading a natural transformation of additive functors on
-the homotopy category: degreewise on complexes, or through the induced functors.  Both
-structural isomorphisms are identities, so the square is the unit laws. -/
+/-- The functors that `Φ` and `Ψ` induce on complexes and on the homotopy category are compatible
+with a natural transformation `Φ ⟶ Ψ`. -/
 lemma comp_mapHomotopyCategoryFactors_inv_app (d : Φ ⟶ Ψ) (K : CochainComplex A ℤ) :
     (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map
         ((NatTrans.mapHomologicalComplex d (ComplexShape.up ℤ)).app K) ≫
@@ -252,10 +156,8 @@ lemma comp_mapHomotopyCategoryFactors_inv_app (d : Φ ⟶ Ψ) (K : CochainComple
           ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K) :=
   (Category.comp_id _).trans (Category.id_comp _).symm
 
-/-- **The comparison of Stacks 070K is natural in the functor too.**  For `d : Φ ⟶ Ψ` and `RΦ`,
-`RΨ` right derived functors of `Φ`, `Ψ`, the derived transformation `RΦ ⟶ RΨ` of Mathlib's
-`CategoryTheory.Functor.rightDerivedNatTrans` agrees, through the comparisons, with `d` applied
-degreewise.  No K-injectivity is needed: this is a square of natural transformations. -/
+/-- The comparisons `Q(Φ K) ⟶ RΦ(Q K)` and `Q(Ψ K) ⟶ RΨ(Q K)` are compatible with a natural
+transformation `Φ ⟶ Ψ`. -/
 lemma rightDerivedCochainComparison_comp_rightDerivedNatTrans (d : Φ ⟶ Ψ)
     (RΦ RΨ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -297,9 +199,7 @@ section DerivedUnit
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   {Φ : A ⥤ A} [Φ.Additive]
 
-/-- A natural map `η : 𝟭 ⟶ Φ` applied degreewise to cochain complexes, as a natural
-transformation.  This is `CategoryTheory.PushforwardMayerVietoris.unitCochainMap` read naturally
-in the complex. -/
+/-- The natural map `K ⟶ Φ K` of cochain complexes that `η : 𝟭 ⟶ Φ` induces degreewise. -/
 def unitCochainNatTrans (η : 𝟭 A ⟶ Φ) :
     𝟭 (CochainComplex A ℤ) ⟶ Φ.mapHomologicalComplex (ComplexShape.up ℤ) where
   app K := unitCochainMap η K
@@ -312,14 +212,8 @@ lemma unitCochainNatTrans_app (η : 𝟭 A ⟶ Φ) (K : CochainComplex A ℤ) :
     (unitCochainNatTrans η).app K = unitCochainMap η K :=
   rfl
 
-/-- **The map `E ⟶ RΦ E` induced by a natural map `η : 𝟭 ⟶ Φ`.**  No exactness of `Φ` is
-assumed, so `η` has no image under `CategoryTheory.NatTrans.mapDerivedCategory`; instead
-the degreewise `η`, followed by the comparison of Stacks 070K, is a natural transformation
-`Q ⟶ Q ⋙ RΦ`, and such a transformation lifts uniquely along the localization
-`DerivedCategory.Q` to a natural transformation `𝟭 D(A) ⟶ RΦ`.
-
-For `Φ = j_{Y,*}((-)|_Y)` and `η` the unit of `(-)|_Y ⊣ j_{Y,*}` this is the canonical map
-`E ⟶ Rj_{Y,*}E|_Y`, the first map of Stacks 08GW part (2). -/
+/-- The natural map `𝟭 ⟶ RΦ` on the derived category that a natural map `η : 𝟭 ⟶ Φ` induces, for a
+right derived functor `RΦ` of an additive functor `Φ`. -/
 def derivedUnitOfNatTrans (η : 𝟭 A ⟶ Φ) (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ RΦ) :
@@ -330,8 +224,8 @@ def derivedUnitOfNatTrans (η : 𝟭 A ⟶ Φ) (RΦ : DerivedCategory A ⥤ Deri
     (Functor.whiskerRight (unitCochainNatTrans η) DerivedCategory.Q ≫
       rightDerivedCochainComparison Φ RΦ α)
 
-/-- The derived unit at the image of a cochain complex is the degreewise unit followed by the
-comparison of Stacks 070K.  This is the defining property of the lift. -/
+/-- At the image of a complex `K`, `derivedUnitOfNatTrans` is the degreewise map `K ⟶ Φ K` followed
+by the comparison `Q(Φ K) ⟶ RΦ(Q K)`. -/
 lemma derivedUnitOfNatTrans_app_Q (η : 𝟭 A ⟶ Φ)
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -341,10 +235,7 @@ lemma derivedUnitOfNatTrans_app_Q (η : 𝟭 A ⟶ Φ)
         (rightDerivedCochainComparison Φ RΦ α).app K := by
   simp [derivedUnitOfNatTrans, Localization.liftNatTrans_app, Localization.Lifting.iso]
 
-/-- **The derived unit through a chosen representative.**  For any isomorphism `Q(I) ≅ E`, the
-derived unit at `E` is the degreewise unit at `I` followed by the comparison of Stacks 070K.
-This is what identifies the first map of the triangle produced on a representative with the
-canonical one. -/
+/-- The value of `derivedUnitOfNatTrans` at `E`, for an isomorphism `Q(I) ≅ E`. -/
 lemma derivedUnitOfNatTrans_app_eq (η : 𝟭 A ⟶ Φ)
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -367,8 +258,8 @@ section MayerVietoris
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   {ΦU ΦV ΦP : A ⥤ A} [ΦU.Additive] [ΦV.Additive] [ΦP.Additive]
 
-/-- The derived unit at `E`, through an isomorphism `Q(I) ≅ E` and the comparison of
-Stacks 070K at `I`. -/
+/-- The value of `derivedUnitOfNatTrans` at `E`, for an isomorphism `Q(I) ≅ E` such that the
+comparison is an isomorphism at `I`. -/
 private theorem derivedUnitOfNatTrans_app_eq_comp_iso {Φ : A ⥤ A} [Φ.Additive] (η : 𝟭 A ⟶ Φ)
     (RΦ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -382,8 +273,8 @@ private theorem derivedUnitOfNatTrans_app_eq_comp_iso {Φ : A ⥤ A} [Φ.Additiv
   rw [← derivedUnitOfNatTrans_app_eq η RΦ α e]
   simp
 
-/-- The derived transformation of `d : Φ ⟶ Ψ` at `E`, through an isomorphism `Q(I) ≅ E` and the
-comparisons of Stacks 070K at `I`. -/
+/-- The value at `E` of the derived transformation of `Φ ⟶ Ψ`, for an isomorphism `Q(I) ≅ E` such
+that both comparisons are isomorphisms at `I`. -/
 private theorem rightDerivedNatTrans_app_eq_comp_iso {Φ Ψ : A ⥤ A} [Φ.Additive] [Ψ.Additive]
     (d : Φ ⟶ Ψ) (RΦ RΨ : DerivedCategory A ⥤ DerivedCategory A)
     (α : Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -412,31 +303,17 @@ private theorem rightDerivedNatTrans_app_eq_comp_iso {Φ Ψ : A ⥤ A} [Φ.Addit
     Category.assoc]
   rw [hnat, reassoc_of% rightDerivedCochainComparison_comp_rightDerivedNatTrans d RΦ RΨ α β I]
 
-/-- **From part (1) to part (2), with the canonical maps.**  Let `Φ_U, Φ_V, Φ_P` be additive
-endofunctors of an abelian category in which every cochain complex has a K-injective
-resolution, and let `η_U : 𝟭 ⟶ Φ_U`, `η_V : 𝟭 ⟶ Φ_V`, `d_U : Φ_U ⟶ Φ_P`, `d_V : Φ_V ⟶ Φ_P` be
-natural transformations making
+/-- Let `Φ_U, Φ_V, Φ_P` be additive endofunctors of an abelian category in which every complex has a
+K-injective resolution, with right derived functors `R_U, R_V, R_P`, and suppose that natural maps
+`𝟭 ⟶ Φ_U, Φ_V` and `Φ_U, Φ_V ⟶ Φ_P` give a short exact sequence
 
 `0 ⟶ M ⟶ Φ_U M ⊕ Φ_V M ⟶ Φ_P M ⟶ 0`
 
-short exact at every object `M`.  Let `R_U`, `R_V`, `R_P` be right derived functors of the three
-`Φ_Y`, with their comparisons `α_Y`.  Then every object `E` of `D(A)` sits in a distinguished
-triangle
+at every object `M`.  Then the derived maps give a distinguished triangle
 
 `E ⟶ R_U E ⊕ R_V E ⟶ R_P E ⟶ E[1]`
 
-whose first map is the pair of derived units
-`CategoryTheory.PushforwardMayerVietoris.derivedUnitOfNatTrans` of `η_U` and `η_V` and whose
-second is the difference of the derived transformations
-`CategoryTheory.Functor.rightDerivedNatTrans` of `d_U` and `d_V`.  *Only the connecting map is
-existentially quantified*; see the implementation notes of this file.
-
-No exactness of the three functors is assumed, which is what makes this the right statement for
-direct images: the triangle is the one attached to the short exact sequence of cochain complexes
-that the hypothesis gives degreewise on a K-injective representative of `E`, and the two
-identifications of its maps with the canonical ones are
-`CategoryTheory.PushforwardMayerVietoris.derivedUnitOfNatTrans_app_eq` and
-`…rightDerivedCochainComparison_comp_rightDerivedNatTrans`. -/
+at every object `E` of the derived category. -/
 theorem exists_mem_distTriang_derivedUnitBiprod
     (hres : ∀ K : CochainComplex A ℤ,
       ∃ (J : CochainComplex A ℤ) (i : K ⟶ J), J.IsKInjective ∧ QuasiIso i)
@@ -524,8 +401,8 @@ def edsLowerShriekAdjOpen :
   etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq)
 
-/-- The adjunction `j_{V!} ⊣ (-)|_V` at the étale morphism of an elementary distinguished
-square, for the extension by zero the library constructs. -/
+/-- The adjunction `j_{V!} ⊣ (-)|_V` for the étale morphism of an elementary distinguished square.
+-/
 def edsLowerShriekAdjEtale :
     etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq) ⊣
@@ -534,8 +411,7 @@ def edsLowerShriekAdjEtale :
   etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)
 
-/-- The adjunction `j_{P!} ⊣ (-)|_P` at the intersection of an elementary distinguished square,
-for the extension by zero the library constructs. -/
+/-- The adjunction `j_{P!} ⊣ (-)|_P` for the intersection of an elementary distinguished square. -/
 def edsLowerShriekAdjInter :
     etaleModuleLowerShriek B S hS (edsInterHom B S hS hsq)
         (isEtale_edsInterHom B S hS hsq) ⊣
@@ -544,21 +420,10 @@ def edsLowerShriekAdjInter :
   etaleModuleLowerShriekAdjunction B S hS (edsInterHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq)
 
-/-! #### Part (1)
+/-! #### The short exact sequence -/
 
-The two maps `j_{U,*}F|_U ⟶ j_{P,*}F|_P` and `j_{V,*}F|_V ⟶ j_{P,*}F|_P` of Stacks 08GW
-part (1) are *not* arbitrary transformations compatible with the units: they are the conjugates,
-under the two adjunctions `j_{Y!}((-)|_Y) ⊣ j_{Y,*}((-)|_Y)`, of the extension-by-zero
-comparisons `AlgebraicGeometry.Space.edsShriekOpenComparison` and
-`AlgebraicGeometry.Space.edsShriekEtaleComparison` that Stacks 08GV provides.  They are written
-out below rather than abbreviated, because a definition for them makes the unification of the
-statements below against the theorems of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward` exceed
-the heartbeat
-limit, while the same statements with the terms written out elaborate at once. -/
-
-/-- The Mayer–Vietoris complex of direct images of Stacks 08GW part (1) is a complex, at the
-library's extension by zero. -/
+/-- The maps `F ⟶ j_{U,*}F|_U ⊕ j_{V,*}F|_V ⟶ j_{P,*}F|_P` of an elementary distinguished square
+compose to zero. -/
 theorem zero_edsRestrictPushMayerVietorisLowerShriek (F : Modules.{u, u} B S hS W.1 W.2) :
     biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
         ((edsAdjEtale B S hS hsq).unit.app F) ≫
@@ -581,30 +446,12 @@ theorem zero_edsRestrictPushMayerVietorisLowerShriek (F : Modules.{u, u} B S hS 
     (zero_edsShriekMayerVietoris B S hS hsq (edsLowerShriekAdjOpen B S hS hsq)
       (edsLowerShriekAdjEtale B S hS hsq) (edsLowerShriekAdjInter B S hS hsq)) F
 
-/-- **Stacks 08GW part (1), with nothing assumed.**  Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary
-distinguished square of algebraic spaces over a scheme `S`, let `P = U ×_X V`, write `(-)|_Y`
-for restriction of modules along `j_Y : Y ⟶ X` and `j_{Y,*}` for the direct image of Stacks
-03LU.  Then for every sheaf of `𝒪_X`-modules `F` the sequence
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
+`S`, and let `P = U ×_X V`.  For every `𝒪_X`-module `F` the sequence
 
 `0 ⟶ F ⟶ j_{U,*}F|_U ⊕ j_{V,*}F|_V ⟶ j_{P,*}F|_P ⟶ 0`
 
-is short exact.  Its first map is the pair of canonical units `F ⟶ j_{Y,*}F|_Y` of the
-adjunctions `(-)|_Y ⊣ j_{Y,*}` and its second is the difference of the conjugates, under the
-adjunctions `j_{Y!}((-)|_Y) ⊣ j_{Y,*}((-)|_Y)`, of the two extension-by-zero comparisons
-`AlgebraicGeometry.Space.edsShriekOpenComparison` and
-`AlgebraicGeometry.Space.edsShriekEtaleComparison` of Stacks 08GV.
-
-This is `AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietorisComparison` at the
-extension by zero the library constructs, `AlgebraicGeometry.Space.etaleModuleLowerShriek` with
-its adjunction `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction`, so nothing is a
-parameter beyond the square itself: the exactness of extension by zero (Stacks 03DJ) is the
-theorem `AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek` with its two
-companions, the two sheafification hypotheses of the ambient site are the theorems
-`AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_addCommGrpCat` and
-`AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat`, part (1)
-of Stacks 08GV is
-`AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris`, and the surjectivity on the right
-is `AlgebraicGeometry.Space.epi_edsRestrictPushMayerVietorisComparison`. -/
+is short exact. -/
 @[stacks 08GW "part (1)"]
 theorem shortExact_edsRestrictPushMayerVietorisLowerShriek
     (F : Modules.{u, u} B S hS W.1 W.2) :
@@ -628,9 +475,7 @@ theorem shortExact_edsRestrictPushMayerVietorisLowerShriek
 
 /-! #### The three derived direct images -/
 
-/-- `Rj_{U,*}((-)|_U)`: the chosen total right derived functor of
-`AlgebraicGeometry.Space.edsRestrictPushOpen`.  It exists by
-`AlgebraicGeometry.Space.hasRightDerivedFunctor_mapHomotopyCategory_modules`. -/
+/-- The functor `Rj_{U,*}((-)|_U)`, the total right derived functor of `j_{U,*}((-)|_U)`. -/
 abbrev edsDerivedRestrictPushOpen :
     DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
@@ -638,8 +483,7 @@ abbrev edsDerivedRestrictPushOpen :
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
-/-- `Rj_{V,*}((-)|_V)`: the chosen total right derived functor of
-`AlgebraicGeometry.Space.edsRestrictPushEtale`. -/
+/-- The functor `Rj_{V,*}((-)|_V)`, the total right derived functor of `j_{V,*}((-)|_V)`. -/
 abbrev edsDerivedRestrictPushEtale :
     DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
@@ -647,8 +491,7 @@ abbrev edsDerivedRestrictPushEtale :
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
-/-- `Rj_{P,*}((-)|_P)`: the chosen total right derived functor of
-`AlgebraicGeometry.Space.edsRestrictPushInter`. -/
+/-- The functor `Rj_{P,*}((-)|_P)`, the total right derived functor of `j_{P,*}((-)|_P)`. -/
 abbrev edsDerivedRestrictPushInter :
     DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
       DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
@@ -656,8 +499,7 @@ abbrev edsDerivedRestrictPushInter :
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
-/-- The canonical comparison exhibiting `AlgebraicGeometry.Space.edsDerivedRestrictPushOpen` as
-a right derived functor of `AlgebraicGeometry.Space.edsRestrictPushOpen`. -/
+/-- The comparison of `j_{U,*}((-)|_U)` with its right derived functor. -/
 abbrev edsTotalRightDerivedUnitOpen :
     (edsRestrictPushOpen B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶
@@ -666,8 +508,7 @@ abbrev edsTotalRightDerivedUnitOpen :
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
-/-- The canonical comparison exhibiting `AlgebraicGeometry.Space.edsDerivedRestrictPushEtale` as
-a right derived functor of `AlgebraicGeometry.Space.edsRestrictPushEtale`. -/
+/-- The comparison of `j_{V,*}((-)|_V)` with its right derived functor. -/
 abbrev edsTotalRightDerivedUnitEtale :
     (edsRestrictPushEtale B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶
@@ -676,8 +517,7 @@ abbrev edsTotalRightDerivedUnitEtale :
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
-/-- The canonical comparison exhibiting `AlgebraicGeometry.Space.edsDerivedRestrictPushInter` as
-a right derived functor of `AlgebraicGeometry.Space.edsRestrictPushInter`. -/
+/-- The comparison of `j_{P,*}((-)|_P)` with its right derived functor. -/
 abbrev edsTotalRightDerivedUnitInter :
     (edsRestrictPushInter B S hS hsq).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶
@@ -686,31 +526,15 @@ abbrev edsTotalRightDerivedUnitInter :
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
 
-/-! #### Part (2) -/
+/-! #### The distinguished triangle -/
 
-/-- **Stacks 08GW part (2), with nothing assumed and with the canonical triangle.**  Let
-`(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
-`S`, let `P = U ×_X V` and write `Rj_{Y,*}((-)|_Y)` for the total right derived functor of
-`j_{Y,*}((-)|_Y)`.  Then every object `E` of the unbounded derived category `D(𝒪_X)` sits in a
-distinguished triangle
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
+`S`, and let `P = U ×_X V`.  Every object `E` of `D(𝒪_X)` has a distinguished triangle
 
-`E ⟶ Rj_{U,*}E|_U ⊕ Rj_{V,*}E|_V ⟶ Rj_{P,*}E|_P ⟶ E[1]`.
+`E ⟶ Rj_{U,*}E|_U ⊕ Rj_{V,*}E|_V ⟶ Rj_{P,*}E|_P ⟶ E[1]`
 
-**Its maps are the canonical ones, not existentially quantified.**  The first is the pair of
-derived units `CategoryTheory.PushforwardMayerVietoris.derivedUnitOfNatTrans` of the units
-`F ⟶ j_{Y,*}F|_Y` of the adjunctions `(-)|_Y ⊣ j_{Y,*}` of Stacks 03LU, and the second is the
-difference of the derived transformations `CategoryTheory.Functor.rightDerivedNatTrans` of the
-two comparisons of part (1) — the conjugates, under `j_{Y!}((-)|_Y) ⊣ j_{Y,*}((-)|_Y)`, of the
-extension-by-zero comparisons of Stacks 08GV.  Only the connecting map
-`Rj_{P,*}E|_P ⟶ E[1]` is existentially quantified, the library attaching no canonical such map
-to an object of `D(𝒪_X)`; the source likewise asserts only that the triangle is distinguished,
-and `δ` is existential in Stacks 08GV part (2) as well.
-
-Nothing is a parameter beyond the square: part (1) is the unqualified
-`AlgebraicGeometry.Space.shortExact_edsRestrictPushMayerVietorisLowerShriek`, the K-injective
-resolutions are `AlgebraicGeometry.Space.exists_quasiIso_isKInjective_modules` (Stacks 079P),
-and the three derived functors are the chosen ones, which exist by
-`AlgebraicGeometry.Space.hasRightDerivedFunctor_mapHomotopyCategory_modules`. -/
+whose first map is given by the derived units, and whose second is the difference of the derived
+comparison maps. -/
 @[stacks 08GW "part (2)"]
 theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek
     (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
@@ -768,5 +592,3 @@ theorem exists_mem_distTriang_edsDerivedRestrictPushMayerVietorisLowerShriek
 end LowerShriek
 
 end AlgebraicGeometry.Space
-
-end

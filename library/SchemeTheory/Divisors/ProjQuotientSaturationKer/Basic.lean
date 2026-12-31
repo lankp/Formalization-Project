@@ -2,29 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjQuotientSaturationKer/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Divisors.ClosedSubschemeProjQuotient.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 
 /-!
-# The saturation identification as an equality of ideal sheaves
+# A closed subscheme of `Proj` is `Proj` of a quotient when the kernels agree
 
-Let `i : Z ⟶ Proj 𝒮` be a closed immersion and `I` its graded ideal of equations.
-`DCAG.ClosedSubschemeProjQuotient.SaturationIdentification 𝒮 i`, an isomorphism
-`Z ≅ Proj (𝒮 / I)` over `Proj 𝒮`, is equivalent to the equality of kernel ideal sheaves
-`i.ker = (ambientHom 𝒮 i).ker` on `Proj 𝒮`. That equality may be checked on the kernels of the
-maps on sections over a family of affine opens covering `Proj 𝒮`, in particular over standard
-opens `D₊(f k)`.
+Let `i : Z ⟶ Proj 𝒮` be a closed immersion and `I` its graded ideal of equations. There is an
+isomorphism `Z ≅ Proj (𝒮 / I)` over `Proj 𝒮` if and only if the two closed immersions have the same
+kernel ideal sheaf. This may be checked on a family of affine opens that cover `Proj 𝒮`.
 
 ## Main results
 
-* `DCAG.ProjQuotientSaturationKer.ker_eq_of_saturationIdentification`: the identification
-  implies `i.ker = (ambientHom 𝒮 i).ker`.
-* `DCAG.ProjQuotientSaturationKer.saturationIdentification_of_ker_eq`: the converse.
+* `DCAG.ProjQuotientSaturationKer.ker_eq_of_saturationIdentification`: if `Z` is isomorphic to `Proj
+  (𝒮 / I)` over `Proj 𝒮`, then `i` and `ambientHom 𝒮 i` have the same kernel ideal sheaf
+* `DCAG.ProjQuotientSaturationKer.saturationIdentification_of_ker_eq`: if `i` and `ambientHom 𝒮 i`
+  have the same kernel ideal sheaf, then `Z` is isomorphic to `Proj (𝒮 / I)` over `Proj 𝒮`
 
 ## References
 

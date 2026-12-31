@@ -57,7 +57,7 @@ variable {X : AlgebraicSpaces B S hS} {p : Pts X}
 /-- There is an étale germ at each point of an algebraic space. -/
 theorem nonempty (X : AlgebraicSpaces B S hS) (p : Pts X) : Nonempty (EtaleGerm X p) := by
   obtain ⟨U, a, hsurj, het⟩ := X.2.exists_atlas
-  obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U a).1 hsurj p
+  obtain ⟨w, hw⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).1 hsurj p
   exact ⟨⟨U, ObjectProperty.homMk a, isEtale_of_presheaf_etale B S hS het,
     pointsEquivScheme B S hS U w, (congrArg _ (Equiv.symm_apply_apply _ _)).trans hw⟩⟩
 
@@ -139,7 +139,7 @@ theorem exists_isAffine_localHom_eq :
   obtain ⟨W, hW, hu, -⟩ := exists_isAffineOpen_mem_and_subset (X := U) (x := s.point)
     (U := ⊤) trivial
   let V : BigFppfOver B S hS :=
-    BigFppfOver.mk B S hS (B.contains_of_mono W.ι s.U.left.property)
+    siteObject B S hS (B.contains_of_mono W.ι s.U.left.property)
       (W.ι ≫ B.inclusion.map s.U.hom)
   let v : W.toScheme := ⟨s.point, hu⟩
   let j : V ⟶ s.U := Over.homMk ⟨W.ι⟩ rfl

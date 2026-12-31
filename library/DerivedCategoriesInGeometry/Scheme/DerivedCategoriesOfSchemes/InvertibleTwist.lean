@@ -10,11 +10,11 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Fo
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.FlatSingleTensorHomology
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.PullbackTensorFunctor
-public import Preliminaries.CohomologyOfSheaves.GenericFlatness.FlatSingleDerivedPullback
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.BoundedFlatRepresentative
 public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.PullbackIsos
+public import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
 public import SchemeTheory.Varieties.Curve.PullbackDegree
-public import SchemeTheory.Varieties.CurveTensorEulerUnit.Unconditional
+public import SchemeTheory.CohomologyOfSchemes.CurveTensorEulerUnit.IntegralDevissage
 public import SchemeTheory.Varieties.EulerCharIso.Basic
 
 /-!
@@ -80,19 +80,18 @@ theorem nonempty_dpull_unit_shift_iso (g : Y ⟶ X) (n : ℤ) :
       (SheafOfModules.unit X.ringCatSheaf))⟦n⟧) ≅ ((DerivedCategory.singleFunctor Y.Modules 0).obj
         (SheafOfModules.unit Y.ringCatSheaf))⟦n⟧) :=
   ⟨((derivedPullback g).commShiftIso n).app _ ≪≫ (shiftFunctor _ n).mapIso
-    (DCAG.Cohomology.FlatSingleDerivedPullback.derivedPullbackSingleIso g.toLRSHom.toShHom _
+    (DCAG.Cohomology.derivedPullbackSingleIso g.toLRSHom.toShHom _
       (isFlat_structureSheafModule X.toRingedSpace) ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
           (RingedSpaceModuleAdjunction.modulePullbackObjUnitIso g.toLRSHom.toShHom))⟩
 
 /-- If $K \otimes^{\mathbf{L}} L \cong K$ for an invertible sheaf $L$, then
 $\mathcal{H}^i(K) \otimes L \cong \mathcal{H}^i(K)$. -/
 theorem nonempty_homology_tensor_iso_of_dtenR_iso {K : DerivedCategory X.Modules} (L : X.Modules)
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (e : (dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj L)).obj K ≅ K) (i : ℤ) :
     Nonempty (tensorObjRingedSpace X ((DerivedCategory.homologyFunctor X.Modules i).obj K) L ≅
       (DerivedCategory.homologyFunctor X.Modules i).obj K) :=
-  ⟨(homologyTensorSingleFlatIso X K L (isFlat_of_isInvertible L
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).2 hL)) i).symm ≪≫
+  ⟨(homologyTensorSingleFlatIso X K L (isFlat_of_isInvertible L hL) i).symm ≪≫
     (DerivedCategory.homologyFunctor X.Modules i).mapIso e⟩
 
 /-- If $\mathcal{G} \otimes L \cong \mathcal{G}$ on $X$, then the pullbacks along
@@ -105,17 +104,16 @@ theorem nonempty_pullback_tensor_iso (g : Y ⟶ X) {G L : X.Modules}
 
 /-- $\mathbf{L}g^*L \cong g^*L$ for an invertible sheaf $L$ in degree zero. -/
 theorem nonempty_derivedPullback_single_iso_of_isInvertible (g : Y ⟶ X) (L : X.Modules)
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
     Nonempty ((dpull g).obj ((DerivedCategory.singleFunctor X.Modules 0).obj L) ≅
       (DerivedCategory.singleFunctor Y.Modules 0).obj ((Scheme.Modules.pullback g).obj L)) :=
-  ⟨DCAG.Cohomology.FlatSingleDerivedPullback.derivedPullbackSingleIso g.toLRSHom.toShHom L
-    (isFlat_of_isInvertible L
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).2 hL))⟩
+  ⟨DCAG.Cohomology.derivedPullbackSingleIso g.toLRSHom.toShHom L
+    (isFlat_of_isInvertible L hL)⟩
 
 /-- If the derived pullback of an invertible sheaf $L$ in degree zero is a sheaf $N$ in degree zero,
 then $N \cong g^*L$. -/
 theorem nonempty_iso_pullback_of_derivedPullback_iso (g : Y ⟶ X) (L : X.Modules)
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     {N : Y.Modules}
     (e : (dpull g).obj ((DerivedCategory.singleFunctor X.Modules 0).obj L) ≅
       (DerivedCategory.singleFunctor Y.Modules 0).obj N) :
@@ -153,14 +151,14 @@ whose stalk at the generic point is not zero.  If $\mathcal{G} \otimes L \cong \
 $\deg(L) = 0$. -/
 theorem invertibleCurveDegree_eq_zero_of_tensor_iso (k : Type u) [Field k]
     (f : X ⟶ Spec (.of k)) [IsCurve k f] [IsProper f] (L G : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] [G.IsCoherent]
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] [G.IsCoherent]
     (h : genericPoint X ∈ SheafOfModules.supp G) (e : tensorObjRingedSpace X G L ≅ G) :
     invertibleCurveDegree k f (IsCurve.topologicalKrullDim_eq_one (k := k) (f := f)).le L = 0 := by
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
     (DCAG.ModuleDescent.isInvertible_iff_isFiniteLocallyFreeOfRank_one X L).1 ‹_›
   let i := ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding _).app L).app G ≪≫ e
   obtain ⟨hc, hχ⟩ :=
-    exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add_of_isCurve k f L 1 G
+    exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add k f L 1 G
   have hi := @eulerCharacteristic_eq_of_iso k _ X f _ _ G hc _ i
   rw [hi, Nat.cast_one, one_mul, right_eq_add,
     ← invertibleCurveDegree_eq_curveDegree] at hχ

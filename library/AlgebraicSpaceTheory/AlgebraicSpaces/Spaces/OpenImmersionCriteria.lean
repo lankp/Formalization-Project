@@ -2,34 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/OpenImmersionCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
-public import Mathlib.CategoryTheory.Subfunctor.Image
 
 /-!
-# Subspaces of subspaces of an algebraic space
-
-A subspace of an algebraic space over `S` which is contained in a second subfunctor is a
-subspace of that second subfunctor, for each of the three immersion properties.
+# Open subspaces and monomorphisms
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenSubspace_of_le`,
-  `AlgebraicGeometry.Space.isClosedSubspace_of_le` and
-  `AlgebraicGeometry.Space.isLocallyClosedSubspace_of_le`: an open, closed or locally closed
-  subspace contained in a second subfunctor is one of that subfunctor.
-* `CategoryTheory.MorphismProperty.presheaf_of_comp_mono`: a morphism of presheaves whose
-  composite with a monomorphism is representable with `P` is itself representable with `P`.
-
-## Implementation notes
-
-For a subfunctor `F₁ ≤ F₂` of `F`, the subspace of `F₂` which `F₁` induces is the range of the
-canonical inclusion `F₁.toFunctor ⟶ F₂.toFunctor`. Neither `F₂` nor `F` needs to be an
-algebraic space.
+* `CategoryTheory.MorphismProperty.presheaf_of_comp_mono`: if the composite of `f` with a
+  monomorphism is representable with `P`, then so is `f`.
+* `AlgebraicGeometry.Space.isOpenSubspace_range_of_open`: the image of an open immersion is an open
+  subspace.
+* `AlgebraicGeometry.Space.isOpenSubspace_of_le`: an open subspace of `F` which is contained in a
+  subfunctor `F₂` of `F` is an open subspace of `F₂`.
 
 ## References
 
@@ -44,27 +34,17 @@ universe v u
 
 namespace CategoryTheory.MorphismProperty
 
-variable {C : Type u} [Category.{v} C] (P : MorphismProperty C) [P.RespectsIso]
+variable {C : Type u} [Category.{v} C] (P : MorphismProperty C)
     {A B D : Cᵒᵖ ⥤ Type v}
 
-/-- A morphism of presheaves which becomes representable with `P` after composition with a
-monomorphism is already representable with `P`. -/
+/-- If the composite of a morphism `f` of presheaves with a monomorphism is representable with `P`,
+then so is `f`. -/
 theorem presheaf_of_comp_mono {f : A ⟶ B} {m : B ⟶ D} [Mono m]
-    (hfm : P.presheaf (f ≫ m)) : P.presheaf f := by
-  apply relative.of_exists (F := yoneda) (P := P)
-  intro U t
-  obtain ⟨V, s, a, hOuter⟩ := hfm.rep (t ≫ m)
-  have hcomm : a ≫ f = yoneda.map s ≫ t := by
-    apply (cancel_mono m).1
-    simpa [Category.assoc] using hOuter.w
-  have hpb : IsPullback a (yoneda.map s) f t := by
-    refine IsPullback.of_isLimit' (CommSq.mk hcomm) ?_
-    refine PullbackCone.IsLimit.mk hcomm
-      (fun c => hOuter.lift c.fst c.snd
-        (by simpa [Category.assoc] using congrArg (fun k => k ≫ m) c.condition))
-      (fun c => by simp) (fun c => by simp)
-      (fun c k hk₁ hk₂ => hOuter.hom_ext (by simpa using hk₁) (by simpa using hk₂))
-  exact ⟨V, a, s, hpb, hfm.property (t ≫ m) a s hOuter⟩
+    (hfm : P.presheaf (f ≫ m)) : P.presheaf f :=
+  have h : IsPullback (𝟙 A) f (f ≫ m) m := .of_isLimit' ⟨by simp⟩
+    (PullbackCone.IsLimit.mk (by simp) (fun c ↦ c.fst) (by simp)
+      (fun c ↦ by simp [← cancel_mono m, c.condition]) (fun c k h _ ↦ by simpa using h))
+  (relative_isStableUnderBaseChange P).of_isPullback h hfm
 
 end CategoryTheory.MorphismProperty
 
@@ -76,49 +56,25 @@ namespace Space
 
 variable {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The range of the inclusion induced by a containment of subfunctors is an algebraic space
-over `S` as soon as the smaller subfunctor is. -/
-theorem isAlgebraicSpace_range_homOfLe {F₁ F₂ : Subfunctor F} (h : F₁ ≤ F₂)
-    (hF₁ : IsAlgebraicSpace B S hS F₁.toFunctor) :
-    IsAlgebraicSpace B S hS (Subfunctor.range (Subfunctor.homOfLe h)).toFunctor :=
-  have : Mono (Subfunctor.homOfLe h) := mono_of_mono_fac (Subfunctor.homOfLe_ι h)
-  hF₁.of_iso (asIso (Subfunctor.toRange (Subfunctor.homOfLe h)))
+/-- The image of a monomorphism from an algebraic space over `S` which is an open immersion is an
+open subspace. -/
+theorem isOpenSubspace_range_of_open {A G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : A ⟶ G) [Mono p]
+    (hA : IsAlgebraicSpace B S hS A) (hp : IsOpenImmersion B S hS p) :
+    IsOpenSubspace B S hS (Subfunctor.range p) :=
+  ⟨hA.of_iso (asIso (Subfunctor.toRange p)),
+    (MorphismProperty.cancel_left_of_respectsIso _ (asIso (Subfunctor.toRange p)).hom _).1
+      (by simpa using hp)⟩
 
-/-- If the inclusion of the smaller of two nested subfunctors is representable with a
-property `P` of scheme morphisms stable under base change, then so is the inclusion of the
-induced subfunctor of the larger one. -/
-theorem presheaf_ι_range_homOfLe (P : MorphismProperty Scheme.{u})
-    [P.IsStableUnderBaseChange] {F₁ F₂ : Subfunctor F} (h : F₁ ≤ F₂)
-    (hF₁ : (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf F₁.ι) :
-    (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf
-      (Subfunctor.range (Subfunctor.homOfLe h)).ι := by
-  have : P.RespectsIso := MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have : (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).RespectsIso :=
-    MorphismProperty.RespectsIso.inverseImage _ _
-  have : Mono (Subfunctor.homOfLe h) := mono_of_mono_fac (Subfunctor.homOfLe_ι h)
-  set Q := MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)
-  set e := asIso (Subfunctor.toRange (Subfunctor.homOfLe h))
-  have hhe : e.hom ≫ ((Subfunctor.range (Subfunctor.homOfLe h)).ι ≫ F₂.ι) = F₁.ι := by
-    rw [← Category.assoc, show e.hom ≫ (Subfunctor.range (Subfunctor.homOfLe h)).ι
-      = Subfunctor.homOfLe h from Subfunctor.toRange_ι _, Subfunctor.homOfLe_ι]
-  have hcomp : Q.presheaf ((Subfunctor.range (Subfunctor.homOfLe h)).ι ≫ F₂.ι) := by
-    rw [show (Subfunctor.range (Subfunctor.homOfLe h)).ι ≫ F₂.ι = e.inv ≫ F₁.ι from by
-      rw [← hhe, Iso.inv_hom_id_assoc]]
-    exact MorphismProperty.RespectsIso.precomp Q.presheaf e.inv F₁.ι hF₁
-  exact MorphismProperty.presheaf_of_comp_mono Q hcomp
-
-/-- An open subspace of an algebraic space over `S` which
-is contained in a second subfunctor is an open subspace of that subfunctor. -/
+/-- Let `F₁` be an open subspace of `F` which is contained in a subfunctor `F₂` of `F`. Then `F₁`
+is an open subspace of `F₂`. -/
 @[stacks 02YX "open subspaces"]
 theorem isOpenSubspace_of_le (F₁ F₂ : Subfunctor F) (hF₁ : IsOpenSubspace B S hS F₁)
     (h : F₁ ≤ F₂) :
     IsOpenSubspace B S hS (Subfunctor.range (Subfunctor.homOfLe h)) :=
-  ⟨isAlgebraicSpace_range_homOfLe B S hS h hF₁.1,
-    presheaf_ι_range_homOfLe B S hS
-      (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) h hF₁.2⟩
+  have : Mono (Subfunctor.homOfLe h) := mono_of_mono_fac (Subfunctor.homOfLe_ι h)
+  isOpenSubspace_range_of_open B S hS _ hF₁.1
+    (MorphismProperty.presheaf_of_comp_mono _ (m := F₂.ι) (by simpa using hF₁.2))
 
 end Space
 
 end AlgebraicGeometry
-
-end

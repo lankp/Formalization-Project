@@ -1,12 +1,12 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/QuasiCoherentDerivedTensorExact.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectSums
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorCoproducts
 
@@ -14,39 +14,27 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorCoprodu
 # Tensoring on the right in `D_QCoh(𝒪_X)` is exact and commutes with direct sums
 
 Let `X` be a scheme and `M` an object of `D_QCoh(𝒪_X)`. The functor `K ↦ K ⊗ᴸ_{𝒪_X} M` of
-`D_QCoh(𝒪_X)`, which is `tensorRight M` for the monoidal structure
-`DCAG.Duality.quasiCoherentDerivedMonoidal`, commutes with the shift, carries distinguished
-triangles to distinguished triangles, and commutes with direct sums indexed by the universe of
-`X`. The source uses all three facts without comment ("the functors `Lf^*` and `⊗ᴸ` preserve
-direct sums by construction", proof of [Stacks, Tag 08EU]; "compatible with distinguished
-triangles", Equation 48.8.0.1 of [Stacks, Tag 0A9S]).
+`D_QCoh(𝒪_X)` commutes with the shift, sends distinguished triangles to distinguished triangles,
+and commutes with direct sums indexed by the universe of `X`.
 
 ## Main results
 
 * `DCAG.Duality.commShift_quasiCoherentDerivedTensorFlipObj`,
-  `DCAG.Duality.isTriangulated_quasiCoherentDerivedTensorFlipObj` and
-  `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedTensorFlipObj` — the three facts.
+  `DCAG.Duality.isTriangulated_quasiCoherentDerivedTensorFlipObj`,
+  `DCAG.Duality.preservesColimitsOfShape_quasiCoherentDerivedTensorFlipObj`: the three facts.
 
-## Implementation notes
+## References
 
-The functor is the restriction of `K ↦ K ⊗ᴸ_{𝒪_X} M` on `D(𝒪_X)` to the full subcategory, and
-composing it with the inclusion gives the inclusion followed by the ambient functor, with
-identity components (`quasiCoherentDerivedTensorFlipObjCompιIso`). On `D(𝒪_X)` the commutation
-with the shift and the exactness are the fields `commShift₂` and `exact_left` of the derived
-tensor product of [Stacks, Tag 06YU], and the commutation with direct sums is
-`DCAG.SheafOfModules.DerivedMonoidal.preservesColimitsOfShape_derivedTensorLeft`, read in the
-first variable through the symmetry of [Stacks, Tag 0FPT]. All three pass to `D_QCoh` along the
-fully faithful inclusion, which commutes with the shift and with direct sums.
+* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
+* [Stacks Project, Tag 0A9S](https://stacks.math.columbia.edu/tag/0A9S)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
@@ -66,7 +54,7 @@ def quasiCoherentDerivedTensorFlipObjCompιIso :
       (DerivedCategoryB.derivedCategoryB (A := X.Modules)
           (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι ⋙
         (derivedTensor X).flip.obj M.obj :=
-  NatIso.ofComponents (fun _ => Iso.refl _) (fun {_ _} g =>
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun {_ _} g ↦
     (Category.comp_id _).trans ((quasiCoherentDerivedTensor_map_app_hom X g M).trans
       (Category.id_comp _).symm))
 
@@ -84,13 +72,13 @@ theorem isTriangulated_derivedTensorFlipObj (L : DerivedCategory X.Modules) :
     ((derivedTensor X).flip.obj L).IsTriangulated :=
   (DCAG.Cohomology.TorAmplitude.derTensor X.toRingedSpace).exact_left L
 
-/-- **Tensoring on the right in `D_QCoh(𝒪_X)` commutes with the shift.** -/
+/-- Tensoring on the right in `D_QCoh(𝒪_X)` commutes with the shift. -/
 instance commShift_quasiCoherentDerivedTensorFlipObj :
     ((quasiCoherentDerivedTensor X).flip.obj M).CommShift ℤ :=
   letI := commShiftDerivedTensorFlipObj X M.obj
   Functor.CommShift.ofComp (quasiCoherentDerivedTensorFlipObjCompιIso X M) ℤ
 
-/-- **Tensoring on the right in `D_QCoh(𝒪_X)` is an exact functor.** -/
+/-- Tensoring on the right in `D_QCoh(𝒪_X)` is an exact functor. -/
 instance isTriangulated_quasiCoherentDerivedTensorFlipObj :
     ((quasiCoherentDerivedTensor X).flip.obj M).IsTriangulated := by
   let := commShiftDerivedTensorFlipObj X M.obj
@@ -115,8 +103,8 @@ theorem preservesColimitsOfShape_derivedTensorFlipObj (L : DerivedCategory X.Mod
   have e' : tensorRight L ≅ (derivedTensor X).flip.obj L := ((flipFunctor _ _ _).mapIso e).app L
   exact preservesColimitsOfShape_of_natIso e'
 
-/-- **Tensoring on the right in `D_QCoh(𝒪_X)` commutes with direct sums** indexed by the universe
-of `X`. -/
+/-- Tensoring on the right in `D_QCoh(𝒪_X)` commutes with direct sums indexed by the universe of
+`X`. -/
 instance preservesColimitsOfShape_quasiCoherentDerivedTensorFlipObj (J : Type u) :
     PreservesColimitsOfShape (Discrete J) ((quasiCoherentDerivedTensor X).flip.obj M) := by
   have := DerivedPushforward.derivedQuasicoherent_isClosedUnderCoproducts X J
@@ -136,13 +124,13 @@ instance commShift_tensorRight_quasiCoherentDerivedMonoidal :
     (@MonoidalCategory.tensorRight _ _ (quasiCoherentDerivedMonoidal X) M).CommShift ℤ :=
   commShift_quasiCoherentDerivedTensorFlipObj X M
 
-/-- **`tensorRight M` in the monoidal category `D_QCoh(𝒪_X)` is exact.** -/
+/-- `tensorRight M` in the monoidal category `D_QCoh(𝒪_X)` is exact. -/
 instance isTriangulated_tensorRight_quasiCoherentDerivedMonoidal :
     (@MonoidalCategory.tensorRight _ _ (quasiCoherentDerivedMonoidal X) M).IsTriangulated :=
   isTriangulated_quasiCoherentDerivedTensorFlipObj X M
 
-/-- **`tensorRight M` in the monoidal category `D_QCoh(𝒪_X)` commutes with direct sums** indexed
-by the universe of `X`. -/
+/-- `tensorRight M` in the monoidal category `D_QCoh(𝒪_X)` commutes with direct sums indexed by the
+universe of `X`. -/
 instance preservesColimitsOfShape_tensorRight_quasiCoherentDerivedMonoidal (J : Type u) :
     PreservesColimitsOfShape (Discrete J)
       (@MonoidalCategory.tensorRight _ _ (quasiCoherentDerivedMonoidal X) M) :=

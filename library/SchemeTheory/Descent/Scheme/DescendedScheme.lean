@@ -2,120 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Scheme/DescendedScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.BigZariski
 public import Mathlib.CategoryTheory.Sites.Hypercover.Subcanonical
+public import SchemeTheory.Descent.DescentDatumSectionsPushout
 public import SchemeTheory.Descent.Germs.MorphismDescent
 public import SchemeTheory.Descent.GlueDataOverBase
+public import SchemeTheory.Descent.OpenSubsetSingleMorphism
 public import SchemeTheory.Descent.Scheme.CanonicalInvariantOpen
 public import SchemeTheory.Descent.Scheme.EffectiveCriterion
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Descent.Scheme.OpenSubDatum
 
 /-!
-# The scheme descending a descent datum
+# Schemes that descend a descent datum
 
-Let `f : X ⟶ S` be a morphism of schemes and let `(V, φ)` be a descent datum relative to
-`X/S`. A *descended scheme* for `(V, φ)` is a scheme `U` over `S` together with a morphism
-`p : V ⟶ U` which exhibits `V` as the fibre product `U ×_S X` and which equalises the two
-legs `φ` followed by the projection of `X ×_S V` to `V`, and the projection of `V ×_S X` to
-`V`. Effectivity of `(V, φ)` is exactly the existence of such a pair `(U, p)`: one direction
-is the criterion `AlgebraicGeometry.DescentData.isEffective_of_isPullback`, and the other
-comes from the projection of a canonical descent datum onto the scheme it descends.
-
-When `f` is surjective, flat and quasi-compact the morphism `p` is a base change of `f`,
-hence an effective epimorphism. Consequently the pair `(U, p)` is unique up to a unique
-isomorphism over `S`, an invariant open of `V` is the preimage of a unique open of `U`, and such
-an open carries a descended scheme of the restricted datum. Descended schemes of the
-restrictions of the datum to the members of an invariant open cover of `V` glue to a descended
-scheme of the datum.
+Let `f : X ⟶ S` be a morphism of schemes and `(V, φ)` a descent datum relative to `f`. A scheme `U`
+over `S` with a morphism `p : V ⟶ U` descends the datum if `V = U ×[S] X` through `p`, and `p` is
+invariant under `φ`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentDatum.Descended` is a scheme over `S` descending a descent datum,
-  together with its projection, the fibre-product square and the invariance of the
-  projection.
-* `AlgebraicGeometry.DescentDatum.Descended.ofIso` is the descended scheme read off an
-  isomorphism of the datum with a canonical descent datum: its scheme is the one the
-  canonical datum is built from, and its projection is the projection of that canonical
-  datum transported along the isomorphism.
-* `AlgebraicGeometry.DescentDatum.Descended.restrict` is the descended scheme of the
-  restriction of the datum to the preimage of an open of `U`: the open subscheme of `U` cut
-  out by that open, with the restricted projection.
-* `AlgebraicGeometry.DescentDatum.Descended.compare` and
-  `AlgebraicGeometry.DescentDatum.Descended.compareIso` are the comparison morphism and the
-  comparison isomorphism over `S` between two descended schemes of one datum.
-* `AlgebraicGeometry.DescentDatum.restrictOpenMono` is the inclusion of the restriction to a
-  smaller invariant open, as a morphism of descent data.
-* `AlgebraicGeometry.DescentDatum.Descended.shrinkOpens` is the open of the descended scheme
-  cut out by a smaller invariant open of `V`, and
-  `AlgebraicGeometry.DescentDatum.Descended.shrink` is the descended scheme of the restriction
-  of the datum to that smaller open: the open subscheme `shrinkOpens`, with the projection
-  `AlgebraicGeometry.DescentDatum.Descended.shrinkProj`.
-* `AlgebraicGeometry.DescentDatum.ChartFamily` is a family of charts: an invariant open
-  neighbourhood of every point of `V` together with a descended scheme for the restriction of
-  the datum to it. `AlgebraicGeometry.DescentDatum.ChartFamily.overlap` is the part of one
-  chart glued to another — the open cut out by the intersection of the two neighbourhoods —
-  `AlgebraicGeometry.DescentDatum.ChartFamily.interChart` and `interChart'` are the two
-  descended schemes of the restriction to that intersection, and
-  `AlgebraicGeometry.DescentDatum.ChartFamily.t` is the transition morphism between the two
-  overlaps, namely their comparison isomorphism.
-* `AlgebraicGeometry.DescentDatum.ChartFamily.t'` is the transition morphism on triple
-  overlaps, and `AlgebraicGeometry.DescentDatum.ChartFamily.glueData` is the glueing datum
-  over `S` the family assembles into.
-* `AlgebraicGeometry.DescentDatum.GluedChartFamily` is a family of charts glued over the base:
-  a glueing datum over `S`, an invariant open of `V` for each of its pieces covering `V`, and a
-  projection of each such open onto its piece exhibiting it as a fibre product.
-  `AlgebraicGeometry.DescentDatum.GluedChartFamily.glueProj` is the projection of `V` onto the
-  glued scheme and `AlgebraicGeometry.DescentDatum.GluedChartFamily.descended` is the descended
-  scheme it exhibits.
-* `AlgebraicGeometry.DescentDatum.ChartFamily.toGluedChartFamily` presents a family of charts
-  as a family glued over the base, along `ChartFamily.glueData`.
+* `AlgebraicGeometry.DescentDatum.Descended`: a scheme that descends a descent datum.
+* `AlgebraicGeometry.DescentDatum.Descended.compare`: the isomorphism between two such schemes.
+* `AlgebraicGeometry.DescentDatum.Descended.shrink`: the scheme that descends the restriction to a
+  smaller invariant open subset of `V`.
+* `AlgebraicGeometry.DescentDatum.ChartFamily`: an invariant open neighbourhood of every point of
+  `V` with a scheme that descends the restriction to it.
+* `AlgebraicGeometry.DescentDatum.GluedChartFamily`: an invariant open cover of `V` with such
+  schemes and their glueing data over `S`.
+* `AlgebraicGeometry.DescentDatum.GluedChartFamily.descended`: the glued scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentDatum.Descended.isEffective`: a datum with a descended scheme is
-  effective, `AlgebraicGeometry.DescentDatum.nonempty_descended_of_isEffective` is the
-  converse, and `AlgebraicGeometry.DescentDatum.isEffective_iff_nonempty_descended` combines
-  the two.
-* `AlgebraicGeometry.DescentDatum.Descended.isPullback_legs`: **`V ×_S X` is the self-fibre
-  product `V ×_U V`**, with the leg to the first copy of `V` given by `φ` followed by the
-  projection of `X ×_S V` to `V` and the leg to the second copy by the projection of
-  `V ×_S X` to `V`.
-* `AlgebraicGeometry.DescentDatum.Descended.existsUnique_opens_preimage_eq`: **an invariant
-  open of `V` is the preimage of exactly one open of `U`**, for `f` surjective, flat and
-  quasi-compact.
-* `AlgebraicGeometry.DescentDatum.Descended.comp_proj_invariant`: the projection precomposed
-  with the component of a morphism of descent data equalises the two legs of the source
-  datum.
-* `AlgebraicGeometry.DescentDatum.Descended.fst_comp_proj`: the projection of one descended
-  scheme equalises the two projections of the self-fibre product of any other.
-* `AlgebraicGeometry.DescentDatum.Descended.existsUnique_comp_eq`: **two descended schemes of
-  one datum are canonically isomorphic**: there is exactly one morphism of the descended
-  schemes compatible with the two projections. It lies over `S`
-  (`AlgebraicGeometry.DescentDatum.Descended.compare_comp_hom`) and is an isomorphism
-  (`AlgebraicGeometry.DescentDatum.Descended.isIso_compare`).
-* `AlgebraicGeometry.DescentDatum.Descended.proj_preimage_shrinkOpens` and
-  `AlgebraicGeometry.DescentDatum.Descended.eq_shrinkOpens`: the open cut out by a smaller
-  invariant open is the unique open pulling back to it, and
-  `AlgebraicGeometry.DescentDatum.Descended.shrinkProj_comp_ι` characterises the restricted
-  projection: followed by the inclusion of that open it is the inclusion of the smaller open
-  followed by the projection.
-* `AlgebraicGeometry.DescentDatum.GluedChartFamily.isPullback_proj_glueProj`: the `i`-th chart
-  of the glued scheme is cut out by the `i`-th member of the family.
-* `AlgebraicGeometry.DescentDatum.GluedChartFamily.isPullback_glueProj` and
-  `AlgebraicGeometry.DescentDatum.GluedChartFamily.glueProj_invariant`: the two conditions
-  making the glued scheme a descended scheme.
-* `AlgebraicGeometry.DescentDatum.isEffective_of_forall_exists_restrictOpen`: **effectivity of
-  a descent datum is local on the scheme it is carried by**.
+* `AlgebraicGeometry.DescentDatum.Descended.isPullback_legs`: `V ×[S] X = V ×[U] V`.
+* `AlgebraicGeometry.DescentDatum.Descended.existsUnique_opens_preimage_eq`: an invariant open
+  subset of `V` is the preimage of exactly one open subset of `U`.
+* `AlgebraicGeometry.DescentDatum.Descended.existsUnique_comp_eq`: the scheme `U` is unique up to
+  unique isomorphism.
+* `AlgebraicGeometry.DescentDatum.isEffective_of_forall_exists_restrictOpen`: a descent datum is
+  effective if every point of `V` has an invariant open neighbourhood on which it is.
 
 ## References
 
 * [Stacks Project, Tag 023Z](https://stacks.math.columbia.edu/tag/023Z)
-* [Stacks Project, Tag 03N0](https://stacks.math.columbia.edu/tag/03N0)
-* [Stacks Project, Tag 040L](https://stacks.math.columbia.edu/tag/040L)
 * [Stacks Project, Tag 0AP4](https://stacks.math.columbia.edu/tag/0AP4)
 -/
 
@@ -129,8 +61,7 @@ namespace AlgebraicGeometry
 
 open CategoryTheory Limits
 
-/-- **Two opens of a scheme with the same preimage in every member of an open cover are
-equal.** -/
+/-- Two open subsets of a scheme are equal if they are equal in every member of an open cover. -/
 lemma Scheme.opens_eq_of_isOpenCover {Y : Scheme.{u}} {ι : Type*} {U : ι → Y.Opens}
     (hU : TopologicalSpace.IsOpenCover U) {A B : Y.Opens}
     (h : ∀ i, (U i).ι ⁻¹ᵁ A = (U i).ι ⁻¹ᵁ B) : A = B := by
@@ -151,27 +82,26 @@ section NestedOpens
 
 variable (D : DescentDatum f)
 
-/-- The inclusion of a smaller open into a larger one, as a morphism of the schemes over `X`
-underlying the two restricted data. -/
+/-- The inclusion of an open subset of `V` in a larger one, as a morphism over `X`. -/
 abbrev restrictOpenLE {Z W : D.over.left.Opens} (hle : Z ≤ W) :
     D.restrictOpenObj Z ⟶ D.restrictOpenObj W :=
   Over.homMk (D.over.left.homOfLE hle)
     (by change D.over.left.homOfLE hle ≫ W.ι ≫ D.over.hom = Z.ι ≫ D.over.hom
         rw [← Category.assoc, Scheme.homOfLE_ι])
 
-/-- The inclusion of nested opens factors the larger inclusion into `V`. -/
+/-- The inclusion of `Z` in `W` followed by that of `W` in `V` is the inclusion of `Z` in `V`. -/
 lemma restrictOpenLE_comp_restrictOpenι {Z W : D.over.left.Opens} (hle : Z ≤ W) :
     D.restrictOpenLE hle ≫ D.restrictOpenι W = D.restrictOpenι Z :=
   Over.OverMorphism.ext (D.over.left.homOfLE_ι hle)
 
-/-- The same factorisation, base changed along `f`. -/
+/-- The statement `restrictOpenLE_comp_restrictOpenι` for the schemes over `S`. -/
 lemma restrictOpenLEMap_comp_restrictOpenιMap {Z W : D.over.left.Opens} (hle : Z ≤ W) :
     (Over.map f).map (D.restrictOpenLE hle) ≫ D.restrictOpenιMap W = D.restrictOpenιMap Z := by
   rw [restrictOpenιMap, restrictOpenιMap, ← Functor.map_comp,
     D.restrictOpenLE_comp_restrictOpenι hle]
 
-/-- **The inclusion of the restriction to a smaller invariant open**, as a morphism of descent
-data, whose component is the inclusion of open subschemes. -/
+/-- The inclusion of an invariant open subset of `V` in a larger one, as a morphism of the
+restricted descent data. -/
 def restrictOpenMono {Z W : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     (hW : D.IsTransitionInvariant W) (hle : Z ≤ W) :
     D.restrictOpen Z hZ ⟶ D.restrictOpen W hW where
@@ -185,18 +115,16 @@ def restrictOpenMono {Z W : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
 
 end NestedOpens
 
-/-- **A scheme over `S` descending a descent datum.** For a descent datum `(V, φ)` relative to
-`f : X ⟶ S`, a scheme `base` over `S` together with a morphism `proj : V ⟶ base` which
-exhibits `V` as `base ×_S X` and which equalises the two legs of the gluing isomorphism. -/
+/-- A scheme `base` over `S` that descends the descent datum `(V, φ)`: a morphism `proj : V ⟶ base`
+with `V = base ×[S] X` that is invariant under `φ`. -/
 structure Descended (D : DescentDatum f) where
   /-- The scheme over `S` that the datum descends to. -/
   base : Over S
-  /-- The projection of the datum's scheme onto the descended scheme. -/
+  /-- The morphism from the scheme of the datum. -/
   proj : D.over.left ⟶ base.left
-  /-- The projection and the structure morphism exhibit `V` as `base ×_S X`. -/
+  /-- The scheme of the datum is the fibre product `base ×[S] X`. -/
   isPullback : IsPullback D.over.hom proj f base.hom
-  /-- The projection equalises the gluing isomorphism followed by the projection of
-  `X ×_S V` to `V` and the projection of `V ×_S X` to `V`. -/
+  /-- The morphism is invariant under the gluing isomorphism. -/
   proj_invariant : D.transitionPullbackIso.hom ≫ pullback.snd f (D.over.hom ≫ f) ≫ proj =
     pullback.fst (D.over.hom ≫ f) f ≫ proj
 
@@ -204,29 +132,26 @@ namespace Descended
 
 variable {D D' : DescentDatum f}
 
-/-- **A descent datum carrying a descended scheme is effective.** -/
+/-- A descent datum that a scheme descends is effective. -/
 theorem isEffective (Q : D.Descended) : D.IsEffective :=
   DescentData.isEffective_of_isPullback Q.base Q.proj Q.isPullback.flip Q.proj_invariant
 
-/-- The projection of a descended scheme is surjective, being a base change of `f`. -/
+/-- The projection of a descended scheme is surjective. -/
 instance (Q : D.Descended) [Surjective f] : Surjective Q.proj :=
   MorphismProperty.of_isPullback Q.isPullback inferInstance
 
-/-- The projection of a descended scheme is flat, being a base change of `f`. -/
+/-- The projection of a descended scheme is flat. -/
 instance (Q : D.Descended) [Flat f] : Flat Q.proj :=
   MorphismProperty.of_isPullback Q.isPullback inferInstance
 
-/-- The projection of a descended scheme is quasi-compact, being a base change of `f`. -/
+/-- The projection of a descended scheme is quasi-compact. -/
 instance (Q : D.Descended) [QuasiCompact f] : QuasiCompact Q.proj :=
   MorphismProperty.of_isPullback Q.isPullback inferInstance
 
 variable (Q : D.Descended)
 
 include Q in
-/-- **`V ×_S X` is the self-fibre product `V ×_U V`,** for `U` a scheme descending the datum
-`(V, φ)`. The leg to the first copy of `V` is the gluing isomorphism followed by the
-projection of `X ×_S V` to `V`; the leg to the second copy is the projection of `V ×_S X` to
-`V`. -/
+/-- If `U` descends the descent datum `(V, φ)`, then `V ×[S] X` is the fibre product `V ×[U] V`. -/
 theorem isPullback_legs :
     IsPullback (D.transitionPullbackIso.hom ≫ pullback.snd f (D.over.hom ≫ f))
       (pullback.fst (D.over.hom ≫ f) f) Q.proj Q.proj := by
@@ -248,9 +173,8 @@ theorem isPullback_legs :
   exact hmain
 
 include Q in
-/-- **An invariant open of `V` descends to the base.** For `f` surjective, flat and
-quasi-compact, an open of `V` invariant under the gluing isomorphism is the preimage of
-exactly one open of the descended scheme. -/
+/-- Let `f` be surjective, flat and quasi-compact. An invariant open subset of `V` is the preimage
+of exactly one open subset of the descended scheme. -/
 theorem existsUnique_opens_preimage_eq [Surjective f] [Flat f] [QuasiCompact f]
     (W : D.over.left.Opens) (hW : D.IsTransitionInvariant W) :
     ∃! W₀ : Q.base.left.Opens, Q.proj ⁻¹ᵁ W₀ = W := by
@@ -264,8 +188,8 @@ theorem existsUnique_opens_preimage_eq [Surjective f] [Flat f] [QuasiCompact f]
   rw [hpb.isoPullback_hom_fst, hpb.isoPullback_hom_snd]
   exact DescentData.preimage_transition_snd_eq_preimage_fst D W hW
 
-/-- The projection of a descended scheme, precomposed with the component of a morphism of
-descent data, equalises the two legs of the gluing isomorphism of the source datum. -/
+/-- The composite of a morphism of descent data with `proj` is invariant under the gluing
+isomorphism of the source. -/
 theorem comp_proj_invariant (g : D' ⟶ D) (R : D.Descended) :
     D'.transitionPullbackIso.hom ≫ pullback.snd f (D'.over.hom ≫ f) ≫
         ((g.hom ()).left ≫ R.proj) =
@@ -276,10 +200,7 @@ theorem comp_proj_invariant (g : D' ⟶ D) (R : D.Descended) :
 
 /-! ### The descended scheme of a canonical datum, and effectivity unbundled -/
 
-/-- **The descended scheme read off an isomorphism with a canonical descent datum.** Its
-scheme over `S` is the one the canonical datum is built from, and its projection is the
-projection of that canonical datum precomposed with the component of the inverse
-isomorphism. -/
+/-- If a descent datum is isomorphic to the canonical descent datum of `U`, then `U` descends it. -/
 def ofIso {U : Over S} (e : (DescentData.canonicalFunctor f).obj U ≅ D) : D.Descended where
   base := U
   proj := (e.inv.hom ()).left ≫ DescentData.canonicalProj f U
@@ -303,8 +224,8 @@ def ofIso {U : Over S} (e : (DescentData.canonicalFunctor f).obj U ≅ D) : D.De
 
 /-! ### Two descended schemes of one datum are canonically isomorphic -/
 
-/-- The projection of a descended scheme equalises the two projections of the self-fibre
-product of any other descended scheme of the same datum. -/
+/-- The morphism `Q'.proj` has the same composites with the two projections of the fibre product of
+`Q.proj` with itself. -/
 theorem fst_comp_proj (Q' : D.Descended) :
     pullback.fst Q.proj Q.proj ≫ Q'.proj = pullback.snd Q.proj Q.proj ≫ Q'.proj := by
   have hiso := Q.isPullback_legs
@@ -315,43 +236,42 @@ theorem fst_comp_proj (Q' : D.Descended) :
 variable [Surjective f] [Flat f] [QuasiCompact f]
 
 include Q in
-/-- **Two descended schemes of one descent datum are canonically isomorphic.** There is
-exactly one morphism of the descended schemes compatible with the two projections. -/
+/-- Let `f` be surjective, flat and quasi-compact. There is exactly one morphism between two schemes
+that descend the same datum compatible with the morphisms from `V`. -/
 theorem existsUnique_comp_eq (Q' : D.Descended) :
     ∃! e : Q.base.left ⟶ Q'.base.left, Q.proj ≫ e = Q'.proj := by
   obtain ⟨ψ, hψ⟩ := exists_desc_of_surjective_flat_quasiCompact' Q.proj Q'.proj
     (Q.fst_comp_proj Q')
   exact ⟨ψ, hψ, fun ψ' hψ' ↦ eq_of_comp_eq_of_surjective_of_flat Q.proj (hψ'.trans hψ.symm)⟩
 
-/-- The comparison morphism between two descended schemes of one descent datum. -/
+/-- The morphism between two schemes that descend the same datum. -/
 def compare (Q' : D.Descended) : Q.base.left ⟶ Q'.base.left :=
   (Q.existsUnique_comp_eq Q').choose
 
-/-- The comparison morphism is compatible with the two projections. -/
+/-- The morphism `compare` is compatible with the morphisms from `V`. -/
 @[reassoc (attr := simp)]
 lemma proj_comp_compare (Q' : D.Descended) : Q.proj ≫ Q.compare Q' = Q'.proj :=
   (Q.existsUnique_comp_eq Q').choose_spec.1
 
 include Q in
-/-- The comparison morphism is the only morphism compatible with the two projections. -/
+/-- A morphism compatible with the morphisms from `V` is `compare`. -/
 lemma eq_compare (Q' : D.Descended) {e : Q.base.left ⟶ Q'.base.left}
     (he : Q.proj ≫ e = Q'.proj) : e = Q.compare Q' :=
   (Q.existsUnique_comp_eq Q').choose_spec.2 e he
 
-/-- The comparison morphism of a descended scheme with itself is the identity. -/
+/-- The morphism `compare` of a scheme with itself is the identity. -/
 @[simp]
 lemma compare_self : Q.compare Q = 𝟙 _ :=
   (Q.eq_compare Q (Category.comp_id _)).symm
 
-/-- The comparison morphisms compose. -/
+/-- The morphisms `compare` are compatible with composition. -/
 @[reassoc (attr := simp)]
 lemma compare_comp_compare (Q' Q'' : D.Descended) :
     Q.compare Q' ≫ Q'.compare Q'' = Q.compare Q'' :=
   Q.eq_compare Q'' (e := Q.compare Q' ≫ Q'.compare Q'')
     (by rw [← Category.assoc, proj_comp_compare, proj_comp_compare])
 
-/-- The comparison morphism is an isomorphism, with inverse the comparison morphism in the
-other direction. -/
+/-- The morphism `compare` is an isomorphism. -/
 instance isIso_compare (Q' : D.Descended) : IsIso (Q.compare Q') :=
   ⟨Q'.compare Q, by rw [compare_comp_compare, compare_self],
     by rw [compare_comp_compare, compare_self]⟩
@@ -364,66 +284,65 @@ variable {D : DescentDatum f} {W : D.over.left.Opens} {hW : D.IsTransitionInvari
   (Q : (D.restrictOpen W hW).Descended)
 
 omit [Surjective f] [Flat f] [QuasiCompact f] in
-/-- An invariant open of `V` cuts out an invariant open of the scheme of the restriction of
-the datum to a larger invariant open. -/
+/-- The intersection of an invariant open subset with `W` is invariant for the restriction of the
+datum to `W`. -/
 theorem isTransitionInvariant_ι_preimage {Z : D.over.left.Opens}
     (hZ : D.IsTransitionInvariant Z) :
     (D.restrictOpen W hW).IsTransitionInvariant (W.ι ⁻¹ᵁ Z) :=
   DescentDatum.isTransitionInvariant_preimage (D.restrictOpenHom W hW) hZ
 
-/-- The open of the descended scheme cut out by a smaller invariant open of `V`. -/
+/-- The open subset of the descended scheme whose preimage is the given invariant open subset of
+`V`. -/
 @[implicit_reducible]
 def shrinkOpens {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) : Q.base.left.Opens :=
   (Q.existsUnique_opens_preimage_eq (W.ι ⁻¹ᵁ Z) (isTransitionInvariant_ι_preimage hZ)).choose
 
-/-- The open cut out by a smaller invariant open pulls back to it. -/
+/-- The preimage of `shrinkOpens` is the given open subset. -/
 @[simp]
 lemma proj_preimage_shrinkOpens {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) :
     Q.proj ⁻¹ᵁ Q.shrinkOpens hZ = W.ι ⁻¹ᵁ Z :=
   (Q.existsUnique_opens_preimage_eq (W.ι ⁻¹ᵁ Z)
     (isTransitionInvariant_ι_preimage hZ)).choose_spec.1
 
-/-- The open cut out by a smaller invariant open is the only one pulling back to it. -/
+/-- An open subset with the preimage of `shrinkOpens` is `shrinkOpens`. -/
 lemma eq_shrinkOpens {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     {O : Q.base.left.Opens} (hO : Q.proj ⁻¹ᵁ O = W.ι ⁻¹ᵁ Z) : O = Q.shrinkOpens hZ :=
   (Q.existsUnique_opens_preimage_eq (W.ι ⁻¹ᵁ Z)
     (isTransitionInvariant_ι_preimage hZ)).choose_spec.2 O hO
 
-/-- The open cut out depends only on the smaller invariant open. -/
+/-- The open subset `shrinkOpens` depends only on the given open subset. -/
 lemma shrinkOpens_congr {Z Z' : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     (hZ' : D.IsTransitionInvariant Z') (h : Z = Z') :
     Q.shrinkOpens hZ = Q.shrinkOpens hZ' := by
   subst h; rfl
 
-/-- A smaller invariant open of `V`, identified with the part of the datum's scheme cut out by
-the open it descends to. -/
+/-- The given open subset `Z` as the preimage of `shrinkOpens`. -/
 def shrinkIso {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤ W) :
     Z.toScheme ≅ (Q.proj ⁻¹ᵁ Q.shrinkOpens hZ).toScheme :=
   IsOpenImmersion.isoOfRangeEq (D.over.left.homOfLE hle) (Q.proj ⁻¹ᵁ Q.shrinkOpens hZ).ι
     (by simp only [← Scheme.Hom.coe_opensRange, Scheme.Opens.opensRange_ι,
       Scheme.opensRange_homOfLE, Q.proj_preimage_shrinkOpens])
 
-/-- That identification is the inclusion of the smaller open. -/
+/-- The isomorphism `shrinkIso` followed by the inclusion is the inclusion of `Z` in `W`. -/
 lemma shrinkIso_hom_ι {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤ W) :
     (Q.shrinkIso hZ hle).hom ≫ (Q.proj ⁻¹ᵁ Q.shrinkOpens hZ).ι =
       D.over.left.homOfLE hle :=
   IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
 
-/-- The projection of the descended scheme of the restriction to a smaller invariant open. -/
+/-- The morphism from `Z` to `shrinkOpens`. -/
 @[implicit_reducible]
 def shrinkProj {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤ W) :
     Z.toScheme ⟶ (Q.shrinkOpens hZ).toScheme :=
   (Q.shrinkIso hZ hle).hom ≫ (Q.proj ∣_ Q.shrinkOpens hZ)
 
-/-- **The characterisation of the restricted projection**: followed by the inclusion of the
-descended open it is the inclusion of the smaller open followed by the projection. -/
+/-- The morphism `shrinkProj` followed by the inclusion is the restriction of `proj`. -/
 @[reassoc]
 lemma shrinkProj_comp_ι {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     (hle : Z ≤ W) :
     Q.shrinkProj hZ hle ≫ (Q.shrinkOpens hZ).ι = D.over.left.homOfLE hle ≫ Q.proj := by
   rw [shrinkProj, Category.assoc, morphismRestrict_ι, ← Category.assoc, Q.shrinkIso_hom_ι]
 
-/-- **The descended scheme of the restriction to a smaller invariant open.** -/
+/-- The open subscheme `shrinkOpens` descends the restriction of the datum to `Z`. -/
 @[implicit_reducible]
 def shrink {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤ W) :
     (D.restrictOpen Z hZ).Descended where
@@ -449,27 +368,27 @@ def shrink {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤
       Q.shrinkProj_comp_ι]
     exact comp_proj_invariant (D.restrictOpenMono hZ hW hle) Q
 
-/-- The projection of the restricted descended scheme. -/
+/-- The morphism from `Z` to the scheme `shrink`. -/
 @[simp]
 lemma shrink_proj {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤ W) :
     (Q.shrink hZ hle).proj = Q.shrinkProj hZ hle := rfl
 
-/-- The scheme of the restricted descended scheme. -/
+/-- The scheme `shrink` over `S`. -/
 @[simp]
 lemma shrink_base {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z) (hle : Z ≤ W) :
     (Q.shrink hZ hle).base = Over.mk ((Q.shrinkOpens hZ).ι ≫ Q.base.hom) := rfl
 
-/-- The restricted projection is surjective, being the projection of a descended scheme. -/
+/-- The morphism `shrinkProj` is surjective. -/
 instance surjective_shrinkProj {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     (hle : Z ≤ W) : Surjective (Q.shrinkProj hZ hle) :=
   inferInstanceAs (Surjective (Q.shrink hZ hle).proj)
 
-/-- The restricted projection is flat, being the projection of a descended scheme. -/
+/-- The morphism `shrinkProj` is flat. -/
 instance flat_shrinkProj {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     (hle : Z ≤ W) : Flat (Q.shrinkProj hZ hle) :=
   inferInstanceAs (Flat (Q.shrink hZ hle).proj)
 
-/-- The restricted projection is an epimorphism, being surjective and flat. -/
+/-- The morphism `shrinkProj` is an epimorphism. -/
 instance epi_shrinkProj {Z : D.over.left.Opens} (hZ : D.IsTransitionInvariant Z)
     (hle : Z ≤ W) : Epi (Q.shrinkProj hZ hle) :=
   Flat.epi_of_flat_of_surjective _
@@ -478,46 +397,39 @@ end Shrink
 
 end Descended
 
-/-- **An effective descent datum has a descended scheme.** This is the converse of
-`AlgebraicGeometry.DescentDatum.Descended.isEffective`. -/
+/-- An effective descent datum is descended by a scheme. -/
 theorem nonempty_descended_of_isEffective {D : DescentDatum f} (hD : D.IsEffective) :
     Nonempty D.Descended :=
   ⟨Descended.ofIso hD.getIso⟩
 
 /-! ### Families of charts glued over the base -/
 
-/-- **A family of charts glued over the base.** A glueing datum over `S`, an open cover of `V`
-indexed by its pieces with each member invariant, and a projection of each member onto the
-corresponding piece exhibiting that member as the fibre product of the piece with `X` over `S`,
-equalising the two legs of the gluing isomorphism and agreeing with the other projections
-inside the glued scheme. -/
+/-- A glueing datum over `S`, an invariant open cover of `V` with the same index set, and a morphism
+from every member to the scheme with the same index that descends the restriction of the datum,
+compatibly with the glueing. -/
 structure GluedChartFamily (D : DescentDatum f) where
-  /-- The glueing datum over the base: a scheme over `S` for each index, with overlaps and
-  transition isomorphisms satisfying the cocycle condition. -/
+  /-- The glueing datum over `S`. -/
   glue : Scheme.GlueDataOverBase S
-  /-- The member of the cover of `V` attached to the `i`-th piece. -/
+  /-- The members of the cover of `V`. -/
   opens : glue.J → D.over.left.Opens
-  /-- The members of the family cover `V`. -/
+  /-- They cover `V`. -/
   isOpenCover : TopologicalSpace.IsOpenCover opens
-  /-- Each member of the family is invariant under the gluing isomorphism. -/
+  /-- They are invariant. -/
   invariant : ∀ i, D.IsTransitionInvariant (opens i)
-  /-- The projection of the `i`-th member of the family onto the `i`-th piece. -/
+  /-- The morphism from the `i`-th member of the cover to the `i`-th scheme. -/
   proj : ∀ i, (opens i).toScheme ⟶ glue.obj i
-  /-- The `i`-th projection exhibits the `i`-th member of the family as the fibre product of
-  the `i`-th piece with `X` over `S`. -/
+  /-- The `i`-th member is the base change of the `i`-th scheme to `X`. -/
   isPullback : ∀ i, IsPullback ((opens i).ι ≫ D.over.hom) (proj i) f (glue.proj i)
-  /-- The `i`-th projection equalises the gluing isomorphism of the restricted datum followed
-  by the projection of `X ×_S Vᵢ` to `Vᵢ` and the projection of `Vᵢ ×_S X` to `Vᵢ`. -/
+  /-- The `i`-th morphism is invariant under the gluing isomorphism. -/
   proj_invariant : ∀ i, (D.restrictOpen (opens i) (invariant i)).transitionPullbackIso.hom ≫
       pullback.snd f ((D.restrictOpen (opens i) (invariant i)).over.hom ≫ f) ≫ proj i =
     pullback.fst ((D.restrictOpen (opens i) (invariant i)).over.hom ≫ f) f ≫ proj i
-  /-- The projections agree on the intersection of two members of the family after passing to
-  the glued scheme. -/
+  /-- The morphisms to the glued scheme agree on intersections. -/
   proj_comp_ι : ∀ i j, D.over.left.homOfLE (inf_le_left : opens i ⊓ opens j ≤ opens i) ≫
       proj i ≫ glue.ι i =
     D.over.left.homOfLE (inf_le_right : opens i ⊓ opens j ≤ opens j) ≫ proj j ≫ glue.ι j
-  /-- The `i`-th projection pulls the part of the `i`-th piece glued to the `j`-th back to the
-  part of the `i`-th member of the family lying in the `j`-th. -/
+  /-- The preimage of the overlap of the `i`-th and the `j`-th scheme is the intersection of the
+  members. -/
   proj_preimage_overlap : ∀ i j, proj i ⁻¹ᵁ glue.overlap i j = (opens i).ι ⁻¹ᵁ opens j
 
 namespace GluedChartFamily
@@ -529,8 +441,7 @@ variable {D : DescentDatum f} (C : D.GluedChartFamily)
 def cover : D.over.left.OpenCover :=
   D.over.left.openCoverOfIsOpenCover C.opens C.isOpenCover
 
-/-- The two descriptions of the projection onto the glued scheme agree on the fibre product of
-two members of the family. -/
+/-- The morphisms to the glued scheme agree on the fibre product of two members. -/
 lemma pullbackFst_comp_proj_comp_ι (i j : C.glue.J) :
     pullback.fst (C.opens i).ι (C.opens j).ι ≫ C.proj i ≫ C.glue.ι i =
       pullback.snd (C.opens i).ι (C.opens j).ι ≫ C.proj j ≫ C.glue.ι j := by
@@ -538,20 +449,18 @@ lemma pullbackFst_comp_proj_comp_ι (i j : C.glue.J) :
     ← (isPullback_opens_inf (C.opens i) (C.opens j)).isoPullback_inv_snd, Category.assoc,
     Category.assoc, C.proj_comp_ι i j]
 
-/-- **The projection of `V` onto the glued scheme.** On the `i`-th member of the family it is
-the `i`-th projection followed by the `i`-th chart of the glued scheme. -/
+/-- The morphism from `V` to the glued scheme. -/
 @[implicit_reducible]
 def glueProj : D.over.left ⟶ C.glue.glued :=
   C.cover.glueMorphisms (fun i ↦ C.proj i ≫ C.glue.ι i) C.pullbackFst_comp_proj_comp_ι
 
-/-- **The projection onto the glued scheme, restricted to a member of the family.** -/
+/-- The morphism `glueProj` on a member of the cover. -/
 @[reassoc]
 lemma ι_comp_glueProj (i : C.glue.J) :
     (C.opens i).ι ≫ C.glueProj = C.proj i ≫ C.glue.ι i :=
   Scheme.Cover.ι_glueMorphisms C.cover _ _ i
 
-/-- **The `i`-th member of the family is the part of `V` lying in the `i`-th chart of the glued
-scheme.** -/
+/-- The preimage of the `i`-th scheme under `glueProj` is the `i`-th member of the cover. -/
 lemma glueProj_preimage_opensRange (i : C.glue.J) :
     C.glueProj ⁻¹ᵁ (C.glue.ι i).opensRange = C.opens i := by
   refine Scheme.opens_eq_of_isOpenCover C.isOpenCover fun j ↦ ?_
@@ -562,16 +471,14 @@ lemma glueProj_preimage_opensRange (i : C.glue.J) :
     _ = C.proj j ⁻¹ᵁ C.glue.overlap j i := by rw [C.glue.preimage_opensRange_ι j i]
     _ = (C.opens j).ι ⁻¹ᵁ C.opens i := C.proj_preimage_overlap j i
 
-/-- The `i`-th member of the family, identified with the part of `V` lying in the `i`-th chart
-of the glued scheme. -/
+/-- The `i`-th member of the cover as the preimage of the `i`-th scheme. -/
 @[implicit_reducible]
 def gluedPreimageIso (i : C.glue.J) :
     (C.opens i).toScheme ≅ (C.glueProj ⁻¹ᵁ (C.glue.ι i).opensRange).toScheme :=
   D.over.left.isoOfEq (C.glueProj_preimage_opensRange i).symm
 
-/-- **The `i`-th chart of the glued scheme is cut out by the `i`-th member of the family**: the
-`i`-th projection and the inclusion of that member exhibit it as the fibre product of the
-`i`-th piece with `V` over the glued scheme. -/
+/-- The `i`-th member of the cover is the fibre product of the `i`-th scheme and `V` over the glued
+scheme. -/
 lemma isPullback_proj_glueProj (i : C.glue.J) :
     IsPullback (C.proj i) (C.opens i).ι (C.glue.ι i) C.glueProj := by
   refine (isPullback_morphismRestrict C.glueProj (C.glue.ι i).opensRange).of_iso'
@@ -586,7 +493,7 @@ lemma isPullback_proj_glueProj (i : C.glue.J) :
   · rw [Iso.refl_hom, Category.comp_id]
     exact Scheme.Hom.isoOpensRange_hom_ι _
 
-/-- The open cover of the glued scheme by its charts. -/
+/-- The open cover of the glued scheme. -/
 @[implicit_reducible]
 def gluedCover : C.glue.glued.OpenCover where
   I₀ := C.glue.J
@@ -594,11 +501,9 @@ def gluedCover : C.glue.glued.OpenCover where
   f i := C.glue.ι i
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
-    exact ⟨fun y ↦ C.glue.ι_jointly_surjective y, fun i ↦ C.glue.isOpenImmersion_ι i⟩
+    exact ⟨fun y ↦ C.glue.ι_jointly_surjective y, fun _ ↦ inferInstance⟩
 
-/-- **The glued scheme descends the datum**: the projection onto the glued scheme and the
-structure morphism of `V` over `X` exhibit `V` as the fibre product of the glued scheme with
-`X` over `S`. -/
+/-- The scheme `V` is the base change of the glued scheme to `X`. -/
 lemma isPullback_glueProj : IsPullback C.glueProj D.over.hom C.glue.toBase f := by
   refine Precoverage.ZeroHypercover.isPullback_of_forall_isPullback C.glueProj D.over.hom
     C.glue.toBase f C.gluedCover fun i ↦ ?_
@@ -613,8 +518,7 @@ lemma isPullback_glueProj : IsPullback C.glueProj D.over.hom C.glue.toBase f := 
   · rw [Iso.refl_hom, Category.comp_id, Iso.refl_hom, Category.id_comp]
     exact (C.glue.ι_toBase i).symm
 
-/-- The part of `V ×_S X` lying over the `i`-th member of the family, mapped to the fibre
-product of that member with `X` over `S`. -/
+/-- The part of `V ×[S] X` over the `i`-th member `W` of the cover, mapped to `W ×[S] X`. -/
 @[implicit_reducible]
 def sourcePart (i : C.glue.J) :
     (pullback.fst (D.over.hom ≫ f) f ⁻¹ᵁ C.opens i).toScheme ⟶
@@ -629,8 +533,8 @@ def sourcePart (i : C.glue.J) :
       rw [Category.assoc, ← Category.assoc ((pullback.fst (D.over.hom ≫ f) f) ∣_ C.opens i),
         morphismRestrict_ι, Category.assoc, Category.assoc, pullback.condition])
 
-/-- The part of `V ×_S X` lying over the `i`-th member of the family factors through the base
-change of the inclusion of that member. -/
+/-- The morphism `sourcePart` followed by the inclusion of `W ×[S] X` in `V ×[S] X` is the inclusion
+of the part. -/
 lemma sourcePart_comp_homSourceMap (i : C.glue.J) :
     C.sourcePart i ≫
         DescentDatum.homSourceMap (D.restrictOpenHom (C.opens i) (C.invariant i)) =
@@ -641,7 +545,7 @@ lemma sourcePart_comp_homSourceMap (i : C.glue.J) :
       morphismRestrict_ι]
   · rw [Category.assoc, pullback.lift_snd, Category.comp_id, sourcePart, pullback.lift_snd]
 
-/-- The cover of `V ×_S X` by the parts lying over the members of the family. -/
+/-- The open cover of `V ×[S] X` by the parts over the members of the cover. -/
 @[implicit_reducible]
 def sourceCover : (pullback (D.over.hom ≫ f) f).OpenCover :=
   (pullback (D.over.hom ≫ f) f).openCoverOfIsOpenCover
@@ -649,9 +553,8 @@ def sourceCover : (pullback (D.over.hom ≫ f) f).OpenCover :=
     (TopologicalSpace.IsOpenCover.mk (by
       rw [← Scheme.Hom.preimage_iSup, C.isOpenCover.iSup_eq_top, Scheme.Hom.preimage_top]))
 
-/-- **The invariance of the glued projection, checked over the `i`-th member of the family**:
-the two legs of the gluing isomorphism followed by the projection onto the glued scheme agree
-after precomposing with the base change of the inclusion of that member. -/
+/-- The morphism `glueProj` is invariant under the gluing isomorphism on every member of the
+cover. -/
 lemma homSourceMap_comp_glueProj_invariant (i : C.glue.J) :
     DescentDatum.homSourceMap (D.restrictOpenHom (C.opens i) (C.invariant i)) ≫
         D.transitionPullbackIso.hom ≫ pullback.snd f (D.over.hom ≫ f) ≫ C.glueProj =
@@ -662,8 +565,7 @@ lemma homSourceMap_comp_glueProj_invariant (i : C.glue.J) :
     DescentDatum.restrictOpenHom_hom_left, C.ι_comp_glueProj i,
     reassoc_of% (C.proj_invariant i)]
 
-/-- **The projection onto the glued scheme equalises the two legs of the gluing
-isomorphism.** -/
+/-- The morphism `glueProj` is invariant under the gluing isomorphism. -/
 lemma glueProj_invariant :
     D.transitionPullbackIso.hom ≫ pullback.snd f (D.over.hom ≫ f) ≫ C.glueProj =
       pullback.fst (D.over.hom ≫ f) f ≫ C.glueProj := by
@@ -673,9 +575,7 @@ lemma glueProj_invariant :
   rw [← C.sourcePart_comp_homSourceMap i, Category.assoc, Category.assoc,
     C.homSourceMap_comp_glueProj_invariant i]
 
-/-- **The descended scheme obtained by glueing a family of charts.** Its scheme over `S` is the
-glued scheme of the glueing datum, and its projection is
-`AlgebraicGeometry.DescentDatum.GluedChartFamily.glueProj`. -/
+/-- The glued scheme descends the datum. -/
 @[implicit_reducible]
 def descended : D.Descended where
   base := Over.mk C.glue.toBase
@@ -687,99 +587,98 @@ end GluedChartFamily
 
 /-! ### Families of charts -/
 
-/-- **A family of charts for a descent datum.** An invariant open neighbourhood of each point
-of `V`, together with a descended scheme for the restriction of the datum to it. -/
+/-- An invariant open neighbourhood of every point of `V` with a scheme that descends the
+restriction of the datum to it. -/
 structure ChartFamily (D : DescentDatum f) where
-  /-- The invariant open neighbourhood of a point. -/
+  /-- The neighbourhood of a point. -/
   opens : D.over.left → D.over.left.Opens
-  /-- Each member of the family is invariant. -/
+  /-- The neighbourhoods are invariant. -/
   invariant (v : D.over.left) : D.IsTransitionInvariant (opens v)
-  /-- The descended scheme of the restriction to each member. -/
+  /-- The scheme that descends the restriction to a neighbourhood. -/
   chart (v : D.over.left) : (D.restrictOpen (opens v) (invariant v)).Descended
-  /-- The family covers `V`. -/
+  /-- A point lies in its neighbourhood. -/
   mem (v : D.over.left) : v ∈ opens v
 
 namespace ChartFamily
 
 variable {D : DescentDatum f} (C : D.ChartFamily)
 
-/-- The members of a chart family cover `V`. -/
+/-- The neighbourhoods cover `V`. -/
 lemma isOpenCover : TopologicalSpace.IsOpenCover C.opens :=
   top_le_iff.mp fun v _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨v, C.mem v⟩
 
-/-- A pairwise intersection of members is invariant. -/
+/-- The intersection of two neighbourhoods is invariant. -/
 theorem invariant_inf (v w : D.over.left) :
     D.IsTransitionInvariant (C.opens v ⊓ C.opens w) :=
   DescentDatum.isTransitionInvariant_inf D (C.invariant v) (C.invariant w)
 
-/-- A triple intersection of members is invariant. -/
+/-- The intersection of three neighbourhoods is invariant. -/
 theorem invariant_inf₃ (v w x : D.over.left) :
     D.IsTransitionInvariant (C.opens v ⊓ C.opens w ⊓ C.opens x) :=
   DescentDatum.isTransitionInvariant_inf D (C.invariant_inf v w) (C.invariant x)
 
 variable [Surjective f] [Flat f] [QuasiCompact f]
 
-/-- The part of the `v`-th chart glued to the `w`-th: the open of the `v`-th descended scheme
-cut out by `W v ⊓ W w`. -/
+/-- The open subset of the scheme of `v` with preimage the intersection of the neighbourhoods of `v`
+and `w`. -/
 @[implicit_reducible]
 def overlap (v w : D.over.left) : (C.chart v).base.left.Opens :=
   (C.chart v).shrinkOpens (C.invariant_inf v w)
 
-/-- The descended scheme of the restriction to `W v ⊓ W w`, seen inside the `v`-th chart. -/
+/-- The open subscheme of the scheme of `v` that descends the restriction to the intersection of the
+neighbourhoods of `v` and `w`. -/
 @[implicit_reducible]
 def interChart (v w : D.over.left) :
     (D.restrictOpen (C.opens v ⊓ C.opens w) (C.invariant_inf v w)).Descended :=
   (C.chart v).shrink (C.invariant_inf v w) inf_le_left
 
-/-- The descended scheme of the restriction to `W v ⊓ W w`, seen inside the `w`-th chart. -/
+/-- The open subscheme of the scheme of `w` that descends the restriction to the intersection of the
+neighbourhoods of `v` and `w`. -/
 @[implicit_reducible]
 def interChart' (v w : D.over.left) :
     (D.restrictOpen (C.opens v ⊓ C.opens w) (C.invariant_inf v w)).Descended :=
   (C.chart w).shrink (C.invariant_inf v w) inf_le_right
 
-/-- The projection of the descended scheme of the restriction to `W v ⊓ W w` is surjective. -/
+/-- The morphism to `interChart` is surjective. -/
 instance (v w : D.over.left) : Surjective (C.interChart v w).proj := inferInstance
 
-/-- The projection of the descended scheme of the restriction to `W v ⊓ W w` is flat. -/
+/-- The morphism to `interChart` is flat. -/
 instance (v w : D.over.left) : Flat (C.interChart v w).proj := inferInstance
 
-/-- The projection onto the overlap is an epimorphism, being surjective and flat. -/
+/-- The morphism to `interChart` is an epimorphism. -/
 instance epi_interChart_proj (v w : D.over.left) : Epi (C.interChart v w).proj :=
   Flat.epi_of_flat_of_surjective _
 
-/-- The open of the `w`-th chart cut out by `W v ⊓ W w` is the one cut out by `W w ⊓ W v`. -/
+/-- The open subset of the scheme of `w` for the neighbourhoods of `v` and `w` does not depend on
+their order. -/
 lemma shrinkOpens_inf_comm (v w : D.over.left) :
     (C.chart w).shrinkOpens (C.invariant_inf v w) = C.overlap w v :=
   (C.chart w).shrinkOpens_congr _ _ (inf_comm _ _)
 
-/-- **The transition morphism of the glueing datum.** The two descended schemes of the
-restriction to `W v ⊓ W w` — the one inside the `v`-th chart and the one inside the `w`-th —
-are canonically isomorphic, and this is that comparison, read as a morphism from the `(v, w)`-th
-overlap to the `(w, v)`-th. -/
+/-- The isomorphism between the overlaps in the schemes of `v` and `w`. -/
 @[implicit_reducible]
 def t (v w : D.over.left) : (C.overlap v w).toScheme ⟶ (C.overlap w v).toScheme :=
   (C.interChart v w).compare (C.interChart' v w) ≫
     ((C.chart w).base.left.isoOfEq (C.shrinkOpens_inf_comm v w)).hom
 
-/-- The projection onto the `(v, w)`-th overlap, followed by its inclusion into the `v`-th
-descended scheme, is the inclusion of `W v ⊓ W w` into `W v` followed by the `v`-th
-projection. -/
+/-- The morphism to `interChart` in the scheme of `v` is the restriction of the morphism from the
+neighbourhood of `v`. -/
 lemma interChart_proj_comp_ι (v w : D.over.left) :
     (C.interChart v w).proj ≫ (C.overlap v w).ι =
       D.over.left.homOfLE (inf_le_left : C.opens v ⊓ C.opens w ≤ C.opens v) ≫
         (C.chart v).proj :=
   (C.chart v).shrinkProj_comp_ι _ _
 
-/-- The same for the `w`-th chart. -/
+/-- The morphism to `interChart'` in the scheme of `w` is the restriction of the morphism from the
+neighbourhood of `w`. -/
 lemma interChart'_proj_comp_ι (v w : D.over.left) :
     (C.interChart' v w).proj ≫ ((C.chart w).shrinkOpens (C.invariant_inf v w)).ι =
       D.over.left.homOfLE (inf_le_right : C.opens v ⊓ C.opens w ≤ C.opens w) ≫
         (C.chart w).proj :=
   (C.chart w).shrinkProj_comp_ι _ _
 
-/-- The projection onto the `(v, w)`-th overlap, followed by the transition morphism and the
-inclusion of the `(w, v)`-th overlap into the `w`-th descended scheme, is the inclusion of
-`W v ⊓ W w` into `W w` followed by the `w`-th projection. -/
+/-- The morphism to `interChart` followed by `t` is the restriction of the morphism from the
+neighbourhood of `w`. -/
 lemma interChart_proj_comp_t_comp_ι (v w : D.over.left) :
     (C.interChart v w).proj ≫ C.t v w ≫ (C.overlap w v).ι =
       D.over.left.homOfLE (inf_le_right : C.opens v ⊓ C.opens w ≤ C.opens w) ≫
@@ -789,9 +688,8 @@ lemma interChart_proj_comp_t_comp_ι (v w : D.over.left) :
   exact C.interChart'_proj_comp_ι v w
 
 omit [Surjective f] [Flat f] [QuasiCompact f] in
-/-- The projection of a chart, restricted to a smaller open `Z`, followed by the structure
-morphism of the descended scheme, is the inclusion of `Z` followed by the structure morphism of
-`V` over `S`. -/
+/-- On an open subset of the neighbourhood of `v`, the morphism to the scheme of `v` lies over
+`S`. -/
 lemma homOfLE_comp_proj_comp_base_hom (v : D.over.left) {Z : D.over.left.Opens}
     (hle : Z ≤ C.opens v) :
     D.over.left.homOfLE hle ≫ (C.chart v).proj ≫ (C.chart v).base.hom =
@@ -800,13 +698,13 @@ lemma homOfLE_comp_proj_comp_base_hom (v : D.over.left) {Z : D.over.left.Opens}
   change D.over.left.homOfLE hle ≫ ((C.opens v).ι ≫ D.over.hom) ≫ f = Z.ι ≫ D.over.hom ≫ f
   rw [← Category.assoc, ← Category.assoc, Scheme.homOfLE_ι, Category.assoc]
 
-/-- **A chart is glued to itself along the whole of itself.** -/
+/-- The overlap of the scheme of `v` with itself is the whole scheme. -/
 lemma overlap_self (v : D.over.left) : C.overlap v v = ⊤ :=
   ((C.chart v).eq_shrinkOpens (C.invariant_inf v v)
     (by rw [Scheme.Hom.preimage_top, inf_idem, Scheme.Opens.ι_preimage_self])).symm
 
-/-- Two maps out of the `v`-th and `w`-th charts agree on `W v ⊓ W w`, after precomposing with the
-restricted projections, exactly when they are compatible with the transition morphism. -/
+/-- Morphisms from the schemes of `v` and `w` agree on the intersection of the neighbourhoods if and
+only if they are compatible with `t`. -/
 private lemma homOfLE_comp_proj_eq_iff (v w : D.over.left) {T : Scheme.{u}}
     (k : (C.chart v).base.left ⟶ T) (k' : (C.chart w).base.left ⟶ T) :
     D.over.left.homOfLE (inf_le_left : C.opens v ⊓ C.opens w ≤ C.opens v) ≫
@@ -819,7 +717,7 @@ private lemma homOfLE_comp_proj_eq_iff (v w : D.over.left) {T : Scheme.{u}}
     ← C.interChart_proj_comp_t_comp_ι, Category.assoc, Category.assoc]
   simp only [Category.assoc]
 
-/-- **The transition morphisms lie over `S`.** -/
+/-- The isomorphisms `t` lie over `S`. -/
 lemma t_over (v w : D.over.left) :
     C.t v w ≫ (C.overlap w v).ι ≫ (C.chart w).base.hom =
       (C.overlap v w).ι ≫ (C.chart v).base.hom :=
@@ -827,14 +725,15 @@ lemma t_over (v w : D.over.left) :
     rw [C.homOfLE_comp_proj_comp_base_hom v inf_le_left,
       C.homOfLE_comp_proj_comp_base_hom w inf_le_right])).symm
 
-/-- **The transition from a chart to itself is the identity.** -/
+/-- The isomorphism `t` for `v` and `v` is the identity. -/
 lemma t_self (v : D.over.left) : C.t v v = 𝟙 _ := by
   refine (cancel_mono (C.overlap v v).ι).mp ?_
   refine (cancel_epi (C.interChart v v).proj).mp ?_
   rw [Category.id_comp]
   rw [C.interChart_proj_comp_t_comp_ι v v, C.interChart_proj_comp_ι v v]
 
-/-- **The triple overlap is the open cut out by a triple intersection.** -/
+/-- The intersection of two overlaps in the scheme of `v` corresponds to the intersection of the
+three neighbourhoods. -/
 lemma overlap_inf (v w x : D.over.left) :
     C.overlap v w ⊓ C.overlap v x = (C.chart v).shrinkOpens (C.invariant_inf₃ v w x) := by
   refine (C.chart v).eq_shrinkOpens (C.invariant_inf₃ v w x) ?_
@@ -847,34 +746,31 @@ lemma overlap_inf (v w x : D.over.left) :
 
 /-! ### The transition morphisms on triple overlaps -/
 
-/-- The descended scheme of the restriction of the datum to the triple intersection
-`W v ⊓ W w ⊓ W x`, seen inside the `v`-th chart. -/
+/-- The open subscheme of the scheme of `v` that descends the restriction to the intersection of the
+neighbourhoods of `v`, `w` and `x`. -/
 @[implicit_reducible]
 def tripleChart (v w x : D.over.left) :
     (D.restrictOpen (C.opens v ⊓ C.opens w ⊓ C.opens x)
       (C.invariant_inf₃ v w x)).Descended :=
   (C.chart v).shrink (C.invariant_inf₃ v w x) (le_trans inf_le_left inf_le_left)
 
-/-- The descended scheme of the restriction of the datum to the triple intersection
-`W v ⊓ W w ⊓ W x`, seen inside the `w`-th chart. -/
+/-- The open subscheme of the scheme of `w` that descends the restriction to the intersection of the
+neighbourhoods of `v`, `w` and `x`. -/
 @[implicit_reducible]
 def tripleChart' (v w x : D.over.left) :
     (D.restrictOpen (C.opens v ⊓ C.opens w ⊓ C.opens x)
       (C.invariant_inf₃ v w x)).Descended :=
   (C.chart w).shrink (C.invariant_inf₃ v w x) (le_trans inf_le_left inf_le_right)
 
-/-- **The comparison morphism on a triple intersection.** The two descended schemes of the
-restriction to `W v ⊓ W w ⊓ W x` — the one inside the `v`-th chart and the one inside the
-`w`-th — are canonically isomorphic, and this is that comparison, read between the two opens
-they cut out. -/
+/-- The isomorphism between `tripleChart` and `tripleChart'`. -/
 @[implicit_reducible]
 def tripleCompare (v w x : D.over.left) :
     ((C.chart v).shrinkOpens (C.invariant_inf₃ v w x)).toScheme ⟶
       ((C.chart w).shrinkOpens (C.invariant_inf₃ v w x)).toScheme :=
   (C.tripleChart v w x).compare (C.tripleChart' v w x)
 
-/-- The comparison morphism on a triple intersection is compatible with the two restricted
-projections. -/
+/-- The isomorphism `tripleCompare` is compatible with the morphisms from the intersection of the
+neighbourhoods. -/
 @[reassoc]
 lemma shrinkProj_comp_tripleCompare (v w x : D.over.left) :
     (C.chart v).shrinkProj (C.invariant_inf₃ v w x) (le_trans inf_le_left inf_le_left) ≫
@@ -882,16 +778,8 @@ lemma shrinkProj_comp_tripleCompare (v w x : D.over.left) :
       (C.chart w).shrinkProj (C.invariant_inf₃ v w x) (le_trans inf_le_left inf_le_right) :=
   (C.tripleChart v w x).proj_comp_compare (C.tripleChart' v w x)
 
-omit [Surjective f] [Flat f] [QuasiCompact f] in
-/-- The triple intersections attached to the three cyclic orders of a triple of indices are
-equal. -/
-lemma opens_inf₃_cycle (v w x : D.over.left) :
-    C.opens v ⊓ C.opens w ⊓ C.opens x = C.opens w ⊓ C.opens x ⊓ C.opens v := by
-  rw [inf_assoc, inf_comm]
-
-/-- **The projection of a triple intersection onto the triple overlap of the `v`-th chart**:
-the restricted projection, followed by the identification of the open cut out by the triple
-intersection with the intersection of the `(v, w)`-th and `(v, x)`-th overlaps. -/
+/-- The morphism from the intersection of three neighbourhoods to the intersection of the overlaps
+in the scheme of `v`. -/
 @[implicit_reducible]
 def tripleProj (v w x : D.over.left) :
     (C.opens v ⊓ C.opens w ⊓ C.opens x).toScheme ⟶
@@ -899,18 +787,16 @@ def tripleProj (v w x : D.over.left) :
   (C.chart v).shrinkProj (C.invariant_inf₃ v w x) (le_trans inf_le_left inf_le_left) ≫
     ((C.chart v).base.left.isoOfEq (C.overlap_inf v w x)).inv
 
-/-- The projection onto a triple overlap, as the composite it is defined to be. -/
+/-- The morphism `tripleProj` as a composite. -/
 lemma tripleProj_eq (v w x : D.over.left) :
     C.tripleProj v w x =
       (C.chart v).shrinkProj (C.invariant_inf₃ v w x) (le_trans inf_le_left inf_le_left) ≫
         ((C.chart v).base.left.isoOfEq (C.overlap_inf v w x)).inv := rfl
 
-/-- The projection onto a triple overlap is an epimorphism. -/
+/-- The morphism `tripleProj` is an epimorphism. -/
 instance epi_tripleProj (v w x : D.over.left) : Epi (C.tripleProj v w x) := epi_comp _ _
 
-/-- The projection onto the triple overlap, followed by its inclusion into the `v`-th descended
-scheme, is the inclusion of the triple intersection into `W v` followed by the `v`-th
-projection. -/
+/-- The morphism `tripleProj` is the restriction of the morphism from the neighbourhood of `v`. -/
 lemma tripleProj_comp_ι (v w x : D.over.left) :
     C.tripleProj v w x ≫ (C.overlap v w ⊓ C.overlap v x).ι =
       D.over.left.homOfLE
@@ -919,9 +805,7 @@ lemma tripleProj_comp_ι (v w x : D.over.left) :
   rw [tripleProj_eq, Category.assoc, Scheme.isoOfEq_inv_ι]
   exact (C.chart v).shrinkProj_comp_ι _ _
 
-/-- The projection onto the triple overlap, followed by the inclusion of the triple overlap in
-the `(v, w)`-th overlap, is the inclusion of the triple intersection in `W v ⊓ W w` followed by
-the projection onto the `(v, w)`-th overlap. -/
+/-- The morphism `tripleProj` is the restriction of the morphism to `interChart`. -/
 lemma tripleProj_comp_homOfLE (v w x : D.over.left) :
     C.tripleProj v w x ≫ (C.chart v).base.left.homOfLE
         (inf_le_left : C.overlap v w ⊓ C.overlap v x ≤ C.overlap v w) =
@@ -946,30 +830,28 @@ lemma tripleProj_comp_homOfLE (v w x : D.over.left) :
       Scheme.homOfLE_homOfLE]
   exact hL.trans hR.symm
 
-/-- **The transition morphism of the glueing datum on triple overlaps.** The comparison of the
-two descended schemes of the restriction to `W v ⊓ W w ⊓ W x`, read as a morphism from the
-triple overlap of the `v`-th chart to the triple overlap of the `w`-th. -/
+/-- The isomorphism between the intersections of the overlaps in the schemes of `v` and `w`. -/
 @[implicit_reducible]
 def t' (v w x : D.over.left) :
     (C.overlap v w ⊓ C.overlap v x).toScheme ⟶ (C.overlap w x ⊓ C.overlap w v).toScheme :=
   ((C.chart v).base.left.isoOfEq (C.overlap_inf v w x)).hom ≫ C.tripleCompare v w x ≫
     ((C.chart w).base.left.isoOfEq
       (((C.chart w).shrinkOpens_congr (C.invariant_inf₃ v w x) (C.invariant_inf₃ w x v)
-          (C.opens_inf₃_cycle v w x)).trans (C.overlap_inf w x v).symm)).hom
+          (inf_rotate (C.opens v) (C.opens w) (C.opens x))).trans (C.overlap_inf w x v).symm)).hom
 
-/-- The transition morphism on triple overlaps, as the composite it is defined to be. -/
+/-- The isomorphism `t'` as a composite. -/
 lemma t'_eq (v w x : D.over.left) :
     C.t' v w x = ((C.chart v).base.left.isoOfEq (C.overlap_inf v w x)).hom ≫
       C.tripleCompare v w x ≫ ((C.chart w).base.left.isoOfEq
         (((C.chart w).shrinkOpens_congr (C.invariant_inf₃ v w x) (C.invariant_inf₃ w x v)
-            (C.opens_inf₃_cycle v w x)).trans (C.overlap_inf w x v).symm)).hom := rfl
+            (inf_rotate (C.opens v) (C.opens w) (C.opens x))).trans
+          (C.overlap_inf w x v).symm)).hom := rfl
 
-/-- The projection onto the triple overlap of the `v`-th chart, followed by the transition
-morphism, is the projection onto the triple overlap of the `w`-th chart, read through the
-identification of the two triple intersections. -/
+/-- The isomorphism `t'` is compatible with the morphisms `tripleProj`. -/
 lemma tripleProj_comp_t' (v w x : D.over.left) :
     C.tripleProj v w x ≫ C.t' v w x =
-      (D.over.left.isoOfEq (C.opens_inf₃_cycle v w x)).hom ≫ C.tripleProj w x v := by
+      (D.over.left.isoOfEq (inf_rotate (C.opens v) (C.opens w) (C.opens x))).hom ≫
+        C.tripleProj w x v := by
   refine (cancel_mono (C.overlap w x ⊓ C.overlap w v).ι).mp ?_
   have hL : (C.tripleProj v w x ≫ C.t' v w x) ≫ (C.overlap w x ⊓ C.overlap w v).ι =
       D.over.left.homOfLE
@@ -979,7 +861,8 @@ lemma tripleProj_comp_t' (v w x : D.over.left) :
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Scheme.isoOfEq_hom_ι,
       shrinkProj_comp_tripleCompare_assoc]
     exact (C.chart w).shrinkProj_comp_ι _ _
-  have hR : ((D.over.left.isoOfEq (C.opens_inf₃_cycle v w x)).hom ≫ C.tripleProj w x v) ≫
+  have hR : ((D.over.left.isoOfEq (inf_rotate (C.opens v) (C.opens w) (C.opens x))).hom ≫
+        C.tripleProj w x v) ≫
       (C.overlap w x ⊓ C.overlap w v).ι =
       D.over.left.homOfLE
           (le_trans inf_le_left inf_le_right : C.opens v ⊓ C.opens w ⊓ C.opens x ≤ C.opens w) ≫
@@ -988,7 +871,7 @@ lemma tripleProj_comp_t' (v w x : D.over.left) :
       Scheme.homOfLE_homOfLE]
   exact hL.trans hR.symm
 
-/-- **The transition morphism on triple overlaps restricts the one on double overlaps.** -/
+/-- The isomorphism `t'` is the restriction of `t`. -/
 lemma t'_fac (v w x : D.over.left) :
     C.t' v w x ≫ (C.chart w).base.left.homOfLE
         (inf_le_right : C.overlap w x ⊓ C.overlap w v ≤ C.overlap w v) =
@@ -1016,7 +899,7 @@ lemma t'_fac (v w x : D.over.left) :
       ← Category.assoc, Scheme.homOfLE_homOfLE]
   exact hL.trans hR.symm
 
-/-- **The cocycle condition for the transition morphisms on triple overlaps.** -/
+/-- The isomorphisms `t'` satisfy the cocycle condition. -/
 lemma cocycle (v w x : D.over.left) :
     C.t' v w x ≫ C.t' w x v ≫ C.t' x v w = 𝟙 _ := by
   refine (cancel_epi (C.tripleProj v w x)).mp ?_
@@ -1029,10 +912,7 @@ lemma cocycle (v w x : D.over.left) :
 
 /-! ### Glueing the charts -/
 
-/-- **The glueing datum of a family of charts.** The pieces are the descended schemes of the
-charts, the part of the `v`-th piece glued to the `w`-th is the open cut out by `W v ⊓ W w`,
-and the transition morphisms are the comparisons of the two descended schemes of the
-restriction of the datum to an intersection. -/
+/-- The glueing datum over `S` of the schemes of the family with the isomorphisms `t`. -/
 @[implicit_reducible]
 def glueData : Scheme.GlueDataOverBase S where
   J := D.over.left
@@ -1047,34 +927,28 @@ def glueData : Scheme.GlueDataOverBase S where
   t'_fac := C.t'_fac
   cocycle := C.cocycle
 
-/-- The pieces of the glueing datum are the descended schemes of the charts. -/
+/-- The schemes of `glueData`. -/
 @[simp]
 lemma glueData_obj (v : D.over.left) : C.glueData.obj v = (C.chart v).base.left := rfl
 
-/-- The structure morphisms of the glueing datum are those of the charts. -/
+/-- The morphisms to `S` of `glueData`. -/
 @[simp]
 lemma glueData_proj (v : D.over.left) : C.glueData.proj v = (C.chart v).base.hom := rfl
 
-/-- The overlaps of the glueing datum are the overlaps of the chart family. -/
+/-- The overlaps of `glueData`. -/
 @[simp]
 lemma glueData_overlap (v w : D.over.left) : C.glueData.overlap v w = C.overlap v w := rfl
 
-/-- The transition morphisms of the glueing datum are those of the chart family. -/
+/-- The isomorphisms of `glueData`. -/
 @[simp]
 lemma glueData_t (v w : D.over.left) : C.glueData.t v w = C.t v w := rfl
 
-/-- The charts of the glued scheme are open immersions. -/
-instance isOpenImmersion_gluedι (v : D.over.left) : IsOpenImmersion (C.glueData.ι v) :=
-  C.glueData.isOpenImmersion_ι v
-
-/-- The charts of the glued scheme are compatible with the transition morphisms of the chart
-family. -/
+/-- The inclusions in the glued scheme are compatible with `t`. -/
 lemma t_comp_ι_comp_gluedι (v w : D.over.left) :
     C.t v w ≫ (C.overlap w v).ι ≫ C.glueData.ι w = (C.overlap v w).ι ≫ C.glueData.ι v :=
   C.glueData.t_ι v w
 
-/-- The two descriptions of the projection onto the glued scheme agree on an intersection of
-two members of the chart family. -/
+/-- The morphisms to the glued scheme agree on the intersection of two neighbourhoods. -/
 lemma homOfLE_comp_proj_comp_gluedι (v w : D.over.left) :
     D.over.left.homOfLE (inf_le_left : C.opens v ⊓ C.opens w ≤ C.opens v) ≫
         (C.chart v).proj ≫ C.glueData.ι v =
@@ -1084,10 +958,7 @@ lemma homOfLE_comp_proj_comp_gluedι (v w : D.over.left) :
 
 end ChartFamily
 
-/-- **A family of charts is a family of charts glued over the base.** The glueing datum over
-the base is `AlgebraicGeometry.DescentDatum.ChartFamily.glueData`, whose transition morphisms
-are the comparison isomorphisms of the two descended schemes of the restriction of the datum to
-an intersection of two members. -/
+/-- A `ChartFamily` as a `GluedChartFamily` with the glueing datum `glueData`. -/
 def ChartFamily.toGluedChartFamily [Surjective f] [Flat f] [QuasiCompact f]
     {D : DescentDatum f} (C : D.ChartFamily) : D.GluedChartFamily where
   glue := C.glueData
@@ -1103,16 +974,14 @@ def ChartFamily.toGluedChartFamily [Surjective f] [Flat f] [QuasiCompact f]
     rw [ChartFamily.overlap, (C.chart v).proj_preimage_shrinkOpens (C.invariant_inf v w),
       Scheme.Hom.preimage_inf, Scheme.Opens.ι_preimage_self, top_inf_eq]
 
-/-- **A descent datum with a family of charts is effective.** -/
+/-- A descent datum with a `ChartFamily` is effective. -/
 theorem isEffective_of_chartFamily [Surjective f] [Flat f] [QuasiCompact f]
     {D : DescentDatum f} (C : D.ChartFamily) : D.IsEffective :=
   C.toGluedChartFamily.descended.isEffective
 
-/-- **Effectivity of a descent datum is local on the scheme it is carried by.** Let
-`f : X ⟶ S` be a surjective, quasi-compact, flat morphism of schemes and let `(V, φ)` be a
-descent datum relative to `X/S`. If every point of `V` has an invariant open neighbourhood
-`W ⊆ V` such that the restricted datum `(W, φ|_{W ×_S X})` is effective, then `(V, φ)` is
-effective. -/
+/-- Let `f : X ⟶ S` be a surjective, flat and quasi-compact morphism of schemes and `(V, φ)` a
+descent datum relative to `f`. If every point of `V` has an invariant open neighbourhood on which
+the restriction of the datum is effective, then the datum is effective. -/
 @[stacks 0AP4, sga "1 VIII 7.2" "local eff ⇒ effective"]
 theorem isEffective_of_forall_exists_restrictOpen {S X : Scheme.{u}} {f : X ⟶ S}
     [Surjective f] [Flat f] [QuasiCompact f] (D : DescentDatum f)
@@ -1129,5 +998,3 @@ theorem isEffective_of_forall_exists_restrictOpen {S X : Scheme.{u}} {f : X ⟶ 
 end DescentDatum
 
 end AlgebraicGeometry
-
-end

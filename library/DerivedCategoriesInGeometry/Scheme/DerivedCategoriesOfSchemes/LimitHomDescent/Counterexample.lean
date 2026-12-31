@@ -1,71 +1,42 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/LimitHomDescent/Counterexample.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.Defs
-public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.HomSystem
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LimitHomDescent.ExtensionByZero
-public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
-public import Preliminaries.DerivedCategories.Perfect.LimitHomDescent.System
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionComplexLevel
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentStandardModel
-public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComposition
-public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
-public import Mathlib.Algebra.Homology.Additive
-public import Mathlib.LinearAlgebra.TensorProduct.DirectLimit
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
-public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildePerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.SpecFieldDerivedPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedFibreBettiBaseChange
-public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
-public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
-public import Preliminaries.MoreOnAlgebra.Homology.PseudoCoherent
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Connected
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.Data.Finsupp.Encodable
-public import Mathlib.Logic.Small.Set
-public import Mathlib.RingTheory.Localization.FractionRing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildePerfect
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LimitHomDescent.ExtensionByZero
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Affine
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleKGroup
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionComplexLevel
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
+public import Preliminaries.DerivedCategories.Perfect.LimitHomDescent.System
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComposition
 
 /-!
-# Stacks 09RE over an index set one universe up
+# [Stacks, Tag 09RE] over an index set one universe up
 
-Stacks 09RE fails when the index set of Situation 09RD is not in the universe of the schemes.
-The spectra of the subrings of a large field generated by its finite subsets, indexed by those
-finite subsets, form a situation of type 09RD with an empty limit and nonempty stages. With
-`E₀ = K₀ = 𝒪_{S₀}`, which is perfect with quasi-coherent cohomology, the group `Hom(E, K)` is
-zero, while the identity and the zero endomorphism of `E_0` are different at every later stage.
+[Stacks, Tag 09RE] fails when the index set of Situation 09RD is not in the universe of the
+schemes. The spectra of the subrings of a large field generated by its finite subsets, indexed by
+those finite subsets, form a situation of type 09RD with an empty limit and nonempty stages. With
+`E₀ = K₀ = 𝒪_{S₀}`, which is perfect with quasi-coherent cohomology, the group `Hom(E, K)` is zero,
+while the identity and the zero endomorphism of `E_0` are different at every later stage.
+
+## References
+
+* [Stacks Project, Tag 09RE](https://stacks.math.columbia.edu/tag/09RE)
 -/
 
 @[expose] public noncomputable section
@@ -89,5 +60,3 @@ theorem isPerfect_unitObj (X : Scheme.{u}) :
     ⟨((DerivedCategory.singleFunctorIsoCompQ X.Modules 0).app _).symm⟩⟩
 
 end AlgebraicGeometry.DescentSituation
-
-end

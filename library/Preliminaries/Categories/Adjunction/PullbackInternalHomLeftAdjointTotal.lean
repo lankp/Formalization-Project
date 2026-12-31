@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/PullbackInternalHomLeftAdjointTotal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -55,11 +55,11 @@ def projectionBicomplexIso (W : CochainComplex D ℤ) (N : CochainComplex C ℤ)
     ((TC.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj
       ((E.mapHomologicalComplex (ComplexShape.up ℤ)).obj W)).obj N :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun p => HomologicalComplex.Hom.isoOfComponents
-      (fun q => @asIso _ _ _ _ (leftAdjointProjectionMap adjE TC TD μ (W.X p) (N.X q)) (hπ _ _))
-      (fun q q' _ => (leftAdjointProjectionMap_naturality_right adjE TC TD μ (W.X p)
+    (fun p ↦ HomologicalComplex.Hom.isoOfComponents
+      (fun q ↦ @asIso _ _ _ _ (leftAdjointProjectionMap adjE TC TD μ (W.X p) (N.X q)) (hπ _ _))
+      (fun q q' _ ↦ (leftAdjointProjectionMap_naturality_right adjE TC TD μ (W.X p)
         (N.d q q')).symm))
-    (fun p p' _ => by
+    (fun p p' _ ↦ by
       ext q : 1
       exact (leftAdjointProjectionMap_naturality_left adjE TC TD μ (W.d p p') (N.X q)).symm)
 
@@ -67,8 +67,8 @@ variable [∀ (W N : CochainComplex D ℤ), HomologicalComplex.HasMapBifunctor W
     (ComplexShape.up ℤ)]
   [∀ (W N : CochainComplex C ℤ), HomologicalComplex.HasMapBifunctor W N TC (ComplexShape.up ℤ)]
 
-/-- **The projection map on total complexes**: `E Tot(W ⊗ F N) ≅ Tot(E W ⊗ N)`, the projection
-maps in each bidegree, through the commutation of `E` with total complexes. -/
+/-- The isomorphism `E Tot(W ⊗ F N) ≅ Tot(E W ⊗ N)` given by the projection maps in each bidegree.
+-/
 def projectionTotalIso (W : CochainComplex D ℤ) (N : CochainComplex C ℤ) :
     (E.mapHomologicalComplex (ComplexShape.up ℤ)).obj (HomologicalComplex.mapBifunctor W
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) TD (ComplexShape.up ℤ)) ≅
@@ -81,8 +81,8 @@ def projectionTotalIso (W : CochainComplex D ℤ) (N : CochainComplex C ℤ) :
     HomologicalComplex₂.total.mapIso (projectionBicomplexIso adjE TC TD μ hπ W N)
       (ComplexShape.up ℤ)
 
-/-- **The projection map on total complexes is the projection map on each summand**: on the
-summand of bidegree `(p, q)` it is `E(W^p ⊗ F N^q) ⟶ E W^p ⊗ N^q`. -/
+/-- On the summand of bidegree `(p, q)` the isomorphism `E Tot(W ⊗ F N) ≅ Tot(E W ⊗ N)` is the
+projection map `E(W^p ⊗ F N^q) ⟶ E W^p ⊗ N^q`. -/
 lemma ι_projectionTotalIso_hom (W : CochainComplex D ℤ) (N : CochainComplex C ℤ)
     (p q n : ℤ) (hpq : p + q = n) :
     E.map (HomologicalComplex.ιMapBifunctor W ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)
@@ -94,39 +94,18 @@ lemma ι_projectionTotalIso_hom (W : CochainComplex D ℤ) (N : CochainComplex C
   have := adjE.leftAdjoint_preservesColimits.{0, 0}
   have := HomologicalComplex₂.hasTotal_of_iso
     (projectionBicomplexIso adjE TC TD μ hπ W N).symm (ComplexShape.up ℤ)
-  have hι := ι_totalMapf (c₁₂ := ComplexShape.up ℤ) E
-    (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj W).obj
-      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)) n p q hpq
-  have h1 : E.map ((((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-        (ComplexShape.up ℤ)).obj W).obj
-          ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)).ιTotal
-          (ComplexShape.up ℤ) p q n hpq) ≫
-      (totalIso E (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-        (ComplexShape.up ℤ)).obj W).obj
-          ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N))).inv.f n =
-        (mapBicomplex E (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-          (ComplexShape.up ℤ)).obj W).obj
-            ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N))).ιTotal
-              (ComplexShape.up ℤ) p q n hpq := by
-    rw [← hι, Category.assoc,
-      show totalMapf (c₁₂ := ComplexShape.up ℤ) E
-            (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj W).obj
-              ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)) n ≫
-          (totalIso E (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ)
-            (ComplexShape.up ℤ)).obj W).obj
-              ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N))).inv.f n = 𝟙 _ from
-        congrArg (fun φ => HomologicalComplex.Hom.f φ n)
-          (totalIso (c₁₂ := ComplexShape.up ℤ) E
-            (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj W).obj
-              ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N))).hom_inv_id,
-      Category.comp_id]
-  have h2 := HomologicalComplex₂.ιTotal_map (mapBicomplex E
-      (((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj W).obj
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)))
-    _ (projectionBicomplexIso adjE TC TD μ hπ W N).hom (ComplexShape.up ℤ) p q n hpq
+  let K := ((TD.mapBifunctorHomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj W).obj
+    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj N)
+  have h1 : E.map (K.ιTotal (ComplexShape.up ℤ) p q n hpq) ≫ (totalIso E K).inv.f n =
+      (mapBicomplex E K).ιTotal (ComplexShape.up ℤ) p q n hpq := by
+    rw [← ι_totalMapf (c₁₂ := ComplexShape.up ℤ) E K n p q hpq, Category.assoc]
+    exact (congrArg (_ ≫ ·) (congrArg (fun φ ↦ HomologicalComplex.Hom.f φ n)
+      (totalIso (c₁₂ := ComplexShape.up ℤ) E K).hom_inv_id)).trans (Category.comp_id _)
   exact ((Category.assoc _ _ _).symm.trans
-    (congrArg (fun z => z ≫ (HomologicalComplex₂.total.mapIso
-      (projectionBicomplexIso adjE TC TD μ hπ W N) (ComplexShape.up ℤ)).hom.f n) h1)).trans h2
+    (congrArg (fun z ↦ z ≫ (HomologicalComplex₂.total.mapIso
+      (projectionBicomplexIso adjE TC TD μ hπ W N) (ComplexShape.up ℤ)).hom.f n) h1)).trans
+    (HomologicalComplex₂.ιTotal_map (mapBicomplex E K) _
+      (projectionBicomplexIso adjE TC TD μ hπ W N).hom (ComplexShape.up ℤ) p q n hpq)
 
 end CategoryTheory.PullbackInternalHom
 

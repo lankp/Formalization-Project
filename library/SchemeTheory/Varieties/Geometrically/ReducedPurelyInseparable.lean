@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/ReducedPurelyInseparable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -11,25 +12,14 @@ public import SchemeTheory.Varieties.Geometrically.Reduced
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Testing geometric reducedness after a purely inseparable extension
+# Geometric reducedness and purely inseparable extensions
 
-For a scheme over a field of positive characteristic, geometric reducedness at a point can be
-checked after finite purely inseparable extensions. Equivalently, it can be checked after the
-single extensions obtained by adjoining all first-order roots or by passing to a perfect
-closure.
+Over a field of positive characteristic, geometric reducedness at a point can be tested on finite
+purely inseparable extensions, on the extension by all `p`-th roots, or on the perfect closure.
 
 ## Main results
 
-* `AlgebraicGeometry.isGeometricallyReducedAt_tfae` gives the four equivalent tests for
-  geometric reducedness at a point.
-
-## Implementation notes
-
-The field denoted `k^{1/p}` in the source is `AdjoinPthRoots k`, and `k^{perf}` is
-`perfectClosure k (AlgebraicClosure k)`, the largest purely inseparable extension of `k` inside
-an algebraic closure. For a purely inseparable extension the point above `x` is unique;
-consequently the local-ring conditions are stated invariantly for every point mapping to `x`,
-without making a noncanonical choice of that unique point.
+* `AlgebraicGeometry.isGeometricallyReducedAt_tfae`: the equivalence of these conditions.
 
 ## References
 
@@ -46,15 +36,15 @@ open scoped TensorProduct
 
 universe u
 
-/-- **Stacks Project, Tag 035Y.** For a scheme over a field of positive characteristic,
-geometric reducedness at a point is equivalent to reducedness of the local rings above that
-point after every finite purely inseparable extension, after adjoining all `p`-th roots, or
-after passing to a perfect closure. -/
+/-- Let `k` be a field of characteristic `p > 0` and `x` a point of a scheme over `k`. The scheme is
+geometrically reduced at `x` if and only if the local rings above `x` are reduced after base change
+to every finite purely inseparable extension of `k`, equivalently to the extension by all `p`-th
+roots, equivalently to the perfect closure. -/
 @[stacks 035Y,
   ega "IV 6.7.7" "reduced: b), e), f)",
   ega "IV 4.6.1" "special case",
   ega "IV 4.6.12" "special case"]
-public theorem isGeometricallyReducedAt_tfae
+theorem isGeometricallyReducedAt_tfae
     {k : Type u} [Field k] (p : ℕ) [CharP k p] (hp : p ≠ 0)
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (x : X) :
     [IsGeometricallyReducedAt f x,
@@ -86,18 +76,17 @@ public theorem isGeometricallyReducedAt_tfae
   have hring := Algebra.isGeometricallyReduced_tfae k p (X.presheaf.stalk x)
     (perfectClosure k (AlgebraicClosure k)) (AlgebraicClosure k)
   have hgeo := isGeometricallyReducedAt_iff_isGeometricallyReduced_stalk f x
-  tfae_have 1 → 2 := fun h K _ _ _ _ => h K
-  tfae_have 1 → 3 := fun h => h (AdjoinPthRoots k)
-  tfae_have 1 → 4 := fun h => h (perfectClosure k (AlgebraicClosure k))
+  tfae_have 1 → 2 := fun h K _ _ _ _ ↦ h K
+  tfae_have 1 → 3 := fun h ↦ h (AdjoinPthRoots k)
+  tfae_have 1 → 4 := fun h ↦ h (perfectClosure k (AlgebraicClosure k))
   tfae_have 2 → 1 := by
     intro h
-    apply hgeo.mpr
-    apply (hring.out 1 6).mp
+    apply hgeo.mpr ∘ (hring.out 1 6).mp
     intro K _ _ _ _
     exact isReduced_tensorProduct_of_forall_isReduced_stalk f x (h K)
-  tfae_have 3 → 1 := fun h => hgeo.mpr ((hring.out 2 6).mp
+  tfae_have 3 → 1 := fun h ↦ hgeo.mpr ((hring.out 2 6).mp
     (isReduced_tensorProduct_of_forall_isReduced_stalk f x h))
-  tfae_have 4 → 1 := fun h => hgeo.mpr ((hring.out 3 6).mp
+  tfae_have 4 → 1 := fun h ↦ hgeo.mpr ((hring.out 3 6).mp
     (isReduced_tensorProduct_of_forall_isReduced_stalk f x h))
   tfae_finish
 

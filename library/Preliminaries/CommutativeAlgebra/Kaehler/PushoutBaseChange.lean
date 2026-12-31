@@ -2,46 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Kaehler/PushoutBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Etale.Kaehler
 public import Mathlib.RingTheory.Kaehler.TensorProduct
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Differentials of a formally étale extension of a pushout
-
-Let `R → A` and `R → B` be ring maps, let `T` be their pushout `A ⊗[R] B`, and let `T → C` be
-formally étale. Then
-
-```
-C ⊗[A] Ω[A⁄R] ≃ Ω[C⁄B],
-```
-
-the universal differential `1 ⊗ d a` corresponding to `d (image of a)`. The two ingredients are
-the base change formula for Kähler differentials along the pushout square and the invariance of
-differentials under a formally étale extension; both are in Mathlib as base change statements,
-and composing them is what produces the displayed identification.
+# Differentials of a formally étale algebra over a pushout
 
 ## Main definitions
 
-* `KaehlerDifferential.tensorKaehlerEquivOfFormallyEtalePushout` is the identification above.
+* `KaehlerDifferential.tensorKaehlerEquivOfFormallyEtalePushout`: let `C` be formally étale over
+  `A ⊗[R] B`. Then `C ⊗[A] Ω[A⁄R] ≃ Ω[C⁄B]`, `1 ⊗ d a ↦ d a`.
 
 ## Main results
 
-* `KaehlerDifferential.isBaseChange_map_of_isPushout`: for a pushout square, `Ω[T⁄B]` is the base
-  change of `Ω[A⁄R]` along `A → T`. This is the `IsBaseChange` form of Mathlib's
-  `KaehlerDifferential.tensorKaehlerEquiv`, which is Stacks Project, Tag 00RV.
-* `KaehlerDifferential.tensorKaehlerEquivOfFormallyEtalePushout_tmul_D`: the identification
-  carries universal differentials to universal differentials.
-
-## Implementation notes
-
-The hypotheses are the ones the two Mathlib statements need and no more: `C` is not assumed to be
-a localization of `T`, only formally étale over it, which is what the proof of the base change
-formula for differentials of a fibre product of schemes supplies at a point.
+* `KaehlerDifferential.isBaseChange_map_of_isPushout`: for a pushout `T = A ⊗[R] B`, `Ω[T⁄B]` is the
+  base change of `Ω[A⁄R]` along `A → T`.
 
 ## References
 
@@ -59,10 +39,8 @@ variable (R A B T C : Type*) [CommRing R] [CommRing A] [CommRing B] [CommRing T]
   [Algebra R A] [Algebra R B] [Algebra R T] [Algebra A T] [Algebra B T]
   [IsScalarTower R A T] [IsScalarTower R B T]
 
-/-- **For a pushout square `T = A ⊗[R] B`, the module `Ω[T⁄B]` is the base change of `Ω[A⁄R]`
-along `A → T`.** This is Mathlib's `KaehlerDifferential.tensorKaehlerEquiv`, which is the
-sheafifiable content of Stacks Project, Tag 00RV, read as a base change statement so that it
-composes with other base changes. -/
+/-- For a pushout `T = A ⊗[R] B`, the module `Ω[T⁄B]` is the base change of `Ω[A⁄R]` along
+`A → T`. -/
 theorem isBaseChange_map_of_isPushout [Algebra.IsPushout R B A T] :
     IsBaseChange T (KaehlerDifferential.map R B A T) := by
   refine IsBaseChange.of_equiv (KaehlerDifferential.tensorKaehlerEquiv R B A T) ?_
@@ -75,9 +53,8 @@ theorem isBaseChange_map_of_isPushout [Algebra.IsPushout R B A T] :
 
 variable [Algebra A C] [Algebra B C] [Algebra T C] [IsScalarTower A T C] [IsScalarTower B T C]
 
-/-- **The differentials of a formally étale extension of a pushout.** For a pushout square
-`T = A ⊗[R] B` and a formally étale `T`-algebra `C`, the `C`-module `Ω[C⁄B]` is the base change
-of `Ω[A⁄R]` along `A → C`. -/
+/-- For a pushout square `T = A ⊗[R] B` and a formally étale `T`-algebra `C`, the `C`-module
+`Ω[C⁄B]` is the base change of `Ω[A⁄R]` along `A → C`. -/
 @[ega "0 20.5.8" "more general",
   ega "0 20.7.6" "special case",
   ega "0 20.7.7" "special case",
@@ -88,9 +65,8 @@ noncomputable def tensorKaehlerEquivOfFormallyEtalePushout [Algebra.IsPushout R 
   ((isBaseChange_map_of_isPushout R A B T).comp
     (KaehlerDifferential.isBaseChange_of_formallyEtale B T C)).equiv
 
-/-- **The identification of `KaehlerDifferential.tensorKaehlerEquivOfFormallyEtalePushout`
-carries universal differentials to universal differentials**: `1 ⊗ d a` goes to `d` of the image
-of `a` in `C`. -/
+/-- The equivalence `KaehlerDifferential.tensorKaehlerEquivOfFormallyEtalePushout` maps `1 ⊗ d a` to
+`d` of the image of `a` in `C`. -/
 theorem tensorKaehlerEquivOfFormallyEtalePushout_tmul_D [Algebra.IsPushout R B A T]
     [Algebra.FormallyEtale T C] (a : A) :
     tensorKaehlerEquivOfFormallyEtalePushout R A B T C
@@ -101,5 +77,3 @@ theorem tensorKaehlerEquivOfFormallyEtalePushout_tmul_D [Algebra.IsPushout R B A
   rw [← IsScalarTower.algebraMap_apply A T C]
 
 end KaehlerDifferential
-
-end

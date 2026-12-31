@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjCoherentCohomologyFinite/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; names of modules.
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessDevissage.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
 public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.Algebra.DirectSum.Decomposition
 public import Mathlib.Algebra.MvPolynomial.Basic

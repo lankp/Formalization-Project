@@ -2,41 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleProjectionFormulaIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRepresentability
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedEtaleBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedIsoLocal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedProjectionFormula
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedProjectionFormula
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ProjectionFormula
 
 /-!
 # The projection formula for algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces and
-```
-X' --g'--> X
-|f'        |f
-v          v
-Y' --g---> Y
-```
-a cartesian square with `g` étale and representable.  By the hexagon of Stacks 0E48 the pullback
-along `g` of the projection formula map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` is, up to the
-isomorphisms of Stacks 07A4 and the étale base change isomorphisms, the projection formula map of
-`f'` at `L(g')^*E` and `Lg^*K`.  This is the step "we may work étale locally on `Y`" of the proof
-of Stacks 08IN.
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces.  For `E ∈
+D_QCoh(𝒪_X)` and `K ∈ D_QCoh(𝒪_Y)` the map `Rf_*(E) ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` is an isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_map_smallEtaleProjectionFormulaMap_iff`
-* `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`: Stacks 08IN.
+* `AlgebraicGeometry.Space.isIso_map_smallEtaleProjectionFormulaMap_iff`: base change along a
+  representable étale morphism
+* `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`
+
+## References
+
+* [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
+* [Stacks Project, Tag 0E48](https://stacks.math.columbia.edu/tag/0E48)
 -/
 
 @[expose] public noncomputable section
@@ -49,8 +40,8 @@ universe u
 
 namespace DCAG.CategoryTheory
 
-/-- In a commutative hexagon `a ≫ b ≫ c = d ≫ e ≫ k` whose edges `a`, `b`, `e`, `k` are
-invertible, `d` is invertible if and only if `c` is. -/
+/-- In a commutative hexagon `a ≫ b ≫ c = d ≫ e ≫ k` with `a`, `b`, `e` and `k` isomorphisms, `d` is
+an isomorphism if and only if `c` is. -/
 theorem isIso_iff_isIso_of_comp₃_eq {C : Type*} [Category C] {P Q R T U V : C} {a : P ⟶ Q}
     {b : Q ⟶ R} {c : R ⟶ T} {d : P ⟶ U} {e : U ⟶ V} {k : V ⟶ T}
     (h : a ≫ b ≫ c = d ≫ e ≫ k) (ha : IsIso a) (hb : IsIso b) (he : IsIso e) (hk : IsIso k) :
@@ -69,16 +60,15 @@ end DCAG.CategoryTheory
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
 
-/-- **The projection formula map is compatible with étale base change.**  For a cartesian
-square whose bottom arrow `g` is étale and representable, the pullback along `g` of the
-projection formula map of `f` at `(E, K)` is invertible if and only if the projection formula
-map of `f'` at `(L(g')^*E, Lg^*K)` is. -/
+/-- Let `f' : X' ⟶ Y'` be the base change of `f` along a representable étale morphism `g : Y' ⟶ Y`,
+with projection `g' : X' ⟶ X`.  The pullback along `g` of the projection formula map of `f` at `(E,
+K)` is an isomorphism if and only if the projection formula map of `f'` at `(L(g')^*E, Lg^*K)` is.
+-/
 theorem isIso_map_smallEtaleProjectionFormulaMap_iff (sq : IsPullback g' f' f g)
     (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -103,30 +93,22 @@ theorem isIso_map_smallEtaleProjectionFormulaMap_iff (sq : IsPullback g' f' f g)
   have h₂ := isIso_smallEtaleDerivedBaseChangeMap_of_isEtale B S hS f g f' g' sq hg hrep
     (((smallEtaleDerivedTensor B S hS X).obj E).obj
       ((smallEtaleDerivedModulePullback B S hS f).obj K))
-  unfold smallEtaleDerivedModuleBaseChangeMap at h₁ h₂
-  have h₃ : IsIso (DCAG.CategoryTheory.BaseChange.map
-      (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
-      (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
-      (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w) E ×ₘ
-        𝟙 ((smallEtaleDerivedModulePullback B S hS g).obj K)) :=
+  let β := DCAG.CategoryTheory.BaseChange.map
+    (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
+    (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
+    (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
+  have h₃ : IsIso (β E ×ₘ 𝟙 ((smallEtaleDerivedModulePullback B S hS g).obj K)) :=
     (isIso_prod_iff _ _).mpr ⟨h₁, inferInstance⟩
   have h₄ : IsIso (𝟙 ((smallEtaleDerivedModulePullback B S hS g').obj E) ×ₘ
       (DCAG.AffineProjectionFormula.squareCompositeIso
         (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
         (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)).inv.app K) :=
     (isIso_prod_iff _ _).mpr ⟨inferInstance, inferInstance⟩
-  have h₅ : IsIso (DCAG.CategoryTheory.BaseChange.map
-      (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS f')
-      (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
-      (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
-      ((Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X)).obj
-        (E, (smallEtaleDerivedModulePullback B S hS f).obj K))) := h₂
-  unfold smallEtaleProjectionFormulaMap
   exact DCAG.CategoryTheory.isIso_iff_isIso_of_comp₃_eq hex inferInstance
-    (Functor.map_isIso _ _) h₅ (Functor.map_isIso _ _)
+    (Functor.map_isIso _ _) h₂ (Functor.map_isIso _ _)
 
-/-- **Stacks 08IN.**  Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of
-algebraic spaces, `E ∈ D_QCoh(𝒪_X)` and `K ∈ D_QCoh(𝒪_Y)`.  Then the projection formula map
+/-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces.  For
+`E ∈ D_QCoh(𝒪_X)` and `K ∈ D_QCoh(𝒪_Y)` the projection formula map
 `Rf_*(E) ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` is an isomorphism. -/
 @[stacks 08IN]
 theorem isIso_smallEtaleProjectionFormulaMap (hfqc : IsQuasiCompact B S hS f.hom)
@@ -137,7 +119,7 @@ theorem isIso_smallEtaleProjectionFormulaMap (hfqc : IsQuasiCompact B S hS f.hom
     (hK : QcohDerived B S hS Y K) :
     IsIso (smallEtaleProjectionFormulaMap B S hS f E K) := by
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun V => ?_
+    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun V ↦ ?_
   have sq := isPullback_chartBaseChangeInclusion B S hS f V.1
   refine (isIso_map_smallEtaleProjectionFormulaMap_iff B S hS f (chartToSpace B S hS Y V.1)
     (chartBaseChangeProjection B S hS f V.1) (chartBaseChangeInclusion B S hS f V.1) sq
@@ -153,5 +135,3 @@ theorem isIso_smallEtaleProjectionFormulaMap (hfqc : IsQuasiCompact B S hS f.hom
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS Y V.1) K hK)
 
 end AlgebraicGeometry.Space
-
-end

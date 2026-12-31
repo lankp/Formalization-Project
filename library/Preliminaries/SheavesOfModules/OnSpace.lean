@@ -2,38 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LocallyFiniteFreeSummand/OnSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.SheavesOfModules.Defs
+public import Preliminaries.SheavesOfModules.LocallyFree
 
 /-!
-# A finite locally free module is locally a finite free summand
-
-Let `(X, O_X)` be a ringed space. A finite locally free sheaf of `O_X`-modules is locally
-isomorphic to a finite free module, hence in particular locally a *direct summand* of one, which
-is the hypothesis `DCAG.SheafOfModules.IsLocallyFiniteFreeSummand` of Stacks 0FNV.
+# Finite locally free modules are locally summands of finite free ones
 
 ## Main results
 
-* `DCAG.SheafOfModules.OnSpace.isLocallyFiniteFreeSummand_of_isFiniteLocallyFree`.
-
-## Implementation notes
-
-The local generator data of `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree` gives, around
-each point, an open `U` and an isomorphism from a free module on a finite index type `I`; the
-predicate here asks for a retract of `O_U^{⊕n}` with `n : ℕ`, so `I` is re-indexed by
-`ULift (Fin (Fintype.card I))` through `SheafOfModules.freeFunctor`.
-
-The retract is produced as the `hom`/`inv` pair of a *single* composite isomorphism rather than
-as two composites with a proof that they cancel. That is not a stylistic choice: with the two
-composites written out, discharging `i ≫ r = 𝟙` by `simp` does not terminate, and by
-`rw [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id]` it reports a deterministic `isDefEq`
-timeout at `Iso.hom_inv_id_assoc` — matching `α.hom ≫ α.inv ≫ f` against a composite of a
-`mapIso` of `freeFunctor` and an `asIso` makes the unifier unfold both. `Iso.hom_inv_id` of the
-composite needs no matching at all.
+* `DCAG.SheafOfModules.OnSpace.isLocallyFiniteFreeSummand_of_isFiniteLocallyFree`: a finite locally
+  free sheaf of modules on a ringed space is locally a direct summand of a finite free one.
 
 ## References
 
@@ -49,30 +31,21 @@ universe u
 
 namespace DCAG.SheafOfModules.OnSpace
 
-open DCAG.SheafOfModules.TensorStalkRingedSpace
-
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-- A finite locally free sheaf of modules is locally a direct summand of a finite free
-module. -/
+/-- A finite locally free sheaf of modules is locally a direct summand of a finite free one. -/
 theorem isLocallyFiniteFreeSummand_of_isFiniteLocallyFree
     (E : SheafOfModules.{u} (structureSheafRing X))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] :
     IsLocallyFiniteFreeSummand X E := by
   classical
   obtain ⟨q, hq, hqfin⟩ :=
-    (inferInstance :
-      AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-        E).exists_isFiniteLocallyFreeData
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.exists_isFiniteLocallyFreeData (M := E)
   let _ : q.IsLocallyFreeData := hq
   let _ : q.IsFiniteType := hqfin
   intro x
-  have hxcover : x ∈ ⨆ i, q.X i := by
-    have hc := (Opens.coversTop_iff X.carrier q.X).mp q.coversTop
-    rw [hc]
-    trivial
-  rw [TopologicalSpace.Opens.mem_iSup] at hxcover
-  obtain ⟨i, hi⟩ := hxcover
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
+    ((Opens.coversTop_iff X.carrier q.X).mp q.coversTop ▸ Opens.mem_top x)
   let U : TopologicalSpace.Opens X.carrier := q.X i
   let G := q.generators i
   let _ : IsIso G.π := hq.isIso i

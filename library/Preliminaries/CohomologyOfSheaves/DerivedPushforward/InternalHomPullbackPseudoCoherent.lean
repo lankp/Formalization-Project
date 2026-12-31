@@ -2,47 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackPseudoCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackDevissage
-
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomTriangulated
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomBoundedBelow
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.FlatDegreewise
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackDevissage
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
-public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomBoundedBelow
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomTriangulated
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 
 /-!
-# The truncation step for derived pullback of the derived internal Hom
+# The comparison of flat pullback and internal hom, in a range of degrees
 
-Let `h : X ⟶ Y` be a flat morphism of ringed spaces and let `M ∈ D(𝒪_Y)` be bounded below.
-Invertibility of the canonical map `Lh^*R𝓗om(K, M) ⟶ R𝓗om(Lh^*K, Lh^*M)` passes from a complex
-to a complex it approximates, on cohomology in a range of degrees.
+Let `h : X ⟶ Y` be a flat morphism of ringed spaces and `M` in `D(O_Y)` bounded below. Suppose that
+`P ⟶ E` is a morphism of complexes that is an isomorphism on cohomology in degrees `> m` and
+surjective in degree `m`. If `Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism
+for `K = P`, then for `K = E` it is an isomorphism on cohomology in a range of degrees.
 
 ## Main results
 
-* `DerivedCategory.isIso_homologyMap_mor₂_of_isGE₁` and
-  `DerivedCategory.isLE_three_of_homologyMap_mor₁`: cohomological estimates for a distinguished
-  triangle of a derived category.
-* `AlgebraicGeometry.RingedSite.isIso_homologyMap_derivedSheafHom_map_of_isLE₃`: the truncation
-  estimate for the derived internal Hom in its contravariant variable.
-* `DCAG.Cohomology.DerivedInternalHomPullback.homologyDerivedPullbackIsoOfIsFlat`: derived
-  pullback along a flat morphism commutes with cohomology.
-* `isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang` and
-  `isIso_homologyMap_derivedPullbackSheafHomMap_of_approximation`, in
-  `DCAG.Cohomology.DerivedInternalHomPullback`: this truncation step, for a distinguished
-  triangle and for an approximation.
-* `DCAG.Cohomology.DerivedInternalHomPullback.isFlat_restrictedMorphism`: the restriction of a
-  flat morphism to an open subspace of its target is flat.
+*
+`DCAG.Cohomology.DerivedInternalHomPullback.isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang`:
+the statement for a distinguished triangle. *
+`DCAG.Cohomology.DerivedInternalHomPullback.isIso_homologyMap_derivedPullbackSheafHomMap_of_approximation`:
+the statement for a morphism of complexes.
 
 ## References
 
-* [Stacks Project, Tag 08I3](https://stacks.math.columbia.edu/tag/08I3)
-* [Stacks Project, Tag 08JC](https://stacks.math.columbia.edu/tag/08JC)
 * [Stacks Project, Tag 0GM7](https://stacks.math.columbia.edu/tag/0GM7)
 -/
 
@@ -93,22 +87,6 @@ theorem isLE_three_of_homologyMap_mor₁ (T : Triangle (DerivedCategory C))
     (HomologySequence.epi_homologyMap_mor₂_iff _ hT i (i + 1) rfl).2 hδ
   rw [IsZero.iff_id_eq_zero, ← cancel_epi ((homologyFunctor C i).map T.mor₂)]
   simp [hβ]
-
-/-- A morphism of complexes and its image in the derived category induce the same map on
-cohomology, up to the identifications `homologyFunctorFactors`: one is invertible exactly when
-the other is. -/
-theorem isIso_homologyFunctor_map_Q_map_iff {K L : CochainComplex C ℤ} (f : K ⟶ L) (i : ℤ) :
-    IsIso ((homologyFunctor C i).map (Q.map f)) ↔ IsIso (HomologicalComplex.homologyMap f i) :=
-  NatIso.isIso_map_iff (homologyFunctorFactors C i) f
-
-/-- A morphism of complexes and its image in the derived category: one induces an epimorphism on
-cohomology exactly when the other does. -/
-theorem epi_homologyFunctor_map_Q_map_iff {K L : CochainComplex C ℤ} (f : K ⟶ L) (i : ℤ) :
-    Epi ((homologyFunctor C i).map (Q.map f)) ↔ Epi (HomologicalComplex.homologyMap f i) := by
-  have := (homologyFunctorFactors C i).hom.naturality f
-  rw [← epi_comp_iff_of_isIso _ ((homologyFunctorFactors C i).hom.app L)]
-  erw [this]
-  exact epi_comp_iff_of_epi _ _
 
 end DerivedCategory
 
@@ -202,14 +180,10 @@ theorem isLE_derivedPullback_obj_of_isFlat (hh : AlgebraicGeometry.IsFlat h)
   rw [DerivedCategory.isLE_iff] at hK ⊢
   exact fun i hi ↦ isZero_homology_derivedPullback_obj_of_isFlat h hh K i (hK i hi)
 
-/-- Let `h : X ⟶ Y` be a flat morphism of ringed spaces, let `A ⟶ K ⟶ C ⟶ A[1]` be a
-distinguished triangle of `D(𝒪_Y)` with `C` bounded above by `n`, and let `M ∈ D(𝒪_Y)` be bounded
-below by `a`. If the canonical map
-
-`Lh^*R𝓗om(A, M) ⟶ R𝓗om(Lh^*A, Lh^*M)`
-
-is invertible, then the canonical map at `K` is invertible on cohomology in every degree `j` with
-`j + 1 < a - n`. -/
+/-- Let `h` be flat, let `A ⟶ K ⟶ C ⟶ A[1]` be a distinguished triangle of `D(O_Y)` with `C` in
+degrees `≤ n`, and let `M` be in degrees `≥ a`. If
+`Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism for `A`, then for `K` it is an
+isomorphism on cohomology in the degrees `j` with `j + n + 1 < a`. -/
 theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang
     (hh : AlgebraicGeometry.IsFlat h)
     (T : Triangle (DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)))
@@ -249,11 +223,10 @@ theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_distTriang
     exact IsIso.comp_isIso' hPY hA'
   exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ hX hrhs
 
-/-- Let `h : X ⟶ Y` be a flat morphism of ringed spaces, let `α : P ⟶ E` be a morphism of
-complexes of `𝒪_Y`-modules inducing isomorphisms on cohomology in degrees `> m` and a surjection
-in degree `m`, and let `M ∈ D(𝒪_Y)` be bounded below by `a`. If the canonical map
-`Lh^*R𝓗om(P, M) ⟶ R𝓗om(Lh^*P, Lh^*M)` is invertible, then the one at `E` is invertible on
-cohomology in every degree `j < a - m`. -/
+/-- Let `h` be flat, let `α : P ⟶ E` be a morphism of complexes of `O_Y`-modules that is an
+isomorphism on cohomology in degrees `> m` and surjective in degree `m`, and let `M` be in degrees
+`≥ a`. If `Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism for `P`, then for `E`
+it is an isomorphism on cohomology in the degrees `n` with `n + m < a`. -/
 theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_approximation
     (hh : AlgebraicGeometry.IsFlat h)
     {P E : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ}

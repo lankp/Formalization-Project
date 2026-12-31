@@ -2,52 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/FiniteTypeIdealSheafOfOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import SchemeTheory.CohomologyOfSchemes.IdealPowerHomColimit.Restriction
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
 public import SchemeTheory.PropertiesOfSchemes.ExtendIdealSheaf
-public import SchemeTheory.PropertiesOfSchemes.Sheaves.SectionsWithSupport.QuasiCompactOpenIdealSheaf
 
 /-!
-# Cutting out a quasi-compact open by an ideal sheaf of finite type
-
-On a quasi-compact and quasi-separated scheme every quasi-compact open subscheme is the
-complement of the support of a quasi-coherent sheaf of ideals of finite type. This is the
-implication (2) ⟹ (4) of [Stacks, Tag 01PH]; the converse implication, (4) ⟹ (2), is
-`AlgebraicGeometry.isCompact_of_isFiniteType_of_support_eq_compl`.
-
-The vanishing ideal of the closed complement already has the right support, but it is not of
-finite type. It is everything on each affine open inside the quasi-compact open
-(`AlgebraicGeometry.Scheme.IdealSheafData.ideal_eq_top_of_disjoint_support`), so
-`DCAG.IdealSheaf.exists_fg_le_of_mem` — Stacks tag 01PF for sheaves of ideals — shrinks it,
-one member of a finite affine cover of the open at a time, to a finite type subsheaf which is
-still everything on each of them. Being a subsheaf its support can only grow, and being
-everything on a cover of the open its support still misses the open; so the support is exactly
-the closed complement.
+# A quasi-compact open as the complement of an ideal sheaf of finite type
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isFiniteType_support_eq_compl`: a quasi-compact open of a
-  quasi-compact and quasi-separated scheme is the complement of the support of a quasi-coherent
-  sheaf of ideals of finite type.
-
-## Implementation notes
-
-No `@[stacks 01PH]` attribute is attached. That tag asserts the equivalence of four conditions
-on an open subscheme, of which only two are formalized here and in
-`PropertiesOfSchemes/Sheaves/SectionsWithSupport/QuasiCompactOpenIdealSheaf.lean`; the
-two implications between them are tracked by the `add_to_stacks` entries in that file.
-
-`AlgebraicGeometry.Scheme.IdealSheafData.ideal_eq_top_of_disjoint_support` is imported from
-`SchemeTheory.CohomologyOfSchemes.IdealPowerHomColimit.Restriction`, which states it in the ambient
-`Scheme.IdealSheafData` namespace and sits far lower in the import graph. The three statements
-of it that used to sit in the blowup development are gone: `ideal_eq_top_of_disjoint_support` of
-`Blowup/AdmissibleSeparation.lean` and `ideal_eq_top_of_subset_compl_support_reesData` of
-`Blowup/AdmissibleDominating.lean` now call this one, and
-`ideal_eq_top_of_le_compl_support` of `Blowup/IsoOffCentre.lean` calls the equivalent public
-statement in `Cohomology/InjectiveQcoh/Basic.lean`.
+* `AlgebraicGeometry.exists_isFiniteType_support_eq_compl`: (2) ⇒ (4) of [Stacks, Tag 01PH]; the
+  converse is `AlgebraicGeometry.isCompact_of_isFiniteType_of_support_eq_compl`.
 
 ## References
 
@@ -66,10 +42,8 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- A quasi-coherent sheaf of ideals which is the unit ideal on each member of a finite family of
-affine opens has a finite type quasi-coherent subsheaf of ideals with the same property. The
-single-affine-open step is Stacks tag 01PF for sheaves of ideals,
-`DCAG.IdealSheaf.exists_fg_le_of_mem`, applied to the unit section. -/
+/-- On a quasi-compact and quasi-separated scheme, an ideal sheaf that is the unit ideal on finitely
+many affine opens contains one of finite type with the same property. -/
 theorem exists_isFiniteType_forall_ideal_eq_top [CompactSpace X] [QuasiSeparatedSpace X]
     (K : X.IdealSheafData) {s : Set X.affineOpens} (hs : s.Finite)
     (hK : ∀ W ∈ s, K.ideal W = ⊤) :
@@ -89,14 +63,9 @@ theorem exists_isFiniteType_forall_ideal_eq_top [CompactSpace X] [QuasiSeparated
     · exact (Ideal.eq_top_iff_one _).mpr (Submodule.mem_sup_right hJ'one)
     · rw [hJtop V hV, top_sup_eq]
 
-/-- **The implication (2) ⟹ (4) of [Stacks, Tag 01PH].** A quasi-compact open subscheme of a
-quasi-compact and quasi-separated scheme is the complement of the support of a quasi-coherent
-sheaf of ideals of finite type.
-
-The vanishing ideal of the closed complement has the right support but need not be of finite
-type; `AlgebraicGeometry.exists_isFiniteType_forall_ideal_eq_top` shrinks it to a finite type
-subsheaf which is still the unit ideal on a finite affine cover of the open, and that is enough
-to keep the support from meeting the open. -/
+/-- A quasi-compact open of a quasi-compact and quasi-separated scheme is the complement of the
+support of an ideal sheaf of finite type. -/
+@[stacks 01PH "(2) ⟹ (4)"]
 theorem exists_isFiniteType_support_eq_compl (X : Scheme.{u}) [CompactSpace X]
     [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact (U : Set X)) :
     ∃ I : X.IdealSheafData, I.IsFiniteType ∧ (I.support : Set X) = (U : Set X)ᶜ := by
@@ -122,5 +91,3 @@ theorem exists_isFiniteType_support_eq_compl (X : Scheme.{u}) [CompactSpace X]
   · exact le_support_iff_le_vanishingIdeal.mpr hIK
 
 end AlgebraicGeometry
-
-end

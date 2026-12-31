@@ -2,10 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/LocallyQuasiFinitePart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjects
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.OpenImmersionMap
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FibreDimension
 public import Preliminaries.Tags.StacksAttribute

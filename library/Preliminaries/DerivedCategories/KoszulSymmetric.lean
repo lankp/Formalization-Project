@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/KoszulSymmetric.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -14,29 +15,26 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Ring
 
 /-!
-# The Koszul symmetric monoidal structure on cochain complexes
+# The symmetric monoidal structure on cochain complexes
 
-Let `C` be a symmetric monoidal preadditive category with enough coproducts for Mathlib's
-monoidal structure on `CochainComplex C ℤ` to exist, the tensor product being the total
-complex of the degreewise tensor product. This file equips that monoidal structure with its
-commutativity constraint: on the summand of bidegree `(p, q)` the braiding is the symmetry of
-`C` multiplied by the Koszul sign `(-1)^(p*q)`. The resulting braiding is a symmetry.
+Let `C` be a symmetric monoidal preadditive category such that Mathlib's monoidal structure on
+`CochainComplex C ℤ` exists. The isomorphism `K^p ⊗ L^q ≅ L^q ⊗ K^p` of `C` with the sign
+`(-1)^(p q)` makes `CochainComplex C ℤ` symmetric monoidal.
 
 ## Main definitions
 
-* `CochainComplex.koszulBraiding`: the Koszul braiding `K ⊗ L ≅ L ⊗ K`.
-* `CochainComplex.symmetricCategory` and `CochainComplex.braidedCategory`: the resulting
-  symmetric and braided monoidal structures on `CochainComplex C ℤ`, as data.
+* `CochainComplex.koszulBraiding`: the braiding `K ⊗ L ≅ L ⊗ K`.
+* `CochainComplex.symmetricCategory`: the symmetric monoidal structure. It is a definition and no
+  instance.
 
 ## Main results
 
-* `CochainComplex.ιTensorObj_koszulBraiding`: the braiding on the homogeneous summand
-  `K^p ⊗ L^q`.
+* `CochainComplex.ιTensorObj_koszulBraiding`: the braiding on the summand `K^p ⊗ L^q`.
 
 ## References
 
-* [The Stacks Project, Tag 0FNI](https://stacks.math.columbia.edu/tag/0FNI)
-* [The Stacks Project, Tag 0GWR](https://stacks.math.columbia.edu/tag/0GWR)
+* [Stacks Project, Tag 0FNI](https://stacks.math.columbia.edu/tag/0FNI)
+* [Stacks Project, Tag 0GWR](https://stacks.math.columbia.edu/tag/0GWR)
 -/
 
 @[expose] public section
@@ -52,13 +50,13 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [Preadditive C]
 
 /-! ## Whiskering and integral units -/
 
-/-- Whiskering on the right is `ℤ`-linear, in the form needed for `ℤˣ`-scalars. -/
+/-- Whiskering on the right commutes with signs. -/
 lemma units_smul_whiskerRight (s : ℤˣ) {X Y Z : C} (f : X ⟶ Y) :
     (s • f) ▷ Z = s • (f ▷ Z) := by
   change (tensorRight Z).map (s • f) = s • (tensorRight Z).map f
   exact Functor.map_units_smul (tensorRight Z) s f
 
-/-- Whiskering on the left is `ℤ`-linear, in the form needed for `ℤˣ`-scalars. -/
+/-- Whiskering on the left commutes with signs. -/
 lemma units_smul_whiskerLeft (s : ℤˣ) {X Y Z : C} (f : X ⟶ Y) :
     Z ◁ (s • f) = s • (Z ◁ f) := by
   change (tensorLeft Z).map (s • f) = s • (tensorLeft Z).map f
@@ -73,8 +71,7 @@ variable [HasZeroObject C]
 
 /-! ## The homogeneous summands of a tensor product of complexes -/
 
-/-- Restricted to the summand `K^i ⊗ M^j`, whiskering a map of complexes on the right is the
-whiskering of its degree-`i` component. -/
+/-- The morphism `f ▷ M` on the summand `K^i ⊗ M^j`. -/
 @[reassoc]
 lemma ιTensorObj_whiskerRight {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (M : CochainComplex C ℤ) (i j n : ℤ) (h : i + j = n) :
@@ -85,8 +82,7 @@ lemma ιTensorObj_whiskerRight {K L : CochainComplex C ℤ} (f : K ⟶ L)
   rw [HomologicalComplex.ι_mapBifunctorMap, HomologicalComplex.id_f,
     CategoryTheory.Functor.map_id, Category.id_comp, curriedTensor_map_app]
 
-/-- Restricted to the summand `K^i ⊗ L^j`, whiskering a map of complexes on the left is the
-whiskering of its degree-`j` component. -/
+/-- The morphism `K ◁ f` on the summand `K^i ⊗ L^j`. -/
 @[reassoc]
 lemma ιTensorObj_whiskerLeft (K : CochainComplex C ℤ) {L M : CochainComplex C ℤ}
     (f : L ⟶ M) (i j n : ℤ) (h : i + j = n) :
@@ -98,8 +94,7 @@ lemma ιTensorObj_whiskerLeft (K : CochainComplex C ℤ) {L M : CochainComplex C
     CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp, curriedTensor_obj_map]
 
 open ComplexShape in
-/-- The inclusion of the summand `K^p ⊗ L^q ⊗ M^r` of `(K ⊗ L) ⊗ M`, written with the monoidal
-notation of `CochainComplex C ℤ`. -/
+/-- The inclusion of the summand `K^p ⊗ L^q ⊗ M^r` of `(K ⊗ L) ⊗ M`. -/
 @[reassoc]
 lemma mapBifunctor₁₂_ι_eq (K L M : CochainComplex C ℤ) (p q r m n : ℤ) (hm : p + q = m)
     (hn : m + r = n) (h : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (p, q, r) = n) :
@@ -111,8 +106,7 @@ lemma mapBifunctor₁₂_ι_eq (K L M : CochainComplex C ℤ) (p q r m n : ℤ) 
     K L M (up ℤ) (up ℤ) p q r m n hm hn
 
 open ComplexShape in
-/-- The inclusion of the summand `K^p ⊗ L^q ⊗ M^r` of `K ⊗ (L ⊗ M)`, written with the monoidal
-notation of `CochainComplex C ℤ`. -/
+/-- The inclusion of the summand `K^p ⊗ L^q ⊗ M^r` of `K ⊗ (L ⊗ M)`. -/
 @[reassoc]
 lemma mapBifunctor₂₃_ι_eq (K L M : CochainComplex C ℤ) (p q r m n : ℤ) (hm : q + r = m)
     (hn : p + m = n) (h : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (p, q, r) = n) :
@@ -124,8 +118,7 @@ lemma mapBifunctor₂₃_ι_eq (K L M : CochainComplex C ℤ) (p q r m n : ℤ) 
     K L M (up ℤ) (up ℤ) (up ℤ) p q r m n hm hn
 
 open ComplexShape in
-/-- On the summand of tridegree `(p, q, r)`, the associator of `CochainComplex C ℤ` is the
-associator of `C`. -/
+/-- The associator on the summand `K^p ⊗ L^q ⊗ M^r`. -/
 @[reassoc]
 lemma mapBifunctor₁₂_ι_comp_associator (K L M : CochainComplex C ℤ) (p q r n : ℤ)
     (h : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (p, q, r) = n) :
@@ -144,19 +137,19 @@ variable [SymmetricCategory C]
 
 /-! ## The Koszul braiding -/
 
-/-- The Koszul signs of integers `a` and `b` multiply to the sign of `c` when `a + b = c`. -/
+/-- The product of the signs `(-1)^a` and `(-1)^b` is `(-1)^c` for `a + b = c`. -/
 private lemma negOnePow_mul_eq {a b c : ℤ} (h : a + b = c) :
     (a.negOnePow : ℤˣ) * b.negOnePow = c.negOnePow := by
   rw [← Int.negOnePow_add, h]
 
-/-- The degree-`n` component of the Koszul braiding: on the summand `K^p ⊗ L^q` it is the
-symmetry of `C` scaled by the Koszul sign `(-1)^(p*q)`. -/
+/-- The braiding in degree `n`: on the summand `K^p ⊗ L^q` it is the braiding of `C` with the sign
+`(-1)^(p q)`. -/
 noncomputable def koszulBraidingX (K L : CochainComplex C ℤ) (n : ℤ) :
     (K ⊗ L).X n ≅ (L ⊗ K).X n where
-  hom := HomologicalComplex.mapBifunctorDesc (fun p q h =>
+  hom := HomologicalComplex.mapBifunctorDesc (fun p q h ↦
     ((p * q).negOnePow : ℤˣ) • ((β_ (K.X p) (L.X q)).hom ≫
       HomologicalComplex.ιTensorObj L K q p n (by simpa [add_comm] using h)))
-  inv := HomologicalComplex.mapBifunctorDesc (fun q p h =>
+  inv := HomologicalComplex.mapBifunctorDesc (fun q p h ↦
     ((p * q).negOnePow : ℤˣ) • ((β_ (L.X q) (K.X p)).hom ≫
       HomologicalComplex.ιTensorObj K L p q n (by simpa [add_comm] using h)))
   hom_inv_id := by
@@ -178,7 +171,36 @@ noncomputable def koszulBraidingX (K L : CochainComplex C ℤ) (n : ℤ) :
       Int.negOnePow_two_mul, one_smul]
     exact (Category.comp_id _).symm
 
-/-- The degreewise Koszul braiding commutes with the total differentials. -/
+omit [HasZeroObject C] [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₂, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+  [SymmetricCategory C] in
+/-- The first part of the differential of `K ⊗ L` on the summand `K^p ⊗ L^q`. -/
+private lemma d₁_eq_up (K L : CochainComplex C ℤ) (p q m : ℤ) (h : p + 1 + q = m) :
+    HomologicalComplex.mapBifunctor.d₁ K L (curriedTensor C) (ComplexShape.up ℤ) p q m =
+      K.d p (p + 1) ▷ L.X q ≫ HomologicalComplex.ιTensorObj K L (p + 1) q m h := by
+  have hp : (ComplexShape.up ℤ).Rel p (p + 1) := rfl
+  rw [HomologicalComplex.mapBifunctor.d₁_eq (K₁ := K) (K₂ := L) (F := curriedTensor C)
+    (c := ComplexShape.up ℤ) (i₁' := p + 1) hp q m h]
+  simp
+
+omit [HasZeroObject C] [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)]
+  [∀ X₂, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).flip.obj X₂)]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
+  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
+  [SymmetricCategory C] in
+/-- The second part of the differential of `K ⊗ L` on the summand `K^p ⊗ L^q`. -/
+private lemma d₂_eq_up (K L : CochainComplex C ℤ) (p q m : ℤ) (h : p + (q + 1) = m) :
+    HomologicalComplex.mapBifunctor.d₂ K L (curriedTensor C) (ComplexShape.up ℤ) p q m =
+      p.negOnePow • (K.X p ◁ L.d q (q + 1) ≫
+        HomologicalComplex.ιTensorObj K L p (q + 1) m h) := by
+  have hq : (ComplexShape.up ℤ).Rel q (q + 1) := rfl
+  rw [HomologicalComplex.mapBifunctor.d₂_eq (K₁ := K) (K₂ := L) (F := curriedTensor C)
+    (c := ComplexShape.up ℤ) p (i₂' := q + 1) hq m h]
+  simp
+
+/-- The braiding is compatible with the differentials. -/
 lemma koszulBraidingX_hom_comm (K L : CochainComplex C ℤ) (n m : ℤ)
     (hnm : (ComplexShape.up ℤ).Rel n m) :
     (koszulBraidingX K L n).hom ≫ (L ⊗ K).d n m =
@@ -192,32 +214,14 @@ lemma koszulBraidingX_hom_comm (K L : CochainComplex C ℤ) (n m : ℤ)
   intro p q h
   have hsum : p + q = n := h
   have hm : n + 1 = m := hnm
-  have hp : (ComplexShape.up ℤ).Rel p (p + 1) := rfl
-  have hq : (ComplexShape.up ℤ).Rel q (q + 1) := rfl
-  have hA : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p + 1, q) = m :=
-    show p + 1 + q = m by omega
-  have hB : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q + 1) = m :=
-    show p + (q + 1) = m by omega
-  have hL₁ : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (q + 1, p) = m :=
-    show q + 1 + p = m by omega
-  have hL₂ : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (q, p + 1) = m :=
-    show q + (p + 1) = m by omega
   simp only [Preadditive.comp_add, Preadditive.add_comp,
     HomologicalComplex.mapBifunctor.ι_D₁_assoc, HomologicalComplex.mapBifunctor.ι_D₂_assoc]
   simp only [koszulBraidingX, HomologicalComplex.ι_mapBifunctorDesc_assoc,
     Linear.units_smul_comp, Category.assoc, HomologicalComplex.mapBifunctor.ι_D₁,
     HomologicalComplex.mapBifunctor.ι_D₂]
-  rw [HomologicalComplex.mapBifunctor.d₁_eq (K₁ := L) (K₂ := K)
-    (F := curriedTensor C) (c := ComplexShape.up ℤ) (i₁' := q + 1) hq p m hL₁,
-    HomologicalComplex.mapBifunctor.d₂_eq (K₁ := L) (K₂ := K)
-    (F := curriedTensor C) (c := ComplexShape.up ℤ) q (i₂' := p + 1) hp m hL₂,
-    HomologicalComplex.mapBifunctor.d₁_eq (K₁ := K) (K₂ := L)
-    (F := curriedTensor C) (c := ComplexShape.up ℤ) (i₁' := p + 1) hp q m hA,
-    HomologicalComplex.mapBifunctor.d₂_eq (K₁ := K) (K₂ := L)
-    (F := curriedTensor C) (c := ComplexShape.up ℤ) p (i₂' := q + 1) hq m hB]
-  simp only [curriedTensor_obj_obj, ComplexShape.ε₁_def, curriedTensor_map_app, one_smul,
-    ComplexShape.ε₂_def, ComplexShape.ε_up_ℤ, curriedTensor_obj_map, Linear.comp_units_smul,
-    ComplexShape.π_def, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc,
+  rw [d₁_eq_up L K q p m (by lia), d₂_eq_up L K q p m (by lia), d₁_eq_up K L p q m (by lia),
+    d₂_eq_up K L p q m (by lia)]
+  simp only [Linear.comp_units_smul, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc,
     BraidedCategory.braiding_naturality_left_assoc, Linear.units_smul_comp,
     BraidedCategory.braiding_naturality_right_assoc]
   simp only [smul_smul]
@@ -230,13 +234,11 @@ lemma koszulBraidingX_hom_comm (K L : CochainComplex C ℤ) (n m : ℤ)
   rw [hsign₁, hsign₂]
   abel
 
-/-- The Koszul braiding `K ⊗ L ≅ L ⊗ K`, assembled from its degreewise components. -/
+/-- The braiding `K ⊗ L ≅ L ⊗ K`. -/
 noncomputable def koszulBraiding (K L : CochainComplex C ℤ) : K ⊗ L ≅ L ⊗ K :=
   HomologicalComplex.Hom.isoOfComponents (koszulBraidingX K L) (koszulBraidingX_hom_comm K L)
 
-/-- The Koszul braiding on homogeneous summands: restricted to the summand `K^p ⊗ L^q` of
-`(K ⊗ L)^n`, it is the symmetry `K^p ⊗ L^q ≅ L^q ⊗ K^p` of `C`, multiplied by the Koszul sign
-`(-1)^(p*q)` and followed by the inclusion of the summand `L^q ⊗ K^p` of `(L ⊗ K)^n`. -/
+/-- The braiding on the summand `K^p ⊗ L^q` is the braiding of `C` with the sign `(-1)^(p q)`. -/
 @[reassoc]
 lemma ιTensorObj_koszulBraiding (K L : CochainComplex C ℤ) (p q n : ℤ) (h : p + q = n) :
     HomologicalComplex.ιTensorObj K L p q n h ≫ (koszulBraiding K L).hom.f n =
@@ -244,7 +246,7 @@ lemma ιTensorObj_koszulBraiding (K L : CochainComplex C ℤ) (p q n : ℤ) (h :
         HomologicalComplex.ιTensorObj L K q p n (by simpa [add_comm] using h)) := by
   simp [koszulBraiding, koszulBraidingX]
 
-/-- Naturality of the symmetry of `C` against the inclusion of a summand of `L ⊗ M`. -/
+/-- The braiding of `C` is compatible with the inclusion of a summand of `L ⊗ M`. -/
 @[reassoc]
 lemma whiskerLeft_ιTensorObj_comp_braiding (K L M : CochainComplex C ℤ) (p q r m : ℤ)
     (hm : q + r = m) :
@@ -254,35 +256,32 @@ lemma whiskerLeft_ιTensorObj_comp_braiding (K L M : CochainComplex C ℤ) (p q 
         HomologicalComplex.ιTensorObj L M q r m hm ▷ K.X p :=
   BraidedCategory.braiding_naturality_right _ _
 
-/-- The Koszul braiding of `K` and `L` on the summand `K^p ⊗ L^q`, whiskered on the right by
-`M^r`. -/
+/-- The braiding of `K` and `L` on the summand `K^p ⊗ L^q`, tensored with `M^r` on the right. -/
 @[reassoc]
 lemma whiskerRight_ιTensorObj_comp_braiding (K L M : CochainComplex C ℤ) (p q r m : ℤ)
     (hm : p + q = m) :
     HomologicalComplex.ιTensorObj K L p q m hm ▷ M.X r ≫
         (koszulBraiding K L).hom.f m ▷ M.X r =
       ((p * q).negOnePow : ℤˣ) • ((β_ (K.X p) (L.X q)).hom ▷ M.X r ≫
-        HomologicalComplex.ιTensorObj L K q p m (by omega) ▷ M.X r) := by
+        HomologicalComplex.ιTensorObj L K q p m (by lia) ▷ M.X r) := by
   rw [← MonoidalCategory.comp_whiskerRight, ιTensorObj_koszulBraiding,
     units_smul_whiskerRight, MonoidalCategory.comp_whiskerRight]
 
-/-- The Koszul braiding of `K` and `M` on the summand `K^p ⊗ M^r`, whiskered on the left by
-`L^q`. -/
+/-- The braiding of `K` and `M` on the summand `K^p ⊗ M^r`, tensored with `L^q` on the left. -/
 @[reassoc]
 lemma ιTensorObj_comp_whiskerLeft_braiding (K L M : CochainComplex C ℤ) (p q r m : ℤ)
     (hm : p + r = m) :
     L.X q ◁ HomologicalComplex.ιTensorObj K M p r m hm ≫
         L.X q ◁ (koszulBraiding K M).hom.f m =
       ((p * r).negOnePow : ℤˣ) • (L.X q ◁ (β_ (K.X p) (M.X r)).hom ≫
-        L.X q ◁ HomologicalComplex.ιTensorObj M K r p m (by omega)) := by
+        L.X q ◁ HomologicalComplex.ιTensorObj M K r p m (by lia)) := by
   rw [← MonoidalCategory.whiskerLeft_comp, ιTensorObj_koszulBraiding,
     units_smul_whiskerLeft, MonoidalCategory.whiskerLeft_comp]
 
 /-! ## The hexagon identities and the symmetry -/
 
 open ComplexShape in
-/-- The left-hand side of the forward hexagon, evaluated on the summand of tridegree
-`(p, q, r)`. -/
+/-- The left side of the first hexagon identity on the summand `K^p ⊗ L^q ⊗ M^r`. -/
 lemma koszulBraiding_hexagon_forward_lhs (K L M : CochainComplex C ℤ) (p q r n : ℤ)
     (hn : p + q + r = n)
     (h : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (p, q, r) = n)
@@ -296,16 +295,15 @@ lemma koszulBraiding_hexagon_forward_lhs (K L M : CochainComplex C ℤ) (p q r n
           (up ℤ) (up ℤ) (up ℤ) q r p n hqpr) := by
   simp only [HomologicalComplex.comp_f]
   rw [mapBifunctor₁₂_ι_comp_associator_assoc,
-    mapBifunctor₂₃_ι_eq_assoc K L M p q r (q + r) n rfl (by omega) h,
+    mapBifunctor₂₃_ι_eq_assoc K L M p q r (q + r) n rfl (by lia) h,
     ιTensorObj_koszulBraiding_assoc]
   simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc]
   rw [whiskerLeft_ιTensorObj_comp_braiding_assoc,
-    ← mapBifunctor₁₂_ι_eq_assoc L M K q r p (q + r) n rfl (by omega) hqpr,
+    ← mapBifunctor₁₂_ι_eq_assoc L M K q r p (q + r) n rfl (by lia) hqpr,
     mapBifunctor₁₂_ι_comp_associator]
 
 open ComplexShape in
-/-- The right-hand side of the forward hexagon, evaluated on the summand of tridegree
-`(p, q, r)`. -/
+/-- The right side of the first hexagon identity on the summand `K^p ⊗ L^q ⊗ M^r`. -/
 lemma koszulBraiding_hexagon_forward_rhs (K L M : CochainComplex C ℤ) (p q r n : ℤ)
     (hn : p + q + r = n)
     (h : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (p, q, r) = n)
@@ -319,20 +317,20 @@ lemma koszulBraiding_hexagon_forward_rhs (K L M : CochainComplex C ℤ) (p q r n
           HomologicalComplex.mapBifunctor₂₃.ι (curriedTensor C) (curriedTensor C) L M K
             (up ℤ) (up ℤ) (up ℤ) q r p n hqpr) := by
   have hqpn : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (q, p, r) = n :=
-    show q + p + r = n by omega
+    show q + p + r = n by lia
   simp only [HomologicalComplex.comp_f]
-  rw [mapBifunctor₁₂_ι_eq_assoc K L M p q r (p + q) n rfl (by omega) h,
+  rw [mapBifunctor₁₂_ι_eq_assoc K L M p q r (p + q) n rfl (by lia) h,
     ιTensorObj_whiskerRight_assoc, whiskerRight_ιTensorObj_comp_braiding_assoc]
   simp only [Linear.units_smul_comp, Category.assoc]
-  rw [← mapBifunctor₁₂_ι_eq_assoc L K M q p r (p + q) n (by omega) hn hqpn,
+  rw [← mapBifunctor₁₂_ι_eq_assoc L K M q p r (p + q) n (by lia) hn hqpn,
     mapBifunctor₁₂_ι_comp_associator_assoc,
-    mapBifunctor₂₃_ι_eq_assoc L K M q p r (p + r) n (by omega) (by omega) hqpn,
+    mapBifunctor₂₃_ι_eq_assoc L K M q p r (p + r) n (by lia) (by lia) hqpn,
     ιTensorObj_whiskerLeft, ιTensorObj_comp_whiskerLeft_braiding_assoc]
   simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc, smul_smul]
-  rw [← mapBifunctor₂₃_ι_eq L M K q r p (p + r) n (by omega) (by omega) hqpr]
+  rw [← mapBifunctor₂₃_ι_eq L M K q r p (p + r) n (by lia) (by lia) hqpr]
 
 open ComplexShape in
-/-- The forward hexagon identity for the Koszul braiding. -/
+/-- The first hexagon identity. -/
 lemma koszulBraiding_hexagon_forward (K L M : CochainComplex C ℤ) :
     (α_ K L M).hom ≫ (koszulBraiding K (L ⊗ M)).hom ≫ (α_ L M K).hom =
       (koszulBraiding K L).hom ▷ M ≫ (α_ L K M).hom ≫ L ◁ (koszulBraiding K M).hom := by
@@ -342,14 +340,14 @@ lemma koszulBraiding_hexagon_forward (K L M : CochainComplex C ℤ) :
   intro p q r h
   have hn : p + q + r = n := h
   have hqpr : ComplexShape.r (up ℤ) (up ℤ) (up ℤ) (up ℤ) (up ℤ) (q, r, p) = n :=
-    show q + r + p = n by omega
+    show q + r + p = n by lia
   rw [koszulBraiding_hexagon_forward_lhs K L M p q r n hn h hqpr,
     koszulBraiding_hexagon_forward_rhs K L M p q r n hn h hqpr,
     (negOnePow_mul_eq (by ring) : (p * q).negOnePow * (p * r).negOnePow =
       (p * (q + r)).negOnePow).symm,
     reassoc_of% (BraidedCategory.hexagon_forward (K.X p) (L.X q) (M.X r))]
 
-/-- Naturality of the Koszul braiding in its first variable. -/
+/-- The braiding is natural in the first variable. -/
 lemma koszulBraiding_naturality_left {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (M : CochainComplex C ℤ) :
     f ▷ M ≫ (koszulBraiding L M).hom = (koszulBraiding K M).hom ≫ M ◁ f := by
@@ -363,7 +361,7 @@ lemma koszulBraiding_naturality_left {K L : CochainComplex C ℤ} (f : K ⟶ L)
   simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc]
   rw [ιTensorObj_whiskerLeft, BraidedCategory.braiding_naturality_left_assoc]
 
-/-- Naturality of the Koszul braiding in its second variable. -/
+/-- The braiding is natural in the second variable. -/
 lemma koszulBraiding_naturality_right (K : CochainComplex C ℤ)
     {L M : CochainComplex C ℤ} (f : L ⟶ M) :
     K ◁ f ≫ (koszulBraiding K M).hom = (koszulBraiding K L).hom ≫ f ▷ K := by
@@ -377,7 +375,7 @@ lemma koszulBraiding_naturality_right (K : CochainComplex C ℤ)
   simp only [Linear.units_smul_comp, Linear.comp_units_smul, Category.assoc]
   rw [ιTensorObj_whiskerRight, BraidedCategory.braiding_naturality_right_assoc]
 
-/-- The Koszul braiding is a symmetry. -/
+/-- The braiding is a symmetry. -/
 lemma koszulBraiding_symmetry (K L : CochainComplex C ℤ) :
     (koszulBraiding K L).hom ≫ (koszulBraiding L K).hom = 𝟙 (K ⊗ L) := by
   apply HomologicalComplex.Hom.ext
@@ -391,7 +389,7 @@ lemma koszulBraiding_symmetry (K L : CochainComplex C ℤ) :
     show p * q + q * p = 2 * (p * q) by ring, Int.negOnePow_two_mul, one_smul]
   exact (Category.comp_id _).symm
 
-/-- The inverse of the Koszul braiding is the Koszul braiding of the swapped arguments. -/
+/-- The inverse of the braiding of `K` and `L` is the braiding of `L` and `K`. -/
 lemma koszulBraiding_symm (K L : CochainComplex C ℤ) :
     (koszulBraiding K L).symm = koszulBraiding L K := by
   have h : koszulBraiding K L = (koszulBraiding L K).symm :=
@@ -400,7 +398,7 @@ lemma koszulBraiding_symm (K L : CochainComplex C ℤ) :
 
 variable [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
 
-/-- The reverse hexagon identity for the Koszul braiding. -/
+/-- The second hexagon identity. -/
 lemma koszulBraiding_hexagon_reverse (K L M : CochainComplex C ℤ) :
     (α_ K L M).inv ≫ (koszulBraiding (K ⊗ L) M).hom ≫ (α_ M K L).inv =
       K ◁ (koszulBraiding L M).hom ≫ (α_ K M L).inv ≫ (koszulBraiding K M).hom ▷ L := by
@@ -417,9 +415,8 @@ lemma koszulBraiding_hexagon_reverse (K L M : CochainComplex C ℤ) :
 
 /-! ## The symmetric monoidal structure -/
 
-/-- Cochain complexes in a symmetric monoidal preadditive category are symmetric monoidal, with
-braiding the base symmetry times the Koszul sign `(-1)^(p*q)` on the summand of bidegree
-`(p, q)`. -/
+/-- The symmetric monoidal structure on `CochainComplex C ℤ`: on the summand `K^p ⊗ L^q` the
+braiding is the one of `C` with the sign `(-1)^(p q)`. -/
 @[instance_reducible]
 noncomputable def symmetricCategory (C : Type u) [Category.{v} C] [MonoidalCategory C]
     [Preadditive C] [MonoidalPreadditive C] [SymmetricCategory C] [HasZeroObject C]

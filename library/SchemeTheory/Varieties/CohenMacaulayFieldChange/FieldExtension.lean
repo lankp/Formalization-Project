@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/CohenMacaulayFieldChange/FieldExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
@@ -12,8 +13,10 @@ public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FieldExtension
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.LocusBaseChange
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
 public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
 public import Preliminaries.CommutativeAlgebra.Flat.BaseChange
+public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
 public import Preliminaries.CommutativeAlgebra.Serre.FlatAscent
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnMorphisms.LocalRing
@@ -23,37 +26,13 @@ public import SchemeTheory.Varieties.Morphisms.CohenMacaulay.FieldExtensionStalk
 /-!
 # Cohen-Macaulay local rings after extension of the ground field
 
-Let a scheme `X` over a field `k` be base changed to a field extension `K / k`. The local ring
-at a point of the base change is Cohen-Macaulay exactly when the local ring at its image in `X`
-is Cohen-Macaulay. For a locally Noetherian scheme the extension is required to be finitely
-generated; for a scheme locally of finite type over `k`, the extension is arbitrary.
-
-Both statements come from one criterion in which the hypothesis is the disjunction "one of the
-two extensions `κ(x)/k`, `K/k` is essentially of finite type". A finitely generated field
-extension is essentially of finite type, which gives the first; a scheme locally of finite type
-over `k` has stalks essentially of finite type over `k`, which gives the second.
-
-A finitely generated field extension `K = k(x₁, …, xₙ)` is `Algebra.EssFiniteType k K`, since
-`IntermediateField.fg_top_iff` reads `(⊤ : IntermediateField k K).FG ↔ Algebra.EssFiniteType k K`;
-this is the spelling already used for the same phrase in the ring-level Tags 045M and 045N, and
-it covers transcendental extensions such as `k(t)/k`, which are not finitely generated as
-`k`-algebras.
+Let `X` be a scheme over a field `k` and let `K / k` be a field extension.  If the local ring of `X`
+at a point `x` or the extension `K / k` is essentially of finite type over `k`, then the local ring
+at a point of the base change over `x` is Cohen-Macaulay if and only if the local ring at `x` is.
 
 ## Main results
 
-* `AlgebraicGeometry.isCohenMacaulayLocalRing_stalk_baseChange_iff` is the common criterion,
-  with the essential-finite-type disjunction as its hypothesis.
-
-## Implementation notes
-
-Cohen-Macaulayness of a local ring `R` is `IsCohenMacaulayLocalRing R`. The base change is the
-categorical pullback of the structure morphism along `Spec K ⟶ Spec k`, and the condition that
-`x'` lies over `x` is the corresponding equality on underlying points. The two assertions in
-the source are independent and are therefore stated separately.
-
-The chain below presents the local ring of the base change as a localization of the
-pushout `𝒪_{X,x} ⊗_k K` (Stacks 0C4Y) and transfers Cohen-Macaulayness across the resulting
-flat local homomorphism, whose closed fibre is a localization of `κ(x) ⊗_k K`.
+* `AlgebraicGeometry.isCohenMacaulayLocalRing_stalk_baseChange_iff`
 
 ## References
 
@@ -74,175 +53,83 @@ namespace AlgebraicGeometry
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] Localization.AtPrime.algebraOfLiesOver
 
-/-- A local ring which is a localization of `A` is the localization of `A` at the contraction of
-its maximal ideal. -/
-private lemma localization_isLocalizationAtPrime_of_localTarget
-    {A C : Type*} [CommRing A] [CommRing C] [Algebra A C]
-    (M : Submonoid A) [IsLocalization M C] [IsLocalRing C] :
-    IsLocalization.AtPrime C ((IsLocalRing.maximalIdeal C).comap (algebraMap A C)) := by
-  let p := (IsLocalRing.maximalIdeal C).comap (algebraMap A C)
-  have : p.IsPrime := Ideal.comap_isPrime _ _
-  change IsLocalization p.primeCompl C
-  exact IsLocalization.of_le_of_exists_dvd M p.primeCompl
-    (fun x hx => IsLocalRing.notMem_maximalIdeal.mpr (IsLocalization.map_units C ⟨x, hx⟩))
-    fun x hx => (IsLocalization.algebraMap_isUnit_iff (R := A) (S := C) (M := M)).mp
-      (IsLocalRing.notMem_maximalIdeal.mp (by simpa [p] using hx))
+/-- For a local ring `R` and an ideal `I` such that `R ⧸ I` is a Cohen-Macaulay local ring, the
+depth of `R ⧸ I` over `R` is the dimension of `R ⧸ I`. -/
+private theorem depth_quotient_eq_ringKrullDim {R : Type*} [CommRing R] [IsLocalRing R]
+    (I : Ideal R) [IsLocalRing (R ⧸ I)] (h : Module.IsMaximalCohenMacaulay (R ⧸ I) (R ⧸ I)) :
+    (Module.depth R (maximalIdeal R) (R ⧸ I) : WithBot ℕ∞) = ringKrullDim (R ⧸ I) := by
+  rwa [Module.depth_eq_depth_self_of_surjective_algebraMap (A := R) (B := R ⧸ I)
+    Ideal.Quotient.mk_surjective]
 
-/-- Transport of a localization at a prime along a ring isomorphism. -/
-private noncomputable def localizationAtPrimeCongr {B C : Type*} [CommRing B] [CommRing C]
-    (e : B ≃+* C) (P : Ideal B) [P.IsPrime] (Q : Ideal C) [Q.IsPrime] (h : P = Q.comap e) :
-    Localization.AtPrime P ≃+* Localization.AtPrime Q :=
-  IsLocalization.ringEquivOfRingEquiv (M := P.primeCompl) (T := Q.primeCompl)
-    (Localization.AtPrime P) (Localization.AtPrime Q) e <| by
-    refine Submonoid.ext fun x => ⟨?_, ?_⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact fun hx => hy (by simpa [h] using hx)
-    · intro hx
-      exact ⟨e.symm x, fun hy => hx (by simpa [h] using hy), by simp⟩
-
-/-- **Cohen–Macaulayness across a base field extension, for the concrete tensor product.** Let
-`k` be a field, `S` a `k`-algebra with `K ⊗[k] S` Noetherian, `K/k` a field extension, `𝔮 ⊆ S` a
-prime and `𝔮_K ⊆ K ⊗[k] S` a prime lying over it, and assume that one of the field extensions
-`κ(𝔮)/k`, `K/k` is essentially of finite type. Then `S_𝔮` is Cohen–Macaulay if and only if
-`(K ⊗[k] S)_{𝔮_K}` is.
-
-This is Stacks 045N with its hypothesis "`K/k` is finitely generated" weakened to the
-disjunction that Lemma 045M actually needs. -/
+/-- Let `S` be an algebra over a field `k`, let `K / k` be a field extension and let `T = S ⊗[k] K`.
+Let `r` be a prime ideal of `T` with Noetherian local ring, lying over the prime ideal `q` of `S`,
+and assume that `κ(q)` or `K` is essentially of finite type over `k`.  Then `S_q` is Cohen-Macaulay
+if and only if `T_r` is. -/
 @[ega "IV 6.7.1" "Clause (i), special case",
   ega "IV 6.7.1.1" "more general",
   sga "3 VIA 1.1.1" "special case"]
-private theorem isMaximalCohenMacaulay_localizationAtPrime_iff (k S K : Type*) [Field k]
-    [CommRing S] [Algebra k S] [Field K] [Algebra k K]
-    (q : Ideal S) [q.IsPrime] (qK : Ideal (K ⊗[k] S)) [qK.IsPrime]
-    (hqK : q = qK.comap Algebra.TensorProduct.includeRight.toRingHom)
-    [IsNoetherianRing (Localization.AtPrime q)]
-    [IsNoetherianRing (Localization.AtPrime qK)]
-    (hfg : Algebra.EssFiniteType k q.ResidueField ∨ Algebra.EssFiniteType k K) :
-    Module.IsMaximalCohenMacaulay (Localization.AtPrime q) (Localization.AtPrime q) ↔
-      Module.IsMaximalCohenMacaulay (Localization.AtPrime qK) (Localization.AtPrime qK) := by
-  have : Module.Flat S (K ⊗[k] S) :=
-    Module.Flat.of_linearEquiv (Algebra.TensorProduct.commRight k S K).symm.toLinearEquiv
-  have : qK.LiesOver q := ⟨hqK⟩
-  have : IsLocalHom (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK)) := by
-    rw [Localization.AtPrime.algebraMap_eq]
-    exact Localization.isLocalHom_localRingHom _ _ _ Ideal.LiesOver.over
-  rw [Module.isMaximalCohenMacaulay_self_iff_of_flat (Localization.AtPrime q)
-    (Localization.AtPrime qK)]
-  refine (and_iff_left ?_).symm
-  -- the prime of the fibre ring `κ(𝔮) ⊗[S] (K ⊗[k] S)` sitting above `𝔮_K`
-  set Q : Ideal (q.Fiber (K ⊗[k] S)) :=
-    ((PrimeSpectrum.primesOverOrderIsoFiber S (K ⊗[k] S) q)
-      ⟨qK, inferInstance, inferInstance⟩).asIdeal with hQdef
-  have hQ : Q.comap (Algebra.TensorProduct.includeRight :
-      (K ⊗[k] S) →ₐ[S] q.Fiber (K ⊗[k] S)) = qK := by
-    rw [hQdef, ← PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply, OrderIso.symm_apply_apply]
-  have e2 := DCAG.Serre.DepthConditionAscent.localizationAtPrimeAlgEquivOfEq hQ
-  have hIeq : (maximalIdeal (Localization.AtPrime q)).map
-      (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK)) =
-      q.map (algebraMap S (Localization.AtPrime qK)) := by
-    rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
-  have hmapE : ((q.map (algebraMap S (K ⊗[k] S))).map (algebraMap (K ⊗[k] S)
-        (Localization.AtPrime (Q.comap (Algebra.TensorProduct.includeRight :
-          (K ⊗[k] S) →ₐ[S] q.Fiber (K ⊗[k] S)))))).map
-        (e2 : _ →+* Localization.AtPrime qK) =
-      q.map (algebraMap S (Localization.AtPrime qK)) := by
-    have hcomp : (e2 : _ →+* Localization.AtPrime qK).comp (algebraMap S (Localization.AtPrime
-        (Q.comap (Algebra.TensorProduct.includeRight :
-          (K ⊗[k] S) →ₐ[S] q.Fiber (K ⊗[k] S))))) =
-        algebraMap S (Localization.AtPrime qK) :=
-      RingHom.ext fun x => by
-        rw [RingHom.comp_apply,
-          IsScalarTower.algebraMap_apply S (K ⊗[k] S) (Localization.AtPrime qK),
-          IsScalarTower.algebraMap_apply S (K ⊗[k] S) (Localization.AtPrime
-            (Q.comap (Algebra.TensorProduct.includeRight :
-              (K ⊗[k] S) →ₐ[S] q.Fiber (K ⊗[k] S))))]
-        exact e2.commutes _
-    rw [Ideal.map_map, Ideal.map_map, RingHom.comp_assoc,
-      ← IsScalarTower.algebraMap_eq S (K ⊗[k] S) (Localization.AtPrime
-        (Q.comap (Algebra.TensorProduct.includeRight :
-          (K ⊗[k] S) →ₐ[S] q.Fiber (K ⊗[k] S)))), hcomp]
-  have E := (Ideal.Fiber.algEquivAux₂ q Q).toRingEquiv.trans
-    (Ideal.quotientEquiv _ _ e2.toRingEquiv (hIeq.trans hmapE.symm))
-  have hnt : Nontrivial (Localization.AtPrime qK ⧸
-      (maximalIdeal (Localization.AtPrime q)).map
-        (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK))) :=
-    Ideal.Quotient.nontrivial_iff.mpr (IsLocalRing.map_maximalIdeal_lt_top _).ne
-  have hlocF : IsLocalRing (Localization.AtPrime qK ⧸
-      (maximalIdeal (Localization.AtPrime q)).map
-        (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK))) :=
-    .of_surjective' _ Ideal.Quotient.mk_surjective
-  have hsurj : Function.Surjective (algebraMap (Localization.AtPrime qK)
-      (Localization.AtPrime qK ⧸ (maximalIdeal (Localization.AtPrime q)).map
-        (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK)))) := by
-    rw [Ideal.Quotient.algebraMap_eq]
-    exact Ideal.Quotient.mk_surjective
-  have hdepth := Module.depth_eq_depth_self_of_surjective_algebraMap
-    (A := Localization.AtPrime qK)
-    (B := Localization.AtPrime qK ⧸ (maximalIdeal (Localization.AtPrime q)).map
-      (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK))) hsurj
-  have hdepthE := Module.depth_self_eq_of_ringEquiv
-    (A := Localization.AtPrime Q)
-    (B := Localization.AtPrime qK ⧸ (maximalIdeal (Localization.AtPrime q)).map
-      (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK))) E
-  have hdimE := ringKrullDim_eq_of_ringEquiv
-    (R := Localization.AtPrime Q)
-    (S := Localization.AtPrime qK ⧸ (maximalIdeal (Localization.AtPrime q)).map
-      (algebraMap (Localization.AtPrime q) (Localization.AtPrime qK))) E
-  rw [hdepth, ← hdepthE, ← hdimE]
-  -- the fibre ring is `κ(𝔮) ⊗[k] K`, Cohen–Macaulay by Stacks 045M
-  exact DCAG.CohenMacaulay.FiniteTypeBaseChange.isMaximalCohenMacaulay_localization_of_ringEquiv
-    (((Algebra.TensorProduct.congr (AlgEquiv.refl : q.ResidueField ≃ₐ[S] q.ResidueField)
-        (Algebra.TensorProduct.commRight k S K).symm).toRingEquiv).trans
-      (Algebra.TensorProduct.cancelBaseChange k S q.ResidueField q.ResidueField K).toRingEquiv)
-    (Algebra.TensorProduct.isNoetherianRing_and_isCohenMacaulay_of_essFiniteType k
-      q.ResidueField K hfg).2 Q
-
-/-- A ring isomorphism of local rings transfers Noetherianity and Cohen–Macaulayness. -/
-private lemma isNoetherianRing_and_isMaximalCohenMacaulay_of_ringEquiv {A B : Type*}
-    [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B] [IsNoetherianRing A]
-    (e : A ≃+* B) :
-    IsNoetherianRing B ∧ (Module.IsMaximalCohenMacaulay A A ↔ Module.IsMaximalCohenMacaulay B B) :=
-  ⟨isNoetherianRing_of_ringEquiv A e, Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv e⟩
-
-/-- The same comparison for an abstract pushout square of algebras and abstract models of the
-two local rings. -/
-private theorem isMaximalCohenMacaulay_pushoutAtPrime_iff
+private theorem isMaximalCohenMacaulay_localizationAtPrime_iff
     (k K S T : Type*) [Field k] [Field K] [CommRing S] [CommRing T]
     [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T] [Algebra S T]
-    [IsScalarTower k K T] [IsScalarTower k S T] [Algebra.IsPushout k K S T]
-    (q : Ideal S) [q.IsPrime] (r : Ideal T) [r.IsPrime]
-    [r.LiesOver q]
-    (hfg : Algebra.EssFiniteType k q.ResidueField ∨ Algebra.EssFiniteType k K)
-    (Sq : Type*) [CommRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q] [IsLocalRing Sq]
-    [IsNoetherianRing Sq]
-    (Tr : Type*) [CommRing Tr] [Algebra T Tr] [IsLocalization.AtPrime Tr r] [IsLocalRing Tr]
-    [IsNoetherianRing Tr] :
-    Module.IsMaximalCohenMacaulay Sq Sq ↔ Module.IsMaximalCohenMacaulay Tr Tr := by
-  obtain ⟨_, hS⟩ := isNoetherianRing_and_isMaximalCohenMacaulay_of_ringEquiv
-    (IsLocalization.algEquiv q.primeCompl Sq (Localization.AtPrime q)).toRingEquiv
-  obtain ⟨_, hT⟩ := isNoetherianRing_and_isMaximalCohenMacaulay_of_ringEquiv
-    (IsLocalization.algEquiv r.primeCompl Tr (Localization.AtPrime r)).toRingEquiv
-  rw [hS, hT]
-  let e : K ⊗[k] S ≃+* T := (Algebra.IsPushout.equiv k K S T).toRingEquiv
-  have he : (e : K ⊗[k] S →+* T).comp
-      (Algebra.TensorProduct.includeRight : S →ₐ[k] K ⊗[k] S).toRingHom = algebraMap S T := by
-    refine RingHom.ext fun s => ?_
-    change (Algebra.IsPushout.equiv k K S T) (1 ⊗ₜ[k] s) = algebraMap S T s
-    rw [Algebra.IsPushout.equiv_tmul, map_one, one_mul]
-  let rK : Ideal (K ⊗[k] S) := r.comap (e : K ⊗[k] S →+* T)
-  have : rK.IsPrime := Ideal.comap_isPrime _ _
-  obtain ⟨_, hrK'⟩ := isNoetherianRing_and_isMaximalCohenMacaulay_of_ringEquiv
-    (localizationAtPrimeCongr e rK r rfl).symm
-  rw [hrK']
-  have hrK : q = rK.comap Algebra.TensorProduct.includeRight.toRingHom := by
-    rw [show rK = r.comap (e : K ⊗[k] S →+* T) from rfl, Ideal.comap_comap, he]
-    exact Ideal.LiesOver.over
-  exact isMaximalCohenMacaulay_localizationAtPrime_iff k S K q rK hrK hfg
+    [IsScalarTower k K T] [IsScalarTower k S T] [Algebra.IsPushout k S K T]
+    (r : Ideal T) [r.IsPrime] [IsNoetherianRing (Localization.AtPrime r)]
+    (hfg : Algebra.EssFiniteType k (r.under S).ResidueField ∨ Algebra.EssFiniteType k K) :
+    Module.IsMaximalCohenMacaulay (Localization.AtPrime (r.under S))
+        (Localization.AtPrime (r.under S)) ↔
+      Module.IsMaximalCohenMacaulay (Localization.AtPrime r) (Localization.AtPrime r) := by
+  have : Module.Flat S T :=
+    Module.Flat.of_linearEquiv (Algebra.IsPushout.equiv k S K T).symm.toLinearEquiv
+  have : IsLocalHom (algebraMap (Localization.AtPrime (r.under S)) (Localization.AtPrime r)) := by
+    rw [Localization.AtPrime.algebraMap_eq]
+    exact Localization.isLocalHom_localRingHom _ _ _ Ideal.LiesOver.over
+  rw [Module.isMaximalCohenMacaulay_self_iff_of_flat (Localization.AtPrime (r.under S))
+    (Localization.AtPrime r)]
+  refine (and_iff_left ?_).symm
+  have hmap : (maximalIdeal (Localization.AtPrime (r.under S))).map
+      (algebraMap (Localization.AtPrime (r.under S)) (Localization.AtPrime r)) =
+      (r.under S).map (algebraMap S (Localization.AtPrime r)) := by
+    rw [← Localization.AtPrime.map_eq_maximalIdeal, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
+  rw [hmap]
+  have := DCAG.RegularSequence.FibrewiseLocus.isLocalRing_fiberLocalRing S r
+  refine depth_quotient_eq_ringKrullDim _
+    (Algebra.isMaximalCohenMacaulay_quotient_map_under_localizationAtPrime r fun Q _ ↦ ?_)
+  exact DCAG.CohenMacaulay.FiniteTypeBaseChange.isMaximalCohenMacaulay_localization_of_ringEquiv
+    ((Algebra.TensorProduct.congr
+        (AlgEquiv.refl : (r.under S).ResidueField ≃ₐ[S] (r.under S).ResidueField)
+        (Algebra.IsPushout.equiv k S K T).symm).toRingEquiv.trans
+      (Algebra.TensorProduct.cancelBaseChange k S (r.under S).ResidueField (r.under S).ResidueField
+        K).toRingEquiv)
+    (Algebra.TensorProduct.isNoetherianRing_and_isCohenMacaulay_of_essFiniteType k _ K hfg).2 Q
 
-/-- Cohen–Macaulayness of the local ring of a scheme over a field is unchanged by extending the
-ground field, provided one of the two residue extensions is essentially of finite type. -/
+/-- Let `A` be a local algebra over a field `k`, let `K / k` be a field extension and let
+`T = A ⊗[k] K`.  Let `B` be a Noetherian local ring that is the localization of `T` at a prime ideal
+over the maximal ideal of `A`, and assume that `A` or `K` is essentially of finite type over `k`.
+Then `A` is Cohen-Macaulay if and only if `B` is. -/
+private theorem isMaximalCohenMacaulay_iff_of_isPushout
+    (k K A T B : Type*) [Field k] [Field K] [CommRing A] [IsLocalRing A] [CommRing T]
+    [Algebra k K] [Algebra k A] [Algebra k T] [Algebra K T] [Algebra A T]
+    [IsScalarTower k K T] [IsScalarTower k A T] [Algebra.IsPushout k A K T]
+    [CommRing B] [IsLocalRing B] [IsNoetherianRing B] [Algebra T B]
+    (r : Ideal T) [r.IsPrime] [IsLocalization.AtPrime B r] (hr : r.under A = maximalIdeal A)
+    (hfg : Algebra.EssFiniteType k A ∨ Algebra.EssFiniteType k K) :
+    Module.IsMaximalCohenMacaulay A A ↔ Module.IsMaximalCohenMacaulay B B := by
+  let eB := (IsLocalization.algEquiv r.primeCompl B (Localization.AtPrime r)).toRingEquiv
+  have : IsNoetherianRing (Localization.AtPrime r) := isNoetherianRing_of_ringEquiv B eB
+  have : IsLocalization.AtPrime A (r.under A) := IsLocalization.self fun x hx ↦
+    IsLocalRing.notMem_maximalIdeal.mp fun h ↦ hx (hr.symm ▸ h)
+  let eA := (IsLocalization.algEquiv (r.under A).primeCompl A
+    (Localization.AtPrime (r.under A))).toRingEquiv
+  rw [Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv eA,
+    Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv eB]
+  exact isMaximalCohenMacaulay_localizationAtPrime_iff k K A T r
+    (hfg.imp_left fun (_ : Algebra.EssFiniteType k A) ↦ Algebra.EssFiniteType.comp k A _)
+
+/-- Let `X` be a scheme over a field `k`, let `K / k` be a field extension and let `x'` be a point
+of the base change over the point `x` of `X`, both with Noetherian local rings.  If the local ring
+at `x` or the field `K` is essentially of finite type over `k`, then the local ring at `x` is
+Cohen-Macaulay if and only if the local ring at `x'` is. -/
 @[ega "IV 6.3.5" "special case", ega "IV 6.7.2" "more general", sga "3 VIA 1.1.1" "more general"]
-public theorem isCohenMacaulayLocalRing_stalk_baseChange_iff
+theorem isCohenMacaulayLocalRing_stalk_baseChange_iff
     (k K : Type u) [Field k] [Field K] [Algebra k K]
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) (x : X)
     (x' : (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme))
@@ -255,62 +142,31 @@ public theorem isCohenMacaulayLocalRing_stalk_baseChange_iff
     IsCohenMacaulayLocalRing (X.presheaf.stalk x) ↔
       IsCohenMacaulayLocalRing
         ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).presheaf.stalk x') := by
-  let pX := pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-  let A : Type u := X.presheaf.stalk x
-  let B : Type u := (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).presheaf.stalk x'
+  subst hx'
+  let x := (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base x'
   let α := fieldToStalk f x
-  let β : CommRingCat.of k ⟶ CommRingCat.of K :=
-    CommRingCat.ofHom (algebraMap k K)
-  let _ : Algebra k A := α.hom.toAlgebra
-  let T : CommRingCat := stalkBaseChangeRing (K := K) f x
-  let _ : Algebra k T := (α ≫ pushout.inl α β).hom.toAlgebra
-  let _ : Algebra A T := (pushout.inl α β).hom.toAlgebra
+  let β : CommRingCat.of k ⟶ CommRingCat.of K := CommRingCat.ofHom (algebraMap k K)
+  obtain ⟨φ, hφ, -, hloc⟩ := stalkBaseChange_isLocalization k K X f x'
+  let T : CommRingCat := pushout α β
+  let _ : Algebra k (X.presheaf.stalk x) := α.hom.toAlgebra
+  let _ : Algebra (X.presheaf.stalk x) T := (pushout.inl α β).hom.toAlgebra
   let _ : Algebra K T := (pushout.inr α β).hom.toAlgebra
-  let _ : IsScalarTower k A T := .of_algebraMap_eq' rfl
-  let _ : IsScalarTower k K T := .of_algebraMap_eq' (by
-    change (α ≫ pushout.inl α β).hom = (β ≫ pushout.inr α β).hom
-    exact congrArg CommRingCat.Hom.hom (pushout.condition))
-  have hPO : IsPushout α β (pushout.inl α β) (pushout.inr α β) :=
-    ⟨⟨pushout.condition⟩, ⟨pushoutIsPushout α β⟩⟩
-  have hPO' : Algebra.IsPushout k A K T :=
-    (CommRingCat.isPushout_iff_isPushout).mp hPO
-  let _ : Algebra.IsPushout k K A T := (Algebra.IsPushout.comm k A K T).mp hPO'
-  obtain ⟨θ, ψ, φ, hθA, hθK, hψA, hψK, hφA, hφK, hθψ, hloc⟩ :=
-    stalkOfBaseChange_isLocalization f x x' hx'
-  let ρ := (X.presheaf.stalkCongr (.of_eq hx'.symm)).hom ≫ pX.stalkMap x'
-  let _ : Algebra T B := φ.hom.toAlgebra
-  let _ : Algebra A B := ρ.hom.toAlgebra
-  let _ : IsScalarTower A T B := .of_algebraMap_eq' (by
-    change ρ.hom = (algebraMap T B).comp (algebraMap A T)
-    exact congrArg CommRingCat.Hom.hom hφA.symm)
-  let p₀ : Ideal (residueBaseChangeRing f x) := RingHom.ker ψ.hom
-  let p : Ideal T := Ideal.comap θ.hom p₀
-  have hp₀ : p₀.IsPrime := RingHom.ker_isPrime _
-  have hp : p.IsPrime := Ideal.comap_isPrime _ _
-  have hloc' : IsLocalization.AtPrime B p := by
-    simpa [p, p₀, stalkBaseChangePrime] using hloc
-  have hcontract : p.comap (algebraMap A T) = IsLocalRing.maximalIdeal A := by
-    have hpB : p = (IsLocalRing.maximalIdeal B).comap (algebraMap T B) :=
-      (IsLocalization.AtPrime.under_maximalIdeal B p).symm
-    rw [hpB, Ideal.comap_comap,
-      show (algebraMap T B).comp (algebraMap A T) = ρ.hom from congrArg CommRingCat.Hom.hom hφA]
-    exact IsLocalRing.maximalIdeal_comap _
-  let q : Ideal A := IsLocalRing.maximalIdeal A
-  let _ : q.LiesOver q := ⟨rfl⟩
-  let _ : p.LiesOver q := ⟨hcontract.symm⟩
-  let _ : IsLocalization.AtPrime A q :=
-    localization_isLocalizationAtPrime_of_localTarget
-      (A := A) (C := A) (M := IsUnit.submonoid A)
-  have hfg' : Algebra.EssFiniteType k q.ResidueField ∨ Algebra.EssFiniteType k K := by
-    cases hfg with
-    | inl hA =>
-      let _ : Algebra.EssFiniteType k A := hA
-      exact .inl (Algebra.EssFiniteType.comp k A q.ResidueField)
-    | inr hK => exact .inr hK
-  simpa [A, B] using
-    (isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay A).trans
-    ((isMaximalCohenMacaulay_pushoutAtPrime_iff k K A T q p hfg' A B).trans
-      (isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay B).symm)
+  let _ : Algebra k T := (α ≫ pushout.inl α β).hom.toAlgebra
+  have : IsScalarTower k (X.presheaf.stalk x) T := .of_algebraMap_eq' rfl
+  have : IsScalarTower k K T := .of_algebraMap_eq' (congrArg CommRingCat.Hom.hom pushout.condition)
+  have : Algebra.IsPushout k (X.presheaf.stalk x) K T :=
+    CommRingCat.isPushout_iff_isPushout.mp (IsPushout.of_hasPushout α β)
+  let _ : Algebra T _ := φ.hom.toAlgebra
+  let r : Ideal T := Ideal.comap φ.hom (maximalIdeal _)
+  have : r.IsPrime := Ideal.comap_isPrime _ _
+  have : IsLocalization.AtPrime
+      ((pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K)))).presheaf.stalk x') r := hloc
+  have hr : r.under (X.presheaf.stalk x) = maximalIdeal _ :=
+    (Ideal.comap_comap _ _).trans ((congrArg (fun ρ ↦ Ideal.comap ρ.hom (maximalIdeal _)) hφ).trans
+      (IsLocalRing.maximalIdeal_comap _))
+  exact (isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay _).trans
+    ((isMaximalCohenMacaulay_iff_of_isPushout k K _ T _ _ hr hfg).trans
+      (isCohenMacaulayLocalRing_iff_isMaximalCohenMacaulay _).symm)
 
 end AlgebraicGeometry
 

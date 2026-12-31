@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Preliminaries.SheavesOfModules.StalkSkyscraperAdjunction
 public import SchemeTheory.PropertiesOfSchemes.StalkRingComparison

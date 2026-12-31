@@ -216,7 +216,7 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
   4. `FourierMukaiTheory/Examples.lean` lists the examples and non-vacuity instances that no other module imports.
 - **Tiers.**  Each module is imported by the root of the lowest tier it fits: Mathlib alone; the modules
   of `scripts/axiommath/spaces-imports.txt`, taken from AxiomMath; the whole library.  A file taken from AxiomMath is in no
-  root file; it is there because one of ours needs it.
+  root file; it is there because one of ours needs it.  It may import modules of ours, but no root file.
 - **Statements for the comparator.**  Each subject has a `Defs.lean` with the definitions the preprints'
   statements use.  `preprints/<KEY>.lean` (and `Spaces/`, `Full/` for the higher tiers) states each numbered
   result with `sorry`, importing only Mathlib, AxiomMath and `Defs.lean` files; Lake's comparator checks that

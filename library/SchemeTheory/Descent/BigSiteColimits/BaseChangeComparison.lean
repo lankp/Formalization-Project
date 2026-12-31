@@ -2,99 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/BigSiteColimits/BaseChangeComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import Mathlib.RingTheory.TensorProduct.Free
 public import SchemeTheory.Descent.BigSiteColimits.AffineCoproductSections
-public import SchemeTheory.Descent.BigSiteColimits.CechAmitsur
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The sections of a presented module as a base change
-
-Let a sheaf of modules `N` on a ringed site be presented, over an object `T`, as the cokernel of
-a map `a : Q ⟶ P` between coproducts of copies of the structure sheaf, and let `h : W ⟶ T` be a
-morphism to `T`.  Write `A` for the sections of the structure sheaf over `T` and `B` for those
-over `W`.  This file proves that the sections of `N` over `W` are the base change along `A → B`
-of its sections over `T`, from two inputs and nothing else:
-
-* the same statement for `P` and for `Q`, which is
-  `SheafOfModules.sectionsEquivFinsupp` — the sections of a coproduct of copies of the structure
-  sheaf over an object with the finite subcovering property are the finitely supported families
-  of sections of the structure sheaf;
-* exactness of the *sections* of the presentation at `T` and at `W`: the presenting morphism is
-  surjective on sections there, and over `W` a section killed by it is a value of `a`.
-
-The second input says that the presheaf cokernel of `a` already computes the sections of `N`.
-It is a statement about one presentation at one object; it mentions no base change and compares
-no two objects, so it is not the conclusion in disguise.  For a covering of affines by a single
-faithfully flat morphism it is degree-zero exactness of the Amitsur complex.
-
-The proof is a diagram chase and uses from the theory of the tensor product only that a
-surjection stays surjective after tensoring.  Writing `L(f)` for `LinearMap.liftBaseChange`, the
-two squares
-
-```
-B ⊗[A] Q(T) → B ⊗[A] P(T) → B ⊗[A] N(T)
-     ↓ L(rQ)       ↓ L(rP)        ↓ L(rN)
-     Q(W)    →     P(W)    →      N(W)
-```
-
-commute, the first two verticals are bijective by the first input, and the rows are exact
-enough by the second: surjectivity of `L(rN)` lifts a section of `N` over `W` to `P(W)`, pulls it
-back through `L(rP)` and pushes it down; injectivity writes an element of the kernel as
-`1 ⊗ b(T)` of something, moves that something into the image of `Q`, and kills it there.
-
-No first cohomology of any complex is computed, and no flatness of `B` over `A` is used: the
-presentation does the work that flat base change would otherwise be needed for.
+# Sections of a module with a presentation as a base change
 
 ## Main definitions
 
-* `Module.BaseChange.baseChangeEquivOfBasis`: the base change of a module with a basis, along a
-  map matching that basis with a basis of the target.
-* `Module.BaseChange.baseChangeEquivOfPresentation`: **the sections of a presented module as a
-  base change**, the main construction of the file.
-* `SheafOfModules.tautBasis`: the tautological generators of a coproduct of copies of the
-  structure sheaf as a basis of its sections over an object with the finite subcovering property.
+* `Module.BaseChange.baseChangeEquivOfBasis`: the base change of a module with a basis.
+* `Module.BaseChange.baseChangeEquivOfPresentation`: the base change of a module with a
+  presentation.
+* `SheafOfModules.tautBasis`: the basis of the sections of a coproduct of copies of the structure
+  sheaf over an object with finite subcoverings.
 
 ## Main results
 
-* `Module.BaseChange.liftBaseChange_eq_of_basis` and
-  `Module.BaseChange.bijective_liftBaseChange_of_basis`: a map matching a basis of the source
-  with a basis of the target exhibits the target as a base change.
-* `Module.BaseChange.bijective_liftBaseChange_of_presentation`: **the base change property passes
-  from the two terms of a presentation to the module it presents**, given exactness of the
-  sections of the presentation.
-* `Module.BaseChange.baseChangeEquivOfPresentation_one_tmul`: the equivalence carries `1 ⊗ n` to
-  the restriction of `n`, which is the compatibility
-  `SheafOfModules.detectsRange_of_baseChangeEquiv` asks of it.
-
-## Implementation notes
-
-The commutative rings, the module structures on the sections and the readings of the morphisms
-of sheaves as maps of those modules are all taken as explicit data, as in
-`SchemeTheory.Descent.BigSiteColimits.H1Vanishing`: a
-`SheafOfModules.{m} R` has `R : Sheaf J RingCat`, so its sections carry a ring and nothing more,
-while a base change needs a commutative ring and an algebra, and on a big site of schemes those
-are present only through `CategoryTheory.forget₂ CommRingCat RingCat`, which instance search does
-not unfold.  Consequently the statements of this file are statements about modules, and the
-identification with the sections of the structure sheaf is made once, by the caller.
-
-`SheafOfModules.tautBasis` is the bridge from
-`SchemeTheory.Descent.BigSiteColimits.AffineCoproductSections`: it
-produces the basis over the ring of sections of the structure sheaf itself, and
-`Module.Basis.mapCoeffs` transports it along a ring equivalence to whichever commutative ring the
-caller has identified that ring with.
+* `Module.BaseChange.bijective_liftBaseChange_of_basis`: a map that sends a basis to a basis is a
+  base change.
+* `Module.BaseChange.bijective_liftBaseChange_of_presentation`: if the two terms of a presentation
+  are base changes, then so is the module presented.
 
 ## References
 
 * [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 06WN](https://stacks.math.columbia.edu/tag/06WN)
 -/
 
 @[expose] public section
@@ -112,13 +49,11 @@ section Basis
 variable {M M' : Type*} [AddCommGroup M] [Module A M] [AddCommGroup M'] [Module B M']
   {I : Type*} (bM : Module.Basis I A M) (bM' : Module.Basis I B M')
 
-/-- **The base change of a module with a basis.**  If `M` has an `A`-basis and `M'` a `B`-basis
-on the same index type, then `M'` is the base change of `M` along `A → B`. -/
+/-- If `M` has an `A`-basis and `M'` a `B`-basis with the same index set, then `B ⊗[A] M ≃ M'`. -/
 noncomputable def baseChangeEquivOfBasis : B ⊗[A] M ≃ₗ[B] M' :=
   (Algebra.TensorProduct.basis B bM).equiv bM' (Equiv.refl I)
 
-/-- `Module.BaseChange.baseChangeEquivOfBasis` carries a basis vector to the corresponding basis
-vector. -/
+/-- The isomorphism `baseChangeEquivOfBasis` sends basis vectors to basis vectors. -/
 @[simp]
 lemma baseChangeEquivOfBasis_one_tmul (i : I) :
     baseChangeEquivOfBasis bM bM' ((1 : B) ⊗ₜ[A] bM i) = bM' i := by
@@ -127,17 +62,16 @@ lemma baseChangeEquivOfBasis_one_tmul (i : I) :
 
 variable [Module A M'] [IsScalarTower A B M']
 
-/-- **A map matching a basis of the source with a basis of the target exhibits the target as a
-base change.**  Both maps out of `B ⊗[A] M` are `B`-linear, so it is enough to compare them on
-the basis `Algebra.TensorProduct.basis`. -/
-@[sga "3 V 4.2" "more general"]
+/-- If an `A`-linear map sends a basis to a basis, then its extension to `B ⊗[A] M` is
+`baseChangeEquivOfBasis`. See also [SGA, 3 V 4.2]. -/
 lemma liftBaseChange_eq_of_basis (f : M →ₗ[A] M') (hf : ∀ i, f (bM i) = bM' i) :
     f.liftBaseChange B = (baseChangeEquivOfBasis bM bM').toLinearMap :=
   (Algebra.TensorProduct.basis B bM).ext fun i ↦ by
     rw [Algebra.TensorProduct.basis_apply, LinearMap.liftBaseChange_tmul, one_smul, hf i]
     exact (baseChangeEquivOfBasis_one_tmul bM bM' i).symm
 
-/-- A map matching a basis of the source with a basis of the target has bijective base change. -/
+/-- If an `A`-linear map from `M` to `M'` sends an `A`-basis to a `B`-basis, then `B ⊗[A] M → M'` is
+bijective. -/
 lemma bijective_liftBaseChange_of_basis (f : M →ₗ[A] M') (hf : ∀ i, f (bM i) = bM' i) :
     Function.Bijective (f.liftBaseChange B) := by
   rw [liftBaseChange_eq_of_basis bM bM' f hf]
@@ -156,8 +90,7 @@ variable {QT PT NT QW PW NW : Type*}
   (aT : QT →ₗ[A] PT) (bT : PT →ₗ[A] NT) (aW : QW →ₗ[B] PW) (bW : PW →ₗ[B] NW)
   (rQ : QT →ₗ[A] QW) (rP : PT →ₗ[A] PW) (rN : NT →ₗ[A] NW)
 
-/-- A square of modules commuting on elements commutes after base change: the base change of a
-map is determined on the pure tensors. -/
+/-- A commutative square of linear maps stays commutative after a base change. -/
 lemma liftBaseChange_comp_lTensor {M M' MW M'W : Type*} [AddCommGroup M] [Module A M]
     [AddCommGroup M'] [Module A M'] [AddCommGroup MW] [Module A MW] [Module B MW]
     [IsScalarTower A B MW] [AddCommGroup M'W] [Module A M'W] [Module B M'W]
@@ -170,11 +103,9 @@ lemma liftBaseChange_comp_lTensor {M M' MW M'W : Type*} [AddCommGroup M] [Module
       map_smul, hsq m]
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
 
-/-- **The base change property passes from the two terms of a presentation to the module it
-presents.**  The hypotheses are: the two squares commute; the base changes of the restriction
-maps of the two coproducts are bijective; the presenting map is surjective on the sections over
-both objects; it kills the composite with `a`; and over `W` a section it kills is a value of
-`a`. -/
+/-- Let `QT → PT → NT → 0` and `QW → PW → NW → 0` be presentations over `A` and `B` with compatible
+maps between them. If `QW` and `PW` are the base changes of `QT` and `PT`, then `NW` is that of
+`NT`. -/
 theorem bijective_liftBaseChange_of_presentation
     (hsqa : ∀ q, rP (aT q) = aW (rQ q)) (hsqb : ∀ p, rN (bT p) = bW (rP p))
     (hQ : Function.Bijective (rQ.liftBaseChange B))
@@ -202,9 +133,7 @@ theorem bijective_liftBaseChange_of_presentation
     obtain ⟨x, hx⟩ := hP.2 p
     exact ⟨LinearMap.lTensor B bT x, by rw [hcb x, hx, hp]⟩
 
-/-- **The sections of a presented module as a base change.**  This is
-`Module.BaseChange.bijective_liftBaseChange_of_presentation` bundled as a linear equivalence; it
-is the `eN` that `SheafOfModules.detectsRange_of_baseChangeEquiv` asks for. -/
+/-- The isomorphism `B ⊗[A] NT ≃ NW` of `bijective_liftBaseChange_of_presentation`. -/
 noncomputable def baseChangeEquivOfPresentation
     (hsqa : ∀ q, rP (aT q) = aW (rQ q)) (hsqb : ∀ p, rN (bT p) = bW (rP p))
     (hQ : Function.Bijective (rQ.liftBaseChange B))
@@ -216,9 +145,7 @@ noncomputable def baseChangeEquivOfPresentation
   LinearEquiv.ofBijective _ (bijective_liftBaseChange_of_presentation aT bT aW bW rQ rP rN
     hsqa hsqb hQ hP hbT hbW hzero hexW)
 
-/-- `Module.BaseChange.baseChangeEquivOfPresentation` carries `1 ⊗ n` to the restriction of `n`,
-which is the `hres` compatibility of
-`SheafOfModules.detectsRange_of_baseChangeEquiv`. -/
+/-- The isomorphism `baseChangeEquivOfPresentation` sends `1 ⊗ n` to `rN n`. -/
 lemma baseChangeEquivOfPresentation_one_tmul
     (hsqa : ∀ q, rP (aT q) = aW (rQ q)) (hsqb : ∀ p, rN (bT p) = bW (rP p))
     (hQ : Function.Bijective (rQ.liftBaseChange B))
@@ -241,17 +168,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   {I : Type w} {N : SheafOfModules.{max t r} R}
   (ι : ∀ _ : I, uliftForPresentation.{u, v, r, r, t} (unit R) ⟶ N)
 
-/-- **The tautological generators of a coproduct of copies of the universe lift of the structure
-sheaf form a basis of its sections** over an object with the finite subcovering property.  This
-is `SheafOfModules.sectionsEquivFinsupp` read as a basis; `Module.Basis.mapCoeffs` transports it
-along a ring equivalence identifying the sections of the structure sheaf with a commutative
-ring. -/
+/-- Over an object with finite subcoverings, the `tautGen` are a basis of the sections of a
+coproduct of copies of the structure sheaf. -/
 noncomputable def tautBasis (hN : IsColimit (Cofan.mk N ι)) {V : C}
     (hV : J.HasFiniteSubcovering V) :
     Module.Basis I (R.obj.obj (op V)) (N.val.obj (op V)) :=
   Module.Basis.ofRepr (sectionsEquivFinsupp ι hN hV).symm
 
-/-- `SheafOfModules.tautBasis` is the family of tautological generators. -/
+/-- The vectors of `tautBasis` are the `tautGen`. -/
 @[simp]
 lemma tautBasis_apply (hN : IsColimit (Cofan.mk N ι)) {V : C}
     (hV : J.HasFiniteSubcovering V) (i : I) :
@@ -261,5 +185,3 @@ lemma tautBasis_apply (hN : IsColimit (Cofan.mk N ι)) {V : C}
   exact h
 
 end SheafOfModules
-
-end

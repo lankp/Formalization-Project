@@ -2,28 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularImmersion/RegularOpenIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.Divisors.ClosedComposition
+public import SchemeTheory.Divisors.AffineRegular
+public import SchemeTheory.Divisors.OpenIndependence
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Regularity of an immersion does not depend on the chosen open
-
-By definition `DCAG.AlgebraicGeometry.RegularIdealSheaf.IsRegularImmersion i` refers to the
-canonical open `i.coborderRange` and its closed factor `i.liftCoborder`. Regularity may instead be
-tested on any open subscheme `U` of the target through which `i` factors as a closed immersion.
+# Regular immersions and the choice of the open
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.closedFactor_comp_resLE_eq_liftCoborder`: the closed factor through
-  such an open, composed with the inclusion into the coborder, is the canonical closed factor.
-* `DCAG.AlgebraicGeometry.isRegularIdealSheaf_comp_open_iff`: regularity of the defining ideal
-  of a closed immersion is the same on an open subscheme and on the ambient scheme.
-* `DCAG.AlgebraicGeometry.isRegularImmersion_iff_of_open`: an immersion is regular if and only
-  if the defining ideal of its closed factor through any such open is regular.
+* `DCAG.AlgebraicGeometry.isRegularIdealSheaf_comp_open_iff`: the defining ideal of a closed
+  immersion into a scheme is regular if and only if it is in an open that contains the image.
+* `DCAG.AlgebraicGeometry.isRegularImmersion_iff_of_open`: an immersion that factors through a
+  closed immersion into an open is regular if and only if the defining ideal of the latter is.
 
 ## References
 
@@ -44,20 +39,6 @@ universe u
 
 section Factorization
 
-/-- The closed factor through an arbitrary open in which the immersion is closed, followed by the
-inclusion of that open into `i.coborderRange`, is the canonical closed factor. -/
-theorem closedFactor_comp_resLE_eq_liftCoborder {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.Opens) (j : Z ⟶ U.toScheme) [IsClosedImmersion j] (hij : j ≫ U.ι = i) :
-    j ≫ Scheme.Hom.resLE (𝟙 X) i.coborderRange U
-      (RegularIdealSheaf.le_coborderRange_of_isClosedImmersion i U j hij) = i.liftCoborder := by
-  apply (cancel_mono i.coborderRange.ι).1
-  calc
-    (j ≫ Scheme.Hom.resLE (𝟙 X) i.coborderRange U
-      (RegularIdealSheaf.le_coborderRange_of_isClosedImmersion i U j hij)) ≫
-        i.coborderRange.ι = j ≫ U.ι := by simp
-    _ = i := hij
-    _ = i.liftCoborder ≫ i.coborderRange.ι := i.liftCoborder_ι.symm
-
 end Factorization
 
 section Flat
@@ -73,7 +54,7 @@ theorem isWeaklyRegular_map_of_flat {A B : Type u} [CommRing A] [CommRing B] (φ
 map. -/
 theorem isWeaklyRegular_ofFn_map_of_flat {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B)
     (hφ : φ.Flat) {r : ℕ} (s : Fin r → A) (h : IsWeaklyRegular A (List.ofFn s)) :
-    IsWeaklyRegular B (List.ofFn fun i => φ (s i)) := by
+    IsWeaklyRegular B (List.ofFn fun i ↦ φ (s i)) := by
   simpa only [List.map_ofFn, Function.comp_def] using isWeaklyRegular_map_of_flat φ hφ h
 
 end Flat
@@ -100,19 +81,17 @@ theorem isRegularIdealSheaf_comp_open_iff [IsClosedImmersion (j ≫ f)] :
     isRegularIdealSheaf_iff_exists_affine_generators]
   constructor
   · intro h x hx
-    rw [definingIdealQuotient_support_eq_range] at hx
-    obtain ⟨z, rfl⟩ := hx
+    obtain ⟨z, rfl⟩ := (definingIdealQuotient_support_eq_range j).subset hx
     obtain ⟨U, hxU, r, s, hgen, hs⟩ := h (f (j z)) (apply_mem_idealQuotientSupport (j ≫ f) z)
     obtain ⟨V, hV, hxV, hVU⟩ :=
       exists_isAffineOpen_mem_and_subset (show j z ∈ f ⁻¹ᵁ U.1 from hxU)
     refine ⟨⟨V, hV⟩, hxV, r, (fun i ↦ f.appLE U.1 V hVU (s i)), ?_, ?_⟩
-    · have hg := isGeneratedByOn_mono _ hVU _ (isGeneratedByOn_restriction f _ U.1 s hgen)
+    · have hg := isGeneratedByOn_of_le _ _ (isGeneratedByOn_restriction f _ U.1 s hgen) V hVU
       rwa [definingIdealOfHom_comp_open] at hg
     · exact isWeaklyRegular_ofFn_map_of_flat (f.appLE U.1 V hVU).hom
         (f.flat_appLE U.2 hV hVU) s hs
   · intro h y hy
-    rw [definingIdealQuotient_support_eq_range] at hy
-    obtain ⟨z, rfl⟩ := hy
+    obtain ⟨z, rfl⟩ := (definingIdealQuotient_support_eq_range (j ≫ f)).subset hy
     obtain ⟨U, hxU, r, s, hgen, hs⟩ := h (j z) (apply_mem_idealQuotientSupport j z)
     refine ⟨⟨f ''ᵁ U.1, U.2.image_of_isOpenImmersion f⟩, ⟨j z, hxU, rfl⟩, r,
       (fun i ↦ (f.appIso U.1).inv (s i)), ?_, ?_⟩

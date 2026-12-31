@@ -2,32 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/FlatSliceExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Presheaf.SliceAdjunctions
+public import Preliminaries.ModulesOnSites.Presheaf.ObjectwiseFlat
 public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
 public import Preliminaries.ModulesOnSites.Sheaf.ExtensionByZeroSheafification
 public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
-public import Preliminaries.ModulesOnSites.Presheaf.ObjectwiseFlat
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Extension by zero of the structure sheaf is flat
+# The extension by zero of the structure sheaf is flat
 
-Let `O` be a presheaf of commutative rings on a category and `U` an object. The extension from
-the slice category over `U` of the rank-one `O|_U`-module is a flat presheaf of `O`-modules,
-and on a site the corresponding extension by zero of the structure sheaf of the localized site
-is a flat sheaf of modules.
+Let `O` be a presheaf of commutative rings on a category and `U` an object.
 
 ## Main results
 
-* `DCAG.Sites.OverModules.presheafExtensionUnit_isFlat`: the extension of the rank-one
-  `O|_U`-module from the slice category over `U` is a flat presheaf of `O`-modules.
-* `DCAG.Sites.OverModules.sheafExtensionUnit_isFlat`: the extension by zero of the structure
-  sheaf of the localized site is a flat sheaf of modules.
+* `DCAG.Sites.OverModules.presheafExtensionUnit_isFlat`: the extension by zero of the structure
+  presheaf from the slice over `U` is a flat presheaf of modules.
+* `DCAG.Sites.OverModules.sheafExtensionUnit_isFlat`: for a sheaf `O` on a site, the extension by
+  zero of the structure sheaf is a flat sheaf of modules.
 
 ## References
 

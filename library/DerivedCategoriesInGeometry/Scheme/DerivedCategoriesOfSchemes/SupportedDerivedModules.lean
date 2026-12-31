@@ -2,38 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/SupportedDerivedModules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EssentialImage
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.DerivedRestrictCounit
-public import Preliminaries.CohomologyOfSheaves.LocalCohomology.PushforwardCoherence.RestrictPushforward
-public import SchemeTheory.LimitsOfSchemes.LocalDescentRefine
-public import Preliminaries.CohomologyOfSheaves.Perfect.SupportedCohomology
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
-public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.TwoOpens
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.Defs
-public import Preliminaries.CohomologyOfSheaves.RestrictTarget
-public import Preliminaries.CohomologyOfSheaves.RingedSpace.DerivedPushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EssentialImage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.DerivedRestrictCounit
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.TwoOpens
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.RestrictionOnSchemes
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.ClosedSupportPerfect
-public import Preliminaries.SheavesOfModules.StalkExactness
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.BoundedComplexes
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DirectSummands
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Locality
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Pushforward
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.RestrictTarget
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.DerivedCategories.Generators
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeOpenImmersion
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.LimitsOfSchemes.CanonicalDescent
+public import SchemeTheory.LimitsOfSchemes.Descend
+public import SchemeTheory.LimitsOfSchemes.FiniteAffineCover
+public import SchemeTheory.LimitsOfSchemes.PullbackSectionCalculus
+public import SchemeTheory.LimitsOfSchemes.RestrictSections
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
 
 /-!
 # Derived modules on a scheme supported on a subset
 
-Let `X` be a scheme and `T ⊆ X` a subset. An object of the unbounded derived category of
-`𝒪_X`-modules is *cohomologically supported on `T`* when every one of its cohomology sheaves
-has vanishing stalks at the points outside `T`; this is the predicate
-`AlgebraicGeometry.CohomologySupportedOn` of [Stacks, Tag 08DA]. This file proves that the
-condition is monotone in `T`, detects the zero object, is pulled back by restriction to an open
-subscheme and pushed forward, for closed `T`, by derived direct image along the inclusion of an
-open subscheme, and it proves the induction on the support over a finite affine cover used in
-[Stacks, Tag 09T6].
+Let `X` be a scheme and `T ⊆ X` a subset. An object of `D(𝒪_X)` is supported on `T` if the stalks of
+its cohomology sheaves vanish outside `T` ([Stacks, Tag 08DA]). This is compatible with restriction
+to an open subscheme and, for closed `T`, with the derived direct image along its inclusion. The
+file ends with the induction on the support over a finite affine cover of [Stacks, Tag 09T6].
 
 ## Main results
 
@@ -52,41 +77,21 @@ open subscheme, and it proves the induction on the support over a finite affine 
 * `DCAG.DerivedQCoh.property_of_finite_affine_support_standard`: the finite affine-cover
   induction on the support, over a quasi-compact scheme, at the standard model.
 
-## Implementation notes
-
-Everything here is stated at the standard model of the derived category,
-`CategoryTheory.HasDerivedCategory.standard`, at which `AlgebraicGeometry.CohomologySupportedOn`
-is stated. The instance is installed locally with a raised priority: the locally small models
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` and `SheafOfModules.hasDerivedCategory` are
-global instances, and at equal priority instance search does not resolve
-`HasDerivedCategory.{u + 1}`. The statements with a `_standard` suffix are the counterparts at
-this model of the unsuffixed ones in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/SupportedDevissage.lean`.
-
-Instance search does not cross between the spellings `AlgebraicGeometry.Scheme.Modules X` and
-`SheafOfModules X.ringCatSheaf` of the category of `𝒪_X`-modules, so the comparison
-`DCAG.DerivedQCoh.restrictFunctorIsoJStar` of the two restriction functors is used at the term
-level. `structureSheafRing` is made locally implicitly reducible so that the instances of the
-sheaves of modules on an open subspace of a scheme are found in the ringed-space spelling of
-[Stacks, Tag 08FE].
-
 ## References
 
-* [Stacks Project, Tag 09T6](https://stacks.math.columbia.edu/tag/09T6)
-* [Stacks Project, Tag 08DA](https://stacks.math.columbia.edu/tag/08DA)
-* [Stacks Project, Tag 08DF](https://stacks.math.columbia.edu/tag/08DF)
-* [Stacks Project, Tag 08FE](https://stacks.math.columbia.edu/tag/08FE)
+* [Stacks, Tag 09T6](https://stacks.math.columbia.edu/tag/09T6)
+* [Stacks, Tag 08DA](https://stacks.math.columbia.edu/tag/08DA)
+* [Stacks, Tag 08DF](https://stacks.math.columbia.edu/tag/08DF)
+* [Stacks, Tag 08FE](https://stacks.math.columbia.edu/tag/08FE)
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
+open DCAG.Topology (openSubspace)
 open ExtensionByZeroModules RingedSpaceModuleAdjunction
-open DCAG.Cohomology.ClosedSupportPerfect (pullbackOpenRestrictionIso
-  derivedRestrictionAlongOpen_isRightDerived)
-open DCAG.Cohomology.PushforwardRestriction (isZero_derived_of_homology_isZero
-  isZero_sheafOfModules_of_stalk_isZero)
-open DCAG.LocalCohomology (schemeRestrictFunctor_eq_moduleRestriction)
+open DCAG.Cohomology.ClosedSupportPerfect
+  (pullbackOpenRestrictionIso derivedRestrictionAlongOpen_isRightDerived)
 
 universe u
 
@@ -101,14 +106,14 @@ variable {X : Scheme.{u}}
 theorem cohomologySupportedOn_mono_standard {S T : Set X} (hST : S ⊆ T)
     {E : DerivedCategory X.Modules} (hE : CohomologySupportedOn X.ringCatSheaf S E) :
     CohomologySupportedOn X.ringCatSheaf T E :=
-  fun i x hx => hE i x fun h => hx (hST h)
+  fun i x hx ↦ hE i x fun h ↦ hx (hST h)
 
 /-- An object of the derived category all of whose cohomology is supported on the empty set is
 zero: every cohomology sheaf then has all its stalks zero. -/
 theorem isZero_of_cohomologySupportedOn_empty_standard (E : DerivedCategory X.Modules)
     (hE : CohomologySupportedOn X.ringCatSheaf (∅ : Set X) E) : IsZero E := by
-  refine isZero_derived_of_homology_isZero E fun n => ?_
-  exact isZero_sheafOfModules_of_stalk_isZero X.ringCatSheaf _ fun x => hE n x (by simp)
+  refine (DerivedCategory.isZero_iff_forall_isZero_homology E).2 fun n ↦ ?_
+  exact SheafOfModules.isZero_of_isZero_stalk X.ringCatSheaf _ fun x ↦ hE n x (by simp)
 
 /-- Restriction of sheaves of modules along the inclusion of an open subscheme is the
 restriction of modules to an open subspace of the underlying space. -/
@@ -117,12 +122,12 @@ private def restrictFunctorIsoJStar (U : X.Opens) :
   ((jStarAdjunction U X.ringCatSheaf).leftAdjointUniq
     (Scheme.Modules.restrictAdjunction U.ι)).symm
 
-/-- **The stalks of a cohomology sheaf of a restriction.** At a point `y` of an open subscheme
+/-- The stalks of a cohomology sheaf of a restriction. At a point `y` of an open subscheme
 `U ⊆ X`, the stalk of the `n`-th cohomology sheaf of the restriction of `E` to `U` is the stalk
 at the image of `y` of the `n`-th cohomology sheaf of `E`. -/
 private def stalkDerivedRestrictIso (U : X.Opens) (n : ℤ) (E : DerivedCategory X.Modules)
-    (y : Topology.openSubspace U) :
-    TopCat.Presheaf.stalk (X := Topology.openSubspace U)
+    (y : openSubspace U) :
+    TopCat.Presheaf.stalk (X := openSubspace U)
         (((DerivedCategory.homologyFunctor U.toScheme.Modules n).obj
           ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E)).val.presheaf) y ≅
       TopCat.Presheaf.stalk (X := X)
@@ -134,16 +139,16 @@ private def stalkDerivedRestrictIso (U : X.Opens) (n : ℤ) (E : DerivedCategory
     TopCat.Presheaf.stalkRestrictIso U
       (((DerivedCategory.homologyFunctor X.Modules n).obj E).val.presheaf) y
 
-/-- **Restriction to an open subscheme pulls back the support.** If every cohomology sheaf of
+/-- Restriction to an open subscheme pulls back the support. If every cohomology sheaf of
 `E` has vanishing stalks outside `T`, the same holds for the restriction of `E` to an open
 subscheme `U` and the preimage of `T` in `U`. -/
 theorem cohomologySupportedOn_derivedRestrict (U : X.Opens) (T : Set X)
     (E : DerivedCategory X.Modules) (hE : CohomologySupportedOn X.ringCatSheaf T E) :
     CohomologySupportedOn U.toScheme.ringCatSheaf (Subtype.val ⁻¹' T)
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E) :=
-  fun n y hy => (hE n y.1 hy).of_iso (stalkDerivedRestrictIso U n E y)
+  fun n y hy ↦ (hE n y.1 hy).of_iso (stalkDerivedRestrictIso U n E y)
 
-/-- **Restriction to an open subscheme preserves quasi-coherence of the cohomology.** -/
+/-- Restriction to an open subscheme preserves quasi-coherence of the cohomology. -/
 theorem isQuasicoherent_derivedRestrict (U : X.Opens) (E : DerivedCategory X.Modules)
     (hE : DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf) E) :
     DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf)
@@ -175,11 +180,11 @@ private theorem isZero_derivedRestrict_of_supported (T : Set X) (V : X.Opens)
     (hV : (V : Set X) ⊆ Tᶜ) (E : DerivedCategory X.Modules)
     (hE : CohomologySupportedOn X.ringCatSheaf T E) :
     IsZero ((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategory.obj E) := by
-  refine isZero_derived_of_homology_isZero _ fun n => ?_
-  exact isZero_sheafOfModules_of_stalk_isZero (resRing V X.ringCatSheaf) _
-    fun y => cohomologySupportedOn_derivedRestrict V T E hE n y (hV y.2)
+  refine (DerivedCategory.isZero_iff_forall_isZero_homology _).2 fun n ↦ ?_
+  exact SheafOfModules.isZero_of_isZero_stalk (resRing V X.ringCatSheaf) _
+    fun y ↦ cohomologySupportedOn_derivedRestrict V T E hE n y (hV y.2)
 
-/-- **An object restricting to zero on an open subscheme is supported on its complement.** -/
+/-- An object restricting to zero on an open subscheme is supported on its complement. -/
 public theorem cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict (U : X.Opens)
     (G : DerivedCategory X.Modules)
     (hG : IsZero ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj G)) :
@@ -189,10 +194,6 @@ public theorem cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict (U : 
   refine IsZero.of_iso ?_ (stalkDerivedRestrictIso U n G ⟨x, hxU⟩).symm
   exact isZero_stalk_of_isZero_sheafOfModules (resRing U X.ringCatSheaf)
     (isZero_homology_of_isZero hG n) ⟨x, hxU⟩
-
-/-- Alias of `DCAG.DerivedQCoh.cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict`. -/
-private alias cohomologySupportedOn_compl_of_isZero_derivedRestrict :=
-  cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict
 
 /-- Restriction to an open subscheme is zero exactly when the derived pullback along the open
 immersion of ringed spaces is. -/
@@ -208,14 +209,14 @@ private theorem isZero_derivedRestrict_iff_isZero_derivedPullback {Y : Scheme.{u
           E)) := by
     refine (((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategoryHomologyIso n).app
       E).isZero_iff.trans ?_
-    rw [schemeRestrictFunctor_eq_moduleRestriction Y V]
+    rw [Scheme.Modules.restrictFunctor_eq_moduleRestriction Y V]
     refine Iff.trans ?_ (((modulePullback
       (Y.toRingedSpace.ofRestrict V.isOpenEmbedding)).mapDerivedCategoryHomologyIso n).app
         E).isZero_iff.symm
     exact ((pullbackOpenRestrictionIso Y.toRingedSpace V).app _).isZero_iff.symm
-  exact ⟨fun hz => isZero_derived_of_homology_isZero _ fun n =>
+  exact ⟨fun hz ↦ (DerivedCategory.isZero_iff_forall_isZero_homology _).2 fun n ↦
       (h n).1 (isZero_homology_of_isZero hz n),
-    fun hz => isZero_derived_of_homology_isZero _ fun n =>
+    fun hz ↦ (DerivedCategory.isZero_iff_forall_isZero_homology _).2 fun n ↦
       (h n).2 (isZero_homology_of_isZero hz n)⟩
 
 /-- Any total right derived functor of direct image along the inclusion of an open subscheme is
@@ -232,8 +233,36 @@ private def derivedPushforwardIsoOfModel (U : X.Opens)
       (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ)))
     (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ))
 
-/-- **Derived direct image along the inclusion of an open subscheme preserves a closed
-support.** Let `U ⊆ X` be an open subscheme, let `T ⊆ X` be closed and let `E` be an object of
+/-- For opens `U` and `V` of `X`, the restriction to `V` of the derived direct image of an object of
+`D(𝒪_U)` is the derived direct image of its restriction to `U ∩ V`. -/
+private theorem nonempty_derivedPushforward_restrict_iso (U V : X.Opens) :
+    Nonempty (DCAG.Duality.derivedPushforward U.ι ⋙ (modulePullback
+        (X.toRingedSpace.ofRestrict V.isOpenEmbedding)).mapDerivedCategory ≅
+      (modulePullback (U.toScheme.toRingedSpace.ofRestrict
+        (U.ι ⁻¹ᵁ V).isOpenEmbedding)).mapDerivedCategory ⋙
+          DCAG.Duality.derivedPushforward (U.ι ∣_ V)) := by
+  let W : U.toScheme.Opens := U.ι ⁻¹ᵁ V
+  let Fi := modulePullback (U.toScheme.toRingedSpace.ofRestrict W.isOpenEmbedding)
+  let Fj := modulePullback (X.toRingedSpace.ofRestrict V.isOpenEmbedding)
+  have hDf : (DCAG.Duality.derivedPushforward U.ι).IsRightDerivedFunctor
+      ((DCAG.Duality.homotopyPushforward U.ι).totalRightDerivedUnit DerivedCategory.Qh
+        (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ)) := inferInstance
+  have hDg : (DCAG.Duality.derivedPushforward (U.ι ∣_ V)).IsRightDerivedFunctor
+      ((DCAG.Duality.homotopyPushforward (U.ι ∣_ V)).totalRightDerivedUnit DerivedCategory.Qh
+        (HomotopyCategory.quasiIso W.toScheme.Modules (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso W.toScheme.Modules (ComplexShape.up ℤ)) := inferInstance
+  exact ⟨@DCAG.Cohomology.derivedPushforwardRestrictIso _ _ _ _ U.ι.toLRSHom.toShHom
+    W.ι.toLRSHom.toShHom V.ι.toLRSHom.toShHom (U.ι ∣_ V).toLRSHom.toShHom _ _
+    (AlgebraicGeometry.isPullback_toShHom W.ι (U.ι ∣_ V) U.ι V.ι
+      (AlgebraicGeometry.isPullback_morphismRestrict U.ι V).flip) _ _ _ _ _ _
+    Fi.mapDerivedCategory Fj.mapDerivedCategory _ _ Fi.mapDerivedCategoryFactorsh.inv
+    Fj.mapDerivedCategoryFactorsh.inv hDf hDg
+    (derivedRestrictionAlongOpen_isRightDerived U.toScheme.toRingedSpace W)
+    (derivedRestrictionAlongOpen_isRightDerived X.toRingedSpace V)⟩
+
+/-- Derived direct image along the inclusion of an open subscheme preserves a closed
+support. Let `U ⊆ X` be an open subscheme, let `T ⊆ X` be closed and let `E` be an object of
 the unbounded derived category of `𝒪_U`-modules whose cohomology is supported on the preimage
 of `T`. Then the cohomology of `Rj_*E` is supported on `T`, for an arbitrary total right derived
 functor `Rj_*` of direct image along the inclusion. -/
@@ -247,61 +276,21 @@ theorem cohomologySupportedOn_derivedPushforward (U : X.Opens) (T : Set X) (hT :
     (hE : CohomologySupportedOn U.toScheme.ringCatSheaf (Subtype.val ⁻¹' T) E) :
     CohomologySupportedOn X.ringCatSheaf T (Rj.obj E) := by
   let V : X.Opens := ⟨Tᶜ, hT.isOpen_compl⟩
-  let W : U.toScheme.Opens := U.ι ⁻¹ᵁ V
-  have hsquare : IsPullback W.ι (U.ι ∣_ V) U.ι V.ι :=
-    (AlgebraicGeometry.isPullback_morphismRestrict U.ι V).flip
-  have hRinged := AlgebraicGeometry.isPullback_toShHom W.ι (U.ι ∣_ V) U.ι V.ι hsquare
-  let fR := U.ι.toLRSHom.toShHom
-  let gR := (U.ι ∣_ V).toLRSHom.toShHom
-  let iR := W.ι.toLRSHom.toShHom
-  let jR := V.ι.toLRSHom.toShHom
-  let Fi := modulePullback iR
-  let Fj := modulePullback jR
-  have : PreservesFiniteLimits Fi := inferInstanceAs (PreservesFiniteLimits
-    (modulePullback (U.toScheme.toRingedSpace.ofRestrict W.isOpenEmbedding)))
-  have : PreservesFiniteColimits Fi := inferInstanceAs (PreservesFiniteColimits
-    (modulePullback (U.toScheme.toRingedSpace.ofRestrict W.isOpenEmbedding)))
-  have : PreservesFiniteLimits Fj := inferInstanceAs (PreservesFiniteLimits
-    (modulePullback (X.toRingedSpace.ofRestrict V.isOpenEmbedding)))
-  have : PreservesFiniteColimits Fj := inferInstanceAs (PreservesFiniteColimits
-    (modulePullback (X.toRingedSpace.ofRestrict V.isOpenEmbedding)))
-  let Ri := Fi.mapDerivedCategory
-  let Rv := Fj.mapDerivedCategory
-  let αi := Fi.mapDerivedCategoryFactorsh.inv
-  let αv := Fj.mapDerivedCategoryFactorsh.inv
-  have hRi : Ri.IsRightDerivedFunctor αi (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)) :=
-    derivedRestrictionAlongOpen_isRightDerived U.toScheme.toRingedSpace W
-  have hRv : Rv.IsRightDerivedFunctor αv (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)) :=
-    derivedRestrictionAlongOpen_isRightDerived X.toRingedSpace V
-  let Df := DCAG.Duality.derivedPushforward U.ι
   let Dg := DCAG.Duality.derivedPushforward (U.ι ∣_ V)
-  let αf := (DCAG.Duality.homotopyPushforward U.ι).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ))
-  let αg := (DCAG.Duality.homotopyPushforward (U.ι ∣_ V)).totalRightDerivedUnit
-    DerivedCategory.Qh (HomotopyCategory.quasiIso W.toScheme.Modules (ComplexShape.up ℤ))
-  have hDf : Df.IsRightDerivedFunctor αf
-      (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ)) := inferInstance
-  have hDg : Dg.IsRightDerivedFunctor αg
-      (HomotopyCategory.quasiIso W.toScheme.Modules (ComplexShape.up ℤ)) := inferInstance
-  have eBC : Df ⋙ Rv ≅ Ri ⋙ Dg :=
-    @DCAG.Cohomology.derivedPushforwardRestrictIso _ _ _ _ fR iR jR gR _ _ hRinged
-      _ _ _ _ Df Dg Ri Rv αf αg αi αv hDf hDg hRi hRv
-  have hzeroRi : IsZero (Ri.obj E) :=
-    (isZero_derivedRestrict_iff_isZero_derivedPullback W E).1
-      (isZero_derivedRestrict_of_supported (X := U.toScheme) (Subtype.val ⁻¹' T) W
-        (fun _ hy => hy) E hE)
+  obtain ⟨e⟩ := nonempty_derivedPushforward_restrict_iso U V
   have : Dg.IsRightAdjoint :=
     (DCAG.Duality.OpenImmersion.derivedRestrictPushforwardAdjunction (U.ι ∣_ V)).isRightAdjoint
   have : Dg.Additive := Functor.additive_of_preserves_binary_products _
-  have hzeroRj : IsZero (Rv.obj (Rj.obj E)) := ((Functor.map_isZero Dg hzeroRi).of_iso
-    (eBC.app E)).of_iso (Rv.mapIso ((derivedPushforwardIsoOfModel U Rj ηj).app E))
-  have hzeroRes :
-      IsZero ((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategory.obj (Rj.obj E)) :=
-    (isZero_derivedRestrict_iff_isZero_derivedPullback V _).2 hzeroRj
-  exact fun n x hx =>
-    cohomologySupportedOn_compl_of_isZero_derivedRestrict V (Rj.obj E) hzeroRes n x fun h => h hx
+  have h := (isZero_derivedRestrict_iff_isZero_derivedPullback (U.ι ⁻¹ᵁ V) E).1
+    (isZero_derivedRestrict_of_supported (X := U.toScheme) (Subtype.val ⁻¹' T) (U.ι ⁻¹ᵁ V)
+      (fun _ hy ↦ hy) E hE)
+  have h' := (isZero_derivedRestrict_iff_isZero_derivedPullback V _).2
+    (((Dg.map_isZero h).of_iso (e.app E)).of_iso
+      (Functor.mapIso _ ((derivedPushforwardIsoOfModel U Rj ηj).app E)))
+  exact fun n x hx ↦ cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict V (Rj.obj E) h' n x
+    fun h ↦ h hx
 
-/-- **The cone of a morphism that becomes invertible on an open subscheme.** If two objects have
+/-- The cone of a morphism that becomes invertible on an open subscheme. If two objects have
 their cohomology supported on a closed subset `T` and a morphism between them restricts to an
 isomorphism on an open subscheme `U`, the third vertex of a distinguished triangle on that
 morphism has its cohomology supported on `T \ U`. -/
@@ -328,14 +317,15 @@ private theorem exists_cocone_supportedOn_diff (U : X.Opens) (T : Set X) (hT : I
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.mapTriangle.obj
         (Pretriangulated.Triangle.mk f g δ))
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.map_distinguished _ hDist) hIso
-  refine ⟨G, g, δ, hDist, fun n x hx => ?_⟩
+  refine ⟨G, g, δ, hDist, fun n x hx ↦ ?_⟩
   by_cases hxT : x ∈ T
-  · exact cohomologySupportedOn_compl_of_isZero_derivedRestrict U G hGU n x fun h => hx ⟨hxT, h⟩
-  · exact cohomologySupportedOn_compl_of_isZero_derivedRestrict V G hGV n x
-      fun h => h hxT
+  · exact cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict U G hGU n x
+      fun h ↦ hx ⟨hxT, h⟩
+  · exact cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict V G hGV n x
+      fun h ↦ h hxT
 
-/-- **Derived restriction is left adjoint to any total right derived functor of direct image
-along the inclusion of an open subscheme.** -/
+/-- Derived restriction is left adjoint to any total right derived functor of direct image
+along the inclusion of an open subscheme. -/
 private def derivedRestrictAdjunctionOfModel (U : X.Opens)
     (Rj : DerivedCategory U.toScheme.Modules ⥤ DerivedCategory X.Modules)
     (ηj : (Scheme.Modules.pushforward U.ι).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -358,20 +348,16 @@ private theorem nonempty_fullyFaithful_of_model (U : X.Opens)
   ⟨((DCAG.Duality.OpenImmersion.derivedRestrictPushforwardAdjunction
       U.ι).fullyFaithfulROfIsIsoCounit).ofIso (derivedPushforwardIsoOfModel U Rj ηj).symm⟩
 
-/-- **The restriction triangle removes an open subscheme from a closed support.** For an open
-subscheme `U ⊆ X`, a closed `T ⊆ X` and an object `E` of the unbounded derived category of
-`𝒪_X`-modules with cohomology supported on `T`, the unit `E ⟶ Rj_*(E|_U)` of the derived
-adjunction fits into a distinguished triangle whose third vertex has its cohomology supported on
-`T \ U`. -/
+/-- Let `U ⊆ X` be an open subscheme, `T ⊆ X` closed and `E` an object of `D(𝒪_X)` with cohomology
+supported on `T`. There is a distinguished triangle `E ⟶ Rj_*(E|_U) ⟶ G ⟶ E[1]` with the cohomology
+of `G` supported on `T \ U`. -/
 theorem exists_derivedRestrict_triangle (U : X.Opens) (T : Set X) (hT : IsClosed T)
     (Rj : DerivedCategory U.toScheme.Modules ⥤ DerivedCategory X.Modules)
     (ηj : (Scheme.Modules.pushforward U.ι).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
     [Rj.IsRightDerivedFunctor ηj
       (HomotopyCategory.quasiIso U.toScheme.Modules (ComplexShape.up ℤ))]
-    (E : DerivedCategory X.Modules) (hE : CohomologySupportedOn X.ringCatSheaf T E)
-    (hPush : CohomologySupportedOn X.ringCatSheaf T
-      (Rj.obj ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E))) :
+    (E : DerivedCategory X.Modules) (hE : CohomologySupportedOn X.ringCatSheaf T E) :
     ∃ S : Pretriangulated.Triangle (DerivedCategory X.Modules),
       S.obj₁ = E ∧
         S.obj₂ = Rj.obj ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E) ∧
@@ -382,10 +368,48 @@ theorem exists_derivedRestrict_triangle (U : X.Opens) (T : Set X) (hT : IsClosed
   let _ := ff.faithful
   let a := derivedRestrictAdjunctionOfModel U Rj ηj
   obtain ⟨G, g, δ, hS, hG⟩ :=
-    exists_cocone_supportedOn_diff U T hT (a.unit.app E) hE hPush inferInstance
+    exists_cocone_supportedOn_diff U T hT (a.unit.app E) hE
+      (cohomologySupportedOn_derivedPushforward U T hT Rj ηj _
+        (cohomologySupportedOn_derivedRestrict U T E hE)) inferInstance
   exact ⟨Pretriangulated.Triangle.mk (a.unit.app E) g δ, rfl, rfl, hS, hG⟩
 
-/-- **Finite affine-cover induction on the support.** Let `P` and `Q` be properties of objects
+/-- The induction step of `property_of_finite_affine_support_standard`: the property `P` holds for
+the objects that satisfy `Q` and are supported on a closed subset of a finite union of affine opens.
+-/
+private theorem property_of_support_subset_iUnion (X : Scheme.{u})
+    (P Q : ObjectProperty (DerivedCategory X.Modules))
+    (hzero : ∀ E, IsZero E → P E)
+    (htri : ∀ T : Pretriangulated.Triangle (DerivedCategory X.Modules),
+      T ∈ distTriang _ → P T.obj₂ → P T.obj₃ → P T.obj₁)
+    (hstep : ∀ (U : X.Opens), IsAffineOpen U → ∀ (S : Set X), IsClosed S → ∀ E, Q E →
+      CohomologySupportedOn X.ringCatSheaf S E →
+      ∃ T : Pretriangulated.Triangle (DerivedCategory X.Modules),
+        T.obj₁ = E ∧ T ∈ distTriang _ ∧ P T.obj₂ ∧ Q T.obj₃ ∧
+        CohomologySupportedOn X.ringCatSheaf (S \ (U : Set X)) T.obj₃) :
+    ∀ (s : Finset X.Opens), (∀ U ∈ s, IsAffineOpen U) → ∀ (S : Set X), IsClosed S →
+      S ⊆ ⋃ U ∈ s, (U : Set X) →
+        ∀ E, Q E → CohomologySupportedOn X.ringCatSheaf S E → P E := by
+  classical
+  intro s
+  induction s using Finset.induction_on with
+  | empty =>
+    intro _ S _ hSE E _ hE
+    exact hzero E (isZero_of_cohomologySupportedOn_empty_standard E
+      (cohomologySupportedOn_mono_standard (by simpa using hSE) hE))
+  | @insert U s hUs ih =>
+    intro ha S hS hSE E hQE hE
+    obtain ⟨T, hTE, hT, hP, hQ, hSupp⟩ := hstep U (ha U (by simp)) S hS E hQE hE
+    have hrem : S \ (U : Set X) ⊆ ⋃ V ∈ s, (V : Set X) := by
+      intro x hx
+      obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.mp (hSE hx.1)
+      rcases Finset.mem_insert.mp hV with rfl | hV
+      · exact (hx.2 hxV).elim
+      · exact Set.mem_iUnion₂.mpr ⟨V, hV, hxV⟩
+    exact hTE ▸ htri T hT hP
+      (ih (fun V hV ↦ ha V (Finset.mem_insert_of_mem hV)) (S \ (U : Set X))
+        (hS.inter U.isOpen.isClosed_compl) hrem T.obj₃ hQ hSupp)
+
+/-- Finite affine-cover induction on the support. Let `P` and `Q` be properties of objects
 of the unbounded derived category of `𝒪_X`-modules on a quasi-compact scheme `X`. Suppose `P`
 holds for zero objects and is stable under passing from the last two vertices of a
 distinguished triangle to the first, and suppose that for every affine open `U` and every
@@ -405,33 +429,12 @@ theorem property_of_finite_affine_support_standard (X : Scheme.{u}) [CompactSpac
         CohomologySupportedOn X.ringCatSheaf (S \ (U : Set X)) T.obj₃) :
     ∀ E, Q E → P E := by
   classical
-  have hs : ∀ (s : Finset X.Opens), (∀ U ∈ s, IsAffineOpen U) →
-      ∀ (S : Set X), IsClosed S → S ⊆ ⋃ U ∈ s, (U : Set X) →
-        ∀ E, Q E → CohomologySupportedOn X.ringCatSheaf S E → P E := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-        intro _ S _ hSE E _ hE
-        have hS0 : S ⊆ ∅ := by simpa using hSE
-        exact hzero E (isZero_of_cohomologySupportedOn_empty_standard E
-          (cohomologySupportedOn_mono_standard hS0 hE))
-    | @insert U s hUs ih =>
-        intro ha S hS hSE E hQE hE
-        obtain ⟨T, hTE, hT, hP, hQ, hSupp⟩ := hstep U (ha U (by simp)) S hS E hQE hE
-        have hrem : S \ (U : Set X) ⊆ ⋃ V ∈ s, (V : Set X) := by
-          intro x hx
-          obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.mp (hSE hx.1)
-          rcases Finset.mem_insert.mp hV with rfl | hV
-          · exact (hx.2 hxV).elim
-          · exact Set.mem_iUnion₂.mpr ⟨V, hV, hxV⟩
-        exact hTE ▸ htri T hT hP
-          (ih (fun V hV => ha V (Finset.mem_insert_of_mem hV)) (S \ (U : Set X))
-            (hS.inter U.isOpen.isClosed_compl) hrem T.obj₃ hQ hSupp)
   obtain ⟨ι, hι, V, hV, hcover⟩ :=
     DCAG.AlgebraicGeometry.ModuleLimits.exists_finite_affineOpen_cover X
   let _ : Fintype ι := Fintype.ofFinite ι
   intro E hE
-  refine hs (Finset.univ.image V) ?_ Set.univ isClosed_univ ?_ E hE ?_
+  refine property_of_support_subset_iUnion X P Q hzero htri hstep
+    (Finset.univ.image V) ?_ Set.univ isClosed_univ ?_ E hE ?_
   · intro W hW
     obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hW
     exact hV a
@@ -442,5 +445,3 @@ theorem property_of_finite_affine_support_standard (X : Scheme.{u}) [CompactSpac
     exact (hx (Set.mem_univ x)).elim
 
 end DCAG.DerivedQCoh
-
-end

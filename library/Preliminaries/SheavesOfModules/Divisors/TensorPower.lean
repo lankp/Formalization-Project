@@ -2,89 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/TensorPower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Invertible
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedSymmetry
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPower
 
 /-!
 # Integer tensor powers of an invertible sheaf of modules
 
-Let `𝒪` be a sheaf of commutative rings on a site `(C, J)` admitting sheafification, and let
-`L` be an invertible sheaf of `𝒪`-modules. Tensoring on the right by `L` is then an
-autoequivalence of the category of `𝒪`-modules, so it can be iterated an arbitrary *integer*
-number of times, negative iterates using the chosen quasi-inverse. The `n`th tensor power
-`L^{⊗ n}` is the image of the structure sheaf under the `n`th iterate.
-
-This file also records the constraints of the sheaf tensor product itself — the two unitors,
-the associator and the braiding — which are what a coherent multiplication
-`L^{⊗ n} ⊗ L^{⊗ m} ≅ L^{⊗ (n + m)}` has to be compatible with. The associator is the one
-place where Tag 05NA is used: the comparison between a nested sheaf tensor product and the
-sheafification of the corresponding triple presheaf tensor product is an isomorphism by
-`DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight` and `..._whiskerLeft`,
-transported to the sealed sheafification as `isIso_structureSheafification_map_whiskerRight` and
-`..._whiskerLeft`.
-
 ## Main definitions
 
-* The right-tensor convention of Tag 01CU is the native sheaf tensor bifunctor's `.flip.obj L`.
-* `DCAG.SheafOfModules.Invertible.tensorPowerEquivalence` is its `n`th integer iterate as an
-  autoequivalence.
-* `DCAG.SheafOfModules.Invertible.tensorPower` is `L^{⊗ n}`.
-* `DCAG.SheafOfModules.Invertible.tensorProductBifunctor` is `(M, N) ↦ (M ⊗ N)^#`.
-* `DCAG.SheafOfModules.Invertible.tensorProductLeftUnitor`,
-  `tensorProductRightUnitor`, `tensorProductAssociator` and `tensorProductBraiding` are the
-  constraints of the sheaf tensor product.
+* `DCAG.SheafOfModules.Invertible.structureSheafification`: the sheafification
+  `DCAG.SheafOfModules.Tensor.sheafification`, the last factor of the sheaf tensor product, seen as
+  a functor on presheaves of modules over the structure sheaf.
+* `DCAG.SheafOfModules.Invertible.structureSheafificationAdjunction`: the sheafification adjunction
+  of `structureSheafification`, with right adjoint the forgetful functor.
+* `DCAG.SheafOfModules.Invertible.tensorProductBifunctor`: the tensor product bifunctor on sheaves
+  of modules: tensor the underlying presheaves and sheafify.
+* `DCAG.SheafOfModules.Invertible.tensorProduct`: the sheaf tensor product of two sheaves of
+  modules, as a value of the bifunctor.
+* `DCAG.SheafOfModules.Invertible.tensorProductIso`: the sheaf tensor bifunctor applied to a pair of
+  isomorphisms.
+* `DCAG.SheafOfModules.Invertible.tensorProductLeftUnitor`: the left unit constraint of the sheaf
+  tensor product: sheafify the presheaf left unitor, then apply the sheafification counit.
+* `DCAG.SheafOfModules.Invertible.tensorProductRightUnitor`: the right unit constraint of the sheaf
+  tensor product.
+* `DCAG.SheafOfModules.Invertible.tensorProductAssociator`: the associativity constraint of the
+  sheaf tensor product.
+* `DCAG.SheafOfModules.Invertible.tensorProductBraiding`: the symmetry constraint of the sheaf
+  tensor product, obtained by sheafifying the presheaf braiding.
 
 ## Main results
 
-* `DCAG.SheafOfModules.Invertible.tensorRightFunctor_isEquivalence`: right tensoring by an
-  invertible sheaf is an equivalence, via `tensorLeftIsoTensorRight`.
-* `DCAG.SheafOfModules.Invertible.tensorPower_zero`: the zeroth power is the structure
-  sheaf, by `rfl`.
-* `DCAG.SheafOfModules.Invertible.tensorPowerOneIso`: the first power is `L`.
-* `DCAG.SheafOfModules.Invertible.tensorPowerSuccIso`: `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`.
-* `DCAG.SheafOfModules.Invertible.tensorPowerReindex`: transport along an equality of
-  exponents.
-
-## Implementation notes
-
-Tag 01CS states invertibility in terms of tensoring on the *left*, while Tag 01CU iterates
-tensoring on the *right*. The two differ by the symmetry of the presheaf tensor product, which
-is `tensorLeftIsoTensorRight`; it is what transfers the equivalence property across.
-
-Integer iteration is Mathlib's `Equivalence`-power `e ^ n` (via `zpow`). Because that is
-defined by recursion on the natural number and separately on the negative part, the successor
-comparison `e.functor.obj ((e ^ n).functor.obj M) ≅ (e ^ (n + 1)).functor.obj M` has to be
-built by the same case split; this is `powSuccIso`, assembled from `powNatSuccIso` and
-`powNatInverseSuccIso`. For negative exponents the step is the counit of the equivalence.
-
-The constraints sheafify with `structureSheafification`, the sealed
-`DCAG.SheafOfModules.Tensor.sheafification` that is the last factor of the sheaf tensor
-product, so that they land in the sheaf tensor product without unfolding the seal; the counit
-and unit used are those of `structureSheafificationAdjunction`, whose right adjoint is the
-plain forgetful functor.
-
-The monoidal and symmetric structures on `PresheafOfModules (𝒪^#).obj` are obtained from
-Mathlib's structures on `PresheafOfModules (structureRingPresheaf 𝒪)`, which is the same
-category; the `letI`s that do so are local to each construction.
-
-The coherent multiplication of tensor powers, Tag 01CU's
-`TensorPowerCoherence`/`tensorPowerCoherence_exists`, is **not** in this file: it is genuine
-content and is treated separately. Everything here is independent of
-that step.
-
-Invertibility of `tensorPower O hO L n` for every `n` and the multiplication isomorphism do not
-need the coherence structure:
-`DCAG.SheafOfModules.Invertible.tensorPower_isInvertible`
-(`library/Preliminaries/SheavesOfModules/Ample/AmpleCriteria.lean`) gives invertibility for every
-`n : ℤ`, and `DCAG.SheafOfModules.Invertible.tensorPowerMulIso`
-(`library/Preliminaries/SheavesOfModules/GradedSectionRing/Basic.lean`) is the multiplication
-`L^{⊗ a} ⊗ L^{⊗ b} ≅ L^{⊗ (a + b)}` for `a b : ℕ`. What `TensorPowerCoherence` is still needed
-for is **commutativity**, which is not formal: see that file's implementation notes.
+* `DCAG.SheafOfModules.Invertible.isIso_structureSheafification_map_whiskerRight`: the form
+  of `DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight`: if
+  `structureSheafification` inverts `f`, it inverts `f ⊗ 𝟙 X`.
+* `DCAG.SheafOfModules.Invertible.isIso_structureSheafification_map_whiskerLeft`: the case of
+  `DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerLeft`: if
+  `structureSheafification` inverts `f`, it inverts `𝟙 X ⊗ f`.
+* `AlgebraicGeometry.Scheme.isEquivalence_tensorRightFunctor`: tensoring on the right by an
+  invertible sheaf of modules on a scheme is an equivalence.
 
 ## References
 
@@ -96,7 +58,7 @@ for is **commutativity**, which is not formal: see that file's implementation no
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
-open AlgebraicGeometry.SheafOfModules (IsInvertible)
+open DCAG.SheafOfModules (IsInvertible)
 
 attribute [local implicit_reducible] DCAG.SheafOfModules.TensorSheafification.structureSheaf
 
@@ -110,87 +72,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- Tensoring on the right by an invertible sheaf is an equivalence. -/
-noncomputable instance tensorRightFunctor_isEquivalence
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] :
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
-        L).IsEquivalence := by
-  let : ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj
-        L).IsEquivalence :=
-    DCAG.SheafOfModules.tensorLeftFunctor_isEquivalence O hO L
-  exact Functor.isEquivalence_of_iso (TensorPower.tensorLeftIsoTensorRight O hO L)
-
-/-- The autoequivalence obtained by tensoring on the right by `L` an integer number of times.
-Negative powers use its chosen quasi-inverse. -/
-@[implicit_reducible]
-noncomputable def tensorPowerEquivalence
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] (n : ℤ) :
-    SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ≌
-      SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
-  ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
-      L).asEquivalence ^ n
-
-/-- **Stacks Project, Tag 01CU.** The `n`th tensor power `L^{⊗ n}` of an invertible sheaf `L`,
-for `n` an arbitrary integer: the image of the structure sheaf under the `n`th power of the
-right-tensor autoequivalence. -/
-@[stacks 01CU]
-noncomputable def tensorPower
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] (n : ℤ) :
-    SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
-  (tensorPowerEquivalence O hO L n).functor.obj
-    (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-
-/-- The zeroth tensor power is the structure sheaf. -/
-@[simp]
-theorem tensorPower_zero
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] :
-    tensorPower O hO L 0 = SheafOfModules.unit
-      (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) := rfl
-
-/-- The successor comparison for integer iterates of an autoequivalence. For negative
-exponents the step is the counit of the equivalence. -/
-noncomputable def powSuccIso
-    {A : Type u} [Category.{v} A] (e : A ≌ A) (n : ℤ) (M : A) :
-    e.functor.obj ((e ^ n).functor.obj M) ≅ (e ^ (n + 1)).functor.obj M := by
-  cases n with
-  | ofNat k => exact Equivalence.powNatSuccIso e k M
-  | negSucc k =>
-      cases k with
-      | zero => exact e.counitIso.app M
-      | succ k => exact Equivalence.powNatInverseSuccIso e (k + 1) M
-
-/-- `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`: one more application of the right-tensor autoequivalence,
-or its counit in negative degree. -/
-noncomputable def tensorPowerSuccIso
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] (n : ℤ) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj
-        ((tensorPower O hO L n))).obj (L)) ≅
-      tensorPower O hO L (n + 1) :=
-  powSuccIso ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
-      L).asEquivalence n
-    (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-
-/-- Transport of tensor powers along an equality of exponents. -/
-noncomputable def tensorPowerReindex
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] {n m : ℤ} (h : n = m) :
-    tensorPower O hO L n ≅ tensorPower O hO L m := by
-  subst h
-  exact Iso.refl _
-
-/-- The sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification`, the last factor
-of the sheaf tensor product, seen as a functor on presheaves of modules over the structure
-sheaf. -/
+/-- The sheafification `DCAG.SheafOfModules.Tensor.sheafification`, the last factor of the
+sheaf tensor product, seen as a functor on presheaves of modules over the structure sheaf. -/
 noncomputable abbrev structureSheafification :
     PresheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj ⥤
       SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) :=
@@ -205,9 +88,8 @@ noncomputable abbrev structureSheafificationAdjunction :
   DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction
     ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩
 
-/-- The sealed form of
-`DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight`: if
-`structureSheafification` inverts `f`, it inverts `f ⊗ 𝟙 X`. -/
+/-- The case of `DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerRight`:
+if `structureSheafification` inverts `f`, it inverts `f ⊗ 𝟙 X`. -/
 theorem isIso_structureSheafification_map_whiskerRight
     {A B : PresheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj} (f : A ⟶ B)
@@ -221,8 +103,7 @@ theorem isIso_structureSheafification_map_whiskerRight
       ((DCAG.SheafOfModules.Tensor.isIso_sheafification_map_iff
         (R := ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩) f).1 hf))
 
-/-- The sealed form of
-`DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerLeft`: if
+/-- The case of `DCAG.SheafOfModules.TensorSheafification.isIso_sheafify_map_whiskerLeft`: if
 `structureSheafification` inverts `f`, it inverts `𝟙 X ⊗ f`. -/
 theorem isIso_structureSheafification_map_whiskerLeft
     (X : PresheafOfModules.{w}
@@ -275,8 +156,8 @@ noncomputable def tensorProductIso
           (M')).obj (N')) :=
   (tensorProductBifunctor O hO).mapIso (Iso.prod e f)
 
-/-- The left unit constraint of the sheaf tensor product: sheafify the presheaf left unitor,
-then apply the sheafification counit. -/
+/-- The left unit constraint of the sheaf tensor product: sheafify the presheaf left unitor, then
+apply the sheafification counit. -/
 noncomputable def tensorProductLeftUnitor
     (M : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -290,13 +171,6 @@ noncomputable def tensorProductLeftUnitor
     PresheafOfModulesOfCommRing.monoidalCategory (R := O)
   exact (structureSheafification O hO).mapIso (λ_ M.val) ≪≫
     (asIso (structureSheafificationAdjunction O hO).counit).app M
-
-/-- The canonical identification of the first tensor power with `L`: the left unitor on the
-underlying presheaves, followed by the counit of sheafification, i.e. `tensorProductLeftUnitor`. -/
-noncomputable def tensorPowerOneIso
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [IsInvertible O hO L] : tensorPower O hO L 1 ≅ L :=
-  tensorProductLeftUnitor O hO L
 
 /-- The right unit constraint of the sheaf tensor product. -/
 noncomputable def tensorProductRightUnitor
@@ -313,10 +187,7 @@ noncomputable def tensorProductRightUnitor
   exact (structureSheafification O hO).mapIso (ρ_ M.val) ≪≫
     (asIso (structureSheafificationAdjunction O hO).counit).app M
 
-/-- The associativity constraint of the sheaf tensor product. The sheafification units compare
-each nested sheaf tensor product with the sheafification of the corresponding triple presheaf
-tensor product; Tag 05NA makes those comparisons isomorphisms, and between them sits the
-presheaf associator. -/
+/-- The associativity constraint of the sheaf tensor product. -/
 noncomputable def tensorProductAssociator
     (M N P : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
     (((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -366,5 +237,22 @@ noncomputable def tensorProductBraiding
   exact (structureSheafification O hO).mapIso (β_ M.val N.val)
 
 end DCAG.SheafOfModules.Invertible
+
+/-- Tensoring on the right by an invertible sheaf of modules on a scheme is an equivalence. -/
+instance AlgebraicGeometry.Scheme.isEquivalence_tensorRightFunctor
+    {X : AlgebraicGeometry.Scheme.{u}} (L : X.Modules)
+    [IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨X.presheaf, X.sheaf.property⟩).flip.obj L).IsEquivalence :=
+  DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.presheaf X.ringCatSheaf.2 L
+
+/-- Tensoring on the right by an invertible sheaf of modules on a ringed space is an equivalence. -/
+instance AlgebraicGeometry.RingedSpace.isEquivalence_tensorRightFunctor
+    {X : AlgebraicGeometry.RingedSpace.{u, u}} (L : SheafOfModules.{u} (structureSheafRing X))
+    [IsInvertible X.presheaf (structureSheafRing X).property L] :
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨X.presheaf, X.IsSheaf⟩).flip.obj L).IsEquivalence :=
+  DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.presheaf
+    (structureSheafRing X).property L
 
 end

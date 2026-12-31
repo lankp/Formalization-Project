@@ -2,61 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/Coherent/LocalSurjectivity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeLocallySurjective
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Limits.EpiMono
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
+public import Preliminaries.SheavesOfModules.Coherent
 public import Preliminaries.SheavesOfModules.Generators.CoherentMonoNeighbourhood
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Local surjectivity and local vanishing for sheaves of modules of finite type
+# Isomorphisms on a stalk
 
-Let `R` be a sheaf of rings on a topological space `X` and let `φ : G ⟶ F` be a morphism of
-`R`-modules with `F` of finite type. If `φ` is surjective on the stalk at a point `x`, then
-its restriction to some open neighbourhood of `x` is an epimorphism; taking `φ = 0` turns this
-into the statement that a module of finite type whose stalk at `x` vanishes already vanishes
-on a neighbourhood of `x`.
+Let `R` be a sheaf of rings on a topological space and `φ : G ⟶ F` a homomorphism of modules, `G` of
+finite type and `F` coherent. If `φ` is bijective on the stalk at `x`, then `φ` is an isomorphism on
+a neighbourhood of `x`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isIso_over_of_stalk_isIso`: bijectivity on one stalk, for a morphism
-  from a finite-type module to a coherent module, gives an isomorphism after restriction to a
-  neighbourhood.
-
-## Implementation notes
-
-Restriction to an open `U` is `SheafOfModules.over` on objects and `SheafOfModules.Hom.over`
-on morphisms, so "epimorphism after restriction" is `Epi (φ.over U)` with no further choices.
-Surjectivity on the stalks over a neighbourhood is upgraded to an epimorphism of restricted
-modules through the characterisation of epimorphisms of sheaves of modules as the locally
-surjective morphisms: a sieve of the over-category of an open `W` is covering exactly when its
-image sieve on `W` is, so the neighbourhood-restricted local surjectivity supplied by Tag 01B8
-is exactly local surjectivity for the topology induced on `Over W`.
-
-A sheaf of rings on a bare topological space is turned into a ringed space by equipping `X`
-with the constant sheaf of rings on the one-element ring; the structure sheaf plays no part in
-either statement, so this loses nothing.
-
-The isomorphism statement intersects two neighbourhoods, one on which the morphism is injective
-and one on which it is locally surjective, and uses that both conditions descend to a smaller
-open: injectivity because being a monomorphism of modules on a slice site is injectivity on
-sections, which is a reindexing, and local surjectivity because `LocallySurjOn` only constrains
-the points of its open. A monomorphism which is also an epimorphism of modules on a site is an
-isomorphism, the category being abelian.
+* `AlgebraicGeometry.exists_isIso_over_of_stalk_isIso`: this statement.
 
 ## References
 
-* [Stacks Project, Tag 01Y3](https://stacks.math.columbia.edu/tag/01Y3)
-* [Stacks Project, Tag 01B8](https://stacks.math.columbia.edu/tag/01B8)
-* [Stacks Project, Tag 01C0](https://stacks.math.columbia.edu/tag/01C0)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01B8, 01C0, 01Y3
 -/
 
 @[expose] public section
@@ -67,29 +67,24 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A topological space made into a ringed space by the constant sheaf of rings on the
-one-element ring. It carries no information beyond the space itself, and serves only to let
-results stated for a ringed space be applied to a sheaf of rings on a bare space. -/
+/-- A topological space with the constant sheaf of the zero ring, as a ringed space. -/
 private def auxiliaryRingedSpace (X : TopCat.{u}) : RingedSpace.{u + 1, u} where
   carrier := X
   presheaf := (Functor.const (Opens X)ᵒᵖ).obj (CommRingCat.of PUnit.{u + 2})
   IsSheaf := by
     rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
     intro ι U sf _
-    refine ⟨PUnit.unit.{u + 2}, fun i => ?_, fun s _ => ?_⟩ <;>
+    refine ⟨PUnit.unit.{u + 2}, fun i ↦ ?_, fun s _ ↦ ?_⟩ <;>
       · dsimp only [Functor.const_obj_obj] at *
         exact Subsingleton.elim _ _
 
-/-- A morphism of modules on a ringed space which is locally surjective over an open `W`
-becomes an epimorphism after restriction to `W`. For a section of the target over an open of
-`Over W`, the opens on which it lifts cover that open, which is local surjectivity for the
-topology induced on `Over W`. -/
+/-- A homomorphism that is locally surjective over an open `W` is an epimorphism on `W`. -/
 private lemma epi_over_of_locallySurjOn {Y : RingedSpace.{u + 1, u}}
     {R : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
     {F G : SheafOfModules.{u} R} (φ : G ⟶ F) (W : Opens Y)
     (h : DCAG.SheafOfModules.LocallySurjective.LocallySurjOn (X := Y) φ W) :
     Epi (φ.over W) := by
-  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {V} s => ?_⟩
+  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {V} s ↦ ?_⟩
   intro y hy
   obtain ⟨V', hV'V, ⟨t, ht⟩, hyV'⟩ := h V.left s y hy (V.hom.le hy)
   exact ⟨V', homOfLE hV'V, (Sieve.overEquiv_iff _ _).2 ⟨t, ht⟩, hyV'⟩
@@ -97,8 +92,8 @@ private lemma epi_over_of_locallySurjOn {Y : RingedSpace.{u + 1, u}}
 variable {X : TopCat.{u}}
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-/-- A morphism with finite-type target which is surjective on one stalk is an epimorphism after
-restriction to every open inside some neighbourhood of that point. -/
+/-- If `F` is of finite type and `φ : G ⟶ F` is surjective on the stalk at `x`, then `φ` is an
+epimorphism on every open in some neighbourhood of `x`. -/
 private lemma exists_nbhd_forall_le_epi_over {F G : SheafOfModules.{u} R}
     [F.IsFiniteType] (φ : G ⟶ F) (x : X)
     (hx : Function.Surjective
@@ -107,25 +102,22 @@ private lemma exists_nbhd_forall_le_epi_over {F G : SheafOfModules.{u} R}
     ∃ V : Opens X, x ∈ V ∧ ∀ W ≤ V, Epi (φ.over W) := by
   obtain ⟨V, hxV, hV⟩ := DCAG.SheafOfModules.LocallySurjective.exists_nbhd_locallySurjOn
     (X := auxiliaryRingedSpace X) φ (inferInstance : SheafOfModules.IsFiniteType.{u, u, u} F) x hx
-  exact ⟨V, hxV, fun W hW => epi_over_of_locallySurjOn (Y := auxiliaryRingedSpace X) φ W
-    fun U t y hyU hyW => hV U t y hyU (hW hyW)⟩
+  exact ⟨V, hxV, fun W hW ↦ epi_over_of_locallySurjOn (Y := auxiliaryRingedSpace X) φ W
+    fun U t y hyU hyW ↦ hV U t y hyU (hW hyW)⟩
 
-/-- A morphism which is a monomorphism after restriction to an open is one after restriction to
-any smaller open: on sections both are the same family of maps, reindexed. -/
-@[sga "4 IV 8.5.1" "partial"]
+/-- The restriction of a monomorphism on `U` to a smaller open is a monomorphism. -/
 private lemma mono_over_of_le {F G : SheafOfModules.{u} R} (φ : G ⟶ F) {U W : Opens X}
     (h : W ≤ U) (hU : Mono (φ.over U)) : Mono (φ.over W) := by
   refine (SheafOfModules.forget (R.over W)).mono_of_mono_map (f := φ.over W) ?_
-  refine PresheafOfModules.mono_of_injective (fun {V} => ?_)
+  refine PresheafOfModules.mono_of_injective (fun {V} ↦ ?_)
   exact PresheafOfModules.injective_of_mono
     ((SheafOfModules.forget (R.over U)).map (φ.over U))
     (op (Over.mk (V.unop.hom ≫ homOfLE h)))
 
-/-- **Stacks Project, Tag 01Y3.** A morphism from a module of finite type to a coherent module
-which is bijective on the stalk at a point is an isomorphism after restriction to a
-neighbourhood of that point. -/
+/-- Let `G` be a module of finite type and `F` a coherent module.  If `φ : G ⟶ F` is bijective on
+the stalk at `x`, then it is an isomorphism on a neighbourhood of `x`. -/
 @[stacks 01Y3 "part (4)"]
-public theorem exists_isIso_over_of_stalk_isIso {F G : SheafOfModules.{u} R}
+theorem exists_isIso_over_of_stalk_isIso {F G : SheafOfModules.{u} R}
     [F.IsCoherent] [G.IsFiniteType] (φ : G ⟶ F) (x : X)
     (hx : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
       ((PresheafOfModules.toPresheaf R.obj).map φ.val))) :

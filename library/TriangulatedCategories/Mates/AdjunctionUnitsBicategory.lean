@@ -10,6 +10,7 @@ public import TriangulatedCategories.Defs
 public import TriangulatedCategories.Mates.AdjunctionUnits
 public import TriangulatedCategories.Mates.Bicategory
 public import TriangulatedCategories.TwoCategory.Triangulated
+import TriangulatedCategories.Basic
 
 /-!
 # Lemma C.1 in an arbitrary 2-category, and in `Triang`
@@ -87,7 +88,7 @@ variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B} {f : a ⟶ 
 theorem unitsComparison_eq_conjugateEquiv (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f g') :
     unitsComparison adj adj' = conjugateEquiv adj adj' (𝟙 f) := by
-  simp [conjugateEquiv_apply', unitsComparison]
+  simp [conjugateEquiv_apply', unitsComparison_eq]
 
 instance (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f g') :
@@ -121,7 +122,7 @@ only if `γ = β`.  This is (1) ⇔ (3) of Lemma 7.4 (`mateEquiv_eq_iff_unitSqua
 theorem unit_eq_comp_whiskerLeft_iff (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f g') (γ : g ⟶ g') :
     adj'.unit = adj.unit ≫ f ◁ γ ↔ γ = unitsComparison adj adj' := by
-  rw [← mateEquiv_id_eq_iff, mateEquiv_eq_iff_unitSquare, UnitSquare,
+  rw [← mateEquiv_id_eq_iff, mateEquiv_eq_iff_unitSquare, unitSquare_iff,
     ← cancel_mono (f ◁ (λ_ g').inv)]
   refine Eq.congr ?_ ?_ <;> bicategory
 
@@ -131,7 +132,7 @@ only if `γ = β`.  This is (1) ⇔ (2) of Lemma 7.4 (`mateEquiv_eq_iff_counitSq
 theorem whiskerRight_comp_counit_eq_iff (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f g') (γ : g ⟶ g') :
     γ ▷ f ≫ adj'.counit = adj.counit ↔ γ = unitsComparison adj adj' := by
-  rw [← mateEquiv_id_eq_iff, mateEquiv_eq_iff_counitSquare, CounitSquare,
+  rw [← mateEquiv_id_eq_iff, mateEquiv_eq_iff_counitSquare, counitSquare_iff,
     ← cancel_epi ((ρ_ g).hom ▷ f)]
   refine Eq.congr ?_ ?_ <;> bicategory
 
@@ -267,8 +268,9 @@ automorphism of `g` carries `adj` to `adj'`, the comparison `β = (Gε) ∘ (η'
 theorem existsUnique_aut_smul_eq (adj adj' : CategoryTheory.Bicategory.Adjunction f g) :
     ∃! β : Aut g, β • adj = adj' := by
   refine ⟨.of (unitsComparisonIso adj adj'), ?_, fun β hβ ↦ ?_⟩
-  · exact CategoryTheory.Bicategory.Adjunction.ext
-      ((unit_eq_iff adj adj' _).2 rfl).symm ((counit_eq_iff adj adj' _).2 rfl).symm
+  · exact (aut_smul_eq_twist _ adj).trans <| CategoryTheory.Bicategory.Adjunction.ext
+      ((twist_unit adj _).trans ((unit_eq_iff adj adj' _).2 rfl).symm)
+      ((twist_counit adj _).trans ((counit_eq_iff adj adj' _).2 rfl).symm)
   · ext : 1
     apply Iso.ext
     rw [unitsComparisonIso_hom, ← unit_eq_iff, ← hβ, aut_smul_eq_twist, twist_unit]
@@ -412,7 +414,8 @@ theorem twist_and_unitsComparisonIso_spec (adj adj' : Bicategory.Adjunction f g)
       (adj'.unit = adj.unit ≫ f ◁ γ.hom ↔ γ.hom = Bicategorical.unitsComparison adj adj') ∧
       (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔
         γ.hom = Bicategorical.unitsComparison adj adj') :=
-  ⟨fun _ ↦ ⟨rfl, rfl⟩, Bicategorical.unitsComparisonIso_spec adj adj'⟩
+  ⟨fun β ↦ ⟨Bicategorical.twist_unit adj β, Bicategorical.twist_counit adj β⟩,
+    Bicategorical.unitsComparisonIso_spec adj adj'⟩
 
 /-- The comparison `β` of two triadjunctions is, under the forgetful 2-functor to `Cat`, the
 comparison `DCAG.CategoricalPreliminaries.Adjunction.unitsComparison` of the underlying
@@ -423,7 +426,7 @@ theorem unitsComparison_τ (adj adj' : Bicategory.Adjunction f g) :
       DCAG.CategoricalPreliminaries.Adjunction.unitsComparison (Adjunction.toCat adj)
         (Adjunction.toCat adj') := by
   ext c
-  simp [Bicategorical.unitsComparison]
+  simp [Bicategorical.unitsComparison_eq]
 
 end Triang
 

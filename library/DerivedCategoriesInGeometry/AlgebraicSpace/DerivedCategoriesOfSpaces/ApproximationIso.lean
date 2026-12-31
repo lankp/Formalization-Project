@@ -2,49 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleIsoEquivalence
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationAffineRepresented
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
-public import SchemeTheory.ProEtaleCohomology.ProEtale.Site.Limits
-public import SchemeTheory.TopologiesOnSchemes.QuasicoherentSiteEquivalence
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
 
 /-!
-# Approximation along an isomorphism of algebraic spaces, and Stacks 08HM
+# Approximation along an isomorphism of algebraic spaces
 
-An isomorphism `e : X ≅ Y` of algebraic spaces over `S` induces an equivalence of their small
-étale ringed sites (`AlgebraicGeometry.Space.smallEtaleIsoEquivalence`), hence an equivalence of
-the categories of `𝒪`-modules, exact in both directions.  This file shows that it carries every
-ingredient of the notion of approximation (Stacks 08HI) across: quasi-coherence, perfectness,
-`m`-pseudo-coherence, the support of a sheaf (which is pulled back along the bijection of points),
-open subspaces and their affineness and quasi-compactness.
-
-With this, the statements of
-`AlgebraicSpace/DerivedCategoriesOfSpaces/ApproximationAffineRepresented.lean`, which are
-stated for the algebraic space `h_U` represented by an object `U` with affine underlying scheme,
-are transported to an arbitrary algebraic space `X` representable by an affine scheme, that is
-one with `AlgebraicGeometry.Space.IsAffineSpace`: this is **Stacks 08HM** as stated.
+An isomorphism `e : X ≅ Y` of algebraic spaces over `S` gives an equivalence of the categories of
+modules on their small étale sites.  It respects quasi-coherence, perfectness,
+`m`-pseudo-coherence, supports and open subspaces.  Hence approximation by perfect complexes holds
+on `X` if it holds on `Y`, and it holds on every affine algebraic space.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.approximationHolds_of_iso`: approximation for a triple is carried
-  along an isomorphism of algebraic spaces.
-* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_iso`: so is approximation by
-  perfect complexes (Stacks 08HJ).
-* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isAffineSpace`: **Stacks 08HM**,
-  second assertion.
+* `AlgebraicGeometry.Space.approximationHolds_of_iso`,
+  `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_iso`
+* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isAffineSpace`
 
 ## References
 
-* [Stacks Project, Tag 08HM](https://stacks.math.columbia.edu/tag/08HM)
 * [Stacks Project, Tag 08HI](https://stacks.math.columbia.edu/tag/08HI)
 * [Stacks Project, Tag 08HJ](https://stacks.math.columbia.edu/tag/08HJ)
+* [Stacks Project, Tag 08HM](https://stacks.math.columbia.edu/tag/08HM)
 -/
 
 @[expose] public noncomputable section
@@ -57,41 +44,27 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Postcomposition with an étale morphism preserves coverings -/
-
-/-- Postcomposition of étale charts with an étale morphism of algebraic spaces is cover
-preserving: it preserves fibre products and carries each generating covering family of the
-small étale site to a covering family. -/
-theorem coverPreserving_smallEtalePostcomp {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) :
-    CoverPreserving (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
-      (smallEtalePostcomp B S hS f hf) :=
-  ProEtale.coverPreserving_of_generators _ (SmallEtale.precoverage B S hS X.1) _
-    fun {_ _} hR => by
-      have h := precoverage_le_comap_smallEtalePostcomp B S hS f hf _ hR
-      rw [Precoverage.mem_comap_iff, GrothendieckTopology.mem_toPrecoverage_iff,
-        Sieve.generate_map_eq_functorPushforward] at h
-      exact h
-
 variable {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
 
-/-- The equivalence of small étale sites is cocontinuous: its inverse is cover preserving. -/
+/-- The equivalence of the small étale sites of isomorphic algebraic spaces is cocontinuous. -/
 instance isCocontinuous_smallEtaleIsoEquivalence_functor :
     (smallEtaleIsoEquivalence B S hS e).functor.IsCocontinuous
       (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
   (Adjunction.isCocontinuous_iff_coverPreserving _ _
       (smallEtaleIsoEquivalence B S hS e).toAdjunction).2
-    (coverPreserving_smallEtalePostcomp B S hS e.inv (isEtale_hom_hom_of_iso B S hS e.symm))
+    (SmallEtale.coverPreserving_smallEtalePostcomp B S hS e.inv
+      (isEtale_hom_hom_of_iso B S hS e.symm))
 
-/-- The inverse of the equivalence of small étale sites is cocontinuous. -/
+/-- The inverse of the equivalence of the small étale sites of isomorphic algebraic spaces is
+cocontinuous. -/
 instance isCocontinuous_smallEtaleIsoEquivalence_inverse :
     (smallEtaleIsoEquivalence B S hS e).inverse.IsCocontinuous
       (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
   (Adjunction.isCocontinuous_iff_coverPreserving _ _
       (smallEtaleIsoEquivalence B S hS e).symm.toAdjunction).2
-    (coverPreserving_smallEtalePostcomp B S hS e.hom (isEtale_hom_hom_of_iso B S hS e))
+    (SmallEtale.coverPreserving_smallEtalePostcomp B S hS e.hom (isEtale_hom_hom_of_iso B S hS e))
 
-/-- The equivalence of small étale sites is a dense subsite inclusion. -/
+/-- The equivalence of the small étale sites of isomorphic algebraic spaces is a dense subsite. -/
 instance isDenseSubsite_smallEtaleIsoEquivalence_functor :
     (smallEtaleIsoEquivalence B S hS e).functor.IsDenseSubsite
       (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
@@ -99,8 +72,7 @@ instance isDenseSubsite_smallEtaleIsoEquivalence_functor :
 
 /-! ### The equivalence of module categories -/
 
-/-- **The modules on isomorphic algebraic spaces correspond**: transport along the equivalence of
-small étale sites, the structure sheaves matching on the nose. -/
+/-- The equivalence of the categories of modules on isomorphic algebraic spaces. -/
 def smallEtaleIsoModuleEquivalence :
     Modules.{u, u} B S hS Y.1 Y.2 ≌ Modules.{u, u} B S hS X.1 X.2 :=
   haveI := isContinuous_smallEtaleIsoEquivalence_functor_ringedSite B S hS e
@@ -147,8 +119,7 @@ instance preservesFiniteColimits_isoModuleRestriction :
 
 /-! ### Support -/
 
-/-- The support of the transport of a module from `Y` to `X` is the preimage of its support
-under the bijection of points. -/
+/-- The support of the transport of a module from `Y` to `X` is the preimage of its support. -/
 theorem supportOfSheaf_isoModulePushforward (M : Modules.{u, u} B S hS Y.1 Y.2) :
     supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf _).obj ((isoModulePushforward B S hS e).obj M)) =
@@ -157,8 +128,7 @@ theorem supportOfSheaf_isoModulePushforward (M : Modules.{u, u} B S hS Y.1 Y.2) 
   supportOfSheaf_sheafPushforwardContinuous_smallEtalePostcomp B S hS e.hom
     (isEtale_hom_hom_of_iso B S hS e) ((SheafOfModules.toSheaf _).obj M)
 
-/-- The support of the transport of a module from `X` to `Y` is the preimage of its support
-under the bijection of points. -/
+/-- The support of the transport of a module from `X` to `Y` is the preimage of its support. -/
 theorem supportOfSheaf_isoModuleRestriction (M : Modules.{u, u} B S hS X.1 X.2) :
     supportOfSheaf B S hS Y.1
         ((SheafOfModules.toSheaf _).obj ((isoModuleRestriction B S hS e).obj M)) =
@@ -190,7 +160,8 @@ theorem isQuasicoherentOnSite_isoModuleRestriction (M : Modules.{u, u} B S hS X.
 
 attribute [local instance] pointTopology
 
-/-- The two maps on points induced by an isomorphism of algebraic spaces are mutually inverse. -/
+/-- The maps on points of an isomorphism of algebraic spaces and of its inverse are inverse to each
+other. -/
 theorem pointsMap_inv_pointsMap_hom (p : points B S hS X.1) :
     pointsMap B S hS Y.1 e.inv.hom (pointsMap B S hS X.1 e.hom.hom p) = p :=
   (pointsHomeomorphOfIso B S hS ((ObjectProperty.ι _).mapIso e)).symm_apply_apply p
@@ -199,8 +170,6 @@ theorem pointsMap_inv_pointsMap_hom (p : points B S hS X.1) :
 
 section Derived
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -208,13 +177,13 @@ attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSit
 /-- The transport of an object of `D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`. -/
 def isoQcohTransport (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
-  ⟨(isoModuleRestriction B S hS e).mapDerivedCategory.obj E.obj, fun n =>
+  ⟨(isoModuleRestriction B S hS e).mapDerivedCategory.obj E.obj, fun n ↦
     SheafOfModules.IsQuasicoherentOnSite.of_iso
       (((isoModuleRestriction B S hS e).mapDerivedCategoryHomologyIso n).app E.obj).symm
       (isQuasicoherentOnSite_isoModuleRestriction B S hS e _ (E.property n))⟩
 
-/-- The support of a cohomology sheaf of the transport is the preimage of the support of the
-corresponding cohomology sheaf. -/
+/-- The support of a cohomology sheaf of the transport of `E` is the preimage of the support of that
+of `E`. -/
 theorem supportOfSheaf_homology_isoQcohTransport
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (i : ℤ) :
     supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj
@@ -226,7 +195,7 @@ theorem supportOfSheaf_homology_isoQcohTransport
       (((isoModuleRestriction B S hS e).mapDerivedCategoryHomologyIso i).app E.obj))).trans
     (supportOfSheaf_isoModuleRestriction B S hS e _)
 
-/-- `m`-pseudo-coherence is carried along the transport. -/
+/-- The transport of an `m`-pseudo-coherent object is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_isoQcohTransport
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ)
     (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E.obj m) :
@@ -242,7 +211,7 @@ theorem isPseudoCoherentFrom_isoQcohTransport
     (hψ := isIso_smallEtaleIsoStructureMapInverse B S hS e) E.obj m h
   exact this
 
-/-- Perfectness is carried back from `Y` to `X`. -/
+/-- The transport of a perfect object from `Y` to `X` is perfect. -/
 theorem isPerfect_isoModulePushforward (P : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
     (h : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P) :
     (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
@@ -257,22 +226,22 @@ theorem isPerfect_isoModulePushforward (P : DerivedCategory (Modules.{u, u} B S 
     (smallEtaleIsoStructureMap_unit B S hS e.symm)
     (hψ := isIso_smallEtaleIsoStructureMapInverse B S hS e.symm) P h
 
-/-- **Approximation is carried along an isomorphism of algebraic spaces.**  If approximation
-holds on `Y` for the transported triple, it holds on `X` for the triple `(Z, E, m)`. -/
+/-- If approximation holds on `Y` for the transport of the triple `(Z, E, m)`, then it holds on `X`
+for `(Z, E, m)`. -/
 theorem approximationHolds_of_iso (Z : Set (points B S hS X.1))
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ)
     (h : ApproximationHolds B S hS Y.1 Y.2 (pointsMap B S hS Y.1 e.inv.hom ⁻¹' Z)
       (isoQcohTransport B S hS e E) m) :
     ApproximationHolds B S hS X.1 X.2 Z E m := by
   obtain ⟨P, hP, hsupp, α, hiso, hepi⟩ := h
-  let D := DCAG.DerivedQCoh.Equivalence.mapDerivedCategory
+  let D := CategoryTheory.Equivalence.mapDerivedCategory
     (smallEtaleIsoModuleEquivalence B S hS e)
   let c : (isoModulePushforward B S hS e).mapDerivedCategory.obj
       (isoQcohTransport B S hS e E).obj ⟶ E.obj := (D.counitIso.app E.obj).hom
   have hc : IsIso c := Iso.isIso_hom _
   refine ⟨(isoModulePushforward B S hS e).mapDerivedCategory.obj P,
-    isPerfect_isoModulePushforward B S hS e P hP, fun i => ?_,
-    (isoModulePushforward B S hS e).mapDerivedCategory.map α ≫ c, fun i hi => ?_, ?_⟩
+    isPerfect_isoModulePushforward B S hS e P hP, fun i ↦ ?_,
+    (isoModulePushforward B S hS e).mapDerivedCategory.map α ≫ c, fun i hi ↦ ?_, ?_⟩
   · intro p hp
     have := hsupp i ((supportOfSheaf_isoModulePushforward B S hS e _).subset
       ((supportOfSheaf_eq_of_sheafIso B S hS X.1 X.2 ((SheafOfModules.toSheaf _).mapIso
@@ -291,9 +260,8 @@ theorem approximationHolds_of_iso (Z : Set (points B S hS X.1))
 
 /-! ### Open subspaces -/
 
-/-- The inclusion of the preimage of an open subspace along an isomorphism is quasi-compact when
-the inclusion of the open subspace is: a base change of the former is a base change of the
-latter. -/
+/-- Let the inclusion of an open subspace of `X` be quasi-compact.  Then the inclusion of its
+preimage in `Y` is quasi-compact. -/
 theorem isQuasiCompact_preimage_ι {G : Subfunctor X.1} (hG : IsQuasiCompact B S hS G.ι) :
     IsQuasiCompact B S hS (G.preimage e.inv.hom).ι := by
   intro W hW hWqc g
@@ -301,8 +269,8 @@ theorem isQuasiCompact_preimage_ι {G : Subfunctor X.1} (hG : IsQuasiCompact B S
     (Subfunctor.isPullback_preimage e.inv.hom G)).flip
   exact IsQuasiCompactSpace.of_iso B S hS (hG W hW hWqc (g ≫ e.inv.hom)) hsq.isoPullback.symm
 
-/-- The open subspace of `Y` cut out by the preimage of an open subset of `|X|` is the preimage of
-the corresponding open subspace of `X`. -/
+/-- The open subspace of `Y` on the preimage of an open subset of `|X|` is the preimage of the open
+subspace of `X` on that subset. -/
 theorem openSubspacesOrderIso_symm_preimage (W : Set (points B S hS X.1))
     (hW : @IsOpen _ (pointTopology B S hS X.1) W)
     (hW' : @IsOpen _ (pointTopology B S hS Y.1) (pointsMap B S hS Y.1 e.inv.hom ⁻¹' W)) :
@@ -322,10 +290,10 @@ theorem openSubspacesOrderIso_symm_preimage (W : Set (points B S hS X.1))
     rw [range_pointsMap_preimage_ι, hGr]
   rw [this]
 
-/-! ### Stacks 08HJ along an isomorphism -/
+/-! ### Approximation along an isomorphism -/
 
 include e in
-/-- **Approximation by perfect complexes is carried along an isomorphism of algebraic spaces.** -/
+/-- Let `X ≅ Y`.  If approximation by perfect complexes holds on `Y`, then it holds on `X`. -/
 theorem approximationByPerfectComplexes_of_iso
     (h : ApproximationByPerfectComplexes.{u, u} B S hS Y.1 Y.2) :
     ApproximationByPerfectComplexes.{u, u} B S hS X.1 X.2 := by
@@ -340,17 +308,15 @@ theorem approximationByPerfectComplexes_of_iso
     rw [heq]
     exact isQuasiCompact_preimage_ι B S hS e hqc
   obtain ⟨r, hr⟩ := h _ hZ' hqc'
-  refine ⟨r, fun E m hpc hsupp => approximationHolds_of_iso B S hS e Z E m
-    (hr _ m (isPseudoCoherentFrom_isoQcohTransport B S hS e E (m - r) hpc) fun i hi => ?_)⟩
-  exact fun p hp => hsupp i hi ((supportOfSheaf_homology_isoQcohTransport B S hS e E i).subset hp)
+  refine ⟨r, fun E m hpc hsupp ↦ approximationHolds_of_iso B S hS e Z E m
+    (hr _ m (isPseudoCoherentFrom_isoQcohTransport B S hS e E (m - r) hpc) fun i hi ↦ ?_)⟩
+  exact fun p hp ↦ hsupp i hi ((supportOfSheaf_homology_isoQcohTransport B S hS e E i).subset hp)
 
 end Derived
 
-/-! ### Stacks 08HM -/
+/-! ### Approximation on an affine algebraic space -/
 
 section Main
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
@@ -358,10 +324,8 @@ attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSit
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- **The "in particular" of Stacks 08HM**: approximation by perfect complexes (Stacks 08HJ)
-holds on an algebraic space representable by an affine scheme. -/
-@[stacks 08HM "second assertion: approximation by perfect complexes holds on an algebraic space
-representable by an affine scheme"]
+/-- Approximation by perfect complexes holds on an affine algebraic space. -/
+@[stacks 08HM "second assertion"]
 theorem approximationByPerfectComplexes_of_isAffineSpace (hXa : IsAffineSpace B S hS F) :
     ApproximationByPerfectComplexes.{u, u} B S hS F hF := by
   obtain ⟨U, hU, ⟨e₀⟩⟩ := hXa
@@ -374,5 +338,3 @@ theorem approximationByPerfectComplexes_of_isAffineSpace (hXa : IsAffineSpace B 
 end Main
 
 end AlgebraicGeometry.Space
-
-end

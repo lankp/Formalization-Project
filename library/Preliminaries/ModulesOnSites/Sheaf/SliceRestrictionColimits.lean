@@ -2,46 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SliceRestrictionColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.CategoryTheory.Sites.CoversTop.Over
-public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
+public import Mathlib.CategoryTheory.Sites.CoversTop.Basic
 public import Preliminaries.ModulesOnSites.Colimits
 
 /-!
-# Restriction of sheaves of modules between slice sites
+# Restriction of sheaves of modules preserves colimits
 
-Let `H : C ⥤ D` be a functor between sites which is both continuous and cocontinuous, and let
-`φ : S ⟶ H_* R` be a morphism of sheaves of rings over it.  Then the restriction functor
-`SheafOfModules.pushforward φ` preserves all colimits indexed in the universe of the module
-sections.  In particular, for an arrow `f : X ⟶ Y` of a site, restriction
-`SheafOfModules.overMap R f` from the slice over `Y` to the slice over `X` preserves all colimits.
-
-The file also compares a slice site with an iterated slice site: for `V` an object of the slice
-over `U`, `sliceEquiv` is the equivalence of the categories of sheaves of modules on the iterated
-slice over `V` and on the slice over `V.left` induced by `Over.iteratedSliceEquiv V`.
+Let `H` be a continuous and cocontinuous functor of sites.
 
 ## Main results
 
-* `DCAG.SheafOfModules.sheafificationWhiskerIso`: sheafification commutes with restriction of
-  abelian presheaves along a continuous cocontinuous functor.
-* `DCAG.SheafOfModules.sheafPushforward_preservesColimits`: restriction of abelian sheaves
-  along a continuous cocontinuous functor preserves colimits.
-* `DCAG.SheafOfModules.pushforward_preservesColimits`: restriction of sheaves of modules
-  along such a functor preserves colimits.
-* `DCAG.SheafOfModules.overMap_preservesColimits`: restriction of sheaves of modules between
-  slice sites preserves colimits.
-* `DCAG.SheafOfModules.sliceEquiv`, `DCAG.SheafOfModules.sliceEquivObjIso` and
-  `DCAG.SheafOfModules.sliceEquivUnitIso`: the comparison of a module on an iterated slice
-  site with the same module on the slice over the base object.
-* `DCAG.SheafOfModules.coversTop_over_of_ofArrows_mem` and
-  `DCAG.SheafOfModules.coversTop_ulift_self`: a family generating a covering sieve of `U`
-  covers the terminal object of the slice site over `U`, and the family of all objects of a site
-  covers its terminal object.
+* `DCAG.SheafOfModules.pushforward_preservesColimits`: the pushforward of sheaves of modules along
+  `H` preserves colimits.
+* `DCAG.SheafOfModules.overMap_preservesColimits`: the restriction along an arrow of the site
+  preserves colimits.
 
 ## References
 
@@ -57,8 +37,7 @@ universe u v w t u' v' u₁ v₁ u₂ v₂ r
 
 namespace DCAG.SheafOfModules
 
-/-- Let `L ⊣ U` be an adjunction with `U` fully faithful. A functor `H` out of the codomain of `L`
-preserves colimits of a given shape as soon as `L ⋙ H` does. -/
+/-- Let `L ⊣ U` be an adjunction with `U` fully faithful. -/
 private lemma preservesColimitsOfShape_of_reflection
     {A B D : Type*} [Category* A] [Category* B] [Category* D]
     (L : A ⥤ B) (U : B ⥤ A) (adj : L ⊣ U) [U.Full] [U.Faithful]
@@ -75,6 +54,31 @@ private lemma preservesColimitsOfShape_of_reflection
     (Functor.associator F U L ≪≫ Functor.isoWhiskerLeft F (asIso adj.counit) ≪≫
       F.rightUnitor)
 
+/-- The comparison of the sheafification of the restriction along `H` of a presheaf of abelian
+groups with the restriction of its sheafification. -/
+noncomputable def sheafificationWhiskerHom
+    {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+    (J : GrothendieckTopology C) (K : GrothendieckTopology D)
+    [HasWeakSheafify J AddCommGrpCat.{w}] [HasWeakSheafify K AddCommGrpCat.{w}]
+    (H : C ⥤ D) [H.IsContinuous J K] :
+    (Functor.whiskeringLeft _ _ AddCommGrpCat.{w}).obj H.op ⋙
+        presheafToSheaf J AddCommGrpCat.{w} ⟶
+      presheafToSheaf K AddCommGrpCat.{w} ⋙ H.sheafPushforwardContinuous _ J K where
+  app P := ⟨sheafifyLift J (Functor.whiskerLeft H.op (toSheafify K P))
+    ((H.sheafPushforwardContinuous _ J K).obj ((presheafToSheaf K _).obj P)).property⟩
+  naturality P Q f := by
+    apply (sheafToPresheaf J AddCommGrpCat.{w}).map_injective
+    change sheafifyMap J (Functor.whiskerLeft H.op f) ≫
+      sheafifyLift J (Functor.whiskerLeft H.op (toSheafify K Q))
+        (H.op_comp_isSheaf J K ((presheafToSheaf K _).obj Q)) =
+      sheafifyLift J (Functor.whiskerLeft H.op (toSheafify K P))
+        (H.op_comp_isSheaf J K ((presheafToSheaf K _).obj P)) ≫
+        Functor.whiskerLeft H.op (sheafifyMap K f)
+    rw [sheafifyMap_sheafifyLift, ← sheafifyLift_comp]
+    · congr 1
+      rw [← Functor.whiskerLeft_comp, ← Functor.whiskerLeft_comp, toSheafify_naturality]
+    · exact H.op_comp_isSheaf J K ((presheafToSheaf K _).obj Q)
+
 /-- Sheafification of presheaves of abelian groups commutes with restriction along a continuous
 cocontinuous functor of sites. -/
 noncomputable def sheafificationWhiskerIso
@@ -86,28 +90,10 @@ noncomputable def sheafificationWhiskerIso
     (Functor.whiskeringLeft _ _ AddCommGrpCat.{w}).obj H.op ⋙
         presheafToSheaf J AddCommGrpCat.{w} ≅
       presheafToSheaf K AddCommGrpCat.{w} ⋙ H.sheafPushforwardContinuous _ J K := by
-  let η : (Functor.whiskeringLeft _ _ AddCommGrpCat.{w}).obj H.op ⋙
-        presheafToSheaf J AddCommGrpCat.{w} ⟶
-      presheafToSheaf K AddCommGrpCat.{w} ⋙ H.sheafPushforwardContinuous _ J K :=
-    { app P := ⟨sheafifyLift J (Functor.whiskerLeft H.op (toSheafify K P))
-        ((H.sheafPushforwardContinuous _ J K).obj ((presheafToSheaf K _).obj P)).property⟩
-      naturality P Q f := by
-        apply (sheafToPresheaf J AddCommGrpCat.{w}).map_injective
-        change sheafifyMap J (Functor.whiskerLeft H.op f) ≫
-          sheafifyLift J (Functor.whiskerLeft H.op (toSheafify K Q))
-            (H.op_comp_isSheaf J K ((presheafToSheaf K _).obj Q)) =
-          sheafifyLift J (Functor.whiskerLeft H.op (toSheafify K P))
-            (H.op_comp_isSheaf J K ((presheafToSheaf K _).obj P)) ≫
-            Functor.whiskerLeft H.op (sheafifyMap K f)
-        rw [sheafifyMap_sheafifyLift, ← sheafifyLift_comp]
-        · congr 1
-          rw [← Functor.whiskerLeft_comp, ← Functor.whiskerLeft_comp, toSheafify_naturality]
-        · exact H.op_comp_isSheaf J K ((presheafToSheaf K _).obj Q) }
+  let η := sheafificationWhiskerHom J K H
   have (P : Dᵒᵖ ⥤ AddCommGrpCat.{w}) : IsIso (η.app P) := by
-    have : Presheaf.IsLocallyInjective K (toSheafify K P) :=
-      (K.W_toSheafify P).isLocallyInjective
-    have : Presheaf.IsLocallySurjective K (toSheafify K P) :=
-      (K.W_toSheafify P).isLocallySurjective
+    have : Presheaf.IsLocallyInjective K (toSheafify K P) := (K.W_toSheafify P).isLocallyInjective
+    have : Presheaf.IsLocallySurjective K (toSheafify K P) := (K.W_toSheafify P).isLocallySurjective
     have : Presheaf.IsLocallyInjective J (Functor.whiskerLeft H.op (toSheafify K P)) :=
       Presheaf.isLocallyInjective_whisker J K H _
     have : Presheaf.IsLocallySurjective J (Functor.whiskerLeft H.op (toSheafify K P)) :=

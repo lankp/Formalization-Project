@@ -1,45 +1,28 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AffineFpqcFamilyEffective.lean
+StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityOverAffineOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.AffineBaseFamilyEffectivity
 public import SchemeTheory.Descent.FamilyEffectivityGluingCompat
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Effective fpqc descent for affine morphisms
+# Effectivity of fpqc descent for affine morphisms
 
-Let `S` be a scheme, let `{X i ⟶ S}` be a covering family of `S` for the fpqc topology, and let
-`D` be a descent datum relative to that family all of whose structure morphisms `V i ⟶ X i` are
-affine. Then `D` is effective: it is isomorphic to the canonical descent datum of a scheme over
-`S`.
+Let `D` be a descent datum for an fpqc covering family of a scheme `S`.  If the restrictions of `D`
+to the affine opens of `S` are effective, so is `D`.  In particular `D` is effective if the
+structure morphisms of its components are affine.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.nonempty_chart_of_restrictBase_isFamilyEffective`: a descent
-  datum relative to a covering family for the fpqc topology whose restriction to every affine
-  open of the base is effective carries a chart in the sense of
-  `AlgebraicGeometry.DescentData.Chart`: a scheme over `S` exhibiting every component of the
-  datum as its base change, compatibly with the gluing isomorphisms.
-* `AlgebraicGeometry.DescentData.nonempty_chart_of_isAffineHom`: a datum whose structure
-  morphisms are affine carries a chart.
-* `AlgebraicGeometry.DescentData.isFamilyEffective_of_isAffineHom`: a datum whose structure
-  morphisms are affine is effective.
-
-## Implementation notes
-
-Effectivity is deduced from the existence of a chart
-(`AlgebraicGeometry.DescentData.Chart.isFamilyEffective`). Over each affine open `U` of `S` the
-restricted datum is effective, by
-`AlgebraicGeometry.DescentData.isFamilyEffective_restrictBase_of_isAffineHom`, which gives a chart
-over `U`; these charts are glued along the affine opens of `S` into a single scheme over `S`,
-together with the projections of the components of the datum onto it
-(`AlgebraicGeometry.DescentData.globalProj`).
-
-The covering family is indexed in the universe of the schemes.
+* `AlgebraicGeometry.DescentData.nonempty_chart_of_restrictBase_isFamilyEffective`: effectivity is
+  local on the base.
+* `AlgebraicGeometry.DescentData.isFamilyEffective_of_isAffineHom`: effectivity for affine
+  morphisms.
 
 ## References
 
@@ -70,9 +53,8 @@ variable (hD : ∀ U : S.affineOpens, ((MorphismOfSchemeFamilies.pullbackFunctor
   (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.1)).functor.obj D).IsFamilyEffective)
 
 include h𝒰 hD in
-/-- **A descent datum relative to a covering family for the fpqc topology whose restriction to
-every affine open of the base is effective carries a chart**: a scheme over the base exhibiting
-every component of the datum as its base change, compatibly with the gluing isomorphisms. -/
+/-- A descent datum for an fpqc covering family whose restrictions to the affine opens of the
+base are effective has a chart. -/
 theorem nonempty_chart_of_restrictBase_isFamilyEffective : Nonempty D.Chart := by
   obtain ⟨Y, p, c, hc, hcres⟩ := exists_glued_chart h𝒰 D hD
   exact ⟨{ base := Over.mk p
@@ -82,23 +64,33 @@ theorem nonempty_chart_of_restrictBase_isFamilyEffective : Nonempty D.Chart := b
 
 end
 
+/-- Let `D` be a descent datum with affine structure morphisms for an fpqc covering family of
+`S`. The restriction of `D` to an affine open of `S` is effective. -/
+theorem isFamilyEffective_restrictBase_of_isAffineHom {S : Scheme.{u}}
+    {𝒰 : PreZeroHypercover.{u} S}
+    (h𝒰 : Presieve.ofArrows 𝒰.X 𝒰.f ∈ Scheme.fpqcPrecoverage S)
+    (D : DescentData 𝒰.f) (hD : ∀ i, IsAffineHom (D.obj i).hom)
+    (U : S.Opens) (hU : IsAffineOpen U) :
+    ((MorphismOfSchemeFamilies.pullbackFunctor
+      (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U)).functor.obj D).IsFamilyEffective :=
+  have : IsAffine U.toScheme := hU
+  isFamilyEffective_of_isAffineHom_of_affineBase
+    (PreZeroHypercover.restrictBase 𝒰 U).f
+    (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 U h𝒰) _
+    fun i ↦ DescentData.restrictBase_prop_obj 𝒰 U D i (hD i)
+
 variable (hD : ∀ i, IsAffineHom (D.obj i).hom)
 
 include h𝒰 hD in
-/-- **A descent datum relative to a covering family for the fpqc topology whose structure
-morphisms are affine carries a chart**: a scheme over the base exhibiting every component of the
-datum as its base change, compatibly with the gluing isomorphisms. -/
+/-- A descent datum with affine structure morphisms for an fpqc covering family has a chart. -/
 theorem nonempty_chart_of_isAffineHom : Nonempty D.Chart :=
   nonempty_chart_of_restrictBase_isFamilyEffective h𝒰 D
     fun U ↦ isFamilyEffective_restrictBase_of_isAffineHom h𝒰 D hD U.1 U.2
 
 end DescentData
 
-/-- Let `S` be a scheme, let `{X i ⟶ S}` be a covering family of `S` for the fpqc topology, and
-let `D` be a descent datum relative to that family all of whose structure morphisms `V i ⟶ X i`
-are affine. Then `D` is effective: it is isomorphic to the canonical descent datum of a scheme over
-`S`. -/
-@[stacks 0245 "for a covering family indexed in the universe of the schemes",
+/-- A descent datum with affine structure morphisms for an fpqc covering family is effective. -/
+@[stacks 0245 "small covering family",
   sga "3 IX 2.3" "partial",
   sga "3 VIII 1.7.2" "more general",
   sga "3 X 5.4" "special case",

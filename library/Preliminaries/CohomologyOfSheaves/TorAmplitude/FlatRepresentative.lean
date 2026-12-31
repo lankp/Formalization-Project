@@ -1,98 +1,125 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/FlatRepresentative.lean
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/FlatRepresentative.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/BoundedFlatRepresentative.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/FlatCokernel.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/FlatOpcycles.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
+import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
+import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
+import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+import Mathlib.CategoryTheory.Sites.EpiMono
+import Mathlib.Algebra.Category.ModuleCat.Products
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
-public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorSingleSecondFactor
+import Preliminaries.CohomologyOnSites.TorAmplitude.FlatOpcycles
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A bounded flat representative gives Tor amplitude
+# Tor amplitude and complexes of flat modules
 
-Tag 08CI characterises Tor amplitude in `[a, b]` of an object of `D(O_X)` by the existence of a
-representative which is a complex of flat `O_X`-modules concentrated in `[a, b]`. This file
-proves the easy direction: such a representative gives Tor amplitude in `[a, b]`.
+Let `X` be a ringed space. An object of `D(O_X)` has Tor amplitude in `[a, b]` if and only if it is
+represented by a complex of flat `O_X`-modules which vanishes outside `[a, b]`. The proofs are those
+for ringed sites.
 
 ## Main results
 
-* `DCAG.TorAmplitude.FlatRepresentative.hasTorAmplitude_of_flat_representative`: an object of
-  `D(O_X)` represented by a complex of flat `O_X`-modules which vanishes outside `[a, b]` has Tor
-  amplitude in `[a, b]` (Tag 08CI, the easy direction).
-
-## Implementation notes
-
-Tor amplitude is `DCAG.Cohomology.TorAmplitude.HasTorAmplitude`, stated against the derived
-tensor product `DCAG.Cohomology.TorAmplitude.derTensor` of Tag 06YU, so this file lives beside
-it rather than with Tags 08CG–08CK.
-
-A bounded above complex `K` of flat modules is K-flat (Tag 06YQ on a ringed space,
-`AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.kFlat_of_boundedAbove_of_flat`), so by
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.comparisonLeft` the derived tensor product
-with `F[0]` is computed by the total tensor complex `Tot(K ⊗_{O_X} F[0])`. Its cohomology vanishes
-outside `[a, b]` by `CochainComplex.KFlatBifunctor.isZero_homology_mapBifunctor_single`.
-
-The `HasDerivedCategory` instance at the `DCAG.DerivedTensor.RingedSite.Modules X.sheaf`
-spelling is re-seated here: it is a `local instance` where `HasTorAmplitude` is defined, and an
-instance at one spelling of a non-reducible definition does not fire at the other even though
-the two types are equal by `rfl`.
-
-The space, its structure sheaf and its modules share one universe, as in
-`DCAG.Cohomology.TorAmplitude.HasTorAmplitude` and in the Tag 08CI statement; the hom universe
-of the derived category is independent.
+* `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_iff_exists_flat_representative`: the
+  characterization by flat representatives.
+* `DCAG.Cohomology.TorAmplitude.isFlat_cokernel_of_hasTorAmplitude`: the cokernel of the
+  differential to degree `a` of a bounded above complex of flat modules of Tor amplitude in `[a, b]`
+  is flat.
+* `DCAG.Cohomology.TorAmplitude.isFlat_opcycles_of_hasTorAmplitude_truncGE`: flatness of the
+  cokernel below a truncation of bounded Tor amplitude.
 
 ## References
 
 * [Stacks Project, Tag 08CI](https://stacks.math.columbia.edu/tag/08CI)
-* [Stacks Project, Tag 08CG](https://stacks.math.columbia.edu/tag/08CG)
-* [Stacks Project, Tag 06YQ](https://stacks.math.columbia.edu/tag/06YQ)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks Project, Tag 08CH](https://stacks.math.columbia.edu/tag/08CH)
 -/
 
-@[expose] public noncomputable section
+public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
-open StrictlyPerfect
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open StrictlyPerfect RingedSpace.KFlatDerivedPullback
+open DCAG.SheafOfModules.DerivedTensorProduct (hasTorAmplitude_of_flatRepresentative
+  exists_flatRepresentative_of_hasTorAmplitude)
 
-namespace DCAG.TorAmplitude.FlatRepresentative
+namespace DCAG.Cohomology.TorAmplitude
 
 universe u d
 
-section RingedSpace
+variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 
-variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u} X)]
+attribute [local instance] hasDerivedCategoryModules
 
--- `HasDerivedCategory` at the spelling of Stacks 06YU: the type is `OXMod X` by `rfl`, but
--- `structureSheafOfRings` is not reducible, so an instance at one spelling does not fire at the
--- other.
-attribute [local instance] _root_.DCAG.Cohomology.TorAmplitude.hasDerivedCategoryModules
+/-- An object of `D(O_X)` represented by a complex of flat `O_X`-modules which vanishes outside
+`[a, b]` has Tor amplitude in `[a, b]`. -/
+theorem hasTorAmplitude_of_flat_representative (E : DerivedCategory (OXMod.{u, u} X)) (a b : ℤ)
+    (K : CochainComplex (OXMod.{u, u} X) ℤ)
+    (hflat : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (K.X i))
+    (hzero : ∀ i : ℤ, i ∉ Set.Icc a b → IsZero (K.X i)) (e : DerivedCategory.Q.obj K ≅ E) :
+    HasTorAmplitude X E a b :=
+  hasTorAmplitude_of_flatRepresentative (derTensorSite X) E a b K hflat hzero e
 
-/-- **Tag 08CI, the easy direction.** An object of `D(O_X)` represented by a complex of flat
-`O_X`-modules which vanishes in every degree outside `[a, b]` has Tor amplitude in `[a, b]`. -/
-theorem hasTorAmplitude_of_flat_representative
-    (E : DerivedCategory (OXMod.{u} X)) (a b : ℤ)
-    (K : CochainComplex (OXMod.{u} X) ℤ)
-    (hflat : ∀ i : ℤ,
-      AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (K.X i))
-    (hzero : ∀ i : ℤ, i ∉ Set.Icc a b → IsZero (K.X i))
-    (e : DerivedCategory.Q.obj K ≅ E) :
-    DCAG.Cohomology.TorAmplitude.HasTorAmplitude X E a b := by
-  have hKflat := RingedSpace.KFlatDerivedPullback.kFlat_of_boundedAbove_of_flat X K
-    ⟨b, (CochainComplex.isStrictlyLE_iff K b).2 fun i hi =>
-      hzero i (by simp only [Set.mem_Icc]; omega)⟩ hflat
-  intro F i hi
-  exact ((CochainComplex.KFlatBifunctor.isZero_homology_mapBifunctor_single
-      (DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf) K F i (hzero i hi)).of_iso
-    ((DerivedCategory.homologyFunctorFactors (RingedSpace.KFlatDerivedPullback.Modules X) i).app
-      _)).of_iso
-    ((DerivedCategory.homologyFunctor (RingedSpace.KFlatDerivedPullback.Modules X) i).mapIso
-      ((((DCAG.Cohomology.TorAmplitude.derTensor X).tensor.mapIso e).app _).symm ≪≫
-        (DCAG.Cohomology.TorAmplitude.derTensor X).comparisonLeft K _ hKflat))
+/-- An object of Tor amplitude in `[a, b]` has no cohomology outside `[a, b]`. -/
+theorem isZero_homology_of_hasTorAmplitude (E : DerivedCategory (Modules X)) (a b : ℤ)
+    (hE : HasTorAmplitude X E a b) (i : ℤ) (hi : i ∉ Set.Icc a b) :
+    IsZero ((DerivedCategory.homologyFunctor (Modules X) i).obj E) :=
+  DCAG.SheafOfModules.DerivedTensorProduct.isZero_homology_of_hasTorAmplitude
+    (derTensorSite X) E hE hi
 
-end RingedSpace
+/-- An object of `D(O_X)` has Tor amplitude in `[a, b]` if and only if it is
+represented by a complex of flat `O_X`-modules which vanishes outside `[a, b]`. -/
+@[stacks 08CI, sga "4 XVII 4.1.9" "(i), (iii)", sga "6 I 5.1" "ringed space case"]
+theorem hasTorAmplitude_iff_exists_flat_representative (E : DerivedCategory (Modules X))
+    (a b : ℤ) :
+    HasTorAmplitude X E a b ↔
+      ∃ K : CochainComplex (Modules X) ℤ,
+        (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (K.X i)) ∧
+        (∀ i : ℤ, i ∉ Set.Icc a b → IsZero (K.X i)) ∧
+        Nonempty (DerivedCategory.Q.obj K ≅ E) where
+  mp hE := exists_flatRepresentative_of_hasTorAmplitude (derTensorSite X) E a b hE
+  mpr := fun ⟨K, hflat, hzero, ⟨e⟩⟩ ↦
+    hasTorAmplitude_of_flat_representative E a b K hflat hzero e
 
-end DCAG.TorAmplitude.FlatRepresentative
+/-- Let `K` be a bounded above complex of flat `O_X`-modules which has Tor amplitude in `[a, b]`.
+Then the cokernel of the differential `K^{a-1} ⟶ K^a` is flat. -/
+@[stacks 08CH]
+theorem isFlat_cokernel_of_hasTorAmplitude (K : CochainComplex (Modules X) ℤ) (a b : ℤ)
+    (hbound : ∃ n : ℤ, K.IsStrictlyLE n)
+    (hflat : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (K.X i))
+    (hamp : HasTorAmplitude X (DerivedCategory.Q.obj K) a b) :
+    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf)
+      (cokernel (K.d (a - 1) a)) :=
+  DCAG.SheafOfModules.DerivedTensorProduct.isFlat_cokernel_of_hasTorAmplitude
+    (derTensorSite X) K a b hbound hflat hamp
+
+/-- An `O_X`-module which, placed in degree `n`, has Tor amplitude in `[n, b]` is flat. -/
+theorem isFlat_of_hasTorAmplitude_single (N : Modules X) (n b : ℤ)
+    (hamp : HasTorAmplitude X ((DerivedCategory.singleFunctor (Modules X) n).obj N) n b) :
+    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) N :=
+  DCAG.SheafOfModules.DerivedTensorProduct.isFlat_of_hasTorAmplitudeGE_singleFunctor
+    (derTensorSite X) N n hamp.hasTorAmplitudeGE
+
+/-- Let `P` be a complex of flat `O_X`-modules in degrees `≤ b` such that `τ_{≥ a} P` has Tor
+amplitude in `[a, b]`. Then the cokernel of `P^{a-1} ⟶ P^a` is flat. -/
+theorem isFlat_opcycles_of_hasTorAmplitude_truncGE (P : CochainComplex (Modules X) ℤ) (a b : ℤ)
+    [P.IsStrictlyLE b]
+    (hflat : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (P.X i))
+    (hamp : HasTorAmplitude X (DerivedCategory.Q.obj (P.truncGE a)) a b) :
+    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (P.opcycles a) :=
+  DCAG.SheafOfModules.DerivedTensorProduct.isFlat_opcycles_of_hasTorAmplitudeGE_truncGE
+    (derTensorSite X) P a b hflat hamp.hasTorAmplitudeGE
+
+end DCAG.Cohomology.TorAmplitude
 
 end

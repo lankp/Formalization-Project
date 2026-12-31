@@ -2,32 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPullbackUnitalCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraCounitEssentiallySmall
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackUnital
 
 /-!
-# The pullback functor and the counit of sheaves of graded algebras preserve the unit
-
-Complements to `Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackUnital` for the
-two constructions of Stacks 0FQX:
-
-* the pullback `f^*` of sheaves of graded algebras along a morphism of ringed topoi carries a
-  homomorphism preserving the unit to one preserving the unit
-  (`DCAG.Sheaves.GradedAlgebraPullback.toposPullbackGradedAlgebraFunctor_map_one`);
-* the counit `f^* f_* 𝒜 ⟶ 𝒜` of the adjunction of Stacks 0FQX, part (3), preserves the unit
-  (`DCAG.Sheaves.GradedAlgebraEssentiallySmall.counitApp_map_one`).  The unit of `f_* 𝒜`, as a
-  morphism out of the terminal sheaf, is the transpose of the unit of `𝒜`
-  (`DCAG.Sheaves.GradedAlgebraEssentiallySmall.pushforward_oneSheafHom_eq`), so its inverse
-  image followed by the counit of the adjunction of topoi is the unit of `𝒜`
-  (`DCAG.Sheaves.GradedAlgebraEssentiallySmall.inverseImage_oneSheafHom_comp_counit`).
-
-## References
-
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
+# The counit of pullback and direct image of sheaves of graded algebras is unital
 -/
 
 @[expose] public section
@@ -57,9 +40,7 @@ variable {X Y : RingedTopos.{v, u₁, w}}
   [EssentiallySmall.{w} Y.C]
   (f : AlgebraicGeometry.RingedToposHom X Y)
 
-/-- **The unit of a direct-image graded algebra is the transpose of the unit of the source**:
-read as a morphism out of the terminal sheaf of sets, it is the unit of the adjunction of topoi
-followed by the direct image of the unit of the source. -/
+/-- The unit of `f_* A` is the adjoint of that of `A`. -/
 theorem pushforward_oneSheafHom_eq
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     oneSheafHom (pushforwardGradedAlgebra f A) =
@@ -85,9 +66,7 @@ theorem pushforward_oneSheafHom_eq
     (Category.comp_id tU).symm.trans hc
   rw [← htU, hc', hsU, Functor.map_comp, ← Category.assoc, hterm]
 
-/-- **The counit of the adjunction of topoi carries the inverse image of the unit of a direct
-image to the unit of the source.**  This is the transpose of
-`DCAG.Sheaves.GradedAlgebraEssentiallySmall.pushforward_oneSheafHom_eq`. -/
+/-- The counit takes the inverse image of the unit of `f_* A` to the unit of `A`. -/
 theorem inverseImage_oneSheafHom_comp_counit
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     f.toToposHom.inverseImage.map (oneSheafHom (pushforwardGradedAlgebra f A)) ≫
@@ -99,10 +78,7 @@ theorem inverseImage_oneSheafHom_comp_counit
       (f.toToposHom.adj.homEquiv_unit _ _ _).symm)) ?_
   exact Equiv.symm_apply_apply _ _
 
-/-- **The counit `f^* f_* 𝒜 ⟶ 𝒜` of the adjunction of Stacks 0FQX, part (3), preserves the
-unit.**  The unit of the pullback is the pure tensor `1 ⊗ 1`, on which the counit is the counit
-of the adjunction of topoi by `counit_scalarUnit_app`, and that carries the inverse image of the
-unit of `f_* 𝒜` to the unit of `𝒜`. -/
+/-- The counit `f^* f_* A ⟶ A` is unital. -/
 theorem counitApp_map_one
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (V : X.Cᵒᵖ) :
@@ -111,7 +87,7 @@ theorem counitApp_map_one
   have h1 := (pullbackScalarUnit_app f (f.pushforwardModules.obj (A.piece 0)) V
     ((inverseImageGradedAlgebra f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
       (pushforwardGradedAlgebra f A)).one.eval V)).symm
-  refine (congrArg (fun t => ((counitApp f A).app 0).val.app V t) h1).trans ?_
+  refine (congrArg (fun t ↦ ((counitApp f A).app 0).val.app V t) h1).trans ?_
   refine (counit_scalarUnit_app f (A.piece 0) V _).trans ?_
   let : PreservesFiniteLimits f.toToposHom.inverseImage := f.toToposHom.preservesFiniteLimits
   change (f.toToposHom.adj.counit.app (DCAG.underlyingModuleSheaf X.J (A.piece 0))).hom.app V
@@ -119,7 +95,7 @@ theorem counitApp_map_one
         (oneSheafHom (pushforwardGradedAlgebra f A)) default) = _
   generalize (default : (transportSections X.J f.toToposHom.inverseImage V).obj
     (⊤_ (Sheaf Y.J (Type w)))) = p
-  exact (congrArg (fun k => k.hom.app V p) (inverseImage_oneSheafHom_comp_counit f A)).trans
+  exact (congrArg (fun k ↦ k.hom.app V p) (inverseImage_oneSheafHom_comp_counit f A)).trans
     (sections_oneSheafHom A V ((terminal.from (f.toToposHom.inverseImage.obj
       (⊤_ (Sheaf Y.J (Type w))))).hom.app V p))
 

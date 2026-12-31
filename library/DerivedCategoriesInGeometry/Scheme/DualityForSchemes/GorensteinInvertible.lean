@@ -5,6 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Varieties.Varieties.FunctionFieldEquivalence.Basic
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Composite
+public import SchemeTheory.MoreOnFlatness.Etale.FlatFiniteTypeModules
+public import Preliminaries.CommutativeAlgebra.NoetherNormalization.Basic
+public import Preliminaries.CommutativeAlgebra.Nagata.Examples
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Witnesses
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.TrivialDualityInvertibleKernel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.TrivialDualityBundleConjugation
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.LocalInvertibility
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.PullbackIsoInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekChartConsequences

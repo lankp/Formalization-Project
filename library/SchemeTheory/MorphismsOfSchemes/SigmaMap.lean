@@ -2,33 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/SigmaMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.ProperCoproduct
 
 /-!
-# Disjoint unions and properties of morphisms local at the target
+# Coproducts and properties local on the target
 
-A property of morphisms of schemes which is Zariski local at the target is stable under finite
-disjoint unions: if `g j : X j ⟶ Y j` has the property for every member of a finite family, then
-so does the induced morphism `∐ X ⟶ ∐ Y` of coproducts.
-
-## Main results
-
-* `AlgebraicGeometry.IsZariskiLocalAtTarget.sigmaMap`: a finite disjoint union of morphisms with
-  a property local at the target again has that property.
-
-## Implementation notes
-
-The coproduct inclusions of the target form an open cover, and the van Kampen property of finite
-coproducts in `AlgebraicGeometry.Scheme`, recorded as
-`AlgebraicGeometry.isPullback_sigmaMap`, identifies the base change of `∐ X ⟶ ∐ Y` along the
-`j`-th inclusion with `g j`. This is the argument `AlgebraicGeometry.isProper_sigmaMap` makes for
-properness; stated once for an arbitrary property it applies verbatim to every other property
-local at the target.
--/
+* `AlgebraicGeometry.IsZariskiLocalAtTarget.sigmaMap`: for a property of morphisms of schemes that
+  is Zariski local on the target, the coproduct of a finite family of morphisms with the property
+  has the property. -/
 
 @[expose] public section
 
@@ -38,9 +23,8 @@ universe v u
 
 namespace AlgebraicGeometry.IsZariskiLocalAtTarget
 
-/-- A property of morphisms of schemes which is Zariski local at the target is stable under
-finite disjoint unions: the induced morphism of coproducts has the property as soon as every
-member of the family does. -/
+/-- For a property of morphisms of schemes that is Zariski local on the target, the morphism of
+coproducts of a finite family of morphisms with the property has the property. -/
 theorem sigmaMap {P : MorphismProperty Scheme.{u}} [IsZariskiLocalAtTarget P] {ι : Type v}
     [Finite ι] {X Y : ι → Scheme.{u}} (g : ∀ j, X j ⟶ Y j) (hg : ∀ j, P (g j)) :
     P (Limits.Sigma.map g) := by

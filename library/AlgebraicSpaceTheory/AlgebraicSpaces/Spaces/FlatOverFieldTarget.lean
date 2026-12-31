@@ -2,31 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatOverFieldTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
 
 /-!
-# Morphisms of algebraic spaces to the spectrum of a field are flat
-
-Let `B` be a big fppf site, `S` a scheme contained in it and `K` an object of the big fppf site
-of `S` whose underlying scheme is isomorphic to the spectrum of a field. Every morphism of
-algebraic spaces over `S` from an algebraic space to the presheaf represented by `K` is flat.
+# Morphisms to the spectrum of a field are flat
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFlat_to_field`: a morphism of algebraic spaces over `S` whose target
-  is represented by an object of the site with the spectrum of a field as underlying scheme is
-  flat.
+* `AlgebraicGeometry.Space.isFlat_to_field`
 
 ## References
 
-* [Stacks Project, Tag 02X1](https://stacks.math.columbia.edu/tag/02X1)
 * [Stacks Project, Tag 03ML](https://stacks.math.columbia.edu/tag/03ML)
 * [Stacks Project, Tag 04R3](https://stacks.math.columbia.edu/tag/04R3)
 -/
@@ -42,9 +34,7 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **A morphism of algebraic spaces to the spectrum of a field is flat.** Let `K` be an object
-of the big fppf site of `S` whose underlying scheme is isomorphic to the spectrum of a field `k`.
-Then every morphism from an algebraic space over `S` to the presheaf represented by `K` is flat. -/
+/-- Every morphism from an algebraic space over `S` to the spectrum of a field is flat. -/
 theorem isFlat_to_field (hX : IsAlgebraicSpace B S hS X)
     {K : BigFppfOver B S hS} {k : Type u} [Field k]
     (e : (BigFppfOver.toScheme B S hS).obj K ≅ Spec (CommRingCat.of k))
@@ -52,12 +42,11 @@ theorem isFlat_to_field (hX : IsAlgebraicSpace B S hS X)
     IsFlat B S hS p := by
   let T := BigFppfOver.toScheme B S hS
   let q : yoneda.obj K ⟶ yoneda.obj K := 𝟙 _
-  have : PreservesLimitsOfShape WalkingCospan T := by
-    change PreservesLimitsOfShape WalkingCospan ((Over.forget (B.obj hS)) ⋙ B.inclusion)
-    exact comp_preservesLimitsOfShape _ _
+  have : PreservesLimitsOfShape WalkingCospan T :=
+    comp_preservesLimitsOfShape (Over.forget (B.obj hS)) B.inclusion
   have hstab (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] :
       (P.inverseImage T).IsStableUnderBaseChange :=
-    ⟨fun sq hg => MorphismProperty.IsStableUnderBaseChange.of_isPullback
+    ⟨fun sq hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := P) (sq.map T) hg⟩
   have hpre (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange]
       (h : P (T.map (𝟙 K))) : (P.inverseImage T).presheaf q := by
@@ -82,5 +71,3 @@ theorem isFlat_to_field (hX : IsAlgebraicSpace B S hS X)
   rwa [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h
 
 end AlgebraicGeometry.Space
-
-end

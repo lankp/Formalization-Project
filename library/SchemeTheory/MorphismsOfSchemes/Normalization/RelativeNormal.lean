@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/RelativeNormal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -16,34 +17,11 @@ public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Stability
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Relative normalization in a normal scheme
+# Normalization in a normal scheme
 
-Let `f : X ⟶ Y` be quasi-compact and quasi-separated, let `X` be normal and assume that every
-quasi-compact open of `X` has finitely many irreducible components. Then the normalization
-`f.normalization` of `Y` in `X` is a disjoint union of integral normal schemes, and the dominant
-morphism `f.toNormalization` induces a bijection on irreducible components.
-
-## Main results
-
-* `AlgebraicGeometry.isNormal_normalization`: the normalization of `Y` in `X` is normal.
-
-## Implementation notes
-
-Over an affine open `U` of `Y` the normalization is the spectrum of the integral closure `A'` of
-`A = Γ(Y, U)` in `B = Γ(X, f⁻¹U)`. The preimage `f⁻¹U` is quasi-compact and normal, so it is a
-coproduct of finitely many normal integral schemes, whence `B` is a finite product of normal
-domains. The integral closure in a finite product is the product of the integral closures, and
-the integral closure in a normal domain is a normal domain, so `A'` is a finite product of normal
-domains and the normalization over `U` is a coproduct of finitely many normal integral schemes.
-This yields a cover of the normalization by irreducible opens indexed by the same finite set that
-indexes the decomposition of `f⁻¹U`.
-
-The bijection on irreducible components is then purely topological. A scheme covered by pairwise
-disjoint nonempty irreducible opens has those opens' closures as its irreducible components, so
-the bijection is built from the local comparison of two such covers across the dominant map
-`f.toNormalization`: the image of each member of the cover downstairs is contained in a unique
-member upstairs, dominance makes this assignment surjective, and the index set is finite, so it is
-a bijection whose members have the same closures.
+* `AlgebraicGeometry.isNormal_normalization`: let `f : X ⟶ Y` be quasi-compact and quasi-separated,
+  with `X` normal and finitely many irreducible components in every quasi-compact open of `X`. The
+  normalization of `Y` in `X` is normal.
 
 ## References
 
@@ -63,15 +41,7 @@ section IntegralClosurePi
 variable {A : Type*} [CommRing A] {ι : Type*} {B : ι → Type*} [∀ i, CommRing (B i)]
   [∀ i, Algebra A (B i)]
 
-/-- Polynomial evaluation in a product of algebras is computed componentwise. -/
-private theorem aeval_pi_apply (x : ∀ i, B i) (p : Polynomial A) (j : ι) :
-    Polynomial.aeval x p j = Polynomial.aeval (x j) p := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp [hp, hq]
-  | monomial n a => simp [Polynomial.aeval_monomial]
-
-/-- An element of a product of finitely many algebras is integral as soon as each of its
-components is: the product of monic polynomials annihilating the components annihilates it. -/
+/-- An element of a finite product of algebras is integral if all its components are. -/
 private theorem isIntegral_pi [Finite ι] {x : ∀ i, B i} (hx : ∀ i, IsIntegral A (x i)) :
     IsIntegral A x := by
   classical
@@ -80,14 +50,12 @@ private theorem isIntegral_pi [Finite ι] {x : ∀ i, B i} (hx : ∀ i, IsIntegr
   refine ⟨∏ i, p i, Polynomial.monic_prod_of_monic _ _ fun i _ ↦ hp i, ?_⟩
   rw [← Polynomial.aeval_def]
   funext j
-  simp only [Pi.zero_apply, aeval_pi_apply, map_prod]
+  simp only [Pi.zero_apply, Polynomial.aeval_pi_apply₂, map_prod]
   refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
   rw [Polynomial.aeval_def]
   exact hp0 j
 
-/-- The integral closure of `A` in a product of finitely many `A`-algebras is the product of the
-integral closures. -/
-@[ega "II 6.3.6" "special case"]
+/-- The integral closure in a finite product of algebras is the product of the integral closures. -/
 private def integralClosurePiAlgEquiv [Finite ι] :
     integralClosure A (∀ i, B i) ≃ₐ[A] ∀ i, integralClosure A (B i) := by
   refine AlgEquiv.ofBijective
@@ -111,7 +79,7 @@ section IrredCover
 
 variable {T : Type*} [TopologicalSpace T]
 
-/-- A family of pairwise disjoint nonempty irreducible open sets whose union is `W`. -/
+/-- A family of pairwise disjoint irreducible open sets with union `W`. -/
 private structure IrredCover {ι : Type*} (R : ι → Set T) (W : Set T) : Prop where
   /-- Each member is open. -/
   isOpen : ∀ i, IsOpen (R i)
@@ -128,8 +96,8 @@ end IrredCover
 
 namespace AlgebraicGeometry
 
-/-- The images of the summands of a decomposition of an open subscheme as a coproduct of
-irreducible schemes cover that open by pairwise disjoint irreducible opens. -/
+/-- An open subscheme that is a disjoint union of irreducible schemes is a union of pairwise
+disjoint irreducible opens, indexed by the same set. -/
 private theorem exists_irredCover_of_iso_sigma {X : Scheme.{u}} (V : X.Opens) {ι : Type u}
     (Z : ι → Scheme.{u}) (hZ : ∀ i, IrreducibleSpace (Z i)) (e : V.toScheme ≅ ∐ Z) :
     ∃ R : ι → Set X, IrredCover R (V : Set X) := by
@@ -160,8 +128,7 @@ private theorem exists_irredCover_of_iso_sigma {X : Scheme.{u}} (V : X.Opens) {�
       obtain ⟨z, hz⟩ := hsurj w
       exact ⟨z, by rw [Scheme.Hom.comp_apply, hz]⟩
 
-/-- A coproduct of nonempty schemes whose underlying space is quasi-compact has a finite index
-type. -/
+/-- A quasi-compact disjoint union of nonempty schemes has finitely many members. -/
 private theorem finite_of_compactSpace_sigma {ι : Type u} (Z : ι → Scheme.{u})
     [CompactSpace (∐ Z : Scheme.{u})] (hZ : ∀ i, Nonempty (Z i)) : Finite ι := by
   have : CompactSpace (Σ i, Z i) := (sigmaMk Z).symm.compactSpace
@@ -171,8 +138,8 @@ private theorem finite_of_compactSpace_sigma {ι : Type u} (Z : ι → Scheme.{u
   obtain ⟨z⟩ := hZ i
   exact (show (⟨i, z⟩ : Σ i, Z i) ∈ s.sigma t from heq.symm ▸ Set.mem_univ _).1
 
-/-- The ring of global sections of a coproduct of finitely many schemes is the product of the
-rings of global sections of the summands. -/
+/-- The global sections of a finite disjoint union of schemes form the product of the rings of
+global sections. -/
 private theorem nonempty_ringEquiv_pi_of_iso_sigma {W : Scheme.{u}} {ι : Type u} [Finite ι]
     (Z : ι → Scheme.{u}) (e : W ≅ ∐ Z) : Nonempty (Γ(W, ⊤) ≃+* ∀ i, Γ(Z i, ⊤)) := by
   classical
@@ -199,8 +166,7 @@ private theorem nonempty_ringEquiv_pi_of_iso_sigma {W : Scheme.{u}} {ι : Type u
   exact ⟨((Scheme.Γ.mapIso e.op).symm ≪≫
     ((hΓ.coconePointUniqueUpToIso hPi).unop).symm).commRingCatIsoToRingEquiv⟩
 
-/-- If a ring is, as an `A`-algebra, isomorphic to a product of finitely many normal domains,
-then the integral closure of `A` in it is isomorphic to a product of finitely many normal
+/-- The integral closure of `A` in a finite product of normal domains is a finite product of normal
 domains. -/
 private theorem exists_ringEquiv_pi_integralClosure {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B] {ι : Type u} [Finite ι] (C : ι → Type u) [∀ i, CommRing (C i)]
@@ -214,19 +180,36 @@ private theorem exists_ringEquiv_pi_integralClosure {A B : Type u} [CommRing A] 
     ⟨((AlgEquiv.ofRingEquiv (f := e) fun _ ↦ funext fun _ ↦ rfl).mapIntegralClosure.trans
       integralClosurePiAlgEquiv).toRingEquiv⟩⟩
 
-/-- Normality transports backwards along an isomorphism of schemes. -/
+/-- A scheme isomorphic to a normal scheme is normal. -/
 private theorem isNormal_of_iso_aux {W W' : Scheme.{u}} (e : W ≅ W') (h : IsNormal W') :
     IsNormal W :=
   isNormal_of_openCover
     (Scheme.coverOfIsIso.{u, u} (P := @IsOpenImmersion) e.inv) fun _ ↦ h
 
+/-- A quasi-compact normal scheme with finitely many irreducible components is a finite disjoint
+union of normal integral schemes. -/
+private theorem exists_finite_iso_sigma_isIntegral {V : Scheme.{u}} [IsNormal V] [CompactSpace V]
+    [Finite (irreducibleComponents V)] :
+    ∃ (ι : Type u) (_ : Finite ι) (Z : ι → Scheme.{u}), (∀ i, IsNormal (Z i)) ∧
+      (∀ i, IsIntegral (Z i)) ∧ Nonempty (V ≅ ∐ Z) := by
+  obtain ⟨ι, Z, hZn, hZi, ⟨e⟩⟩ := (isNormal_iff_exists_iso_coproduct (X := V) fun O _ ↦
+    @Set.toFinite _ _ (finite_irreducibleComponents_opens O)).mp inferInstance
+  have : CompactSpace (∐ Z : Scheme.{u}) := e.hom.homeomorph.compactSpace
+  exact ⟨ι, finite_of_compactSpace_sigma Z fun i ↦ (hZi i).nonempty, Z, hZn, hZi, ⟨e⟩⟩
+
+/-- The ring of global sections of a normal integral scheme is a normal domain. -/
+private theorem isNormalDomain_globalSections (Z : Scheme.{u}) [IsNormal Z] [IsIntegral Z] :
+    IsNormalDomain (Γ(Z, ⊤) : Type u) := by
+  have : Nonempty (⊤ : Z.Opens) := ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
+  have : IsDomain Γ(Z, ⊤) := IsIntegral.component_integral ⊤
+  exact ⟨inferInstance, normal_globalSections Z⟩
 /-! ### The local structure of the relative normalization -/
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
 
-/-- Over an affine open `U` of `Y`, the preimage of `U` in `X` and the preimage of `U` in the
-normalization of `Y` in `X` are both covered by pairwise disjoint irreducible opens indexed by
-one finite set, and the latter preimage is normal. -/
+/-- Let `X` be normal and `U` an affine open of `Y`. The preimages of `U` in `X` and in the
+normalization of `Y` in `X` are unions of pairwise disjoint irreducible opens indexed by one finite
+set, and the second is normal. -/
 private theorem exists_irredCover_pair [IsNormal X]
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (U : Y.affineOpens) :
@@ -239,25 +222,16 @@ private theorem exists_irredCover_pair [IsNormal X]
   let : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
   have hVc : IsCompact ((f ⁻¹ᵁ U.1 : X.Opens) : Set X) := f.isCompact_preimage U.2.isCompact
   have : Finite (irreducibleComponents (f ⁻¹ᵁ U.1).toScheme) := (hX _ hVc).to_subtype
-  have hVfin : ∀ O : (f ⁻¹ᵁ U.1).toScheme.Opens,
-      IsCompact ((O : (f ⁻¹ᵁ U.1).toScheme.Opens) : Set (f ⁻¹ᵁ U.1).toScheme) →
-      (irreducibleComponents ((O : (f ⁻¹ᵁ U.1).toScheme.Opens) :
-        Set (f ⁻¹ᵁ U.1).toScheme)).Finite := fun O _ ↦
-    @Set.toFinite _ _ (finite_irreducibleComponents_opens (X := (f ⁻¹ᵁ U.1).toScheme) O)
-  obtain ⟨ι, Z, hZn, hZi, ⟨eV⟩⟩ := (isNormal_iff_exists_iso_coproduct hVfin).mp inferInstance
-  have hZirr : ∀ i, IrreducibleSpace (Z i) := fun i ↦ have := hZi i; inferInstance
   have : CompactSpace (f ⁻¹ᵁ U.1).toScheme := isCompact_iff_compactSpace.1 hVc
-  have : CompactSpace (∐ Z : Scheme.{u}) := eV.hom.homeomorph.compactSpace
-  have hιfin : Finite ι := finite_of_compactSpace_sigma Z fun i ↦ (hZirr i).toNonempty
+  obtain ⟨ι, hιfin, Z, hZn, hZi, ⟨eV⟩⟩ :=
+    exists_finite_iso_sigma_isIntegral (V := (f ⁻¹ᵁ U.1).toScheme)
+  have hZirr : ∀ i, IrreducibleSpace (Z i) := fun i ↦ have := hZi i; inferInstance
   obtain ⟨R, hR⟩ := exists_irredCover_of_iso_sigma (f ⁻¹ᵁ U.1) Z hZirr eV
   obtain ⟨eB0⟩ := nonempty_ringEquiv_pi_of_iso_sigma Z eV
-  have hCnormal : ∀ i, IsNormalDomain (Γ(Z i, ⊤) : Type u) := by
-    intro i
+  have hCnormal : ∀ i, IsNormalDomain (Γ(Z i, ⊤) : Type u) := fun i ↦
     have := hZi i
     have := hZn i
-    have : Nonempty (⊤ : (Z i).Opens) := ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
-    have : IsDomain Γ(Z i, ⊤) := IsIntegral.component_integral ⊤
-    exact ⟨inferInstance, normal_globalSections (Z i)⟩
+    isNormalDomain_globalSections (Z i)
   obtain ⟨D, hDring, hDnormal, ⟨eD⟩⟩ :=
     exists_ringEquiv_pi_integralClosure (A := Γ(Y, U.1)) (B := Γ(X, f ⁻¹ᵁ U.1))
       (fun i ↦ (Γ(Z i, ⊤) : Type u)) hCnormal
@@ -269,18 +243,16 @@ private theorem exists_irredCover_pair [IsNormal X]
     relativeNormalizationPreimageIso f U.1 U.2 ≪≫
       (Scheme.Spec.mapIso eD.toCommRingCatIso.op).symm ≪≫
       (asIso (sigmaSpec fun i ↦ CommRingCat.of (D i))).symm
-  have hSpecIrr : ∀ i, IrreducibleSpace (Spec (CommRingCat.of (D i))) := by
-    intro i
-    have : AlgebraicGeometry.IsIntegral (Spec (CommRingCat.of (D i))) := inferInstance
-    infer_instance
+  have hSpecIrr : ∀ i, IrreducibleSpace (Spec (CommRingCat.of (D i))) := fun i ↦ inferInstance
   obtain ⟨S, hS⟩ := exists_irredCover_of_iso_sigma (f.fromNormalization ⁻¹ᵁ U.1) _ hSpecIrr eU'
   exact ⟨ι, hιfin, R, S, hR, hS, isNormal_of_iso_aux eU' (isNormal_sigma _ fun i ↦
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed (D i)))⟩
 
 /-! ### Normality of the relative normalization -/
 
-/-- The normalization of `Y` in `X` is normal when `X` is normal and its quasi-compact opens have
-finitely many irreducible components. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, with `X` normal and finitely many
+irreducible components in every quasi-compact open of `X`. The normalization of `Y` in `X` is normal
+(compare Stacks 035L). -/
 theorem isNormal_normalization [IsNormal X]
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
     IsNormal f.normalization := by

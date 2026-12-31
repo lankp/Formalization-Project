@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.ProjectionFormula
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.ThetaSquare
@@ -71,8 +72,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {C P W : AlgebraicSpaces B S hS}
@@ -119,18 +118,6 @@ theorem structureUnit_projectionFormulaMap {X Y : AlgebraicSpaces B S hS} (g : X
   congr 1
   rw [DCAG.Cohomology.DerivedProjectionFormula.uncurry_map_id_right, ← NatTrans.comp_app,
     ← Functor.map_comp, pull_structureUnit_counit]
-
-/-- The symmetry of `⊗^L` is AxiomMath's `DerivedTensorProduct.braiding`. -/
-theorem tensorBraiding_inv_app_app (X : AlgebraicSpaces B S hS) (K A : D B S hS X) :
-    ((tensorBraiding X).inv.app K).app A =
-      ((smallEtaleDerivedTensorProduct B S hS X).braiding A K).hom := by
-  let R := (smallEtaleRingedSite B S hS X.1 X.2).O
-  have h := @SymmetricCategory.braiding_swap_eq_inv_braiding _ _
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal R)
-    (DCAG.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric R) K A
-  exact (Category.assoc _ _ _).trans (congrArg (fun t ↦
-    (((smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso.app A).app K).inv ≫ t ≫
-      (((smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso.app K).app A).hom) h.symm)
 
 /-- **The unit law of `⊗^L` is compatible with pullback**: for `g : X ⟶ Y` and `A ∈ D(𝒪_Y)`, `Lg^*`
 of `A ≅ A ⊗^L 𝒪 ≅ 𝒪 ⊗^L A`, followed by `Lg^*(𝒪 ⊗^L A) ≅ Lg^*𝒪 ⊗^L Lg^*A ≅ 𝒪 ⊗^L Lg^*A`, is
@@ -197,7 +184,8 @@ theorem map_tensorRightUnitor_inv_comp_unitTensorPullIso (A : D B S hS W) :
   refine h.trans ?_
   have h₁ : (tensorLeftUnitor C).hom.app ((pull Δ).obj A) =
       ((tensorBraiding C).hom.app (structureObj C)).app ((pull Δ).obj A) ≫
-        (tensorRightUnitor C).hom.app ((pull Δ).obj A) := rfl
+        (tensorRightUnitor C).hom.app ((pull Δ).obj A) := by
+    simp only [tensorLeftUnitor_eq, Iso.trans_hom, Iso.app_hom, NatTrans.comp_app]
   have h₂ : ((tensorBraiding C).inv.app (structureObj C)).app ((pull Δ).obj A) ≫
       ((tensorBraiding C).hom.app (structureObj C)).app ((pull Δ).obj A) = 𝟙 _ :=
     congrArg (fun t ↦ t.app ((pull Δ).obj A))
@@ -214,6 +202,7 @@ theorem map_tensorRightUnitor_inv_comp_sectionEval (F : D B S hS C) :
       (push q).map ((pullPushAdj Δ).unit.app ((pull p).obj F)) ≫
         (sectionPushIso Δ q hq).hom.app ((pull Δ).obj ((pull p).obj F)) ≫
           (sectionPullIso Δ p hp).hom.app F := by
+  rw [sectionEval, NatTrans.comp_app, spanTransformMap_app, sectionTrans_app]
   have hk := structureUnit_projectionFormulaMap Δ ((pull p).obj F)
   rw [← unitTensorPullIso_hom_app Δ ((pull p).obj F)] at hk
   have h := congrArg (fun t ↦ (push q).map t ≫ (sectionStep₃ Δ p q hp hq).hom.app F) hk
@@ -230,8 +219,8 @@ theorem map_tensorRightUnitor_inv_comp_sectionEval (F : D B S hS C) :
   refine Eq.trans ?_ ((congrArg (· ≫ (sectionPushIso Δ q hq).hom.app
     ((pull Δ).obj ((pull p).obj F)) ≫ (sectionPullIso Δ p hp).hom.app F) hu).trans
       (Category.id_comp _))
+  rw [sectionStep₃_hom_app]
   simp only [Category.assoc]
-  rfl
 
 /-- **The base change map `Lπ^*Rπ_* ⟶ Rq_*(Lp^*(-) ⊗^L 𝒪_W)`**: the base change map
 `Lπ^*Rπ_*F ⟶ Rq_*Lp^*F` of the square `p ≫ π = q ≫ π` (Stacks 08IR), followed by
@@ -287,8 +276,9 @@ theorem theta_comp_whiskerLeft_unit :
     (pullPushData B S hS).theta (⟨w.symm⟩ : CommSq q p π π) ≫
         whiskerLeft (pull p) (whiskerRight (pullPushAdj Δ).unit (push q)) ≫
           whiskerLeft (pull p ⋙ pull Δ) (sectionPushIso Δ q hq).hom ≫
-            (sectionPullIso Δ p hp).hom = (pullPushAdj π).counit :=
-  (pullPushData B S hS).theta_comp_whiskerLeft_unit hp hq ⟨w.symm⟩
+            (sectionPullIso Δ p hp).hom = (pullPushAdj π).counit := by
+  rw [sectionPushIso_eq, sectionPullIso_eq_pullPushData]
+  exact (pullPushData B S hS).theta_comp_whiskerLeft_unit hp hq ⟨w.symm⟩
 
 /-- **The base change map followed by the evaluation along the section is the counit.** -/
 theorem squareBaseChange_comp_sectionEval :

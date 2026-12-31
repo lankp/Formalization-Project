@@ -2,67 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CompactGeneration/KoszulDetection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ChartBasicOpenLocalization
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
 # Koszul objects of global functions on an algebraic space with affine final chart
 
-Let `X` be an algebraic space whose small étale site has a final object `T` with affine underlying
-scheme, for instance an affine algebraic space. For a list `l = [a₁, …, aᵣ]` of global functions
-on `X` the *Koszul object* `K(l)` of `D(𝒪_X)` is built from `𝒪_X[0]` by taking, for each `aᵢ`, a
-cone of multiplication by `aᵢ`. This file proves the étale-site analogue of [Stacks, Tag 09IR]
-for these objects:
-
-* `K(l)` lies in `D_QCoh(𝒪_X)` and is compact there;
-* its cohomology sheaves vanish over every chart on which some `aᵢ` becomes a unit;
-* an object `M` of `D_QCoh(𝒪_X)` whose cohomology sheaves vanish over every chart on which some
-  `aᵢ` becomes a unit, and which receives no nonzero morphism from a shift of `K(l)`, is zero.
-
-The last statement is the detection hypothesis of the abstract half of [Stacks, Tag 09IR],
-`CategoryTheory.ObjectProperty.isZero_of_rightOrthogonal_shiftClosure_singleton_of_isZero_map`,
-for restriction to the open subspace `D(a₁) ∪ … ∪ D(aᵣ)`.
+Let `X` be an algebraic space whose small étale site has a final object with affine underlying
+scheme.  The Koszul object `K(l)` of a list `l = [a₁, …, aᵣ]` of global functions on `X` is made
+from `𝒪_X[0]` by taking, for each `aᵢ`, a cone of multiplication by `aᵢ`.  It is a compact object of
+`D_QCoh(𝒪_X)`, and it detects the objects of `D_QCoh(𝒪_X)` that vanish where some `aᵢ` is a unit.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.isMulCommutative_ringSheaf_smallEtale`: the sections of `𝒪_X` commute,
-  so that `𝒪_X`-modules and `D(𝒪_X)` are linear over the ring
-  `DCAG.Cohomology.SiteModules.GlobalSectionRing` of global functions.
 * `AlgebraicGeometry.Space.koszul`, `AlgebraicGeometry.Space.koszulQuasicoherent`: the Koszul
   object, in `D(𝒪_X)` and in `D_QCoh(𝒪_X)`.
-* `AlgebraicGeometry.Space.VanishesWhereUnit`: vanishing of the cohomology sheaves over the charts
-  on which a global function becomes a unit.
+* `AlgebraicGeometry.Space.VanishesWhereUnit`: the cohomology sheaves vanish on the charts on which
+  a global function is a unit.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isCompactObject_koszulQuasicoherent`: `K(l)` is compact.
-* `AlgebraicGeometry.Space.subsingleton_homology_koszul_sections`: `K(l)` vanishes where some
-  member of `l` is a unit.
-* `AlgebraicGeometry.Space.isZero_of_hom_koszul_eq_zero` and
-  `AlgebraicGeometry.Space.isZero_of_rightOrthogonal_koszul`: **Koszul detection**.
+* `AlgebraicGeometry.Space.subsingleton_homology_koszul_sections`: `K(l)` vanishes where a member of
+  `l` is a unit.
+* `AlgebraicGeometry.Space.isZero_of_hom_koszul_eq_zero`,
+  `AlgebraicGeometry.Space.isZero_homology_of_hom_koszul_eq_zero`: Koszul detection.
 
-## Implementation notes
+## References
 
-The proof replaces the comparison with `D(A)` used for schemes by two facts about scalars. First,
-`a • 𝟙` squares to zero on a cone of `a • 𝟙`, so each member of `l` kills a power of `K(l)`.
-Second, morphisms from `K(l)` into an object vanishing where `a` is a unit are killed by a power of
-`a`. For `𝒪_X[0]` this is the description of a basic open chart of `T` as a localization; for a
-cone it follows from the defining triangle. Given both, a morphism `K(l) ⟶ M⟦n⟧` is killed by a
-power of the next element `b` of the list, while multiplication by `b` is injective on such
-morphisms once `M` is right orthogonal to the cone of `b`. Descending the list ends at `𝒪_X[0]`,
-which generates `D_QCoh(𝒪_X)`.
-
-No `@[stacks]` attribute is placed: [Stacks, Tag 09IR] is registered on its scheme-theoretic
-form.
+* [Stacks Project, Tag 09IR](https://stacks.math.columbia.edu/tag/09IR)
 -/
 
 @[expose] public noncomputable section
@@ -84,7 +63,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 instance isMulCommutative_ringSheaf_smallEtale (U : (smallEtaleRingedSite B S hS X hX).Cᵒᵖ) :
     IsMulCommutative
       (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)).obj.obj U) :=
-  ⟨⟨fun a b => (chartRing_commRing B S hS X hX U.unop).mul_comm a b⟩⟩
+  ⟨⟨fun a b ↦ (instCommRingChartRing B S hS X hX U.unop).mul_comm a b⟩⟩
 
 /-- The ring of global functions on `X`: compatible families of sections of `𝒪_X`. -/
 local notation "globalRing" hX:max =>
@@ -99,24 +78,24 @@ attribute [local instance] DerivedCategory.homologyFunctor_linear
 
 /-! ### Scalars on objects and on sections -/
 
-/-- A global function acts on the sections of a sheaf of modules over a chart through its value
-on that chart. -/
+/-- A global function acts on the sections of a sheaf of modules over a chart by its value on the
+chart. -/
 theorem globalRing_smul_val_app (a : globalRing hX) {M N : Modules.{u, u} B S hS X hX} (g : M ⟶ N)
     (U : SmallEtale B S hS X) (x : M.val.obj (op U)) :
     (a • g).val.app (op U) x = a.1 (op U) • g.val.app (op U) x :=
   (g.val.app (op U)).hom.map_smul _ x
 
-/-- If `a • 𝟙` vanishes on an object `P` of `D(𝒪_X)` and `a` becomes a unit on a chart `U`, then
-the cohomology sheaves of `P` have no nonzero section over `U`. -/
+/-- If `a ^ N • 𝟙` vanishes on an object `P` of `D(𝒪_X)` and `a` is a unit on a chart `U`, then the
+cohomology sheaves of `P` have no nonzero section over `U`. -/
 theorem subsingleton_homology_sections_of_smul_id_eq_zero (a : globalRing hX)
     (P : DerivedCategory (Modules.{u, u} B S hS X hX)) (N : ℕ) (hN : a ^ N • 𝟙 P = 0)
     (U : SmallEtale B S hS X) (hU : IsUnit (a.1 (op U))) (q : ℤ) :
     Subsingleton (((DerivedCategory.homologyFunctor _ q).obj P).val.obj (op U)) := by
-  refine ⟨fun s t => ?_⟩
+  refine ⟨fun s t ↦ ?_⟩
   have h0 : ∀ x : ((DerivedCategory.homologyFunctor _ q).obj P).val.obj (op U),
       (a ^ N).1 (op U) • x = 0 := by
     intro x
-    have h := congrArg (fun k => k.val.app (op U) x)
+    have h := congrArg (fun k ↦ k.val.app (op U) x)
       (congrArg (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) q).map hN)
     simp only [Functor.map_smul, CategoryTheory.Functor.map_id, Functor.map_zero] at h
     rw [globalRing_smul_val_app] at h
@@ -130,8 +109,8 @@ theorem subsingleton_homology_sections_of_smul_id_eq_zero (a : globalRing hX)
     rw [← one_smul (chartRing B S hS X hX U) x, ← Units.inv_mul v, mul_smul, hv, h0, smul_zero]
   rw [hz s, hz t]
 
-/-- **Scalars on the cone of a distinguished triangle.** If a scalar `c` kills the composite
-`P ⟶ Z ⟶ Z` and the composite `Z ⟶ P⟦1⟧ ⟶ P⟦1⟧` through `c • 𝟙`, then `c * c` kills `Z`. -/
+/-- Let `P ⟶ Q ⟶ Z ⟶ P⟦1⟧` be a distinguished triangle.  If the composites of `Q ⟶ Z` and of
+`Z ⟶ P⟦1⟧` with multiplication by `c` vanish, then `c * c` kills `Z`. -/
 theorem mul_self_smul_id_eq_zero_of_distTriang (c : globalRing hX)
     (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X hX))) (hT : T ∈ distTriang _)
     (h₂ : T.mor₂ ≫ (c • 𝟙 T.obj₃) = 0) (h₃ : T.mor₃ ≫ (c • 𝟙 (T.obj₁⟦(1 : ℤ)⟧)) = 0) :
@@ -162,7 +141,8 @@ theorem pow_smul_id_eq_zero_of_distTriang (a : globalRing hX)
       rw [Functor.map_smul, CategoryTheory.Functor.map_id]
     rw [this, hN, Functor.map_zero, comp_zero]
 
-/-- The square of the scalar defining a triangle `P ⟶ P ⟶ Z ⟶ P⟦1⟧` kills its third vertex. -/
+/-- If `P ⟶ P ⟶ Z ⟶ P⟦1⟧` is distinguished and its first morphism is `a • 𝟙`, then `a * a` kills
+`Z`. -/
 theorem sq_smul_id_eq_zero_of_distTriang (a : globalRing hX)
     {P Z : DerivedCategory (Modules.{u, u} B S hS X hX)} (g : P ⟶ Z) (h : Z ⟶ P⟦(1 : ℤ)⟧)
     (hT : Triangle.mk (a • 𝟙 P) g h ∈ distTriang _) :
@@ -204,8 +184,8 @@ theorem exists_pow_smul_id_koszul_eq_zero :
     · obtain ⟨N, hN⟩ := exists_pow_smul_id_koszul_eq_zero l b hb
       exact ⟨2 * N, pow_smul_id_eq_zero_of_distTriang b _ hT rfl N hN⟩
 
-/-- **The Koszul object vanishes where one of its functions is invertible**: its cohomology
-sheaves have no nonzero section over a chart on which a member of the list becomes a unit. -/
+/-- The cohomology sheaves of the Koszul object of a list have no nonzero section over a chart on
+which a member of the list is a unit. -/
 theorem subsingleton_homology_koszul_sections (l : List (globalRing hX))
     (U : SmallEtale B S hS X) (hU : ∃ b ∈ l, IsUnit (b.1 (op U))) (q : ℤ) :
     Subsingleton (((DerivedCategory.homologyFunctor _ q).obj (koszul hX l)).val.obj (op U)) := by
@@ -227,8 +207,8 @@ def koszulQuasicoherent (l : List (globalRing hX)) :
     QuasicoherentDerivedCategory.{u, u} B S hS X hX :=
   ⟨koszul hX l, qcohDerived_koszul l⟩
 
-/-- **Koszul objects are compact in `D_QCoh(𝒪_X)`** when the small étale site has a final object
-with affine underlying scheme: they are built from `𝒪_X[0]` by cones. -/
+/-- Let the small étale site of `X` have a final object with affine underlying scheme.  Then Koszul
+objects are compact in `D_QCoh(𝒪_X)`. -/
 theorem isCompactObject_koszulQuasicoherent (T : SmallEtale B S hS X) (hT : IsTerminal T)
     (hTa : IsAffineChart B S hS X T) :
     ∀ l : List (globalRing hX), IsCompactObject.{u} (koszulQuasicoherent hX l)
@@ -271,28 +251,28 @@ theorem homFromUnitSections_smul (T : SmallEtale B S hS X) (hT : IsTerminal T)
         (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) 0).map y).val.app
           (op T) (1 : ((DCAG.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B S hS X hX).O)).obj.obj (op T)) :=
-    fun _ => rfl
+    fun _ ↦ rfl
   rw [key, key, Functor.map_smul, Linear.comp_smul]
   exact globalRing_smul_val_app a _ T _
 
-/-- Local vanishing of `M` along a global function `a`: on every chart where `a` becomes a unit,
-every cohomology sheaf of `M` has no nonzero section. -/
+/-- The cohomology sheaves of `M` have no nonzero section over any chart on which the global
+function `a` is a unit. -/
 def VanishesWhereUnit (a : globalRing hX) (M : DerivedCategory (Modules.{u, u} B S hS X hX)) :
     Prop :=
   ∀ (U : SmallEtale B S hS X), IsUnit (a.1 (op U)) → ∀ q : ℤ,
     Subsingleton (((DerivedCategory.homologyFunctor _ q).obj M).val.obj (op U))
 
-/-- Vanishing where `a` is a unit is preserved by every shift `M ↦ M⟦n⟧`. -/
+/-- If `M` vanishes where `a` is a unit, then so does `M⟦n⟧`. -/
 theorem VanishesWhereUnit.shift {a : globalRing hX}
     {M : DerivedCategory (Modules.{u, u} B S hS X hX)}
-    (hM : VanishesWhereUnit a M) (n : ℤ) : VanishesWhereUnit a (M⟦n⟧) := fun U hU q =>
+    (hM : VanishesWhereUnit a M) (n : ℤ) : VanishesWhereUnit a (M⟦n⟧) := fun U hU q ↦
   let e := (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) 0).shiftIso n q
     (n + q) rfl).app M)
-  ⟨fun _ _ => (Iso.toLinearEquiv ((SheafOfModules.evaluation _ (op U)).mapIso e)).injective
+  ⟨fun _ _ ↦ (Iso.toLinearEquiv ((SheafOfModules.evaluation _ (op U)).mapIso e)).injective
     ((hM U hU (n + q)).elim _ _)⟩
 
-/-- **Base case of torsion**: a morphism `𝒪_X[0] ⟶ M` into an object of `D_QCoh(𝒪_X)` vanishing
-where `a` is a unit is killed by a power of `a`. -/
+/-- A morphism from `𝒪_X[0]` to an object of `D_QCoh(𝒪_X)` that vanishes where `a` is a unit is
+killed by a power of `a`. -/
 theorem exists_pow_smul_eq_zero_of_unit (T : SmallEtale B S hS X) (hT : IsTerminal T)
     (hTa : IsAffineChart B S hS X T) (a : globalRing hX)
     (M : DerivedCategory (Modules.{u, u} B S hS X hX)) (hM : QcohDerived B S hS ⟨X, hX⟩ M)
@@ -313,8 +293,8 @@ theorem exists_pow_smul_eq_zero_of_unit (T : SmallEtale B S hS X) (hT : IsTermin
   refine ⟨k, (bijective_homFromUnitSections T hT hTa M hM).1 ?_⟩
   rwa [homFromUnitSections_smul, map_zero, SubmonoidClass.coe_pow, Pi.pow_apply]
 
-/-- **Torsion**: every morphism from a Koszul object into an object of `D_QCoh(𝒪_X)` vanishing
-where `a` is a unit is killed by a power of `a`. -/
+/-- A morphism from a Koszul object to an object of `D_QCoh(𝒪_X)` that vanishes where `a` is a unit
+is killed by a power of `a`. -/
 theorem exists_pow_smul_eq_zero_of_koszul (T : SmallEtale B S hS X) (hT : IsTerminal T)
     (hTa : IsAffineChart B S hS X T) (a : globalRing hX) :
     ∀ (l : List (globalRing hX)) (M : DerivedCategory (Modules.{u, u} B S hS X hX)),
@@ -328,7 +308,7 @@ theorem exists_pow_smul_eq_zero_of_koszul (T : SmallEtale B S hS X) (hT : IsTerm
     obtain ⟨z, hz⟩ : ∃ z : (koszul hX l)⟦(1 : ℤ)⟧ ⟶ M, a ^ N • x = h ≫ z :=
       Triangle.yoneda_exact₃ _ hT' (a ^ N • x) hN
     let e := (shiftFunctorCompIsoId (DerivedCategory (Modules.{u, u} B S hS X hX)) (1 : ℤ) (-1)
-      (by omega)).app (koszul hX l)
+      (by lia)).app (koszul hX l)
     obtain ⟨N', hN'⟩ := exists_pow_smul_eq_zero_of_koszul T hT hTa a l (M⟦(-1 : ℤ)⟧)
       (qcohDerived_shift M (-1) hM) (hloc.shift (-1))
       (e.inv ≫ (shiftFunctor _ (-1 : ℤ)).map z)
@@ -340,9 +320,8 @@ theorem exists_pow_smul_eq_zero_of_koszul (T : SmallEtale B S hS X) (hT : IsTerm
     refine ⟨N' + N, ?_⟩
     rw [pow_add, mul_smul, hz, ← Linear.comp_smul, hz', comp_zero]
 
-/-- If `b ^ N • x = 0` for a morphism `x` out of the first vertex of a triangle
-`P ⟶ P ⟶ Z ⟶ P⟦1⟧` defining `Z` as a cone of `b`, and every morphism out of `Z` vanishes,
-then `x = 0`. -/
+/-- Let `P ⟶ P ⟶ Z ⟶ P⟦1⟧` be distinguished with first morphism `b • 𝟙`, and let every morphism
+`Z ⟶ M` vanish.  A morphism `x : P ⟶ M` with `b ^ N • x = 0` is zero. -/
 private theorem eq_zero_of_pow_smul_eq_zero_of_distTriang (b : globalRing hX)
     {P Z M : DerivedCategory (Modules.{u, u} B S hS X hX)} (g : P ⟶ Z) (h : Z ⟶ P⟦(1 : ℤ)⟧)
     (hT : Triangle.mk (b • 𝟙 P) g h ∈ distTriang _) (horth : ∀ w : Z ⟶ M, w = 0) (N : ℕ)
@@ -357,10 +336,9 @@ private theorem eq_zero_of_pow_smul_eq_zero_of_distTriang (b : globalRing hX)
     obtain ⟨w, hw⟩ := Triangle.yoneda_exact₂ _ hT _ h1
     rw [hw, horth w, comp_zero]
 
-/-- **Koszul detection.** Let `M` be an object of `D_QCoh(𝒪_X)`, where the small étale site of
-`X` has a final object with affine underlying scheme, and let `l` be a list of global functions.
-If the cohomology sheaves of `M` have no nonzero section over any chart on which a member of `l`
-becomes a unit, and every morphism `K(l) ⟶ M⟦n⟧` vanishes, then `M` is zero. -/
+/-- Let the small étale site of `X` have a final object with affine underlying scheme, and let `M`
+be an object of `D_QCoh(𝒪_X)` that vanishes where a member of the list `l` is a unit.  If every
+morphism `K(l) ⟶ M⟦n⟧` is zero, then `M` is zero. -/
 theorem isZero_of_hom_koszul_eq_zero (T : SmallEtale B S hS X) (hT : IsTerminal T)
     (hTa : IsAffineChart B S hS X T) :
     ∀ (l : List (globalRing hX)) (M : DerivedCategory (Modules.{u, u} B S hS X hX)),
@@ -370,16 +348,14 @@ theorem isZero_of_hom_koszul_eq_zero (T : SmallEtale B S hS X) (hT : IsTerminal 
   | b :: l, M, hM, hloc, horth => by
     obtain ⟨g, h, hT'⟩ := exists_distTriang_koszul_cons b l
     refine isZero_of_hom_koszul_eq_zero T hT hTa l M hM
-      (fun a ha => hloc a (List.mem_cons_of_mem b ha)) fun n x => ?_
+      (fun a ha ↦ hloc a (List.mem_cons_of_mem b ha)) fun n x ↦ ?_
     obtain ⟨N, hN⟩ := exists_pow_smul_eq_zero_of_koszul T hT hTa b l (M⟦n⟧)
       (qcohDerived_shift M n hM) ((hloc b List.mem_cons_self).shift n) x
     exact eq_zero_of_pow_smul_eq_zero_of_distTriang b g h hT' (horth n) N x hN
 
-/-- **Graded Koszul detection.** Let `M` be an object of `D_QCoh(𝒪_X)`, where the small étale site
-of `X` has a final object with affine underlying scheme, and let `l` be a list of global
-functions. If the cohomology sheaves of `M` have no nonzero section over any chart on which a
-member of `l` becomes a unit, and every morphism `K(l) ⟶ M⟦n⟧` with `n` in a set `D` of degrees
-vanishes, then `H^q(M) = 0` for every `q ∈ D`. -/
+/-- Let the small étale site of `X` have a final object with affine underlying scheme, and let `M`
+be an object of `D_QCoh(𝒪_X)` that vanishes where a member of the list `l` is a unit.  If every
+morphism `K(l) ⟶ M⟦n⟧` with `n` in a set `D` of degrees is zero, then `H^q(M) = 0` for `q ∈ D`. -/
 theorem isZero_homology_of_hom_koszul_eq_zero (T : SmallEtale B S hS X) (hT : IsTerminal T)
     (hTa : IsAffineChart B S hS X T) (D : ℤ → Prop) :
     ∀ (l : List (globalRing hX)) (M : DerivedCategory (Modules.{u, u} B S hS X hX)),
@@ -391,7 +367,7 @@ theorem isZero_homology_of_hom_koszul_eq_zero (T : SmallEtale B S hS X) (hT : Is
   | b :: l, M, hM, hloc, horth, q, hq => by
     obtain ⟨g, h, hT'⟩ := exists_distTriang_koszul_cons b l
     refine isZero_homology_of_hom_koszul_eq_zero T hT hTa D l M hM
-      (fun c hc => hloc c (List.mem_cons_of_mem b hc)) (fun n hn x => ?_) q hq
+      (fun c hc ↦ hloc c (List.mem_cons_of_mem b hc)) (fun n hn x ↦ ?_) q hq
     have hinj : ∀ y : koszul hX l ⟶ M⟦n⟧, b • y = 0 → y = 0 := by
       intro y hy
       have h1 : (b • 𝟙 (koszul hX l)) ≫ y = 0 := by rw [Linear.smul_comp, Category.id_comp, hy]
@@ -406,5 +382,3 @@ theorem isZero_homology_of_hom_koszul_eq_zero (T : SmallEtale B S hS X) (hT : Is
       exact ih x (hinj _ (by rw [← mul_smul, ← pow_succ']; exact hN))
 
 end AlgebraicGeometry.Space
-
-end

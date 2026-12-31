@@ -2,98 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/Transform/FittingKernel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.Coherence
+public import SchemeTheory.CohomologyOfSchemes.CoherentAbelian.HigherDirectImage
 public import SchemeTheory.Divisors.AdmissibleDominating
-public import SchemeTheory.Divisors.Transform.InverseImageCentre
-public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.DenseOpen
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.DivisorFlatPullback.Basic
-public import SchemeTheory.Divisors.EffectiveCartierComplement
-public import Mathlib.Data.List.TFAE
-public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
-public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeTFAE
-public import Preliminaries.MoreOnAlgebra.Fitting.Rank
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.SheavesOfModules.LocallyFree
-public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-public import Mathlib.Algebra.Module.Torsion.PrimaryComponent
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
-public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
-public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import SchemeTheory.Divisors.FittingIdeals.Basic
-public import SchemeTheory.PropertiesOfSchemes.Divisors.SupportedSections.Basic
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Divisors.ExceptionalCartier
-public import SchemeTheory.Divisors.LocallyPrincipalComplementAffine
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import SchemeTheory.Divisors.EffectiveCartierAffineLocal
-public import SchemeTheory.GroupoidSchemes.IdealSheafComap
-public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
-public import SchemeTheory.Divisors.Quasicoherent
-public import SchemeTheory.MorphismsOfSchemes.Closure.DenseOpenImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import SchemeTheory.Divisors.BlowUpChartCover.Cartier
-public import SchemeTheory.Divisors.CartierAffineLocal.Basic
-public import SchemeTheory.Descent.Modules.FpqcFinitePresentation
-public import Preliminaries.CohomologyOfSheaves.RestrictExact
-public import SchemeTheory.Schemes.QcohLimits.Basic
+public import SchemeTheory.Divisors.CartierAffineLocalConverse.Basic
+public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import SchemeTheory.Divisors.Transform.InverseImageCentre
+public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import SchemeTheory.MoreOnFlatness.PureModules.Purity
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeTFAE
 public import SchemeTheory.PropertiesOfSchemes.FinitePresentationExtension
+public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 
 /-!
-# The kernel of the strict transform of a module along the blowup of its Fitting ideal
+# The kernel of an epimorphism onto a finite locally free module
 
-Let `ℱ` be a finitely presented module on a scheme `X` which is finite locally free of constant
-rank `r` on an open `U`, and let `b : X' ⟶ X` be the blowup of `X` in the `r`-th Fitting ideal of
-`ℱ`. This file studies the kernel `𝒦` of the canonical surjection from `b^*ℱ` onto the strict
-transform `ℱ'` of `ℱ`: it vanishes over `U`, and, when `U` is scheme-theoretically dense, it is
-finitely presented. Together with
-`AlgebraicGeometry.isAdmissibleBlowup_fittingIdeal` and
-`AlgebraicGeometry.isFiniteLocallyFreeOfRank_strictTransform_of_dense` this completes Stacks tag
-0ESN.
+An epimorphism of modules on a scheme with finite locally free target splits locally. If its source
+is finitely presented and quasi-coherent, then its kernel is finitely presented.
+
+## Main definitions
+
+* `AlgebraicGeometry.kernelRetraction`: the retraction of the source of a split epimorphism onto its
+  kernel.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isSplitEpi_restrictFunctor_map`: **an epimorphism of modules on a
-  scheme whose target is finite locally free splits after restriction to a neighbourhood of any
-  given point.** This is the content of the two items below, and it is also what
-  `AlgebraicGeometry.hasTorAmplitude_single_kernel_of_isFiniteLocallyFree` of
-  `StacksFrontier/AlgebraicGeometry/Blowup/Transform/KernelTorAmplitude.lean` consumes.
-* `AlgebraicGeometry.kernelι_comp_kernelRetraction`: the kernel of a split epimorphism is a
-  retract of its source, by the complementary idempotent
-  `AlgebraicGeometry.kernelRetraction`.
-* `AlgebraicGeometry.isFinitePresentation_kernel_of_isFiniteLocallyFree`: the kernel of an
-  epimorphism from a finitely presented module onto a finite locally free one is finitely
-  presented. This is the general statement behind the next item.
-
-## Implementation notes
-
-The vanishing half needs no new input: the quotient map onto the strict transform is an
-isomorphism over the complement of the preimage of the exceptional divisor
-(`DCAG.StrictTransform.isIso_restrictFunctor_map_π`), the preimage of `U` is contained in that
-complement because the support of the Fitting ideal misses `U`
-(`AlgebraicGeometry.disjoint_support_fittingIdeal`), and a morphism which is a monomorphism over
-an open has vanishing kernel there.
-
-The finite-presentation half is the general statement about kernels, whose content is that an
-epimorphism onto a finite locally free module splits locally on the base. The basis sections of
-the target over a trivializing open lift, finitely many at a time, over a smaller open — an
-epimorphism of sheaves of modules is locally surjective, and finitely many opens can be
-intersected — and the restricted basis is again a basis. Over such an open the kernel is the
-cokernel of the splitting section, hence finitely presented by Stacks tag 0H96; and finite
-presentation is local on the base.
-
-The local-splitting construction is carried out over an arbitrary site with pullbacks rather than
-for schemes only, so that the comparison isomorphisms between a free module and its restriction
-stay opaque; spelling them out for the scheme site would force the definitional unfolding of the
-restriction functor on the unit object.
+* `AlgebraicGeometry.exists_isSplitEpi_restrictFunctor_map`: the local splitting.
+* `AlgebraicGeometry.isFinitePresentation_kernel_of_isFiniteLocallyFree`: the kernel is finitely
+  presented.
 
 ## References
 
@@ -110,21 +58,13 @@ universe v u t
 
 namespace AlgebraicGeometry
 
-/-! ### Kernels of epimorphisms onto finite locally free modules
-
-The second half of tag 0ESN (3) is the general statement that the kernel of an epimorphism from
-a finitely presented module onto a finite locally free one is finitely presented: locally the
-epimorphism splits, so there the kernel is the cokernel of the splitting section, and the
-cokernel of a finite-type module into a finitely presented one is finitely presented.
--/
-
 section Kernel
 
 open Opposite
 
-/-! #### General categorical input -/
+/-! ### Split epimorphisms -/
 
-/-- A natural isomorphism of functors carries split epimorphisms to split epimorphisms. -/
+/-- If `G.map g` is a split epimorphism and `G ≅ H`, then `H.map g` is a split epimorphism. -/
 theorem isSplitEpi_map_of_iso_functor {D E : Type*} [Category D] [Category E] {G H : D ⥤ E}
     (η : G ≅ H) {A B : D} (g : A ⟶ B) [IsSplitEpi (G.map g)] : IsSplitEpi (H.map g) :=
   IsSplitEpi.mk' ⟨η.inv.app B ≫ section_ (G.map g) ≫ η.hom.app A, by
@@ -132,36 +72,27 @@ theorem isSplitEpi_map_of_iso_functor {D E : Type*} [Category D] [Category E] {G
       ← Category.assoc (section_ (G.map g)), IsSplitEpi.id, Category.id_comp,
       η.inv_hom_id_app]⟩
 
-/-- A natural isomorphism of functors carries split epimorphisms to split epimorphisms. -/
-private alias isSplitEpi_map_of_natIso := isSplitEpi_map_of_iso_functor
-
-/-- The complementary idempotent `1 - g ∘ s` of a split epimorphism `g` with section `s`, read
-as a morphism into `ker g`. It retracts the kernel inclusion
-(`AlgebraicGeometry.kernelι_comp_kernelRetraction`), so the kernel of a split epimorphism is a
-direct summand of its source. -/
+/-- The retraction `1 - g ≫ s` of the source of a split epimorphism `g` with section `s` onto the
+kernel of `g`. -/
 noncomputable def kernelRetraction {D : Type*} [Category D] [Abelian D] {A B : D} (g : A ⟶ B)
     [IsSplitEpi g] : A ⟶ kernel g :=
   kernel.lift g (𝟙 A - g ≫ section_ g) (by
     rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, IsSplitEpi.id g,
       Category.comp_id, sub_self])
 
-/-- `AlgebraicGeometry.kernelRetraction` followed by the kernel inclusion is the complementary
-idempotent. -/
+/-- The composite of `kernelRetraction g` with the inclusion of the kernel is `1 - g ≫ s`. -/
 theorem kernelRetraction_comp_kernelι {D : Type*} [Category D] [Abelian D] {A B : D} (g : A ⟶ B)
     [IsSplitEpi g] : kernelRetraction g ≫ kernel.ι g = 𝟙 A - g ≫ section_ g :=
   kernel.lift_ι _ _ _
 
-/-- **The kernel of a split epimorphism is a retract of its source.** The complementary
-idempotent `1 - g ∘ s` is the identity on the kernel, because `g` vanishes there. -/
+/-- The morphism `kernelRetraction g` is a retraction of the inclusion of the kernel. -/
 theorem kernelι_comp_kernelRetraction {D : Type*} [Category D] [Abelian D] {A B : D} (g : A ⟶ B)
     [IsSplitEpi g] : kernel.ι g ≫ kernelRetraction g = 𝟙 (kernel g) := by
   refine (cancel_mono (kernel.ι g)).1 ?_
   rw [Category.assoc, kernelRetraction_comp_kernelι, Category.id_comp, Preadditive.comp_sub,
     ← Category.assoc, kernel.condition, zero_comp, sub_zero, Category.comp_id]
 
-/-- For a split epimorphism the kernel is the cokernel of any of its sections: the
-complementary idempotent `1 - g ∘ s` factors through the kernel by a morphism which the kernel
-inclusion splits, and it kills the section. -/
+/-- The kernel of a split epimorphism is isomorphic to the cokernel of its section. -/
 private noncomputable def cokernelSectionIsoKernel {D : Type*} [Category D] [Abelian D]
     {A B : D} (g : A ⟶ B) [IsSplitEpi g] : cokernel (section_ g) ≅ kernel g := by
   have hsg : section_ g ≫ kernelRetraction g = 0 := by
@@ -175,7 +106,7 @@ private noncomputable def cokernelSectionIsoKernel {D : Type*} [Category D] [Abe
       cokernel.condition, comp_zero, sub_zero]
   · rw [Category.assoc, cokernel.π_desc, kernelι_comp_kernelRetraction]
 
-/-! #### Lifting a morphism out of a free module, over a site -/
+/-! ### Morphisms from a free module on a site -/
 
 section Site
 
@@ -184,17 +115,15 @@ variable {C : Type u} [Category.{v} C] [Limits.HasPullbacks C]
   [∀ Z : C, HasSheafify (J.over Z) AddCommGrpCat.{t}]
   [∀ Z : C, (J.over Z).WEqualsLocallyBijective AddCommGrpCat.{t}]
 
-/-- The comparison isomorphism identifying the unit object over an object of the site with its
-image under restriction to a smaller object. It is the identity, but writing it down with this
-type keeps the terms built from it type-correct without unfolding the restriction functor. -/
+/-- The restriction of the unit module over `W` along `V ⟶ W` is the unit module over `V`. -/
 private def overMapUnitIso {W V : C} (g : V ⟶ W) :
     SheafOfModules.unit (R.over V) ≅
       (SheafOfModules.overMap R g).obj (SheafOfModules.unit (R.over W)) :=
   Iso.refl _
 
 omit [Limits.HasPullbacks C] in
-/-- The sections named by a morphism out of a free module transported along a functor: they are
-the transports of the morphisms out of the unit object which name the original sections. -/
+/-- The sections given by the image under a functor `F` of a morphism from a free module are the
+images under `F` of the sections given by the morphism. -/
 private lemma freeHomEquiv_mapFreeIso_comp {W V : C} {N : _root_.SheafOfModules.{t} R}
     {ι : Type t}
     (F : _root_.SheafOfModules.{t} (R.over W) ⥤ _root_.SheafOfModules.{t} (R.over V))
@@ -209,10 +138,7 @@ private lemma freeHomEquiv_mapFreeIso_comp {W V : C} {N : _root_.SheafOfModules.
   simp only [Category.assoc, Functor.map_comp]
 
 omit [Limits.HasPullbacks C] in
-/-- A morphism out of a free module lifts through a morphism `f` as soon as the sections it
-names lift: the lifted sections assemble into a morphism out of the free module, and the two
-composites agree because a section over a slice object is determined by its value over the
-terminal object. -/
+/-- A morphism from a free module over `V` lifts through `f` if the sections that it gives lift. -/
 private lemma exists_lift_free_over {M N : _root_.SheafOfModules.{t} R} (f : M ⟶ N) {V : C}
     {ι : Type t} (α : SheafOfModules.free ι ⟶ N.over V) (m : ι → M.val.obj (op V))
     (hm : ∀ j, f.val.app (op V) (m j) =
@@ -231,7 +157,7 @@ private lemma exists_lift_free_over {M N : _root_.SheafOfModules.{t} R} (f : M �
   exact ((N.over V).freeHomEquiv α j).property
     (Over.homMk Z.unop.hom (by simp) : Z.unop ⟶ Over.mk (𝟙 V)).op
 
-/-- The restriction to a smaller object of the site of a morphism out of a free module. -/
+/-- The restriction of a morphism from a free module over `W` along `V ⟶ W`. -/
 private noncomputable def restrictFreeHom {W V : C} (g : V ⟶ W)
     {N : _root_.SheafOfModules.{t} R} {ι : Type t}
     (e : SheafOfModules.free ι ⟶ N.over W) :
@@ -239,7 +165,7 @@ private noncomputable def restrictFreeHom {W V : C} (g : V ⟶ W)
   (SheafOfModules.mapFreeIso (SheafOfModules.overMap R g) ι (overMapUnitIso g)).hom ≫
     (SheafOfModules.overMap R g).map e ≫ ((SheafOfModules.overFunctorMap R g).app N).hom
 
-/-- `AlgebraicGeometry.restrictFreeHom` written out. -/
+/-- The definition of `restrictFreeHom`. -/
 private lemma restrictFreeHom_eq {W V : C} (g : V ⟶ W)
     {N : _root_.SheafOfModules.{t} R} {ι : Type t}
     (e : SheafOfModules.free ι ⟶ N.over W) :
@@ -248,7 +174,7 @@ private lemma restrictFreeHom_eq {W V : C} (g : V ⟶ W)
         (SheafOfModules.overMap R g).map e ≫
         ((SheafOfModules.overFunctorMap R g).app N).hom := rfl
 
-/-- Restricting a free basis to a smaller object of the site keeps it a free basis. -/
+/-- The restriction of an isomorphism from a free module is an isomorphism. -/
 private instance isIso_restrictFreeHom {W V : C} (g : V ⟶ W)
     {N : _root_.SheafOfModules.{t} R} {ι : Type t}
     (e : SheafOfModules.free ι ⟶ N.over W) [IsIso e] :
@@ -256,19 +182,17 @@ private instance isIso_restrictFreeHom {W V : C} (g : V ⟶ W)
   rw [restrictFreeHom_eq]
   infer_instance
 
-/-- The sections named by `AlgebraicGeometry.restrictFreeHom` are the restrictions of the
-sections named by the original morphism. -/
+/-- The sections given by `restrictFreeHom g e` are the restrictions of the sections given by `e`.
+-/
 private lemma restrictFreeHom_val {W V : C} (g : V ⟶ W)
     {N : _root_.SheafOfModules.{t} R} {ι : Type t}
     (e : SheafOfModules.free ι ⟶ N.over W) (j : ι) (Z : (Over V)ᵒᵖ) :
     ((N.over V).freeHomEquiv (restrictFreeHom g e) j).val Z =
-      ((N.over W).freeHomEquiv e j).val (op (Over.mk (Z.unop.hom ≫ g))) := by
-  rw [restrictFreeHom_eq, freeHomEquiv_mapFreeIso_comp]
-  rfl
+      ((N.over W).freeHomEquiv e j).val (op (Over.mk (Z.unop.hom ≫ g))) :=
+  congrArg (fun s ↦ s.val Z) (freeHomEquiv_mapFreeIso_comp _ (overMapUnitIso g) e _ j)
 
-/-- A morphism whose target has a free basis over an object of the site splits over a smaller
-object as soon as the basis sections lift there: the restricted basis is again a basis, and the
-lifted sections provide a morphism inverting it. -/
+/-- Let `e` be a basis of `N` over `W` and `V ⟶ W` a morphism over which the sections of the basis
+lift through `f : M ⟶ N`. Then `f` splits over `V`. -/
 lemma isSplitEpi_over_of_lift {M N : _root_.SheafOfModules.{t} R} (f : M ⟶ N)
     {W V : C} (g : V ⟶ W) {ι : Type t}
     (e : SheafOfModules.free ι ⟶ N.over W) [IsIso e] (m : ι → M.val.obj (op V))
@@ -287,12 +211,11 @@ lemma isSplitEpi_over_of_lift {M N : _root_.SheafOfModules.{t} R} (f : M ⟶ N)
 
 end Site
 
-/-! #### The local splitting on a scheme -/
+/-! ### The local splitting -/
 
 variable {Y : Scheme.{u}} {M N : Y.Modules}
 
-/-- A single section of the target of an epimorphism of modules on a scheme lifts over some
-open neighbourhood of any point of the open it lives on. -/
+/-- A section of the target of an epimorphism of modules lifts on a neighborhood of each point. -/
 private lemma exists_le_lift_section (f : M ⟶ N) [Epi f] (W : Y.Opens)
     (t : N.val.obj (op W)) (y : Y) (hy : y ∈ W) :
     ∃ (V : Y.Opens) (hVW : V ≤ W), y ∈ V ∧ ∃ s : M.val.obj (op V),
@@ -303,9 +226,8 @@ private lemma exists_le_lift_section (f : M ⟶ N) [Epi f] (W : Y.Opens)
   obtain ⟨s, hsf⟩ := hlift i hi
   exact ⟨V, leOfHom i, hyV, s, hsf⟩
 
-/-- Finitely many sections of the target of an epimorphism of modules on a scheme lift over one
-common open neighbourhood of any point of the open they live on: the finitely many
-neighbourhoods produced section by section are intersected. -/
+/-- Finitely many sections of the target of an epimorphism of modules lift on a common neighborhood
+of each point. -/
 private lemma exists_le_lift_sections (f : M ⟶ N) [Epi f] {ι : Type u} [Finite ι] (W : Y.Opens)
     (t : ι → N.val.obj (op W)) (y : Y) (hy : y ∈ W) :
     ∃ (V : Y.Opens) (hVW : V ≤ W), y ∈ V ∧ ∃ s : ι → M.val.obj (op V),
@@ -322,9 +244,8 @@ private lemma exists_le_lift_sections (f : M ⟶ N) [Epi f] {ι : Type u} [Finit
     rw [hs i]
     exact (N.val.map_comp_apply (homOfLE (hVW i)).op (homOfLE (hZV i)).op (t i)).symm
 
-/-- An epimorphism of modules on a scheme splits over a neighbourhood of any point of an open
-over which the target is finite free: the finitely many basis sections lift over a common
-smaller neighbourhood, over which the restricted basis is still a basis. -/
+/-- An epimorphism of modules splits near each point of an open on which its target is finite free.
+-/
 private lemma exists_isSplitEpi_over (f : M ⟶ N) [Epi f] {W : Y.Opens} {ι : Type u} [Finite ι]
     (e : SheafOfModules.free ι ⟶ N.over W) [IsIso e] (y : Y) (hy : y ∈ W) :
     ∃ V : Y.Opens, y ∈ V ∧ IsSplitEpi (f.over V) := by
@@ -332,8 +253,8 @@ private lemma exists_isSplitEpi_over (f : M ⟶ N) [Epi f] {W : Y.Opens} {ι : T
     (fun j ↦ ((N.over W).freeHomEquiv e j).val (op (Over.mk (𝟙 W)))) y hy
   exact ⟨V, hyV, isSplitEpi_over_of_lift f (homOfLE hVW) e m hm⟩
 
-/-- An epimorphism of modules on a scheme whose target is finite locally free splits after
-restriction to a neighbourhood of any given point. -/
+/-- An epimorphism of modules on a scheme with finite locally free target splits on a neighborhood
+of each point. -/
 theorem exists_isSplitEpi_restrictFunctor_map (f : M ⟶ N) [Epi f]
     [SheafOfModules.IsFiniteLocallyFree.{u, u, u} N] (y : Y) :
     ∃ V : Y.Opens, y ∈ V ∧ IsSplitEpi ((Scheme.Modules.restrictFunctor V.ι).map f) := by
@@ -345,14 +266,13 @@ theorem exists_isSplitEpi_restrictFunctor_map (f : M ⟶ N) [Epi f]
   obtain ⟨V, hyV, hsplit⟩ := exists_isSplitEpi_over f (q.generators i).π y hi
   refine ⟨V, hyV, ?_⟩
   have := hsplit
-  exact @isSplitEpi_map_of_natIso _ _ _ _ _ _ (Scheme.Modules.overFunctorEquiv V) _ _ f
+  exact @isSplitEpi_map_of_iso_functor _ _ _ _ _ _ (Scheme.Modules.overFunctorEquiv V) _ _ f
     (inferInstanceAs (IsSplitEpi ((Scheme.Modules.overEquiv V).functor.map (f.over V))))
 
-/-! #### Finite presentation of the kernel -/
+/-! ### Finite presentation of the kernel -/
 
-/-- The restriction of the kernel of a morphism to an open over which the morphism splits is
-finitely presented: there the kernel is the cokernel of the section, whose source is of finite
-type and whose target is finitely presented, so Stacks tag 0H96 applies. -/
+/-- Let `f : M ⟶ N` split on an open `V`, with `M` finitely presented and `N` of finite type. Then
+the kernel of `f` is finitely presented on `V`. -/
 private lemma isFinitePresentation_restrict_kernel_of_isSplitEpi (f : M ⟶ N)
     [M.IsFinitePresentation] [SheafOfModules.IsFiniteType.{u, u, u} N] (V : Y.Opens)
     (hsplit : IsSplitEpi ((Scheme.Modules.restrictFunctor V.ι).map f)) :
@@ -375,10 +295,8 @@ private lemma isFinitePresentation_restrict_kernel_of_isSplitEpi (f : M ⟶ N)
     (cokernelSectionIsoKernel ((Scheme.Modules.restrictFunctor V.ι).map f) ≪≫
       (PreservesKernel.iso (Scheme.Modules.restrictFunctor V.ι) f).symm) hck
 
-/-- **The kernel of an epimorphism from a finitely presented module onto a finite locally free
-module is finitely presented.** Locally on the base the epimorphism splits, so there the kernel
-is the cokernel of the splitting section, which has a finite-type source and a finitely
-presented target; and finite presentation is local on the base. -/
+/-- The kernel of an epimorphism from a finitely presented quasi-coherent module onto a finite
+locally free one is finitely presented. -/
 theorem isFinitePresentation_kernel_of_isFiniteLocallyFree (f : M ⟶ N) [Epi f]
     [M.IsFinitePresentation] [M.IsQuasicoherent]
     [SheafOfModules.IsFiniteLocallyFree.{u, u, u} N] : (kernel f).IsFinitePresentation := by

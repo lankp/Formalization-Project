@@ -2,96 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/MorphismDescentGlue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.AffineFaithful
 public import SchemeTheory.LimitsOfSchemes.CanonicalDescent
+public import SchemeTheory.LimitsOfSchemes.Descend
 public import SchemeTheory.LimitsOfSchemes.MorphismDescentAgree
 public import SchemeTheory.TopologiesOnSchemes.PullbackCoverGlueing
 
 /-!
-# Descent of a morphism of finitely presented modules through a cofiltered limit of
-quasi-compact quasi-separated schemes
+# Descent of finitely presented modules and their morphisms through a cofiltered limit
 
-[Stacks Project, Tag 01ZR] (2) for a cofiltered diagram of quasi-compact quasi-separated schemes
-is proved from the affine case by Zariski glueing, in three steps: a local descent over each
-affine open of a stage, a common refinement of the local descents with agreement on the overlaps,
-and the glueing itself.  The second step is
-`DCAG.AlgebraicGeometry.ModuleLimits.exists_stage_descent_agree`, which takes the first as a
-hypothesis.  This file proves that hypothesis unconditionally, performs the third step using the
-Zariski glueing `DCAG.AlgebraicGeometry.ModuleLimits.exists_pullback_map_eq_of_cover`, and
-assembles the clause.  Both statements are therefore unconditional, and they carry the clause
-labels `"descend_morphisms"` for part (2), on `exists_map_of_pullback_of_isLimit`, and
-`"descend_modules"` for part (1), on
-`exists_isFinitePresentation_pullback_iso_of_qcqs`.  Part (3) is
-`DCAG.AlgebraicGeometry.ModuleLimits.exists_pullback_map_eq_of_isLimit`, elsewhere.
+Let `D` be a cofiltered diagram of quasi-compact quasi-separated schemes with affine transition
+morphisms. Modules of finite presentation on the limit, and morphisms between pullbacks of such
+modules, come from a stage: parts (1) and (2) of [Stacks, Tag 01ZR].
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.canMerge`: a morphism between iterated pullbacks, read
-  as a morphism between pullbacks along the composite.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canSplit`: the inverse operation.
+* `DCAG.AlgebraicGeometry.ModuleLimits.canMerge` and `DCAG.AlgebraicGeometry.ModuleLimits.canSplit`:
+  morphisms between iterated pullbacks and between pullbacks along the composite.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.canStep_eq_iff`: the canonical equation of
-  [Stacks Project, Tag 01ZR] (2) says exactly that
-  `DCAG.AlgebraicGeometry.ModuleLimits.canStep` of the descended morphism is the given one.
-  This is the form in which every comparison below is made.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canStep_canMerge_of_canStep_eq_canSplit`: **the
-  canonical equation descends along `canMerge`.**  For a chain of three morphisms, a morphism
-  between the pullbacks along the middle one satisfying the canonical equation over the first is
-  carried by `canMerge` to a morphism satisfying the canonical equation over the composite.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canSplit_canStep`: `canSplit` commutes with passing one
-  step further.
-* `DCAG.AlgebraicGeometry.ModuleLimits.exists_isStageDescent_of_isAffineOpen`:
-  **[Stacks Project, Tag 01ZR] (2) over an affine open of a stage**, in the form
-  `DCAG.AlgebraicGeometry.ModuleLimits.IsStageDescent`, which is the hypothesis `hloc` of
-  `exists_stage_descent_agree`.  This is unconditional.
-* `DCAG.AlgebraicGeometry.ModuleLimits.exists_map_of_pullback_of_isLimit`:
-  **[Stacks Project, Tag 01ZR] (2)** for quasi-compact quasi-separated stages, with the index
-  morphism universe unrestricted and the canonical identifications written out.
-* `DCAG.AlgebraicGeometry.ModuleLimits.exists_isFinitePresentation_pullback_iso_of_qcqs`:
-  **[Stacks Project, Tag 01ZR] (1)** for quasi-compact quasi-separated stages.  This is the
-  `hmap` hypothesis of
-  `DCAG.AlgebraicGeometry.ModuleLimits.exists_isFinitePresentation_pullback_iso_of_map`
-  discharged, and it is the statement [Stacks Project, Tag 0ASY] calls.
-
-## Implementation notes
-
-The affine case
-`DCAG.AlgebraicGeometry.ModuleLimits.exists_map_of_pullback_canonical_of_isAffine'` is
-applied to the diagram `AlgebraicGeometry.EventualLimit.preimageDiagram D i W` of preimages of
-the affine open `W` of the stage `D.obj i`, indexed by `CategoryTheory.Over i`, whose stages are
-affine because `W` is and whose limit is the preimage of `W` in the vertex of the cone.  Its base
-object is `CategoryTheory.Over.mk (𝟙 i)`, carrying the open `D.map (𝟙 i) ⁻¹ᵁ W` rather than `W`
-itself; as elsewhere in this directory no isomorphism is transported to repair that, and the
-argument is run with `D.map (𝟙 i) ⁻¹ᵁ W` throughout.
-
-The two sheaves of modules on that base object are the pullbacks of `F` and `G` along
-`DCAG.AlgebraicGeometry.ModuleLimits.preimageHom (D.map (𝟙 i)) W`, **not** along the inclusion
-of the open.  Both are modules on the same scheme, and the two choices differ only by the factor
-`D.map (𝟙 i) = 𝟙`, but only the first makes the transition morphism of the preimage diagram
-compose with the structure morphism to the structure morphism one stage down
-(`preimageRes_comp_preimageHom`), so with that choice the passage from the conclusion of the
-affine case to `IsStageDescent` is formal: it is one instance of the cocycle condition
-`DCAG.AlgebraicGeometry.ModuleLimits.canHom_comp`, packaged as
-`canStep_canMerge_of_canStep_eq_canSplit`, and no `AlgebraicGeometry.Scheme.Hom.resLE` square and
-no `DCAG.AlgebraicGeometry.ModuleLimits.sqIso` is needed.  With the inclusion of the open
-instead, the same passage additionally has to cross the identification `D.map (𝟙 i) = 𝟙` on
-morphisms and the identification of `sqIso` with `canStep` on the limit side, and neither is
-formal.  That is why the affine case is applied here directly rather than through an intermediate
-statement in the inclusion spelling.
-
-The local descent and the glueing step are proved for `{I : Type u} [Category.{u} I]`, as is
-`exists_stage_descent_agree` and for the same reason: the affine case is applied with index
-category `CategoryTheory.Over i`, whose objects must then lie in the universe of the schemes.
-Unlike for the local descent that restriction is removed for the glueing step, by passing to
-`CategoryTheory.Functor.FullImage D`: the conclusion there mentions only `D` and the cone, and
-not the objects of a diagram of preimages, which are only propositionally equal to their
-counterparts over the full image.
+* `DCAG.AlgebraicGeometry.ModuleLimits.exists_map_of_pullback_of_isLimit`: descent of morphisms.
+* `DCAG.AlgebraicGeometry.ModuleLimits.exists_isFinitePresentation_pullback_iso_of_qcqs`: descent of
+  modules.
 
 ## References
 
@@ -106,52 +42,42 @@ universe v u
 
 namespace DCAG.AlgebraicGeometry.ModuleLimits
 
-/-! ### Reading a morphism of iterated pullbacks as a morphism of pullbacks of a composite -/
+/-! ### Morphisms of iterated pullbacks and of pullbacks along a composite -/
 
 section Conjugation
 
 variable {Zk Zj Zi : Scheme.{u}} (m : Zk ⟶ Zj) (g : Zj ⟶ Zi) (mg : Zk ⟶ Zi)
   (hmg : m ≫ g = mg) {F G : Zi.Modules}
 
-/-- A morphism between the pullbacks along `m` of the pullbacks along `g` of `F` and `G`, read
-through the canonical comparison as a morphism between the pullbacks along the composite `mg`.
-It is `DCAG.AlgebraicGeometry.ModuleLimits.canStep` with the pullback along `m` of a morphism
-replaced by an arbitrary morphism between the same objects, and it is the operation that turns
-the morphism produced by the affine case of [Stacks Project, Tag 01ZR] (2) into a morphism over
-the preimage of an open of a stage. -/
+/-- A morphism between the pullbacks along `m` of the pullbacks along `g` of `F` and `G`, as a
+morphism between the pullbacks along the composite `mg`. -/
 noncomputable def canMerge
     (θ : (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj F) ⟶
       (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj G)) :
     (Scheme.Modules.pullback mg).obj F ⟶ (Scheme.Modules.pullback mg).obj G :=
   (canIso m g mg hmg F).inv ≫ θ ≫ canHom m g mg hmg G
 
-/-- The operation inverse to `DCAG.AlgebraicGeometry.ModuleLimits.canMerge`: a morphism between
-the pullbacks along a composite `mg`, read through the canonical comparison as a morphism between
-the iterated pullbacks.  It is how a morphism given over the preimage of an open of a stage is
-handed to the affine case of [Stacks Project, Tag 01ZR] (2). -/
+/-- A morphism between the pullbacks along a composite `mg`, as a morphism between the iterated
+pullbacks. -/
 noncomputable def canSplit
     (Φ : (Scheme.Modules.pullback mg).obj F ⟶ (Scheme.Modules.pullback mg).obj G) :
     (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj F) ⟶
       (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj G) :=
   canHom m g mg hmg F ≫ Φ ≫ (canIso m g mg hmg G).inv
 
-/-- **The characterising property of `DCAG.AlgebraicGeometry.ModuleLimits.canSplit`.**  The
-canonical comparison carries `canSplit` of a morphism to that morphism. -/
+/-- The canonical isomorphism carries `canSplit` of a morphism to that morphism. -/
 theorem canHom_comp_canSplit
     (Φ : (Scheme.Modules.pullback mg).obj F ⟶ (Scheme.Modules.pullback mg).obj G) :
     canSplit m g mg hmg Φ ≫ canHom m g mg hmg G = canHom m g mg hmg F ≫ Φ := by
   simp only [canSplit, Category.assoc, ← canIso_hom, Iso.inv_hom_id, Category.comp_id]
 
-/-- `DCAG.AlgebraicGeometry.ModuleLimits.canMerge` undoes
-`DCAG.AlgebraicGeometry.ModuleLimits.canSplit`. -/
+/-- `canMerge` is a left inverse of `canSplit`. -/
 theorem canMerge_canSplit
     (Φ : (Scheme.Modules.pullback mg).obj F ⟶ (Scheme.Modules.pullback mg).obj G) :
     canMerge m g mg hmg (canSplit m g mg hmg Φ) = Φ := by
   rw [canMerge, canHom_comp_canSplit, ← canIso_hom m g mg hmg F, Iso.inv_hom_id_assoc]
 
-/-- **`canMerge` is an equation between canonical comparisons.**  That `canMerge` of a morphism
-`θ` is `Φ` says exactly that the canonical comparison carries `θ` to `Φ`; this is the shape in
-which the conclusion of [Stacks Project, Tag 01ZR] (2) is stated. -/
+/-- `canMerge` of `θ` is `Φ` if and only if the canonical isomorphism carries `θ` to `Φ`. -/
 theorem canMerge_eq_iff
     (θ : (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj F) ⟶
       (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj G))
@@ -160,8 +86,7 @@ theorem canMerge_eq_iff
       θ ≫ canHom m g mg hmg G = canHom m g mg hmg F ≫ Φ := by
   rw [canMerge, Iso.inv_comp_eq, canIso_hom]
 
-/-- `DCAG.AlgebraicGeometry.ModuleLimits.canSplit` undoes
-`DCAG.AlgebraicGeometry.ModuleLimits.canMerge`. -/
+/-- `canSplit` is a left inverse of `canMerge`. -/
 theorem canSplit_canMerge
     (θ : (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj F) ⟶
       (Scheme.Modules.pullback m).obj ((Scheme.Modules.pullback g).obj G)) :
@@ -177,16 +102,14 @@ theorem eq_canSplit_of_canMerge_eq
     (h : canMerge m g mg hmg θ = Φ) : θ = canSplit m g mg hmg Φ := by
   rw [← h, canSplit_canMerge]
 
-/-- `DCAG.AlgebraicGeometry.ModuleLimits.canStep` is
-`DCAG.AlgebraicGeometry.ModuleLimits.canMerge` of the pullback of the morphism. -/
+/-- `DCAG.AlgebraicGeometry.ModuleLimits.canStep` is `DCAG.AlgebraicGeometry.ModuleLimits.canMerge`
+of the pullback of the morphism. -/
 theorem canStep_eq_canMerge
     (ψ : (Scheme.Modules.pullback g).obj F ⟶ (Scheme.Modules.pullback g).obj G) :
     canStep m g mg hmg ψ = canMerge m g mg hmg ((Scheme.Modules.pullback m).map ψ) := rfl
 
-/-- **The canonical equation of [Stacks Project, Tag 01ZR] (2), as an equation between
-morphisms.**  That the canonical comparison carries the pullback of `ψ` along `m` to `Φ` says
-exactly that `DCAG.AlgebraicGeometry.ModuleLimits.canStep` of `ψ` is `Φ`.  Every comparison
-below is made in the right-hand form, which has no composites in it. -/
+/-- `canStep` of `ψ` is `Φ` if and only if the canonical isomorphism carries the pullback of `ψ`
+along `m` to `Φ`. -/
 theorem canStep_eq_iff
     (ψ : (Scheme.Modules.pullback g).obj F ⟶ (Scheme.Modules.pullback g).obj G)
     (Φ : (Scheme.Modules.pullback mg).obj F ⟶ (Scheme.Modules.pullback mg).obj G) :
@@ -205,7 +128,7 @@ theorem pullback_map_eq_of_canStep_eq
 
 end Conjugation
 
-/-! ### The canonical equation along a chain of three morphisms -/
+/-! ### Chains of three morphisms -/
 
 section Chain
 
@@ -213,17 +136,8 @@ variable {A C B X : Scheme.{u}} (t : A ⟶ C) (s : C ⟶ B) (g : B ⟶ X) (m : A
   (q : A ⟶ X) (hts : t ≫ s = m) (hsg : s ≫ g = p) (hmg : m ≫ g = q) (htp : t ≫ p = q)
   {F G : X.Modules}
 
-/-- **The canonical equation descends along `DCAG.AlgebraicGeometry.ModuleLimits.canMerge`.**
-Let `A ⟶ C ⟶ B ⟶ X` be a chain of three morphisms of schemes.  If a morphism `θ` between the
-pullbacks along `s` of the pullbacks along `g` of `F` and `G` satisfies the canonical equation
-over `A` with the morphism `canSplit` produces from `Φ`, then the morphism `canMerge` produces
-from `θ`, which lives over the composite `p`, satisfies the canonical equation with `Φ` itself.
-
-This is one instance of the cocycle condition
-`DCAG.AlgebraicGeometry.ModuleLimits.canHom_comp`, used once at `F` and once at `G`; nothing
-geometric enters.  It is what carries the conclusion of the affine case of
-[Stacks Project, Tag 01ZR] (2) over the diagram of preimages of an open of a stage to the descent
-condition `DCAG.AlgebraicGeometry.ModuleLimits.IsStageDescent` over that open. -/
+/-- For morphisms `A ⟶ C ⟶ B ⟶ X`, if a morphism between the pullbacks to `C` has `canStep` equal to
+`canSplit` of `Φ`, then its `canMerge` has `canStep` equal to `Φ`. -/
 theorem canStep_canMerge_of_canStep_eq_canSplit
     (Φ : (Scheme.Modules.pullback q).obj F ⟶ (Scheme.Modules.pullback q).obj G)
     (θ : (Scheme.Modules.pullback s).obj ((Scheme.Modules.pullback g).obj F) ⟶
@@ -239,7 +153,7 @@ theorem canStep_canMerge_of_canStep_eq_canSplit
 
 end Chain
 
-/-! ### Passing one step further commutes with splitting -/
+/-! ### Splitting and further pullback -/
 
 section Further
 
@@ -247,17 +161,7 @@ variable {A C B X : Scheme.{u}} (v : A ⟶ C) (u : C ⟶ B) (g : B ⟶ X) (vu : 
   (vug : A ⟶ X) (hvu : v ≫ u = vu) (hug : u ≫ g = ug) (hvug : v ≫ ug = vug)
   (hvu' : vu ≫ g = vug) {F G : X.Modules}
 
-/-- **`DCAG.AlgebraicGeometry.ModuleLimits.canSplit` commutes with passing one step further.**
-Splitting a morphism over `ug` and then carrying it along `v` is carrying it along `v` and then
-splitting.  Both `DCAG.AlgebraicGeometry.ModuleLimits.canStep` operations are determined by the
-canonical comparison, so this is again the cocycle condition
-`DCAG.AlgebraicGeometry.ModuleLimits.canHom_comp`.
-
-It is what turns the agreement on overlaps produced by
-`DCAG.AlgebraicGeometry.ModuleLimits.exists_stage_descent_agree`, which is stated for pullbacks
-along the structure morphisms `preimageHom`, into agreement for pullbacks along the inclusions of
-the opens of the stage, which is what a Zariski glueing on that stage asks for.  It serves
-[Stacks Project, Tag 01ZR] (2). -/
+/-- `canSplit` commutes with `canStep`. -/
 theorem canSplit_canStep
     (Φ : (Scheme.Modules.pullback ug).obj F ⟶ (Scheme.Modules.pullback ug).obj G) :
     canStep v u vu hvu (canSplit u g ug hug Φ)
@@ -273,23 +177,15 @@ theorem canSplit_canStep
 
 end Further
 
-/-! ### Tag 01ZR (2) over an affine open of a stage -/
+/-! ### Descent over an affine open of a stage -/
 
 section Local
 
 variable {I : Type u} [Category.{u} I] [IsCofiltered I] (D : I ⥤ Scheme.{u})
   [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] (c : Cone D)
 
-/-- The affine case of [Stacks Project, Tag 01ZR] (2), applied to the diagram of preimages of an
-affine open `W` of the stage `D.obj i`: a morphism `Φ` of the pullbacks of `F` and `G` to the
-preimage of `W` in the vertex of the cone is, after splitting through the base object of
-`CategoryTheory.Over i`, the image under the canonical comparison of a morphism at some stage
-over `i`.
-
-Both local modules are pullbacks along
-`DCAG.AlgebraicGeometry.ModuleLimits.preimageHom (D.map (𝟙 i)) W`; see the implementation
-notes for why that and not the inclusion of the open.  The commuting triangle of the stage is
-carried in the existential so that no type ascription is needed at the point of use. -/
+/-- Over the preimage of an affine open `W` of the stage `D.obj i`, a morphism of the pullbacks of
+`F` and `G` to the limit comes from a morphism at some stage over `i`. -/
 private theorem exists_over_canStep_eq_canSplit (hc : IsLimit c) (i : I)
     {W : (D.obj i).Opens} (hW : IsAffineOpen W)
     (F G : (D.obj i).Modules) [F.IsFinitePresentation] [G.IsFinitePresentation]
@@ -319,20 +215,14 @@ private theorem exists_over_canStep_eq_canSplit (hc : IsLimit c) (i : I)
     (Over.mk (𝟙 i)) _ _ hFfp hGfp
     (canSplit (coneRes D c (𝟙 i) W) (preimageHom (D.map (𝟙 i)) W) (preimageHom (c.π.app i) W)
       (coneRes_comp_preimageHom D c (𝟙 i) W) Φ)
-  refine ⟨k, e, (EventualLimit.preimageCone D c i W).w e, φk, ?_⟩
-  exact (canStep_eq_iff _ _ _ _ _ _).mpr hφk
+  exact ⟨k, e, (EventualLimit.preimageCone D c i W).w e, φk,
+    (canStep_eq_iff ((EventualLimit.preimageCone D c i W).π.app k)
+      ((EventualLimit.preimageDiagram D i W).map e)
+      ((EventualLimit.preimageCone D c i W).π.app (Over.mk (𝟙 i)))
+      ((EventualLimit.preimageCone D c i W).w e) φk _).mpr hφk⟩
 
-/-- **[Stacks Project, Tag 01ZR] (2) over an affine open of a stage.**  Let `c` be a limit cone
-on a cofiltered diagram `D` of schemes with affine transition morphisms, let `W` be an affine
-open of a stage `D.obj i`, let `F` and `G` be sheaves of modules of finite presentation on
-`D.obj i` and let `φ` be a morphism of their pullbacks to the vertex of the cone.  Then `φ`
-descends over `W` at some stage over `i`, in the sense of
-`DCAG.AlgebraicGeometry.ModuleLimits.IsStageDescent`.
-
-This is the hypothesis `hloc` of
-`DCAG.AlgebraicGeometry.ModuleLimits.exists_stage_descent_agree`.  Only the stages of the
-diagram of preimages of `W` have to be affine, and they are because `W` is, so the stages of `D`
-are required to be neither affine, nor quasi-compact, nor quasi-separated. -/
+/-- A morphism of the pullbacks to the limit of two modules of finite presentation on the stage
+`D.obj i` descends over every affine open of `D.obj i` to a stage over `i`. -/
 theorem exists_isStageDescent_of_isAffineOpen (hc : IsLimit c) (i : I)
     (F G : (D.obj i).Modules) [F.IsFinitePresentation] [G.IsFinitePresentation]
     (φ : (Scheme.Modules.pullback (c.π.app i)).obj F ⟶
@@ -361,28 +251,83 @@ theorem exists_isStageDescent_of_isAffineOpen (hc : IsLimit c) (i : I)
 
 end Local
 
-/-! ### Tag 01ZR (2) for a quasi-compact quasi-separated stage -/
+/-! ### Descent for a quasi-compact quasi-separated stage -/
 
 section Glue
 
 variable {I : Type u} [Category.{u} I] [IsCofiltered I] (D : I ⥤ Scheme.{u})
   [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] (c : Cone D)
 
-/-- **[Stacks Project, Tag 01ZR] (2) for a quasi-compact quasi-separated stage.**  A morphism of
-the pullbacks to the vertex of the cone of two sheaves of modules of finite presentation on a
-quasi-compact quasi-separated stage is
-`DCAG.AlgebraicGeometry.ModuleLimits.canStep` of a morphism at some stage over it.
+omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
+/-- Morphisms over the members of an open cover of a stage that agree on the intersections come from
+one morphism. -/
+private theorem exists_pullback_map_eq_canSplit {i k : I} (e : k ⟶ i) (F G : (D.obj i).Modules)
+    {ι : Type u} (V : ι → (D.obj i).Opens) (hV : ∀ x, ∃ a, x ∈ V a)
+    (ψ : ∀ a, (Scheme.Modules.pullback (preimageHom (D.map e) (V a))).obj F ⟶
+      (Scheme.Modules.pullback (preimageHom (D.map e) (V a))).obj G)
+    (hψ : ∀ a b, preimageHomLE (D.map e) (inf_le_left : V a ⊓ V b ≤ V a) (ψ a) =
+      preimageHomLE (D.map e) inf_le_right (ψ b)) :
+    ∃ φ : (Scheme.Modules.pullback (D.map e)).obj F ⟶ (Scheme.Modules.pullback (D.map e)).obj G,
+      ∀ a, (Scheme.Modules.pullback (D.map e ⁻¹ᵁ V a).ι).map φ =
+        canSplit (D.map e ⁻¹ᵁ V a).ι (D.map e) (preimageHom (D.map e) (V a)) rfl (ψ a) := by
+  have hsplit (a b x : ι) (h : V a ⊓ V b ≤ V x) :
+      canStep ((D.obj k).homOfLE ((D.map e).preimage_mono h)) (D.map e ⁻¹ᵁ V x).ι
+          (D.map e ⁻¹ᵁ (V a ⊓ V b)).ι ((D.obj k).homOfLE_ι _)
+          (canSplit (D.map e ⁻¹ᵁ V x).ι (D.map e) (preimageHom (D.map e) (V x)) rfl (ψ x))
+        = canSplit (D.map e ⁻¹ᵁ (V a ⊓ V b)).ι (D.map e) (preimageHom (D.map e) (V a ⊓ V b)) rfl
+          (preimageHomLE (D.map e) h (ψ x)) :=
+    canSplit_canStep ((D.obj k).homOfLE ((D.map e).preimage_mono h)) (D.map e ⁻¹ᵁ V x).ι (D.map e)
+      (D.map e ⁻¹ᵁ (V a ⊓ V b)).ι (preimageHom (D.map e) (V x))
+      (preimageHom (D.map e) (V a ⊓ V b)) ((D.obj k).homOfLE_ι _) rfl
+      (preimageLE_comp_preimageHom (D.map e) h) rfl _
+  have hZ (a b : ι) : (D.map e ⁻¹ᵁ V a) ⊓ (D.map e ⁻¹ᵁ V b) ≤ D.map e ⁻¹ᵁ (V a ⊓ V b) :=
+    fun _ hx ↦ hx
+  have hcov (x : D.obj k) : ∃ a, x ∈ D.map e ⁻¹ᵁ V a := hV ((D.map e).base x)
+  exact exists_pullback_map_eq_of_cover (fun a ↦ D.map e ⁻¹ᵁ V a) hcov
+    (fun a b ↦ D.map e ⁻¹ᵁ (V a ⊓ V b))
+    (fun _ _ ↦ (D.map e).preimage_mono inf_le_left)
+    (fun _ _ ↦ (D.map e).preimage_mono inf_le_right) hZ
+    (fun a ↦ canSplit (D.map e ⁻¹ᵁ V a).ι (D.map e) (preimageHom (D.map e) (V a)) rfl (ψ a))
+    fun a b ↦ (hsplit a b a inf_le_left).trans
+      ((congrArg _ (hψ a b)).trans (hsplit a b b inf_le_right).symm)
 
-The three steps are the local descent
-`exists_isStageDescent_of_isAffineOpen` over each member of the finite affine covering
-`(D.obj i).affineCover.finiteSubcover` of the stage, the common refinement with agreement on
-overlaps `exists_stage_descent_agree`, and the glueing.  That the family covers the stage is
-supplied here: `exists_stage_descent_agree` does not require it.  The agreement produced there is
-stated for pullbacks along the structure morphisms
-`DCAG.AlgebraicGeometry.ModuleLimits.preimageHom` and is moved to pullbacks along the
-inclusions of the opens by `canSplit_canStep`; the resulting equation is verified by locality
-(`hom_ext_of_pullback_cover`) and, over each member of the covering, by the composition law
-`DCAG.AlgebraicGeometry.ModuleLimits.canStep_canStep`. -/
+omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
+/-- If the restriction of a morphism at a stage to the preimage of an open `V` descends the
+restriction of `φ`, the morphism itself descends `φ` over the preimage of `V` in the limit. -/
+private theorem pullback_map_canStep_eq_of_isStageDescent {i k : I} (e : k ⟶ i)
+    {F G : (D.obj i).Modules} (φ : (Scheme.Modules.pullback (c.π.app i)).obj F ⟶
+      (Scheme.Modules.pullback (c.π.app i)).obj G)
+    (φk : (Scheme.Modules.pullback (D.map e)).obj F ⟶ (Scheme.Modules.pullback (D.map e)).obj G)
+    (V : (D.obj i).Opens) (ψ : (Scheme.Modules.pullback (preimageHom (D.map e) V)).obj F ⟶
+      (Scheme.Modules.pullback (preimageHom (D.map e) V)).obj G)
+    (hψ : IsStageDescent D c e φ V ψ)
+    (hφ : (Scheme.Modules.pullback (D.map e ⁻¹ᵁ V).ι).map φk =
+      canSplit (D.map e ⁻¹ᵁ V).ι (D.map e) (preimageHom (D.map e) V) rfl ψ) :
+    (Scheme.Modules.pullback (c.π.app i ⁻¹ᵁ V).ι).map
+        (canStep (c.π.app k) (D.map e) (c.π.app i) (c.w e) φk) =
+      (Scheme.Modules.pullback (c.π.app i ⁻¹ᵁ V).ι).map φ := by
+  refine pullback_map_eq_of_canStep_eq (c.π.app i ⁻¹ᵁ V).ι (c.π.app i)
+    (preimageHom (c.π.app i) V) rfl ?_
+  have hιe : (D.map e ⁻¹ᵁ V).ι ≫ D.map e = preimageHom (D.map e) V := rfl
+  have hq1 : ((c.π.app i ⁻¹ᵁ V).ι ≫ c.π.app k) ≫ D.map e = preimageHom (c.π.app i) V := by
+    rw [Category.assoc, c.w e]; rfl
+  have hq2 : (coneRes D c e V ≫ (D.map e ⁻¹ᵁ V).ι) ≫ D.map e = preimageHom (c.π.app i) V := by
+    rw [Category.assoc, hιe]; exact coneRes_comp_preimageHom D c e V
+  have h4 : canStep (D.map e ⁻¹ᵁ V).ι (D.map e) (preimageHom (D.map e) V) hιe φk = ψ := by
+    rw [canStep_eq_canMerge, hφ, canMerge_canSplit]
+  refine (canStep_canStep (c.π.app i ⁻¹ᵁ V).ι (c.π.app k) (D.map e) _ (c.π.app i)
+    (preimageHom (c.π.app i) V) rfl (c.w e) rfl hq1 φk).trans
+      ((canStep_congr_hom (preimageRes_comp_ι (c.π.app k) (D.map e) (c.π.app i) (c.w e) V).symm
+        (D.map e) (preimageHom (c.π.app i) V) hq1 hq2 φk).trans
+      ((canStep_canStep (coneRes D c e V) (D.map e ⁻¹ᵁ V).ι (D.map e) _ (preimageHom (D.map e) V)
+        (preimageHom (c.π.app i) V) rfl hιe (coneRes_comp_preimageHom D c e V) hq2 φk).symm.trans
+        ?_))
+  rw [h4]
+  exact (canStep_eq_iff (coneRes D c e V) (preimageHom (D.map e) V) (preimageHom (c.π.app i) V)
+    (coneRes_comp_preimageHom D c e V) ψ (limitRestrictHom D c φ V)).mpr hψ
+
+/-- A morphism of the pullbacks to the limit of two modules of finite presentation on a
+quasi-compact quasi-separated stage is `canStep` of a morphism at some stage over it. -/
 theorem exists_canStep_eq_of_isLimit (hc : IsLimit c) (i : I)
     [CompactSpace (D.obj i)] [QuasiSeparatedSpace (D.obj i)]
     (F G : (D.obj i).Modules) [F.IsFinitePresentation] [G.IsFinitePresentation]
@@ -392,70 +337,20 @@ theorem exists_canStep_eq_of_isLimit (hc : IsLimit c) (i : I)
       (φj : (Scheme.Modules.pullback (D.map e)).obj F ⟶
         (Scheme.Modules.pullback (D.map e)).obj G),
       canStep (c.π.app j) (D.map e) (c.π.app i) (c.w e) φj = φ := by
-  classical
   let 𝒰 := (D.obj i).affineCover.finiteSubcover
-  let V : 𝒰.I₀ → (D.obj i).Opens := fun a => (𝒰.f a).opensRange
-  have hcov : ∀ x : D.obj i, ∃ a, x ∈ V a := fun x => 𝒰.isOpenCover_opensRange.exists_mem x
+  let V : 𝒰.I₀ → (D.obj i).Opens := fun a ↦ (𝒰.f a).opensRange
+  have hV (x : D.obj i) : ∃ a, x ∈ V a := 𝒰.isOpenCover_opensRange.exists_mem x
   obtain ⟨k, e, ψ, hψ, hagree⟩ := exists_stage_descent_agree D c hc i F G φ V
-    (fun a => isAffineOpen_opensRange _)
-    (fun W hW => exists_isStageDescent_of_isAffineOpen D c hc i F G φ hW)
-  have hZ : ∀ a b, (D.map e ⁻¹ᵁ V a) ⊓ (D.map e ⁻¹ᵁ V b) ≤ D.map e ⁻¹ᵁ (V a ⊓ V b) :=
-    fun _ _ _ hx => hx
-  have hcovk : ∀ x : D.obj k, ∃ a, x ∈ D.map e ⁻¹ᵁ V a := fun x => hcov ((D.map e).base x)
-  have hsplit : ∀ (a b x : 𝒰.I₀) (h : V a ⊓ V b ≤ V x),
-      canStep ((D.obj k).homOfLE ((D.map e).preimage_mono h)) (D.map e ⁻¹ᵁ V x).ι
-          (D.map e ⁻¹ᵁ (V a ⊓ V b)).ι ((D.obj k).homOfLE_ι _)
-          (canSplit (D.map e ⁻¹ᵁ V x).ι (D.map e) (preimageHom (D.map e) (V x)) rfl (ψ x))
-        = canSplit (D.map e ⁻¹ᵁ (V a ⊓ V b)).ι (D.map e) (preimageHom (D.map e) (V a ⊓ V b)) rfl
-          (preimageHomLE (D.map e) h (ψ x)) := fun a b x h =>
-    canSplit_canStep ((D.obj k).homOfLE ((D.map e).preimage_mono h)) (D.map e ⁻¹ᵁ V x).ι (D.map e)
-      (D.map e ⁻¹ᵁ (V a ⊓ V b)).ι (preimageHom (D.map e) (V x))
-      (preimageHom (D.map e) (V a ⊓ V b)) ((D.obj k).homOfLE_ι _) rfl
-      (preimageLE_comp_preimageHom (D.map e) h) rfl _
-  obtain ⟨φj, hφj⟩ := exists_pullback_map_eq_of_cover (fun a => D.map e ⁻¹ᵁ V a) hcovk
-    (fun a b => D.map e ⁻¹ᵁ (V a ⊓ V b))
-    (fun _ _ => (D.map e).preimage_mono inf_le_left)
-    (fun _ _ => (D.map e).preimage_mono inf_le_right) hZ
-    (fun a => canSplit (D.map e ⁻¹ᵁ V a).ι (D.map e) (preimageHom (D.map e) (V a)) rfl (ψ a))
-    fun a b => (hsplit a b a inf_le_left).trans
-      ((congrArg _ (hagree a b)).trans (hsplit a b b inf_le_right).symm)
-  refine ⟨k, e, φj, ?_⟩
-  refine hom_ext_of_pullback_cover (fun a => c.π.app i ⁻¹ᵁ V a)
-    (fun x => hcov ((c.π.app i).base x)) (fun a => ?_)
-  refine pullback_map_eq_of_canStep_eq (c.π.app i ⁻¹ᵁ V a).ι (c.π.app i)
-    (preimageHom (c.π.app i) (V a)) rfl ?_
-  have hιe : (D.map e ⁻¹ᵁ V a).ι ≫ D.map e = preimageHom (D.map e) (V a) := rfl
-  have hιi : (c.π.app i ⁻¹ᵁ V a).ι ≫ c.π.app i = preimageHom (c.π.app i) (V a) := rfl
-  have hq1 : ((c.π.app i ⁻¹ᵁ V a).ι ≫ c.π.app k) ≫ D.map e
-      = preimageHom (c.π.app i) (V a) := by
-    rw [Category.assoc, c.w e]; exact hιi
-  have hq2 : (coneRes D c e (V a) ≫ (D.map e ⁻¹ᵁ V a).ι) ≫ D.map e
-      = preimageHom (c.π.app i) (V a) := by
-    rw [Category.assoc, hιe]; exact coneRes_comp_preimageHom D c e (V a)
-  have h1 := canStep_canStep (c.π.app i ⁻¹ᵁ V a).ι (c.π.app k) (D.map e)
-    ((c.π.app i ⁻¹ᵁ V a).ι ≫ c.π.app k) (c.π.app i) (preimageHom (c.π.app i) (V a))
-    rfl (c.w e) rfl hq1 φj
-  have hmorph : (c.π.app i ⁻¹ᵁ V a).ι ≫ c.π.app k
-      = coneRes D c e (V a) ≫ (D.map e ⁻¹ᵁ V a).ι :=
-    (preimageRes_comp_ι (c.π.app k) (D.map e) (c.π.app i) (c.w e) (V a)).symm
-  have h2 := canStep_congr_hom hmorph (D.map e) (preimageHom (c.π.app i) (V a)) hq1 hq2 φj
-  have h3 := canStep_canStep (coneRes D c e (V a)) (D.map e ⁻¹ᵁ V a).ι (D.map e)
-    (coneRes D c e (V a) ≫ (D.map e ⁻¹ᵁ V a).ι) (preimageHom (D.map e) (V a))
-    (preimageHom (c.π.app i) (V a)) rfl hιe (coneRes_comp_preimageHom D c e (V a)) hq2 φj
-  have h4 : canStep (D.map e ⁻¹ᵁ V a).ι (D.map e) (preimageHom (D.map e) (V a)) hιe φj
-      = ψ a := by
-    refine Eq.trans (canStep_eq_canMerge (D.map e ⁻¹ᵁ V a).ι (D.map e)
-      (preimageHom (D.map e) (V a)) hιe φj) ?_
-    rw [hφj a]
-    exact canMerge_canSplit _ _ _ _ (ψ a)
-  refine h1.trans (h2.trans (h3.symm.trans ?_))
-  rw [h4]
-  exact (canStep_eq_iff (coneRes D c e (V a)) (preimageHom (D.map e) (V a))
-    (preimageHom (c.π.app i) (V a)) (coneRes_comp_preimageHom D c e (V a)) (ψ a)
-    (limitRestrictHom D c φ (V a))).mpr (hψ a)
+    (fun a ↦ isAffineOpen_opensRange _)
+    (fun W hW ↦ exists_isStageDescent_of_isAffineOpen D c hc i F G φ hW)
+  obtain ⟨φk, hφk⟩ := exists_pullback_map_eq_canSplit D e F G V hV ψ hagree
+  exact ⟨k, e, φk, hom_ext_of_pullback_cover (fun a ↦ c.π.app i ⁻¹ᵁ V a)
+    (fun x ↦ hV (c.π.app i x)) fun a ↦
+      pullback_map_canStep_eq_of_isStageDescent D c e φ φk (V a) (ψ a) (hψ a) (hφk a)⟩
 
-/-- **[Stacks Project, Tag 01ZR] (2) for a quasi-compact quasi-separated stage, in the canonically
-pinned form.**  This is `exists_canStep_eq_of_isLimit` read through `canStep_eq_iff`. -/
+/-- A morphism of the pullbacks to the limit of two modules of finite presentation on a
+quasi-compact quasi-separated stage is the pullback of a morphism at some stage over it, through the
+canonical isomorphisms. -/
 theorem exists_map_of_pullback_canonical_of_isLimit (hc : IsLimit c) (i : I)
     [CompactSpace (D.obj i)] [QuasiSeparatedSpace (D.obj i)]
     (F G : (D.obj i).Modules) [F.IsFinitePresentation] [G.IsFinitePresentation]
@@ -481,10 +376,8 @@ open CategoryTheory.Functor CategoryTheory.Functor.FullImage
 variable {I : Type u} [Category.{v} I] [IsCofiltered I] (D : I ⥤ Scheme.{u})
   [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] (c : Cone D)
 
-/-- **[Stacks Project, Tag 01ZR] (2) with the index morphism universe unrestricted.**  This is
-`exists_map_of_pullback_canonical_of_isLimit` applied to
-`CategoryTheory.Functor.FullImage D`; the conclusion mentions only `D` and the cone, so it
-transports, which it would not if it mentioned the objects of a diagram of preimages. -/
+/-- `exists_map_of_pullback_canonical_of_isLimit` for an index category with morphisms in any
+universe. -/
 theorem exists_map_of_pullback_canonical_of_isLimit' (hc : IsLimit c) (i : I)
     [CompactSpace (D.obj i)] [QuasiSeparatedSpace (D.obj i)]
     (F G : (D.obj i).Modules) [F.IsFinitePresentation] [G.IsFinitePresentation]
@@ -502,9 +395,7 @@ theorem exists_map_of_pullback_canonical_of_isLimit' (hc : IsLimit c) (i : I)
   exact exists_canonical_congr (c.π.app j.as) (map_hom D gm) (c.π.app i)
     (c.w (hom D gm)) ((cone D c).w gm) F G φ hgm
 
-/-- **[Stacks Project, Tag 01ZR] (2), with the canonical identifications written out.**  This is
-the statement of the clause of the tag verbatim, obtained from
-`exists_map_of_pullback_canonical_of_isLimit'` by unfolding the canonical identification. -/
+/-- `exists_map_of_pullback_canonical_of_isLimit'` with the canonical isomorphisms written out. -/
 @[stacks 01ZR "descend_morphisms"]
 theorem exists_map_of_pullback_of_isLimit (hc : IsLimit c) (i : I)
     [CompactSpace (D.obj i)] [QuasiSeparatedSpace (D.obj i)]
@@ -524,12 +415,8 @@ theorem exists_map_of_pullback_of_isLimit (hc : IsLimit c) (i : I)
   rw [canHom, canHom, Category.assoc] at heq
   exact heq
 
-/-- **[Stacks Project, Tag 01ZR] (1) for a cofiltered limit of quasi-compact quasi-separated
-schemes with affine transition morphisms.**  A sheaf of modules of finite presentation on the
-limit is the pullback of one on a stage.  This is
-`DCAG.AlgebraicGeometry.ModuleLimits.exists_isFinitePresentation_pullback_iso_of_map` with its
-hypothesis `hmap` discharged by `exists_map_of_pullback_of_isLimit`, and it is the statement
-[Stacks Project, Tag 0ASY] calls. -/
+/-- A module of finite presentation on a cofiltered limit of quasi-compact quasi-separated schemes
+with affine transition morphisms is the pullback of one on a stage. -/
 @[stacks 01ZR "descend_modules"]
 theorem exists_isFinitePresentation_pullback_iso_of_qcqs (hc : IsLimit c)
     [∀ j : I, CompactSpace (D.obj j)] [∀ j : I, QuasiSeparatedSpace (D.obj j)]
@@ -537,12 +424,21 @@ theorem exists_isFinitePresentation_pullback_iso_of_qcqs (hc : IsLimit c)
     ∃ (i : I) (Fᵢ : (D.obj i).Modules),
       Fᵢ.IsFinitePresentation ∧
         Nonempty (F ≅ (Scheme.Modules.pullback (c.π.app i)).obj Fᵢ) := by
-  refine exists_isFinitePresentation_pullback_iso_of_map D c hc
-    (fun j F' G' hF hG φ => ?_) F
-  exact @exists_map_of_pullback_of_isLimit _ _ _ D _ c hc j _ _ F' G' hF hG φ
+  let i : I := IsCofiltered.nonempty.some
+  have : IsAffineHom (c.π.app i) := EventualLimit.isAffineHom_π_app D c hc i
+  have : CompactSpace c.pt := Scheme.compactSpace_of_isLimit' D c hc
+  obtain ⟨H, G, hH, hG, φ, ⟨eF⟩⟩ :=
+    exists_iso_cokernel_pullback (X := c.pt) (Y := D.obj i) (c.π.app i) F
+  obtain ⟨j, e, φj, hφj⟩ := exists_map_of_pullback_of_isLimit D c hc i H G φ
+  have := isFinitePresentation_pullback (D.map e) H
+  have := isFinitePresentation_pullback (D.map e) G
+  let E (K : (D.obj i).Modules) := (Scheme.Modules.pullbackComp (c.π.app j) (D.map e)).app K ≪≫
+    (Scheme.Modules.pullbackCongr (c.w e)).app K
+  let eC : cokernel ((Scheme.Modules.pullback (c.π.app j)).map φj) ≅ cokernel φ :=
+    cokernel.mapIso _ _ (E H) (E G) hφj
+  exact ⟨j, cokernel φj, isFinitePresentation_cokernel φj, ⟨eF ≪≫ eC.symm ≪≫
+    (PreservesCokernel.iso (Scheme.Modules.pullback (c.π.app j)) φj).symm⟩⟩
 
 end IndexHomUniverse
 
 end DCAG.AlgebraicGeometry.ModuleLimits
-
-end
