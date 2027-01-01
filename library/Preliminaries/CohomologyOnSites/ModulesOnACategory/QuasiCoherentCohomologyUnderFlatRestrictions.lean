@@ -41,8 +41,9 @@ quasi-coherent cohomology sheaves.
 
 * `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isIso_comparison_iff`: over an exact base change
   the comparison map is an isomorphism if and only if it is one on cohomology.
-* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_iff_hasQuasicoherentCohomology`:
-  [Stacks, Tag 0GZR].
+* `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_iff_hasQuasicoherentCohomology`: if the
+  restriction maps of `O` are flat, `QC(O)` consists of the objects with quasi-coherent cohomology
+  ([Stacks, Tag 0GZR]).
 
 ## References
 

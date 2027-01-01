@@ -114,7 +114,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ] [Pread
 `P` be a triangulated subcategory. The morphisms of `P` in `W` form a saturated multiplicative
 system compatible with the triangulation of `P`. If every object of `C` has a left resolution by
 `P`, then the inclusion of `P` induces an equivalence of the localizations. -/
-@[sga "4½ Etat_0 2.4.2" "(a)"]
+@[stacks 0GSL, sga "4½ Etat_0 2.4.2" "(a)"]
 theorem isSaturated_and_isCompatibleWithTriangulation_inverseImage_ι_and_isLocalizedEquivalence
     (hW : W.IsSaturated) [W.IsCompatibleWithTriangulation] :
     (W.inverseImage P.ι).IsSaturated ∧

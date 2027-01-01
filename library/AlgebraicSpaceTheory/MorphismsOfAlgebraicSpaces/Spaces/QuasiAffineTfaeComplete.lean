@@ -42,6 +42,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 representable and each of its base changes to a scheme is quasi-affine; `f` is quasi-affine; the
 base change of `f` to some surjective étale chart of `Y` is a quasi-affine morphism of schemes; `f`
 is quasi-affine over each member of some Zariski covering of `Y`. -/
+@[stacks 03WM]
 theorem isQuasiAffineHom_tfae_of_isAlgebraicSpace
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :

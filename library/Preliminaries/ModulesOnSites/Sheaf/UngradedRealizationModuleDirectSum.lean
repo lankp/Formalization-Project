@@ -144,14 +144,12 @@ noncomputable def GradedModule.coprodDirectSumHom :
 
 omit [HasSheafify J RingCat.{w}] [J.WEqualsLocallyBijective RingCat.{w}] [A.IsCommutative] in
 /-- The pieces in nonnegative degrees of a graded module have a coproduct. -/
-theorem GradedModule.hasCoproduct_natCast_piece : HasCoproduct fun n : ℕ ↦ M.piece (n : ℤ) :=
+instance GradedModule.hasCoproduct_natCast_piece : HasCoproduct fun n : ℕ ↦ M.piece (n : ℤ) :=
   have : HasColimitsOfShape (Discrete ℕ) (PresheafOfModules.{w} R.obj) :=
     PresheafOfModules.hasColimitsOfShape _ _
   have : HasColimitsOfShape (Discrete ℕ) (SheafOfModules.{w} R) :=
     SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _
   inferInstance
-
-attribute [local instance] GradedModule.hasCoproduct_natCast_piece
 
 /-- The module of a graded module in nonnegative degrees is the coproduct of its pieces. -/
 noncomputable def GradedModule.coprodIsoUngradedSheaf

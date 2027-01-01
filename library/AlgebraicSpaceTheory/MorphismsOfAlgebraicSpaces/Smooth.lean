@@ -42,13 +42,16 @@ after every field extension ([GL26b, §5]).
 * `DCAG.AlgebraicSpace.isSmoothHom_pullback_snd`: smoothness is stable under base change.
 * `DCAG.AlgebraicSpace.isRegularSpace_of_isSmoothHom`: a space smooth over a field is
   regular.
-* `DCAG.AlgebraicSpace.isSmoothHom_of_forall_representative`: **Lemma 5.1**
-  (`lem:smooth_if_all_representatives`).
-* `DCAG.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents`: **Lemma 5.2**
-  (`lem:smooth_if_some_representatives`).
-* `DCAG.AlgebraicSpace.isSmoothHom_tfae`: **Lemma 5.3** (`lem:smooth_characterize`).
-* `DCAG.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback`: **Lemma 5.4**
-  (`lem:regular_iff_for_all_field_extensions`).
+* `DCAG.AlgebraicSpace.isSmoothHom_of_forall_representative`: a flat morphism locally of finite
+  presentation is smooth if its base changes along all representatives of points are (Lemma 5.1).
+* `DCAG.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents`: if each point has one
+  representative along which the base change is smooth, it is smooth along all representatives
+  (Lemma 5.2).
+* `DCAG.AlgebraicSpace.isSmoothHom_tfae`: for a flat morphism locally of finite presentation,
+  smoothness can be tested at all, or at some, representatives of the points (Lemma 5.3).
+* `DCAG.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback`: a morphism to `Spec k`,
+  locally of finite presentation, is smooth if and only if it stays regular after every field
+  extension (Lemma 5.4).
 
 ## Implementation notes
 

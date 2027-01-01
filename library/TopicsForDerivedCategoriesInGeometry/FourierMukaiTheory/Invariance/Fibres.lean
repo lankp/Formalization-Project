@@ -19,9 +19,11 @@ dimension, and one is Cohen–Macaulay (and equidimensional) if and only if the 
 
 ## Main results
 
-* `DCAG.Invariance.dimension_fibre_eq` and
-  `DCAG.Invariance.isCohenMacaulay_fibre_iff`: [Lan26k, Corollary 1.4 (1), (2)].
-* `DCAG.Invariance.hasRelativeDimensionLE_iff`: [Lan26k, Corollary 1.4 (3)].
+* `DCAG.Invariance.dimension_fibre_eq` and `DCAG.Invariance.isCohenMacaulay_fibre_iff`: the fibres
+  of Fourier–Mukai partners have the same dimension, and are Cohen–Macaulay at the same time
+  ([Lan26k, Corollary 1.4 (1), (2)]).
+* `DCAG.Invariance.hasRelativeDimensionLE_iff`: Fourier–Mukai partners have relative dimension at
+  most `d` at the same time ([Lan26k, Corollary 1.4 (3)]).
 
 ## References
 

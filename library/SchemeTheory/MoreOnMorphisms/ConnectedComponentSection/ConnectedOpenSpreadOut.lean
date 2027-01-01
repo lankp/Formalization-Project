@@ -27,7 +27,9 @@ neighbourhood of `s` near this point (Tag 02LK).  With this multisection,
 
 ## Main results
 
-* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_open_geometricallyConnected` (Tag 055W)
+* `AlgebraicGeometry.exists_elementaryEtaleNeighborhood_open_geometricallyConnected`: a
+  geometrically connected open of a fibre is, after an elementary étale base change, the trace of a
+  quasi-compact open with geometrically connected fibres ([Stacks, Tag 055W]).
 
 ## References
 

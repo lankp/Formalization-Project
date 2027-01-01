@@ -202,6 +202,7 @@ theorem isSheaf_globalSections :
 
 /-- The structure presheaf on the small étale site of a presheaf `F` is a sheaf of commutative
 rings. -/
+@[stacks 03G6]
 theorem structurePresheaf_isSheaf' :
     Presheaf.IsSheaf (SmallEtale.topology B S hS F) (structurePresheaf B S hS F) :=
   DCAG.Sites.isSheaf_commRingCat_of_isSheaf_forget _ _ (isSheaf_globalSections B S hS F)

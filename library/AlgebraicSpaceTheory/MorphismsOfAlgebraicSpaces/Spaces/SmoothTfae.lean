@@ -15,7 +15,8 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartC
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isSmooth_tfae`: **Stacks 03ZF**.
+* `AlgebraicGeometry.Space.isSmooth_tfae`: the equivalent conditions for a morphism to be smooth, by
+  base changes to schemes and by étale charts ([Stacks, Tag 03ZF]).
 
 ## References
 

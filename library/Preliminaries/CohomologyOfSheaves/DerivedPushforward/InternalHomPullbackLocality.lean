@@ -398,6 +398,7 @@ variable (X : AlgebraicGeometry.RingedSpace.{u, u}) (U : TopologicalSpace.Opens 
 
 /-- The derived extension by zero is left adjoint to the derived pullback along the inclusion of an
 open subspace. -/
+@[stacks 08BT]
 def jShriekDerivedPullbackAdjunction :
     (jShriek U (structureSheafRing X)).mapDerivedCategory ⊣
       (derivedPullback (X.ofRestrict U.isOpenEmbedding) :

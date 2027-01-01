@@ -19,7 +19,8 @@ import Mathlib.CategoryTheory.Sites.EpiMono
 
 ## Main results
 
-* `epi_secF_map_g`: [Stacks, Tag 01EU].
+* `epi_secF_map_g`: if the first Čech cohomology of the kernel vanishes for fine enough covers, a
+  surjection of sheaves is surjective on sections ([Stacks, Tag 01EU]).
 
 ## References
 

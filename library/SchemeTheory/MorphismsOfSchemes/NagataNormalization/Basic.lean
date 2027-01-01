@@ -155,6 +155,7 @@ namespace Scheme
 
 /-- The normalization of a Nagata scheme whose quasi-compact opens have finitely many irreducible
 components is finite. -/
+@[stacks 035S]
 theorem isFinite_normalization {X : Scheme.{u}} (hNagata : IsNagataScheme X)
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
     IsFinite (X.normalization hX) := by

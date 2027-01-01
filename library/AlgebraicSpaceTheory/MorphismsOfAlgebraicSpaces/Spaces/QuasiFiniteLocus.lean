@@ -30,7 +30,8 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Locus
 * `AlgebraicGeometry.Space.isOpen_setOf_isQuasiFiniteAt`,
   `AlgebraicGeometry.Space.setOf_isQuasiFiniteAt_eq_preimage_of_isPullback`: **Stacks 0ABM**, the
   quasi-finite locus is open and commutes with base change.
-* `AlgebraicGeometry.Space.finite_setOf_mapsTo_and_isQuasiFiniteAt`: **Stacks 0ABN**.
+* `AlgebraicGeometry.Space.finite_setOf_mapsTo_and_isQuasiFiniteAt`: a morphism of finite type is
+  quasi-finite at only finitely many points over a given point ([Stacks, Tag 0ABN]).
 
 ## References
 

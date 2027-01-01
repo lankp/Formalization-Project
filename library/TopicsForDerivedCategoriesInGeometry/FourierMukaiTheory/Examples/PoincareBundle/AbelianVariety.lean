@@ -5,22 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierBaseChange
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FibreEulerCharacteristicLocallyConstant
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Ext
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
-public import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
-public import SchemeTheory.AlgebraicCurves.PlaneCubic.Elliptic
-public import SchemeTheory.AlgebraicCurves.PlaneCubic.Genus
-public import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
-public import SchemeTheory.AlgebraicCurves.PlaneCurveSmooth
-public import SchemeTheory.ConstructionsOfSchemes.PicardScheme.CurvePicard.JacobianDimension
-public import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
-public import SchemeTheory.MorphismsOfSchemes.SectionRatioNoAmple.Pullback
+public import SchemeTheory.GroupoidSchemes.OverField.AbelianVariety
+import SchemeTheory.AlgebraicCurves.PlaneCubic.Elliptic
+import SchemeTheory.ConstructionsOfSchemes.PicardScheme.CurvePicard.JacobianDimension
 
 /-!
 # Abelian varieties of dimension one exist

@@ -28,7 +28,9 @@ points of the same depth as `x`, and every closed point of `Y₂` is reached in 
 * `DCAG.Invariance.localRingDepth_eq_of_isEquivalenceOn`,
   `DCAG.Invariance.exists_isClosedPt_mem_supp_transformOver`,
   `DCAG.Invariance.exists_isClosedPt_forall_mem_supp_transformOver`,
-  `DCAG.Invariance.setOf_localRingDepth_eq_of_isEquivalenceOn`: [Lan26k, Theorem 5.2].
+  `DCAG.Invariance.setOf_localRingDepth_eq_of_isEquivalenceOn`: the closed points in the support of
+  the transform of a perfect complex with support `{x}` have the depth of `x`; there are such
+  points, every closed point occurs, and the sets of depths agree ([Lan26k, Theorem 5.2]).
 
 ## References
 

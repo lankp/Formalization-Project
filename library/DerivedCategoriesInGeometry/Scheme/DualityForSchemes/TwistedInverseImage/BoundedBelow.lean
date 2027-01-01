@@ -48,6 +48,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [CompactSpace X] [QuasiSeparatedSpace 
 /-- **The twisted inverse image shifts lower bounds by a bounded amount.** For a morphism
 `f : X ⟶ Y` of quasi-compact and quasi-separated schemes there is an integer `N` such that `f^×`
 maps objects of `D_QCoh(𝒪_Y)` in degrees `≥ c` to objects in degrees `≥ c - N`. -/
+@[stacks 0A9I]
 theorem exists_isGE_twistedInverseImage_obj :
     ∃ N : ℤ, ∀ (K : quasiCoherentDerivedCategory Y) (c : ℤ), K.obj.IsGE c →
       ((twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).obj

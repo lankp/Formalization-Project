@@ -98,6 +98,7 @@ noncomputable def jShriek : SheafOfModules.{u} (resRing U O) ⥤ SheafOfModules.
   SheafOfModules.pullback (𝟙 (resRing U O))
 
 /-- The adjunction $j_! \dashv j^*$. -/
+@[stacks 00A7 "(2)"]
 noncomputable def jShriekAdjunction : jShriek U O ⊣ jStar U O :=
   SheafOfModules.pullbackPushforwardAdjunction (𝟙 (resRing U O))
 

@@ -19,7 +19,8 @@ base change of a representable morphism `f : G ⟶ F` of presheaves on the big f
 
 ## Main results
 
-* `AlgebraicGeometry.presheaf_inverseImage_iff_atlas_snd`: Stacks 02WZ.
+* `AlgebraicGeometry.presheaf_inverseImage_iff_atlas_snd`: a property that is fppf local on the
+  target can be tested on one étale chart of the target ([Stacks, Tag 02WZ]).
 * `AlgebraicGeometry.Space.presheaf_of_etale_cover`: the same if each represented base change has
   `P` after a further surjective étale base change.
 * `AlgebraicGeometry.Space.property_of_isPullback_of_isPullback`: two objects that represent the

@@ -23,10 +23,13 @@ a module are obtained by placing it in degree zero.
 
 ## Main definitions
 
-* `PseudoCoherence.IsRelativelyPseudoCoherentFrom` (Stacks 065I (1));
-* `PseudoCoherence.IsRelativelyPseudoCoherent` (Stacks 065I (2));
-* `PseudoCoherence.IsModuleRelativelyPseudoCoherentFrom` (Stacks 065I (3));
-* `PseudoCoherence.IsModuleRelativelyPseudoCoherent` (Stacks 065I (4)).
+* `PseudoCoherence.IsRelativelyPseudoCoherentFrom`: objects of `D(A)` that are `m`-pseudo-coherent
+  over every polynomial ring over `R` that presents `A` ([Stacks, Tag 065I], (1));
+* `PseudoCoherence.IsRelativelyPseudoCoherent`: the same for all `m` ([Stacks, Tag 065I], (2));
+* `PseudoCoherence.IsModuleRelativelyPseudoCoherentFrom`: the first notion for a module in degree
+  zero ([Stacks, Tag 065I], (3));
+* `PseudoCoherence.IsModuleRelativelyPseudoCoherent`: the second notion for a module in degree zero
+  ([Stacks, Tag 065I], (4)).
 
 ## References
 

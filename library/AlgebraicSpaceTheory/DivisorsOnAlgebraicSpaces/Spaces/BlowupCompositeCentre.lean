@@ -166,6 +166,7 @@ abbrev HasSecondCentre (Z : ClosedSubspaces B S hS X.1) (b : X' ⟶ X) : Prop :=
 centres of finite presentation, and let second centres exist for `b`.  Then there is a closed
 subspace `Y ⊆ X` of finite presentation with `|Y| = |Z| ∪ |b|(|Z'|)` such that `c ≫ b` is the blowup
 of `X` in `Y` (Stacks 0860). -/
+@[stacks 0860 "if second centres exist"]
 theorem exists_isCompositeCentre_isBlowupAlong
     {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     (hZfp : IsFinitePresentation B S hS Z.1.ι)

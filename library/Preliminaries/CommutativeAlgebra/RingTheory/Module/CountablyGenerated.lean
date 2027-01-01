@@ -94,6 +94,7 @@ theorem mem_iSup_of_support_subset {ι A N : Type*} [DecidableEq ι] [Semiring A
 
 /-- Every countably generated `S`-submodule `Q` of `M ⊗_R S` is contained in the image
 `P.baseChange S` of some countably generated `R`-submodule `P ⊆ M`. -/
+@[stacks 05A7]
 theorem exists_countablyGenerated_of_le_baseChange
     (Q : Submodule S (TensorProduct R S M)) (hQ : Q.IsCountablyGenerated) :
     ∃ P : Submodule R M, P.IsCountablyGenerated ∧ Q ≤ P.baseChange S := by

@@ -25,7 +25,8 @@ object `E` of `D_{QCoh,T}(𝒪_X)` is zero if and only if `Hom(P[n], E) = 0` for
 
 * `AlgebraicGeometry.Space.exists_isSupportedPerfectGenerator`: the generator, in the form of
   `AlgebraicGeometry.Space.IsSupportedPerfectGenerator`.
-* `AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`: **Stacks 0AEC**.
+* `AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`: `D_{QCoh,T}(𝒪_X)` is generated
+  by one perfect object ([Stacks, Tag 0AEC]).
 
 ## References
 

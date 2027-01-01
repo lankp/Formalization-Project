@@ -64,6 +64,7 @@ noncomputable local instance presheafOfModulesMonoidal' :
     MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
   PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
 
+/-- The symmetry of the tensor product, for the presheaves underlying sheaves of modules. -/
 @[instance_reducible]
 noncomputable local instance presheafOfModulesSymmetric' :
     SymmetricCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=

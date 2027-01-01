@@ -5,17 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiAffineFromQuasiAffine
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Support
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Residual
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactQuasiSeparatedOverAffine
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Categories
 
 /-!
 # Points of algebraic spaces: the spectrum of a field

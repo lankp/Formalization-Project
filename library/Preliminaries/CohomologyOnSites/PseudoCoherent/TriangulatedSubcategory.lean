@@ -26,7 +26,8 @@ that is stable under direct summands.
 
 * `AlgebraicGeometry.RingedSite.isPseudoCoherent_of_distinguished`: Tag 08FV without a degree.
 * `AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_left_of_biprod`,
-  `AlgebraicGeometry.RingedSite.isPseudoCoherent_left_of_biprod`: Tag 08FW.
+  `AlgebraicGeometry.RingedSite.isPseudoCoherent_left_of_biprod`: a direct summand of an
+  `m`-pseudo-coherent (pseudo-coherent) object is so ([Stacks, Tag 08FW]).
 
 ## References
 

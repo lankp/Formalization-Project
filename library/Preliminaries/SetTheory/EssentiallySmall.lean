@@ -51,6 +51,7 @@ theorem CommRingCat.essentiallySmall_cardinalMk_lt (κ : Cardinal.{u}) :
 namespace AlgebraicGeometry
 
 /-- The schemes of size below an infinite cardinal form an essentially small class. -/
+@[stacks 000I "for size below a cardinal"]
 theorem essentiallySmall_schemeSizeBelow (κ : Cardinal.{u}) (hκ : Cardinal.aleph0 ≤ κ) :
     ObjectProperty.EssentiallySmall.{u} (schemeSizeBelow κ) := by
   let P : ObjectProperty CommRingCat.{u} := fun R ↦ Cardinal.mk R < κ

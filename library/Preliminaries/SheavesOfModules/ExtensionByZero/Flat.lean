@@ -33,8 +33,10 @@ public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
 * `AlgebraicGeometry.SheafOfModules.flat_stalk_of_linearEquiv_ringCatStalk`: a module stalk that is
   free of rank one over the stalk of the underlying sheaf of rings is flat over the stalk of the
   sheaf of commutative rings.
-* `AlgebraicGeometry.SheafOfModules.isFlat_jShriek_unit`: Stacks 05NH.
-* `DCAG.SheafOfModules.exists_epi_from_flat`: Stacks 05NI, part (2).
+* `AlgebraicGeometry.SheafOfModules.isFlat_jShriek_unit`: the extension by zero `j_! 𝒪_U` is flat
+  ([Stacks, Tag 05NH]).
+* `DCAG.SheafOfModules.exists_epi_from_flat`: every module is a quotient of a flat one ([Stacks, Tag
+  05NI], part (2)).
 
 ## References
 

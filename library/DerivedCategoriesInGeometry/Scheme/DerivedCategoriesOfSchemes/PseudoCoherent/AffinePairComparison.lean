@@ -133,6 +133,7 @@ private theorem isoOfLE_hom_comp_comp_eq {X Y Z : Scheme.{u}} {U V : X.Opens} (h
 `A`. If for some closed immersion of `A` into an affine space over `T` the direct image of `F` is
 `m`-pseudo-coherent (`IsPseudoCoherentFromAfterSomeImmersion`), then the same holds for `W ⟶ T` and
 `F|_W`. -/
+@[stacks 09VD "for V = S"]
 public theorem isPseudoCoherentFromAfterSomeImmersion_restrict {T A : Scheme.{u}} [IsAffine T]
     [IsAffine A] (g : A ⟶ T) [LocallyOfFiniteType g] (W : A.affineOpens)
     (F : DerivedCategory A.Modules) (m : ℤ)

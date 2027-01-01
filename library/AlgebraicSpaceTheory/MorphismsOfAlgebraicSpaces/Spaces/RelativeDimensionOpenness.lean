@@ -16,7 +16,9 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpen_setOf_hasRelativeDimensionAt_le`: **Stacks 04NT**.
+* `AlgebraicGeometry.Space.isOpen_setOf_hasRelativeDimensionAt_le`: the points at which the relative
+  dimension of a morphism locally of finite type is at most `n` form an open set ([Stacks,
+  Tag 04NT]).
 
 ## References
 

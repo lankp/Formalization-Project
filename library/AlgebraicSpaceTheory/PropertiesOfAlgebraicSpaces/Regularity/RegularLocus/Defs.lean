@@ -21,8 +21,9 @@ in `library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Regularity/RegularL
 ## Main definitions
 
 * `DCAG.AlgebraicSpace.regularLocus`: the points at which an algebraic space is regular.
-* `DCAG.AlgebraicSpace.IsJ0`, `DCAG.AlgebraicSpace.IsJ1`,
-  `DCAG.AlgebraicSpace.IsJ2`: **Definition 3.4** (`def:J_conditions`).
+* `DCAG.AlgebraicSpace.IsJ0`, `DCAG.AlgebraicSpace.IsJ1`, `DCAG.AlgebraicSpace.IsJ2`: the regular
+  locus contains a nonempty open subset; it is open; it is open for every scheme locally of finite
+  presentation over `X` (Definition 3.4).
 
 ## References
 

@@ -5,18 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.BetaBaseChangeMap
-public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperShriekBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityBaseChangeMap
+public import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperTimes
+import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.BetaBaseChangeMap
+import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperShriekBaseChange
+import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # Base change of the right adjoint of the pushforward: the square of identities

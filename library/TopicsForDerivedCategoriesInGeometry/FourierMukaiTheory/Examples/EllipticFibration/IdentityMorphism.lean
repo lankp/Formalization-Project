@@ -6,10 +6,11 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
-public import Preliminaries.Topology.Specialization.Lifting
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyPerfect.IdentityMorphism
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyPerfect.IdentityMorphism
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # Non-vacuity for

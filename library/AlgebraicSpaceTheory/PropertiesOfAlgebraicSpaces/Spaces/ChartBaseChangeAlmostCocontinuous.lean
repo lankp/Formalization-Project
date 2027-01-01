@@ -242,6 +242,7 @@ private theorem exists_isEmpty_or_mem_of_mem_topology (f : Z ⟶ X)
 /-- Let `f : Z ⟶ X` be a representable morphism of algebraic spaces. If for every étale chart `U` of
 `X` the projection `U ×_X Z ⟶ U` is closed and has property (C), then the functor `U ↦ U ×_X Z` of
 small étale sites is almost cocontinuous. -/
+@[stacks 04DV "for algebraic spaces"]
 theorem smallBaseChange_isAlmostCocontinuous (f : Z ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hC : ∀ U : SmallEtale B S hS X.1, DCAG.EtaleCohomology.HasPropertyC

@@ -202,6 +202,7 @@ private lemma exists_rep_bound (IsCov : Covering C → Prop) :
 /-- Let `IsCov` be a site and `Cov₀` a small set of its coverings. Then there is a cardinal `κ` such
 that the coverings with at most `κ` members contain `Cov₀`, form a site, and represent every
 covering up to combinatorial equivalence. The limit ordinal `α` is arbitrary. -/
+@[stacks 000X "with a class of coverings in place of a set"]
 theorem exists_covBounded_isSite
     {C : Type u} [Category.{v} C]
     (IsCov : Covering.{u, v, max u v} C → Prop)

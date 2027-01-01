@@ -24,7 +24,9 @@ Tor-dimension, `u^*g^×z` vanishes if and only if `u^*g^*z` does.
 ## Main results
 
 * `isZero_pullQc_upperTimes_iff_isZero_pullQc_pullQc`: the statement for `f`, over `Y`.
-* `isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle`: [Nee23, Lemma 6.5 (iii)].
+* `isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle`: for `g` a closed immersion followed by
+  a projective bundle, the pullbacks of `g^×z` and of `Lg^*z` vanish together ([Nee23, Lemma 6.5
+  (iii)]).
 
 ## References
 

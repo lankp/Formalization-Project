@@ -5,21 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CanonicalDivisor.Basic
-public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Basic
-public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Basic
-public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.DimensionOne
-public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Basic
-public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Existence
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.DualizingComplex
-public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
-public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveIdentity
-public import SchemeTheory.Divisors.RatCartier.LocalEquation
-public import SchemeTheory.Divisors.StrictNormalCrossings.Basic
-public import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension
-public import SchemeTheory.MorphismsOfSchemes.Birational.Basic
+public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.Defs
 public import SchemeTheory.MorphismsOfSchemes.Birational.LogResolution.Defs
-public import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Existence
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Basic
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Pairs.DimensionOne
+import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Basic
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverField.DualizingComplex
+import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveIdentity
+import SchemeTheory.Divisors.StrictNormalCrossings.Basic
+import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension
 
 /-!
 # Examples of klt pairs and of log resolutions

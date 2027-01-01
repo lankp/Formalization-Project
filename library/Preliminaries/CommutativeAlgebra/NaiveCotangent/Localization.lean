@@ -359,6 +359,7 @@ namespace Algebra.Generators
 /-- Let `α : P = A[x_i, i ∈ ι] → B` be a presentation of an `A`-algebra, `g ∈ B`, and let
 `β : P[x] → B_g`, `x ↦ 1/g`, be the induced presentation of the localization. Then
 `NL(β) ≅ NL(α) ⊗_B B_g ⊕ NL(B[x] → B_g)`, compatibly with the canonical maps. -/
+@[stacks 08JZ "the decomposition"]
 theorem exists_cotangentComplex_comp_localizationAway_eq_prodMap
     (g : S) [IsLocalization.Away g T] (P : Generators R S ι) :
     ∃ (e : ((localizationAway T g).comp P).toExtension.Cotangent ≃ₗ[T]

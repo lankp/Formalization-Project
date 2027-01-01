@@ -90,6 +90,7 @@ private noncomputable def _root_.CategoryTheory.Retract.prod {A A' B B' : C}
   retract := by rw [Limits.prod.map_map, r.retract, r'.retract, Limits.prod.map_id_id]
 
 /-- If `Q` is closed under direct sums, then so is `smd(Q)` ([Stacks, Tag 0FX3]). -/
+@[stacks 0FX3 "direct summands"]
 lemma isClosedUnderBinaryProducts_retractClosure (Q : ObjectProperty C)
     [Q.IsClosedUnderBinaryProducts] : Q.retractClosure.IsClosedUnderBinaryProducts := by
   refine isClosedUnderBinaryProducts_of_prop_prod _ ?_
@@ -97,6 +98,7 @@ lemma isClosedUnderBinaryProducts_retractClosure (Q : ObjectProperty C)
   exact ⟨X' ⨯ Y', Q.prop_prod _ _ hX' hY', ⟨rX.prod rY⟩⟩
 
 /-- If `P` and `Q` are closed under direct sums, then so is `P ⋆ Q` ([Stacks, Tag 0FX3]). -/
+@[stacks 0FX3 "extensions"]
 lemma isClosedUnderBinaryProducts_extensionProduct (P Q : ObjectProperty C)
     [P.IsClosedUnderBinaryProducts] [Q.IsClosedUnderBinaryProducts] :
     (extensionProduct P Q).IsClosedUnderBinaryProducts := by

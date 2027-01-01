@@ -180,7 +180,7 @@ theorem seqDual_eq_sum_smul_proj (f : Fin r → R) :
 
 /-- The Koszul complex `K_•(f₁, …, f_r)` of a sequence of elements of `R`: the Koszul
 complex of the functional `Koszul.seqDual f` on `Rʳ`. -/
-@[stacks 0623, ega "III 1.1.1"]
+@[stacks 0621 "the complex of a sequence", stacks 0623, ega "III 1.1.1"]
 noncomputable def seqComplex (f : Fin r → R) : ChainComplex (ModuleCat.{u} R) ℕ :=
   complex (seqDual f)
 

@@ -35,8 +35,9 @@ to `f`, that is, the cohomology of `E ⊗^L Lf^*M` vanishes outside `[a, b]` for
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.forall_isZero_homology_tensorPullbackSingle_iff_quasicoherent`:
-  [GW23, Lemma 22.51].
+* `AlgebraicGeometry.Scheme.Hom.forall_isZero_homology_tensorPullbackSingle_iff_quasicoherent`: the
+  bound on the cohomology of `E ⊗^L Lf^*M` can be tested on quasi-coherent `M` ([GW23, Lemma
+  22.51]).
 * `AlgebraicGeometry.isZero_homology_tensorPullbackSingle_tilde_iff`: for a morphism of affine
   schemes, the cohomology of `E ⊗^L Lf^*M` in terms of modules.
 

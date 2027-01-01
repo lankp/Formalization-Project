@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import TriangulatedCategories.TwoCategory.Translation
-public import TriangulatedCategories.TwoCategory.Triangulated
+import Mathlib.Algebra.Homology.HomotopyCategory.Triangulated
 
 /-!
 # The 2-categories of categories with translation and of triangulated categories

@@ -109,7 +109,7 @@ Source statement: "Hence, if $C$ is nowhere dense, then $b$ is projective and bi
 
 It is projective by AxiomMath's `AlgebraicGeometry.isProjective_blowUpToBase`
 ([Stacks, Tag 02NS]), which needs that the ideal is of finite type; this holds as `X` is
-Noetherian.  By Remark 8.3 (`DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff`), a proper
+Noetherian.  By `DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff`, a proper
 morphism of Noetherian schemes is birational in this sense if and only if it is so in the sense of
 Definition 8.2; the dense open subset is that of `dense_and_dense_and_isIso_blowUpToBase`. -/
 @[paper Lan26m "remind:blow-up" "(birational)"]

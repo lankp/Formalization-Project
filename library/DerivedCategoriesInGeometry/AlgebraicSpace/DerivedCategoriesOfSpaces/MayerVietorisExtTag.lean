@@ -138,6 +138,7 @@ sequence
 
 exact at each of its three kinds of spot and in every integer degree, the homomorphism groups of
 the restrictions being taken in the derived categories of `U`, of `V` and of `P`. -/
+@[stacks 08H9]
 theorem exists_mayerVietoris_derivedHom_longExactSequence_of_eds_lowerShriek
     (E F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
     ∃ (restriction : ∀ n : ℤ, (E ⟶ F⟦n⟧) →+

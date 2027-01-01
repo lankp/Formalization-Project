@@ -70,13 +70,19 @@ structure CompleteDevissage (R : Type u) (S : Type v) (N : Type w) [CommRing R]
   A : Fin (stepCount + 1) → Type u
   /-- The lower `R`-algebras in the dévissage. -/
   B : Fin (stepCount + 1) → Type u
+  /-- The ring structure of each `A i`. -/
   [commRingA : ∀ i, CommRing (A i)]
+  /-- The ring structure of each `B i`. -/
   [commRingB : ∀ i, CommRing (B i)]
+  /-- The `R`-algebra structure of each `A i`. -/
   [algebraRA : ∀ i, Algebra R (A i)]
+  /-- The `R`-algebra structure of each `B i`. -/
   [algebraRB : ∀ i, Algebra R (B i)]
   /-- The modules on the upper algebras. -/
   M : (i : Fin (stepCount + 1)) → Type w
+  /-- The addition of each `M i`. -/
   [addCommGroupM : ∀ i, AddCommGroup (M i)]
+  /-- The action of `A i` on `M i`, for each `i`. -/
   [moduleAM : ∀ i, Module (A i) (M i)]
   /-- The map from `S` to the first upper algebra. -/
   toA₀ : S →ₐ[R] A 0

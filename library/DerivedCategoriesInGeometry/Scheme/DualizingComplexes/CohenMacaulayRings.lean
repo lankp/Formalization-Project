@@ -30,8 +30,10 @@ degree `-dim A`.
 
 ## Main results
 
-* `Dualizing.depth_eq_least_nonzero_homology`: [Stacks, Tag 0AWR].
-* `Dualizing.isCohenMacaulay_tfae_dualizingComplex`: [Stacks, Tag 0AWS].
+* `Dualizing.depth_eq_least_nonzero_homology`: the depth of `A` is the least `δ` with
+  `H^{-δ}(ω_A) ≠ 0` ([Stacks, Tag 0AWR]).
+* `Dualizing.isCohenMacaulay_tfae_dualizingComplex`: `A` is Cohen–Macaulay if and only if its
+  dualizing complex has cohomology in one degree ([Stacks, Tag 0AWS]).
 
 ## References
 

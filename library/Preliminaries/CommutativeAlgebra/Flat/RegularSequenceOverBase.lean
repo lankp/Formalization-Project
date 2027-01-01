@@ -132,7 +132,7 @@ private lemma flat_quotient_ofList_take_cons_smul_top {R S M : Type*} [CommRing 
 `M` be an `S`-module of finite presentation, flat over `R`. If `f₁, …, f_c ∈ S` is regular on
 `M/𝔪M`, then it is regular on `M` and each `M/(f₁, …, f_i)M` is flat over `R`. See also
 [EGA, 0 15.1.16], [EGA, 0 15.1.17], [EGA, IV 11.3.8]. -/
-@[stacks 0G0N "flat quotient"]
+@[stacks 0470 "more general, for modules", stacks 0G0N "flat quotient"]
 theorem Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_maximalIdeal
     {R S M : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]

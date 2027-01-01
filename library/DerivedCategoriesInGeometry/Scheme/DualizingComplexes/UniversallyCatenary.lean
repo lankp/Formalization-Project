@@ -18,7 +18,8 @@ A Noetherian ring with a dualizing complex is universally catenary.
 
 ## Main results
 
-* `Dualizing.isUniversallyCatenary_of_isDualizingComplex`: [Stacks, Tag 0A80].
+* `Dualizing.isUniversallyCatenary_of_isDualizingComplex`: a Noetherian ring with a dualizing
+  complex is universally catenary ([Stacks, Tag 0A80]).
 
 ## References
 

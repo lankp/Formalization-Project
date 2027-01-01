@@ -5,21 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
-public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
-public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Recollement
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CompactHomVanishing
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SpaceDerivedCategory
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
+import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.NonVacuity
 
 /-!
 # Recollements of derived categories with support: affine spaces

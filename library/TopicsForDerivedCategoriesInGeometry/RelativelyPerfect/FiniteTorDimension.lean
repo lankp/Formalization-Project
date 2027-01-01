@@ -24,7 +24,8 @@ The definition is in `library/TopicsForDerivedCategoriesInGeometry/RelativelyPer
 
 ## Main results
 
-* `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_tfae`: Remark 4.2 (4).
+* `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_tfae`: `f` has finite tor-dimension if and
+  only if `𝒪_Y` is `f`-perfect, if and only if all perfect complexes are (Remark 4.2 (4)).
 * `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_id`: the identity has finite
   tor-dimension.
 

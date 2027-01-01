@@ -16,8 +16,9 @@ one is Cohen–Macaulay (and equidimensional) if and only if the other is.
 
 ## Main results
 
-* `DCAG.Invariance.dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff`:
-  [Lan26k, Theorem 1.2].
+* `DCAG.Invariance.dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff`: Fourier–Mukai
+  partners that are proper over a field have the same dimension, matching connected components, and
+  are Cohen–Macaulay at the same time ([Lan26k, Theorem 1.2]).
 
 ## References
 

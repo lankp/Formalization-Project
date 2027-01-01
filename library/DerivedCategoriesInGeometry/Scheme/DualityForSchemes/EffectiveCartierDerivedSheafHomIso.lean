@@ -214,6 +214,7 @@ theorem structureDualIso_comp :
 
 /-- `R𝓗om(i_* 𝒪_D, 𝒪_X) ≅ (i_* 𝒩)[-1]` for the normal sheaf `𝒩` of an effective Cartier divisor `D`,
 as objects of `D(𝒪_X)`. -/
+@[stacks 0B4B "after direct image to `X`"]
 def idealDerivedSheafHomIso :
     (derivedDual D).obj (op ((DerivedCategory.singleFunctor X.Modules 0).obj
         (idealShortComplex D).X₃)) ≅

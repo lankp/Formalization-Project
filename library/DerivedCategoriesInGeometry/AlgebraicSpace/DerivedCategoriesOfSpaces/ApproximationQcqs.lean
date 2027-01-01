@@ -19,7 +19,8 @@ algebraic space over `S`.  Then approximation by perfect complexes holds on `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs`: **Stacks 08HP**.
+* `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs`: approximation by perfect
+  complexes holds on every quasi-compact quasi-separated algebraic space ([Stacks, Tag 08HP]).
 
 ## References
 

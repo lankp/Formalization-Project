@@ -193,6 +193,7 @@ theorem Scheme.isClosedUnderIsomorphisms_derivedCategoryB_affineOpens :
       ((DerivedCategory.homologyFunctor _ n).mapIso e) (hK n)⟩
 
 /-- Restriction to the affine opens is an equivalence `D_QCoh(𝒪_X) ≌ D_QCoh(X_{affine, Zar}, 𝒪)`. -/
+@[stacks 0GZZ "(1) and (3)"]
 def Scheme.quasicoherentDerivedAffineOpensEquivalence :
     (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite X.ringCatSheaf)).FullSubcategory ≌

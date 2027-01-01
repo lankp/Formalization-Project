@@ -22,8 +22,9 @@ $Y_1$ is Cohen–Macaulay, respectively Cohen–Macaulay and equidimensional, if
 * `DCAG.Invariance.isCohenMacaulay_iff_forall_connectedComponent`: a proper algebraic space
   is Cohen–Macaulay if and only if its connected components are.
 * `DCAG.Invariance.isCohenMacaulay_iff_of_isEquivalenceOn` and
-  `DCAG.Invariance.isCohenMacaulay_and_isEquidimensional_iff_of_isEquivalenceOn`:
-  [Lan26k, Proposition 6.15].
+  `DCAG.Invariance.isCohenMacaulay_and_isEquidimensional_iff_of_isEquivalenceOn`: being
+  Cohen–Macaulay, and being Cohen–Macaulay and equidimensional, are invariant under Fourier–Mukai
+  partnership ([Lan26k, Proposition 6.15]).
 
 ## References
 

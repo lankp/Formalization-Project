@@ -25,7 +25,8 @@ complex `ω` is the least `δ ≥ 0` with `Ext^{-δ}(M, ω) ≠ 0`.
 
 ## Main results
 
-* `Dualizing.depth_eq_least_nonzero_negative_ext`: [Stacks, Tag 0A7U (3)].
+* `Dualizing.depth_eq_least_nonzero_negative_ext`: the depth of `M` is the least `δ` with
+  `Ext^{-δ}(M, ω) ≠ 0` ([Stacks, Tag 0A7U (3)]).
 
 ## References
 

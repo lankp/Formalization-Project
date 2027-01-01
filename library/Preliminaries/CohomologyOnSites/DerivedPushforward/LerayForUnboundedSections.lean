@@ -135,6 +135,7 @@ theorem pushforwardTopos_comp_sectionsOverObject :
 
 /-- If the complexes `f_* I`, for `I` K-injective, compute `RΓ(V, -)`, then
 `RΓ(V, -) ∘ Rf_* ≅ RΓ(u(V), -)` ([Stacks, Tag 0D6H]). -/
+@[stacks 0D6H "if the direct images of K-injective complexes compute the derived sections over V"]
 noncomputable def derivedSectionsOverObjectPushforwardIso
     (hf :
       letI : @Functor.Additive (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -177,7 +178,7 @@ local instance additive_pullbackTopos
 
 /-- The direct image along a flat morphism of ringed sites, that is, one whose inverse image of
 modules is left exact, preserves K-injective complexes. Source: [Stacks Project, Tag 093Y]. -/
-@[sga "4 V 4.9" "more general"]
+@[stacks 093Y "for a morphism of ringed sites", sga "4 V 4.9" "more general"]
 theorem isKInjective_pushforwardTopos_of_flat
     [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [PreservesFiniteLimits f.toRingedToposSiteHom.pullbackTopos]

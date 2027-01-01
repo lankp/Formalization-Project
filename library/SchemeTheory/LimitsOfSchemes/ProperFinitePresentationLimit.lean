@@ -20,7 +20,9 @@ morphism and every projection `X ⟶ X_i` a closed immersion.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isLimit_isProper_finitePresentation_isClosedImmersion`: **Stacks 09ZR**.
+* `AlgebraicGeometry.exists_isLimit_isProper_finitePresentation_isClosedImmersion`: a scheme proper
+  over a quasi-compact quasi-separated `S` is a directed limit of schemes proper and of finite
+  presentation over `S`, with closed immersions as transition morphisms ([Stacks, Tag 09ZR]).
 * `AlgebraicGeometry.exists_isClosedImmersion_isProper_finitePresentation`: the single-stage form,
   factoring `f` as a closed immersion followed by a proper morphism of finite presentation.
 

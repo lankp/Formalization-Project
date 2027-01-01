@@ -30,8 +30,8 @@ of Stacks 08G6.
 * `AlgebraicGeometry.RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect`: Stacks
   08G6, part (1), with the covering given above every object of the site rather than above a
   final object.
-* `AlgebraicGeometry.RingedSite.isPerfect_of_coveringFamily_strictlyPerfect`: Stacks 08G6,
-  part (1).
+* `AlgebraicGeometry.RingedSite.isPerfect_of_coveringFamily_strictlyPerfect`: an object that is
+  strictly perfect on a covering of the final object is perfect ([Stacks, Tag 08G6], part (1)).
 
 ## Implementation notes
 

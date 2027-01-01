@@ -5,16 +5,12 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Openness.Setup
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Convolution
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Diagonal
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Cube
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Defs
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Openness.Setup
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Convolution
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Diagonal
 
 /-!
 # Non-vacuity of GL26 Lemmas 2.25 and 2.26 over algebraic spaces

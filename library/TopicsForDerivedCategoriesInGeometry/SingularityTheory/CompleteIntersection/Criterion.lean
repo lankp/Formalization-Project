@@ -19,8 +19,9 @@ of the closed points.
 
 ## Main results
 
-* `DCAG.CompleteIntersection.isLocalCompleteIntersection_tfae`: [Lan26l, Proposition 1.3]
-  (`prop:criterion`).
+* `DCAG.CompleteIntersection.isLocalCompleteIntersection_tfae`: a proper scheme over a field is a
+  local complete intersection if and only if the dimensions of `Hom(E, E[n])` grow polynomially, for
+  all `E` or for the skyscraper sheaves ([Lan26l, Proposition 1.3]).
 
 ## References
 

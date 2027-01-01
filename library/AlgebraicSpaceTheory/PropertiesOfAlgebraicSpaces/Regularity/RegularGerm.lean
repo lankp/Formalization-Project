@@ -24,7 +24,9 @@ regular.
 
 * `DCAG.AlgebraicSpace.EtaleGerm.isRegularSpace_pullback_localHom_iff`,
   `DCAG.AlgebraicSpace.setOf_isRegularSpace_pullback_localHom_eq`,
-  `DCAG.AlgebraicSpace.isOpen_compl_image_compl_regularLocus`: **Lemma 8.1**.
+  `DCAG.AlgebraicSpace.isOpen_compl_image_compl_regularLocus`: for `f` proper, the base change of
+  `Y` to the local ring of an étale germ at `p` is regular if and only if `Y` is regular at the
+  points over `p`, and these `p` form an open set if the regular locus of `Y` is open (Lemma 8.1).
 
 ## References
 

@@ -22,9 +22,10 @@ public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Pushouts.For
 
 * `AlgebraicGeometry.Space.isFlat_iff_forall_isFlatAt`: a morphism is flat exactly when it is flat
   at every point.
-* `AlgebraicGeometry.Space.isFlat_tfae`: **Stacks 03MM**.
-* `AlgebraicGeometry.Space.universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation`: **Stacks
-  042S**.
+* `AlgebraicGeometry.Space.isFlat_tfae`: the equivalent conditions for a morphism to be flat, by
+  base changes to schemes and by étale charts ([Stacks, Tag 03MM]).
+* `AlgebraicGeometry.Space.universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation`: a flat
+  morphism locally of finite presentation is universally open ([Stacks, Tag 042S]).
 
 ## References
 

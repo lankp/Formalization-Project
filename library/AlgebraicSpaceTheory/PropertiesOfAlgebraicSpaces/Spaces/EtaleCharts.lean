@@ -176,6 +176,7 @@ theorem etale_of_comp_surjective_etale {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 
 /-- Let `a : F ⟶ G` be a morphism of algebraic spaces and `q` a surjective étale chart of `G`.  Then
 `F` has a surjective étale chart whose composite with `a` factors through `q`. -/
+@[stacks 02X1]
 theorem exists_surjective_etale_presentation_lift
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (_hG : IsAlgebraicSpace B S hS G)

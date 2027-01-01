@@ -27,8 +27,8 @@ statement holds for morphisms of schemes ([Stacks, Tag 0AA3]).
   the algebraic space of a scheme.
 * `DCAG.Duality.dplusQc_of_isDualizingComplexOnSpace`: a dualizing complex on a
   Noetherian algebraic space is bounded below.
-* `DCAG.Duality.isDualizingComplexOnSpace_upperShriek_obj`: **Lemma 3.3**
-  (`lem:pullback_dualizing_complex`).
+* `DCAG.Duality.isDualizingComplexOnSpace_upperShriek_obj`: `f^!K` is a dualizing complex if `K` is
+  (Lemma 3.3).
 
 ## Implementation notes
 

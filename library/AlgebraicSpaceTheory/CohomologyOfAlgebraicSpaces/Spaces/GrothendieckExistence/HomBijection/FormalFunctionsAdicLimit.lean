@@ -76,6 +76,7 @@ def formalFunctionsShiftOfIsAffine : ℕ :=
 
 /-- Let `X` be proper over an affine scheme with Noetherian ring `A` and `F` coherent. The
 completion of `Hᵖ(X, F)` is isomorphic to `lim_n Hᵖ(X, F / Iⁿ F)`. -/
+@[stacks 08AZ "the isomorphism of modules"]
 def formalFunctionsEquivOfIsAffine :
     AdicCompletion I (cohomologyRes φ p F) ≃ₗ[A] cohomologyIdealQuotientLimit φ F I p :=
   adicCompletionEquivTowerLimitOfEventualRange _ _ (cohomologyIdealQuotientProj φ F I p) I

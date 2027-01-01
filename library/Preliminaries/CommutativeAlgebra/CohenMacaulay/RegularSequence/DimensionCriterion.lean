@@ -132,7 +132,7 @@ private lemma isSMulRegular_of_krullDim_inter_zeroLocus_succ_eq
 /-- **Stacks 00N5.** Let `M` be a finite Cohen–Macaulay module over a Noetherian local ring, and let
 `g ∈ 𝔪` with `dim(Supp(M) ∩ V(g)) = dim Supp(M) - 1`. Then `g` is a nonzerodivisor on `M`, `M/gM` is
 Cohen–Macaulay, and `depth_𝔪(M/gM) + 1 = depth_𝔪(M)`. -/
-@[ega "0 16.5.5" "partial", ega "0 16.5.6" "special case"]
+@[stacks 00N5, ega "0 16.5.5" "partial", ega "0 16.5.6" "special case"]
 private theorem isSMulRegular_and_quotSMulTop_and_depth_succ_eq
     {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R] {M : Type*} [AddCommGroup M]
     [Module R M] [Module.Finite R M] (hM : Module.IsCohenMacaulayAtMaximalIdeal R M) {g : R}

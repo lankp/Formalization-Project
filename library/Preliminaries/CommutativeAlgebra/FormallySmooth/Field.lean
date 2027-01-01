@@ -188,7 +188,7 @@ namespace DCAG.FormallySmooth.SeparableIff
 
 /-- A field extension is formally smooth if and only if it is separable. See also [EGA, 0 21.5.1],
 [EGA, 0 19.0.2]. -/
-@[ega "0 19.6.1"]
+@[stacks 0321, ega "0 19.6.1"]
 theorem _root_.Algebra.FormallySmooth.iff_isSeparableExtension (k K : Type*) [Field k]
     [Field K]
     [Algebra k K] : Algebra.FormallySmooth k K ↔ Algebra.IsSeparableExtension k K :=

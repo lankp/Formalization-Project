@@ -108,6 +108,7 @@ lemma isSchemeTheoreticallyDense_iff_forall_chart (U : Subfunctor X) :
 /-- An open subspace is scheme-theoretically dense if and only if, for every étale chart, the
 structure sheaf map of the open immersion that is its inverse image is a monomorphism [Stacks
 Project, Tag 0836]. -/
+@[stacks 0836 "on étale charts"]
 theorem isSchemeTheoreticallyDense_iff_forall_chart_mono_c (U : Subfunctor X)
     (hU : IsOpenImmersion B S hS U.ι) :
     IsSchemeTheoreticallyDense B S hS U ↔

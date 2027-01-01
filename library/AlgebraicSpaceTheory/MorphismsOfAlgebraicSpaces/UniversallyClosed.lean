@@ -44,8 +44,10 @@ public import SchemeTheory.EtaleMorphismsOfSchemes.UniversallyInjectiveUnramifie
 
 * `AlgebraicGeometry.Space.universallyClosed_tfae`: **Stacks 03IT**, universal closedness is tested
   on base changes to affine schemes, and is local on the target.
-* `AlgebraicGeometry.Space.isQuasiCompact_of_universallyClosed`: **Stacks 04XW**.
-* `AlgebraicGeometry.Space.isSeparated_of_isSurjective_of_universallyClosed`: **Stacks 05Z2, (4)**.
+* `AlgebraicGeometry.Space.isQuasiCompact_of_universallyClosed`: a universally closed morphism is
+  quasi-compact ([Stacks, Tag 04XW]).
+* `AlgebraicGeometry.Space.isSeparated_of_isSurjective_of_universallyClosed`: if `f` is surjective
+  and universally closed and `f ≫ g` is separated, then `g` is separated ([Stacks, Tag 05Z2], (4)).
 * `AlgebraicGeometry.Space.isSurjective_relocalize`,
   `AlgebraicGeometry.Space.isClosedMorphism_relocalize`,
   `AlgebraicGeometry.Space.universallyClosed_relocalize`: change of the base scheme.

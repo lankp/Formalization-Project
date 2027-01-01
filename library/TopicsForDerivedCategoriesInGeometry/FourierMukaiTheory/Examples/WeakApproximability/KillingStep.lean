@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakApproximability
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Preliminaries.Categories.ObjectProperty.FiniteSums
 public import TriangulatedCategories.WeakApproximability.CompactlyGeneratedTStructure
+import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleDerivedCategory
 
 /-!
 # Examples: killing steps and finite direct sums in the derived category of a ring

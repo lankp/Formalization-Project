@@ -121,6 +121,7 @@ def rightDerivedRestrictModuleCompIso (M : SheafOfModules.{u} (structureSheaf B 
 
 /-- For a quasi-coherent `𝓕` on `T`, the étale cohomology of the module of `𝓕` is the Zariski
 cohomology of `𝓕`, as `R`-modules. -/
+@[stacks 03DW "the small étale site"]
 def rightDerivedRestrictModuleCompAssociatedModuleIso (F : SheafOfModules.{u} T.ringCatSheaf)
     (hF : SheafOfModules.IsQuasicoherent F) (n : ℕ) :
     ((restrictModuleOfSheaf B T hT ⋙ zariskiSectionsOver T ρ).rightDerived n).obj

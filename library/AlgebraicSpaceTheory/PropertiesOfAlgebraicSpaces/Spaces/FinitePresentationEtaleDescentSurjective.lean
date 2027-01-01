@@ -104,6 +104,7 @@ noncomputable def descentDatumOfIso (g : Y ⟶ X) {F : Modules.{u, u} B S hS Y.1
 
 open QuasiCoherentDescent in
 /-- Every descent datum relative to an étale covering is effective. -/
+@[stacks 04W6 "effectivity, for étale coverings"]
 theorem isEtaleEffective_of_isEtaleCovering {I : Type*} (Yi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
     (hcov : IsEtaleCovering B S hS (fun i ↦ (Yi i).1) (fun i ↦ (f i).hom))

@@ -59,8 +59,8 @@ regular at its closed points.
 
 * `DCAG.AlgebraicSpace.isDecentSpace_of_isNoetherianSpace`: a Noetherian algebraic space is
   decent (Stacks 03JX).
-* `DCAG.AlgebraicSpace.isRegularAt_of_specializes`: **Remark 5.5**
-  (`rmk:regular_locus_generalization`).
+* `DCAG.AlgebraicSpace.isRegularAt_of_specializes`: a generalization of a regular point is regular
+  (Remark 5.5).
 * `DCAG.AlgebraicSpace.isRegularSpace_iff_forall_isRegularAt`: an étale-locally Noetherian
   algebraic space is regular exactly when it is regular at every point.
 * `DCAG.AlgebraicSpace.isRegularSpace_iff_forall_isClosedPt`: a Noetherian algebraic space

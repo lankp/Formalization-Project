@@ -24,8 +24,8 @@ Fourier–Mukai $S$-partners.  Then $f_1$ is syntomic if and only if $f_2$ is.
 * `DCAG.CompleteIntersection.syntomic_iff_isLocalCompleteIntersection_fiber`: a flat
   morphism locally of finite presentation is syntomic if and only if its fibres are local complete
   intersections.
-* `DCAG.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners`: [Lan26l,
-  Corollary 1.5].
+* `DCAG.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners`: for Fourier–Mukai partners,
+  `Y₁` is syntomic over the base if and only if `Y₂` is ([Lan26l, Corollary 1.5]).
 
 ## References
 

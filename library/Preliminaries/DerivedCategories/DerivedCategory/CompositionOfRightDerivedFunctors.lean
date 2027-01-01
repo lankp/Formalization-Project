@@ -30,7 +30,8 @@ only if `F` carries injective objects to right acyclic objects for `G`.
 
 ## Main results
 
-* `CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective`: Stacks 015M.
+* `CategoryTheory.Functor.isIso_iff_rightAcyclic_obj_injective`: `R(G ∘ F) ⟶ RG ∘ RF` is an
+  isomorphism if and only if `F` maps injective objects to right acyclic ones ([Stacks, Tag 015M]).
 * `CategoryTheory.Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic`: Leray's acyclicity
   lemma.
 

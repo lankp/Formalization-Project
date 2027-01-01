@@ -18,7 +18,8 @@ it is the largest depth at a closed point, and partners have the same depths at 
 
 ## Main results
 
-* `DCAG.Invariance.dimension_eq_of_isEquivalenceOn`: [Lan26k, Corollary 6.5].
+* `DCAG.Invariance.dimension_eq_of_isEquivalenceOn`: Fourier–Mukai partners that are proper over a
+  field have the same dimension ([Lan26k, Corollary 6.5]).
 
 ## References
 

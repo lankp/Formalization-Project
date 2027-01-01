@@ -5,10 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Categories.Adjunction.Mates
-public import TriangulatedCategories.Mates.AdjointTripleExtension
+public import TriangulatedCategories.Mates.BaseChange
 public import TriangulatedCategories.Mates.Double
-public import TriangulatedCategories.TwoCategory.Translation
+import TriangulatedCategories.Mates.AdjointTripleExtension
+import TriangulatedCategories.TwoCategory.Translation
 
 /-!
 # Examples of the structures of the theory of mates

@@ -31,7 +31,9 @@ with `f` proper, flat and of finite presentation, the base change morphism
 
 ## Main results
 
-* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`: **Lemma 9.1**.
+* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`: the base change map
+  `L(g')^*f^×E ⟶ (f')^×Lg^*E` is an isomorphism, for `f` proper, flat and of finite presentation
+  (Lemma 9.1).
 * `rightAdjointBaseChange_map_eq_mateEquiv_inv`: the base change map is the mate of the inverse of
   `θ : Lg^* Rf_* ⟶ Rf'_* L(g')^*` (GL26 Lemma-Definition 7.15).
 

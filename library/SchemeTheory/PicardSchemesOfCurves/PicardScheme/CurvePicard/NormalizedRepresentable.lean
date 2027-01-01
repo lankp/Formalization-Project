@@ -281,6 +281,7 @@ theorem normalizedHilbertPoint_bijective [GeometricallyIrreducible (B.inclusion.
 
 /-- **The open `W` of the Hilbert scheme `Hilb^g_{X/k}` represents the normalized subfunctor of the
 Picard functor.** -/
+@[stacks 0B9X "for the subfunctor defined by the cohomology of the fibres"]
 def normalizedRepresentableBy [GeometricallyIrreducible (B.inclusion.map f)] :
     (curveNormalized B hX hk f σ hσ).toFunctor.RepresentableBy
       (normalizedHilbertOpen B hX hk f σ hσ H hH) where

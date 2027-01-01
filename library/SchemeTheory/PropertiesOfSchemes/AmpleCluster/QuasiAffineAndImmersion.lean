@@ -14,8 +14,8 @@ public import SchemeTheory.PropertiesOfSchemes.AmpleCluster.Basic
 
 ## Main results
 
-* `DCAG.AmpleCluster.exists_affineOpen_containing_finite_of_isQuasiAffine`: part (1) of [Stacks, Tag
-  01ZY].
+* `DCAG.AmpleCluster.exists_affineOpen_containing_finite_of_isQuasiAffine`: finitely many points of
+  a quasi-affine scheme lie in an affine open ([Stacks, Tag 01ZY], part (1)).
 * `DCAG.AmpleCluster.exists_affineOpen_containing_finite_of_immersion_affine`: part (2).
 
 ## References

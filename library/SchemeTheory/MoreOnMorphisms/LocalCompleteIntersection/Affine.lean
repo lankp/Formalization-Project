@@ -65,7 +65,9 @@ homomorphism of the rings of global sections is a local complete intersection ho
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_iff_appTop` (Tag 07DB)
+* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_iff_appTop`: a morphism of affine schemes
+  is a local complete intersection morphism if and only if the homomorphism of the rings of global
+  sections is a local complete intersection homomorphism ([Stacks, Tag 07DB]).
 
 ## References
 

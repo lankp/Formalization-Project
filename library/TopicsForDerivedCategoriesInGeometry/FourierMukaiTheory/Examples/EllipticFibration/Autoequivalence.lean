@@ -42,7 +42,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `dbCoh_transformOver_structureObj`: `Φ_𝒪` preserves `D^b_coh(C)`;
 * `isEquivalenceOn_transformOver_diagIdeal_of_isSphericalFibre`: the fibre statement for
   `𝓘_{Δ_π}`;
-* **`isEquivalenceOn_transformOver_diagIdeal`: Theorem 1.7**.
+* `isEquivalenceOn_transformOver_diagIdeal`: the transform with the ideal sheaf of the diagonal as
+  kernel is an autoequivalence of `D^b_coh(Y)`, for an elliptic fibration (Theorem 1.7).
 
 ## Implementation notes
 

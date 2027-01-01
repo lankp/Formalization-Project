@@ -160,6 +160,7 @@ finite Tor dimension is perfect.
 The proof uses `isPerfect_of_hasTorAmplitude` on each slice, the restriction of pseudo-coherence
 `AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_derivedRestriction` and the descent
 of perfectness `AlgebraicGeometry.RingedSite.isPerfect_of_locally_anySite`. -/
+@[stacks 08G8 "(2) implies (1)"]
 theorem isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general
     (T : ∀ U : Z.C, DerivedTensorProduct.{u, u, u, d} (Z.over U))
     (E : RingedSite.DerivedModules.{u, u, u, d} Z) (hpc : Z.IsPseudoCoherent E)

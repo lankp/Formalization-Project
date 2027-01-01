@@ -5,16 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-public import TopicsForDerivedCategoriesInGeometry.Duality.EtaleShriekNatural
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import TopicsForDerivedCategoriesInGeometry.Duality.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+import TopicsForDerivedCategoriesInGeometry.Duality.EtaleShriekNatural
 
 /-!
 # The upper shriek functor of an étale morphism: the identity

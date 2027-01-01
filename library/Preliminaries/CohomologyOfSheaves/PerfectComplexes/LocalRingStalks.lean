@@ -47,6 +47,7 @@ variable {X : RingedSpace.{u, u}}
 /-- Let `X` be a ringed space whose stalks are local rings. An object of the derived category is
 perfect if and only if a complex that represents it receives, on the members of an open cover,
 quasi-isomorphisms from bounded complexes with finite locally free terms. See [Stacks, Tag 0BCJ]. -/
+@[stacks 0BCJ "(1) is equivalent to (2)"]
 theorem isPerfect_iff_hasFiniteLocallyFreeRepresentation
     [∀ x : X.carrier, IsLocalRing (ToType (X.presheaf.stalk x))]
     [HasDerivedCategory.{d} (OXMod.{u, u} X)] (K : DerivedCategory (OXMod.{u, u} X)) :

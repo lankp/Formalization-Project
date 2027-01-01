@@ -40,12 +40,21 @@ An algebraic space that is finitely presented over a field is decent and locally
 
 In the namespace `DCAG.AlgebraicSpace`:
 
-* `isClosed_singleton_of_chartPoint`: [Lan26k, Lemma 2.1].
+* `isClosed_singleton_of_chartPoint`: a point of a quasi-compact étale chart over a closed point is
+  closed in the chart ([Lan26k, Lemma 2.1]).
 * `isGreatest_dimensionAtPoint_yonedaSpace`, `isEquidimensional_yonedaSpace_iff`,
-  `isEquidimensional_iff_of_isDecentSpace`: [Lan26k, Remark 2.3].
+  `isEquidimensional_iff_of_isDecentSpace`: for a scheme locally of finite type over a field the
+  dimension at a point is the largest dimension of an irreducible component through it, and it is
+  equidimensional as an algebraic space if and only if it is as a scheme; a decent space `X` is
+  equidimensional if and only if the dimension of `|X|` at every point is that of `|X|` ([Lan26k,
+  Remark 2.3]).
 * `topologicalKrullDim_le_dimension`, `topologicalKrullDim_eq_dimension_of_surjective`,
   `isClosed_and_ringKrullDim_stalk_eq_dimensionAtPoint`,
-  `exists_isClosedPt_and_ringKrullDim_stalk_eq`: [Lan26k, Lemma 2.4].
+  `exists_isClosedPt_and_ringKrullDim_stalk_eq`: the dimension of an étale chart is at most that of
+  the space, with equality if the chart is surjective; over closed points the local rings of the
+  chart have the dimension of the space at the point; every nonempty open subset of an irreducible
+  component of the chart has a point over a closed point whose local ring has the dimension of the
+  component ([Lan26k, Lemma 2.4]).
 
 ## Implementation notes
 

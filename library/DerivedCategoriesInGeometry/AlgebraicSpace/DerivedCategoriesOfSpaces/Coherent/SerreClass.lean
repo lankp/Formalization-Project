@@ -28,7 +28,8 @@ epimorphism on a coherent submodule of its source.
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.isSerreClass_cohInQcoh`: [Lan26g, Remark 4.5].
+* `DCAG.AlgebraicSpace.isSerreClass_cohInQcoh`: the coherent modules are a Serre subcategory of the
+  quasi-coherent ones ([Lan26g, Remark 4.5]).
 * `DCAG.AlgebraicSpace.exists_cohInQcoh_epi_comp`: on a Noetherian algebraic space, the
   coherent modules have enough subobjects in `Qcoh(X)`.
 

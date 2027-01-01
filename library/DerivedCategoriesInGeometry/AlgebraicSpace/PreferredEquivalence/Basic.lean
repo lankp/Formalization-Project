@@ -42,7 +42,8 @@ satisfy P.E.C. then so does `X` (`pec_of_isElementaryDistinguishedSquare`).
 * `pec_iff_exists_tStructure`: P.E.C. in terms of one compact generator.
 * `tStructureEquivalent_of_isElementaryDistinguishedSquare`: the step of the proof of
   Lemma A.8 through the `t`-exact equivalence of GL26 Lemma A.6.
-* `pec_of_isElementaryDistinguishedSquare`: **Lemma A.8**.
+* `pec_of_isElementaryDistinguishedSquare`: the property P.E.C. passes to `X` from the other two
+  spaces of an elementary distinguished square (Lemma A.8).
 
 ## Implementation notes
 

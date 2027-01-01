@@ -53,6 +53,7 @@ theorem exists_isTriangulated_rightAdjoint_ι_qcohDerived (X : AlgebraicSpaces B
 
 /-- For a quasi-compact and quasi-separated algebraic space `X`, the inclusion
 `D_QCoh(𝒪_X) ⟶ D(𝒪_X)` has a right adjoint. -/
+@[stacks 0CR4]
 theorem isLeftAdjoint_ι_qcohDerived (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS X.1) :
     (QcohDerived B S hS X).ι.IsLeftAdjoint :=

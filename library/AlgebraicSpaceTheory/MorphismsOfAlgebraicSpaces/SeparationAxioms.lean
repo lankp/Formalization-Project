@@ -22,11 +22,14 @@ separation axiom satisfies it over `S`.
 * `AlgebraicGeometry.Space.isQuasiSeparated_comp`: **Stacks 03KQ**, quasi-separated morphisms.
 * `AlgebraicGeometry.Space.isAbsolutelySeparated_of_isSeparated`,
   `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated`,
-  `AlgebraicGeometry.Space.isSeparatedOver_of_isSeparated`: **Stacks 04ZH**, (1), (2) and (4).
+  `AlgebraicGeometry.Space.isSeparatedOver_of_isSeparated`: if `F ⟶ G` is separated
+  (quasi-separated) and `G` is, then so is `F`, also over the base ([Stacks, Tag 04ZH], (1), (2) and
+  (4)).
 * `AlgebraicGeometry.Space.isSeparatedOver_of_isAbsolutelySeparated`,
   `AlgebraicGeometry.Space.isQuasiSeparatedOver_of_isAbsolutelyQuasiSeparated`,
-  `AlgebraicGeometry.Space.isQuasiSeparated_of_isQuasiSeparatedOver`: **Stacks 04ZI**, (1), (3) and
-  (6).
+  `AlgebraicGeometry.Space.isQuasiSeparated_of_isQuasiSeparatedOver`: a separated (quasi-separated)
+  algebraic space is so over the base, and the morphisms out of a space that is quasi-separated over
+  the base are quasi-separated ([Stacks, Tag 04ZI], (1), (3) and (6)).
 
 ## References
 

@@ -49,6 +49,22 @@ lemma tensorPresheafRestrict_tmul (F : Dᵒᵖ ⥤ Ab.{max u t})
     tensorPresheafRestrict R F f (r ⊗ₜ[ℤ] x) = R.map f r ⊗ₜ[ℤ] F.map f x :=
   TensorProduct.map_tmul _ _ _ _
 
+/-- The map `tensorPresheafRestrict` along an identity is the identity. -/
+lemma tensorPresheafRestrict_id (F : Dᵒᵖ ⥤ Ab.{max u t}) {X : Dᵒᵖ} (z : R.obj X ⊗[ℤ] F.obj X) :
+    tensorPresheafRestrict R F (𝟙 X) z = z := by
+  induction z using TensorProduct.inductionOn with
+  | add x y hx hy => rw [map_add, hx, hy]
+  | tmul a x => simp [tensorPresheafRestrict_tmul]
+
+/-- The map `tensorPresheafRestrict` along a composite is the composite of the two maps. -/
+lemma tensorPresheafRestrict_comp (F : Dᵒᵖ ⥤ Ab.{max u t}) {X Y Z : Dᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (z : R.obj X ⊗[ℤ] F.obj X) :
+    tensorPresheafRestrict R F (f ≫ g) z =
+      tensorPresheafRestrict R F g (tensorPresheafRestrict R F f z) := by
+  induction z using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | tmul a x => simp [tensorPresheafRestrict_tmul]
+
 /-- The presheaf of modules `R ⊗ F` for a presheaf of abelian groups `F`. -/
 def tensorPresheaf (F : Dᵒᵖ ⥤ Ab.{max u t}) : PresheafOfModules.{max u t} R where
   obj X := ModuleCat.of (R.obj X) (R.obj X ⊗[ℤ] F.obj X)
@@ -56,17 +72,10 @@ def tensorPresheaf (F : Dᵒᵖ ⥤ Ab.{max u t}) : PresheafOfModules.{max u t} 
     (tensorPresheafRestrict R F f)
   map_id X := by
     apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro a x
-    change tensorPresheafRestrict R F (𝟙 X) (a ⊗ₜ[ℤ] x) = a ⊗ₜ[ℤ] x
-    simp [tensorPresheafRestrict_tmul]
+    exact LinearMap.ext (tensorPresheafRestrict_id R F)
   map_comp f g := by
     apply ModuleCat.hom_ext
-    apply TensorProduct.AlgebraTensorModule.ext
-    intro a x
-    change tensorPresheafRestrict R F (f ≫ g) (a ⊗ₜ[ℤ] x) =
-      tensorPresheafRestrict R F g (tensorPresheafRestrict R F f (a ⊗ₜ[ℤ] x))
-    simp [tensorPresheafRestrict_tmul]
+    exact LinearMap.ext (tensorPresheafRestrict_comp R F f g)
 
 /-- The restriction map of `R ⊗ F` on elementary tensors. -/
 lemma tensorPresheaf_map_tmul (F : Dᵒᵖ ⥤ Ab.{max u t})
@@ -83,9 +92,7 @@ def tensorPresheafMap {F G : Dᵒᵖ ⥤ Ab.{max u t}} (f : F ⟶ G) :
     apply ModuleCat.hom_ext
     apply TensorProduct.AlgebraTensorModule.ext
     intro r x
-    change R.map g r ⊗ₜ[ℤ] f.app Y (F.map g x) =
-      R.map g r ⊗ₜ[ℤ] G.map g (f.app X x)
-    rw [NatTrans.naturality_apply]
+    exact congrArg (R.map g r ⊗ₜ[ℤ] ·) (NatTrans.naturality_apply f g x)
 
 /-- The morphism `R ⊗ F ⟶ M` of presheaves of modules that a morphism `F ⟶ M` of presheaves of
 abelian groups induces. -/
@@ -115,8 +122,8 @@ def tensorPresheafUnit (F : Dᵒᵖ ⥤ Ab.{max u t}) :
   app X := AddCommGrpCat.ofHom ((TensorProduct.mk ℤ (R.obj X) (F.obj X) 1).toAddMonoidHom)
   naturality {X Y} f := by
     ext x
-    change 1 ⊗ₜ[ℤ] F.map f x = (tensorPresheaf R F).map f (1 ⊗ₜ[ℤ] x)
-    rw [tensorPresheaf_map_tmul, map_one]
+    exact ((tensorPresheaf_map_tmul R F f 1 x).trans
+      (congrArg (· ⊗ₜ[ℤ] F.map f x) (map_one (R.map f).hom))).symm
 
 /-- The composition of `F ⟶ R ⊗ F` with the morphism that `f : F ⟶ M` induces is `f`. -/
 lemma tensorPresheafUnit_comp_lift {F : Dᵒᵖ ⥤ Ab.{max u t}}
@@ -124,8 +131,7 @@ lemma tensorPresheafUnit_comp_lift {F : Dᵒᵖ ⥤ Ab.{max u t}}
     tensorPresheafUnit R F ≫ (PresheafOfModules.toPresheaf R).map
       (tensorPresheafLift R f) = f := by
   ext X x
-  change (tensorPresheafLift R f).app X (1 ⊗ₜ[ℤ] x) = f.app X x
-  rw [tensorPresheafLift_app_tmul, one_smul]
+  exact (tensorPresheafLift_app_tmul R f X 1 x).trans (one_smul _ _)
 
 /-- The morphism `F ⟶ R ⊗ F` is natural in `F`. -/
 lemma tensorPresheafUnit_naturality {F G : Dᵒᵖ ⥤ Ab.{max u t}} (f : F ⟶ G) :

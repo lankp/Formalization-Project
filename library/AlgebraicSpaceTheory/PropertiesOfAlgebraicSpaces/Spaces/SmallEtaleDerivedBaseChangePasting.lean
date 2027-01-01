@@ -69,6 +69,7 @@ theorem twoSquare_app_of_eq_hComp_whisker {C₁ C₂ C₃ C₄ C₅ C₆ : Type*
 
 /-- The base change maps of two vertically adjacent squares of adjunctions compose to that of the
 outer rectangle, if the comparisons of the left adjoints do. -/
+@[stacks 0E46 "for squares of adjunctions"]
 theorem _root_.DCAG.CategoryTheory.BaseChange.map_vertical
     {DB DC DD DB' DC' DD' : Type*} [Category* DB] [Category* DC] [Category* DD]
     [Category* DB'] [Category* DC'] [Category* DD']

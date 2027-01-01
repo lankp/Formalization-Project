@@ -302,6 +302,7 @@ part (1)). For quasi-coherent `E`, `K` on `X`, `K'` on `X'` and `φ : L(g')^*K �
 `AffineChartwiseBaseChange` holds for `(K, K', φ)`, it holds for `(E ⊗ᴸ K, L(g')^*E ⊗ᴸ K')` and the
 composite `L(g')^*(E ⊗ᴸ K) ≅ L(g')^*E ⊗ᴸ L(g')^*K ⟶ L(g')^*E ⊗ᴸ K'` of the isomorphism of `L(g')^*`
 with tensor products and `L(g')^*E ⊗ᴸ φ`. -/
+@[stacks 0DKI "part (1)"]
 theorem affineChartwiseBaseChange_tensor (w : g' ≫ f = f' ≫ g)
     (E K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : QcohDerived B S hS X E) (hK : QcohDerived B S hS X K)

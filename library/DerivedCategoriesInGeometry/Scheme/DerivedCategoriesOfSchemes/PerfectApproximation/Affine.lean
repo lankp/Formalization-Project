@@ -347,6 +347,7 @@ theorem eq_of_comp_map_tilde_toSpanSingleton (M : ModuleCat.{u} R) {k : ℕ} (g 
 `V(f₁, …, f_r)` in the degrees `-r + 1, …, 0`. Then every morphism `𝒪_{Spec R} ⟶ F` factors, for
 some `e`, through the Koszul complex of `f₁^{e+1}, …, f_r^{e+1}`, which is perfect with cohomology
 supported on `V(f₁, …, f_r)`. -/
+@[stacks 08E3]
 theorem exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (f : Fin r → R) :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _

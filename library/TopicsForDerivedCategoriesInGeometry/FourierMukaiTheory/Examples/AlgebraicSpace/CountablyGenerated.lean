@@ -5,9 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Topology.Specialization.Lifting
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.CountablyGenerated
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 
 /-!
 # Example: the structure sheaf is countably generated

@@ -23,8 +23,9 @@ projections.  For `E ∈ D^-_coh(Y₁ ×_S Y₂)` the following are equivalent:
 
 ## Main results
 
-* `isRelativelyPerfect_iff_transformOver_preserves`: **Corollary 1.4**, from Propositions 5.6, 6.2
-  and 6.8.
+* `isRelativelyPerfect_iff_transformOver_preserves`: a kernel is relatively perfect over `Y₁` if and
+  only if its transform preserves `D^b_coh`, and over `Y₂` if and only if it preserves perfect
+  complexes (Corollary 1.4).
 * `transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect`: the implications (1) ⇒ (2).  For
   `p₂`, a `p₂`-perfect `E` is `p₂`-quasi-perfect (`isQuasiPerfect_of_isRelativelyPerfect`), and
   `Φ_E` then preserves perfect complexes (`isQuasiPerfect_snd_iff_perf_transformOver_obj`).

@@ -730,6 +730,7 @@ theorem moduleFinite_cohomology_reesModule_of_isAffine [IsNoetherianRing A]
 
 /-- Let `X` be proper over an affine scheme with Noetherian ring `A` and `F` coherent. Then
 `⨁ₙ Hᵖ(X, Iⁿ F)` is finite over the Rees algebra. -/
+@[stacks 08AW]
 theorem isReesFinite_cohomologyIdealPowerSystem_of_isAffine [IsNoetherianRing A]
     (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (φ : A →+* ↥(GlobalSectionRing

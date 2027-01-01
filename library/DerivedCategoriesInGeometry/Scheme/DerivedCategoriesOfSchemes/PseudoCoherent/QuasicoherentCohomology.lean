@@ -159,6 +159,7 @@ public theorem isQuasicoherent_homology_of_isPseudoCoherentFrom (X : Scheme.{u})
     (homologyIsoOfIso X K E e i) hKq
 
 /-- A pseudo-coherent object of `D(𝒪_X)` on a scheme is in `D_QCoh(𝒪_X)`. -/
+@[stacks 08E5 "for a pseudo-coherent object"]
 public theorem isQuasicoherentDerived_of_isPseudoCoherent (X : Scheme.{u})
     [HasDerivedCategory.{d} (StrictlyPerfect.OXMod.{u, u, u} X.toRingedSpace)]
     (E : DerivedCategory (StrictlyPerfect.OXMod.{u, u, u} X.toRingedSpace))

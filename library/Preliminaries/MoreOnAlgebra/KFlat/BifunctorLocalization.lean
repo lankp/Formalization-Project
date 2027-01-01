@@ -360,6 +360,7 @@ theorem totalToHomotopy_inverts :
 /-- The descent of `F` to a bifunctor on the homotopy categories, `K(A) ⥤ K(B) ⥤ K(D)`. The total
 complex `Tot(F(K, L))` is homotopy invariant in each variable, and `HomotopyCategory.quotient` is a
 localization at the homotopy equivalences. See also [SGA, 4½ Etat_0 1.3.3]. -/
+@[stacks 0G6E "the functor on homotopy categories"]
 noncomputable def homotopyBifunctor :
     HomotopyCategory A (ComplexShape.up ℤ) ⥤ HomotopyCategory B (ComplexShape.up ℤ) ⥤
       HomotopyCategory D (ComplexShape.up ℤ) :=

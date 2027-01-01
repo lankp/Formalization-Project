@@ -61,6 +61,7 @@ private theorem comp_diagonal_eq_comp_iff {C : Type*} [Category* C] [HasPullback
 
 /-- The relative diagonal of a morphism representable by algebraic spaces is representable.  This
 strengthens [Stacks, Tag 05LA], which says that it is representable by algebraic spaces. -/
+@[stacks 05LA]
 theorem relativelyRepresentable_pullback_diagonal_of_isRepresentableByAlgebraicSpaces
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : F ⟶ G) (ha : Space.IsRepresentableByAlgebraicSpaces B S hS a) :

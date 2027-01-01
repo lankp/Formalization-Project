@@ -31,7 +31,9 @@ $\mathbf{L}(j_D)^* \Phi_E(\mathbf{R}(j_C)_* A) \cong \Phi_{\mathbf{L}(j_C \times
 In the namespace `DCAG.AlgebraicSpace`:
 
 * `nonempty_restrict_spanTransform_iso`: the isomorphism for a span, under flatness conditions.
-* `isProperHom_and_nonempty_restrict_transformOver_iso`: [Lan26k, Lemma 6.10].
+* `isProperHom_and_nonempty_restrict_transformOver_iso`: open and closed subspaces of proper spaces
+  are proper, and the transform restricts to them, with the restricted kernel ([Lan26k, Lemma
+  6.10]).
 
 ## References
 

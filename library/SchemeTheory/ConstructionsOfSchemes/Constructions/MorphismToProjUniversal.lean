@@ -239,6 +239,7 @@ be a scheme, `L` an invertible `𝒪_Y`-module and `ψ : A^{(d)} → Γ_*(Y, L)`
 that the nonvanishing opens of the sections `ψ(f)`, `f ∈ A_d`, cover `Y`. There is a unique pair of
 a morphism `φ : Y ⟶ U_d` and an isomorphism `α : φ⁎𝒪_{U_d}(d) ≅ L` such that `ψ^d_φ` agrees with `ψ`
 via `α` ([Stacks, Tag 01N8]). -/
+@[stacks 01N8]
 theorem existsUnique_pair (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     (hgen : ⨆ f : 𝒜 d, nonvanishingOpen Y L (psiSection 𝒜 ψ f) = ⊤) :
     ∃! p : Pair 𝒜 L d, IsCompatible 𝒜 ψ p := by

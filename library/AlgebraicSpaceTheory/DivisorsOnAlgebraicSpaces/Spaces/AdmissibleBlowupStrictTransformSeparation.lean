@@ -47,9 +47,12 @@ locally one of the two inverse images lies in the other.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isAdmissibleBlowup_disjoint_strictTransformPointSet`: Stacks 0F46,
-  part (1).
-* `AlgebraicGeometry.Space.exists_isAdmissibleBlowup_disjoint_closure`: Stacks 0F46, part (2).
+* `AlgebraicGeometry.Space.exists_isAdmissibleBlowup_disjoint_strictTransformPointSet`: an
+  admissible blowup separates the strict transforms of two closed subspaces that do not meet in `U`
+  ([Stacks, Tag 0F46], part (1)).
+* `AlgebraicGeometry.Space.exists_isAdmissibleBlowup_disjoint_closure`: for `X` quasi-compact and
+  quasi-separated and `U` quasi-compact, an admissible blowup separates the closures of two disjoint
+  constructible closed subsets of `U` ([Stacks, Tag 0F46], part (2)).
 
 ## References
 
@@ -265,6 +268,7 @@ theorem disjoint_strictTransformPointSet_of_inter_subset {X X' : AlgebraicSpaces
 /-- **Stacks 0F46, part (1).**  Let `U` be an open subspace of an algebraic space `X`, and `Z₁`,
 `Z₂` closed subspaces of finite presentation with `Z₁ ∩ Z₂ ∩ U = ∅`.  Then there is a `U`-admissible
 blowup of `X`, in a centre `Y`, in which the strict transforms of `Z₁` and `Z₂` are disjoint. -/
+@[stacks 0F46 "part (1)"]
 theorem exists_isAdmissibleBlowup_disjoint_strictTransformPointSet
     {X : AlgebraicSpaces B S hS} (U : OpenSubspaces B S hS X.1)
     (Z₁ Z₂ : ClosedSubspaces B S hS X.1)

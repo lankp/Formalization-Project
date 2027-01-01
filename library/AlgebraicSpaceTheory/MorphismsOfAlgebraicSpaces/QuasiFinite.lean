@@ -31,7 +31,8 @@ A morphism of algebraic spaces is locally quasi-finite if the morphism of scheme
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_comp`: **Stacks 03XN**.
+* `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_comp`: if `f ≫ g` is locally quasi-finite, then
+  `f` is ([Stacks, Tag 03XN]).
 * `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isEtale`,
   `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_isEtale`: **Stacks 06LT**, **Stacks 03XU**, étale
   morphisms.

@@ -133,7 +133,7 @@ noncomputable def repEquiv (V : C) (K : Cᵒᵖ ⥤ AddCommGrpCat.{u}) :
     (yonedaEquiv (X := V) (F := K ⋙ forget AddCommGrpCat))
 
 /-- For `n > 0`, every class in `H^n(U, G)` vanishes on the members of a covering of `U`. -/
-@[sga "4 V 3.1" "special case"]
+@[stacks 01FW "for abelian sheaves", sga "4 V 3.1" "special case"]
 theorem cohomologyPresheaf_locally_zero (G : Sheaf J AddCommGrpCat)
     (n : ℕ) (hn : 0 < n) (U : C) (ξ : (G.cohomologyPresheaf n).obj (op U)) :
     ∃ S : J.Cover U, ∀ g : S.Arrow, (G.cohomologyPresheaf n).map g.f.op ξ = 0 := by

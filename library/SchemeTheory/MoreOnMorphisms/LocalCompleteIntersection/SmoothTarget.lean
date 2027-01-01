@@ -71,7 +71,9 @@ intersection morphism, then so is `X ⟶ Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_of_comp_of_smooth` (Tag 069M)
+* `AlgebraicGeometry.isLocalCompleteIntersectionMorphism_of_comp_of_smooth`: if `f ≫ g` is a local
+  complete intersection morphism and `g` is smooth, then `f` is a local complete intersection
+  morphism ([Stacks, Tag 069M]).
 
 ## References
 

@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import TriangulatedCategories.WeakApproximability.GluingNonVacuity
+public import TriangulatedCategories.WeakApproximability.ZeroSubcategory
+import TriangulatedCategories.WeakApproximability.GluingNonVacuity
 
 /-!
 # Gluing of weak approximability: the trivial recollement

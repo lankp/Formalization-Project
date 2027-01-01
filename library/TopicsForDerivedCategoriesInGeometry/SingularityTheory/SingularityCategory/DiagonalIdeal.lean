@@ -29,11 +29,14 @@ on `D_sg(Y)`.
 
 ## Main results
 
-* `DCAG.SingularityCategory.exists_distinguished_counit_idealSheaf`: Lemma 7.4 (1).
-* `DCAG.SingularityCategory.isZero_transformOver_idealSheaf_pull`: Lemma 7.4 (2).
+* `DCAG.SingularityCategory.exists_distinguished_counit_idealSheaf`: the distinguished triangle
+  `Φ_𝓘(A) ⟶ Lf^*Rf_*A ⟶ A ⟶ Φ_𝓘(A)[1]` of the counit (Lemma 7.4 (1)).
+* `DCAG.SingularityCategory.isZero_transformOver_idealSheaf_pull`: `Φ_𝓘` is zero on the pullbacks
+  from the base, if `𝒪 ≅ Rf_*𝒪_Y` (Lemma 7.4 (2)).
 * `DCAG.SingularityCategory.nonempty_transformSg_idealSheaf_iso`: `Φ_𝓘^sg ≅ [-1]` over a
   regular base.
-* `DCAG.SingularityCategory.isEquivalence_transformSg_idealSheaf`: Proposition 1.9.
+* `DCAG.SingularityCategory.isEquivalence_transformSg_idealSheaf`: `Φ_𝓘` induces an autoequivalence
+  of `D_sg(Y)` if the base is regular (Proposition 1.9).
 
 ## References
 

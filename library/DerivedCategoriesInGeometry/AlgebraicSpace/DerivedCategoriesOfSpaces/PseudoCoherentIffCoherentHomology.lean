@@ -34,7 +34,8 @@ All in the namespace `AlgebraicGeometry.Space`.
 * `exists_approximation_of_isPseudoCoherentFrom_representedAffineDerivedSections`: on a represented
   affine algebraic space `Spec R`, an `m`-pseudo-coherent `RΓ(E)` gives a bounded complex of finite
   free modules approximating `E` above `m`.
-* `isCoherent_homology_iff_isPseudoCoherentFrom`: **Stacks 08IK**.
+* `isCoherent_homology_iff_isPseudoCoherentFrom`: on a Noetherian space `m`-pseudo-coherence is
+  coherence of the cohomology in degrees at least `m` and a bound above ([Stacks, Tag 08IK]).
 * `isPseudoCoherent_iff_isCoherent_homology`: **Stacks 08IK**, the final statement.
 -/
 

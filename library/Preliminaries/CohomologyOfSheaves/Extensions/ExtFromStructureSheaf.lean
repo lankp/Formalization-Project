@@ -52,6 +52,7 @@ variable {X : Type u} [TopologicalSpace X]
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
 /-- The extension group `Ext^n(O_X, F)` is `H^n(X, F)`. In degree one this is [Stacks, Tag 0B3A]. -/
+@[stacks 0B3A "the bijection, for n = 1"]
 def extEquivCohomology (M : SheafOfModules.{u} R) (n : ℕ) :
     Abelian.Ext (SheafOfModules.unit R) M n ≃+ Hgroup R ⊤ n M :=
   (SiteModules.extEquivCohomology R M n).trans

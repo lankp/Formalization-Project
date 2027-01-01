@@ -18,8 +18,8 @@ Let `f₁ : Y₁ ⟶ S'` and `f₂ : Y₂ ⟶ S'` be proper flat morphisms of No
 
 ## Main results
 
-* `DCAG.Invariance.isGorenstein_iff_of_isEquivalenceOn`: [GL26b, Theorem 1.3]
-  (`thm:gorensteinness`).
+* `DCAG.Invariance.isGorenstein_iff_of_isEquivalenceOn`: one of two Fourier–Mukai partners is
+  Gorenstein over the base if and only if the other is ([GL26b, Theorem 1.3]).
 
 ## References
 

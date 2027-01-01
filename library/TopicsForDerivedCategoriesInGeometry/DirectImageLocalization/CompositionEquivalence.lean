@@ -21,7 +21,9 @@ equivalence if and only if `Φ^T_b` is.
 
 ## Main results
 
-* `DCAG.DirectImageLocalization.isEquivalence_quotientPush_comp_iff`: Lemma B.7.
+* `DCAG.DirectImageLocalization.isEquivalence_quotientPush_comp_iff`: if the functor on the
+  quotients for `a` is an equivalence, then the one for `b ∘ a` is an equivalence if and only if the
+  one for `b` is (Lemma B.7).
 
 ## References
 

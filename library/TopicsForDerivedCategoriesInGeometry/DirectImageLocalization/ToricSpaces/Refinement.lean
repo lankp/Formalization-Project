@@ -39,9 +39,10 @@ subset.
 
 ## Main results
 
-* `DCAG.Toric.isProperHom_toricProductMap`,
-  `DCAG.Toric.isStructureUnitIso_toricProductMap` and
-  `DCAG.Toric.isEquivalence_quotientPush_toricProductMap`: Theorem B.8.
+* `DCAG.Toric.isProperHom_toricProductMap`, `DCAG.Toric.isStructureUnitIso_toricProductMap` and
+  `DCAG.Toric.isEquivalence_quotientPush_toricProductMap`: the morphism of a refinement of a fan is
+  proper, the direct image of the structure sheaf is the structure sheaf, and the functor on the
+  quotients is an equivalence (Theorem B.8).
 
 ## References
 

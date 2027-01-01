@@ -5,16 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.TorDimensionLocus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
+public import TopicsForDerivedCategoriesInGeometry.Duality.Defs
+public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.ProjectiveSpaceDuality
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+import TopicsForDerivedCategoriesInGeometry.Duality.EtaleShriek
+import TopicsForDerivedCategoriesInGeometry.Duality.Independence
+import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.TorDimensionLocus
 
 /-!
 # Flat base change of `(-)^×` for projective space

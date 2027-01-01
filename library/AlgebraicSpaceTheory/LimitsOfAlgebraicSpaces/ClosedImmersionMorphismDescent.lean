@@ -114,7 +114,7 @@ private theorem TargetChart.isClosedImmersion_iff {T : TargetChart D} {k : Over 
 /-- Let `f₀` be locally of finite type and let the limits of the affine charts of the `B_i` lie in
 the site.  If the base change of `f₀` to `B = lim B_i` is a closed immersion, so is its base change
 to some `B_i`. -/
-@[sga "3 VIB 10.1" "partial"]
+@[stacks 0850 "under the site convention", sga "3 VIB 10.1" "partial"]
 theorem exists_isClosedImmersion_mapAt_of_siteContainsBaseChangeLimits
     (D : MorphismDescentSituation B S hS I)
     (hconv : SiteContainsBaseChangeLimits B S hS D.base)

@@ -111,8 +111,8 @@ import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.OfHenseliz
 import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Regular
 import Preliminaries.MoreOnAlgebra.RegularRingHom
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.SystemOfParameters
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Comparison
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.LocalRing
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.FibreClosure
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.CanonicalMorphism
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Completion
@@ -364,13 +364,14 @@ theorem lem_birational_basic_flat {X' : AlgebraicSpaces B S hS} (h : IsBirationa
   DCAG.AlgebraicSpace.IsBirationalHom.pullback_snd h hf hX c hc
 
 /-- **Remark 8.3**, by
-`DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff`. -/
-theorem rem_birational_schemes {V T : BigFppfOver B S hS} (h : V ⟶ T)
-    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
-    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)] :
-    IsBirationalHom (schemeSpaceMap h) ↔
-      _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h) :=
-  DCAG.AlgebraicSpace.isBirationalHom_schemeSpaceMap_iff h
+`DCAG.AlgebraicSpace.isBirationalHom_iff_isBirational`. -/
+theorem rem_birational_schemes {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hdY : IsDecentSpace B S hS Y.1)
+    (hdX : IsDecentSpace B S hS X.1) (hfY : (irreducibleComponents (Pts Y)).Finite)
+    (hfX : (irreducibleComponents (Pts X)).Finite) :
+    IsBirationalHom f ↔
+      AlgebraicGeometry.Space.IsBirational B S hS Y.2 X.2 hdY hdX hfY hfX f.hom :=
+  DCAG.AlgebraicSpace.isBirationalHom_iff_isBirational f hX hf hdY hdX hfY hfX
 
 /-- **Remark 8.19**, by
 `DCAG.DirectImageLocalization.isStructureUnitIso_iff_of_isBirational`. -/

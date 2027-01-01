@@ -82,6 +82,7 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U : S.Opens) (hU : IsAffin
 
 /-- For an affine open `U` of `S` and `d ≥ 1`, the bijection of `F_d(T)` for the restriction `𝒜|_U`
 with the morphisms from `T` to the open `U_d` of `Proj 𝒜(U)`. -/
+@[stacks 01NU "the bijection with the morphisms to U_d"]
 def Fd.chartEquiv (hk : 0 < k) (T : Scheme.{u}) :
     Fd (situationAlgebra (A.restrict U.ι)) (k : ℤ) T
       ≃ (T ⟶ (AlgebraicGeometry.Proj.degreeOpen (A.grading U) k).toScheme) :=

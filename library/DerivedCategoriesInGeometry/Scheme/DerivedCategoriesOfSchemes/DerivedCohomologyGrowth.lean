@@ -48,7 +48,9 @@ $i \in \mathbb{Z}$: [Lan26l, Lemma 5.4].
 
 ## Main results
 
-* `AlgebraicGeometry.finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow`: Lemma 5.4.
+* `AlgebraicGeometry.finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow`: the dimension
+  of `Hⁱ(X, E ⊗ L^m)` grows at most as `m^d`, for `d` the dimension of the support of `E` (Lemma
+  5.4).
 * `AlgebraicGeometry.twistHypercohomologySingleFunctorObjIsoCohomologyOverField`:
   $H^i(X, G[-b] \otimes M) \cong H^{i-b}(X, G \otimes M)$ for a module `G`.
 

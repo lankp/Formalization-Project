@@ -25,7 +25,9 @@ that it provides are geometrically normal, and a connected Noetherian normal sch
 
 ## Main results
 
-* `AlgebraicGeometry.exists_etaleNeighborhood_geometricallyIntegral` (Tag 057J)
+* `AlgebraicGeometry.exists_etaleNeighborhood_geometricallyIntegral`: a geometrically irreducible
+  open of a fibre of a normal morphism is, after an elementary étale base change, the trace of a
+  quasi-compact open with geometrically integral fibres ([Stacks, Tag 057J]).
 
 ## References
 

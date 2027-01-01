@@ -24,7 +24,8 @@ follows by a finite universal homeomorphism over which the generic fibre is geom
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_geometricallyIrreducible_restrict` (Tag 0559)
+* `AlgebraicGeometry.exists_open_geometricallyIrreducible_restrict`: if the generic fibre is
+  geometrically irreducible, so are the fibres over a nonempty open subscheme ([Stacks, Tag 0559]).
 
 ## References
 

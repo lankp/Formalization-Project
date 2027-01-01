@@ -101,6 +101,7 @@ private lemma isCoherentOnSite_homology_sheafHomComplexSmall (X : AlgebraicSpace
 /-- **Stacks 0D0S for `R𝓗om`, the coherence clause.**  On a locally Noetherian algebraic space
 `X`, for `K ∈ D^{≤ d}` and `L ∈ D^{≥ b}` with coherent cohomology sheaves, every cohomology sheaf
 of `R𝓗om(K, L)` (`smallEtaleDerivedSheafHom`) is coherent. -/
+@[stacks 0D0S "the cohomology sheaves are coherent"]
 theorem isCoherentOnSite_homology_smallEtaleDerivedSheafHom (X : AlgebraicSpaces B S hS)
     (hN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (K L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) (d b : ℤ) (hK : K.IsLE d)

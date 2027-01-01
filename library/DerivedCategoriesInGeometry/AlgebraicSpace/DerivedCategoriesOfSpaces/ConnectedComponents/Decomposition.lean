@@ -47,12 +47,15 @@ In the namespace `DCAG.AlgebraicSpace`:
 
 In the namespace `DCAG.AlgebraicSpace`:
 
-* `finite_and_isClopen_connectedComponent`: [Lan26k, Lemma 6.9 (1)].
+* `finite_and_isClopen_connectedComponent`: a Noetherian algebraic space has finitely many connected
+  components, and they are open and closed ([Lan26k, Lemma 6.9 (1)]).
 * `isEquivalence_pi'_pullDbCoh`: the derived category $D^b_{\mathrm{coh}}$ of a finite disjoint
   union.
 * `isNoetherianSpace_of_isOpenImmersion_of_isClosed_range`, `isIso_counit_app_of_isOpenImmersion`,
-  `pushDbCoh_full_faithful_isTriangulated`: [Lan26k, Lemma 6.9 (2)].
-* `isOrthogonalDecomposition_componentSubcategory`: [Lan26k, Lemma 6.9 (3)].
+  `pushDbCoh_full_faithful_isTriangulated`: the derived direct image along an open and closed
+  subspace embeds its `D^b_coh` ([Lan26k, Lemma 6.9 (2)]).
+* `isOrthogonalDecomposition_componentSubcategory`: `D^b_coh(X)` is the orthogonal sum of the
+  subcategories of the connected components ([Lan26k, Lemma 6.9 (3)]).
 
 ## References
 

@@ -20,7 +20,8 @@ locally surjective when the family is a covering.
 
 ## Main results
 
-* `isLocallySurjective_coprodYonedaDesc`: Stacks 00WT.
+* `isLocallySurjective_coprodYonedaDesc`: a covering `U i ⟶ X` gives a locally surjective morphism
+  `∐ h_{U i} ⟶ h_X` ([Stacks, Tag 00WT]).
 
 ## References
 

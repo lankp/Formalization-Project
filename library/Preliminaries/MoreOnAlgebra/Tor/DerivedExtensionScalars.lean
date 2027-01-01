@@ -100,6 +100,7 @@ variable [HasDerivedCategory.{wR} (ModuleCat.{max v u w} R)]
 
 /-- A left derived functor `- ⊗ᴸ_R A` of extension of scalars along `f : R →+* A`, exact and with
 its comparison. -/
+@[stacks 06Y5 "the functor for N = A"]
 structure TotalDerivedExtensionScalars where
   /-- The functor `- ⊗ᴸ_R A`. -/
   functor : DerivedCategory (ModuleCat.{max v u w} R) ⥤

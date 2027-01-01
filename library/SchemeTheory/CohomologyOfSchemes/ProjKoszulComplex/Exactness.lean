@@ -402,6 +402,7 @@ theorem acyclic_stalk_koszulComplex (x : ProjectiveSpectrum.top (polyGrading A n
   exact exactAt_stalk_koszulComplex_succ A n a x i hx k
 
 /-- The Koszul complex `0 ⟶ 𝒪(a) ⟶ 𝒪(a+1)^{n+1} ⟶ ⋯ ⟶ 𝒪(a+n+1) ⟶ 0` on `ℙⁿ_A` is exact. -/
+@[stacks 0BQS]
 theorem acyclic_koszulComplex : (koszulComplex A n a).Acyclic :=
   (_root_.AlgebraicGeometry.SheafOfModules.acyclic_iff_forall_stalk_acyclic
     (projRingSheaf (polyGrading A n)) (koszulComplex A n a)).mpr

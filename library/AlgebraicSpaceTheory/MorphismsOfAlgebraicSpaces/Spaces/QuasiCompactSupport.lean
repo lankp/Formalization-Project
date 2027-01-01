@@ -25,8 +25,9 @@ if its inclusion is.
   quasi-compact schemes over a quasi-separated algebraic space is quasi-compact.
 * `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`: **Stacks 073B, (1)**, a morphism
   from a quasi-compact to a quasi-separated algebraic space is quasi-compact.
-* `AlgebraicGeometry.Space.isQuasiCompact_iff_isQuasiCompactSpace_openSubspace`: **Stacks 0855, (1)
-  ⟺ (2)**.
+* `AlgebraicGeometry.Space.isQuasiCompact_iff_isQuasiCompactSpace_openSubspace`: the inclusion of an
+  open subspace is quasi-compact if and only if the subspace is, in a quasi-compact quasi-separated
+  space ([Stacks, Tag 0855], (1) ⟺ (2)).
 
 ## References
 

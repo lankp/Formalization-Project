@@ -765,6 +765,7 @@ include hTor in
 ([Stacks, Tag 0E29]) is the base change morphism
 `RHom_R(A, K) ⊗ᴸ_R R' ⟶ RHom_{R'}(A ⊗ᴸ_R R', K ⊗ᴸ_R R')` ([Stacks, Tag 0E1X]), up to isomorphisms of
 source and target. In particular one is an isomorphism if and only if the other is. -/
+@[stacks 0E2A "the comparison of the two maps"]
 theorem exists_restrictScalars_map_derivedHomBaseChange_app_eq
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
     ∃ (sIso : _ ≅ baseChangeR.obj

@@ -73,6 +73,7 @@ private theorem exists_finite_quasiCompact_refinement (U : Opens X) (hU : IsComp
     exact hWW _ j.down.2 _ j'.down.2
 
 /-- Sections of sheaves of sets over a quasi-compact open commute with filtered colimits. -/
+@[stacks 009F "(4), for a quasi-separated space with a basis of quasi-compact opens"]
 theorem preservesColimitsOfShape_sheafSections_type_of_isCompact (U : Opens X)
     (hU : IsCompact (U : Set X)) :
     PreservesColimitsOfShape I

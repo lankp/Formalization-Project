@@ -42,7 +42,7 @@ open subspace agrees with the one through generic points and local rings (Stacks
 
 ## References
 
-* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Remark 8.3.
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 8.2.
 * [Stacks Project, Tag 01RO](https://stacks.math.columbia.edu/tag/01RO)
 * [Stacks Project, Tag 0BAJ](https://stacks.math.columbia.edu/tag/0BAJ)
 
@@ -168,14 +168,10 @@ theorem dense_preimage_range_subspaceOfOpens_iff (h : V ⟶ T)
     (range_pointsMap_subspaceOfOpens B S hS T O))).trans
     (iff_of_eq (congrArg (· ∈ O) (pointsToScheme_pointsMap_yoneda B S hS h y)))
 
-/-- **Remark 8.3** (`rem:birational-schemes`).  The scheme $\widetilde{X}$ is Noetherian because $h$
-is proper.
-
-Source statement: Let $h\colon \widetilde{X} \to X$ be a proper morphism of Noetherian schemes.
-Then $h$ is birational in the sense of \Cref{def:birational-morphism} if, and only if, it is
-birational in the sense of
-\cite[\href{https://stacks.math.columbia.edu/tag/01RO}{Tag 01RO}]{StacksProject}. -/
-@[paper Lan26m "rem:birational-schemes"]
+/-- A proper morphism of Noetherian schemes is birational as a morphism of algebraic spaces, that
+is, an isomorphism over a dense open subspace whose inverse image is dense, if and only if it is
+birational as a morphism of schemes ([Stacks, Tag 01RO]).  For algebraic spaces see
+[Lan26m, Remark 8.3]. -/
 theorem isBirationalHom_schemeSpaceMap_iff (h : V ⟶ T)
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)] :

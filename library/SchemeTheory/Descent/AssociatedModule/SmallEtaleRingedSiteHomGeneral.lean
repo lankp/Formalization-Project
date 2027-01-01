@@ -59,6 +59,7 @@ instance opensToSmallEtale_isMorphismOfSites :
   hasExactLeftAdjoint := ⟨toposInverseImage B S hS, ⟨toposAdjunction B S hS⟩, inferInstance⟩
 
 /-- The morphism of ringed sites `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)`. -/
+@[stacks 08H7]
 def toZariskiRingedSiteHom :
     RingedSite.HomGeneral (smallEtaleRingedSite B S hS) S.zariskiRingedSite where
   u := opensToSmallEtale B S hS

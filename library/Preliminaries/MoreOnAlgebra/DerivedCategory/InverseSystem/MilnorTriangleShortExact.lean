@@ -108,6 +108,7 @@ private theorem exists_cokernel_kernel_shortExact_of_iso {Q P L Q' P' : A} {d : 
 
 /-- The Milnor sequence of a triangle `K ⟶ ∏ Kₙ ⟶ ∏ Kₙ ⟶ K⟦1⟧`. Its first map is given by the
 connecting morphism of the triangle, and the second map by the maps `K ⟶ Kₙ`. -/
+@[stacks 07KY]
 theorem exists_milnor_shortExact_of_distTriang
     (F : ℕᵒᵖ ⥤ DerivedCategory A) [HasProduct fun n : ℕ ↦ F.obj ⟨n⟩]
     (K : DerivedCategory A) (a : K ⟶ ∏ᶜ fun n : ℕ ↦ F.obj ⟨n⟩)

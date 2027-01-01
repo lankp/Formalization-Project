@@ -5,8 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.RegularShiftedInvertible
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ConductorCriterion
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.EvalOne.Defs
+public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.RegularShiftedInvertible
+import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.EvalOne
 
 /-!
 # The conductor criterion: discrete valuation rings

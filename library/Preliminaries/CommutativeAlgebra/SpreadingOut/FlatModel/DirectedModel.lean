@@ -20,7 +20,9 @@ sufficiently large stages.
 ## Main results
 
 * `Module.Flat.DirectedModel.isPushout_colimit`, `Module.Flat.DirectedModel.isBaseChange_colimit`
-* `Module.Flat.eventually_flat_of_directed`: Stacks 02JO (3).
+* `Module.Flat.eventually_flat_of_directed`: if the module over the colimit of a cartesian directed
+  system of finitely presented algebras and modules is flat, so are the modules at all sufficiently
+  large stages ([Stacks, Tag 02JO], (3)).
 -/
 
 @[expose] public section

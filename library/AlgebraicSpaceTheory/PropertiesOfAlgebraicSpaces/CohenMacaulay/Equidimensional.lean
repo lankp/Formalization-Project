@@ -20,8 +20,10 @@ Cohen–Macaulay, because the dimension of the local ring is then locally consta
 
 In the namespace `DCAG.AlgebraicSpace`:
 
-* `dimension_eq_and_isEquidimensional`: [Lan26k, Lemma 6.13].
-* `isEquidimensional_of_isCohenMacaulay`: [Lan26k, Lemma 6.14].
+* `dimension_eq_and_isEquidimensional`: if the dimension at all closed points is `e`, the space is
+  equidimensional of dimension `e` ([Lan26k, Lemma 6.13]).
+* `isEquidimensional_of_isCohenMacaulay`: a connected Cohen–Macaulay space, locally of finite type
+  over a field, is equidimensional ([Lan26k, Lemma 6.14]).
 
 ## References
 

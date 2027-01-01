@@ -28,7 +28,8 @@ closed subscheme of dimension `d` and let `𝓛_1, …, 𝓛_d` be ample inverti
   less.
 * `AlgebraicGeometry.intersectionNumber_update_tensorPower`: replacing one entry of the family by
   its `n`-th tensor power multiplies the intersection number by `n`.
-* `AlgebraicGeometry.intersectionNumber_pos`: [Stacks, Tag 0BEV].
+* `AlgebraicGeometry.intersectionNumber_pos`: the intersection number of ample invertible modules
+  with a closed subscheme is positive ([Stacks, Tag 0BEV]).
 
 ## References
 

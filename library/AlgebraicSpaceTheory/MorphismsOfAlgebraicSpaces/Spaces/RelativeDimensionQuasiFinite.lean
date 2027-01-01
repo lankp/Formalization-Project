@@ -17,8 +17,9 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
 
 * `AlgebraicGeometry.locallyQuasiFinite_iff_forall_fiberDimensionAt_eq_zero`: the statement for
   schemes.
-* `AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero`: **Stacks
-  04NV**.
+* `AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_forall_hasRelativeDimensionAt_zero`: a morphism
+  locally of finite type is locally quasi-finite if and only if its relative dimension is `0` at
+  every point ([Stacks, Tag 04NV]).
 
 ## References
 

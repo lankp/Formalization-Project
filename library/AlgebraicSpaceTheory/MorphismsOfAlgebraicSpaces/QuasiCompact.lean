@@ -23,14 +23,22 @@ public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringCo
 
 ## Main results
 
-* `AlgebraicGeometry.Space.presheaf_quasiCompact_iff_isQuasiCompact`: **Stacks 03HD**.
-* `AlgebraicGeometry.Space.isQuasiCompact_of_comp_of_isQuasiSeparated`: **Stacks 03KS**.
+* `AlgebraicGeometry.Space.presheaf_quasiCompact_iff_isQuasiCompact`: a representable morphism is
+  quasi-compact if and only if its base changes are quasi-compact morphisms of schemes ([Stacks, Tag
+  03HD]).
+* `AlgebraicGeometry.Space.isQuasiCompact_of_comp_of_isQuasiSeparated`: if `f ≫ g` is quasi-compact
+  and `g` is quasi-separated, then `f` is quasi-compact ([Stacks, Tag 03KS]).
 * `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isSurjective`,
-  `AlgebraicGeometry.Space.isQuasiCompact_of_comp_surjective`: **Stacks 040W**.
-* `AlgebraicGeometry.Space.isQuasiCompact_tfae`: **Stacks 03KG**.
+  `AlgebraicGeometry.Space.isQuasiCompact_of_comp_surjective`: the target of a surjective morphism
+  with quasi-compact source is quasi-compact; if `f ≫ q` is quasi-compact and `f` is surjective,
+  then `q` is quasi-compact ([Stacks, Tag 040W]).
+* `AlgebraicGeometry.Space.isQuasiCompact_tfae`: the equivalent conditions for a morphism to be
+  quasi-compact, by base changes to schemes and by étale charts ([Stacks, Tag 03KG]).
 * `AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`,
   `AlgebraicGeometry.Space.isQuasiCompactSpace_pullback`,
-  `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_pullback`: **Stacks 073B**.
+  `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_pullback`: a morphism with quasi-separated
+  source is quasi-separated, and fibre products of quasi-compact spaces over a quasi-separated one
+  are quasi-compact, those of quasi-separated spaces quasi-separated ([Stacks, Tag 073B]).
 
 ## References
 

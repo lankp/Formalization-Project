@@ -61,6 +61,7 @@ theorem isAffineOfLeAffine (X : Scheme.{u}) (L : X.Modules) [IsInvertibleModule 
 
 /-- If the nonvanishing loci of sections of positive powers of `L` form a basis of the topology,
 then so do the affine ones ([Stacks, Tag 01PX]). -/
+@[stacks 01PX]
 theorem isBasisAffineNonvanishing_of_isBasisNonvanishing (X : Scheme.{u}) (L : X.Modules)
     [IsInvertibleModule X L] (h : DCAG.AmpleTheory.IsBasisNonvanishing X L) :
     DCAG.AmpleTheory.IsBasisAffineNonvanishing X L :=

@@ -480,6 +480,7 @@ injectives, and let `δ` be the connecting morphisms that the `δ`-functor `A �
 the functors `R ⁱ F` for `i ≥ 0`. 1. `(R ⁱ F, δ)` is a cohomological `δ`-functor from `𝒜` to `ℬ`. 2.
 If every object of `𝒜` embeds in a right acyclic object, then this `δ`-functor is universal. This is
 the case of enough injectives of [Stacks, Tag 05TE]. -/
+@[stacks 015B "(4)"]
 public theorem rightDerivedPlus_isDeltaFunctor_and_isUniversal
     (h : DeltaFunctorStructure C (DerivedCategory.Plus D)
       (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus))

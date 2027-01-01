@@ -5,22 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.IsOpen
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Ring
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Space
+public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.RepresentedPushforward
+import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
 
 /-!
 # The locus of perfectness: the zero object
@@ -55,7 +41,6 @@ open _root_.CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtension
 
 attribute [local instance] HasDerivedCategory.standard
 
-open DCAG.Perfectness
 open DCAG.Perfect
 
 open ZeroObject in
@@ -79,7 +64,6 @@ section Space
 
 open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry AlgebraicGeometry.Space
   Opposite
-open DCAG.Perfectness
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
@@ -111,7 +95,6 @@ section IsOpen
 
 open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry AlgebraicGeometry.Space
   Opposite
-open DCAG.Perfectness
 open DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard

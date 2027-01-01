@@ -40,9 +40,12 @@ coproducts.
 
 * `isIso_pullQc_map_upperTimesBaseChange_app_of_paste_vert`: the base change map of two vertically
   composed squares.
-* `isIso_pullQc_map_upperTimesBaseChange_app_of_isSmooth`: [Nee23, Lemma 6.5 (i)].
+* `isIso_pullQc_map_upperTimesBaseChange_app_of_isSmooth`: the base change map of `g^×` is an
+  isomorphism where `f` has finite Tor-dimension, for `g` a closed immersion followed by a smooth
+  proper morphism ([Nee23, Lemma 6.5 (i)]).
 * `preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isSmooth`,
-  `preservesCoproducts_pullQc_comp_upperTimes_comp_pullQc_of_isSmooth`: [Nee23, Lemma 6.5 (ii)].
+  `preservesCoproducts_pullQc_comp_upperTimes_comp_pullQc_of_isSmooth`: in the same situation the
+  composite of `g^×` with the pullbacks preserves coproducts ([Nee23, Lemma 6.5 (ii)]).
 
 ## References
 

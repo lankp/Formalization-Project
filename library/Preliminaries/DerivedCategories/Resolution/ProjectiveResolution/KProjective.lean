@@ -89,7 +89,7 @@ private lemma isColocal_quasiIso
 
 /-- If `P` is K-projective and `α : L ⟶ K` is a quasi-isomorphism, then composition with `α` is a
 bijection `Hom_{K(A)}(P, L) → Hom_{K(A)}(P, K)`. See [Stacks, Tag 0648] and [Stacks, Tag 064A]. -/
-@[stacks 0648]
+@[stacks 064A "for K-projective complexes", stacks 0648]
 lemma bijective_postcomp_quotient_map
     {P K L : CochainComplex A ℤ} [P.IsKProjective] (α : L ⟶ K) [QuasiIso α] :
     Function.Bijective (fun β : (HomotopyCategory.quotient A (.up ℤ)).obj P ⟶

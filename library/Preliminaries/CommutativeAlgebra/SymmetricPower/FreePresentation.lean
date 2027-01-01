@@ -129,6 +129,7 @@ noncomputable def basisSymmetricPower {κ : Type*} (b : Module.Basis κ R M) (n 
     (symmetricPowerEquivHomogeneousSubmodule b n).symm
 
 /-- The symmetric powers of a free module are free. -/
+@[stacks 00DN "symmetric powers"]
 instance free_symmetricPower [Module.Free R M] (n : ℕ) :
     Module.Free R (symmetricPower n R M) :=
   Module.Free.of_basis (basisSymmetricPower (Module.Free.chooseBasis R M) n)

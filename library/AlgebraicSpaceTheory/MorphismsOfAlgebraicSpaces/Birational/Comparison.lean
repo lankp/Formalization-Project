@@ -27,8 +27,8 @@ whose inverse image is dense.
 
 ## References
 
-* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 8.2 and the
-  remark after it.
+* [Lan26m] P. Lank, *Bondal–Orlov localization for klt type singularities*, Definition 8.2 and
+  Remark 8.3.
 * [Stacks] The Stacks Project, Tags 0ACV and 0BBF.
 
 ## Tags
@@ -46,15 +46,27 @@ namespace DCAG.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-- A proper morphism of Noetherian algebraic spaces is birational (an isomorphism over a dense open
-subspace whose inverse image is dense) if and only if it induces a bijection between the generic
-points of the irreducible components and isomorphisms of the local rings at these points
-(`AlgebraicGeometry.Space.IsBirational`, [Stacks, Tag 0ACV]).
+/-- **Remark 8.3** (`rem:birational-schemes`).  A proper morphism of Noetherian algebraic spaces is
+birational (an isomorphism over a dense open subspace whose inverse image is dense) if and only if
+it induces a bijection between the generic points of the irreducible components and isomorphisms of
+the local rings at these points (`AlgebraicGeometry.Space.IsBirational`, [Stacks, Tag 0ACV]).
+
+Source statement: Let $h\colon \widetilde{X} \to X$ be a proper morphism of Noetherian algebraic
+spaces.  Then $h$ is birational in the sense of \Cref{def:birational-morphism} if, and only if, it
+is birational in the sense of
+\cite[\href{https://stacks.math.columbia.edu/tag/0ACV}{Tag 0ACV}]{StacksProject}.
+
+[Stacks, Tag 0ACV] is stated for decent algebraic spaces with finitely many irreducible components,
+so these two properties of `X` and `Y` are arguments here.  They hold for every Noetherian algebraic
+space (`isDecentSpace_of_isNoetherianSpace`,
+`noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian`), and `Y` is Noetherian because `f` is
+proper (`isNoetherianSpace_of_isProperHom`); so the statement implies the printed one.
 
 The definition through a dense open subspace is the one used here, since the open subspace occurs in
 the proofs. A morphism birational in the second sense is an isomorphism over a dense open subspace
 ([Stacks, Tag 0BBF]); the inverse image is dense because it contains the generic points of the
 irreducible components of $|Y|$. -/
+@[paper Lan26m "rem:birational-schemes"]
 theorem isBirationalHom_iff_isBirational (f : Y ⟶ X) (hX : IsNoetherianSpace X)
     (hf : IsProperHom f) (hdY : IsDecentSpace B S hS Y.1) (hdX : IsDecentSpace B S hS X.1)
     (hfY : (irreducibleComponents (Pts Y)).Finite) (hfX : (irreducibleComponents (Pts X)).Finite) :

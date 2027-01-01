@@ -7,7 +7,7 @@ statement uses.  This page counts them and explains the main ones written for th
 |---|---|---|
 | labelled theorems | 1 651 | 369 |
 | statements of `preprints/` | 1 054 | 185 |
-| definitions they rest on | 5 728 | 1 161 |
+| definitions they rest on | 5 744 | 1 161 |
 | written for this library | 1 847 | 520 |
 
 - Of the 1 847, 843 are in the `Defs.lean` files, 1 004 in other modules.  The statements of `preprints/`

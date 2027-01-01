@@ -205,6 +205,7 @@ theorem exists_homRestrict_eq_of_chart (W : SmallEtale B S hS X.1)
 
 /-- Every morphism `𝒢|_U ⟶ ℱ|_U` is the restriction to `U = X ∖ V(ℐ)` of a morphism `ℐⁿ𝒢 ⟶ ℱ` for
 some `n`. -/
+@[stacks 07UM "surjectivity"]
 theorem exists_homRestrict_eq :
     ∃ (n : ℕ) (Ψ : idealPowModule I n G ⟶ F), homRestrict B S hS X I Ψ = θ := by
   obtain ⟨W, hWaff, hWsurj, -, hWPno, -⟩ :=

@@ -64,7 +64,8 @@ inverse image of `Z`.  Then `𝒱' = 𝒱 ×_𝔅 𝔅'`, and `U ×_𝒱 𝒱' �
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isEtale_baseChange_blowup_of_isEtale`: Stacks 0863, part (1).
+* `AlgebraicGeometry.Space.isEtale_baseChange_blowup_of_isEtale`: blowing up commutes with étale
+  base change ([Stacks, Tag 0863], part (1)).
 * `AlgebraicGeometry.Space.range_pointsMap_preimage_exceptional`: the points of the exceptional
   divisor of `v'` are the inverse image of those of the exceptional divisor of `b`.
 

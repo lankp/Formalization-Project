@@ -87,6 +87,7 @@ theorem isDQCoh_singleUnit (Z : Scheme.{u}) :
 /-- For a quasi-compact and quasi-separated morphism of schemes `f : X ⟶ S` and every `K` in
 `D_QCoh(𝒪_S)`, the morphism `Rf_*𝒪_X ⊗^𝐋_{𝒪_S} K ⟶ Rf_*(𝒪_X ⊗^𝐋_{𝒪_X} Lf^*K)` of the projection
 formula is an isomorphism ([Stacks, Tag 08EU] at `𝒪_X[0]`). -/
+@[stacks 08I9 "up to the unit law of the tensor product"]
 theorem isIso_projectionFormulaMap_singleUnit (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
     (K : DerivedCategory (_root_.SheafOfModules.{u} (structureSheafRing S.toRingedSpace)))
     (hK : DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing S.toRingedSpace) K) :

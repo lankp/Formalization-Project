@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.BetaPasting
+public import TriangulatedCategories.Mates.BaseChange
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.BetaPasting
 
 /-!
 # Pasting of base change morphisms: constant pullbacks and pushforwards

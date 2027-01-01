@@ -26,7 +26,9 @@ acts by $\chi_i$.
 
 ## Main results
 
-* `DCAG.CompleteIntersection.exists_finset_span_ext_eq_top`: Theorem 4.7.
+* `DCAG.CompleteIntersection.exists_finset_span_ext_eq_top`: the Ext groups over a complete
+  intersection are finitely generated over the polynomial ring in the cohomology operators (Theorem
+  4.7).
 * `DCAG.CompleteIntersection.exists_finite_mvPolynomial_ext`: its ungraded form.
 
 ## References

@@ -51,6 +51,7 @@ compatibly with `f`. -/
 structure IntegralFiniteSystem {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) where
   /-- The directed index preorder, in the universe of the values of the site's presheaves. -/
   indexType : Type u
+  /-- The preorder on the indices; for `i ≤ j` stage `j` maps to stage `i`. -/
   [indexPreorder : Preorder indexType]
   [indexNonempty : Nonempty indexType]
   [indexDirected : IsDirected indexType (· ≤ ·)]

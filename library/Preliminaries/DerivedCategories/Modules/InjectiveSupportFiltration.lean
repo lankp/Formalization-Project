@@ -38,7 +38,8 @@ If the parts of `X` at all primes lie in a localizing subcategory of `D(R)`, the
 
 ## Main results
 
-* `DCAG.SubcomplexEnlargement.prop_Q_obj_of_primePart`: [Nee92, Lemma 2.10].
+* `DCAG.SubcomplexEnlargement.prop_Q_obj_of_primePart`: a complex of injective modules lies in a
+  localizing subcategory if its parts at all primes do ([Nee92, Lemma 2.10]).
 
 ## References
 

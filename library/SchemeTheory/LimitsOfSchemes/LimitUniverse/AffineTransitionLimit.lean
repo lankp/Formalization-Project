@@ -93,6 +93,7 @@ theorem Scheme.exists_isAffine_of_isLimit_of_initiallySmall (hc : IsLimit c)
 
 /-- Mathlib's `AlgebraicGeometry.exists_preimage_eq` (Stacks 01Z4 (1)) with the index universes
 independent of the scheme universe. -/
+@[stacks 01Z4 "(1)"]
 theorem exists_preimage_eq_of_initiallySmall (hc : IsLimit c)
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     (U : c.pt.Opens) (hU : IsCompact (U : Set c.pt)) :

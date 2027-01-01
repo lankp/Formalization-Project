@@ -28,12 +28,12 @@ added with the manuscripts that need them.
 | # | Part | Files | What is in it |
 |---|---|---|---|
 | 1 | [Preliminaries](library/Preliminaries/) | 5179 | General results on categories, rings, complexes, derived categories and sheaves on sites |
-| 2 | [Scheme theory](library/SchemeTheory/) | 4725 | Schemes, their modules and their cohomology |
+| 2 | [Scheme theory](library/SchemeTheory/) | 4724 | Schemes, their modules and their cohomology |
 | 3 | [Algebraic space theory](library/AlgebraicSpaceTheory/) | 2470 | Algebraic spaces, their points, morphisms, modules and cohomology |
 | 4 | [Triangulated categories](library/TriangulatedCategories/) | 139 | Triangulated categories in the preprints: generation, the 2-category, abstract weak approximability |
 | 5 | [Derived categories in geometry](library/DerivedCategoriesInGeometry/) | 1860 | Derived categories and duality for schemes and for algebraic spaces, with weak approximability |
 | 6 | [Topics for derived categories in geometry](library/TopicsForDerivedCategoriesInGeometry/) | 871 | The subjects of the preprints |
-| | all | 15244 | |
+| | all | 15243 | |
 
 ### 1. Preliminaries
 
@@ -69,7 +69,7 @@ added with the manuscripts that need them.
 | Folder | Chapter | Files | Contents |
 |---|---|---|---|
 | [`Schemes/`](library/SchemeTheory/Schemes/) | 26 | 174 | fibres, affine charts, residue fields, algebras of sections, modules on a scheme and their stalks |
-| [`ConstructionsOfSchemes/`](library/SchemeTheory/ConstructionsOfSchemes/) | 27 | 653 | the relative `Proj` and its twists, projective bundles, projective space |
+| [`ConstructionsOfSchemes/`](library/SchemeTheory/ConstructionsOfSchemes/) | 27 | 652 | the relative `Proj` and its twists, projective bundles, projective space |
 | [`PropertiesOfSchemes/`](library/SchemeTheory/PropertiesOfSchemes/) | 28 | 362 | Noetherian schemes, regularity, flat morphisms and dimension |
 | [`MorphismsOfSchemes/`](library/SchemeTheory/MorphismsOfSchemes/) | 29 | 558 | birational morphisms, normalization, cyclic covers, quasi-excellence, local complete intersections |
 | [`CohomologyOfSchemes/`](library/SchemeTheory/CohomologyOfSchemes/) | 30 | 360 | vanishing above the dimension, growth of the cohomology of twists, high twists, the Leray spectral sequence |

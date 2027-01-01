@@ -69,6 +69,7 @@ namespace UpperShriek
 /-- The upper shriek formalism of Nagata compactifications: the functors `f^! = j^* ∘ ā` on
 `D⁺_QCoh` for every shriekable `f`, with the isomorphisms `(g ∘ f)^! ≅ f^! ∘ g^!` and their
 associativity, at the compactifications `nagataCompactification`. -/
+@[stacks 0AU3 "the functors `f^!` and their composition isomorphisms"]
 abbrev nagata : UpperShriek fun X : Scheme.{u} ↦ quasiCoherentDerivedCategoryPlusOfModel X :=
   ofCompactifications nagataCompactification
 

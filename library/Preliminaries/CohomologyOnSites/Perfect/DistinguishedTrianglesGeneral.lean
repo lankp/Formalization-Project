@@ -181,6 +181,7 @@ private theorem modelSieveGeneral_mem_of_distinguished
 
 /-- **Perfect objects in a distinguished triangle, the third object.** In a distinguished triangle
 of `D(O)`, the third object is perfect if the first two are. -/
+@[stacks 08G9 "the third object"]
 theorem isPerfect_obj₃_of_distinguished_general
     (T : Triangle
       (DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
@@ -204,6 +205,7 @@ theorem isPerfect_obj₃_of_distinguished_general
 
 /-- **Perfect objects in a distinguished triangle, the second object.** In a distinguished triangle
 of `D(O)`, the second object is perfect if the other two are. -/
+@[stacks 08G9 "the second object"]
 theorem isPerfect_obj₂_of_distinguished_general
     (T : Triangle
       (DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))

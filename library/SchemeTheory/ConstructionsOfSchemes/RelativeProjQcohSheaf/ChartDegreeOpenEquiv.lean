@@ -255,6 +255,7 @@ theorem Fd.homDegreeOpen_scale (hk : 0 < k) {a : ℕ} (ha : 0 < a) (W : Scheme.{
 /-! ### The bijection for a positive integer -/
 
 /-- The bijection `F_d(W) ≃ Mor(W, U_d)` for a positive integer `d`. -/
+@[stacks 01NV "the bijection with the morphisms to U_d"]
 def Fd.degreeOpenEquiv' {d : ℤ} (hd : 0 < d) (W : Scheme.{u}) :
     Fd (situationAlgebra A) d W ≃ (W ⟶ (P.degreeOpen d.toNat).toScheme) :=
   Int.toNat_of_nonneg hd.le ▸ Fd.degreeOpenEquiv A P (k := d.toNat) (by lia) W

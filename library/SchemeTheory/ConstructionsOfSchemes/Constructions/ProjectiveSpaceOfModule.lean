@@ -43,6 +43,7 @@ section Construction
 variable (k : Type u) (V : Type v) [CommRing k] [AddCommGroup V] [Module k V]
 
 /-- The projective space associated to `V`, namely `Proj (Sym_k V)`. -/
+@[stacks 0FCY]
 noncomputable abbrev projectiveSpaceOfModule : Scheme :=
   Proj (fun n ↦ SymPow.symmetricPower n k V)
 

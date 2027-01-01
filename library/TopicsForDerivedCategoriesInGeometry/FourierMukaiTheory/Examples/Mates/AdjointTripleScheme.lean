@@ -5,8 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AdjointTriple
 
 /-!

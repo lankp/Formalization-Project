@@ -20,7 +20,9 @@ is greater than `n` form a closed subset.
 
 ## Main results
 
-* `AlgebraicGeometry.upperSemicontinuous_fiberDimension` (Tag 0D4I)
+* `AlgebraicGeometry.upperSemicontinuous_fiberDimension`: the dimension of the fibres of a
+  universally closed morphism locally of finite type is upper semicontinuous on the target ([Stacks,
+  Tag 0D4I]).
 
 ## References
 

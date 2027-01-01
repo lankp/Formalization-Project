@@ -31,8 +31,9 @@ Tor independent over `Y` (Stacks 08IR).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`: **Stacks
-  08IR**.
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`: the base change
+  map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` is an isomorphism for Tor independent squares ([Stacks, Tag
+  08IR]).
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isIso_transpose`
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isAffineSpace_of_isIso`
 * `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_of_isIso_chartBaseChangeMap`

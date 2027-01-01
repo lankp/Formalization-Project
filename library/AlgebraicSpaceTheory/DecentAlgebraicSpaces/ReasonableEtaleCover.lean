@@ -80,6 +80,7 @@ theorem isLocallySurjective_sigmaDesc_yoneda_map_comp {X : (BigFppfOver B S hS)�
 
 /-- A reasonable algebraic space has a jointly surjective family of étale morphisms from affine
 schemes with universally bounded fibres: (2) implies (1) in [Stacks, Tag 03JT]. -/
+@[stacks 03JT "(2) implies (1)"]
 theorem exists_boundedEtaleCover_of_isReasonableSpace
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (h : IsReasonableSpace B S hS X) :
@@ -194,6 +195,7 @@ private theorem hasUniversallyBoundedFibers_of_finite_etale_cover
 
 /-- An algebraic space with a jointly surjective family of étale morphisms from schemes with
 universally bounded fibres is reasonable: (1) implies (2) in [Stacks, Tag 03JT]. -/
+@[stacks 03JT "(1) implies (2)"]
 theorem isReasonableSpace_of_boundedEtaleCover
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     {I : Type u} (Ui : I → BigFppfOver B S hS) (φ : ∀ i, yoneda.obj (Ui i) ⟶ X)

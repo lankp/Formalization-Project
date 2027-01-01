@@ -57,7 +57,8 @@ supports of $K$ and $L$, and on it the pointwise suprema add.
   tensor product.
 * `DCAG.AlgebraicSpace.chartSectionsTensorIso`: the derived sections over an affine étale
   chart commute with the derived tensor product on $D_{\operatorname{qc}}$.
-* `DCAG.AlgebraicSpace.supp_tensorObj_and_supAt_tensorObj`: Lemma 3.8.
+* `DCAG.AlgebraicSpace.supp_tensorObj_and_supAt_tensorObj`: the support of `K ⊗^L L` is the
+  intersection of the supports, and the pointwise suprema add up there (Lemma 3.8).
 
 ## References
 

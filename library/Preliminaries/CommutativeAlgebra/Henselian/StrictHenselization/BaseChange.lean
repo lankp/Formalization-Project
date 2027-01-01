@@ -59,6 +59,7 @@ private theorem algHom_ext_of_residue {R : Type u} {A : Type v} {B : Type w} [Co
 /-- Uniqueness of the henselization, with independent universes. Two henselian ind-étale
 `R`-algebras whose residue fields are identified with a common field `K`, compatibly with the
 structure maps from `R`, are isomorphic over `R` by an isomorphism inducing the identity of `K`. -/
+@[stacks 08HT "existence"]
 theorem IsLocalRing.IsHenselization.exists_algEquiv_of_residueFieldEquiv
     {R : Type u} {A : Type v} {B : Type w}
     {K : Type x} [CommRing R] [CommRing A] [CommRing B] [Field K] [HenselianLocalRing A]

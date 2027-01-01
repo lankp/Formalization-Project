@@ -163,6 +163,7 @@ noncomputable def chartLocalizationCounitIso :
 
 /-- The small étale site of the source of an étale chart `X` of `F` is equivalent to the slice of
 the small étale site of `F` at `X`. -/
+@[stacks 04M0]
 noncomputable def chartLocalizationEquivalence :
     SmallEtale B S hS (yoneda.obj ((toOver B S hS F).obj X)) ≌ Over X :=
   CategoryTheory.Equivalence.mk (chartLocalization B S hS F X) (chartLocalizationInverse B S hS F X)

@@ -454,6 +454,7 @@ end FixedData
 /-! ### The chart correspondence -/
 
 /-- The `f`-maps from `Q` to `P` are the homomorphisms from `Q` to the direct image of `P`. -/
+@[stacks 03G4 "f-maps and maps to the direct image"]
 noncomputable def fmapDirectImageEquiv (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :

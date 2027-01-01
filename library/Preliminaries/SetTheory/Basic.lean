@@ -39,6 +39,7 @@ namespace AlgebraicGeometry
 /-- The size of a scheme `S` is the maximum of `ℵ₀`, the number of affine opens of `S`, and the
 supremum of the cardinalities of the rings of sections over affine opens ([Stacks, Section 000H]).
 -/
+@[stacks 000H "the size of a scheme"]
 noncomputable def Scheme.size (S : Scheme.{u}) : Cardinal.{u} :=
   max Cardinal.aleph0
     (max (Cardinal.mk S.affineOpens)

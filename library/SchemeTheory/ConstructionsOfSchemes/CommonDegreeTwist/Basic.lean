@@ -69,7 +69,7 @@ theorem le_whereInvertible (Y : (AlgebraicGeometry.Proj 𝒜).Opens)
 
 /-- On an open covered by standard opens of homogeneous elements of one degree `d`, the twists
 `𝒪(dn)` are invertible ([Stacks, Tag 01MW (2)]). -/
-@[ega "II 2.5.8"]
+@[stacks 01MW "(2), on an open covered by standard opens of one degree", ega "II 2.5.8"]
 theorem isInvertible_restrict_twistingSheaf_mul_degree
     (Y : (AlgebraicGeometry.Proj 𝒜).Opens)
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒜 Y) (n : ℤ) :

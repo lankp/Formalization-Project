@@ -307,6 +307,7 @@ variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
 
 /-- The short exact sequence `0 ⟶ σ_{≥ n + 1}K ⟶ K ⟶ σ_{≤ n}K ⟶ 0` of stupid truncations of a
 cochain complex. -/
+@[stacks 0118 "the stupid truncations, for cochain complexes"]
 noncomputable def stupidTruncShortComplex : ShortComplex (CochainComplex A ℤ) :=
   ShortComplex.mk (ιStupidTrunc K (embeddingUpIntGE (n + 1)))
     (πStupidTrunc K (embeddingUpIntLE n)) (by

@@ -78,6 +78,7 @@ theorem isCoherent_modulePushforward_of_isClosedImmersion
 
 /-- Let `i : Z ⟶ X` be a closed immersion with `Z` locally Noetherian. A coherent module on `X` that
 is annihilated by the sheaf of ideals of `Z` is the direct image of a coherent module on `Z`. -/
+@[stacks 08AM "essential surjectivity"]
 theorem exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal
     (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)

@@ -72,7 +72,9 @@ restriction of a bounded-above complex of finite free `𝒪_X`-modules.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_boundedAbove_finiteFree_lift`: [Stacks, Tag 08EE].
+* `AlgebraicGeometry.exists_boundedAbove_finiteFree_lift`: a pseudo-coherent object on a
+  quasi-compact open of an affine scheme is the restriction of a bounded above complex of finite
+  free modules ([Stacks, Tag 08EE]).
 
 ## References
 

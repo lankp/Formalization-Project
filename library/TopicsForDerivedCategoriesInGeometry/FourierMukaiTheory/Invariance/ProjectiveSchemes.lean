@@ -22,8 +22,10 @@ schemes `Y₁` and `Y₂` over a field `k`, then `Y₁` and `Y₂` are Fourier�
 
 * `DCAG.Invariance.exists_isEquivalenceOn_transformOver_of_areFourierMukaiPartners`: schemes
   that are Fourier–Mukai partners represent algebraic spaces that are Fourier–Mukai partners.
-* `…dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff_of_isProjective`:
-  [Lan26k, Corollary 1.3].
+* `…dimension_eq_and_connectedComponents_and_isCohenMacaulay_iff_of_isProjective`: projective
+  schemes over a field with an exact linear equivalence of the categories `D^b_coh` have the same
+  dimension and matching connected components, and are Cohen–Macaulay at the same time ([Lan26k,
+  Corollary 1.3]).
 * `DCAG.Invariance.topologicalKrullDim_eq_of_isProjective`: its last sentence.
 
 ## References

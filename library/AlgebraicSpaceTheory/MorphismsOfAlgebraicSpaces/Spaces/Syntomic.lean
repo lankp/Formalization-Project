@@ -17,7 +17,8 @@ public import SchemeTheory.MorphismsOfSchemes.Syntomic.Defs
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsSyntomic`: **Stacks 03Z7, (1)**.
+* `AlgebraicGeometry.Space.IsSyntomic`: morphisms that are syntomic on every étale chart ([Stacks,
+  Tag 03Z7], (1)).
 
 ## References
 

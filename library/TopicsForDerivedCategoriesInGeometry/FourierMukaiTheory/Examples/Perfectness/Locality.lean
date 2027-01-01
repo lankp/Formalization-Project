@@ -5,17 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Descent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Etale
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.Representatives
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Maps
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Categories
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Conservative
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
 
 /-!
 # Non-vacuity of the hypotheses of

@@ -24,7 +24,8 @@ be checked on a Zariski covering or, if `Q` descends, on an étale chart of the 
   `AlgebraicGeometry.Space.holdsOnAffineBaseChange_iff_exists_zariskiCover`: the equivalences for
   `Q`.
 * `AlgebraicGeometry.Space.isIntegralHom_iff_representable`,
-  `AlgebraicGeometry.Space.isFinite_iff_representable`: **Stacks 03ZQ, (1) ⟺ (2)**.
+  `AlgebraicGeometry.Space.isFinite_iff_representable`: a morphism is integral (finite) if and only
+  if it is representable and its base changes to schemes are ([Stacks, Tag 03ZQ], (1) ⟺ (2)).
 * `AlgebraicGeometry.Space.isFinite_iff_zariskiCover`: **Stacks 03ZQ, (2) ⟺ (4)**, for finite
   morphisms.
 

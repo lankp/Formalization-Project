@@ -236,6 +236,7 @@ theorem whereInvertible_le_ratioLocus (d : ℕ) :
 /-- The largest open on which the
 `d`-divisible twists are invertible with isomorphic multiplication maps is the union of the
 standard opens `D₊(fg)` with `deg f = deg g + d`. -/
+@[stacks 01MU "the equality of the two opens"]
 theorem whereInvertible_eq_ratioLocus (d : ℕ) :
     whereInvertible 𝒮 d = ProjShared.ratioLocus 𝒮 d :=
   le_antisymm (whereInvertible_le_ratioLocus 𝒮 d) (TwistTensor.ratioLocus_le_whereInvertible 𝒮 d)

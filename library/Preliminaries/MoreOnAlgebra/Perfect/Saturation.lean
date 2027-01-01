@@ -70,6 +70,7 @@ theorem isPerfect_of_pseudoCoherent_of_ext_endpoint_vanishing
     ⟨e.symm ≪≫ asIso (DerivedCategory.Q.map (E.πTruncGE a))⟩⟩
 
 /-- A retract of a perfect object of `D(R)` is perfect. -/
+@[stacks 066S]
 theorem isPerfect_of_retract {X Y : DerivedCategory (ModuleCat.{max u v} R)}
     (f : X ⟶ Y) (g : Y ⟶ X) (hfg : f ≫ g = 𝟙 X) (hY : IsPerfect Y) : IsPerfect X := by
   have : IsSplitMono f := ⟨⟨⟨g, hfg⟩⟩⟩

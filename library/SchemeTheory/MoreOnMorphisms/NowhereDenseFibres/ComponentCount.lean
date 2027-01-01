@@ -18,7 +18,8 @@ irreducible components, then all fibres over a nonempty open subset have at leas
 
 ## Main results
 
-* `AlgebraicGeometry.exists_opens_ncard_irreducibleComponents_fiber_le` (Tag 0554)
+* `AlgebraicGeometry.exists_opens_ncard_irreducibleComponents_fiber_le`: near the generic point the
+  fibres have at least as many irreducible components as the generic fibre ([Stacks, Tag 0554]).
 
 ## References
 

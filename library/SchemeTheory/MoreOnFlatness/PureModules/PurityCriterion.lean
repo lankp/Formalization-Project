@@ -209,6 +209,7 @@ type, such that the inverse image of `ℱ` on `X'` is pure along the fibre over 
 `X'` in `X ×_S S'` contains the associated points of the base change of `ℱ` in the fibre over `s'`.
 Then `ℱ` is pure along the fibre over `s` if and only if the image contains every point of the
 relative assassin of the base change over a generalization of `s'`. -/
+@[stacks 05L4]
 theorem isPureAlong_iff_relativeAssassin_specializing_mem_range
     {X S X' : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] [QuasiCompact f]
     (F : X.Modules) [F.IsFiniteType] [F.IsQuasicoherent]

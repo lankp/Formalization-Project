@@ -215,6 +215,7 @@ end PreRelation
 `j : R ⟶ U ×_B U` over `B`: its spaces are `U` and `R`, its source and target are the components of
 `j`, and its composition is the transitivity morphism.  This is the existence of the extension; its
 uniqueness is not stated. -/
+@[stacks 043Y "existence"]
 def groupoidOfIsEquivalenceRelation (j : PreRelation (Over.mk qR.hom) (Over.mk qU.hom))
     [IsEquivalenceRelation j.target j.source] : GroupoidInAlgebraicSpaces C S hS B where
   objects := U

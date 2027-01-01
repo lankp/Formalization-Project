@@ -28,7 +28,8 @@ with `f` and `g` Tor independent, the base change maps `β : Lg^* ∘ Rf_* ⟶ R
 
 ## Main results
 
-* `DCAG.Duality.map_trace_eq_baseChange_comp_trace_of_torIndependent`: [Stacks, Tag 0B6J].
+* `DCAG.Duality.map_trace_eq_baseChange_comp_trace_of_torIndependent`: the trace map is compatible
+  with Tor independent base change ([Stacks, Tag 0B6J]).
 
 ## References
 

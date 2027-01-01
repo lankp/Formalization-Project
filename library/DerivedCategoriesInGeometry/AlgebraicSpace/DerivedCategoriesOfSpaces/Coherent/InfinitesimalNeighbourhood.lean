@@ -28,7 +28,9 @@ infinitesimal neighbourhood `Zₙ` of `Z`, the closed subspace cut out by `Iⁿ�
   `Z` is represented by a bounded complex of coherent modules supported on `Z`.
 * `exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso`:
   a coherent module `M` with `Iⁿ⁺¹ M = 0` is the direct image of a coherent module on `Zₙ`.
-* `DCAG.AlgebraicSpace.exists_iso_push_nthOrderNeighbourhood`: [Lan26k, Lemma 4.2].
+* `DCAG.AlgebraicSpace.exists_iso_push_nthOrderNeighbourhood`: an object of `D^b_coh(X)` with
+  support in a closed subspace is a direct image from an infinitesimal neighbourhood of it ([Lan26k,
+  Lemma 4.2]).
 
 ## References
 

@@ -85,7 +85,7 @@ theorem homOfLE_mapDomainCompIso_inv_morphismRestrict (φ : 𝒜 →+*ᵍ ℬ) (
 /-- [Stacks, Tag 01MZ] The morphism induced by a composite of graded ring homomorphisms is the
 composite of the induced morphisms. Here `e` is the canonical isomorphism of `V = r_ψ⁻¹(U(φ))` with
 `U(ψ ∘ φ)`. -/
-@[ega "II 2.8.4"]
+@[stacks 01MZ "the composite of the morphisms", ega "II 2.8.4"]
 theorem mapHom_comp (φ : 𝒜 →+*ᵍ ℬ) (ψ : ℬ →+*ᵍ 𝒞) :
     let V := mapHom ℬ 𝒞 ψ ⁻¹ᵁ mapDomain 𝒜 ℬ φ
     let e := ((mapDomain ℬ 𝒞 ψ).ι.isoImage V) ≪≫

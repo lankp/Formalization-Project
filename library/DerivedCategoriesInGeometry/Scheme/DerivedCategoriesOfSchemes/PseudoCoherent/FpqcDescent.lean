@@ -521,7 +521,7 @@ private lemma exists_resLE_apply_eq {X : Scheme.{u}} {J : Type*} {Y : J → Sche
 
 /-- Let `{f_i : Y_i ⟶ X}` be an fpqc covering of schemes. An object `E` of `D_QCoh(𝒪_X)` is
 `m`-pseudo-coherent if and only if all `Lf_i^*E` are. -/
-@[stacks 09UE]
+@[stacks 09UE, stacks 09UF "for objects with quasi-coherent cohomology"]
 public theorem isPseudoCoherentFrom_iff_forall_fpqc {X : Scheme.{u}} {I : Type v}
     (Y : I → Scheme.{u}) (f : ∀ i, Y i ⟶ X)
     (hf : Presieve.ofArrows Y f ∈ Scheme.fpqcPrecoverage X)

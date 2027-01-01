@@ -32,7 +32,8 @@ complex of injectives it gives `RHom_A(B, K)_q ≅ RHom_{A_p}(B_q, K_p)`.
 
 ## Main results
 
-* `Dualizing.dualizingDimension_derivedHom_of_surjective`: [Stacks, Tag 0A7Y].
+* `Dualizing.dualizingDimension_derivedHom_of_surjective`: the dimension function of `RHom_A(B, K)`
+  is the restriction of that of `K`, for a surjection `A → B` ([Stacks, Tag 0A7Y]).
 
 ## Implementation notes
 

@@ -21,7 +21,8 @@ Let `A` be a Noetherian local ring with normalized dualizing complex `ω`.  A no
 
 ## Main results
 
-* `Dualizing.isCohenMacaulay_iff_ext_concentrated`: [Stacks, Tag 0B5A].
+* `Dualizing.isCohenMacaulay_iff_ext_concentrated`: `M` is Cohen–Macaulay if and only if
+  `Ext^i(M, ω)` is nonzero for at most one `i` ([Stacks, Tag 0B5A]).
 
 ## Implementation notes
 

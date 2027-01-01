@@ -65,8 +65,9 @@ dimensions of $\operatorname{Hom}(E, F[n])$, $n \ge 0$, have polynomial growth.
 
 * `DCAG.CompleteIntersection.exists_isBigO_finrank_cohomologyOverField_sheafExt`: the
   dimensions of $H^p(X, \mathcal{E}xt^{2m + e}(E, F))$ are $O(m^N)$, for one $N$.
-* `DCAG.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk`:
-  [Lan26l, Theorem 5.5] (`thm:global_growth`).
+* `DCAG.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk`: the
+  dimension of `Hom(E, F[n])` grows polynomially if the local rings at the closed points of the
+  support of `E` are complete intersections ([Lan26l, Theorem 5.5]).
 
 ## References
 

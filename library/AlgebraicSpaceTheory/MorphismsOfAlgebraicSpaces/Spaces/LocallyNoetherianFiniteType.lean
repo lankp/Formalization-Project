@@ -17,7 +17,8 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndC
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isLocallyNoetherian_of_isLocallyOfFiniteType`: **Stacks 04ZK**.
+* `AlgebraicGeometry.Space.isLocallyNoetherian_of_isLocallyOfFiniteType`: a space locally of finite
+  type over a locally Noetherian one is locally Noetherian ([Stacks, Tag 04ZK]).
 
 ## References
 

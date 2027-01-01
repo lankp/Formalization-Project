@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import TriangulatedCategories.Generation.CompactnessRefutation
+public import TriangulatedCategories.WeakApproximability.Defs
+import TriangulatedCategories.WeakApproximability.Compactness
 
 /-!
 # Compact objects: the zero object
@@ -24,7 +25,6 @@ universe v u
 
 namespace DCAG.Examples
 
-open DCAG.CategoricalPreliminaries
 open CategoryTheory Limits
 
 open ZeroObject DCAG.WeakApproximability in

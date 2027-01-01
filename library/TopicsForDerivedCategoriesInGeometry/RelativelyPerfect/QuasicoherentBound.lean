@@ -54,7 +54,8 @@ outside which the cohomology sheaves of `E ⊗^L Lf^*M` vanish, for every quasi-
 
 ## Main results
 
-* `DCAG.RelativelyPerfect.isRelativelyPerfect_iff_exists_bounds`: Remark 4.2 (3).
+* `DCAG.RelativelyPerfect.isRelativelyPerfect_iff_exists_bounds`: `E` is `f`-perfect if and only if
+  one interval bounds the cohomology of `E ⊗^L Lf^*M` for all quasi-coherent `M` (Remark 4.2 (3)).
 * `DCAG.RelativelyPerfect.isTriangulated_dbqc`: `D^b_qc(X)` is a triangulated subcategory of
   `D(X)`.
 * `DCAG.RelativelyPerfect.dbqc_singleFunctor_obj`: a quasi-coherent module placed in one

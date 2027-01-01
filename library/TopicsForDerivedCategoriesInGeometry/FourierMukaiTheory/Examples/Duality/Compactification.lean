@@ -5,12 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import TopicsForDerivedCategoriesInGeometry.Duality.Basic
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # Nagata compactifications: the identity morphism

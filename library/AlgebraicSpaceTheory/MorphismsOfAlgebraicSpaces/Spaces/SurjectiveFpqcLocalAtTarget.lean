@@ -14,7 +14,8 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isSurjective_comp`: **Stacks 03MG**.
+* `AlgebraicGeometry.Space.isSurjective_comp`: the composite of surjective morphisms is surjective
+  ([Stacks, Tag 03MG]).
 
 ## References
 

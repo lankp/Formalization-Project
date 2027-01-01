@@ -5,20 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
-public import TopicsForDerivedCategoriesInGeometry.Duality.Projective
-public import TopicsForDerivedCategoriesInGeometry.Duality.RepresentedCoherent
-public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Coherence
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.BaseChange
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
+import TopicsForDerivedCategoriesInGeometry.Duality.Projective
+import TopicsForDerivedCategoriesInGeometry.Duality.RepresentedCoherent
+import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.Coherence
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
 
 /-!
 # Non-vacuity of `RepresentedCoherent.lean`, `Projective.lean` and `ShriekCoherent.lean`

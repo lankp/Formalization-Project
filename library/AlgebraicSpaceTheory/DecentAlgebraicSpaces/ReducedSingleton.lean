@@ -46,9 +46,13 @@ subspace on `{x}`.
 ## Main results
 
 * `AlgebraicGeometry.Space.isReduced_and_singleton_points_iff_hasFlatFieldCover`,
-  `AlgebraicGeometry.Space.hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover`: Stacks 06QW.
-* `AlgebraicGeometry.Space.isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover`:
-  Stacks 06QX.
+  `AlgebraicGeometry.Space.hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover`: an algebraic
+  space is reduced with one point if and only if it has a surjective flat morphism from the spectrum
+  of a field, which can be taken locally of finite type ([Stacks, Tag 06QW]).
+* `AlgebraicGeometry.Space.isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover`: an
+  algebraic space is reduced and locally Noetherian with one point if and only if it has a
+  surjective flat morphism, locally of finite presentation, from the spectrum of a field ([Stacks,
+  Tag 06QX]).
 * `AlgebraicGeometry.Space.isEmpty_points_or_isIso_of_mono_to_fieldSpectrum`,
   `AlgebraicGeometry.Space.isEmpty_points_or_isIso_of_mono_of_hasFinitePresentationCover`:
   Stacks 06MG and 06QY, on monomorphisms.

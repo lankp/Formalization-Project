@@ -42,6 +42,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Being locally of finite type is local on the base for the fpqc topology on the algebraic spaces
 over `S` ([Stacks, Tag 041S]). -/
+@[stacks 041S]
 instance isLocallyOfFiniteType_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget
       (fun ⦃X Y : AlgebraicSpaces B S hS⦄ (f : X ⟶ Y) ↦

@@ -21,7 +21,9 @@ an object of `D(R)` is `m`-pseudo-coherent over `R` exactly when its restriction
 
 ## Main results
 
-* `PseudoCoherence.isPseudoCoherentFrom_iff_restrictScalars_polynomial_evalZero` (Stacks 065G).
+* `PseudoCoherence.isPseudoCoherentFrom_iff_restrictScalars_polynomial_evalZero`: an object is
+  `m`-pseudo-coherent over `R` if and only if it is so over `R[X]`, with `X` acting by zero
+  ([Stacks, Tag 065G]).
 
 ## References
 

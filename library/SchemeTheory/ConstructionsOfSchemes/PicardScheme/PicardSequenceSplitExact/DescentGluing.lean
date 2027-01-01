@@ -584,6 +584,7 @@ private def descentComponentFunctor {Z : Scheme.{u}} {ι : Type*} {Y : ι → Sc
 /-- For every quasi-coherent descent datum for an fpqc cover of `Z` there is a quasi-coherent sheaf
 on `Z` whose inverse image on each member of the cover is isomorphic to the component of the datum
 there. That these isomorphisms agree with the datum is not part of the statement. -/
+@[stacks 023S "the module, with its isomorphism to each component"]
 theorem exists_isQuasicoherent_nonempty_iso_component {Z : Scheme.{u}}
     (𝒰 : PreZeroHypercover.{u + 1} Z)
     (h𝒰 : 𝒰.presieve₀ ∈ Scheme.fpqcPrecoverage.{u} Z) (D : QuasicoherentDescentData 𝒰.f) :

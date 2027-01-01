@@ -5,21 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.DimensionSemicontinuity
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
-public import Preliminaries.Topology.Noetherian.GenericPointsDenseOpen
-public import SchemeTheory.AlgebraicCurves.Models.GenusZeroConicModel
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjPointOfRingHom
-public import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.ComparisonNatural
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpace.Dimension.Basic
-public import SchemeTheory.Divisors.PicardUFD.ProjectiveSpace
-public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.RegularSchemes
-public import SchemeTheory.Varieties.ProjectiveCurve.Basic
-public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Equivalence
+public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Family
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.SingularityCategory
-public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.StructureSheaf
+import SchemeTheory.AlgebraicCurves.Models.GenusZeroConicModel
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Equivalence
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Conic
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.StructureSheaf
 
 /-!
 # The direct image of an arithmetic conic is a localization

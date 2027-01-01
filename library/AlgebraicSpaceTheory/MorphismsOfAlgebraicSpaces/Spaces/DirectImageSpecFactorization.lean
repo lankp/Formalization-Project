@@ -62,6 +62,7 @@ def directImageSpecIso :
 
 /-- The canonical morphism over `X` from `Y` to the relative spectrum of $f_*\mathcal{O}_Y$: the one
 whose map of direct image algebras is the isomorphism `directImageSpecIso`. -/
+@[stacks 081X]
 def toDirectImageSpec : Over.mk f ⟶ (directImageSpec B S hS f hfqc hfqs).obj :=
   overHomOfPushforwardAlgebraIso B S hS (directImageSpecIso B S hS f hfqc hfqs)
 

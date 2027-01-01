@@ -914,6 +914,7 @@ private theorem exists_basicOpen_subset_setOf_baseChangeExact_fiber {R S : Type*
 equidimensional of dimension `d`, and let `0 → F_{e+1} → ⋯ → F_0` be a complex of finite free
 `S`-modules. The set of primes `𝔮` of `S` over `𝔭` at which `(S_𝔮/𝔭S_𝔮) ⊗_S F_•` is exact in degrees
 `1, …, e + 1` is open. -/
+@[stacks 00RB "exactness in positive degrees"]
 public theorem
   _root_.Algebra.isOpen_setOf_exact_baseChange_fiber_of_isMaximalCohenMacaulay
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [IsNoetherianRing R]

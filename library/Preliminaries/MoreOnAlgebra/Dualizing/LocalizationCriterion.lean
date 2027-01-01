@@ -157,6 +157,7 @@ noncomputable def homologyDerivedInternalHomModelIso
 
 /-- The isomorphism `H^n(RHom_R(X, Y)) ≅ Hom_{D(R)}(X, Y[n])`, for `Y` represented by a bounded
 below complex of injective modules. -/
+@[stacks 0A64 "for bounded below `M`"]
 noncomputable def extAddEquivHomologyDerivedInternalHom
     {X Y : DerivedCategory (ModuleCat.{max u v} R)}
     (L : CochainComplex (ModuleCat.{max u v} R) ℤ) (eL : X ≅ DerivedCategory.Q.obj L)

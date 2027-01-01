@@ -5,14 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
-public import TopicsForDerivedCategoriesInGeometry.Reflexivity.InvolutionInternalHom
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Defs
+public import TopicsForDerivedCategoriesInGeometry.Duality.Basic
+public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Defs
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.Compactification
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.Reflexivity.Involution
 
 /-!
 # Reflexivity with respect to the upper shriek of the structure sheaf: the identity

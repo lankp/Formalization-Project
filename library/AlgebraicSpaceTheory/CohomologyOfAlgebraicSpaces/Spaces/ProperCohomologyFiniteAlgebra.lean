@@ -296,6 +296,7 @@ theorem specAlgebraToAffine_appTop (x : Γ((BigFppfOver.toScheme B S hS).obj V, 
 `A`-algebra and `F` a quasi-coherent module on `X` with an action of `R` that extends that of `A`.
 If the sections of `F` over each affine chart are finitely generated over the functions and `R`,
 then `Hⁱ(X, F)` is a finite `R`-module. -/
+@[stacks 08AT "without the grading"]
 theorem moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine [IsNoetherianRing A]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (ρ : R →+* End F)

@@ -116,6 +116,7 @@ theorem derivedCategoryB_mapDerivedCategory_obj
 
 /-- The functor `D(QCoh(𝒪_F)) ⥤ D_QCoh(𝒪_F)` that regards a complex of quasi-coherent modules as a
 complex of modules, when quasi-coherence is closed under kernels and cokernels. -/
+@[stacks 08F1]
 noncomputable def quasicoherentDerivedComparison :
     DerivedCategory (QuasicoherentSheaves.{u, m} B S hS F hF) ⥤
       QuasicoherentDerivedCategory.{u, m} B S hS F hF :=

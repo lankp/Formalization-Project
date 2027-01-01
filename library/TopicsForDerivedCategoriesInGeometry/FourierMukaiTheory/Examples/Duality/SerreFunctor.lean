@@ -5,15 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperTimesIdentity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorInvertible
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyQuasiPerfect.IdentityMorphism
+public import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctor.Defs
+import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorInvertible
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.RelativelyQuasiPerfect.IdentityMorphism
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperTimesIdentity
 
 /-!
 # Relative Serre functors: the identity morphism

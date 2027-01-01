@@ -335,6 +335,7 @@ theorem holdsOnEveryEtaleChart_respectsIso (P : MorphismProperty Scheme.{u}) :
 `τ` on schemes. If the `τ`-covering families compose and are stable under base change, then the
 property of having `P` on every étale chart is local on the source for `τ`. This is [Stacks, Tag
 06ER] for such a `τ`. -/
+@[stacks 06ER "for a topology whose coverings compose and are stable under base change"]
 theorem Topology.isLocalAtSource_of_schemes (τ : Topology)
     (hτ : Topology.HasCoveringStability.{u, v} τ B S hS) (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P) [P.IsLocalAtSource τ.schemePrecoverage] :

@@ -27,8 +27,8 @@ generator of `D_{qc}(Y)`.  An object `E` of `D_{qc}(Y)` is zero if and only if
 
 ## Main results
 
-* `DCAG.RelativelyQuasiPerfect.isZero_iff_isZero_push_tensorObj`: [GL26, Lemma 5.13]
-  (`lem:zero_iff_pushforward_zero`).
+* `DCAG.RelativelyQuasiPerfect.isZero_iff_isZero_push_tensorObj`: `E` is zero if and only if
+  `Rf_*(E ⊗^L P)` is, for a compact generator `P` ([GL26, Lemma 5.13]).
 
 ## Implementation notes
 

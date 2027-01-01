@@ -5,17 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
-public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.PoincareBundle.Product
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.RationalSingularities.LocalRing
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
+import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.PoincareBundle.Product
 
 /-!
 # Regular schemes have rational singularities

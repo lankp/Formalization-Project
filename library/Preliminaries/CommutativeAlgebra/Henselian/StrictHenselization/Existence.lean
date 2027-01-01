@@ -646,6 +646,7 @@ open CategoryTheory IsLocalRing in
 a separable algebraic closure. There is a strictly henselian local ring `Rsh` with a local map
 `Rh → Rsh` that is a filtered colimit of étale `R`-algebras and has the maximal ideal `𝔪 Rsh` and
 the residue field `κ^sep`. See also [EGA, IV 18.8.8]. -/
+@[stacks 04GP]
 theorem _root_.IsLocalRing.exists_strictHenselization (R : Type u) [CommRing R]
     [IsLocalRing R]
     (Rh : Type u) [CommRing Rh] [IsLocalRing Rh] [Algebra R Rh] [IsLocalHom (algebraMap R Rh)]

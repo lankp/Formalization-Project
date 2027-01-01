@@ -88,6 +88,7 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
 /-- The transition morphisms are functorial: for affine opens `U ≤ V ≤ W` of the base, the
 transition of `U ≤ V` followed by that of `V ≤ W` is the transition of `U ≤ W`. -/
+@[stacks 01NP "the composite of the morphisms"]
 theorem projInclusionMap_comp (U V W : S.Opens) (hUV : U ≤ V) (hVW : V ≤ W)
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hW : IsAffineOpen W) :
     projInclusionMap A U V hUV hU hV ≫ projInclusionMap A V W hVW hV hW =

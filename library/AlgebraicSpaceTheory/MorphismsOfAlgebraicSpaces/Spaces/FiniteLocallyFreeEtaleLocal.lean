@@ -99,6 +99,7 @@ theorem isEffectiveDescentAlongSurjectiveEtale_isFiniteLocallyFreeOfRank (r : �
 morphism is affine, descends along fppf coverings and has effective descent. A morphism of algebraic
 spaces is representable with property `Q` if and only if its base change to some surjective étale
 chart of the target is. -/
+@[stacks 03ZW "(1) and (3), for a property of morphisms with effective descent"]
 theorem presheaf_iff_exists_etaleChart
     {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso]
     [Q.DescendsAlong (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation)]

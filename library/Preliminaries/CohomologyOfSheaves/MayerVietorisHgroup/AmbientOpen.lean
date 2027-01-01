@@ -331,6 +331,7 @@ public def ambientDelta (n : ℕ) : Hfunctor O (U ⊓ V) n ⟶ Hfunctor O W (n +
 /-- The Mayer–Vietoris sequence over an open `W = U ⊔ V`: the sequence `Hⁿ(W, F) ⟶ Hⁿ(U, F) ⊞ Hⁿ(V,
 F) ⟶ Hⁿ(U ⊓ V, F) ⟶ Hⁿ⁺¹(W, F) ⟶ Hⁿ⁺¹(U, F) ⊞ Hⁿ⁺¹(V, F) ⟶ Hⁿ⁺¹(U ⊓ V, F)` is exact. For `W = ⊤`
 this is [Stacks, Tag 01EB]. -/
+@[stacks 01EB "the exact sequence in the degrees n and n + 1, over an open subset"]
 public theorem mayerVietorisAmbient_exact (n : ℕ) (F : SheafOfModules.{u} O) :
     (ComposableArrows.mk₅ ((ambientFirst O W U V hU hV n).app F)
       ((DCAG.Cohomology.AbsoluteMayerVietoris.mvSecond O U V n).app F)

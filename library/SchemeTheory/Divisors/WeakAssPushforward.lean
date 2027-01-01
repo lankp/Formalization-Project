@@ -58,7 +58,9 @@ Neither quasi-separatedness of `f` nor quasi-coherence of `F` is used.
   covering by basic opens of the maximal ideal.
 * `pushforwardGerm_eq_zero_of_notMem_range`: a germ of the pushforward annihilated by powers
   of every element of the prime of `s` vanishes.
-* `not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range`: [Stacks, Tag 0AVN].
+* `not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range`: a point outside the image of a
+  quasi-compact quasi-separated morphism is not weakly associated to the direct image of a
+  quasi-coherent module ([Stacks, Tag 0AVN]).
 
 ## References
 

@@ -28,7 +28,8 @@ The derived internal Hom is a variable `D` of type
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso`: Tag 08JH.
+* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso`: for `E` strictly perfect the
+  internal Hom of complexes is the derived one ([Stacks, Tag 08JH]).
 * `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_naturality`: the naturality.
 * `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_eq_homComparison_inv`: the case of a
   K-injective target.

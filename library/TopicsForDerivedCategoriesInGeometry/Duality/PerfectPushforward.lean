@@ -26,8 +26,12 @@ base change `f` of `g` has finite Tor-dimension.
 
 ## Main results
 
-* `isPerfect_push_of_isPseudoCoherent`: [Nee23, Corollary 5.18 (i)].
-* `isIso_upperTimesBaseChange_app_of_isPseudoCoherent`: [Nee23, Lemma 5.20 (i)].
+* `isPerfect_push_of_isPseudoCoherent`: the direct image of a perfect complex along a
+  pseudo-coherent morphism of finite Tor-dimension is perfect if it is pseudo-coherent ([Nee23,
+  Corollary 5.18 (i)]).
+* `isIso_upperTimesBaseChange_app_of_isPseudoCoherent`: the base change map of `g^×` along a flat
+  morphism is an isomorphism, for `g` pseudo-coherent and quasi-proper and `f` of finite
+  Tor-dimension ([Nee23, Lemma 5.20 (i)]).
 
 ## References
 

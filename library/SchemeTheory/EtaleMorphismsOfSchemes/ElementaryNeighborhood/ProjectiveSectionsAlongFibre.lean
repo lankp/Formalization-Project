@@ -490,6 +490,7 @@ presentation, flat over `S` at every point of the fibre over `s`. There are an a
 étale neighbourhood `A` of `(S, s)`, an affine scheme `Y` over it and an étale `g : Y ⟶ X` over `S`
 such that every point of the fibre is the image of a point of `Y` over the distinguished point of
 `A`, and the global sections of `g^*F` are a projective module over those of `A`. -/
+@[stacks 05KW]
 theorem exists_elementary_pointed_projective_cover
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s : S)
     (hf : FinitePresentation f)

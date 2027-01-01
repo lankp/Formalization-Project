@@ -122,6 +122,7 @@ attribute [local instance] hasProduct_truncGETower_modules
 
 /-- An object `E` of `D(𝒪_X)` with quasi-coherent cohomology sheaves is a derived limit of its
 truncations `τ_{≥ -n} E`. -/
+@[stacks 08F6 "E is a derived limit of its truncations"]
 theorem isDerivedLimit_truncGETower_modules
     (E : DerivedCategory (Modules.{u, u} B S hS X hX))
     (hE : ∀ q : ℤ, ((DerivedCategory.homologyFunctor
@@ -247,6 +248,7 @@ include F α in
 /-- Let `RF` be a right derived functor of an additive functor `F` that commutes with countable
 products. If `R^pF` vanishes on quasi-coherent modules for `p ≥ N`, then `RF` carries an object of
 `D_QCoh(𝒪_X)` in degrees `≤ c` to an object in degrees `≤ c + N - 1`. -/
+@[stacks 08F7 "(3), the upper bound"]
 theorem isLE_rightDerived_obj_of_isLE (N : ℕ)
     (hRF : ∀ M : Modules.{u, u} B S hS X hX, M.IsQuasicoherentOnSite →
       ∀ p : ℤ, (N : ℤ) ≤ p → IsZero ((F.rightDerivedPlus p).obj M))

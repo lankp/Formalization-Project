@@ -5,7 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleWeakApproximability
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
+public import TriangulatedCategories.Generation.CompactObjects
+import DerivedCategoriesInGeometry.Scheme.WeakApproximability.ModuleDerivedCategory
+import TriangulatedCategories.Generation.ClassicalGenerators
 
 /-!
 # Compact generation of the derived category of a ring
@@ -32,7 +36,6 @@ universe u
 namespace DCAG.Examples
 
 open DCAG.WeakApproximability.Affine
-open DCAG.PreferredEquivalence
 open CategoryTheory Limits Pretriangulated
 
 variable (A : Type u) [CommRing A] [HasDerivedCategory.{u} (ModuleCat.{u} A)]

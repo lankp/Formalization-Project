@@ -50,6 +50,7 @@ namespace DCAG.Norm
 
 /-- A multiplicative map from the direct image of the structure sheaf of `X` to the structure sheaf
 of `Y`, compatible with restriction and with vanishing in residue fields. -/
+@[stacks 0BCX "without the condition on the degree"]
 structure MorphismNormMap {X Y : Scheme.{u}} (f : X ⟶ Y) where
   /-- The norm on sections over an open subset of the target. -/
   app (U : Y.Opens) : Γ(X, f ⁻¹ᵁ U) →* Γ(Y, U)

@@ -47,6 +47,7 @@ theorem isNoetherian_of_isAffine_of_isLocallyNoetherian (S : Scheme.{u}) [IsAffi
   ⟨⟩
 
 /-- A proper scheme over `S` with an immersion in `ℙⁿ_S` over `S` is projective over `S`. -/
+@[stacks 0201 "(1), for a proper scheme with an immersion in a projective space"]
 theorem isProjectiveMorphism_of_isImmersion_projectiveSpaceOver {Y S : Scheme.{u}} {n : ℕ}
     (i : Y ⟶ projectiveSpaceOver n S) [IsImmersion i] {g : Y ⟶ S} [IsProper g]
     (hi : i ≫ (projectiveSpaceOver n S ↘ S) = g) : IsProjectiveMorphism g := by

@@ -232,6 +232,7 @@ cohomology of the modules in `A` vanishes above a bound.  Then
 `H^j(Rf_* K) ⟶ H^j(Rf_* τ_{≥ -n} K)` is an isomorphism for `K` in `D_A(O)` and `j ≥ N - n`.
 
 This is [Stacks, Tag 0D6W] for a flat morphism. -/
+@[stacks 0D6W "for a flat morphism"]
 theorem isIso_homology_derivedPushforward_truncGEπ_of_relativeSituation_of_flat
     [PreservesFiniteLimits f.toRingedToposSiteHom.pullbackTopos]
     (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))

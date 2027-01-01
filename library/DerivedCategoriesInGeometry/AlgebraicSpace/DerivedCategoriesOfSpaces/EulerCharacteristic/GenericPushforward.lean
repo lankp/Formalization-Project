@@ -57,7 +57,10 @@ exponents are the dimensions of the cohomology of the given module.
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.exists_isCoherent_forall_homology_push_iso`: [Lan26m, Lemma 3.10].
+* `DCAG.AlgebraicSpace.exists_isCoherent_forall_homology_push_iso`: for a coherent module `F` on the
+  fibre over the generic point of an integral closed subspace `W` there is a coherent module `G` on
+  `Y`, supported over `W`, such that `H^q(Rf_*G)` is, up to modules supported in a proper closed
+  subset of `W`, a power of `𝒪_W` with exponent `dim H^q(F)` ([Lan26m, Lemma 3.10]).
 
 ## References
 

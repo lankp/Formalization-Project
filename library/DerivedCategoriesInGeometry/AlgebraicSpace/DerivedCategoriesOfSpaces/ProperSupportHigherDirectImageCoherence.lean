@@ -29,7 +29,8 @@ proper over `Y`.  **Stacks 08GC** asserts that `R^p f_*𝓕` is a coherent `𝒪
   direct images has derived direct image its direct image, placed in degree zero.
 * `AlgebraicGeometry.Space.exists_closedSubspace_higherDirectImage_iso`: the reduction to a
   proper morphism.
-* `AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_hasProperSupport`: **Stacks 08GC**.
+* `AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_hasProperSupport`: the higher direct
+  images of a coherent module with support proper over the base are coherent ([Stacks, Tag 08GC]).
 * `AlgebraicGeometry.Space.exists_isZero_higherDirectImage_of_hasProperSupport`: over a
   quasi-compact base the higher direct images vanish in high degrees (Stacks 073G).
 

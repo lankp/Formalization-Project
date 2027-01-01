@@ -45,7 +45,8 @@ theory and derived categories, free for others to use.  Contributing it to Mathl
    `results/statement-baseline*.txt` (after `scripts/check_renames.py` for a renaming); the verifier may
    record additions.  The baselines of the checks likewise, and they only shrink.
 5. **One notion, one definition**: Mathlib's if it has one, then that of a file taken from AxiomMath, else one here.
-6. **New and changed code follows these rules**; the checks block a merge on any new finding.
+6. **New and changed code meets these rules before it is merged**: the checks have no new finding, and a
+   session other than the author's has read the whole difference.
 7. **Never write under `.github/workflows/`**: change `ci/ci.yml` and say so in the commit; the
    maintainer installs it.
 8. **The files taken from AxiomMath are revised to these rules like all others.**  Each keeps its notices, its
@@ -258,7 +259,9 @@ commands.  `/mathlib-review` reviews a change against this file; the `improve` s
 | Build and gates | `lake build`, `scripts/check_gates.py --log <log>` | errors and warnings; headers, module docstrings, root imports and layers; `maxHeartbeats` and transition switches; file length | `scripts/gates-baseline.txt` |
 | Declaration linters | `scripts/lint_tiers.sh` | `docBlame`, `unusedArguments`, `simpNF`, … on all three tiers; with `--first`, as in CI, on the first; with `--spaces` on two | `scripts/nolints.json`, for AxiomMath's files |
 | Findings by file | `scripts/check_taken.py` | AxiomMath's files and ours, by kind; `--table` counts AxiomMath's by part | `scripts/taken-baseline.tsv`, `scripts/own-baseline.tsv` |
+| Growth | `scripts/check_growth.py` | per Lean file: `change`, `show … from rfl`, local instances, `letI` in statements (printed only), applied `@f`, `rfl` after `simp` or `rw` | `origin/main`, or the commit `--base` |
 | Pinned statements | `scripts/check_statements.sh` | the first tier; the others with `--spaces`, `--full` | `results/statement-baseline*.txt` |
+| Texts | `scripts/check_texts.py` | names, files and tags in docstrings and comments exist; no text, heading or line of a list is only a number | `scripts/texts-baseline.tsv` |
 | Text linters | `scripts/lint_style.sh` | the Unicode allow-list, …; needs no build | `scripts/nolints-style.txt` |
 | End-to-end | `scripts/verify_all.sh` (`--ci`, `--full`) | the above; axiom audits; forbidden keywords; pins; tags against the TeX; the comparator; `preprints/`; self-tests of the scripts | — |
 | Tests | `lake test` | `test/` | — |

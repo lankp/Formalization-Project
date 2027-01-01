@@ -21,7 +21,8 @@ finite separable field extension of `k`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_specStalk_iso_of_etale_over_field` (Stacks, Tag 02GL).
+* `AlgebraicGeometry.exists_specStalk_iso_of_etale_over_field`: the local rings of a scheme étale
+  over a field are finite separable field extensions ([Stacks, Tag 02GL]).
 
 ## References
 

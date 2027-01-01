@@ -23,7 +23,8 @@ base changes are universally closed morphisms of schemes.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.presheaf_universallyClosed_iff`: **Stacks 03XD**.
+* `AlgebraicGeometry.Space.presheaf_universallyClosed_iff`: a representable morphism is universally
+  closed if and only if its base changes to schemes are ([Stacks, Tag 03XD]).
 * `AlgebraicGeometry.Space.isClosedMap_of_isOpenMap_family_cartesian`: a map is closed if it is
   closed after base change to a jointly surjective family of open maps.
 

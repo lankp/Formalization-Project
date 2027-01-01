@@ -20,7 +20,9 @@ be an object of `D^b_Coh(𝒪_X)` such that the support of every `H^i(E)` is pro
 
 ## Main results
 
-* `derivedCategoryBBounded_derivedPushforward_of_properSupp`: [Stacks, Tag 08E2].
+* `derivedCategoryBBounded_derivedPushforward_of_properSupp`: for `E` bounded, `Rf_*E` lies in
+  `D^b_Coh` if the cohomology of `E` is coherent with support proper over the base ([Stacks,
+  Tag 08E2]).
 
 ## References
 

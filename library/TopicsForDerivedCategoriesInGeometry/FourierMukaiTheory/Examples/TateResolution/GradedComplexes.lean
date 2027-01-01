@@ -5,16 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
-public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleComposition
-public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
-public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
-public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import Preliminaries.DifferentialGradedAlgebra.SemiFreeComplex
 public import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycleEquiv
 public import Preliminaries.DividedPowerAlgebra.TateResolution.CoefficientChange
-public import Preliminaries.DividedPowerAlgebra.TateResolution.DerivationExtension
-public import Preliminaries.DividedPowerAlgebra.TateResolution.GradeHomologySequence
 public import Preliminaries.DividedPowerAlgebra.TateResolution.MinimalAlgebraResolution
 
 /-!

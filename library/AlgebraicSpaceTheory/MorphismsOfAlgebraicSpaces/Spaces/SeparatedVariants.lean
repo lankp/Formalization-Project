@@ -17,7 +17,8 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmer
 
 * `AlgebraicGeometry.Space.isImmersion_of_isClosedImmersion`: a closed immersion is an immersion.
 * `AlgebraicGeometry.Space.isLocallySeparated_of_isSeparated`,
-  `AlgebraicGeometry.Space.isQuasiSeparated_of_isSeparated`: **Stacks 03KK**.
+  `AlgebraicGeometry.Space.isQuasiSeparated_of_isSeparated`: a separated morphism is locally
+  separated and quasi-separated ([Stacks, Tag 03KK]).
 * `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated`: **Stacks 03DY,
   (1)**, a separated algebraic space is quasi-separated.
 

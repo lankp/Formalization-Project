@@ -40,7 +40,8 @@ residue fields `κ(p)`, `p ∈ S`.
 * `DerivedCategory.exists_sigma_iso_residueFieldObj_tensorObj`: `κ(p) ⊗ E` is a direct sum of shifts
   of `κ(p)`.
 * `DerivedCategory.residueFieldLocalizing_residueFieldSupport`,
-  `DerivedCategory.residueFieldSupport_residueFieldLocalizing`: [Nee92, Theorem 2.8].
+  `DerivedCategory.residueFieldSupport_residueFieldLocalizing`: localizing subcategories of `D(R)`
+  and sets of primes correspond to each other ([Nee92, Theorem 2.8]).
 
 ## References
 

@@ -30,7 +30,8 @@ In the namespace `DCAG.AlgebraicGeometry.ProperSupportCoherent`:
 * `extAddEquiv_map_smul`: the isomorphism `H⁰(RΓ(X, R𝓗om(K, M))) ≅ Hom(K, M)` is `A`-linear.
 * `moduleFinite_homologyZero_derivedGlobalSections_of_proper`: `H⁰(RΓ(X, H))` is a finite `A`-module
   for `H ∈ D⁺_Coh(𝒪_X)`.
-* `moduleFinite_ext_of_proper`: [Stacks, Tag 0D0D].
+* `moduleFinite_ext_of_proper`: `Extⁿ(K, L)` is a finite `A`-module on a scheme proper over a
+  Noetherian ring `A` ([Stacks, Tag 0D0D]).
 
 ## References
 

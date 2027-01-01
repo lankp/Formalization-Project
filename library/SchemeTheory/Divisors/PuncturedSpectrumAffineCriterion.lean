@@ -54,10 +54,13 @@ is affine; so this is Tag 0BCR at the stalk.
   spectrum, a nonzerodivisor in the maximal ideal lies in no other prime.
 * `DCAG.Divisors.isAffineOpen_puncturedSpectrum_quotient` — affineness of the punctured spectrum
   passes to quotients.
-* `DCAG.Divisors.isAffineOpen_puncturedSpectrum_iff_krullDimLE_one` — Stacks Tag 0BCR.
+* `DCAG.Divisors.isAffineOpen_puncturedSpectrum_iff_krullDimLE_one`: the punctured spectrum of a
+  Noetherian local ring is affine if and only if the dimension is at most one ([Stacks, Tag 0BCR]).
 * `DCAG.Divisors.krullDimLE_one_stalk_at_genericPoint_compl_affineOpenImmersion` and
-  `DCAG.Divisors.ringKrullDim_stalk_at_genericPoint_compl_affineOpenImmersion_eq_one` —
-  Stacks Tag 0BCU.
+  `DCAG.Divisors.ringKrullDim_stalk_at_genericPoint_compl_affineOpenImmersion_eq_one`: if the
+  inclusion of an open `U` in a locally Noetherian scheme is affine, the local rings at the generic
+  points of the complement have dimension at most one, and exactly one if `U` is dense ([Stacks, Tag
+  0BCU]).
 
 ## References
 

@@ -213,6 +213,8 @@ local instance commRingStructureSheafObj (U : Cᵒᵖ) :
     CommRing ((DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj U) :=
   (𝒪.obj U).commRing
 
+/-- The sections of a sheaf of modules over an object form a module over the sections of the
+structure sheaf there. -/
 local instance moduleStructureSheafObj
     (moduleSheaf : SheafOfModules.{max u v}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) (sectionObj : Cᵒᵖ) :

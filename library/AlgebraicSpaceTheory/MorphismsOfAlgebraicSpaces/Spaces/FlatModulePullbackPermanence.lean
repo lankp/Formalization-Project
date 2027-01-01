@@ -95,6 +95,7 @@ theorem isFlatOverAtGeometricPoint_modulePullback_iff_of_isFlatAt (f : X ⟶ Y) 
 
 /-- Let `f : X ⟶ Y` be flat at a point `x`. A quasi-coherent $\mathcal{O}_Y$-module `G` is flat over
 `Z` at the image of `x` if and only if $f^*G$ is flat over `Z` at `x`. -/
+@[stacks 05VY "at a point"]
 theorem mem_flatLocus_modulePullback_iff_of_isFlatAt (f : X ⟶ Y) (g : Y ⟶ Z)
     (G : Modules.{u, u} B S hS Y.1 Y.2) [hG : G.IsQuasicoherentOnSite] (x : points B S hS X.1)
     (hf : IsFlatAt B S hS f.hom x) :

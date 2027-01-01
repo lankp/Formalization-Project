@@ -30,7 +30,8 @@ universe v₁ v₂ w w' u₁ u₂
 
 /-- If `u` is continuous, cocontinuous and fully faithful, then the pullback of sheaves along `u`
 is fully faithful. -/
-@[sga "4 III 2.6" "u ff ⇒ u_! ff",
+@[stacks 00XU "the last assertion",
+  sga "4 III 2.6" "u ff ⇒ u_! ff",
   sga "4 I 5.14" "special case"]
 theorem full_and_faithful_sheafPullback
     {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D] (u : C ⥤ D)

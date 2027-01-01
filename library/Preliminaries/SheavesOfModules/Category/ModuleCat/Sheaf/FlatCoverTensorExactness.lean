@@ -266,6 +266,7 @@ private lemma isZero_tensorSnakeInput_L₀_X₃ (hS : S.ShortExact) (hp : Epi p)
 
 /-- The tensor product of a short exact sequence with a module is exact if the third term of the
 sequence is flat. -/
+@[stacks 03EX "for sheaves"]
 theorem shortExact_map_sheafTensorFlipObj (hS : S.ShortExact)
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := O) S.X₃)
     (G : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :

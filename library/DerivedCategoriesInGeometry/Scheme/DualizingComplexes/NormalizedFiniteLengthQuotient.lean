@@ -21,7 +21,9 @@ is a distinguished triangle `ω_{A/I} → ω_A → Hom_A(I, E)[0] → ω_{A/I}[1
 
 ## Main results
 
-* `Dualizing.exists_distTriang_normalizedDualizing_quotient_finiteLengthIdeal`: [Stacks, Tag 0A7S].
+* `Dualizing.exists_distTriang_normalizedDualizing_quotient_finiteLengthIdeal`: the triangle of the
+  normalized dualizing complexes of `A / I` and `A`, for an ideal `I` of finite length ([Stacks, Tag
+  0A7S]).
 
 ## Implementation notes
 

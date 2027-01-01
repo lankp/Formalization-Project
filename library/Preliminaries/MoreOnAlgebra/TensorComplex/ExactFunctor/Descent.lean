@@ -26,6 +26,11 @@ The three lemmas `…_assoc` are stated by hand: `@[reassoc]` does not unfold `t
 
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Limits
 
+/-- The degree of the summand `(p, q)` in the total complex shape on `ℤ × ℤ` is `p + q`. -/
+theorem ComplexShape.π_up (p q : ℤ) :
+    ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = p + q :=
+  rfl
+
 namespace CochainComplex
 
 variable {C : Type*} [Category C] [Preadditive C] [MonoidalCategory C] [HasZeroObject C]
@@ -101,16 +106,16 @@ theorem ι_curriedTensor_d (K L : CochainComplex C ℤ) {p p' q q' n n' : ℤ} (
         (HomologicalComplex.mapBifunctor K L (curriedTensor C) (ComplexShape.up ℤ)).d n n' =
       ((curriedTensor C).map (K.d p p')).app (L.X q) ≫
           HomologicalComplex.ιMapBifunctor K L (curriedTensor C) (ComplexShape.up ℤ) p' q n'
-            (by change p' + q = n'; lia) +
+            (by rw [ComplexShape.π_up]; lia) +
         p.negOnePow • ((curriedTensor C).obj (K.X p)).map (L.d q q') ≫
           HomologicalComplex.ιMapBifunctor K L (curriedTensor C) (ComplexShape.up ℤ) p q' n'
-            (by change p + q' = n'; lia) := by
+            (by rw [ComplexShape.π_up]; lia) := by
   rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
     HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
     HomologicalComplex.mapBifunctor.d₁_eq K L (curriedTensor C) (ComplexShape.up ℤ) hp q n'
-      (by change p' + q = n'; lia),
+      (by rw [ComplexShape.π_up]; lia),
     HomologicalComplex.mapBifunctor.d₂_eq K L (curriedTensor C) (ComplexShape.up ℤ) p hq n'
-      (by change p + q' = n'; lia), up_ε₁_eq, up_ε₂_eq, one_smul]
+      (by rw [ComplexShape.π_up]; lia), up_ε₁_eq, up_ε₂_eq, one_smul]
 
 /-- The cochain `Tot(G ⊗ K) ⟶ Tot(G ⊗ L)` of degree `m` that a cochain `z : K ⟶ L` of degree `m`
 induces.  Its sign on `G^p ⊗ K^q` is `(-1)^(pm)`. -/
@@ -121,7 +126,7 @@ noncomputable def tleftCochainMap (G : CochainComplex C ℤ) {K L : CochainCompl
     fun p q (_ : p + q = n) ↦ (p * m).negOnePow •
       ((curriedTensor C).obj (G.X p)).map (z.v q (q + m) rfl) ≫
         HomologicalComplex.ιMapBifunctor G L (curriedTensor C) (ComplexShape.up ℤ) p (q + m) n'
-          (by change p + (q + m) = n'; lia)
+          (by rw [ComplexShape.π_up]; lia)
 
 /-- The cochain `Tot(K ⊗ G) ⟶ Tot(L ⊗ G)` of degree `m` that a cochain `z : K ⟶ L` of degree `m`
 induces. -/
@@ -132,7 +137,7 @@ noncomputable def trightCochainMap (G : CochainComplex C ℤ) {K L : CochainComp
     fun p q (_ : p + q = n) ↦
       ((curriedTensor C).map (z.v p (p + m) rfl)).app (G.X q) ≫
         HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) (p + m) q n'
-          (by change (p + m) + q = n'; lia)
+          (by rw [ComplexShape.π_up]; lia)
 
 section
 
@@ -147,7 +152,7 @@ theorem ι_tleftCochainMap_v {m : ℤ} (z : HomComplex.Cochain K L m) {p q q' n 
         (tleftCochainMap G z).v n n' hn =
       (p * m).negOnePow • ((curriedTensor C).obj (G.X p)).map (z.v q q' hq) ≫
         HomologicalComplex.ιMapBifunctor G L (curriedTensor C) (ComplexShape.up ℤ) p q' n'
-          (by change p + q' = n'; lia) := by
+          (by rw [ComplexShape.π_up]; lia) := by
   subst hq
   exact (_ ≫= HomComplex.Cochain.mk_v _ n n' hn).trans <| HomologicalComplex.ι_mapBifunctorDesc
     (F := curriedTensor C) (c := ComplexShape.up ℤ) (K₁ := G) (K₂ := K) _ p q h
@@ -160,7 +165,7 @@ theorem ι_tleftCochainMap_v_assoc {m : ℤ} (z : HomComplex.Cochain K L m) {p q
         (tleftCochainMap G z).v n n' hn ≫ g =
       ((p * m).negOnePow • ((curriedTensor C).obj (G.X p)).map (z.v q q' hq) ≫
         HomologicalComplex.ιMapBifunctor G L (curriedTensor C) (ComplexShape.up ℤ) p q' n'
-          (by change p + q' = n'; lia)) ≫ g :=
+          (by rw [ComplexShape.π_up]; lia)) ≫ g :=
   (Category.assoc _ _ _).symm.trans (ι_tleftCochainMap_v G z h hn hq =≫ g)
 
 /-- The value of `trightCochainMap` on a summand. -/
@@ -170,7 +175,7 @@ theorem ι_trightCochainMap_v {m : ℤ} (z : HomComplex.Cochain K L m) {p p' q n
         (trightCochainMap G z).v n n' hn =
       ((curriedTensor C).map (z.v p p' hp)).app (G.X q) ≫
         HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) p' q n'
-          (by change p' + q = n'; lia) := by
+          (by rw [ComplexShape.π_up]; lia) := by
   subst hp
   exact (_ ≫= HomComplex.Cochain.mk_v _ n n' hn).trans <| HomologicalComplex.ι_mapBifunctorDesc
     (F := curriedTensor C) (c := ComplexShape.up ℤ) (K₁ := K) (K₂ := G) _ p q h
@@ -183,7 +188,7 @@ theorem ι_trightCochainMap_v_assoc {m : ℤ} (z : HomComplex.Cochain K L m) {p 
         (trightCochainMap G z).v n n' hn ≫ g =
       ((curriedTensor C).map (z.v p p' hp)).app (G.X q) ≫
         HomologicalComplex.ιMapBifunctor L G (curriedTensor C) (ComplexShape.up ℤ) p' q n'
-          (by change p' + q = n'; lia) ≫ g :=
+          (by rw [ComplexShape.π_up]; lia) ≫ g :=
   (Category.assoc _ _ _).symm.trans
     ((ι_trightCochainMap_v G z h hn hp =≫ g).trans (Category.assoc _ _ _))
 
@@ -349,10 +354,10 @@ theorem ι_tleftCochain_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = p
         ((tleftCochain G).obj K).d n n' =
       ((curriedTensor C).map (G.d p p')).app (K.X q) ≫
           HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p' q n'
-            (by change p' + q = n'; lia) +
+            (by rw [ComplexShape.π_up]; lia) +
         p.negOnePow • ((curriedTensor C).obj (G.X p)).map (K.d q q') ≫
           HomologicalComplex.ιMapBifunctor G K (curriedTensor C) (ComplexShape.up ℤ) p q' n'
-            (by change p + q' = n'; lia) :=
+            (by rw [ComplexShape.π_up]; lia) :=
   ι_curriedTensor_d G K h hp hq hn
 
 /-- The differential of `Tot(K ⊗ G)` on a summand. -/
@@ -362,10 +367,10 @@ theorem ι_trightCochain_d {p p' q q' n n' : ℤ} (h : p + q = n) (hp : p + 1 = 
         ((trightCochain G).obj K).d n n' =
       ((curriedTensor C).map (K.d p p')).app (G.X q) ≫
           HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p' q n'
-            (by change p' + q = n'; lia) +
+            (by rw [ComplexShape.π_up]; lia) +
         p.negOnePow • ((curriedTensor C).obj (K.X p)).map (G.d q q') ≫
           HomologicalComplex.ιMapBifunctor K G (curriedTensor C) (ComplexShape.up ℤ) p q' n'
-            (by change p + q' = n'; lia) :=
+            (by rw [ComplexShape.π_up]; lia) :=
   ι_curriedTensor_d K G h hp hq hn
 
 /-- `tleftCochainMap` commutes with the differential of cochains. -/

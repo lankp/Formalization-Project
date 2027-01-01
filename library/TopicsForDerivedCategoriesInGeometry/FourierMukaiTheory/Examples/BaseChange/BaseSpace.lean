@@ -5,22 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
-public import TopicsForDerivedCategoriesInGeometry.Duality.FlatPerfectBaseChange
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Duality.BaseChange
+import TopicsForDerivedCategoriesInGeometry.Duality.FlatPerfectBaseChange
 
 /-!
 # Flat base change of `(-)^×` for the identity of the base

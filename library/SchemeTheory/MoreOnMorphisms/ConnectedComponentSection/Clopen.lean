@@ -19,7 +19,9 @@ subset `V` of the closure of `y` such that `X⁰` is open and closed in the inve
 
 ## Main results
 
-* `AlgebraicGeometry.ConnectedAlongSection.exists_open_isClopen_locus` (Tag 055N)
+* `AlgebraicGeometry.ConnectedAlongSection.exists_open_isClopen_locus`: over a nonempty open subset
+  of the closure of a point the union of the components of the fibres that meet a section is open
+  and closed ([Stacks, Tag 055N]).
 
 ## References
 

@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.IntegralTransformCube
+public import TriangulatedCategories.Mates.BaseChange
+public import TriangulatedCategories.Mates.TensorPullPush
 
 /-!
 # Example: constant pullbacks, pushforwards and tensor products

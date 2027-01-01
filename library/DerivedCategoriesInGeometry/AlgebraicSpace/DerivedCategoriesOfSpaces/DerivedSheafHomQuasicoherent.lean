@@ -31,7 +31,9 @@ Let `X` be an algebraic space and `K`, `L` objects of `D(𝒪_X)`. Stacks 0A8A s
 * `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect`: the perfect case.
 * `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom_of_isPseudoCoherent`: the
   pseudo-coherent case.
-* `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`: **Stacks 0A8A**.
+* `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`: `R𝓗om(K, L)` has quasi-coherent
+  cohomology for `K` pseudo-coherent and `L ∈ D^+_QCoh`, and for `K` perfect and `L ∈ D_QCoh`
+  ([Stacks, Tag 0A8A]).
 
 ## References
 

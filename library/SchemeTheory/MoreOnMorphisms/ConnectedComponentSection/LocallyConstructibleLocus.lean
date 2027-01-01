@@ -37,7 +37,9 @@ components of the fibres that meet the section is locally constructible in `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.ConnectedAlongSection.isLocallyConstructible_locus` (Tag 055P)
+* `AlgebraicGeometry.ConnectedAlongSection.isLocallyConstructible_locus`: the union of the
+  components of the fibres that meet a section is locally constructible, for a morphism of finite
+  presentation ([Stacks, Tag 055P]).
 
 ## References
 

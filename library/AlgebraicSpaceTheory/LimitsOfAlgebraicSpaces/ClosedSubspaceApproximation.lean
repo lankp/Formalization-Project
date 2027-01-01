@@ -175,6 +175,7 @@ structure ClosedSubspaceApproximation (Y : AlgebraicSpaces B S hS)
     (X : ClosedSubspaces B S hS Y.1) where
   /-- The index of the inverse system. -/
   index : Type u
+  /-- The preorder on the indices; a larger index gives a smaller or equal closed subspace. -/
   [indexPreorder : Preorder index]
   /-- A chosen index, as in Situation 084R. -/
   point : index

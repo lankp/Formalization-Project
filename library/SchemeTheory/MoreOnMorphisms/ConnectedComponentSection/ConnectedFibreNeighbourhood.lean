@@ -24,7 +24,9 @@ the equivalence relation of `X ×_Y Z ⟶ X`, hence descends to `X`.
 
 ## Main results
 
-* `ConnectedComponentSection.exists_isCompact_opens_geometricallyConnected_fibers` (Tag 057I)
+* `ConnectedComponentSection.exists_isCompact_opens_geometricallyConnected_fibers`: a geometrically
+  connected fibre has a quasi-compact open neighbourhood whose nonempty fibres are geometrically
+  connected ([Stacks, Tag 057I]).
 
 ## References
 

@@ -47,6 +47,7 @@ attribute [local instance] HasDerivedCategory.standard
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- The isomorphism `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`. Both functors are right adjoint to `L(f ≫ g)^*`. -/
+@[stacks 0D5T]
 def derivedPushforwardCompIso :
     derivedPushforward f ⋙ derivedPushforward g ≅ derivedPushforward (f ≫ g) :=
   Adjunction.rightAdjointUniq

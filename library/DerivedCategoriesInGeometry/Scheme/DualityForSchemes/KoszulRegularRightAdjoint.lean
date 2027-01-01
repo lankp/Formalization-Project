@@ -29,8 +29,9 @@ Then `a(𝒪_Y) ≅ ⋀^r 𝒩 [-r]`.
 
 ## Main results
 
-* `DCAG.Duality.KoszulRegular.nonempty_normalExteriorComplex_iso_rightAdjoint_structureSheaf`:
-  [Stacks, Tag 0BR0].
+* `DCAG.Duality.KoszulRegular.nonempty_normalExteriorComplex_iso_rightAdjoint_structureSheaf`: for a
+  Koszul-regular closed immersion `a(𝒪_Y)` is the top exterior power of the normal sheaf, in the
+  degree of its rank ([Stacks, Tag 0BR0]).
 
 ## References
 

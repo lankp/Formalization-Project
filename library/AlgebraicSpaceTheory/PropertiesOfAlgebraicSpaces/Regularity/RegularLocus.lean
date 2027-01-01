@@ -24,9 +24,9 @@ regular locus of `U`.
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.tfae_mem_regularLocus`,
-  `DCAG.AlgebraicSpace.image_ptsMap_regularLocus`: **Remark 3.5**
-  (`rmk:regular_locus_by_presentation`).
+* `DCAG.AlgebraicSpace.tfae_mem_regularLocus`, `DCAG.AlgebraicSpace.image_ptsMap_regularLocus`:
+  regularity at a point can be tested at one point, or at all points, of an étale chart over it, and
+  the regular locus is the image of that of the chart (Remark 3.5).
 * `DCAG.AlgebraicSpace.regularLocus_nonempty`: a nonempty reduced algebraic space is regular
   at some point.
 * `DCAG.AlgebraicSpace.isOpen_regularLocus_yonedaSpace_iff`: the regular locus of an affine

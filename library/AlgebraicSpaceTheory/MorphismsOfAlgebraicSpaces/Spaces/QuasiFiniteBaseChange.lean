@@ -26,7 +26,8 @@ public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
 * `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_of_isPullback_of_descent`: base change of a
   property which is tested on étale charts.
 * `AlgebraicGeometry.Space.IsLocallyOfFiniteType.of_isPullback`,
-  `AlgebraicGeometry.Space.IsFiniteType.of_isPullback`: **Stacks 03XH**.
+  `AlgebraicGeometry.Space.IsFiniteType.of_isPullback`: being locally of finite type, and of finite
+  type, is stable under base change ([Stacks, Tag 03XH]).
 * `AlgebraicGeometry.Space.IsLocallyQuasiFinite.of_isPullback`: **Stacks 03XL**, for locally
   quasi-finite morphisms.
 

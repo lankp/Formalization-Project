@@ -5,21 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.ConeSupport
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Deformation
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.FourierMukaiLocus
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.OpenLoci
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.PartnerSurjectivity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Partners
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.RepresentativeIndependence
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.MorphismProperties
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
 
 /-!
 # Fibres of integral transforms and their loci: the zero kernel

@@ -259,6 +259,7 @@ lemma homOfHomotopyHom_comp {K L M : CochainComplex C ℤ}
 
 /-- For a K-projective source, derived Homs between `Q`-images are exactly
 homotopy classes of chain maps. -/
+@[stacks 064B "for K-projective complexes"]
 noncomputable def homEquivOfIsKProjective (K L : CochainComplex C ℤ)
     [K.IsKProjective] :
     ((HomotopyCategory.quotient C (.up ℤ)).obj K ⟶

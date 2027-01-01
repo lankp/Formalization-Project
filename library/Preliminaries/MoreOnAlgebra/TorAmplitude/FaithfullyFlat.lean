@@ -33,7 +33,8 @@ tor-amplitude in `[a, b]` over `R` (Stacks 0DJF).
 
 * `derivedTensorHomology_isZero_iff_extendScalars`: for every `R`-module `M` and every `i`,
   `H^i(K ⊗_R^L M)` vanishes if and only if `H^i((K ⊗_A^L B) ⊗_R^L M)` does.
-* `hasTorAmplitudeIn_iff_extendScalars`: Stacks 0DJF.
+* `hasTorAmplitudeIn_iff_extendScalars`: tor-amplitude over `R` can be tested after a faithfully
+  flat base change `A → B` ([Stacks, Tag 0DJF]).
 -/
 
 @[expose] public section

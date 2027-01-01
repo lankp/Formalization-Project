@@ -77,6 +77,7 @@ structure OneStepDevissage {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (s :
   affine_Y : IsAffine Y
   closed_immersion : IsClosedImmersion i
   finite_presentation : AlgebraicGeometry.FinitePresentation i
+  /-- The module `F` is the direct image of `G` under the closed immersion. -/
   module_iso : F ≅ (Scheme.Modules.pushforward i).obj G
   finite : IsFinite π
   smooth : Smooth g
@@ -129,13 +130,23 @@ structure StandardShrinking {X S : Scheme.{u}} (f : X ⟶ S)
     (F : X.Modules) (x : X) [LocallyOfFiniteType f]
     [F.IsQuasicoherent] [F.IsFiniteType]
     (D : OneStepDevissageAt f F x) where
+  /-- The smaller open subscheme of `S`, a neighbourhood of the image of `x`. -/
   S' : S.Opens
+  /-- The smaller open subscheme of `X`, a neighbourhood of `x`. -/
   X' : X.Opens
+  /-- The smaller open subscheme of the closed subscheme `Z` of the dévissage, a neighbourhood of
+  its chosen point `z`. -/
   Z' : D.toOneStepDevissage.Z.Opens
+  /-- The smaller open subscheme of the smooth scheme `Y` of the dévissage, a neighbourhood of its
+  chosen point `y`. -/
   Y' : D.toOneStepDevissage.Y.Opens
+  /-- The function on `S` whose nonvanishing locus is `S'`. -/
   base_section : Γ(S, ⊤)
+  /-- The function on `X` whose nonvanishing locus is `X'`. -/
   source_section : Γ(X, ⊤)
+  /-- The function on `Z` whose nonvanishing locus is `Z'`. -/
   closed_section : Γ(D.toOneStepDevissage.Z, ⊤)
+  /-- The function on `Y` whose nonvanishing locus is `Y'`. -/
   smooth_section : Γ(D.toOneStepDevissage.Y, ⊤)
   base_standard : S' = S.basicOpen base_section
   source_standard : X' = X.basicOpen source_section
@@ -149,11 +160,14 @@ structure StandardShrinking {X S : Scheme.{u}} (f : X ⟶ S)
   closed_over_source : Z' ≤ D.toOneStepDevissage.i ⁻¹ᵁ X'
   closed_over_smooth : Z' ≤ D.toOneStepDevissage.π ⁻¹ᵁ Y'
   smooth_over_base : Y' ≤ D.toOneStepDevissage.g ⁻¹ᵁ S'
+  /-- The morphism `X' ⟶ S'` that `f` induces. -/
   restricted_morphism : X'.toScheme ⟶ S'.toScheme
   restricted_morphism_eq : restricted_morphism = f.resLE S' X' source_over_base
   locally_finite_type : LocallyOfFiniteType restricted_morphism
   quasi_coherent : (F.restrict X'.ι).IsQuasicoherent
   finite_type : (F.restrict X'.ι).IsFiniteType
+  /-- The one-step dévissage at `x` of the restriction of `F` to `X'`, over `S'`. Its data are those
+  of the given dévissage, restricted to `Z'` and `Y'`. -/
   restricted_devissage :
     @OneStepDevissageAt _ _ restricted_morphism (F.restrict X'.ι)
       ⟨x, mem_source⟩ locally_finite_type quasi_coherent finite_type

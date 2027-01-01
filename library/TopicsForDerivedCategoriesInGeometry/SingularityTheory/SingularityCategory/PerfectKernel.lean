@@ -29,9 +29,12 @@ the kernel `Q_R = 𝐑𝓗om(Q, p₂^!𝒪_{Y₂})` of the right adjoint of `Φ_
 
 ## Main results
 
-* `DCAG.SingularityCategory.perf_of_isSmoothHom`: Example 7.1.
+* `DCAG.SingularityCategory.perf_of_isSmoothHom`: for smooth proper morphisms a kernel that is
+  relatively perfect over `Y₁` is perfect (Example 7.1).
 * `DCAG.SingularityCategory.isRelPerfOver_of_perf`,
-  `DCAG.SingularityCategory.perf_properRightAdjointKernel`: Example 7.2.
+  `DCAG.SingularityCategory.perf_properRightAdjointKernel`: for proper Gorenstein morphisms a
+  perfect kernel is relatively perfect over both factors, and the kernel of its right adjoint is
+  perfect (Example 7.2).
 
 ## References
 

@@ -19,7 +19,8 @@ is taken, provided each step is relatively pseudo-coherent.
 
 ## Main results
 
-* `PseudoCoherence.relativelyPseudoCoherent_iff_of_comp` (Stacks 067D).
+* `PseudoCoherence.relativelyPseudoCoherent_iff_of_comp`: relative pseudo-coherence does not change
+  under composition with a relatively pseudo-coherent algebra of finite type ([Stacks, Tag 067D]).
 
 ## References
 

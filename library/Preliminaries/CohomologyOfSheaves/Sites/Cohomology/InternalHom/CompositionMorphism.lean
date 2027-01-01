@@ -295,6 +295,7 @@ lemma compositionPresheafMap_tmul (p q n : ℤ) (hn : p + q = n) (U : X.C)
 
 /-- The composition $\mathrm{Tot}(\mathcal Hom^\bullet(L, M) \otimes \mathcal Hom^\bullet(K, L)) \to
 \mathcal Hom^\bullet(K, M)$ [Stacks, Tag 0A91]. -/
+@[stacks 0A91]
 noncomputable def compositionMap :
     tensorTotal X (sheafHomComplex X L M).obj (sheafHomComplex X K L).obj ⟶
       (sheafHomComplex X K M).obj :=

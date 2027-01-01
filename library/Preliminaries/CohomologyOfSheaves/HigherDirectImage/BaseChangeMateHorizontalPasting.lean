@@ -74,6 +74,7 @@ three squares are given by the comparisons `α`, `α₂`, `α₀` of their compo
 conjugate to the comparisons of the composite direct images, and `hs` says that `α₀` is the paste of
 `α` and `α₂`. Then the base change map of the rectangle is the composite of those of the two
 squares. -/
+@[stacks 0E47 "for adjoint functors"]
 theorem mate_horizontal
     (hα : conjugateEquiv (adjf.comp adjg') (adjg.comp adjf') α = e.hom)
     (hα₂ : conjugateEquiv (adjf'.comp adjh') (adjh.comp adjf'') α₂ = e₂.hom)

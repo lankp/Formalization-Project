@@ -5,22 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
-public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectViaCoherent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Perfectness.Locus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedSpace
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Perfectness.Locus
 
 /-!
 # Perfect complexes tested on residue fields: a Noetherian base
@@ -47,7 +34,6 @@ namespace DCAG.Examples
 
 open _root_.CategoryTheory CategoryTheory.Limits _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.BaseChange
-open DCAG.Perfectness
 open ZeroObject DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard

@@ -663,6 +663,7 @@ algebraic spaces with `f` quasi-compact and quasi-separated, `K ∈ D_QCoh(𝒪_
 `RΓ(U, a^*K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U', (a')^*K')` is an isomorphism for every affine quadruple
 `U, V, V', U'` (`AffineChartwiseBaseChange`), the composite
 `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is an isomorphism. -/
+@[stacks 0DKH]
 theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange
     (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)

@@ -22,7 +22,8 @@ dimension.
 
 ## Main definitions
 
-* `PseudoCoherence.IsRelativelyPerfect` (Stacks 0DHS).
+* `PseudoCoherence.IsRelativelyPerfect`: objects that are pseudo-coherent over `A` and of finite Tor
+  dimension over `R`, for `R → A` flat of finite presentation ([Stacks, Tag 0DHS]).
 
 ## References
 

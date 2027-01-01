@@ -84,6 +84,16 @@ lemma isoOfCochainMap_hom_f_comp_fst_v (p q : ℤ) (hpq : p + 1 = q) :
       (T (fst φ).1).v p q hpq :=
   lift_f_fst_v _ _ _ _ p q hpq
 
+/-- The morphism `cone ψ ⟶ K⟦1⟧` of the triangle of a cone in degree `p`, after a morphism to the
+cone. -/
+lemma comp_homOf_rightShift_neg_fst_f {E K' L' : CochainComplex D ℤ} (ψ : K' ⟶ L')
+    (g : E ⟶ mappingCone ψ) (p q : ℤ) (hpq : p + 1 = q) :
+    (g ≫ Cocycle.homOf ((-fst ψ).rightShift 1 0 (zero_add 1))).f p =
+      -((g.f p ≫ (fst ψ).1.v p q hpq) ≫ (K'.shiftFunctorObjXIso 1 p q hpq.symm).inv) := by
+  rw [HomologicalComplex.comp_f, Cocycle.homOf_f, Cocycle.rightShift_coe,
+    Cochain.rightShift_v _ 1 0 (zero_add 1) p p (add_zero p) q hpq, Cocycle.coe_neg, Cochain.neg_v,
+    Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc]
+
 /-- The isomorphism `Ψ (triangle φ) ≅ triangle (Ψ φ)` for a functor `Ψ` with a compatible map `T` on
 cochains that agrees with the shift on cocycles of degree one. -/
 noncomputable def triangleIsoOfCochainMap [Ψ.CommShift ℤ]
@@ -99,14 +109,9 @@ noncomputable def triangleIsoOfCochainMap [Ψ.CommShift ℤ]
     (by
       refine (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ _)).trans
         ((Category.comp_id _).trans (HomologicalComplex.hom_ext _ _ fun p ↦ ?_))
-      refine (hshift (-fst φ) p (p + 1) rfl).trans ?_
-      change _ = (isoOfCochainMap Ψ T hofHom hcomp hδ φ).hom.f p ≫
-        (Cocycle.homOf ((-fst (Ψ.map φ)).rightShift 1 0 (zero_add 1))).f p
-      rw [Cocycle.homOf_f, Cocycle.rightShift_coe,
-        Cochain.rightShift_v _ 1 0 (zero_add 1) p p (add_zero p) (p + 1) rfl, Cocycle.coe_neg,
-        Cocycle.coe_neg, map_neg, Cochain.neg_v, Cochain.neg_v, Preadditive.neg_comp,
-        Preadditive.neg_comp, Preadditive.comp_neg, ← Category.assoc]
-      exact congrArg (fun f ↦ -(f ≫ _))
-        (isoOfCochainMap_hom_f_comp_fst_v Ψ T hofHom hcomp hδ φ p (p + 1) rfl).symm)
+      refine (hshift (-fst φ) p (p + 1) rfl).trans
+        (Eq.trans ?_ (comp_homOf_rightShift_neg_fst_f _ _ p (p + 1) rfl).symm)
+      rw [isoOfCochainMap_hom_f_comp_fst_v, Cocycle.coe_neg, map_neg, Cochain.neg_v,
+        Preadditive.neg_comp])
 
 end CochainComplex.mappingCone

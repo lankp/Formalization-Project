@@ -31,11 +31,15 @@ degree `0`, and `L` is finite over `k`.  Hence the index of a nonempty `P` is po
 * `DCAG.AlgebraicSpace.finite_of_isClosedImmersion_fieldSpace`,
   `DCAG.AlgebraicSpace.isZero_fieldCohomology_structureSheafPushforward`,
   `DCAG.AlgebraicSpace.nonempty_fieldCohomology_structureSheafPushforward_zero`,
-  `DCAG.AlgebraicSpace.eulerChar_structureSheafPushforward`: Lemma 3.8 (1).
+  `DCAG.AlgebraicSpace.eulerChar_structureSheafPushforward`: for a closed immersion `Spec L ⟶ P`
+  into a proper space over `k`, `L` is finite over `k`, and the Euler characteristic of the direct
+  image of `L` is its degree (Lemma 3.8 (1)).
 * `DCAG.AlgebraicSpace.exists_isClosedPt_of_isProperHom`,
   `DCAG.AlgebraicSpace.isClosedImmersion_and_finite_of_isClosedPt`,
-  `DCAG.AlgebraicSpace.one_le_eulerIndex`: Lemma 3.8 (2).
-* `DCAG.AlgebraicSpace.eulerIndex_eq_one_of_section`: Lemma 3.8 (3).
+  `DCAG.AlgebraicSpace.one_le_eulerIndex`: a nonempty proper space over a field has a closed point,
+  its residue field is finite over the field, and the index is at least `1` (Lemma 3.8 (2)).
+* `DCAG.AlgebraicSpace.eulerIndex_eq_one_of_section`: the index is `1` if the space has a rational
+  point (Lemma 3.8 (3)).
 
 ## References
 

@@ -54,7 +54,8 @@ add_to_ega "IV 1.4.3" AlgebraicGeometry.locallyOfFinitePresentation_comp
 @[ega "I 6.6.4" "(ii), special case",
   ega "IV 1.4.3" "(ii), special case",
   ega "IV 1.6.2",
-  sga "1 VIII 3.6"]
+  sga "1 VIII 3.6",
+  stacks 01TR "finite presentation"]
 theorem FinitePresentation.comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     (hf : FinitePresentation f) (hg : FinitePresentation g) : FinitePresentation (f ≫ g) :=
   have := hf.1; have := hf.2.1; have := hf.2.2

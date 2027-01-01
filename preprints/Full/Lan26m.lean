@@ -423,18 +423,23 @@ theorem lem_birational_basic_flat {X' : AlgebraicSpaces B S hS} (h : IsBirationa
     IsProperHom (pullback.snd f c) ∧ IsBirationalHom (pullback.snd f c) := by
   sorry
 
-/-- **Remark 8.3** (`rem:birational-schemes`): a proper morphism of Noetherian schemes is birational
-as a morphism of algebraic spaces if and only if it is birational as a morphism of schemes.
+/-- **Remark 8.3** (`rem:birational-schemes`): a proper morphism of Noetherian algebraic spaces is
+birational in the sense of Definition 8.2 if and only if it is so in the sense of
+[Stacks, Tag 0ACV].
 
-Source statement: Let $h\colon \widetilde{X} \to X$ be a proper morphism of Noetherian schemes.
-Then $h$ is birational in the sense of \Cref{def:birational-morphism} if, and only if, it is
-birational in the sense of
-\cite[\href{https://stacks.math.columbia.edu/tag/01RO}{Tag 01RO}]{StacksProject}. -/
-theorem rem_birational_schemes {V T : BigFppfOver B S hS} (h : V ⟶ T)
-    [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
-    [_root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map h)] :
-    IsBirationalHom (schemeSpaceMap h) ↔
-      _root_.AlgebraicGeometry.IsBirational ((BigFppfOver.toScheme B S hS).map h) := by
+Source statement: Let $h\colon \widetilde{X} \to X$ be a proper morphism of Noetherian algebraic
+spaces.  Then $h$ is birational in the sense of \Cref{def:birational-morphism} if, and only if, it
+is birational in the sense of
+\cite[\href{https://stacks.math.columbia.edu/tag/0ACV}{Tag 0ACV}]{StacksProject}.
+
+[Stacks, Tag 0ACV] is stated for decent algebraic spaces with finitely many irreducible components.
+Noetherian algebraic spaces are such, so the statement implies the printed one. -/
+theorem rem_birational_schemes {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hX : IsNoetherianSpace X) (hf : IsProperHom f) (hdY : IsDecentSpace B S hS Y.1)
+    (hdX : IsDecentSpace B S hS X.1) (hfY : (irreducibleComponents (Pts Y)).Finite)
+    (hfX : (irreducibleComponents (Pts X)).Finite) :
+    IsBirationalHom f ↔
+      AlgebraicGeometry.Space.IsBirational B S hS Y.2 X.2 hdY hdX hfY hfX f.hom := by
   sorry
 
 /-- **Remark 8.19** (`rem:birational-definitions`), the condition: let `h : V ⟶ T` be a proper
@@ -4916,8 +4921,8 @@ image is dense in `X'`, and the blow-up is an isomorphism over it.
 Source statement: "Hence, if $C$ is nowhere dense, then $b$ is projective and birational. In this
 case, $X \setminus C$ serves as the dense open subset $U$ of \Cref{def:birational-morphism}."
 
-Birational is meant in the sense of [Stacks, Tag 01RO]; for proper morphisms of Noetherian schemes,
-`rem_birational_schemes` compares this with Definition 8.2. -/
+Birational is meant in the sense of [Stacks, Tag 01RO]; for proper morphisms of Noetherian schemes
+this agrees with Definition 8.2, by the dense open subset in the statement. -/
 theorem remind_blow_up_birational [IsNoetherian X] (hI : IsNowhereDense (I.support : Set X)) :
     IsProjective (blowUpToBase I) ∧ IsBirational (blowUpToBase I) ∧
       Dense (I.support.compl : Set X) ∧
@@ -4937,7 +4942,7 @@ Source statement: "Let $h\colon \widetilde{X} \to X$ be a proper birational morp
 schemes.  Suppose that $X$ is normal and $\widetilde{X}$ is reduced.  Then
 $\mathcal{O}_X \to h_\ast\mathcal{O}_{\widetilde{X}}$ is an isomorphism."
 
-Birational is meant in the sense of [Stacks, Tag 01RO], as in `rem_birational_schemes`. -/
+Birational is meant in the sense of [Stacks, Tag 01RO]. -/
 theorem rem_birational_definitions_structure_sheaf {W Y : Scheme.{u}} {h : Y ⟶ W}
     (hh : IsBirational h) [IsProper h] [IsLocallyNoetherian W] [IsNormal W] [IsReduced Y]
     (U : W.Opens) : IsIso (h.app U) := by

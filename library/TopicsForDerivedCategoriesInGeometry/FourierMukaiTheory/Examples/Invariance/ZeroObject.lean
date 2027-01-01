@@ -5,18 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.BoundedBelow
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Compact
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.InducedEquivalence
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.PseudoCoherent
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.RelativelyPerfectFree
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Approximable
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Intrinsic
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.NotionsNonVacuity
 
 /-!
 # Non-vacuity of the statements of

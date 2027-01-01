@@ -61,6 +61,7 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
 /-- The derived internal Hom `RSheafHom(-, -)` of modules on a ringed space, contravariant in the
 first variable. It is reducible since it only abbreviates the bifunctor of the ringed site. -/
+@[stacks 08DH "the derived internal Hom"]
 abbrev derivedSheafHom :
     (DerivedCategory (StructureSheafModules Rc))ᵒᵖ ⥤
       DerivedCategory (StructureSheafModules Rc) ⥤

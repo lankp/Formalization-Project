@@ -24,7 +24,8 @@ morphisms to `S'`.
 ## Main results
 
 * `AreFourierMukaiPartners.refl`, `AreFourierMukaiPartners.symm`, `AreFourierMukaiPartners.trans`.
-* `equivalence_areFourierMukaiPartners`: Remark 2.27 as printed.
+* `equivalence_areFourierMukaiPartners`: being Fourier–Mukai partners is an equivalence relation on
+  the proper flat morphisms to the base (Remark 2.27).
 
 ## References
 

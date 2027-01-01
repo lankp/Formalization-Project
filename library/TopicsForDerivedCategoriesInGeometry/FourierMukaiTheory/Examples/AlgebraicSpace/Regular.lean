@@ -5,13 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
-public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularLocalRings
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
 
 /-!
 # Non-vacuity of the regular locus

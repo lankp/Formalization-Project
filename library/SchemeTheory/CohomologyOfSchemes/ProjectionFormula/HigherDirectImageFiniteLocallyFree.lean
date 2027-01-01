@@ -314,6 +314,7 @@ Since `R^n f_* = (·[0]) ⋙ Rf_* ⋙ H^n`, this is read off the `D⁺` clause b
 an exact functor satisfies on `D⁺`:
 `DCAG.DerivedFunctor.exactMapDerivedCategoryPlusSingle` and
 `DCAG.DerivedFunctor.exactRightDerivedPlusHomologyIso`. -/
+@[stacks 01E8 "in each degree, for a morphism of schemes"]
 def higherDirectImageTensorRightFiniteLocallyFreeIso (n : ℤ) :
     tensorRightInvertible X ((Scheme.Modules.pullback f).obj E) ⋙
         (Scheme.Modules.pushforward f).rightDerivedPlus n ≅

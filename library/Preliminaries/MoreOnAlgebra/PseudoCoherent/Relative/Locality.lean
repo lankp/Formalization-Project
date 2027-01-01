@@ -22,7 +22,8 @@ elements is.
 
 ## Main results
 
-* `PseudoCoherence.relativelyPseudoCoherent_iff_localizationAway_of_span_eq_top` (Stacks 067E).
+* `PseudoCoherence.relativelyPseudoCoherent_iff_localizationAway_of_span_eq_top`: relative
+  pseudo-coherence is local on a finite cover by principal opens ([Stacks, Tag 067E]).
 
 ## References
 

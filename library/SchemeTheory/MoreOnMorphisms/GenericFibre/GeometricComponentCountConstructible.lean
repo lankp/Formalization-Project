@@ -35,7 +35,9 @@ finite presentation are locally constructible.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocallyConstructible_geometricIrreducibleComponentCount_fiber` (Tag 055B)
+* `AlgebraicGeometry.isLocallyConstructible_geometricIrreducibleComponentCount_fiber`: the number of
+  geometric irreducible components of the fibres is a locally constructible function, for a morphism
+  of finite presentation ([Stacks, Tag 055B]).
 * `AlgebraicGeometry.exists_noetherian_model`: a scheme of finite presentation over an affine scheme
   is the base change of one over a Noetherian affine scheme.
 

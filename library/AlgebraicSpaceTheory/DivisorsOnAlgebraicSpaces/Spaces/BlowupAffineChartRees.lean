@@ -189,6 +189,7 @@ private theorem exists_iso_blowUpAlong'_selfPresentation (V : BigFppfOver B S hS
 
 /-- Let `b : X' ⟶ X` be a blowup of `X` in `Z` and `a : V ⟶ X` étale with `V` a scheme. Then
 `X' ×_X V` is the relative `Proj` of the Rees algebra of the ideal sheaf of `a⁻¹(Z)`, over `V`. -/
+@[stacks 085R "the isomorphism with the Proj of the Rees algebra"]
 theorem exists_iso_schemeSpace_reesProjChart_of_isEtale
     {X X' W : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS X.obj}
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)

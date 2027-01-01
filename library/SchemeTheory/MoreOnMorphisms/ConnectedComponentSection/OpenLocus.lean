@@ -19,8 +19,11 @@ constructible and stable under generalization, hence open.
 
 ## Main results
 
-* `AlgebraicGeometry.ConnectedAlongSection.locus_mem_nhdsSet_fiberComponent` (Tag 055Q)
-* `AlgebraicGeometry.ConnectedAlongSection.isOpen_locus` (Tag 055R)
+* `AlgebraicGeometry.ConnectedAlongSection.locus_mem_nhdsSet_fiberComponent`: the union `X⁰` of the
+  components of the fibres that meet a section is a neighbourhood of each of these components, for a
+  flat morphism of finite presentation with geometrically reduced fibres ([Stacks, Tag 055Q]).
+* `AlgebraicGeometry.ConnectedAlongSection.isOpen_locus`: the union `X⁰` is open ([Stacks, Tag
+  055R]).
 
 ## References
 

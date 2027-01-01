@@ -21,7 +21,8 @@ complex over `A`.  Then `RHom_A(B, K)` is a normalized dualizing complex over `B
 
 ## Main results
 
-* `Dualizing.isNormalizedDualizingComplex_derivedHom`: [Stacks, Tag 0AX1].
+* `Dualizing.isNormalizedDualizingComplex_derivedHom`: `RHom_A(B, K)` is a normalized dualizing
+  complex over `B`, for `A → B` finite and local ([Stacks, Tag 0AX1]).
 
 ## References
 

@@ -473,6 +473,7 @@ theorem isCartesianOnAffineCharts_of_isQuasicoherentOnSite
   bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS F hF G hG hU hV f
 
 /-- An `𝒪_F`-module is quasi-coherent if and only if it is cartesian on affine charts. -/
+@[stacks 0H04 "(1) iff (3), for a module on the space"]
 theorem isQuasicoherentOnSite_iff_isCartesianOnAffineCharts (G : Modules.{u, m} B S hS F hF) :
     G.IsQuasicoherentOnSite ↔ IsCartesianOnAffineCharts G :=
   ⟨isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF G,

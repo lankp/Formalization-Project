@@ -17,9 +17,10 @@ the fibres over the residue fields of the points of an étale chart of the base.
 
 ## Main results
 
-* `DCAG.Invariance.dimension_eq_of_isProperHom_of_isFlatHom`: [Lan26k, Corollary 1.4 (4)].
-* `DCAG.Invariance.isCohenMacaulay_iff_of_isProperHom_of_isFlatHom`:
-  [Lan26k, Corollary 1.4 (5)].
+* `DCAG.Invariance.dimension_eq_of_isProperHom_of_isFlatHom`: the total spaces of proper flat
+  Fourier–Mukai partners have the same dimension ([Lan26k, Corollary 1.4 (4)]).
+* `DCAG.Invariance.isCohenMacaulay_iff_of_isProperHom_of_isFlatHom`: the total spaces of proper flat
+  Fourier–Mukai partners are Cohen–Macaulay at the same time ([Lan26k, Corollary 1.4 (5)]).
 
 ## References
 

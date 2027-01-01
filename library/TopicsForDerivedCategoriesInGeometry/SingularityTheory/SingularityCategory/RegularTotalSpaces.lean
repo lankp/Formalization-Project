@@ -26,7 +26,9 @@ of `|S'|` over which `Y₁` and `Y₂` are regular.
 ## Main results
 
 * `DCAG.SingularityCategory.compl_image_compl_regularLocus_subset_equivalenceLocus`,
-  `…isOpen_compl_image_compl_regularLocus_union_of_isQuasiExcellentSpace`: **Corollary 8.2**.
+  `…isOpen_compl_image_compl_regularLocus_union_of_isQuasiExcellentSpace`: the locus of equivalence
+  contains the points over which `Y₁` and `Y₂` are regular, and these form an open set over a
+  quasi-excellent base (Corollary 8.2).
 * `DCAG.SingularityCategory.isOpen_compl_image_compl_regularLocus_union`: the openness for
   given classical generators.
 

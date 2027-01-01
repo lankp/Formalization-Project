@@ -29,8 +29,9 @@ followed by a smooth proper morphism and `f` has finite Tor-dimension on `U`
 * `isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale` and
   `preservesCoproducts_upperTimes_comp_pullQc_of_isEtale`: the two statements above;
 * `isIso_pullQc_map_upperTimesBaseChange_app_of_isEtale_of_isSmooth` and
-  `preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isEtale_of_isSmooth`:
-  [Nee23, Proposition 6.8 (i), (ii)].
+  `preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isEtale_of_isSmooth`: both statements
+  for `g` proper with such a factorization after an étale cover of the base ([Nee23, Proposition 6.8
+  (i), (ii)]).
 
 ## Implementation notes
 

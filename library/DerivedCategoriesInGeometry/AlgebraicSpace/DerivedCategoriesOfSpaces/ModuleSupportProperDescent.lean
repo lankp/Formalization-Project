@@ -338,6 +338,7 @@ indexed by a directed set, with affine transition morphisms, and `F₀` a quasi-
 finite type on `X₀`.  If the support of the pullback `F` to the limit `X` is proper over `Y`, then
 the support of the pullback `F_i` is proper over `Y_i` for some stage `i`.  The site is assumed to
 contain the limits of the affine charts of the system (`SiteContainsBaseChangeLimits`). -/
+@[stacks 08K2]
 theorem exists_isProperOver_supportOfSheaf_moduleAt_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.base)
     (hqc : F₀.IsQuasicoherentOnSite)

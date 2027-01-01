@@ -55,7 +55,7 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 /-- An object `E` of `D(𝒪_X)` is perfect relative to `S` if it is pseudo-coherent and locally has
 finite Tor dimension over `f⁻¹𝒪_S`, for the derived tensor products `D U` on the open subspaces `U`
 of `(X, f⁻¹𝒪_S)`. -/
-@[stacks 0DHZ "relatively perfect objects",
+@[stacks 0DI0, stacks 0DHZ "relatively perfect objects",
   sga "6 III 4.1" "flat, l.f.p. case"]
 public def IsPerfectRelativeTo [Flat f] [LocallyOfFinitePresentation f]
     (D : ∀ U : TopologicalSpace.Opens

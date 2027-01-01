@@ -5,17 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Support
-public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.RelativelyPerfect
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OpenSubspace
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Maps
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.BaseChange.BoundedCoherent
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
 
 /-!
 # Non-vacuity of the statements of

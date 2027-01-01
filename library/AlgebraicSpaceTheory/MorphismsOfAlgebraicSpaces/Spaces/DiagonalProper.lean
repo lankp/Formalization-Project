@@ -19,7 +19,8 @@ public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isProper_diagonal_of_isSeparated`: **Stacks 04Y0, (1) ⟹ (3)**.
+* `AlgebraicGeometry.Space.isProper_diagonal_of_isSeparated`: the diagonal of a separated morphism
+  is proper ([Stacks, Tag 04Y0], (1) ⟹ (3)).
 * `AlgebraicGeometry.Space.isClosedImmersion_of_mono_of_charts`: a universally closed monomorphism
   locally of finite type is a closed immersion.
 * `AlgebraicGeometry.Space.isSeparated_of_diagonal_charts`: `f` is separated if its diagonal is

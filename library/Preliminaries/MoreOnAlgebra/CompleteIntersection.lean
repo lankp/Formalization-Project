@@ -16,7 +16,8 @@ A local complete intersection homomorphism of commutative rings is a perfect rin
 
 ## Main results
 
-* `RingHom.IsLocalCompleteIntersection.perfect` (Stacks 07EN).
+* `RingHom.IsLocalCompleteIntersection.perfect`: a local complete intersection homomorphism is
+  perfect ([Stacks, Tag 07EN]).
 
 ## References
 

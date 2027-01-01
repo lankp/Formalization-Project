@@ -24,7 +24,8 @@ are `m`-pseudo-coherent.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_of_iso`: Tag 08FU, part (2).
+* `AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_of_iso`: a complex that represents an
+  `m`-pseudo-coherent object is `m`-pseudo-coherent ([Stacks, Tag 08FU], part (2)).
 * `AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isApproximation`: the target of an
   approximation in the degrees `≥ m` of an `m`-pseudo-coherent object.
 * `AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom`

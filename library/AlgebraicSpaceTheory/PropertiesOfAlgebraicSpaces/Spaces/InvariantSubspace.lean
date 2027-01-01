@@ -554,6 +554,7 @@ include hs he in
 étale morphisms, and `Z` an invariant immersed subscheme of a surjective étale chart of `X` whose
 inclusion has `P`.  The subfunctor given by `Z` is an algebraic space, and its inclusion into `X` is
 representable with `P`. -/
+@[stacks 07TW "the subspace of an invariant subscheme"]
 theorem isAlgebraicSpace_and_presheaf_invariantSubspace
     {P : MorphismProperty Scheme.{u}} [P.IsStableUnderBaseChange]
     (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS P)

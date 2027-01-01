@@ -262,7 +262,8 @@ noncomputable def unitOverIsoTwistingSheafOver (hf : f ∈ 𝒮 d) (n : ℤ) :
 
 /-- For `f` homogeneous of degree `d`, multiplication by `f ^ n` is an isomorphism of the structure
 sheaf with the twisting sheaf `𝒪(nd)` on the standard open `D₊(f)`. See also [EGA, II 8.14.7]. -/
-@[ega "II 2.5.7", ega "II 3.2.5" "O(nd)|X_f ≅ O|X_f", ega "II 2.6.4" "(f)"]
+@[stacks 01MS "the first assertion",
+  ega "II 2.5.7", ega "II 3.2.5" "O(nd)|X_f ≅ O|X_f", ega "II 2.6.4" "(f)"]
 noncomputable def twistingSheafOverBasicOpenIsoUnit (hf : f ∈ 𝒮 d) (n : ℤ) :
     (twistingSheaf 𝒮 (n * d)).over (ProjectiveSpectrum.basicOpen 𝒮 f) ≅
       SheafOfModules.unit ((projRingSheaf 𝒮).over

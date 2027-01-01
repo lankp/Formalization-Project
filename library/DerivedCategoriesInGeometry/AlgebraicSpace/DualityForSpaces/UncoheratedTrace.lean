@@ -72,6 +72,7 @@ equation `t^j = t^{j+1} b`, and let `f : 𝔸¹_S ⟶ S` be the structure morphi
 quasi-compact and quasi-separated, `S` is quasi-separated, the structure sheaves have quasi-coherent
 cohomology, and `Rf_*R𝓗om(𝒪, f^×𝒪) ⟶ R𝓗om(Rf_*𝒪, 𝒪)` is not an isomorphism.  The source has
 quasi-coherent cohomology and the target has not (`UncoheratedTrace.isEmpty_iso`). -/
+@[stacks 0GEU]
 theorem not_isIso_smallEtalePushforwardTrace_affineLineMap [IsAffine S] (t : Γ(S, ⊤))
     (ht : ∀ (j : ℕ) (b : Γ(S, ⊤)), t ^ j ≠ t ^ (j + 1) * b) :
     ∃ (hXqc : IsQuasiCompactSpace B S hS (affineLineAlgebraicSpace B S hS).1)

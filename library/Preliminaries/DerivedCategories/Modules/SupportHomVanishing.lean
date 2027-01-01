@@ -20,8 +20,11 @@ Let `R` be a Noetherian ring and let `E` be an object of `D(R)` whose support, t
 
 ## Main results
 
-* `DerivedCategory.prop_iff_forall_residueFieldObj`: [ILN15, Proposition A.2].
-* `DerivedCategory.isZero_tensorObj_iff_isZero_rightAdjoint_obj`: [ILN15, Proposition A.3 (i)].
+* `DerivedCategory.prop_iff_forall_residueFieldObj`: an object lies in a localizing subcategory if
+  and only if the residue fields of its support do ([ILN15, Proposition A.2]).
+* `DerivedCategory.isZero_tensorObj_iff_isZero_rightAdjoint_obj`: if the support of `E` is a union
+  of closed subsets, then `E ⊗ F = 0` if and only if `RHom(E, F) = 0` ([ILN15, Proposition A.3
+  (i)]).
 
 ## References
 

@@ -43,7 +43,8 @@ latter.
 
 In the namespace `DCAG.AlgebraicSpace`:
 
-* `isIndecomposable_dbCoh`: [Lan26k, Lemma 6.9 (4)].
+* `isIndecomposable_dbCoh`: `D^b_coh(X)` is indecomposable for `|X|` nonempty and connected
+  ([Lan26k, Lemma 6.9 (4)]).
 
 ## References
 

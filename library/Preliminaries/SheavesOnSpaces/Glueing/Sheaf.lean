@@ -110,6 +110,7 @@ theorem _root_.TopCat.Presheaf.isSheaf_toLocalPresheaf {F : X.Presheaf (Type u)}
 
 /-- A glueing datum of sheaves of sets: a sheaf on each `U i` and isomorphisms on the intersections
 `U i ⊓ U j` that satisfy the cocycle condition. -/
+@[stacks 00AK "glueing data of sheaves of sets"]
 structure GlueData (X : TopCat.{u}) {ι : Type u} (U : ι → Opens X) where
   /-- The sheaf of sets on `U i`. -/
   sheaf : ∀ i, LocalPresheaf X (U i)

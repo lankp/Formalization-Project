@@ -56,16 +56,18 @@ of an object of `D^b_coh` supported on the closed fibre.
 
 ## Main results
 
-* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_isAlgClosed`: Proposition A.11 (a).
+* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_isAlgClosed`: the fibre has index `1` if the
+  residue field is algebraically closed (Proposition A.11 (a)).
 * `DCAG.DirectImageLocalization.fibreDimensionLE_of_forall_specializes`: the dimension of
   the closed fibre bounds the dimensions of all fibres.
 * `DCAG.DirectImageLocalization.exists_dbCohSupported_derivedSections_iso_residueField`: the
   residue field of a Noetherian local ring as an object of `D^b_coh`.
 * `DCAG.DirectImageLocalization.hasFibreIndexOne_of_forall_etaleGerm`: the reduction to
   the local rings of étale neighbourhoods.
-* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_dimension_le_two`: Proposition
-  A.11 (b).
-* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_isRegularAt`: Proposition A.11 (c).
+* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_dimension_le_two`: the fibre has index `1` if
+  its dimension is at most two (Proposition A.11 (b)).
+* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_isRegularAt`: the fibre has index `1` if `X` is
+  regular at the point (Proposition A.11 (c)).
 
 ## References
 

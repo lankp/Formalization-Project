@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.NonVacuity
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
+import TopicsForDerivedCategoriesInGeometry.Perfectness.NonVacuity
 
 /-!
 # Pushforward and pullback along points: the spectrum of a field

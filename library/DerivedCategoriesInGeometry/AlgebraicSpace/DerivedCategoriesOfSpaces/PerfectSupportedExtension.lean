@@ -45,7 +45,9 @@ with `α` and `β|_W` (Stacks 09IV).
 * `AlgebraicGeometry.Space.exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts`: the
   same with the shape of the complement: `R|_W ≅ P ⊕ C` with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]` and
   `β|_W` equal to `α` on `P` and to zero on `C` (used in Stacks 09IW).
-* `AlgebraicGeometry.Space.exists_isPerfect_retract_restrict_of_supported`: **Stacks 09IV**.
+* `AlgebraicGeometry.Space.exists_isPerfect_retract_restrict_of_supported`: a map to `E` from a
+  perfect object on an open subspace extends, after adding a direct summand, to a map from a perfect
+  object on `X` ([Stacks, Tag 09IV]).
 
 ## Implementation notes
 
@@ -634,6 +636,7 @@ object `R` of `D(𝒪_X)` supported on `T`, a morphism `β : R ⟶ E` and an iso
 with `C ≅ P^{⊕ n₁}[1] ⊕ ⋯ ⊕ P^{⊕ nₘ}[m]` (`CategoryTheory.IsFiniteSumOfPositiveShifts`), under which
 `β|_W` is `α` on `P` and zero on `C`. The statement without the shape of `C` is [Stacks, Tag 09IV];
 with it, the first part of [Stacks, Tag 09IW]. -/
+@[stacks 09IW "the shape of the restriction of R to W"]
 theorem exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts
     (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)

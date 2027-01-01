@@ -27,8 +27,8 @@ presentation `s : U ⟶ X` ([GL26b, Lemma 3.1]).
   along an étale surjection is invertible is invertible.
 * `DCAG.AlgebraicSpace.exists_isFinitePresentation_isEtale_isSurjective_chart`: a
   quasi-compact quasi-separated algebraic space has an étale presentation by an affine scheme.
-* `DCAG.AlgebraicSpace.isInvertible_iff_exists_isInvertible_pull`: **Lemma 3.1**
-  (`lem:invertible_via_etale_presentation`).
+* `DCAG.AlgebraicSpace.isInvertible_iff_exists_isInvertible_pull`: an object is invertible if and
+  only if its pullback to some étale presentation is (Lemma 3.1).
 
 ## Implementation notes
 

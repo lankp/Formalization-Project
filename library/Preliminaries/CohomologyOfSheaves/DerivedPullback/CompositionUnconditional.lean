@@ -82,6 +82,7 @@ abbrev derivedPullbackCompComparisonCanonical :
 
 /-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` for morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of ringed
 spaces. See [Stacks, Tag 0D5S]. -/
+@[stacks 0D5S]
 def derivedPullbackCompIsoCanonical :
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g ⋙
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ≅

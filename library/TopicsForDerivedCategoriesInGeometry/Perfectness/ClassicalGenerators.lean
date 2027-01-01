@@ -36,8 +36,8 @@ the thick envelope of `G` in $D(\mathcal{O}_X)$.
   **Proposition 3.9** (`prop:j_condition_stacks`), the equivalence.
 * `DCAG.Perfectness.exists_triangEnvelope_singleton_eq_of_isJ0`: **Proposition 3.9**, every
   closed subspace.
-* `DCAG.Perfectness.exists_triangEnvelope_singleton_eq_of_isJ2`: **Corollary 3.10**
-  (`cor:classical_generator_for_J2`).
+* `DCAG.Perfectness.exists_triangEnvelope_singleton_eq_of_isJ2`: `D^b_coh(X)` has a classical
+  generator if `X` is J-2 (Corollary 3.10).
 
 ## References
 

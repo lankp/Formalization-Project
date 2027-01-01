@@ -128,6 +128,7 @@ theorem property_of_iso (X : AlgebraicSpaces B S hS)
 `P` be a property that holds for zero modules, is closed under extensions of coherent modules and
 holds for the direct images of quasi-coherent sheaves of ideals on reduced irreducible closed
 subspaces. Then `P` holds for every coherent module. -/
+@[stacks 07US "from the filtration of Tag 07UR"]
 theorem property_of_forall_hasIdealDevissage (X : AlgebraicSpaces B S hS)
     (hdev : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
       HasIdealDevissage B S hS X M)

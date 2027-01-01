@@ -46,7 +46,9 @@ which is an isomorphism.
 
 * `DCAG.BaseChange.dminusCoh_primeSkyscraperSum`: `K ∈ D^-_coh(S)`.
 * `DCAG.BaseChange.dbCoh_pull_primeSkyscraperSum`: `Lt^*K ∈ D^b_coh(Spec k)`.
-* `DCAG.BaseChange.isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver`: Example 6.17.
+* `DCAG.BaseChange.isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver`: a kernel in `D^-_coh`, not
+  bounded below, whose base changes to all points are relatively perfect, but which is not (Example
+  6.17).
 * `DCAG.BaseChange.fibres_and_not_isRelPerfOver`,
   `DCAG.BaseChange.closedFibres_and_not_isRelPerfOver` and
   `DCAG.BaseChange.not_isRelPerfOver_iff_fibres`: this kernel satisfies every

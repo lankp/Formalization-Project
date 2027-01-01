@@ -18,7 +18,8 @@ and the base change of `f` to affine `n`-space over `S` is a closed map for ever
 
 ## Main results
 
-* `AlgebraicGeometry.universallyClosed_tfae`: **Stacks 05JX**.
+* `AlgebraicGeometry.universallyClosed_tfae`: a quasi-compact morphism is universally closed if and
+  only if its base changes to all affine spaces are closed ([Stacks, Tag 05JX]).
 
 ## References
 

@@ -403,7 +403,7 @@ theorem ordModuleDiff_comp (p : ℕ) :
   exact CechCochains.ordD_ordD (X := TopCat.of X) U (abSections I) p s
 
 /-- The ordered Čech complex of a sheaf of modules, as a complex of `R(V)`-modules. -/
-@[implicit_reducible]
+@[stacks 01FI "for a sheaf of modules", implicit_reducible]
 def orderedModuleComplex : CochainComplex (ModuleCat.{uM} (SectionRing R V)) ℕ :=
   CochainComplex.of (ordCochainModuleObj V U hU I) (ordModuleDiff V U hU I)
     (ordModuleDiff_comp V U hU I)

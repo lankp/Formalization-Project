@@ -54,13 +54,19 @@ structure DevissageStageData (R : Type u) [CommRing R] (r : Ideal R) [r.IsPrime]
   A : Type u
   /-- The lower `R`-algebra of the stage. -/
   B : Type u
+  /-- The ring structure of `A`. -/
   [commRingA : CommRing A]
+  /-- The ring structure of `B`. -/
   [commRingB : CommRing B]
+  /-- The `R`-algebra structure of `A`. -/
   [algebraRA : Algebra R A]
+  /-- The `R`-algebra structure of `B`. -/
   [algebraRB : Algebra R B]
   /-- The module of the stage. -/
   M : Type w
+  /-- The addition of `M`. -/
   [addCommGroupM : AddCommGroup M]
+  /-- The action of `A` on `M`. -/
   [moduleAM : Module A M]
   /-- The map from the lower to the upper algebra. -/
   toLeft : B →ₐ[R] A

@@ -21,7 +21,9 @@ of its image is a purely transcendental extension of `κ(s)`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_over_smooth_of_locallyOfFiniteType` (Tag 052E)
+* `AlgebraicGeometry.exists_finite_over_smooth_of_locallyOfFiniteType`: near a point at which the
+  fibre has dimension `n`, a morphism locally of finite type is, after an elementary étale
+  neighbourhood, finite over a smooth one of relative dimension `n` ([Stacks, Tag 052E]).
 
 ## References
 

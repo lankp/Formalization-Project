@@ -5,7 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.CompleteIntersection.Deviations
+public import Preliminaries.DividedPowerAlgebra.TateResolution.AcyclicClosure
+import Preliminaries.DividedPowerAlgebra.TateResolution.AcyclicClosureExistence
+import Preliminaries.DividedPowerAlgebra.TateResolution.StageHomologyBounded
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.CompleteIntersection.Deviations
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.AcyclicClosureDeviation
 
 /-!
 # Deviations of local rings: hypersurfaces and square-zero maximal ideals

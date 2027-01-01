@@ -39,8 +39,8 @@ of `f` along itself and the diagonal `Δ_f : Y ⟶ Y ×_X Y`, an open and closed
 ## Main results
 
 * `DCAG.Duality.nonempty_upperShriek_structureQcObj_iso`: `f^!𝒪_X ≅ 𝒪_Y`.
-* `DCAG.Duality.nonempty_upperShriek_iso_pullQc_of_isEtale`: **Lemma 3.2**
-  (`lem:upper_shriek_equals_pullback_for_etale`).
+* `DCAG.Duality.nonempty_upperShriek_iso_pullQc_of_isEtale`: `f^! ≅ Lf^*` for a separated étale
+  morphism (Lemma 3.2).
 * `DCAG.Duality.nonempty_upperShriek_iso_pullQc_opensInclusion`: the example
   of the inclusion `j : U ⟶ S` of an open subscheme of a Noetherian scheme, `j^! ≅ Lj^*`.
 

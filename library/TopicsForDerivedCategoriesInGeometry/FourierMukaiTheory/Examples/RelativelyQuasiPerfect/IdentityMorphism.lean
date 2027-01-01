@@ -5,14 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import TopicsForDerivedCategoriesInGeometry.Duality.NonVacuity
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.RightAdjoint.Defs
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.AlgebraicSpace.InternalHom
-public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounded
-public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperTimesIdentity
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounded
+import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.PushforwardInternalHom
+import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperTimesIdentity
 
 /-!
 # Relatively quasi-perfect complexes for the identity morphism

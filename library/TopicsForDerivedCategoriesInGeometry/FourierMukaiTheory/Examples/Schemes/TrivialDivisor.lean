@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Topology.Specialization.Lifting
 public import SchemeTheory.Divisors.CartierDivisorSheaf
 
 /-!

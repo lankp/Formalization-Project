@@ -19,8 +19,8 @@ it induces on the derived categories is its right derived functor.
 
 ## Main results
 
-* `CategoryTheory.Functor.hasPointwiseRightDerivedFunctor_and_isRightDerivedFunctor`:
-  Stacks 015F (3).
+* `CategoryTheory.Functor.hasPointwiseRightDerivedFunctor_and_isRightDerivedFunctor`: the right
+  derived functor of an exact functor is the functor itself on complexes ([Stacks, Tag 015F], (3)).
 * `CategoryTheory.Functor.isIso_unit_app_iff_of_isRightDerivedFunctor`: the units of two right
   derived functors of one functor are invertible at the same objects.
 

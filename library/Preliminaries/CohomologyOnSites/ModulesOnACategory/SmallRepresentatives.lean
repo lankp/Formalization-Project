@@ -21,8 +21,8 @@ cardinal that depends on `C` and `O` only.
 
 ## Main results
 
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_small_quasiIso_subcomplex`:
-  [Stacks, Tag 0GYY].
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_small_quasiIso_subcomplex`: every complex
+  that represents `K` has a quasi-isomorphic subcomplex of bounded size ([Stacks, Tag 0GYY]).
 
 ## References
 

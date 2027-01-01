@@ -32,6 +32,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 /-- Let the objects with property `B` cover every object of the site. If a morphism of presheaves of
 modules is invertible on the sections over these objects, then its sheafification is an
 isomorphism. -/
+@[stacks 0H6Y "for presheaves of modules"]
 theorem isIso_sheafification_map_of_isIso_evaluation
     {B : ObjectProperty C} (hB : J.HasEnoughObjects B)
     {P Q : PresheafOfModules.{w'} R.obj} (f : P ⟶ Q)

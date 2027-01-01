@@ -93,6 +93,8 @@ structure SplitFilteredFreeResolution {R : Type u} [Ring R] [Small.{v} R]
   bottomShiftIndex : Type v
   /-- The shift of the summand of `F 0` indexed by each element of `bottomShiftIndex`. -/
   bottomShiftAmount : bottomShiftIndex → ℤ
+  /-- The stage `F 0` is the coproduct of the shifts by `bottomShiftAmount j` of the complex `R` in
+  degree `0`. -/
   bottomIso : F 0 ≅ ∐ (fun j : bottomShiftIndex ↦
     ((CochainComplex.singleFunctor (ModuleCat.{v} R) 0).obj
       (ModuleCat.of R (Shrink.{v} R)))
@@ -101,6 +103,8 @@ structure SplitFilteredFreeResolution {R : Type u} [Ring R] [Small.{v} R]
   shiftIndex : ℕ → Type v
   /-- The shift of the summand of the `p`-th quotient indexed by each element of `shiftIndex p`. -/
   shiftAmount : ∀ p, shiftIndex p → ℤ
+  /-- The quotient `F (p + 1) / F p` is the coproduct of the shifts by `shiftAmount p j` of the
+  complex `R` in degree `0`. -/
   quotientIso : ∀ p, quotient p ≅ ∐ (fun j : shiftIndex p ↦
     ((CochainComplex.singleFunctor (ModuleCat.{v} R) 0).obj
       (ModuleCat.of R (Shrink.{v} R)))

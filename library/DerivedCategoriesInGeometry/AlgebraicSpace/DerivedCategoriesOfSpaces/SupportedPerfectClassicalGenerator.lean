@@ -23,7 +23,9 @@ a *classical* generator of `D_{perf,T}(𝒪_X)`: the triangulated envelope of `G
 
 ## Main results
 
-* `AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported`: **Stacks 0GFD**.
+* `AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported`: a perfect generator
+  of `D_{QCoh,T}` classically generates the perfect complexes with support in `T` ([Stacks, Tag
+  0GFD]).
 
 ## References
 

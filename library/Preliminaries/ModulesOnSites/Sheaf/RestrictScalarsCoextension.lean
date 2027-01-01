@@ -258,6 +258,7 @@ theorem sheafHomEquiv_naturality_right (φ : O ⟶ O') {G : SheafOfModules.{u} O
   exact homEquiv_naturality_right φ.hom α.val η.val
 
 /-- Restriction of scalars is left adjoint to coextension of scalars. -/
+@[stacks 0932 "for sheaves"]
 noncomputable def restrictScalarsCoextendScalarsAdjunction (φ : O ⟶ O') :
     SheafOfModules.restrictScalars.{u} φ ⊣ coextendScalars φ :=
   Adjunction.mkOfHomEquiv

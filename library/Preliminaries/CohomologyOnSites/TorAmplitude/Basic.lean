@@ -34,7 +34,8 @@ the third. The tor-amplitude does not depend on the choice of the derived tensor
 ## Main results
 
 * `DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_retract`
-* `DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_obj₁`: Tag 08G2, part (3).
+* `DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_obj₁`: the tor-amplitude of the first
+  term of a distinguished triangle, from those of the other two ([Stacks, Tag 08G2], part (3)).
 * `DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_congr`: the choice of the derived tensor
   product.
 

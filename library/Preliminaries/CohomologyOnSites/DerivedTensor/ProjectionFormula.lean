@@ -157,6 +157,7 @@ adjuncts under `Lf' ⊣ Rf'`.  Those adjuncts are computed by
 one is the comparison along `Lg` then along `Lf'` with the counit of `Lf ⊣ Rf` in the first
 factor, and the right one is the comparison along `Lf` then along `Lg'` with the same counit in
 the same factor; the compatibility identifies them. -/
+@[stacks 0E48 "for adjoint functors"]
 theorem adjunctionTensorMap_baseChange_square (E : T) (K : S)
     (hsq : TensorComparisonCompatible eg ef A A' B B' αf αf' αg αg' (Rf.obj E) K) :
     αg.app (Rf.obj E, K) ≫

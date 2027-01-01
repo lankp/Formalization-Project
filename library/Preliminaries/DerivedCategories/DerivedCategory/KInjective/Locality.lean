@@ -158,6 +158,7 @@ namespace Functor
 `F` on `K(A)` has a pointwise right derived functor for the quasi-isomorphisms, and for each right
 derived functor `RF` the canonical map `F(I) ⟶ RF(I)` is an isomorphism if `I` is K-injective
 ([Stacks, Tag 070K]). -/
+@[stacks 070K]
 theorem hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
     {A : Type u₁} [Category.{v₁} A] [Abelian A] {H : Type u₂} [Category.{v₂} H]
     (F : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H)

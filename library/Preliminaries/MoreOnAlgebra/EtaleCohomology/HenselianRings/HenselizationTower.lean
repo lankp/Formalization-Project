@@ -47,8 +47,10 @@ structure HenselizationTower (R : Type u) [CommRing R] [IsLocalRing R]
     [IsSepClosure (ResidueField R) κsep] where
   /-- The chosen henselization. -/
   henselization : Type u
+  /-- The ring structure of the henselization. -/
   [henselizationCommRing : CommRing henselization]
   [henselizationIsLocalRing : IsLocalRing henselization]
+  /-- The map from `R` to its henselization, as an algebra structure. -/
   [henselizationAlgebra : Algebra R henselization]
   [henselizationIsLocalHom : IsLocalHom (algebraMap R henselization)]
   [henselizationIsFlat : Module.Flat R henselization]
@@ -56,9 +58,12 @@ structure HenselizationTower (R : Type u) [CommRing R] [IsLocalRing R]
     IsLocalRing.IsHenselization R (ResidueField R) henselization]
   /-- The chosen strict henselization. -/
   strictHenselization : Type u
+  /-- The ring structure of the strict henselization. -/
   [strictHenselizationCommRing : CommRing strictHenselization]
   [strictHenselizationIsLocalRing : IsLocalRing strictHenselization]
+  /-- The map from `R` to its strict henselization, as an algebra structure. -/
   [strictHenselizationAlgebra : Algebra R strictHenselization]
+  /-- The map from the henselization to the strict henselization, as an algebra structure. -/
   [henselizationAlgebraStrictHenselization : Algebra henselization strictHenselization]
   [isScalarTower : IsScalarTower R henselization strictHenselization]
   [strictHenselizationIsLocalHom :

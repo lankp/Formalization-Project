@@ -25,7 +25,10 @@ the supremum of the degrees of the fibres of such opens.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_antitone_opens_iff_fiber_degree_ge` (Tag 086R)
+* `AlgebraicGeometry.exists_antitone_opens_iff_fiber_degree_ge`: open subschemes of the target
+  through which a point factors if and only if the fibre over it has degree at least `n`, for a
+  separated, flat, locally quasi-finite morphism locally of finite presentation ([Stacks, Tag
+  086R]).
 * `AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback_fst_of_fiber`: the degree of a fibre does
   not change under extension of the base field.
 

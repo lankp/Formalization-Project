@@ -354,7 +354,7 @@ private lemma internalCurryMor_eq (d : DerivedHomAdjunction R) {K L M A B : Deri
   exact ((congrArg (_ ≫ ·) (d.hom.map_id _)).trans (Category.comp_id _)).symm
 
 /-- The tensor–Hom adjunction of `D(R)`, with its comparisons with complexes. -/
-@[no_expose]
+@[stacks 0A63, no_expose]
 def derivedHomAdjunction : DerivedHomData R where
   toDerivedHomAdjunction := adjunction R
   tensorComparison := tensorComparison

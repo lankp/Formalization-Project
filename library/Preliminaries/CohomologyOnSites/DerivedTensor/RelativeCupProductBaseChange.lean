@@ -117,6 +117,7 @@ adjuncts under `Lf' ⊣ Rf'`, which `adjunctionCupProduct_transpose` and
 comparison along `Lg` followed by the one along `Lf'`, with the counit of `Lf ⊣ Rf` in both
 factors, and the right one is the comparison along `Lf` followed by the one along `Lg'`, with the
 same counit in the same two factors.  The compatibility identifies them. -/
+@[stacks 0H9A "for adjoint functors"]
 theorem adjunctionCupProduct_baseChange_square (G H : T)
     (hsq : TensorComparisonCompatible eg ef A A' B B' αf αf' αg αg' (Rf.obj G) (Rf.obj H)) :
     αg.app (Rf.obj G, Rf.obj H) ≫

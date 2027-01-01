@@ -168,6 +168,7 @@ theorem IsNumericalPolynomial.comp_sub_one {g : ℕ → ℤ}
 
 /-- If the first difference `n ↦ f n - f (n-1)` of `f : ℕ → ℤ` is a `ℕ`-indexed numerical
 polynomial, then so is `f`. -/
+@[stacks 00JZ "values in `ℤ`"]
 theorem isNumericalPolynomial_of_difference (f : ℕ → ℤ)
     (h : IsNumericalPolynomial (fun n ↦ f n - f (n - 1))) :
     IsNumericalPolynomial f := by

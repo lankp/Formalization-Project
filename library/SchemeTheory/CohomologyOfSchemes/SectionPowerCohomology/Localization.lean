@@ -72,6 +72,7 @@ private theorem restrictTwist_eq_zero_of_isAffineOpen (hU : IsAffineOpen (nonvan
 
 /-- Let `X_s` be affine.  Every class in `Hᵖ(X, F)` with `p > 0` of a quasi-coherent module `F` is
 killed by a power of `s`. -/
+@[stacks 01XR]
 theorem exists_mulPow_eq_zero_of_isAffineOpen_nonvanishingOpen [CompactSpace X]
     [QuasiSeparatedSpace X] (hU : IsAffineOpen (nonvanishingOpen L s)) (p : ℕ) (hp : 0 < p)
     (ξ : (Hgroup X.ringCatSheaf ⊤ p F : Type u)) :

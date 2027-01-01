@@ -72,6 +72,7 @@ instance : (overElements Φ x).Initial :=
 variable (A : Type u') [Category.{v'} A] [HasColimitsOfSize.{w, w} A]
 
 /-- The fibre at `Φ.over x` of the restriction to `C/U` of a presheaf on `C` is its fibre at `Φ`. -/
+@[stacks 04H2 "the stalks, for presheaves"]
 noncomputable def presheafFiberOverIso :
     (Functor.whiskeringLeft _ _ A).obj (Over.forget X).op ⋙ (Φ.over x).presheafFiber ≅
       Φ.presheafFiber :=

@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import TriangulatedCategories.Generation.EssentiallyDense
+public import TriangulatedCategories.Defs
 
 /-!
 # Essentially dense functors: the identity

@@ -98,6 +98,7 @@ def KFlatComplex (K : CochainComplex
 
 /-- Every complex of `O_Y`-modules is the target of a quasi-isomorphism from a K-flat complex with
 flat terms, and the morphism is an epimorphism in each degree. See [Stacks, Tag 06YF]. -/
+@[stacks 06YF]
 theorem exists_kFlatResolution
     (G : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ) :
     ∃ (K : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ) (g : K ⟶ G),

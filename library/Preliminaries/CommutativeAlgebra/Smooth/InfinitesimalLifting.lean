@@ -335,6 +335,7 @@ private lemma exists_localization_mvPolynomial_surjective (R A : Type*) [CommRin
 local ring. If maps from `A` lift along the small extensions of Artinian local rings with trivial
 residue field extension, then `A` is formally smooth over `R`. See also [EGA, 0 20.4.9],
 [EGA, 0 22.1.3], [EGA, 0 22.1.4], [SGA, 1 III 2.1], [SGA, 1 III 2.2]. -/
+@[stacks 02HT "(4) implies (1), for a local algebra"]
 theorem formallySmooth_of_algLifts_essFiniteType (R A : Type u)
     [CommRing R] [CommRing A] [Algebra R A]
     [IsNoetherianRing R] [IsLocalRing A]

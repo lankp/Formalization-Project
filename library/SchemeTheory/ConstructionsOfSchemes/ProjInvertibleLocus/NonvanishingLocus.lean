@@ -437,6 +437,7 @@ theorem mem_nonvanishingLocus_degreeSection_iff_of_mem_basicOpen_mul
 /-- At a point of the invertible locus `W_d`, the global section of `𝒪(nd)` given by a homogeneous
 element `f` of degree `nd` does not vanish if and only if the point lies in `D₊(f)` ([Stacks, Tag
 01MV]). -/
+@[stacks 01MV]
 theorem mem_nonvanishingLocus_degreeSection_iff (d n : ℕ) (f : 𝒮 (n * d))
     {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ whereInvertible 𝒮 d) :
     x ∈ DCAG.SheafOfModules.nonvanishingLocus

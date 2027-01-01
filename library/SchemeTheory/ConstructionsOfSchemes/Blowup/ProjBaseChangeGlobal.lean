@@ -211,6 +211,7 @@ include he he' hee' he'e hfe in
 /-- Let `ℬ` be isomorphic, as a graded ring, to the base change `S ⊗[R] 𝒜`, compatibly with `f`. The
 square formed by `Proj ℬ ⟶ Proj 𝒜` and the structure morphisms to `Spec S` and `Spec R` is cartesian
 ([Stacks, Tag 01N2 (2)]). -/
+@[stacks 01N2 "(2)"]
 theorem isPullback_map_of_baseChange :
     IsPullback (Proj.map f hf)
       (Proj.map e he ≫ Proj.toSpecZero (grading 𝒜 S) ≫

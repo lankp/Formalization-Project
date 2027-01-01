@@ -93,6 +93,7 @@ theorem everyStronglyCartesian_of_fiberGroupoid [p.IsFibered]
   exact hcomp
 
 /-- A fibred category whose fibres are groupoids is fibred in groupoids ([Stacks, Tag 003V]). -/
+@[stacks 003V "(2) implies (1)"]
 theorem mk' [p.IsFibered] (hg : ∀ S, IsGroupoid (p.Fiber S)) : p.IsFiberedInGroupoids where
   exists_lift {V U} f x hx :=
     ⟨IsPreFibered.pullbackObj hx f, IsPreFibered.pullbackMap hx f, inferInstance⟩

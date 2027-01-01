@@ -429,6 +429,7 @@ modules, satisfies two out of three on short exact sequences of coherent modules
 direct sum of `r ≥ 1` copies of a module to the module. If every reduced closed subspace `Z` with
 irreducible `|Z|` is the scheme-theoretic support of a coherent module with `P`, then every coherent
 module has `P`. -/
+@[stacks 08AN]
 theorem property_of_isCoherent_of_devissage
     (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS X.1)
     (P : Modules.{u, u} B S hS X.1 X.2 → Prop)

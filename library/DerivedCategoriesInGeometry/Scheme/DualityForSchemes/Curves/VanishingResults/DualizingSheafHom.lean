@@ -206,6 +206,7 @@ def homDualizingSheafLinearEquiv (hdim : topologicalKrullDim X ≤ (1 : WithBot 
 /-- `dim_k H^0(X, ω_X) = g` for `X` of dimension at most one: by
 `DCAG.Duality.homDualizingSheafAddEquiv` at `ℱ = 𝒪_X`, the global sections `Hom(𝒪_X, ω_X)` of the
 dualizing sheaf are the dual of `H^1(X, 𝒪_X)`, whose dimension is the genus. -/
+@[stacks 0BY8]
 theorem finrank_cohomologyOverField_zero_dualizingSheafOverField
     (hdim : topologicalKrullDim X ≤ (1 : WithBot ℕ∞)) :
     Module.finrank k (cohomologyOverField k f (dualizingSheafOverField f) 0) = genus f := by

@@ -21,8 +21,8 @@ generator, then its regular locus is open.
 ## Main results
 
 * `DCAG.Perfectness.isJ1_of_exists_triangEnvelope_singleton_eq`: the affine case.
-* `DCAG.Perfectness.isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq`: **Lemma
-  3.6** (`lem:existence_classical_generator_implies_open_cohomological_regular_locus`).
+* `DCAG.Perfectness.isOpen_regularLocus_of_exists_triangEnvelope_singleton_eq`: the regular locus is
+  open if `D^b_coh(X)` has a classical generator (Lemma 3.6).
 
 ## References
 

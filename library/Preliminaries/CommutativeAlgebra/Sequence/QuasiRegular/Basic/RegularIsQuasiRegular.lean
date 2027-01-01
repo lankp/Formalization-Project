@@ -28,8 +28,10 @@ An `M`-regular sequence is `M`-quasi-regular.
 
 ## Main results
 
-* `RingTheory.Sequence.IsRegular.isQuasiregularSeq`, Stacks 00LN (2);
-* `RingTheory.Sequence.IsRegular.isQuasiregularSeq_self`, Stacks 00LN (1).
+* `RingTheory.Sequence.IsRegular.isQuasiregularSeq`: an `M`-regular sequence is `M`-quasi-regular
+  ([Stacks, Tag 00LN], (2));
+* `RingTheory.Sequence.IsRegular.isQuasiregularSeq_self`: a regular sequence in `R` is quasi-regular
+  ([Stacks, Tag 00LN], (1)).
 -/
 
 @[expose] public section

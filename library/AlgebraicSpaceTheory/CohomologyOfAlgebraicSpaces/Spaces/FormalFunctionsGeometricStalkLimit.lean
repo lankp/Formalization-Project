@@ -244,6 +244,7 @@ def geometricInfinitesimalNeighbourhoodProj (hf : IsProper B S hS f.hom)
 /-- Let `f : X ⟶ Y` be proper, `Y` locally Noetherian and `F` coherent. Then the maps
 `(R ᵖ f_* F)_ȳ ⟶ H ᵖ (X_n, F_n)` induce an isomorphism of the completion of `(R ᵖ f_* F)_ȳ` with
 `lim_n H ᵖ (X_n, F_n)`. -/
+@[stacks 08B1]
 theorem completionIsoLimitOfQuotients_geometricStalk (hf : IsProper B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (p : ℕ) :
     CompletionIsoLimitOfQuotients (maximalIdeal Γ((BigFppfOver.toScheme B S hS).obj

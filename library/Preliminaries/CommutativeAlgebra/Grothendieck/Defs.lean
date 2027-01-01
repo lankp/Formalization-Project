@@ -27,6 +27,7 @@ universe u v
 /-- A bundled finitely generated projective `R`-module. -/
 @[sga "5 X 3.1" "partial"]
 structure FGProj (R : Type u) [CommRing R] where
+  /-- The underlying set of the module. -/
   carrier : Type u
   [addCommGroup : AddCommGroup carrier]
   [module : Module R carrier]

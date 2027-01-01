@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Twist
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Spanning
 
 /-!
 # Examples for the notions of the theorem on spherical twists

@@ -22,7 +22,9 @@ Let `v : Y ⟶ Z` be a flat morphism of quasi-compact quasi-separated algebraic 
 * `isIso_qcHomPullbackMap_comp`: the comparison map of a composite is an isomorphism if those of
   the factors are.
 * `isIso_qcHomPullbackMap_of_isFlat_of_perf_pull`: the comparison map is an isomorphism.
-* `isIso_qcHomPullbackMap_of_range_subset_perfectLocus`: [Nee23, Lemma 5.19 (i)].
+* `isIso_qcHomPullbackMap_of_range_subset_perfectLocus`: `Lv^*` commutes with the internal Hom out
+  of an object that is perfect on the image of the flat morphism `v`, up to a perfect factor
+  ([Nee23, Lemma 5.19 (i)]).
 
 ## References
 

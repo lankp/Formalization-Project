@@ -5,12 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyFree
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.FibreProjectiveSpace
-public import SchemeTheory.MoreOnMorphisms.SmoothAscent
-public import SchemeTheory.Schemes.ResidueField
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ProjectiveBundle
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Charts
+import Preliminaries.CommutativeAlgebra.TrivSqZeroExt
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyFree
+import SchemeTheory.MoreOnMorphisms.SmoothAscent
+import SchemeTheory.Schemes.ResidueField
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.ProjectiveBundleZeroKernel
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
 
 /-!
 # Projective space over the dual numbers

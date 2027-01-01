@@ -28,8 +28,9 @@ For a quasi-coherent module `F` of finite type on a scheme `X` and an affine ope
 
 * `DCAG.AlgebraicGeometry.CoherentFinite.finite_sections`: the statement above.
 * `DCAG.AlgebraicGeometry.CoherentFinite.finite_specModule`: the same for `specModule F hU`.
-* `DCAG.AlgebraicGeometry.CoherentFinite.forall_isFiniteTildeOn_of_isQuasicoherent_isFiniteType`:
-  (2) ⇒ (4) of [Stacks, Tag 01XZ].
+* `DCAG.AlgebraicGeometry.CoherentFinite.forall_isFiniteTildeOn_of_isQuasicoherent_isFiniteType`: on
+  affine opens a quasi-coherent module of finite type is the sheaf of a finite module ([Stacks,
+  Tag 01XZ], (2) ⇒ (4)).
 
 ## References
 

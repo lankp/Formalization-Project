@@ -17,8 +17,8 @@ Let `f : Y ⟶ X` be a proper flat morphism of Noetherian algebraic spaces.  The
 
 ## Main results
 
-* `DCAG.Duality.nonempty_serreFunctor_iff_isGorenstein`: [GL26b, Lemma 4.4]
-  (`lem:Gorenstein_iff_serre_functor_relative`).
+* `DCAG.Duality.nonempty_serreFunctor_iff_isGorenstein`: `Perf(Y)` has an `f`-Serre functor if and
+  only if `f` is Gorenstein, for `f` proper and flat ([GL26b, Lemma 4.4]).
 
 ## References
 

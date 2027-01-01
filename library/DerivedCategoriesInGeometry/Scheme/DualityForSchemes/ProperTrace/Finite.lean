@@ -58,7 +58,8 @@ small ones; the equivalences `AlgebraicGeometry.structureSheafModelEquiv` and
 `AlgebraicGeometry.pushforwardRingModelEquiv`, the identity on complexes, pass between them.  The
 proof is `AlgebraicGeometry.ι_map_twistedInverseImageAdjunction_counit_app_eq` ([Stacks, Tag 0AX2],
 [Stacks, Tag 0AX3]). -/
-@[paper Lan26m "remind:vanishing-dualizing" "(2, finite morphisms)"]
+@[stacks 0AX3,
+  paper Lan26m "remind:vanishing-dualizing" "(2, finite morphisms)"]
 theorem exists_iso_derivedHomSheaf_qcqsTrace (g : Y ⟶ W) [IsFinite g] [PseudoCoherent g]
     (M : quasiCoherentDerivedCategory W) (hM : DerivedCategoryB.IsBoundedBelow M.obj) :
     ∃ e : (derivedPushforwardOverRing.{u} g).obj ((properShriek g).obj M).obj ≅

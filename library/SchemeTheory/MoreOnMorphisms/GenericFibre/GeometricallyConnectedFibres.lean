@@ -25,7 +25,8 @@ geometrically connected has geometrically connected fibres over a nonempty open 
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_geometricallyConnected_restrict` (Tag 055G)
+* `AlgebraicGeometry.exists_open_geometricallyConnected_restrict`: if the generic fibre is
+  geometrically connected, so are the fibres over a nonempty open subscheme ([Stacks, Tag 055G]).
 
 ## References
 

@@ -25,11 +25,16 @@
 #                 scripts/lint_tiers.sh (scripts/nolints.json) on the tiers built, with --ci on
 #                 the first, and scripts/lint_style.sh on
 #                 every Lean file (scripts/nolints-style.txt)
+#   2  growth     scripts/check_growth.py and its --self-test: no `change`, local instance or other
+#                 pattern it counts grows in a Lean file against origin/main, which is
+#                 fetched if the clone, as in CI, does not have it
 #   2  names      scripts/check_names.py and its --self-test: every name of the library written in
 #                 full is declared in the file or in a module it imports (read off the text), and
 #                 every declaration named in results/COVERAGE.md exists; with
 #                 --clashes: no declaration has the full name of one of Mathlib or AxiomMath, in
 #                 any of their files
+#   2  texts      scripts/check_texts.py and its --self-test: the names, files and Stacks tags in
+#                 docstrings and comments exist (scripts/texts-baseline.tsv)
 #   3  axioms     every flattened `#print axioms` of test/Audit.lean,
 #                 test/AuditSpaces.lean and of the statement checks (the
 #                 DerivedCategoriesAndAlgebraicGeometryFull pins with --full) is within
@@ -225,10 +230,19 @@ python3 -I -B scripts/check_taken.py --self-test > "$LOGDIR/taken.txt" 2>&1 || S
 python3 -I -B scripts/check_taken.py >> "$LOGDIR/taken.txt" 2>&1 || S=FAIL
 row 2 "findings by file" $S "$(tail -1 "$LOGDIR/taken.txt")"
 S=PASS
+python3 -I -B scripts/check_growth.py --self-test > "$LOGDIR/growth.txt" 2>&1 || S=FAIL
+git rev-parse -q --verify origin/main > /dev/null || git fetch -q --depth=1 origin main:refs/remotes/origin/main >> "$LOGDIR/growth.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/check_growth.py --list >> "$LOGDIR/growth.txt" 2>&1 || S=FAIL
+row 2 growth $S "$(tail -1 "$LOGDIR/growth.txt")"
+S=PASS
 python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL
 python3 -I -B scripts/check_names.py --clashes > "$LOGDIR/names-clashes.txt" 2>&1 || S=FAIL
 row 2 names $S "$(head -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names-clashes.txt")"
+S=PASS
+python3 -I -B scripts/check_texts.py --self-test > "$LOGDIR/texts.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/check_texts.py >> "$LOGDIR/texts.txt" 2>&1 || S=FAIL
+row 2 texts $S "$(head -1 "$LOGDIR/texts.txt"); $(tail -1 "$LOGDIR/texts.txt")"
 row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
 [ $FULL = 0 ] || row 3 tests "${ROWT[0]}" "${ROWT[1]}"
 S=PASS

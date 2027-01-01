@@ -849,6 +849,7 @@ theorem restrictNumerators_of_isAffineOpen (A : X.Opens) (hA : IsAffineOpen A) :
       (⟨g₀, hg₀⟩ : GeneratorSections X.toRingedSpace L W₀)⟩⟩
 
 /-- The two properties hold for the compact opens of a quasi-separated scheme. -/
+@[stacks 09MR "the kernel and the image of the restriction"]
 theorem restrictNumerators_of_isCompact [QuasiSeparatedSpace X]
     (S : X.Opens) (hS : IsCompact (S : Set X)) : RestrictNumerators X L s F S :=
   DCAG.AlgebraicGeometry.CompactOpenInduction.of_isCompact

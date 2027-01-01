@@ -39,7 +39,9 @@ In the namespace `DCAG.DirectImageLocalization`:
 
 * `eulerIndex_pullback_eq_one_of_essSurj_quotientPush`: the index is `1` if the functor `Φ` over the
   closed point is essentially surjective.
-* `HasEquivalenceDirectImages.hasFibreIndexOne`: Lemma 11.4.
+* `HasEquivalenceDirectImages.hasFibreIndexOne`: the closed fibre of a regular space over a
+  Noetherian local ring whose completion has property (EQ) has index `1`, if `𝒪 ≅ Rg_*𝒪_Y` (Lemma
+  11.4).
 
 ## References
 

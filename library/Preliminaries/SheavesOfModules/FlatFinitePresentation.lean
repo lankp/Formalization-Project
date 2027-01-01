@@ -59,7 +59,8 @@ import Preliminaries.Tags.StacksAttribute
 
 ## Main results
 
-* `DCAG.SheafOfModules.isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation`: Stacks 08BL.
+* `DCAG.SheafOfModules.isLocallyFiniteFreeSummand_of_isFlat_of_isFinitePresentation`: a flat module
+  of finite presentation is locally a direct summand of a finite free one ([Stacks, Tag 08BL]).
 
 ## References
 

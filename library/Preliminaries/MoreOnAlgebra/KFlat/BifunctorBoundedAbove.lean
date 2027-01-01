@@ -354,6 +354,7 @@ complexes is K-flat, given that `F` commutes with colimits of that shape in the 
 that colimits of that shape are exact in `D`.  Both hold for `F = ⊗_O` on a ringed site and a
 filtered shape: the first because `Mod(O)` is monoidal closed, the second because filtered colimits
 are exact in `Mod(O)`. -/
+@[stacks 06YR "for a bifunctor"]
 theorem kFlat_of_isColimit {Dg : J ⥤ CochainComplex B ℤ} (c : Cocone Dg) (hc : IsColimit c)
     (hF : ∀ X : A, PreservesColimitsOfShape J (F.obj X))
     (hexact : ∀ (E : J ⥤ CochainComplex D ℤ) (s : Cocone E), IsColimit s →

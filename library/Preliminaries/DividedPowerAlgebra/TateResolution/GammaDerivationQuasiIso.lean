@@ -24,7 +24,9 @@ homogeneous maps on the semi-free DG module of Γ-differentials.
 ## Main results
 
 * `…exists_isGammaDerivation_comp_eq`, `…exists_isGammaDerivation_comp_sub_eq_differential`,
-  `…exists_isGammaDerivation_eq_differential`: [Avr98, Corollary 6.2.4].
+  `…exists_isGammaDerivation_eq_differential`: a surjection of DG modules induces a surjection on
+  Γ-derivations, and a quasi-isomorphism induces a bijection on the homology of the Γ-derivations
+  ([Avr98, Corollary 6.2.4]).
 
 ## Implementation notes
 

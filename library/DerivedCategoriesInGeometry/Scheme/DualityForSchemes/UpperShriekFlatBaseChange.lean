@@ -165,6 +165,7 @@ def upperShriekBaseChangeMap :
 /-- **Stacks Project, Tag 0E9U.**  Let `S` be Noetherian and let `X' ⟶ X` over `Y' ⟶ Y` be a
 cartesian square of `FTS S` with `Y' ⟶ Y` flat.  For every compactification of `f : X ⟶ Y`, the base
 change map `L(g')^* ∘ f^! ⟶ (f')^! ∘ Lg^*` is an isomorphism on `D⁺_QCoh(𝒪_Y)`. -/
+@[stacks 0E9U]
 theorem isIso_upperShriekBaseChangeMap_app [IsNoetherian S]
     (K : quasiCoherentDerivedCategory Y.left) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     IsIso ((upperShriekBaseChangeMap sq c).app K) := by

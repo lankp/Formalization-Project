@@ -497,6 +497,7 @@ which `F` preserves. Let `P` be a class of objects of `A` that contains a zero o
 under binary direct sums, and has every object of `A` as a quotient of one of its members. If `F`
 preserves the acyclicity of bounded above complexes with terms in `P`, then the left derived functor
 of `F` is defined on the whole derived category. -/
+@[stacks 0794]
 public theorem hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex
     (F : A ⥤ B) [F.Additive]
     (P : ObjectProperty A) [P.ContainsZero]

@@ -25,8 +25,8 @@ A proper flat morphism `f : Y ⟶ X` of Noetherian algebraic spaces is Gorenstei
 
 * `DCAG.Duality.isInvertible_upperShriek_structureQcObj_iff_of_isAffine`: the case of
   affine schemes.
-* `DCAG.Duality.isGorenstein_iff_isInvertible_upperShriek_structureQcObj`:
-  **Lemma 4.3** (`lem:Gorenstein_morphism_iff_invertible`).
+* `DCAG.Duality.isGorenstein_iff_isInvertible_upperShriek_structureQcObj`: a proper flat morphism is
+  Gorenstein if and only if `f^!𝒪_X` is invertible (Lemma 4.3).
 
 ## Implementation notes
 

@@ -27,7 +27,8 @@ approximation by perfect complexes holds on `U`, it holds on `X`.
 ## Main results
 
 * `AlgebraicGeometry.Space.approximationByPerfectComplexes_of_isElementaryDistinguishedSquare`:
-  **Stacks 08HN**.
+  approximation by perfect complexes passes from `U` to `X` along an elementary distinguished square
+  with `V` affine ([Stacks, Tag 08HN]).
 
 ## References
 

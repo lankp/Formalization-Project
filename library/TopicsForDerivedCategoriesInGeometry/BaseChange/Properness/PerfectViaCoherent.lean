@@ -46,7 +46,9 @@ site).  `i` is AxiomMath's `schemePointRepresentative T₀ p` (`Spec κ(p) ⟶ X
   under `|h_{T₀}| ≅ X`.
 * `isPseudoCoherent_push_unit`: `Ri_*𝒪_{Spec κ(p)}` is pseudo-coherent at a closed point `p` of a
   Noetherian scheme.
-* `perf_iff_forall_dbCoh_tensorObj_push_residueRep`: Lemma 6.5 (`lem:perfectness_via_coherence`).
+* `perf_iff_forall_dbCoh_tensorObj_push_residueRep`: on a Noetherian scheme `E ∈ D^b_coh` is perfect
+  if and only if its tensor products with the residue fields of closed points are bounded coherent
+  (Lemma 6.5).
 
 ## Implementation notes
 

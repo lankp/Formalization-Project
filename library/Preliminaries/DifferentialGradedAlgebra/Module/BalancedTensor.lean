@@ -60,6 +60,8 @@ def gradingCast {X : Type*} [AddCommGroup X] [Module R X] (G : ℤ → Submodule
 /-- A balanced bilinear map of differential graded modules. -/
 structure BalancedBilinear (M' : DifferentialGradedModule.{u, v, u} A)
     (M : LeftModule A) (Q : CochainComplex (ModuleCat.{u} R) ℤ) where
+  /-- The `R`-bilinear map that sends an element of degree `p` of `M'` and one of degree `q` of `M`
+  to degree `n = p + q` of `Q`. -/
   map : ∀ p q n : ℤ, p + q = n → M'.grading p →ₗ[R] M.grading q →ₗ[R] Q.X n
   balance : ∀ (p i q n : ℤ) (h₁ : p + i + q = n) (h₂ : p + (i + q) = n)
       (x : M'.grading p) (a : A.grading i) (y : M.grading q),

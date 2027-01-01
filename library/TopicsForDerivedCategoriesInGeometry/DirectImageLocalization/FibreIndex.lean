@@ -41,7 +41,8 @@ object of `D^b_coh(V)` supported on the fibre of `g` over `x`, then this fibre h
 * `DCAG.DirectImageLocalization.homologyLengthDvd_eulerIndex`: the index of the closed
   fibre divides the alternating sum of the lengths of the cohomology modules of `RΓ(V, B)`, for
   every object `B` of `D^b_coh(V)` supported on the closed fibre.
-* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_iso_residueField`: Lemma A.10.
+* `DCAG.DirectImageLocalization.hasFibreIndexOne_of_iso_residueField`: the fibre has index `1` if
+  some object supported on it has the residue field as its cohomology (Lemma A.10).
 
 ## References
 

@@ -5,14 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
-public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Openness.Setup
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Defs
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
+import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.TorIndependent
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Openness.Setup
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Basic
 
 /-!
 # Boundedness and coherence of integral transforms: identities and zero kernels

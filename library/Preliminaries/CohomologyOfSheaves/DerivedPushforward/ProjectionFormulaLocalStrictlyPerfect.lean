@@ -108,7 +108,7 @@ def derivedPullbackRestrictModulesIso (Y : RingedSpace.{u, u}) (U : Opens Y.carr
 /-- Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. If `K` in `D(O_Y)` is perfect,
 then `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism for every `E` in `D(O_X)`. See
 [Stacks, Tag 0B54]. -/
-@[sga "6 IV 2.11.1" "more general"]
+@[stacks 0B54, sga "6 IV 2.11.1" "more general"]
 theorem isIso_projectionFormulaMap_of_isPerfect
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

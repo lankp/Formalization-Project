@@ -99,6 +99,7 @@ theorem sheafInternalHomMapLeft_mono_of_epi
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- An exact sequence `F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` gives an exact sequence
 `Hom(F₃, G) ⟶ Hom(F₂, G) ⟶ Hom(F₁, G)`. -/
+@[stacks 0GMY "exactness in the middle, first variable"]
 theorem sheafInternalHomMapLeft_exact_of_exact_epi
     (S : ShortComplex
       (_root_.SheafOfModules.{max u v} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := J)) O)))

@@ -135,7 +135,7 @@ theorem derivedDualCoevaluation_triangle (hK : (ringedSite Rc).IsPerfect K) :
 
 /-- For a perfect object `K` of `D(O_X)`, the coevaluation and the evaluation form an exact pairing
 of `K` and `K^∨ = RSheafHom(K, O_X)`. -/
-@[instance_reducible]
+@[stacks 0FPC, instance_reducible]
 def exactPairingDerivedDual (hK : (ringedSite Rc).IsPerfect K) :
     (letI := derivedMonoidalStructure Rc
     ExactPairing K (derivedDual Rc K)) :=

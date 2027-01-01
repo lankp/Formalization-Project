@@ -25,7 +25,8 @@ topoi of algebraic spaces.
 ## Main results
 
 * `AlgebraicGeometry.Space.isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general` and
-  `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`: Stacks 08H4.
+  `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`: derived pullback
+  preserves `m`-pseudo-coherent and pseudo-coherent objects ([Stacks, Tag 08H4]).
 
 ## Implementation notes
 

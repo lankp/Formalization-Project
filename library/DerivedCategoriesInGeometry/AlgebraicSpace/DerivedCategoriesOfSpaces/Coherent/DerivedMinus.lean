@@ -30,7 +30,9 @@ cohomology.  If `X` is Noetherian, it is an equivalence ([Lan26g, Lemma 4.6]).
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.isEquivalence_cohToQcohDerivedMinus`: [Lan26g, Lemma 4.6].
+* `DCAG.AlgebraicSpace.isEquivalence_cohToQcohDerivedMinus`: the derived category `D⁻` of the
+  coherent modules is the subcategory of `D⁻(Qcoh(X))` with coherent cohomology ([Lan26g, Lemma
+  4.6]).
 
 ## References
 

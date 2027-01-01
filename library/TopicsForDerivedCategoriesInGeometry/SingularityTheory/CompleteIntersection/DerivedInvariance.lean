@@ -21,13 +21,14 @@ fully faithful $k$-linear functor $D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}
 
 ## Main results
 
-* `DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence`:
-  [Lan26l, Theorem 1.2].
+* `DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence`: being a local
+  complete intersection is invariant under exact linear equivalences of `D^b_coh`, for proper
+  schemes over a field ([Lan26l, Theorem 1.2]).
 * `DCAG.CompleteIntersection.isTriangulated_and_linear_fourierMukaiOn`,
   `DCAG.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners`:
   [Lan26l, Remark 6.1], the case of Fourier–Mukai partners.
-* `DCAG.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful`:
-  [Lan26l, Corollary 1.4].
+* `DCAG.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful`: if `D^b_coh(Y₁)` embeds
+  in `D^b_coh(Y₂)` and `Y₂` is a local complete intersection, so is `Y₁` ([Lan26l, Corollary 1.4]).
 
 ## Implementation notes
 

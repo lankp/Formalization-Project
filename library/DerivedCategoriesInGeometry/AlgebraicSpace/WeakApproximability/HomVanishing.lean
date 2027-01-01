@@ -95,6 +95,7 @@ whose cohomology sheaves vanish in degrees `a, …, b`.  It follows from the van
 the boundedness of the perfect object `G` (Stacks 09M8,
 `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`): with `a = 1 - N₀`, `L` is an extension of
 `τ^{≥ a} L ∈ D^{≥ b + 1}` by `τ^{≤ a - 1} L`. -/
+@[stacks 09MB "part (1)"]
 theorem exists_window_hom_eq_zero
     (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : AlgebraicSpace.IsQuasiSeparatedSpace X)

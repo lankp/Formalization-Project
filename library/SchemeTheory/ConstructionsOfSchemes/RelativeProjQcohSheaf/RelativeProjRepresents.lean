@@ -45,12 +45,14 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
 /-- Let `X` be a scheme over `S` with the charts of the relative `Proj` of `𝒜`. Then `X` represents
 the functor `F` of classes of quadruples. -/
+@[stacks 01NY "for a scheme with the charts of the relative Proj"]
 def F.representableByRelativeProjOfCharts (P : RelativeProjData A) :
     (F.limFunctor (situationAlgebra A)).RepresentableBy P.scheme :=
   F.representableByRelativeProj (ProjDegreeRepresentation.ofCharts A P)
 
 /-- The relative `Proj` of a quasi-coherent graded algebra `𝒜` represents the functor `F` of classes
 of quadruples. -/
+@[stacks 01NZ]
 def relativeProjRepresentableByFunctor :
     (F.limFunctor (situationAlgebra A)).RepresentableBy (relativeProj A).scheme :=
   relativeProjRepresentableByFunctorOfRepresentableBy A (relativeProj A)

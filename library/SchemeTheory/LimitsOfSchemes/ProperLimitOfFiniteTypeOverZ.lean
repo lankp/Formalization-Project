@@ -107,6 +107,7 @@ end GoodDiagram
 
 /-- The components of a morphism of the image systems of two good diagrams which induces a proper
 morphism on the limits are proper at all late stages. -/
+@[stacks 0CNV]
 theorem eventually_isProper_morphismAt {I : Type u} [Preorder I] [Nonempty I]
     [IsDirected I (· ≤ ·)] (D : LimitNoetherianSituation.{u, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}

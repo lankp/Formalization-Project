@@ -87,6 +87,7 @@ private theorem map_whiskerLeft_comp_inv_projectionMap_aux (K : A) {M M' : B} (g
 /-- The comparison map of a composite ([Stacks, Tag 0B6R] in two variables): the comparison
 map of `(F₂ ⊣ G₂, G₂ ⊣ a₂)` at `(F₁ K, a₁ L)` followed by `a₂` of the comparison map of
 `(F₁ ⊣ G₁, G₁ ⊣ a₁)` at `(K, L)`. -/
+@[stacks 0B6R "for adjoint functors, in two variables"]
 lemma comparisonMap_comp (K L : A) :
     (adj₁.comp adj₂).comparisonMap (b₂.comp b₁) K L =
       adj₂.comparisonMap b₂ (F₁.obj K) (a₁.obj L) ≫ a₂.map (adj₁.comparisonMap b₁ K L) := by

@@ -32,7 +32,8 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullb
 
 ## Main definitions
 
-* `IsFMCubeSetup`: Setup 2.20 (`setup:fm_cube_pullback`).
+* `IsFMCubeSetup`: the cube of fibre products for `t : T ⟶ S` and proper flat `f₁`, `f₂`, with
+  Noetherian `T` and `S` (Setup 2.20).
 
 ## Main results
 
@@ -40,7 +41,9 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedModulePullb
 * `flatBaseChangeLeftQc_of_isFlat`: Flat base change on `D_qc` for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`.
 * `isIso_beta_app_of_isFlat`: `β^K` is invertible on `D_qc` for `f'₂` flat and `t₁`, `t'`
   quasi-compact and quasi-separated (the general form of GL26 Lemma 10.1).
-* `isIso_beta_app_of_qcqs`: GL26 Lemma 10.1 (`lem:fm_cube_pullback_natural_isomorphism`) as printed.
+* `isIso_beta_app_of_qcqs`: `β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}` is an isomorphism on
+  `D_qc`, if the projection `Y₁ ×_S Y₂ ⟶ Y₁` is flat and the other projections and `t₁`, `t₂`, `t'`
+  are quasi-compact and quasi-separated (Lemma 10.1).
 
 ## References
 

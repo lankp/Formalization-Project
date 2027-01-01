@@ -45,7 +45,9 @@ open subset where it is separable.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_etale_cover_geometricallyIrreducible_components` (Tag 0551)
+* `AlgebraicGeometry.exists_finite_etale_cover_geometricallyIrreducible_components`: after a finite
+  étale base change over a nonempty open subscheme the irreducible components of the generic fibre
+  are geometrically irreducible ([Stacks, Tag 0551]).
 
 ## References
 

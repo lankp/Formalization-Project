@@ -20,7 +20,8 @@ Tor-amplitude bound: if `K` is an object of `D(A)` with Tor amplitude in `[a, b]
 
 ## Main results
 
-* `DCAG.TorAmplitude.hasTorAmplitude_derivedExtendScalars`: Stacks 066L.
+* `DCAG.TorAmplitude.hasTorAmplitude_derivedExtendScalars`: tor-amplitude in `[a, b]` is preserved
+  by base change ([Stacks, Tag 066L]).
 
 ## References
 

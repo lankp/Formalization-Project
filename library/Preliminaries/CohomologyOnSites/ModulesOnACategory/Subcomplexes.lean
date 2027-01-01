@@ -31,8 +31,8 @@ sections and a cardinal that depends on `C` and `O` only.
 
 ## Main results
 
-* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_subcomplex_containing_sections`:
-  [Stacks, Tag 0GYX].
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_subcomplex_containing_sections`: a family
+  of sections of a complex lies in a subcomplex of bounded size ([Stacks, Tag 0GYX]).
 * `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_union_of_chain`: the union of an
   increasing sequence of subcomplexes.
 * `QuasiCoherentEquivalence.exists_iterated_enlargement_containing_sections`:

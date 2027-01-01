@@ -583,6 +583,7 @@ namespace DCAG.Flatness
 `X`, with `F` of finite presentation, flat over `S` and pure relative to `S`.  The functor of the
 schemes over `S` to which the base change of `u` is an isomorphism is represented by a closed
 subscheme of `S`. -/
+@[stacks 05PF "representability by a closed subscheme"]
 theorem exists_closedImmersion_representableBy_isomorphismFunctor
     (D : ModuleMapBaseChangeSituation.{u})
     [LocallyOfFinitePresentation D.f] [QuasiCompact D.f] [QuasiSeparated D.f]

@@ -37,7 +37,8 @@ complexes is strictly perfect.
 ## Main results
 
 * `DCAG.SheafOfModules.Tensor.isDirectSummandOfFiniteFree_tensor`
-* `DCAG.SheafOfModules.Tensor.isStrictlyPerfect_tensorComplex`: Tag 09J8.
+* `DCAG.SheafOfModules.Tensor.isStrictlyPerfect_tensorComplex`: the tensor product of strictly
+  perfect complexes is strictly perfect ([Stacks, Tag 09J8]).
 
 ## References
 

@@ -19,7 +19,9 @@ constant on a nonempty open subset of the closure of any point of the target.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_geometricIrreducibleComponentCount_eq` (Tag 055A)
+* `AlgebraicGeometry.exists_open_geometricIrreducibleComponentCount_eq`: this number is constant on
+  a nonempty open subset of the closure of each point, for a morphism of finite type ([Stacks, Tag
+  055A]).
 
 ## References
 

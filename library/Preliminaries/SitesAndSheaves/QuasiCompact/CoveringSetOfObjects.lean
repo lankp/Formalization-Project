@@ -225,6 +225,7 @@ covering with members in `B`, and (c) for `U, U'` in `B` there is a finite famil
 morphisms to `U` and `U'` such that `∐ h_{V i}^# ⟶ h_U^# ⨯ h_{U'}^#` is surjective. Then there is a
 set `S` of sheaves of sets such that every `G` with `G ⟶ *` surjective receives a morphism from some
 `K` in `S` with `K ⟶ *` surjective, and `K ⨯ K` is quasi-compact for every `K` in `S`. -/
+@[stacks 0GMS "case (2)"]
 theorem exists_set_isLocallySurjective_and_isQuasiCompact_prod_self {B : Set C}
     (ha : ∃ (ι : Type max u v) (_ : Finite ι) (U : ι → C), (∀ i, U i ∈ B) ∧
       IsLocallySurjective (terminal.from (∐ fun i ↦ (sheafifiedYoneda J).obj (U i))))

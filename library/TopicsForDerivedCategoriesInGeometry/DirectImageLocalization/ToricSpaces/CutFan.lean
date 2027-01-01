@@ -43,7 +43,9 @@ locally on the target it is the morphism of schemes over $\mathrm{Spec}\,Λ[S_σ
 
 * `DCAG.Toric.isProperHom_toricProductMap_cutFan`,
   `DCAG.Toric.isStructureUnitIso_toricProductMap_cutFan` and
-  `DCAG.Toric.fibreDimensionLE_toricProductMap_cutFan`: Lemma B.6.
+  `DCAG.Toric.fibreDimensionLE_toricProductMap_cutFan`: the morphism of the refinement of a fan by
+  one cut is proper, with fibres of dimension at most one, and the direct image of the structure
+  sheaf is the structure sheaf (Lemma B.6).
 
 ## References
 

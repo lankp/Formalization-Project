@@ -45,7 +45,9 @@ less than one.
 * `AlgebraicGeometry.exists_sum_mul_sub_one_le_discrepancy`: $a(F, W, \Delta) \ge
   \sum_k (1 - d_k)v(x_k) - 1$ for a regular system of parameters $x_k$.
 * `AlgebraicGeometry.exists_le_discrepancy`: the lower bound.
-* `AlgebraicGeometry.neg_one_lt_discrepancy_of_isRegular`: [Lan26m, Lemma 9.13 (2)].
+* `AlgebraicGeometry.neg_one_lt_discrepancy_of_isRegular`: for `W` regular and a `ℚ`-divisor with
+  strict normal crossings support and coefficients less than one, all discrepancies are greater than
+  `-1` ([Lan26m, Lemma 9.13 (2)]).
 
 ## References
 

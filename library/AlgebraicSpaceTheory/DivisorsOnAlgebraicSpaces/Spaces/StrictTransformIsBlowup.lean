@@ -24,7 +24,8 @@ which `𝒪_Y` has no sections supported over `b⁻¹(Z)` factors through the st
   sections supported on `g⁻¹(T)`, then the functions supported on `T` lie in the kernel of `g`.
 * `AlgebraicGeometry.Space.exists_comp_eq_strictTransformSpaceι_of_hasNoSectionsSupportedIn`: the
   factorization through the strict transform.
-* `AlgebraicGeometry.Space.isBlowupAlong_strictTransform`: Stacks 0864, part (1).
+* `AlgebraicGeometry.Space.isBlowupAlong_strictTransform`: the strict transform of `X` is the blowup
+  of `X` in the inverse image of the centre ([Stacks, Tag 0864], part (1)).
 
 ## References
 

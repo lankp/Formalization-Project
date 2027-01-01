@@ -22,7 +22,8 @@ $\nu[2] \circ \theta_{R/A}$ of surjections `A → A' → R` this is [Lan26l, Lem
 
 * `DCAG.CompleteIntersection.map_diagonalOperator_comp_commShiftIso`: the restriction of
   the operator of a morphism of bimodules.
-* `DCAG.CompleteIntersection.map_diagonalExtOperator_conormalExtClass`: Lemma 4.6.
+* `DCAG.CompleteIntersection.map_diagonalExtOperator_conormalExtClass`: the operator of a class for
+  `A → R` restricts to that for `A' → R`, for a factorization `A → A' → R` (Lemma 4.6).
 
 ## References
 

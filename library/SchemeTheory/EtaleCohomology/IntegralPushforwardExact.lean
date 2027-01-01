@@ -35,6 +35,7 @@ universe u v
 namespace DCAG.EtaleCohomology
 
 /-- The direct image of étale sheaves of sets along an integral morphism preserves epimorphisms. -/
+@[stacks 04C2 "(1), for sheaves of sets"]
 theorem smallEtalePushforward_preservesEpimorphisms_of_isIntegralHom
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f] :
     ((smallEtaleBaseChange f).sheafPushforwardContinuous (Type v) (smallEtaleTopology Y)

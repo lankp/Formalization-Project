@@ -5,18 +5,9 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Topology.Specialization.Lifting
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
-public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
-public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
-public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
-public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
-public import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
-public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Bounded
-public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorComparisonIso
+public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.Defs
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Categories
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
 
 /-!
 # The adjunction for a relatively quasi-perfect complex: the zero object
@@ -51,7 +42,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeomet
 
 namespace DCAG.Examples
 
-open DCAG.RelativelyQuasiPerfect
 
 open DCAG.AlgebraicSpace
 

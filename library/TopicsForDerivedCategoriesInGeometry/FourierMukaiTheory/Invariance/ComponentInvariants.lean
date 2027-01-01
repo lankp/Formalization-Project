@@ -17,8 +17,9 @@ same Krull dimension and the same depths at closed points.
 
 ## Main results
 
-* `DCAG.Invariance.exists_equiv_connectedComponents_of_isEquivalenceOn`: [Lan26k,
-  Proposition 6.12].
+* `DCAG.Invariance.exists_equiv_connectedComponents_of_isEquivalenceOn`: the connected components of
+  Fourier–Mukai partners are matched, and matched components are partners with the same dimension
+  and depths ([Lan26k, Proposition 6.12]).
 
 ## References
 

@@ -456,6 +456,7 @@ private lemma exists_intersectionToProduct_closed
 
 /-- If a cofiltered thin diagram of quasi-compact and quasi-separated schemes with affine transition
 morphisms has a separated limit, some stage is separated. -/
+@[stacks 086Q "some stage is separated"]
 lemma exists_isSeparated_stage
     {J : Type u} [Category.{u} J] [IsCofiltered J] [Quiver.IsThin J]
     (D : J ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c)

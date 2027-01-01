@@ -109,6 +109,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
 
 /-- The derived pull-back along a morphism of ringed topoi preserves the tor-amplitude in `[a, b]`.
 -/
+@[stacks 08H5]
 theorem hasTorAmplitude_derivedPullbackOfToposHom (f : RingedToposHom X Y)
     (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
     (E : RingedSite.DerivedModules Y.toRingedSite) (a b : ℤ)

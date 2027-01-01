@@ -126,6 +126,7 @@ private theorem exists_opens_superset_nonempty_restrict_iso_unit {X : Scheme.{u}
 
 /-- Let `f : X ⟶ Y` be a finite morphism of schemes and `L` an invertible `𝒪_X`-module. Then every
 point of `Y` has an open neighbourhood `V` such that `L` is trivial on `f^{-1}(V)`. -/
+@[stacks 0BUT]
 theorem hasTrivializingTargetCover_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
     (L : X.Modules)
     [IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property L] :

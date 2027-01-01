@@ -217,6 +217,7 @@ variable [LocallySmall.{w} C]
 
 /-- The stalk at a point of a site of a flat sheaf of modules is flat over the stalk of the
 structure sheaf. -/
+@[stacks 05VB]
 theorem isFlatModuleStalk_of_isFlat_freeUniverse (Φ : J.Point.{w})
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
     IsFlatModuleStalk Φ O F :=

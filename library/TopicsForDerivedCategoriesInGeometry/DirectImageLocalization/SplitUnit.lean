@@ -27,8 +27,9 @@ closed subset.  If the unit `𝒪_W ⟶ Ra_*𝒪_V` has a left inverse, then eve
   `DCAG.DirectImageLocalization.full_and_faithful_quotientPush_of_comp`,
   `DCAG.DirectImageLocalization.essImage_quotientPush_comp_le`,
   `DCAG.DirectImageLocalization.isEquivalence_quotientPush_of_comp`,
-  `DCAG.DirectImageLocalization.hasRetractDenseImage_quotientPush_of_comp`:
-  [Lan26m, Lemma 3.16].
+  `DCAG.DirectImageLocalization.hasRetractDenseImage_quotientPush_of_comp`: the functor on the
+  quotients for `b ∘ a` factors through that for `b`; if `𝒪_W ⟶ Ra_*𝒪_V` splits, full faithfulness,
+  essential images and equivalences pass from `b ∘ a` to `b` ([Lan26m, Lemma 3.16]).
 
 ## References
 

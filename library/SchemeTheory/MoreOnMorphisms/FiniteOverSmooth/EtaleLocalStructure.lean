@@ -29,7 +29,8 @@ hence geometrically irreducible, and
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_over_smooth` (Tag 057K)
+* `AlgebraicGeometry.exists_finite_over_smooth`: étale locally near a point a morphism locally of
+  finite type is finite over a smooth one with geometrically integral fibres ([Stacks, Tag 057K]).
 
 ## References
 

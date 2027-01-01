@@ -203,6 +203,7 @@ theorem isQuasicoherentOnSite_of_reindex (M : SheafOfModules.{w} R)
 omit [e.inverse.IsContinuous J J'] in
 /-- A sheaf of modules is quasi-coherent if and only if its reindexing along an equivalence of sites
 is. -/
+@[stacks 03DM "quasi-coherence, for an equivalence of sites"]
 theorem isQuasicoherentOnSite_reindex_iff (M : SheafOfModules.{w} R) :
     ((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj
       M).IsQuasicoherentOnSite ↔ M.IsQuasicoherentOnSite :=

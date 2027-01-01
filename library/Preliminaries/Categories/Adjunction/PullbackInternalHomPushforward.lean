@@ -46,6 +46,7 @@ variable {C D : Type*} [Category C] [Category D]
 
 /-- The pullback map of internal homs `F H_C(M, K) ⟶ H_D(F M, F K)`, the adjoint of
 `F H_C(M, K) ⊗ F M ≅ F(H_C(M, K) ⊗ M) ⟶ F K` ([Stacks, Tag 08JF]). -/
+@[stacks 08JF "the map, for adjoint functors"]
 def pullbackHomMap (M K : C) :
     F.obj ((HC.obj (op M)).obj K) ⟶ (HD.obj (op (F.obj M))).obj (F.obj K) :=
   (adjD (F.obj M)).homEquiv _ _

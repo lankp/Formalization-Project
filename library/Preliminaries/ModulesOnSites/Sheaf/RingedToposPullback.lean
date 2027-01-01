@@ -254,7 +254,8 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
 
 /-- The pullback of sheaves of modules along a morphism of ringed topoi is left adjoint to the
 pushforward. -/
-@[stacks 03D7 "for the two-field morphism of ringed topoi", sga "4 IV 13.4" "(a) 13.4.1"]
+@[stacks 03D4 "more general",
+  stacks 03D7 "for the two-field morphism of ringed topoi", sga "4 IV 13.4" "(a) 13.4.1"]
 def pullbackAdjPushforwardModules (f : RingedToposHom X Y) :
     f.toModulesHom.pullbackModules ⊣ pushforwardModules f :=
   (DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules

@@ -25,10 +25,13 @@ empty, then $\dim X$ is the maximum of the depths of $X$ at its closed points.
 
 In the namespace `DCAG.AlgebraicSpace`:
 
-* `isCohenMacaulayAt_iff_of_chartPoint`, `isCohenMacaulayAt_iff_hasPropertyAtPoint`:
-  [Lan26k, Remark 6.2].
-* `isOpen_isCohenMacaulayAt`, `isCohenMacaulay_iff_forall_isClosedPt`: [Lan26k, Lemma 6.3].
-* `isGreatest_localRingDepth_dimension`: [Lan26k, Lemma 6.4].
+* `isCohenMacaulayAt_iff_of_chartPoint`, `isCohenMacaulayAt_iff_hasPropertyAtPoint`: being
+  Cohen–Macaulay at a point is the property of the local rings of étale charts at the points over it
+  ([Lan26k, Remark 6.2]).
+* `isOpen_isCohenMacaulayAt`, `isCohenMacaulay_iff_forall_isClosedPt`: the Cohen–Macaulay locus is
+  open, and the space is Cohen–Macaulay if it is so at its closed points ([Lan26k, Lemma 6.3]).
+* `isGreatest_localRingDepth_dimension`: the dimension is the maximum of the depths at the closed
+  points ([Lan26k, Lemma 6.4]).
 
 ## Implementation notes
 

@@ -213,6 +213,7 @@ private theorem isPerfect_derivedPushforward_aux {X S : Scheme.{u}} (f : X ⟶ S
 
 /-- Let `f : X ⟶ S` be flat, proper and of finite presentation and let `E ∈ D(𝒪_X)` be `S`-perfect.
 Then `Rf_*E` is a perfect object of `D(𝒪_S)`. -/
+@[stacks 0DJT "the perfectness of `Rf_*E`"]
 alias isPerfect_derivedPushforward_of_isPerfectRelativeTo_of_flat :=
   isPerfect_derivedPushforward_aux
 

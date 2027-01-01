@@ -35,7 +35,7 @@ variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Module.Faithful
 
 /-- If `A` is faithfully flat over `R`, then the base change to `A` of the invariants of a descent
 datum is its module. -/
-@[sga "1 VIII 1.6"]
+@[stacks 023N "a descent datum is the base change of its invariants", sga "1 VIII 1.6"]
 noncomputable def DescentData.invariantsBaseChangeEquiv
     (D : DescentData.{u, u, max u w} R A) :
     (A ⊗[R] invariantSubmodule R A D) ≃ₗ[A] D.module :=

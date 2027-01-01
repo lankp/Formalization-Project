@@ -30,8 +30,9 @@ finitely generated.
   subset $\operatorname{Spec}(R)$ with $R$ the quotient of a regular $k$-algebra by a regular
   sequence, the sections of $\bigoplus_q \mathcal{E}xt^q(E, F)$ are finite over a polynomial ring
   whose variables act by sections of $\mathcal{V}$.
-* `DCAG.CompleteIntersection.isFiniteType_sheafExtGradedModule`: [Lan26l, Proposition 5.3]
-  (`prop:coherent_over_sym`).
+* `DCAG.CompleteIntersection.isFiniteType_sheafExtGradedModule`: the graded module of the sheaves
+  `𝓔xt^q(E, F)` is locally finitely generated over the symmetric algebra, for `X` a local complete
+  intersection at the support of `E` ([Lan26l, Proposition 5.3]).
 
 ## Implementation notes
 

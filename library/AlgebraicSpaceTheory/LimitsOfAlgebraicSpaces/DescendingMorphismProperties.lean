@@ -632,6 +632,7 @@ private noncomputable def diagonal (D : MorphismDescentSituation B S hS I) :
 
 /-- If `f₀` is locally of finite type and its base change to the limit is universally injective,
 then so is its base change to some stage. -/
+@[stacks 084X "under the site convention"]
 theorem exists_universallyInjective_mapAt_of_siteContainsBaseChangeLimits
     (D : MorphismDescentSituation B S hS I)
     (hconv : SiteContainsBaseChangeLimits B S hS D.base)

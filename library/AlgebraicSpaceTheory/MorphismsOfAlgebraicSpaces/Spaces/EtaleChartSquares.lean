@@ -34,6 +34,7 @@ namespace AlgebraicGeometry.Space
 
 /-- A morphism of algebraic spaces is étale if and only if the morphism of schemes of every square
 of étale charts is étale. -/
+@[stacks 03XT "(1) and (7)"]
 theorem isEtale_iff_holdsOnEveryEtaleChart
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

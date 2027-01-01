@@ -5,16 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
-public import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus
-public import SchemeTheory.Descent.SchemeProperty.Regular
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Schemes.CuspidalCubic
-public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Locus
-public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.ZeroKernel
+public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.Locus
+import TopicsForDerivedCategoriesInGeometry.SingularityTheory.SingularityCategory.ZeroKernel
 
 /-!
 # The singular Fourier–Mukai locus of the zero kernel

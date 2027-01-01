@@ -26,7 +26,9 @@ followed by the map of the left square (`upperTimesBaseChange_paste_app`, [Stack
 
 ## Main results
 
-* `isIso_pullQc_map_upperTimesBaseChange_app`: [Nee23, Lemma 6.2].
+* `isIso_pullQc_map_upperTimesBaseChange_app`: let the base change of `f` along a flat morphism be
+  perfect; then the base change map of `g^×`, for `g` proper, becomes an isomorphism on that base
+  change ([Nee23, Lemma 6.2]).
 
 ## Implementation notes
 

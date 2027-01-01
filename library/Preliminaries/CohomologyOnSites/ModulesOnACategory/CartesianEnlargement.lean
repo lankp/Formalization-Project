@@ -32,7 +32,9 @@ countable direct sums factor through direct sums of such objects.
   subcomplexes are contained in small ones in `QC(O)`.
 * `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_small_cartesian_factorization`: a
   morphism from a small object to one of `QC(O)` factors through a small object of `QC(O)`.
-* `exists_cardinal_small_nonzero_map_and_factorization`: [Stacks, Tag 0GYZ].
+* `exists_cardinal_small_nonzero_map_and_factorization`: there is a cardinal `κ` such that the
+  objects of `QC(O)` of size at most `κ` detect nonzero objects, and maps from them to countable
+  direct sums factor through direct sums of such objects ([Stacks, Tag 0GYZ]).
 
 ## References
 

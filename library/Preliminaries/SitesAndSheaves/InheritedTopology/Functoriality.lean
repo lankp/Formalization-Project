@@ -203,6 +203,7 @@ private lemma isCocontinuous_inheritedTopology_of_isFibered [HasPullbacks 𝒞]
 
 /-- Let `F` be a morphism of fibred categories over a category `𝒞` with fibre products. Then `F`
 is continuous and cocontinuous for the topologies inherited from a topology on `𝒞`. -/
+@[stacks 06NW "continuity and cocontinuity, over a category with fibre products"]
 theorem IsFibredOneMorphism.isContinuous_and_isCocontinuous_inheritedTopology
     [HasPullbacks 𝒞] (J : GrothendieckTopology 𝒞) {p : 𝒳 ⥤ 𝒞} {q : 𝒴 ⥤ 𝒞} {F : 𝒳 ⥤ 𝒴}
     [p.IsFibered] [q.IsFibered] (hF : p.IsFibredOneMorphism q F) :

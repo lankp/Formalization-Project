@@ -22,7 +22,8 @@ object of `D(𝒪_X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`: **Stacks 0AED**.
+* `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`: the compact objects of
+  `D_{QCoh,T}(𝒪_X)` are the perfect complexes with support in `T` ([Stacks, Tag 0AED]).
 
 ## References
 

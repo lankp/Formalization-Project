@@ -38,7 +38,8 @@ spaces with `W` nonempty.  If one of the functors `Φ_q` and `Φ_q^{𝔞}` on th
 
 ## Main results
 
-* `DCAG.DirectImageLocalization.isStructureUnitIso_of_full`: Lemma 6.8.
+* `DCAG.DirectImageLocalization.isStructureUnitIso_of_full`: if the functor of `q` on the quotients
+  is full, then `𝒪 ⟶ Rq_*𝒪_W` is an isomorphism (Lemma 6.8).
 
 ## References
 

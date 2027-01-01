@@ -110,6 +110,7 @@ theorem preservesHomology_modulePullback_of_isFlat
   exact Functor.preservesHomology_of_preservesMonos_and_cokernels _
 
 /-- The pullback of sheaves of modules along a flat morphism preserves finite limits. -/
+@[stacks 02N4 "left exactness"]
 theorem preservesFiniteLimits_modulePullback_of_isFlat
     (h : AlgebraicGeometry.IsFlat f) :
     PreservesFiniteLimits (modulePullback f) := by

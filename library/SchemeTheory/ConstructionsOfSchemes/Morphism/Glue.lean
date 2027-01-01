@@ -220,7 +220,7 @@ private theorem homOfLE_inf_comp_localHom (T U : AffineOpen S) :
 
 /-- The morphism `r_ψ : U(ψ) ⟶ Proj_S(A)` induced by a homomorphism `ψ : A ⟶ B` of quasi-coherent
 graded algebras ([Stacks, Tag 07ZG], assertion (2)). -/
-@[ega "II 3.5.1"]
+@[stacks 07ZG "the morphism", ega "II 3.5.1"]
 def relativeMapHom : ψ.relativeMapDomain.toScheme ⟶ (relativeProj A).scheme :=
   (Scheme.Opens.iSupOpenCover (chartImage ψ)).glueMorphisms (localHom ψ) fun T U ↦ by
     dsimp only [Scheme.Opens.iSupOpenCover]

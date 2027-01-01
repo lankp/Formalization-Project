@@ -23,8 +23,8 @@ Let `f : X ⟶ S` be flat and locally of finite presentation, `g : S' ⟶ S` any
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_derivedPullback_pullbackFst`:
-  [Stacks, Tag 0DI5].
+* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_derivedPullback_pullbackFst`: relatively perfect
+  objects stay so under base change ([Stacks, Tag 0DI5]).
 * `AlgebraicGeometry.RelativeDescentSituation.isPerfectRelativeTo_transition`: the transition maps
   of a relative descent situation preserve relative perfectness.
 

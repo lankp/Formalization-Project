@@ -135,6 +135,7 @@ omit [IsLocallyNoetherian S] [HasDerivedCategory.{w'} S.Modules] in
 cohomology only in the degrees from `-dim X` to `0`; the support of `H^i(L)` has dimension at most
 `-i`; and `H^{-dim X}(L)` is coherent with property `(S₂)`, and its support is the union of the
 irreducible components of dimension `dim X`. -/
+@[stacks 0AWN]
 theorem vanishing_and_support_of_hasTopCharts [AlgebraicGeometry.IsNoetherian X]
     [LocallyOfFiniteType f] (hω : Dualizing.IsNormalizedDualizingComplex.{u, u} ω)
     (hchart : HasTopCharts f ω L) :

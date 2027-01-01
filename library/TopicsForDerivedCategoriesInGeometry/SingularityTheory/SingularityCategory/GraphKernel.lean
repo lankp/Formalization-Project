@@ -37,7 +37,9 @@ categories are open when `S'` is quasi-excellent.
   `DCAG.SingularityCategory.isRelPerfOver_graphKernel`,
   `DCAG.SingularityCategory.isRelPerfOver_properRightAdjointKernel_graphKernel`,
   `DCAG.SingularityCategory.isOpen_fullyFaithfulLocus_graphKernel`,
-  `DCAG.SingularityCategory.isOpen_equivalenceLocus_graphKernel`: Proposition 7.3.
+  `DCAG.SingularityCategory.isOpen_equivalenceLocus_graphKernel`: the transform of the structure
+  sheaf of the graph of `g` is `Rg_*`; it and the kernel of its right adjoint are relatively perfect
+  over both factors, and its loci are open if the base is quasi-excellent (Proposition 7.3).
 
 ## References
 

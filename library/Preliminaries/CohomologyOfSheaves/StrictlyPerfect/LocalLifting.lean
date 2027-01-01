@@ -117,6 +117,7 @@ variable {X : RingedSpace.{u, u}}
 /-- Let `p : G ⟶ F` be an epimorphism of `O_X`-modules and let `E` be a direct summand of a finite
 free `O_X`-module. Then every point of an open `W` has an open neighbourhood in `W` over which a
 given morphism `γ : E|_W ⟶ F|_W` lifts through `p`. -/
+@[stacks 08C6]
 theorem exists_local_lift_over_of_isDirectSummandOfFiniteFree
     {E F G : OXMod.{u, u} X} (p : G ⟶ F) [Epi p] (hE : IsDirectSummandOfFiniteFree E)
     (W : Opens X.carrier) (γ : E.over W ⟶ F.over W) {x : X.carrier} (hx : x ∈ W) :

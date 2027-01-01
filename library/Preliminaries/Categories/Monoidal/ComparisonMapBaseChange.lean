@@ -270,6 +270,7 @@ include hsq in
 `Lg`, is the oplax structure of `Lg'` at `(Lf K, a L)`, followed by the identification of the two
 composites around the square at `K` tensored with `α` at `L`, and the comparison map of
 `(Lf' ⊣ Rf', Rf' ⊣ a')` at `(Lg K, Lg L)`. -/
+@[stacks 0B6P "for adjoint functors, in two variables"]
 theorem comparisonMap_baseChange (K L : S) :
     Lg'.map (adjf.comparisonMap adja K L) ≫
         (rightAdjointBaseChange adjf adjf' adjg adjg' eg ef adja adja').app (K ⊗ L) ≫

@@ -17,7 +17,8 @@ with geometrically integral fibres (Tag 057K) can be chosen affine, together wit
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_over_smooth_affine` (Tag 057L)
+* `AlgebraicGeometry.exists_finite_over_smooth_affine`: étale locally a morphism locally of finite
+  type is finite over a smooth one, with affine schemes ([Stacks, Tag 057L]).
 
 ## References
 

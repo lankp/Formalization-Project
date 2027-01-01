@@ -61,6 +61,7 @@ theorem Ideal.exists_mem_forall_notMem_of_finite {A : Type u} [CommRing A] {I : 
 open scoped Pointwise in
 /-- Let `R` be a Noetherian local ring and `x ∈ 𝔪_R` in no minimal prime. Then `dim(R / xR) + 1 =
 dim(R)`. -/
+@[stacks 00KW "equality outside the minimal primes"]
 theorem ringKrullDim_quotient_span_singleton_succ_eq_ringKrullDim_of_notMem_minimalPrimes
     {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLocalRing R] {x : R}
     (hx : x ∈ IsLocalRing.maximalIdeal R) (hn : ∀ p ∈ minimalPrimes R, x ∉ p) :

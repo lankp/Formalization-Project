@@ -18,7 +18,8 @@ spaces $X_1$ and $X_2$, matches the connected components of $|X_1|$ with those o
 
 ## Main results
 
-* `DCAG.AlgebraicSpace.existsUnique_equiv_connectedComponents`: [Lan26k, Corollary 6.11].
+* `DCAG.AlgebraicSpace.existsUnique_equiv_connectedComponents`: an exact equivalence of the
+  categories `D^b_coh` matches the connected components ([Lan26k, Corollary 6.11]).
 
 ## References
 

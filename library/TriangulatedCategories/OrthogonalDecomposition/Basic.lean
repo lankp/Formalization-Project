@@ -21,10 +21,11 @@ indecomposable members agree up to a unique bijection of the index sets.
 * `CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.isStableUnderRetracts`,
   `CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.isZero`,
   `CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.map`,
-  `CategoryTheory.ObjectProperty.isIndecomposable_map_iff`:
-  [Lan26k, Lemma 6.7].
-* `CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.existsUnique_equiv`:
-  [Lan26k, Lemma 6.8].
+  `CategoryTheory.ObjectProperty.isIndecomposable_map_iff`: the members of an orthogonal
+  decomposition are closed under direct summands and meet in zero, and equivalences preserve
+  decompositions and indecomposable members ([Lan26k, Lemma 6.7]).
+* `CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.existsUnique_equiv`: an orthogonal
+  decomposition with indecomposable members is unique ([Lan26k, Lemma 6.8]).
 
 ## References
 

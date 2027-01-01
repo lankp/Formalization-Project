@@ -79,6 +79,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Let `b : B' ⟶ 𝔅` be the blowup of `𝔅` in a closed subspace `Z`, and `D` a closed subspace whose
 inverse image along `b` is an effective Cartier divisor.  Then `b` is the blowup of `𝔅` in `Z + D`
 (Stacks 0867, part (1)). -/
+@[stacks 0867 "part (1)"]
 theorem isBlowupAlong_sumClosedSubspaces {𝔅 B' : AlgebraicSpaces B S hS}
     (Z D : ClosedSubspaces B S hS 𝔅.1) {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
     (hbD : IsPullbackDefined B S hS b D) :

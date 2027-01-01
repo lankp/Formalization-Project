@@ -147,6 +147,7 @@ theorem exists_idealQuotient_algSystem_of_epi (A : QuasicoherentAlgebra B S hS Y
 algebra `𝒜` on a quasi-compact quasi-separated algebraic space is the colimit, in the category of
 all algebra sheaves, of a system indexed by a nonempty directed preorder of quasi-coherent algebras
 which are finite and of finite presentation, with locally surjective transition maps. -/
+@[stacks 086Z]
 theorem exists_directed_algebraSheaf_isFinite_isFinitePresentation_locallySurjective
     (A : QuasicoherentAlgebra B S hS Y) (hqc : IsQuasiCompactSpace B S hS Y.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS Y.1) (hA : A.obj.IsFinite) :
@@ -256,6 +257,7 @@ theorem isClosedImmersion_relativeSpecPointsMap {Y : AlgebraicSpaces B S hS}
 /-- Let `g : X ⟶ Y` be a finite morphism of algebraic spaces over `S`, with `Y` quasi-compact and
 quasi-separated. Then `X` is the limit of a directed inverse system of algebraic spaces finite and
 of finite presentation over `Y` whose transition morphisms are closed immersions. -/
+@[stacks 07VR]
 theorem exists_integralFiniteSystem_isClosedImmersion_of_isFinite
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (hf : IsFinite B S hS g)

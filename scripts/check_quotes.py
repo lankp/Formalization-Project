@@ -261,6 +261,11 @@ def alignment(quoted, printed):
     """The opcodes, as those of `difflib`, of the alignment with many equal tokens and few gaps:
     an equal token counts 2, a gap -OPEN and each token of the docstring in it -1; what the source
     has before and after the quotation costs nothing."""
+    size = len(quoted)
+    for i in range(len(printed) - size + 1):
+        if printed[i:i + size] == quoted:  # also where the source begins with its first words
+            return [("insert", 0, 0, 0, i), ("equal", 0, size, i, i + size),
+                    ("insert", size, size, i + size, len(printed))]
     first = 0
     while first < min(len(quoted), len(printed)) and quoted[first] == printed[first]:
         first += 1
@@ -523,6 +528,7 @@ SELF_TEX = r"""
   \end{enumerate}
 \end{theorem}
 \begin{remark} No label here. \end{remark}
+\begin{remark} Let $f$ be flat and $h$ smooth and proper. Let $g$ be flat. \end{remark}
 """
 
 
@@ -552,6 +558,8 @@ def self_test():
     expect("a marked omission", whole.replace("(1) $E \\in D_{qc}(X)$ is zero", "[…]"),
            ["BRACKET"])
     expect("one item", "$E\\in D_{\\operatorname{qc}}(X)$ is zero", ["PARTIAL", "PARTIAL"])
+    expect("one item, with the first word of the source", "Let $g$ be flat.", ["PARTIAL"],
+           "**Remark 1.3** of [K1].", "")
     expect("by number", "No label here.", [], "**Remark 1.2** of [K1].", "")
     expect("by the label of an item", whole, [], "x", '@[paper K1 "thm:a1"]')
     expect("no result", "The sum of two odd numbers is even.", ["UNLINKED"], "[K1]", "")

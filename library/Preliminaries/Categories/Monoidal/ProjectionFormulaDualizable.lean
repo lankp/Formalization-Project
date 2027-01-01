@@ -363,6 +363,7 @@ lemma conjugateEquiv_projectionFormulaNatTrans_app (K K' : C) [ExactPairing K K'
 
 /-- If the projection formula map is always an isomorphism and `K` has a right dual, then
 `F K ⊗ a L ⟶ a (K ⊗ L)` is an isomorphism for every `L`. -/
+@[stacks 0A9T "for adjoint functors and an object with a right dual"]
 theorem isIso_comparison_of_exactPairing (K K' : C) [ExactPairing K K'] (L : C) :
     IsIso (comparison adj adj' K L) := by
   rw [← conjugateEquiv_projectionFormulaNatTrans_app adj adj' K K' L]

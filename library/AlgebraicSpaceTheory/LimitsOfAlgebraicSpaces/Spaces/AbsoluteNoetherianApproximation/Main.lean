@@ -519,6 +519,7 @@ theorem hasConventionalNoetherianApproximation_of_etaleAtlas
 
 /-- A quasi-compact and quasi-separated algebraic space over `Spec ℤ` with a surjective étale atlas
 by a scheme smaller than the cofinality of the size cutoff has a small Noetherian approximation. -/
+@[stacks 07SU "for a space with an étale atlas that is small for the site"]
 theorem hasSmallNoetherianApproximation_of_etaleAtlas
     {X : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal X)

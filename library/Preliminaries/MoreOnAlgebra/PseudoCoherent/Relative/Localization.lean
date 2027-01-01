@@ -21,7 +21,8 @@ pseudo-coherent relative to `R`.
 
 ## Main results
 
-* `PseudoCoherence.localization_preserves_relativePseudoCoherent` (Stacks 0679).
+* `PseudoCoherence.localization_preserves_relativePseudoCoherent`: an object pseudo-coherent
+  relative to `R_f` is so relative to `R` ([Stacks, Tag 0679]).
 
 ## References
 

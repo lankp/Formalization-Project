@@ -181,6 +181,7 @@ private lemma isIso_whiskerLeft_injectiveObjectι
 
 /-- If `𝒜` has enough injectives, then a right derived functor `RF : D⁺(𝒜) ⥤ D⁺(ℬ)` of an additive
 functor `F : 𝒜 ⥤ ℬ` is an exact functor of triangulated categories. -/
+@[stacks 0159 "(1)"]
 public theorem isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus
     [RF.IsRightDerivedFunctor α (HomotopyCategory.Plus.quasiIso C)]
     [RF.CommShift ℤ] [NatTrans.CommShift α ℤ] :

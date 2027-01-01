@@ -54,6 +54,7 @@ namespace AlgebraicGeometry
 /-- A family of morphisms `g j : Y j ⟶ T` is an fpqc covering if every `g j` is flat and every
 affine open of `T` is a finite union of images of affine opens of the `Y j` ([Stacks, Tag 03L7]).
 -/
+@[stacks 03L7 "condition (2), with affine opens"]
 structure IsFpqcCovering {T : Scheme} {J : Type*} (Y : J → Scheme)
     (g : ∀ j, Y j ⟶ T) : Prop where
   /-- Each morphism in the family is flat. -/
@@ -245,6 +246,7 @@ universe w v u
 
 /-- An fppf covering of a scheme `T`: a jointly surjective family of morphisms to `T` that are
 flat and locally of finite presentation ([Stacks, Tag 021M]). -/
+@[stacks 021M]
 structure FppfCovering (T : Scheme.{u}) where
   /-- The index type of the covering. -/
   ι : Type w
